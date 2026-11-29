@@ -27,6 +27,7 @@ import {
 import { DECK_META, type DeckVariant } from '@/lib/deck-meta'
 import { track } from '@/lib/analytics'
 import { buildMarketingUrl } from '@/lib/domain'
+import { MARKETING_DECK_SLUGS } from '@/lib/marketing/routes'
 import {
   REASON_BADGE,
   formatTrialEndDate,
@@ -134,7 +135,9 @@ function DeckCardTitle({ deck }: { deck: DeckSummary }) {
 }
 
 function DeckIntroLink({ deck }: { deck: DeckSummary }) {
-  if (!toDeckMeta(deck.id)) return null
+  // 소개(랜딩) 페이지가 있는 업무만 링크한다 — 없으면 마케팅 404 로 간다(예: 공개 전 inquiry)
+  if (!toDeckMeta(deck.id) || !(MARKETING_DECK_SLUGS as readonly string[]).includes(deck.id))
+    return null
   return (
     <a
       href={buildMarketingUrl(`/${deck.id}`)}

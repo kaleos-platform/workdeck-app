@@ -1989,6 +1989,108 @@ export type EnumOpeningMigrationStatusWithAggregatesFilter<$PrismaModel = never>
   _max?: Prisma.NestedEnumOpeningMigrationStatusFilter<$PrismaModel>
 }
 
+export type EnumInquiryMailboxStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMailboxStatus | Prisma.EnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMailboxStatus[] | Prisma.ListEnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMailboxStatus[] | Prisma.ListEnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMailboxStatusFilter<$PrismaModel> | $Enums.InquiryMailboxStatus
+}
+
+export type EnumInquiryMailboxStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMailboxStatus | Prisma.EnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMailboxStatus[] | Prisma.ListEnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMailboxStatus[] | Prisma.ListEnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMailboxStatusWithAggregatesFilter<$PrismaModel> | $Enums.InquiryMailboxStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryMailboxStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryMailboxStatusFilter<$PrismaModel>
+}
+
+export type EnumInquiryConversationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryConversationStatus | Prisma.EnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryConversationStatus[] | Prisma.ListEnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryConversationStatus[] | Prisma.ListEnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryConversationStatusFilter<$PrismaModel> | $Enums.InquiryConversationStatus
+}
+
+export type EnumInquiryTriageStateFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryTriageState | Prisma.EnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryTriageState[] | Prisma.ListEnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryTriageState[] | Prisma.ListEnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryTriageStateFilter<$PrismaModel> | $Enums.InquiryTriageState
+}
+
+export type EnumInquirySendStateFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquirySendState | Prisma.EnumInquirySendStateFieldRefInput<$PrismaModel>
+  in?: $Enums.InquirySendState[] | Prisma.ListEnumInquirySendStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquirySendState[] | Prisma.ListEnumInquirySendStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquirySendStateFilter<$PrismaModel> | $Enums.InquirySendState
+}
+
+export type EnumInquiryConversationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryConversationStatus | Prisma.EnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryConversationStatus[] | Prisma.ListEnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryConversationStatus[] | Prisma.ListEnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryConversationStatusWithAggregatesFilter<$PrismaModel> | $Enums.InquiryConversationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryConversationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryConversationStatusFilter<$PrismaModel>
+}
+
+export type EnumInquiryTriageStateWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryTriageState | Prisma.EnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryTriageState[] | Prisma.ListEnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryTriageState[] | Prisma.ListEnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryTriageStateWithAggregatesFilter<$PrismaModel> | $Enums.InquiryTriageState
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryTriageStateFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryTriageStateFilter<$PrismaModel>
+}
+
+export type EnumInquirySendStateWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquirySendState | Prisma.EnumInquirySendStateFieldRefInput<$PrismaModel>
+  in?: $Enums.InquirySendState[] | Prisma.ListEnumInquirySendStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquirySendState[] | Prisma.ListEnumInquirySendStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquirySendStateWithAggregatesFilter<$PrismaModel> | $Enums.InquirySendState
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquirySendStateFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquirySendStateFilter<$PrismaModel>
+}
+
+export type EnumInquiryMessageDirectionFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMessageDirection | Prisma.EnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMessageDirection[] | Prisma.ListEnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMessageDirection[] | Prisma.ListEnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMessageDirectionFilter<$PrismaModel> | $Enums.InquiryMessageDirection
+}
+
+export type EnumInquiryMessageChannelFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMessageChannel | Prisma.EnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMessageChannel[] | Prisma.ListEnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMessageChannel[] | Prisma.ListEnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMessageChannelFilter<$PrismaModel> | $Enums.InquiryMessageChannel
+}
+
+export type EnumInquiryMessageDirectionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMessageDirection | Prisma.EnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMessageDirection[] | Prisma.ListEnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMessageDirection[] | Prisma.ListEnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMessageDirectionWithAggregatesFilter<$PrismaModel> | $Enums.InquiryMessageDirection
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryMessageDirectionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryMessageDirectionFilter<$PrismaModel>
+}
+
+export type EnumInquiryMessageChannelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMessageChannel | Prisma.EnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMessageChannel[] | Prisma.ListEnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMessageChannel[] | Prisma.ListEnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMessageChannelWithAggregatesFilter<$PrismaModel> | $Enums.InquiryMessageChannel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryMessageChannelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryMessageChannelFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -3908,6 +4010,108 @@ export type NestedEnumOpeningMigrationStatusWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumOpeningMigrationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumOpeningMigrationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumInquiryMailboxStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMailboxStatus | Prisma.EnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMailboxStatus[] | Prisma.ListEnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMailboxStatus[] | Prisma.ListEnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMailboxStatusFilter<$PrismaModel> | $Enums.InquiryMailboxStatus
+}
+
+export type NestedEnumInquiryMailboxStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMailboxStatus | Prisma.EnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMailboxStatus[] | Prisma.ListEnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMailboxStatus[] | Prisma.ListEnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMailboxStatusWithAggregatesFilter<$PrismaModel> | $Enums.InquiryMailboxStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryMailboxStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryMailboxStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumInquiryConversationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryConversationStatus | Prisma.EnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryConversationStatus[] | Prisma.ListEnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryConversationStatus[] | Prisma.ListEnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryConversationStatusFilter<$PrismaModel> | $Enums.InquiryConversationStatus
+}
+
+export type NestedEnumInquiryTriageStateFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryTriageState | Prisma.EnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryTriageState[] | Prisma.ListEnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryTriageState[] | Prisma.ListEnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryTriageStateFilter<$PrismaModel> | $Enums.InquiryTriageState
+}
+
+export type NestedEnumInquirySendStateFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquirySendState | Prisma.EnumInquirySendStateFieldRefInput<$PrismaModel>
+  in?: $Enums.InquirySendState[] | Prisma.ListEnumInquirySendStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquirySendState[] | Prisma.ListEnumInquirySendStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquirySendStateFilter<$PrismaModel> | $Enums.InquirySendState
+}
+
+export type NestedEnumInquiryConversationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryConversationStatus | Prisma.EnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryConversationStatus[] | Prisma.ListEnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryConversationStatus[] | Prisma.ListEnumInquiryConversationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryConversationStatusWithAggregatesFilter<$PrismaModel> | $Enums.InquiryConversationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryConversationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryConversationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumInquiryTriageStateWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryTriageState | Prisma.EnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryTriageState[] | Prisma.ListEnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryTriageState[] | Prisma.ListEnumInquiryTriageStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryTriageStateWithAggregatesFilter<$PrismaModel> | $Enums.InquiryTriageState
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryTriageStateFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryTriageStateFilter<$PrismaModel>
+}
+
+export type NestedEnumInquirySendStateWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquirySendState | Prisma.EnumInquirySendStateFieldRefInput<$PrismaModel>
+  in?: $Enums.InquirySendState[] | Prisma.ListEnumInquirySendStateFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquirySendState[] | Prisma.ListEnumInquirySendStateFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquirySendStateWithAggregatesFilter<$PrismaModel> | $Enums.InquirySendState
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquirySendStateFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquirySendStateFilter<$PrismaModel>
+}
+
+export type NestedEnumInquiryMessageDirectionFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMessageDirection | Prisma.EnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMessageDirection[] | Prisma.ListEnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMessageDirection[] | Prisma.ListEnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMessageDirectionFilter<$PrismaModel> | $Enums.InquiryMessageDirection
+}
+
+export type NestedEnumInquiryMessageChannelFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMessageChannel | Prisma.EnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMessageChannel[] | Prisma.ListEnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMessageChannel[] | Prisma.ListEnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMessageChannelFilter<$PrismaModel> | $Enums.InquiryMessageChannel
+}
+
+export type NestedEnumInquiryMessageDirectionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMessageDirection | Prisma.EnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMessageDirection[] | Prisma.ListEnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMessageDirection[] | Prisma.ListEnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMessageDirectionWithAggregatesFilter<$PrismaModel> | $Enums.InquiryMessageDirection
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryMessageDirectionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryMessageDirectionFilter<$PrismaModel>
+}
+
+export type NestedEnumInquiryMessageChannelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryMessageChannel | Prisma.EnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryMessageChannel[] | Prisma.ListEnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryMessageChannel[] | Prisma.ListEnumInquiryMessageChannelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryMessageChannelWithAggregatesFilter<$PrismaModel> | $Enums.InquiryMessageChannel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryMessageChannelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryMessageChannelFilter<$PrismaModel>
 }
 
 

@@ -192,6 +192,7 @@ function routeRequest(
       '/invite',
       '/d',
       '/p',
+      '/f',
       '/api',
       '/auth',
       '/oauth',

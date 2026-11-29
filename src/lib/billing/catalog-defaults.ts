@@ -29,4 +29,5 @@ export const DECK_CATALOG_DEFAULTS: DeckCatalogDefault[] = [
   { id: 'coupang-ads', name: '쿠팡 광고 관리', monthlyPrice: 30000, released: false },
   { id: 'sales-content', name: '세일즈 콘텐츠', monthlyPrice: 20000, released: false },
   { id: 'recruiting', name: '모집 관리', monthlyPrice: 20000, released: true },
+  { id: 'inquiry', name: '문의 관리', monthlyPrice: 20000, released: false },
 ]

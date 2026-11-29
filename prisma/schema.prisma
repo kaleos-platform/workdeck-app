@@ -192,7 +192,7 @@ model User {
   avatarUrl String?
 
   // 전역 운영자 role — null이면 일반 사용자 (워크덱 운영사 웹 어드민)
-  platformRole PlatformRole?
+  platformRole     PlatformRole?
   // 운영자 메뉴 권한 — platformRole 이 null 이면 비어 있어야 한다(DB CHECK User_adminPermissions_operator_only)
   adminPermissions AdminPermission[] @default([])
 
@@ -455,6 +455,14 @@ model Space {
   invitations        SpaceInvitation[]
   deckInstances      DeckInstance[]
   pipelineOperations PipelineOperation[]
+
+  // 문의 관리 (inquiry)
+  inquiryForms         InquiryForm[]
+  inquirySettings      InquirySettings?
+  inquiryBrandSettings InquiryBrandSetting[]
+  inquiryFollowupLogs  InquiryFollowupLog[]
+  inquiryMailboxes     InquiryMailbox[]
+  inquiryConversations InquiryConversation[]
 
   // 연결된 레거시 쿠팡 Workspace (Workspace.spaceId 역방향)
   workspace Workspace?
@@ -2177,12 +2185,16 @@ model Brand {
   logoUrl String?
   memo    String?
 
-  space          Space           @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  products       InvProduct[]
-  productionRuns ProductionRun[]
+  space                Space                 @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  products             InvProduct[]
+  productionRuns       ProductionRun[]
   // sales-content — 브랜드별 콘텐츠 프로필·상품 (브랜드 원본은 이 테이블 하나)
-  brandProfiles  BrandProfile[]
-  salesProducts  Product[]
+  brandProfiles        BrandProfile[]
+  salesProducts        Product[]
+  // 문의 관리 — 폼·브랜드별 응대 설정·문의 (브랜드 삭제 시 null 로 풀림)
+  inquiryForms         InquiryForm[]
+  inquiryBrandSettings InquiryBrandSetting[]
+  inquiryConversations InquiryConversation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -5233,22 +5245,22 @@ model ChannelOrderScanLine {
 
 // 주문 파이프라인 실행 기록. kind: OBSERVE | FULL_SCAN | RECONCILE, status: STARTED | SUCCEEDED | PARTIAL | FAILED
 model PipelineOperation {
-  id         String    @id @default(cuid())
-  spaceId    String
-  channelId  String?
-  kind       String
-  status     String    @default("STARTED")
-  counts     Json      @default("{}")
-  error      String? // 허용 목록 코드만
-  startedAt  DateTime  @default(now())
-  finishedAt DateTime?
+  id             String    @id @default(cuid())
+  spaceId        String
+  channelId      String?
+  kind           String
+  status         String    @default("STARTED")
+  counts         Json      @default("{}")
+  error          String? // 허용 목록 코드만
+  startedAt      DateTime  @default(now())
+  finishedAt     DateTime?
   // 서버가 start 시 계산한 조회 계획 — finish 는 워커 신고값이 아니라 이 값으로 검증·기록한다.
   plannedFrom    DateTime?
   plannedThrough DateTime?
   minCalls       Int       @default(0) // 성공 마감에 필요한 최소 ingest 호출 수
   // 서버가 실제로 받은 ingest 호출·행 수(워커 신고값과 무관)
-  ingestCalls Int @default(0)
-  ingestRows  Int @default(0)
+  ingestCalls    Int       @default(0)
+  ingestRows     Int       @default(0)
 
   space     Space                  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   scanLines ChannelOrderScanLine[]
@@ -5282,4 +5294,203 @@ model HiringCompanyProfile {
   space        Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   updatedAt    DateTime @updatedAt
   createdAt    DateTime @default(now())
+}
+
+// ─── 문의 관리 (inquiry) ──────────────────────────────────────────────────────
+// 계획: docs/plans/2026-11-29-inquiry-deck.md, 보관 정책: docs/adr/0003-inquiry-two-tier-retention.md
+
+enum InquiryConversationStatus {
+  SPAM_SUSPECTED
+  NEEDS_REPLY
+  DRAFT_READY
+  REPLIED
+  RESOLVED_NO_REPLY
+}
+
+enum InquiryTriageState {
+  PENDING
+  DONE
+  FAILED
+}
+
+enum InquirySendState {
+  IDLE
+  SENDING
+  SENT
+  UNKNOWN
+}
+
+enum InquiryMailboxStatus {
+  ACTIVE
+  REAUTH_REQUIRED
+}
+
+enum InquiryMessageDirection {
+  INBOUND
+  OUTBOUND_DRAFT
+  OUTBOUND_SENT
+}
+
+enum InquiryMessageChannel {
+  WEB_FORM
+  EMAIL
+}
+
+model InquiryForm {
+  id        String   @id @default(cuid())
+  uuid      String   @unique @default(uuid()) // 공개 폼 주소(/f/<uuid>)
+  spaceId   String
+  brandId   String?
+  name      String
+  fields    Json // 항목 설정 — src/lib/validations/inquiry.ts inquiryFormFieldsSchema
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  space         Space                 @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  brand         Brand?                @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  conversations InquiryConversation[]
+  followupLogs  InquiryFollowupLog[]
+
+  @@index([spaceId, isActive])
+}
+
+model InquirySettings {
+  id                 String   @id @default(cuid())
+  spaceId            String   @unique
+  categories         Json     @default("[]") // [{key,label,active}]
+  rawRetentionMonths Int      @default(12) // 원문 보관 3·6·12
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+}
+
+// brandId=null 은 Space 공통. 유일성: [spaceId, brandId] 는 null 을 서로 다른 값으로 보므로
+// 공통(null) 1개 제약은 앱에서 advisory lock 으로 지킨다(src/lib/sc/brand-profile.ts 방식).
+model InquiryBrandSetting {
+  id              String   @id @default(cuid())
+  spaceId         String
+  brandId         String?
+  knowledgeMd     String   @default("") @db.Text
+  requiredInfo    Json     @default("[]") // [{id, kind, label, publicQuestion}]
+  replyTemplateMd String   @default("") @db.Text
+  signatureMd     String   @default("") @db.Text
+  mailboxId       String?
+  slackChannelId  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  space   Space           @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  brand   Brand?          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  mailbox InquiryMailbox? @relation(fields: [mailboxId], references: [id], onDelete: SetNull)
+
+  @@unique([spaceId, brandId])
+}
+
+// 보충 질문 AI 호출 예약·IP 제한 기록(90일 후 삭제)
+model InquiryFollowupLog {
+  id        String   @id @default(cuid())
+  spaceId   String
+  formId    String
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  space Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  form  InquiryForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([formId, ipHash, createdAt])
+  @@index([spaceId, createdAt])
+}
+
+model InquiryMailbox {
+  id                String               @id @default(cuid())
+  spaceId           String
+  emailAddress      String
+  refreshTokenEnc   String
+  refreshTokenIv    String
+  connectedByUserId String
+  status            InquiryMailboxStatus @default(ACTIVE)
+  lastError         String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  space         Space                 @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  brandSettings InquiryBrandSetting[]
+
+  @@unique([spaceId, emailAddress])
+}
+
+model InquiryConversation {
+  id      String  @id @default(cuid())
+  spaceId String
+  formId  String
+  brandId String?
+  source  String?
+
+  status       InquiryConversationStatus @default(NEEDS_REPLY)
+  resolvedNote String?
+  category     String?
+  summary      String?
+
+  // 연락처 — 원문 보관 기간 후 null (ADR-0003). contactEmailHash 는 재문의 조회용 HMAC(INQUIRY_HMAC_KEY).
+  contactNameEnc   String?
+  contactNameIv    String?
+  contactEmailEnc  String?
+  contactEmailIv   String?
+  contactPhoneEnc  String?
+  contactPhoneIv   String?
+  contactEmailHash String?
+
+  ipHash     String // hashIp(x-vercel-forwarded-for), 없으면 'unknown'
+  userAgent  String?
+  spamReason String?
+  consentAt  DateTime
+
+  lastHandledAt DateTime?
+  rawPurgedAt   DateTime?
+  insights      Json? // 허용 목록 값만(상품 ID·수량 구간·납기 월·기관 유형·시도)
+
+  slackChannelId String?
+  slackMessageTs String?
+  notifyAttempts Int       @default(0)
+  notifiedAt     DateTime?
+
+  triageState    InquiryTriageState @default(PENDING)
+  triageAttempts Int                @default(0)
+
+  replyCycle       Int              @default(0)
+  sendState        InquirySendState @default(IDLE)
+  sendLockActionId String?
+  sendAttemptAt    DateTime?
+
+  createdAt DateTime  @default(now())
+  repliedAt DateTime?
+
+  space    Space            @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  form     InquiryForm      @relation(fields: [formId], references: [id], onDelete: Cascade)
+  brand    Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  messages InquiryMessage[]
+
+  @@index([formId, ipHash, createdAt])
+  @@index([spaceId, status, createdAt])
+  @@index([spaceId, brandId, contactEmailHash, createdAt])
+}
+
+model InquiryMessage {
+  id              String                  @id @default(cuid())
+  conversationId  String
+  direction       InquiryMessageDirection
+  channel         InquiryMessageChannel   @default(WEB_FORM)
+  bodyText        String                  @db.Text // 1차 평문(검색·AI 입력 대상), 연락처만 암호화
+  bodySha256      String
+  aiMeta          Json?
+  pendingActionId String?
+  sentMessageId   String? // Gmail message id
+  createdBy       String?
+  createdAt       DateTime                @default(now())
+
+  conversation InquiryConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
 }

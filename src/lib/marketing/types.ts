@@ -1,7 +1,7 @@
 import type { DeckVariant } from '@/lib/deck-meta'
 
 /** 마케팅 랜딩이 존재하는 deck 슬러그 — 'workdeck'(브랜드 홈)은 제외 */
-export type MarketingDeckSlug = Exclude<DeckVariant, 'workdeck'>
+export type MarketingDeckSlug = Exclude<DeckVariant, 'workdeck' | 'inquiry'> // inquiry: 랜딩·가격 페이지는 공개 전환 때 추가
 
 export interface DeckLandingSeo {
   title: string

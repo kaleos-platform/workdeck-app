@@ -926,3 +926,58 @@ export const OpeningMigrationStatus = {
 } as const
 
 export type OpeningMigrationStatus = (typeof OpeningMigrationStatus)[keyof typeof OpeningMigrationStatus]
+
+
+export const InquiryConversationStatus = {
+  SPAM_SUSPECTED: 'SPAM_SUSPECTED',
+  NEEDS_REPLY: 'NEEDS_REPLY',
+  DRAFT_READY: 'DRAFT_READY',
+  REPLIED: 'REPLIED',
+  RESOLVED_NO_REPLY: 'RESOLVED_NO_REPLY'
+} as const
+
+export type InquiryConversationStatus = (typeof InquiryConversationStatus)[keyof typeof InquiryConversationStatus]
+
+
+export const InquiryTriageState = {
+  PENDING: 'PENDING',
+  DONE: 'DONE',
+  FAILED: 'FAILED'
+} as const
+
+export type InquiryTriageState = (typeof InquiryTriageState)[keyof typeof InquiryTriageState]
+
+
+export const InquirySendState = {
+  IDLE: 'IDLE',
+  SENDING: 'SENDING',
+  SENT: 'SENT',
+  UNKNOWN: 'UNKNOWN'
+} as const
+
+export type InquirySendState = (typeof InquirySendState)[keyof typeof InquirySendState]
+
+
+export const InquiryMailboxStatus = {
+  ACTIVE: 'ACTIVE',
+  REAUTH_REQUIRED: 'REAUTH_REQUIRED'
+} as const
+
+export type InquiryMailboxStatus = (typeof InquiryMailboxStatus)[keyof typeof InquiryMailboxStatus]
+
+
+export const InquiryMessageDirection = {
+  INBOUND: 'INBOUND',
+  OUTBOUND_DRAFT: 'OUTBOUND_DRAFT',
+  OUTBOUND_SENT: 'OUTBOUND_SENT'
+} as const
+
+export type InquiryMessageDirection = (typeof InquiryMessageDirection)[keyof typeof InquiryMessageDirection]
+
+
+export const InquiryMessageChannel = {
+  WEB_FORM: 'WEB_FORM',
+  EMAIL: 'EMAIL'
+} as const
+
+export type InquiryMessageChannel = (typeof InquiryMessageChannel)[keyof typeof InquiryMessageChannel]

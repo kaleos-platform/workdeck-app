@@ -5,6 +5,7 @@ import {
   Sparkles,
   Landmark,
   Briefcase,
+  MessageSquareText,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -13,6 +14,7 @@ import {
   SALES_CONTENT_BASE_PATH,
   FINANCE_DASHBOARD_PATH,
   RECRUITING_HOME_PATH,
+  INQUIRY_INBOX_PATH,
 } from './deck-routes'
 
 export type DeckVariant =
@@ -22,6 +24,7 @@ export type DeckVariant =
   | 'sales-content'
   | 'finance'
   | 'recruiting'
+  | 'inquiry'
 
 export type DeckMeta = {
   name: string
@@ -77,6 +80,13 @@ export const DECK_META: Record<DeckVariant, DeckMeta> = {
     gradient: 'from-sky-500 to-blue-700',
     description:
       '채용 공고를 디자인 블록으로 꾸미고 지원자 접수·관리·블랙리스트까지 함께 처리합니다.',
+  },
+  inquiry: {
+    name: '문의 관리',
+    href: INQUIRY_INBOX_PATH,
+    icon: MessageSquareText,
+    gradient: 'from-teal-500 to-cyan-700',
+    description: '웹 문의 폼으로 접수한 문의를 한곳에서 확인하고 답장까지 이어서 처리합니다.',
   },
   workdeck: {
     name: 'Workdeck',
