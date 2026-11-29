@@ -15,7 +15,7 @@ import { postMessage } from './client'
 import { describeActors } from '@/lib/agent/actions/actor-label'
 import { escapeMrkdwn } from './mrkdwn'
 import { maskParams, maskSecrets } from '@/lib/agent/audit'
-import { needsWebReview } from '@/lib/agent/actions/decision-policy'
+import { needsWebReview, slackNotifyHints } from '@/lib/agent/actions/decision-policy'
 
 // 승인 UI에서도 쓰는 deck 라벨(한국어).
 const DECK_LABELS: Record<string, string> = {
@@ -25,6 +25,7 @@ const DECK_LABELS: Record<string, string> = {
   'coupang-ads': '쿠팡 광고 관리',
   'meta-ads': '메타 광고',
   'google-marketing': '구글 마케팅',
+  inquiry: '문의 관리',
 }
 
 function deckLabel(deckKey: string): string {
@@ -75,7 +76,11 @@ export function formatParamsForSlack(payload: unknown): string | null {
   return lines.join('\n')
 }
 
-export async function notifyPendingAction(actionId: string): Promise<void> {
+export type NotifyPendingResult =
+  | { ok: true; channelId: string; ts: string }
+  | { ok: false; reason: string }
+
+export async function notifyPendingAction(actionId: string): Promise<NotifyPendingResult> {
   try {
     const action = await prisma.agentPendingAction.findUnique({
       where: { id: actionId },
@@ -93,21 +98,28 @@ export async function notifyPendingAction(actionId: string): Promise<void> {
         expiresAt: true,
       },
     })
-    if (!action) return
+    if (!action) return { ok: false, reason: 'not_found' }
 
     // 설치 + 승인 채널이 있어야 알림을 보낸다(없으면 조용히 반환).
     const installation = await prisma.slackInstallation.findUnique({
       where: { spaceId: action.spaceId },
       select: { botToken: true, botTokenIv: true },
     })
-    if (!installation) return
+    if (!installation) return { ok: false, reason: 'no_installation' }
 
-    const channel = await prisma.spaceSlackChannel.findFirst({
-      where: { spaceId: action.spaceId, kind: 'approvals' },
-      orderBy: { createdAt: 'desc' }, // Space당 1개는 앱(registerSpaceChannel)이 지킨다 — 어긋나도 최신 행
-      select: { channelId: true },
-    })
-    if (!channel) return
+    // 정의의 slackChannelKind 채널을 먼저, 없으면 approvals 로 폴백.
+    const hints = slackNotifyHints(action)
+    const findChannel = (kind: string) =>
+      prisma.spaceSlackChannel.findFirst({
+        where: { spaceId: action.spaceId, kind },
+        orderBy: { createdAt: 'desc' }, // Space당 1개는 앱(registerSpaceChannel)이 지킨다 — 어긋나도 최신 행
+        select: { channelId: true },
+      })
+    const channel =
+      (hints.channelKind && hints.channelKind !== 'approvals'
+        ? await findChannel(hints.channelKind)
+        : null) ?? (await findChannel('approvals'))
+    if (!channel) return { ok: false, reason: 'no_channel' }
 
     const token = decryptBotToken(installation.botToken, installation.botTokenIv)
     // 표시 이름과 요약은 사용자·에이전트 입력이라 mrkdwn 제어 문자(<!channel> 등)를 이스케이프한다.
@@ -160,6 +172,16 @@ export async function notifyPendingAction(actionId: string): Promise<void> {
             action_id: 'agent_action_open_web',
             url: buildAppUrl(`/approvals?spaceId=${action.spaceId}&action=${action.id}`),
           },
+          ...(hints.reviewPath
+            ? [
+                {
+                  type: 'button',
+                  text: { type: 'plain_text', text: '수정', emoji: true },
+                  action_id: 'agent_action_open_review',
+                  url: buildAppUrl(hints.reviewPath),
+                },
+              ]
+            : []),
         ],
       },
     ]
@@ -176,10 +198,12 @@ export async function notifyPendingAction(actionId: string): Promise<void> {
         where: { id: action.id },
         data: { slackChannelId: res.channel, slackMessageTs: res.ts },
       })
-    } else if (!res.ok) {
-      console.error(`[slack] 승인 알림 전송 실패: ${res.error}`)
+      return { ok: true, channelId: res.channel, ts: res.ts }
     }
+    if (!res.ok) console.error(`[slack] 승인 알림 전송 실패: ${res.error}`)
+    return { ok: false, reason: 'post_failed' }
   } catch (err) {
     console.error('[slack] notifyPendingAction 에러:', err)
+    return { ok: false, reason: 'error' }
   }
 }

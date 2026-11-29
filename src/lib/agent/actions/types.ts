@@ -70,6 +70,10 @@ export interface ActionDefinition<TParams = Record<string, unknown>> {
    * 파라미터에 따라 달라지면 함수로 둔다(예: finance 재분류는 학습(learn !== false)일 때만 외부).
    */
   external?: boolean | ((params: TParams) => boolean)
+  /** Slack 승인 알림에 [수정] URL 버튼으로 붙일 앱 경로(예 `/d/inquiry/c/<id>`). null 이면 버튼 없음. */
+  reviewUrl?: (params: TParams, ctx: { spaceId: string }) => string | null
+  /** Slack 알림 채널 kind. 해당 kind 채널이 없으면 'approvals' 로 폴백한다. */
+  slackChannelKind?: string
   /** 실행 결과에서 확인 링크를 만든다(자동 실행 응답용). */
   resultUrl?: (result: unknown, ctx: { spaceId: string }) => string | null
   // 생성 시점 가드 (선택) — throw하면 액션 생성 자체가 거부된다.

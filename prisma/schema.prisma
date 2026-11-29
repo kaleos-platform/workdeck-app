@@ -5429,6 +5429,7 @@ model InquirySettings {
   spaceId            String   @unique
   categories         Json     @default("[]") // [{key,label,active}]
   rawRetentionMonths Int      @default(12) // 원문 보관 3·6·12
+  aiEnabled          Boolean  @default(true) // false 면 AI 분석·초안 없이 알림만
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 

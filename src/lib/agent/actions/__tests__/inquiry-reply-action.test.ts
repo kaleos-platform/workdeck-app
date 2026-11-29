@@ -1,0 +1,246 @@
+/** @jest-environment node */
+// inquiry.reply.send — execute 순서(해시 대조 → 발송 게이트 → 발송)와 승인 정책(external·웹 확인·역할).
+import crypto from 'node:crypto'
+
+type Conv = {
+  id: string
+  spaceId: string
+  status: string
+  rawPurgedAt: Date | null
+  replyCycle: number
+  contactEmailHash: string | null
+  sendState: string
+  sendLockActionId: string | null
+}
+const state: { conv: Conv; msg: { bodyText: string; aiMeta: unknown; direction: string } } = {
+  conv: {} as Conv,
+  msg: { bodyText: '', aiMeta: null, direction: 'OUTBOUND_DRAFT' },
+}
+
+jest.mock('@/lib/prisma', () => ({
+  prisma: {
+    inquiryMessage: {
+      findFirst: jest.fn(async () => ({
+        bodyText: state.msg.bodyText,
+        aiMeta: state.msg.aiMeta,
+        conversation: { ...state.conv },
+      })),
+      update: jest.fn(async () => ({})),
+    },
+    inquiryConversation: {
+      updateMany: jest.fn(
+        async ({ where, data }: { where: Partial<Conv>; data: Partial<Conv> }) => {
+          const c = state.conv
+          const hit = (Object.keys(where) as (keyof Conv)[]).every((k) => c[k] === where[k])
+          if (hit) Object.assign(c, data)
+          return { count: hit ? 1 : 0 }
+        }
+      ),
+    },
+    $transaction: jest.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
+    agentPendingAction: { findUnique: jest.fn() },
+    spaceMember: { findUnique: jest.fn(async () => ({ role: 'MEMBER' })) },
+    space: { findUnique: jest.fn(async () => ({ approvalLimitKrw: 0 })) },
+  },
+}))
+jest.mock('@/lib/billing/entitlement', () => ({
+  assertDeckWritable: jest.fn().mockResolvedValue(null),
+}))
+const sendMock = jest.fn()
+jest.mock('@/lib/inquiry/gmail-send', () => {
+  class InquirySendPreRequestError extends Error {}
+  return { InquirySendPreRequestError, sendInquiryReply: (...a: unknown[]) => sendMock(...a) }
+})
+
+import { prisma } from '@/lib/prisma'
+import { InquirySendPreRequestError } from '@/lib/inquiry/gmail-send'
+import { approveAndExecute } from '../execute'
+import { getActionDefinition } from '../registry'
+import { isExternalParams, requiredDecisionRole, WEB_REVIEW_REQUIRED } from '../decision-policy'
+import type { ActionExecContext } from '../types'
+
+const def = getActionDefinition('inquiry.reply.send')!
+const sha = (s: string) => crypto.createHash('sha256').update(s, 'utf8').digest('hex')
+const BODY = '안녕하세요. 문의 주셔서 감사합니다.'
+const baseParams = {
+  conversationId: 'c1',
+  messageId: 'm1',
+  replyCycle: 0,
+  bodySha256: sha(BODY),
+  recipientHash: 'h-recipient',
+  requiresWebReview: false,
+}
+const ctx = (actionId: string): ActionExecContext => ({
+  spaceId: 'sp1',
+  actor: { type: 'system', id: 'workdeck-agent' },
+  requesterUserId: null,
+  workId: 'w',
+  deciderId: 'u1',
+  actionId,
+  decryptedCredentialIds: [],
+})
+const run = (params: Record<string, unknown> = baseParams, actionId = 'a1') =>
+  def.execute(ctx(actionId), def.paramsSchema.parse(params))
+const db = prisma as unknown as {
+  agentPendingAction: { findUnique: jest.Mock }
+}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  state.conv = {
+    id: 'c1',
+    spaceId: 'sp1',
+    status: 'DRAFT_READY',
+    rawPurgedAt: null,
+    replyCycle: 0,
+    contactEmailHash: 'h-recipient',
+    sendState: 'IDLE',
+    sendLockActionId: null,
+  }
+  state.msg = { bodyText: BODY, aiMeta: { missingInfo: [] }, direction: 'OUTBOUND_DRAFT' }
+  sendMock.mockResolvedValue({ sentMessageId: 'g-1' })
+})
+
+describe('execute 대조 — 어긋나면 발송 없음·게이트 미진입', () => {
+  const cases: [string, () => void | Record<string, unknown>][] = [
+    ['본문 해시 불일치', () => ({ bodySha256: 'a'.repeat(64) })],
+    ['수신자 해시 불일치', () => ({ recipientHash: 'h-other' })],
+    [
+      'requiresWebReview 위조(false 로 낮춤)',
+      () => {
+        state.msg.aiMeta = { missingInfo: ['납기'] }
+      },
+    ],
+    ['requiresWebReview 위조(true 로 올림)', () => ({ requiresWebReview: true })],
+  ]
+  it.each(cases)('%s', async (_n, mutate) => {
+    const override = mutate()
+    await expect(run({ ...baseParams, ...(override ?? {}) })).rejects.toThrow()
+    expect(sendMock).not.toHaveBeenCalled()
+    expect(state.conv.sendState).toBe('IDLE')
+  })
+
+  it('발송 후 본문이 바뀐 초안(direction 변경)도 거부', async () => {
+    state.msg.direction = 'OUTBOUND_SENT'
+    // findFirst 는 OUTBOUND_DRAFT 조건으로 찾으므로 mock 이 못 찾은 경우를 흉내
+    ;(prisma.inquiryMessage.findFirst as jest.Mock).mockResolvedValueOnce(null)
+    await expect(run()).rejects.toThrow()
+    expect(sendMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('발송 게이트', () => {
+  it('이미 SENDING 이면 발송 미호출', async () => {
+    state.conv.sendState = 'SENDING'
+    state.conv.sendLockActionId = 'other'
+    await expect(run()).rejects.toThrow('이미 발송 중')
+    expect(sendMock).not.toHaveBeenCalled()
+  })
+
+  it('replyCycle 불일치면 거부', async () => {
+    state.conv.replyCycle = 1
+    await expect(run()).rejects.toThrow()
+    expect(sendMock).not.toHaveBeenCalled()
+  })
+
+  it('두 action 이 동시에 execute 해도 sendInquiryReply 는 1회', async () => {
+    let release!: () => void
+    sendMock.mockImplementationOnce(
+      () => new Promise((resolve) => (release = () => resolve({ sentMessageId: 'g-1' })))
+    )
+    const first = run(baseParams, 'a1')
+    const second = run(baseParams, 'a2')
+    await expect(second).rejects.toThrow('이미 발송 중')
+    release()
+    await expect(first).resolves.toBeTruthy()
+    expect(sendMock).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('발송 결과 처리', () => {
+  it('PreRequestError → IDLE 복귀·락 해제·status 유지', async () => {
+    sendMock.mockRejectedValue(new InquirySendPreRequestError('발송 채널 미연결'))
+    await expect(run()).rejects.toThrow('발송 채널 미연결')
+    expect(state.conv).toMatchObject({
+      sendState: 'IDLE',
+      sendLockActionId: null,
+      status: 'DRAFT_READY',
+    })
+  })
+
+  it('일반 Error → UNKNOWN·락 유지, 새 action 은 게이트에서 차단', async () => {
+    sendMock.mockRejectedValue(new Error('timeout'))
+    await expect(run()).rejects.toThrow('timeout')
+    expect(state.conv).toMatchObject({ sendState: 'UNKNOWN', sendLockActionId: 'a1' })
+    await expect(run(baseParams, 'a2')).rejects.toThrow('이미 발송 중')
+    expect(sendMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('성공 → SENT·REPLIED·메시지 OUTBOUND_SENT', async () => {
+    await run()
+    expect(state.conv).toMatchObject({ sendState: 'SENT', status: 'REPLIED' })
+    expect(state.conv).toMatchObject({ sendLockActionId: 'a1' })
+    expect(prisma.inquiryMessage.update).toHaveBeenCalledWith({
+      where: { id: 'm1' },
+      data: { direction: 'OUTBOUND_SENT', sentMessageId: 'g-1' },
+    })
+  })
+})
+
+describe('validateCreate', () => {
+  const create = (params: Record<string, unknown> = baseParams) =>
+    def.validateCreate!(ctx('a1'), def.paramsSchema.parse(params))
+  it('정상이면 통과', async () => {
+    await expect(create()).resolves.toBeUndefined()
+  })
+  it.each(['SPAM_SUSPECTED', 'REPLIED', 'RESOLVED_NO_REPLY'])('%s 대화는 거부', async (s) => {
+    state.conv.status = s
+    await expect(create()).rejects.toThrow()
+  })
+  it('원문 파기(rawPurgedAt)면 거부', async () => {
+    state.conv.rawPurgedAt = new Date()
+    await expect(create()).rejects.toThrow()
+  })
+  it('params 에 본문 같은 추가 키가 있으면 strict 로 거부', () => {
+    expect(def.paramsSchema.safeParse({ ...baseParams, bodyText: 'x' }).success).toBe(false)
+  })
+})
+
+describe('승인 정책', () => {
+  it('external=true — 쓰기 권한 바로 실행(autoGate)은 BLOCKED', async () => {
+    expect(isExternalParams(def, baseParams)).toBe(true)
+    db.agentPendingAction.findUnique.mockResolvedValue({
+      status: 'PENDING',
+      spaceId: 'sp1',
+      deckKey: 'inquiry',
+      actionType: 'inquiry.reply.send',
+      payload: baseParams,
+    })
+    const r = await approveAndExecute('a1', 'u1', {
+      autoGate: { kind: 'user', requiredScope: 'inquiry:write' },
+    })
+    expect(r).toMatchObject({ ok: false, status: 'BLOCKED' })
+    expect(sendMock).not.toHaveBeenCalled()
+  })
+
+  it('requiresWebReview=true 는 webReviewed 없이 승인하면 서버가 거부', async () => {
+    db.agentPendingAction.findUnique.mockResolvedValue({
+      status: 'PENDING',
+      spaceId: 'sp1',
+      deckKey: 'inquiry',
+      actionType: 'inquiry.reply.send',
+      payload: { ...baseParams, requiresWebReview: true },
+    })
+    const r = await approveAndExecute('a1', 'u1')
+    expect(r).toMatchObject({ ok: false, status: 'BLOCKED', message: WEB_REVIEW_REQUIRED })
+  })
+
+  it('승인 필요 역할은 MEMBER', async () => {
+    await expect(
+      requiredDecisionRole(
+        { spaceId: 'sp1', actionType: 'inquiry.reply.send', payload: baseParams },
+        'approve'
+      )
+    ).resolves.toBe('MEMBER')
+  })
+})

@@ -17851,6 +17851,7 @@ export const InquirySettingsScalarFieldEnum = {
   spaceId: 'spaceId',
   categories: 'categories',
   rawRetentionMonths: 'rawRetentionMonths',
+  aiEnabled: 'aiEnabled',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -8,6 +8,7 @@ import { salesContentActions } from './sales-content'
 import { secretHttpActions } from './secret-http'
 import { recruitingActions } from './recruiting'
 import { browserActions } from './browser'
+import { inquiryActions } from './inquiry'
 
 /**
  * 전체 액션 정의 단일 소스.
@@ -23,6 +24,7 @@ const allActions: ActionDefinition[] = [
   ...secretHttpActions,
   ...recruitingActions,
   ...browserActions,
+  ...inquiryActions,
 ]
 
 const byType = new Map<string, ActionDefinition>(allActions.map((a) => [a.actionType, a]))

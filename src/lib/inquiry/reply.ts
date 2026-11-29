@@ -1,0 +1,66 @@
+/**
+ * 문의 답장 승인 요청 생성 — params 는 서버가 메시지·대화에서 계산한다(본문·연락처는 넣지 않는다).
+ * 시스템(분석 후)·웹(수정 후) 두 경로가 같은 함수를 쓴다.
+ */
+import { prisma } from '@/lib/prisma'
+import { ToolUserError } from '@/lib/agent/tools/errors'
+import { createPendingAction } from '@/lib/agent/actions/create'
+import type { PendingActionDraft, PendingActionResult } from '@/lib/agent/actions/types'
+import {
+  REPLY_SUMMARY,
+  computeRequiresWebReview,
+  missingInfoOf,
+  sha256Hex,
+} from '@/lib/inquiry/reply-rules'
+
+export async function proposeInquiryReply(input: {
+  spaceId: string
+  conversationId: string
+  messageId: string
+  actor: PendingActionDraft['actor']
+  source: PendingActionDraft['source']
+  requesterUserId?: string | null
+}): Promise<PendingActionResult> {
+  const msg = await prisma.inquiryMessage.findFirst({
+    where: {
+      id: input.messageId,
+      conversationId: input.conversationId,
+      direction: 'OUTBOUND_DRAFT',
+      conversation: { spaceId: input.spaceId },
+    },
+    select: {
+      bodyText: true,
+      aiMeta: true,
+      conversation: {
+        select: { replyCycle: true, contactEmailHash: true, brand: { select: { name: true } } },
+      },
+    },
+  })
+  if (!msg) throw new ToolUserError('답장 초안을 찾을 수 없습니다')
+  const conv = msg.conversation
+  if (!conv.contactEmailHash) throw new ToolUserError('수신자 정보가 없습니다')
+
+  const result = await createPendingAction({
+    spaceId: input.spaceId,
+    actionType: 'inquiry.reply.send',
+    params: {
+      conversationId: input.conversationId,
+      messageId: input.messageId,
+      replyCycle: conv.replyCycle,
+      bodySha256: sha256Hex(msg.bodyText),
+      recipientHash: conv.contactEmailHash,
+      requiresWebReview: computeRequiresWebReview(msg.bodyText, missingInfoOf(msg.aiMeta)),
+    },
+    summary: REPLY_SUMMARY(conv.brand?.name ?? null),
+    source: input.source,
+    actor: input.actor,
+    requesterUserId: input.requesterUserId ?? null,
+    idempotencyKey: `inquiry-reply:${input.messageId}`,
+  })
+
+  await prisma.inquiryMessage.update({
+    where: { id: input.messageId },
+    data: { pendingActionId: result.actionId },
+  })
+  return result
+}

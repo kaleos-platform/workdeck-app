@@ -104,3 +104,23 @@ export function isExternalParams(
   }
   return e === true
 }
+
+/** Slack 알림 힌트 — 정의의 slackChannelKind·reviewUrl. 정의가 없거나 reviewUrl 이 실패하면 기본 알림(null). */
+export function slackNotifyHints(action: {
+  spaceId: string
+  actionType: string
+  payload: unknown
+}): { channelKind: string | null; reviewPath: string | null } {
+  const def = getActionDefinition(action.actionType)
+  if (!def) return { channelKind: null, reviewPath: null }
+  let reviewPath: string | null = null
+  if (def.reviewUrl) {
+    try {
+      const parsed = def.paramsSchema.safeParse(action.payload)
+      if (parsed.success) reviewPath = def.reviewUrl(parsed.data, { spaceId: action.spaceId })
+    } catch {
+      reviewPath = null
+    }
+  }
+  return { channelKind: def.slackChannelKind ?? null, reviewPath }
+}
