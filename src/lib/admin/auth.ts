@@ -8,8 +8,9 @@ import { getUser } from '@/hooks/use-user'
 import { isAal2Fresh } from '@/lib/auth/mfa'
 import { prisma } from '@/lib/prisma'
 import type { Prisma } from '@/generated/prisma/client'
+import type { AdminPermission } from '@/lib/admin/permissions'
 
-type OperatorContext = { id: string; email: string }
+type OperatorContext = { id: string; email: string; permissions: AdminPermission[] }
 
 type RequireOperatorResult =
   | { ok: true; user: OperatorContext }
@@ -34,6 +35,20 @@ function mfaRequiredResponse(): NextResponse {
  * - aal2(30일 이내 TOTP) 미충족 → 403 MFA_REQUIRED (ADMIN_REQUIRE_MFA='false' 면 비상 해제)
  */
 export async function requireOperator(): Promise<RequireOperatorResult> {
+  return check(null)
+}
+
+/**
+ * 운영자 + 메뉴 권한. 판정 순서: 비운영자 404 → 권한 없음 404 → MFA 403
+ * (권한 없는 사람에게 MFA 안내로 메뉴 존재를 알리지 않는다).
+ */
+export async function requireAdminPermission(
+  permission: AdminPermission
+): Promise<RequireOperatorResult> {
+  return check(permission)
+}
+
+async function check(permission: AdminPermission | null): Promise<RequireOperatorResult> {
   const user = await getUser()
   if (!user) {
     return { ok: false, reason: 'NOT_OPERATOR', response: notFoundResponse() }
@@ -41,13 +56,21 @@ export async function requireOperator(): Promise<RequireOperatorResult> {
 
   const dbUser = await prisma.user.findUnique({
     where: { id: user.id },
-    select: { platformRole: true, email: true },
+    select: { platformRole: true, email: true, adminPermissions: true },
   })
   if (dbUser?.platformRole !== 'OPERATOR') {
     return { ok: false, reason: 'NOT_OPERATOR', response: notFoundResponse() }
   }
 
-  const operator: OperatorContext = { id: user.id, email: dbUser.email }
+  if (permission && !dbUser.adminPermissions.includes(permission)) {
+    return { ok: false, reason: 'NOT_OPERATOR', response: notFoundResponse() }
+  }
+
+  const operator: OperatorContext = {
+    id: user.id,
+    email: dbUser.email,
+    permissions: dbUser.adminPermissions,
+  }
 
   // 기본 강제. /auth/mfa 가 등록(factor 없을 때)과 aal1→aal2 단계 인증을 모두 처리하므로 잠기지 않는다.
   // ADMIN_REQUIRE_MFA='false' 는 장애 시 비상 해제 스위치다.

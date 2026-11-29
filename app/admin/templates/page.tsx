@@ -1,13 +1,13 @@
 import { AdminDeckContext } from '@/components/admin/admin-deck-context'
 import { notFound, redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { mfaStepUpPath } from '@/lib/auth/mfa-policy'
 import { TemplatesList } from '@/components/admin/templates-list'
 
 export default async function AdminTemplatesPage() {
   // layout 과 page 는 병렬로 렌더되므로 layout 의 가드가 이 페이지의 prisma 읽기를 막아주지 않는다 — 자체 가드.
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   if (!auth.ok && auth.reason === 'MFA_REQUIRED') redirect(mfaStepUpPath('/admin/templates'))
   if (!auth.ok) notFound()
 

@@ -255,6 +255,7 @@ export const UserScalarFieldEnum = {
   name: 'name',
   avatarUrl: 'avatarUrl',
   platformRole: 'platformRole',
+  adminPermissions: 'adminPermissions',
   mfaRequired: 'mfaRequired',
   signupSource: 'signupSource',
   createdAt: 'createdAt',

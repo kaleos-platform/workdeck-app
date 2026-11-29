@@ -13,7 +13,7 @@ function readContactHits(enc: string | null, iv: string | null) {
 }
 
 // 오프닝 자동 이전 큐 조회(운영자 전용). 연락처 조각은 여기서만 복호화한다.
-// API(GET)와 어드민 페이지가 함께 쓴다. 호출 전에 requireOperator 로 확정 검증해야 한다.
+// API(GET)와 어드민 페이지가 함께 쓴다. 호출 전에 requireAdminPermission('OPENING_MIGRATIONS') 로 확정 검증해야 한다.
 export async function listOpeningMigrationJobs() {
   // ponytail: 전체 조회 — DONE·HELD 누적이 수백 건을 넘으면 완료·보류는 최근 N건만
   const jobs = await prisma.openingMigrationJob.findMany({

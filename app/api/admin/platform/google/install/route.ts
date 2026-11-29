@@ -3,7 +3,7 @@
  * Origin = 어드민 오리진, OPERATOR + aal2(항상). 일회용 nonce 쿠키를 붙이고 { url } 을 돌려준다.
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { requireFreshAal2 } from '@/lib/auth/mfa'
 import { googleAuthorizeUrl } from '@/lib/agent/integrations/google-marketing'
@@ -21,7 +21,7 @@ import { buildAdminUrl, getAdminOrigin } from '@/lib/domain'
 export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('INTEGRATIONS')
   if (!auth.ok) return auth.response
   if (req.headers.get('origin') !== getAdminOrigin()) {
     return errorResponse('잘못된 요청입니다', 403)

@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { prisma } from '@/lib/prisma'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { invalidateDeckReleaseCache } from '@/lib/billing/deck-release'
 import { PATCH } from '../route'
 
@@ -11,7 +11,7 @@ jest.mock('@/lib/prisma', () => ({
   },
 }))
 jest.mock('@/lib/admin/auth', () => ({
-  requireOperator: jest.fn(),
+  requireAdminPermission: jest.fn(),
   writeAuditLog: jest.fn(),
 }))
 jest.mock('@/lib/billing/deck-release', () => ({
@@ -44,7 +44,7 @@ const SELLABLE = {
 
 beforeEach(() => {
   jest.clearAllMocks()
-  jest.mocked(requireOperator).mockResolvedValue({ ok: true, user: { id: 'op1' } } as never)
+  jest.mocked(requireAdminPermission).mockResolvedValue({ ok: true, user: { id: 'op1' } } as never)
   // 트랜잭션 콜백에 같은 mock 클라이언트를 넘긴다
   p.$transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(prisma))
   // 실제 DB 처럼 기존 행에 변경분을 덮어쓴 결과를 돌려준다
@@ -76,6 +76,7 @@ describe('PATCH — 공개/가격/과금 모드', () => {
       expect.anything()
     )
     expect(invalidateDeckReleaseCache).toHaveBeenCalled()
+    expect(requireAdminPermission).toHaveBeenCalledWith('BILLING')
   })
 
   it('Serializable 트랜잭션 안에서 판정·저장한다', async () => {

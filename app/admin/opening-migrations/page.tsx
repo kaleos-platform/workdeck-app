@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { mfaStepUpPath } from '@/lib/auth/mfa-policy'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { listOpeningMigrationJobs } from '@/lib/admin/opening-migrations'
 import { OpeningMigrationsQueue } from '@/components/admin/opening-migrations-queue'
 import type { OpeningMigrationJobRow } from '@/components/admin/opening-migrations-queue'
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminOpeningMigrationsPage() {
   // layout 가드와 별개로 연락처 조각을 복호화하는 페이지라 한 번 더 확정 검증한다
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('OPENING_MIGRATIONS')
   if (!auth.ok && auth.reason === 'MFA_REQUIRED')
     redirect(mfaStepUpPath('/admin/opening-migrations'))
   if (!auth.ok) notFound()

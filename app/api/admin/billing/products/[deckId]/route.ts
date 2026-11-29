@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { invalidateDeckReleaseCache, isDeckSellable } from '@/lib/billing/deck-release'
@@ -23,7 +23,7 @@ const patchSchema = z
 // paidActivatedAt: SUBSCRIPTION 전환 시 COALESCE(기존값, now()), FREE_BETA 복귀 시 값 보존(null로 지우지 않음).
 // CLI의 CASE WHEN ... ELSE "paidActivatedAt" END 그대로 — 값을 지우면 재전환 시 유예 14일이 재시작되어 버림.
 export async function PATCH(request: Request, { params }: { params: Promise<{ deckId: string }> }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('BILLING')
   if (!auth.ok) return auth.response
 
   const { deckId } = await params

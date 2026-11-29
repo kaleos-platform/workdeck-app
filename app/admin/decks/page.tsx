@@ -1,10 +1,10 @@
 import { notFound, redirect } from 'next/navigation'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { mfaStepUpPath } from '@/lib/auth/mfa-policy'
 import { DeckManagement } from '@/components/admin/deck-management'
 
 export default async function AdminDecksPage() {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('DECKS')
   if (!auth.ok && auth.reason === 'MFA_REQUIRED') redirect(mfaStepUpPath('/admin/decks'))
   if (!auth.ok) notFound()
 

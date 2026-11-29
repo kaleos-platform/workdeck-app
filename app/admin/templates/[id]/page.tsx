@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { prisma } from '@/lib/prisma'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { mfaStepUpPath } from '@/lib/auth/mfa-policy'
 import { TemplateBlockEditor } from '@/components/admin/template-block-editor'
 
@@ -11,7 +11,7 @@ type Params = { params: Promise<{ id: string }> }
 
 export default async function AdminTemplateDetailPage({ params }: Params) {
   // layout 과 page 는 병렬로 렌더되므로 layout 의 가드가 이 페이지의 prisma 읽기를 막아주지 않는다 — 자체 가드.
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   const { id } = await params
   if (!auth.ok && auth.reason === 'MFA_REQUIRED') redirect(mfaStepUpPath(`/admin/templates/${id}`))
   if (!auth.ok) notFound()

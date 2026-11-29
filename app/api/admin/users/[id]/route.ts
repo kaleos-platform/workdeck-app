@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { getVerifiedTotpUserIds } from '@/lib/admin/mfa-status'
@@ -8,7 +8,7 @@ import { Prisma } from '@/generated/prisma/client'
 
 // GET /api/admin/users/[id] — 사용자 상세 (Space 멤버십·설치 deck·구독상태·Supabase Auth 상태)
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
 
   const { id } = await params
@@ -91,7 +91,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
 // DELETE /api/admin/users/[id] — 계정 삭제 (5단계 절차, AdminAuditLog 선기록)
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
 
   const { id } = await params

@@ -13948,6 +13948,7 @@ export const UserScalarFieldEnum = {
   name: 'name',
   avatarUrl: 'avatarUrl',
   platformRole: 'platformRole',
+  adminPermissions: 'adminPermissions',
   mfaRequired: 'mfaRequired',
   signupSource: 'signupSource',
   createdAt: 'createdAt',
@@ -17116,6 +17117,20 @@ export type EnumPlatformRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
  * Reference to a field of type 'PlatformRole[]'
  */
 export type ListEnumPlatformRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlatformRole[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AdminPermission[]'
+ */
+export type ListEnumAdminPermissionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminPermission[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AdminPermission'
+ */
+export type EnumAdminPermissionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminPermission'>
     
 
 
