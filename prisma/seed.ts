@@ -29,6 +29,7 @@ async function main() {
     { id: 'hiring-posts', name: '공고 제작', isActive: false },
     { id: 'hiring-applicants', name: '지원자 관리', isActive: false },
     { id: 'recruiting', name: '모집 관리', isActive: true },
+    { id: 'inquiry', name: '문의 관리', isActive: true },
   ]
 
   for (const app of deckApps) {

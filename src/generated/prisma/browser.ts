@@ -934,3 +934,38 @@ export type UserFeedbackAttachment = Prisma.UserFeedbackAttachmentModel
  * 
  */
 export type FeedbackFileDeletion = Prisma.FeedbackFileDeletionModel
+/**
+ * Model InquiryForm
+ * 
+ */
+export type InquiryForm = Prisma.InquiryFormModel
+/**
+ * Model InquirySettings
+ * 
+ */
+export type InquirySettings = Prisma.InquirySettingsModel
+/**
+ * Model InquiryBrandSetting
+ * 
+ */
+export type InquiryBrandSetting = Prisma.InquiryBrandSettingModel
+/**
+ * Model InquiryFollowupLog
+ * 
+ */
+export type InquiryFollowupLog = Prisma.InquiryFollowupLogModel
+/**
+ * Model InquiryMailbox
+ * 
+ */
+export type InquiryMailbox = Prisma.InquiryMailboxModel
+/**
+ * Model InquiryConversation
+ * 
+ */
+export type InquiryConversation = Prisma.InquiryConversationModel
+/**
+ * Model InquiryMessage
+ * 
+ */
+export type InquiryMessage = Prisma.InquiryMessageModel

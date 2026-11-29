@@ -203,6 +203,9 @@ export type BrandWhereInput = {
   productionRuns?: Prisma.ProductionRunListRelationFilter
   brandProfiles?: Prisma.BrandProfileListRelationFilter
   salesProducts?: Prisma.ProductListRelationFilter
+  inquiryForms?: Prisma.InquiryFormListRelationFilter
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingListRelationFilter
+  inquiryConversations?: Prisma.InquiryConversationListRelationFilter
 }
 
 export type BrandOrderByWithRelationInput = {
@@ -218,6 +221,9 @@ export type BrandOrderByWithRelationInput = {
   productionRuns?: Prisma.ProductionRunOrderByRelationAggregateInput
   brandProfiles?: Prisma.BrandProfileOrderByRelationAggregateInput
   salesProducts?: Prisma.ProductOrderByRelationAggregateInput
+  inquiryForms?: Prisma.InquiryFormOrderByRelationAggregateInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingOrderByRelationAggregateInput
+  inquiryConversations?: Prisma.InquiryConversationOrderByRelationAggregateInput
 }
 
 export type BrandWhereUniqueInput = Prisma.AtLeast<{
@@ -237,6 +243,9 @@ export type BrandWhereUniqueInput = Prisma.AtLeast<{
   productionRuns?: Prisma.ProductionRunListRelationFilter
   brandProfiles?: Prisma.BrandProfileListRelationFilter
   salesProducts?: Prisma.ProductListRelationFilter
+  inquiryForms?: Prisma.InquiryFormListRelationFilter
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingListRelationFilter
+  inquiryConversations?: Prisma.InquiryConversationListRelationFilter
 }, "id" | "spaceId_name">
 
 export type BrandOrderByWithAggregationInput = {
@@ -277,6 +286,9 @@ export type BrandCreateInput = {
   productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutBrandInput
   brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutBrandInput
   salesProducts?: Prisma.ProductCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutBrandInput
 }
 
 export type BrandUncheckedCreateInput = {
@@ -291,6 +303,9 @@ export type BrandUncheckedCreateInput = {
   productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutBrandInput
   brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutBrandInput
   salesProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutBrandInput
 }
 
 export type BrandUpdateInput = {
@@ -305,6 +320,9 @@ export type BrandUpdateInput = {
   productionRuns?: Prisma.ProductionRunUpdateManyWithoutBrandNestedInput
   brandProfiles?: Prisma.BrandProfileUpdateManyWithoutBrandNestedInput
   salesProducts?: Prisma.ProductUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandUncheckedUpdateInput = {
@@ -319,6 +337,9 @@ export type BrandUncheckedUpdateInput = {
   productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutBrandNestedInput
   brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutBrandNestedInput
   salesProducts?: Prisma.ProductUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandCreateManyInput = {
@@ -506,6 +527,54 @@ export type BrandUpdateOneWithoutBrandProfilesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BrandUpdateToOneWithWhereWithoutBrandProfilesInput, Prisma.BrandUpdateWithoutBrandProfilesInput>, Prisma.BrandUncheckedUpdateWithoutBrandProfilesInput>
 }
 
+export type BrandCreateNestedOneWithoutInquiryFormsInput = {
+  create?: Prisma.XOR<Prisma.BrandCreateWithoutInquiryFormsInput, Prisma.BrandUncheckedCreateWithoutInquiryFormsInput>
+  connectOrCreate?: Prisma.BrandCreateOrConnectWithoutInquiryFormsInput
+  connect?: Prisma.BrandWhereUniqueInput
+}
+
+export type BrandUpdateOneWithoutInquiryFormsNestedInput = {
+  create?: Prisma.XOR<Prisma.BrandCreateWithoutInquiryFormsInput, Prisma.BrandUncheckedCreateWithoutInquiryFormsInput>
+  connectOrCreate?: Prisma.BrandCreateOrConnectWithoutInquiryFormsInput
+  upsert?: Prisma.BrandUpsertWithoutInquiryFormsInput
+  disconnect?: Prisma.BrandWhereInput | boolean
+  delete?: Prisma.BrandWhereInput | boolean
+  connect?: Prisma.BrandWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BrandUpdateToOneWithWhereWithoutInquiryFormsInput, Prisma.BrandUpdateWithoutInquiryFormsInput>, Prisma.BrandUncheckedUpdateWithoutInquiryFormsInput>
+}
+
+export type BrandCreateNestedOneWithoutInquiryBrandSettingsInput = {
+  create?: Prisma.XOR<Prisma.BrandCreateWithoutInquiryBrandSettingsInput, Prisma.BrandUncheckedCreateWithoutInquiryBrandSettingsInput>
+  connectOrCreate?: Prisma.BrandCreateOrConnectWithoutInquiryBrandSettingsInput
+  connect?: Prisma.BrandWhereUniqueInput
+}
+
+export type BrandUpdateOneWithoutInquiryBrandSettingsNestedInput = {
+  create?: Prisma.XOR<Prisma.BrandCreateWithoutInquiryBrandSettingsInput, Prisma.BrandUncheckedCreateWithoutInquiryBrandSettingsInput>
+  connectOrCreate?: Prisma.BrandCreateOrConnectWithoutInquiryBrandSettingsInput
+  upsert?: Prisma.BrandUpsertWithoutInquiryBrandSettingsInput
+  disconnect?: Prisma.BrandWhereInput | boolean
+  delete?: Prisma.BrandWhereInput | boolean
+  connect?: Prisma.BrandWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BrandUpdateToOneWithWhereWithoutInquiryBrandSettingsInput, Prisma.BrandUpdateWithoutInquiryBrandSettingsInput>, Prisma.BrandUncheckedUpdateWithoutInquiryBrandSettingsInput>
+}
+
+export type BrandCreateNestedOneWithoutInquiryConversationsInput = {
+  create?: Prisma.XOR<Prisma.BrandCreateWithoutInquiryConversationsInput, Prisma.BrandUncheckedCreateWithoutInquiryConversationsInput>
+  connectOrCreate?: Prisma.BrandCreateOrConnectWithoutInquiryConversationsInput
+  connect?: Prisma.BrandWhereUniqueInput
+}
+
+export type BrandUpdateOneWithoutInquiryConversationsNestedInput = {
+  create?: Prisma.XOR<Prisma.BrandCreateWithoutInquiryConversationsInput, Prisma.BrandUncheckedCreateWithoutInquiryConversationsInput>
+  connectOrCreate?: Prisma.BrandCreateOrConnectWithoutInquiryConversationsInput
+  upsert?: Prisma.BrandUpsertWithoutInquiryConversationsInput
+  disconnect?: Prisma.BrandWhereInput | boolean
+  delete?: Prisma.BrandWhereInput | boolean
+  connect?: Prisma.BrandWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BrandUpdateToOneWithWhereWithoutInquiryConversationsInput, Prisma.BrandUpdateWithoutInquiryConversationsInput>, Prisma.BrandUncheckedUpdateWithoutInquiryConversationsInput>
+}
+
 export type BrandCreateWithoutSpaceInput = {
   id?: string
   name: string
@@ -517,6 +586,9 @@ export type BrandCreateWithoutSpaceInput = {
   productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutBrandInput
   brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutBrandInput
   salesProducts?: Prisma.ProductCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutBrandInput
 }
 
 export type BrandUncheckedCreateWithoutSpaceInput = {
@@ -530,6 +602,9 @@ export type BrandUncheckedCreateWithoutSpaceInput = {
   productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutBrandInput
   brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutBrandInput
   salesProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutBrandInput
 }
 
 export type BrandCreateOrConnectWithoutSpaceInput = {
@@ -582,6 +657,9 @@ export type BrandCreateWithoutProductsInput = {
   productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutBrandInput
   brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutBrandInput
   salesProducts?: Prisma.ProductCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutBrandInput
 }
 
 export type BrandUncheckedCreateWithoutProductsInput = {
@@ -595,6 +673,9 @@ export type BrandUncheckedCreateWithoutProductsInput = {
   productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutBrandInput
   brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutBrandInput
   salesProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutBrandInput
 }
 
 export type BrandCreateOrConnectWithoutProductsInput = {
@@ -624,6 +705,9 @@ export type BrandUpdateWithoutProductsInput = {
   productionRuns?: Prisma.ProductionRunUpdateManyWithoutBrandNestedInput
   brandProfiles?: Prisma.BrandProfileUpdateManyWithoutBrandNestedInput
   salesProducts?: Prisma.ProductUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandUncheckedUpdateWithoutProductsInput = {
@@ -637,6 +721,9 @@ export type BrandUncheckedUpdateWithoutProductsInput = {
   productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutBrandNestedInput
   brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutBrandNestedInput
   salesProducts?: Prisma.ProductUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandCreateWithoutProductionRunsInput = {
@@ -650,6 +737,9 @@ export type BrandCreateWithoutProductionRunsInput = {
   products?: Prisma.InvProductCreateNestedManyWithoutBrandInput
   brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutBrandInput
   salesProducts?: Prisma.ProductCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutBrandInput
 }
 
 export type BrandUncheckedCreateWithoutProductionRunsInput = {
@@ -663,6 +753,9 @@ export type BrandUncheckedCreateWithoutProductionRunsInput = {
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
   brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutBrandInput
   salesProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutBrandInput
 }
 
 export type BrandCreateOrConnectWithoutProductionRunsInput = {
@@ -692,6 +785,9 @@ export type BrandUpdateWithoutProductionRunsInput = {
   products?: Prisma.InvProductUpdateManyWithoutBrandNestedInput
   brandProfiles?: Prisma.BrandProfileUpdateManyWithoutBrandNestedInput
   salesProducts?: Prisma.ProductUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandUncheckedUpdateWithoutProductionRunsInput = {
@@ -705,6 +801,9 @@ export type BrandUncheckedUpdateWithoutProductionRunsInput = {
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
   brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutBrandNestedInput
   salesProducts?: Prisma.ProductUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandCreateWithoutSalesProductsInput = {
@@ -718,6 +817,9 @@ export type BrandCreateWithoutSalesProductsInput = {
   products?: Prisma.InvProductCreateNestedManyWithoutBrandInput
   productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutBrandInput
   brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutBrandInput
 }
 
 export type BrandUncheckedCreateWithoutSalesProductsInput = {
@@ -731,6 +833,9 @@ export type BrandUncheckedCreateWithoutSalesProductsInput = {
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
   productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutBrandInput
   brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutBrandInput
 }
 
 export type BrandCreateOrConnectWithoutSalesProductsInput = {
@@ -760,6 +865,9 @@ export type BrandUpdateWithoutSalesProductsInput = {
   products?: Prisma.InvProductUpdateManyWithoutBrandNestedInput
   productionRuns?: Prisma.ProductionRunUpdateManyWithoutBrandNestedInput
   brandProfiles?: Prisma.BrandProfileUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandUncheckedUpdateWithoutSalesProductsInput = {
@@ -773,6 +881,9 @@ export type BrandUncheckedUpdateWithoutSalesProductsInput = {
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
   productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutBrandNestedInput
   brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandCreateWithoutBrandProfilesInput = {
@@ -786,6 +897,9 @@ export type BrandCreateWithoutBrandProfilesInput = {
   products?: Prisma.InvProductCreateNestedManyWithoutBrandInput
   productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutBrandInput
   salesProducts?: Prisma.ProductCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutBrandInput
 }
 
 export type BrandUncheckedCreateWithoutBrandProfilesInput = {
@@ -799,6 +913,9 @@ export type BrandUncheckedCreateWithoutBrandProfilesInput = {
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
   productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutBrandInput
   salesProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutBrandInput
 }
 
 export type BrandCreateOrConnectWithoutBrandProfilesInput = {
@@ -828,6 +945,9 @@ export type BrandUpdateWithoutBrandProfilesInput = {
   products?: Prisma.InvProductUpdateManyWithoutBrandNestedInput
   productionRuns?: Prisma.ProductionRunUpdateManyWithoutBrandNestedInput
   salesProducts?: Prisma.ProductUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandUncheckedUpdateWithoutBrandProfilesInput = {
@@ -841,6 +961,249 @@ export type BrandUncheckedUpdateWithoutBrandProfilesInput = {
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
   productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutBrandNestedInput
   salesProducts?: Prisma.ProductUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutBrandNestedInput
+}
+
+export type BrandCreateWithoutInquiryFormsInput = {
+  id?: string
+  name: string
+  logoUrl?: string | null
+  memo?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
+  products?: Prisma.InvProductCreateNestedManyWithoutBrandInput
+  productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutBrandInput
+  brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutBrandInput
+  salesProducts?: Prisma.ProductCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutBrandInput
+}
+
+export type BrandUncheckedCreateWithoutInquiryFormsInput = {
+  id?: string
+  spaceId: string
+  name: string
+  logoUrl?: string | null
+  memo?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
+  productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutBrandInput
+  brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutBrandInput
+  salesProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutBrandInput
+}
+
+export type BrandCreateOrConnectWithoutInquiryFormsInput = {
+  where: Prisma.BrandWhereUniqueInput
+  create: Prisma.XOR<Prisma.BrandCreateWithoutInquiryFormsInput, Prisma.BrandUncheckedCreateWithoutInquiryFormsInput>
+}
+
+export type BrandUpsertWithoutInquiryFormsInput = {
+  update: Prisma.XOR<Prisma.BrandUpdateWithoutInquiryFormsInput, Prisma.BrandUncheckedUpdateWithoutInquiryFormsInput>
+  create: Prisma.XOR<Prisma.BrandCreateWithoutInquiryFormsInput, Prisma.BrandUncheckedCreateWithoutInquiryFormsInput>
+  where?: Prisma.BrandWhereInput
+}
+
+export type BrandUpdateToOneWithWhereWithoutInquiryFormsInput = {
+  where?: Prisma.BrandWhereInput
+  data: Prisma.XOR<Prisma.BrandUpdateWithoutInquiryFormsInput, Prisma.BrandUncheckedUpdateWithoutInquiryFormsInput>
+}
+
+export type BrandUpdateWithoutInquiryFormsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
+  products?: Prisma.InvProductUpdateManyWithoutBrandNestedInput
+  productionRuns?: Prisma.ProductionRunUpdateManyWithoutBrandNestedInput
+  brandProfiles?: Prisma.BrandProfileUpdateManyWithoutBrandNestedInput
+  salesProducts?: Prisma.ProductUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutBrandNestedInput
+}
+
+export type BrandUncheckedUpdateWithoutInquiryFormsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
+  productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutBrandNestedInput
+  brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutBrandNestedInput
+  salesProducts?: Prisma.ProductUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutBrandNestedInput
+}
+
+export type BrandCreateWithoutInquiryBrandSettingsInput = {
+  id?: string
+  name: string
+  logoUrl?: string | null
+  memo?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
+  products?: Prisma.InvProductCreateNestedManyWithoutBrandInput
+  productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutBrandInput
+  brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutBrandInput
+  salesProducts?: Prisma.ProductCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutBrandInput
+}
+
+export type BrandUncheckedCreateWithoutInquiryBrandSettingsInput = {
+  id?: string
+  spaceId: string
+  name: string
+  logoUrl?: string | null
+  memo?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
+  productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutBrandInput
+  brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutBrandInput
+  salesProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutBrandInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutBrandInput
+}
+
+export type BrandCreateOrConnectWithoutInquiryBrandSettingsInput = {
+  where: Prisma.BrandWhereUniqueInput
+  create: Prisma.XOR<Prisma.BrandCreateWithoutInquiryBrandSettingsInput, Prisma.BrandUncheckedCreateWithoutInquiryBrandSettingsInput>
+}
+
+export type BrandUpsertWithoutInquiryBrandSettingsInput = {
+  update: Prisma.XOR<Prisma.BrandUpdateWithoutInquiryBrandSettingsInput, Prisma.BrandUncheckedUpdateWithoutInquiryBrandSettingsInput>
+  create: Prisma.XOR<Prisma.BrandCreateWithoutInquiryBrandSettingsInput, Prisma.BrandUncheckedCreateWithoutInquiryBrandSettingsInput>
+  where?: Prisma.BrandWhereInput
+}
+
+export type BrandUpdateToOneWithWhereWithoutInquiryBrandSettingsInput = {
+  where?: Prisma.BrandWhereInput
+  data: Prisma.XOR<Prisma.BrandUpdateWithoutInquiryBrandSettingsInput, Prisma.BrandUncheckedUpdateWithoutInquiryBrandSettingsInput>
+}
+
+export type BrandUpdateWithoutInquiryBrandSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
+  products?: Prisma.InvProductUpdateManyWithoutBrandNestedInput
+  productionRuns?: Prisma.ProductionRunUpdateManyWithoutBrandNestedInput
+  brandProfiles?: Prisma.BrandProfileUpdateManyWithoutBrandNestedInput
+  salesProducts?: Prisma.ProductUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutBrandNestedInput
+}
+
+export type BrandUncheckedUpdateWithoutInquiryBrandSettingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
+  productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutBrandNestedInput
+  brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutBrandNestedInput
+  salesProducts?: Prisma.ProductUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutBrandNestedInput
+}
+
+export type BrandCreateWithoutInquiryConversationsInput = {
+  id?: string
+  name: string
+  logoUrl?: string | null
+  memo?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
+  products?: Prisma.InvProductCreateNestedManyWithoutBrandInput
+  productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutBrandInput
+  brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutBrandInput
+  salesProducts?: Prisma.ProductCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutBrandInput
+}
+
+export type BrandUncheckedCreateWithoutInquiryConversationsInput = {
+  id?: string
+  spaceId: string
+  name: string
+  logoUrl?: string | null
+  memo?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
+  productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutBrandInput
+  brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutBrandInput
+  salesProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBrandInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutBrandInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutBrandInput
+}
+
+export type BrandCreateOrConnectWithoutInquiryConversationsInput = {
+  where: Prisma.BrandWhereUniqueInput
+  create: Prisma.XOR<Prisma.BrandCreateWithoutInquiryConversationsInput, Prisma.BrandUncheckedCreateWithoutInquiryConversationsInput>
+}
+
+export type BrandUpsertWithoutInquiryConversationsInput = {
+  update: Prisma.XOR<Prisma.BrandUpdateWithoutInquiryConversationsInput, Prisma.BrandUncheckedUpdateWithoutInquiryConversationsInput>
+  create: Prisma.XOR<Prisma.BrandCreateWithoutInquiryConversationsInput, Prisma.BrandUncheckedCreateWithoutInquiryConversationsInput>
+  where?: Prisma.BrandWhereInput
+}
+
+export type BrandUpdateToOneWithWhereWithoutInquiryConversationsInput = {
+  where?: Prisma.BrandWhereInput
+  data: Prisma.XOR<Prisma.BrandUpdateWithoutInquiryConversationsInput, Prisma.BrandUncheckedUpdateWithoutInquiryConversationsInput>
+}
+
+export type BrandUpdateWithoutInquiryConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
+  products?: Prisma.InvProductUpdateManyWithoutBrandNestedInput
+  productionRuns?: Prisma.ProductionRunUpdateManyWithoutBrandNestedInput
+  brandProfiles?: Prisma.BrandProfileUpdateManyWithoutBrandNestedInput
+  salesProducts?: Prisma.ProductUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutBrandNestedInput
+}
+
+export type BrandUncheckedUpdateWithoutInquiryConversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
+  productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutBrandNestedInput
+  brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutBrandNestedInput
+  salesProducts?: Prisma.ProductUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandCreateManySpaceInput = {
@@ -863,6 +1226,9 @@ export type BrandUpdateWithoutSpaceInput = {
   productionRuns?: Prisma.ProductionRunUpdateManyWithoutBrandNestedInput
   brandProfiles?: Prisma.BrandProfileUpdateManyWithoutBrandNestedInput
   salesProducts?: Prisma.ProductUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandUncheckedUpdateWithoutSpaceInput = {
@@ -876,6 +1242,9 @@ export type BrandUncheckedUpdateWithoutSpaceInput = {
   productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutBrandNestedInput
   brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutBrandNestedInput
   salesProducts?: Prisma.ProductUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutBrandNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandUncheckedUpdateManyWithoutSpaceInput = {
@@ -897,6 +1266,9 @@ export type BrandCountOutputType = {
   productionRuns: number
   brandProfiles: number
   salesProducts: number
+  inquiryForms: number
+  inquiryBrandSettings: number
+  inquiryConversations: number
 }
 
 export type BrandCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -904,6 +1276,9 @@ export type BrandCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   productionRuns?: boolean | BrandCountOutputTypeCountProductionRunsArgs
   brandProfiles?: boolean | BrandCountOutputTypeCountBrandProfilesArgs
   salesProducts?: boolean | BrandCountOutputTypeCountSalesProductsArgs
+  inquiryForms?: boolean | BrandCountOutputTypeCountInquiryFormsArgs
+  inquiryBrandSettings?: boolean | BrandCountOutputTypeCountInquiryBrandSettingsArgs
+  inquiryConversations?: boolean | BrandCountOutputTypeCountInquiryConversationsArgs
 }
 
 /**
@@ -944,6 +1319,27 @@ export type BrandCountOutputTypeCountSalesProductsArgs<ExtArgs extends runtime.T
   where?: Prisma.ProductWhereInput
 }
 
+/**
+ * BrandCountOutputType without action
+ */
+export type BrandCountOutputTypeCountInquiryFormsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InquiryFormWhereInput
+}
+
+/**
+ * BrandCountOutputType without action
+ */
+export type BrandCountOutputTypeCountInquiryBrandSettingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InquiryBrandSettingWhereInput
+}
+
+/**
+ * BrandCountOutputType without action
+ */
+export type BrandCountOutputTypeCountInquiryConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InquiryConversationWhereInput
+}
+
 
 export type BrandSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -958,6 +1354,9 @@ export type BrandSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   productionRuns?: boolean | Prisma.Brand$productionRunsArgs<ExtArgs>
   brandProfiles?: boolean | Prisma.Brand$brandProfilesArgs<ExtArgs>
   salesProducts?: boolean | Prisma.Brand$salesProductsArgs<ExtArgs>
+  inquiryForms?: boolean | Prisma.Brand$inquiryFormsArgs<ExtArgs>
+  inquiryBrandSettings?: boolean | Prisma.Brand$inquiryBrandSettingsArgs<ExtArgs>
+  inquiryConversations?: boolean | Prisma.Brand$inquiryConversationsArgs<ExtArgs>
   _count?: boolean | Prisma.BrandCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["brand"]>
 
@@ -1000,6 +1399,9 @@ export type BrandInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   productionRuns?: boolean | Prisma.Brand$productionRunsArgs<ExtArgs>
   brandProfiles?: boolean | Prisma.Brand$brandProfilesArgs<ExtArgs>
   salesProducts?: boolean | Prisma.Brand$salesProductsArgs<ExtArgs>
+  inquiryForms?: boolean | Prisma.Brand$inquiryFormsArgs<ExtArgs>
+  inquiryBrandSettings?: boolean | Prisma.Brand$inquiryBrandSettingsArgs<ExtArgs>
+  inquiryConversations?: boolean | Prisma.Brand$inquiryConversationsArgs<ExtArgs>
   _count?: boolean | Prisma.BrandCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BrandIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1017,6 +1419,9 @@ export type $BrandPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     productionRuns: Prisma.$ProductionRunPayload<ExtArgs>[]
     brandProfiles: Prisma.$BrandProfilePayload<ExtArgs>[]
     salesProducts: Prisma.$ProductPayload<ExtArgs>[]
+    inquiryForms: Prisma.$InquiryFormPayload<ExtArgs>[]
+    inquiryBrandSettings: Prisma.$InquiryBrandSettingPayload<ExtArgs>[]
+    inquiryConversations: Prisma.$InquiryConversationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1425,6 +1830,9 @@ export interface Prisma__BrandClient<T, Null = never, ExtArgs extends runtime.Ty
   productionRuns<T extends Prisma.Brand$productionRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Brand$productionRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductionRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   brandProfiles<T extends Prisma.Brand$brandProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Brand$brandProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BrandProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salesProducts<T extends Prisma.Brand$salesProductsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Brand$salesProductsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inquiryForms<T extends Prisma.Brand$inquiryFormsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Brand$inquiryFormsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryFormPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inquiryBrandSettings<T extends Prisma.Brand$inquiryBrandSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Brand$inquiryBrandSettingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryBrandSettingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inquiryConversations<T extends Prisma.Brand$inquiryConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Brand$inquiryConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1950,6 +2358,78 @@ export type Brand$salesProductsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.ProductScalarFieldEnum | Prisma.ProductScalarFieldEnum[]
+}
+
+/**
+ * Brand.inquiryForms
+ */
+export type Brand$inquiryFormsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryForm
+   */
+  select?: Prisma.InquiryFormSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryForm
+   */
+  omit?: Prisma.InquiryFormOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryFormInclude<ExtArgs> | null
+  where?: Prisma.InquiryFormWhereInput
+  orderBy?: Prisma.InquiryFormOrderByWithRelationInput | Prisma.InquiryFormOrderByWithRelationInput[]
+  cursor?: Prisma.InquiryFormWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InquiryFormScalarFieldEnum | Prisma.InquiryFormScalarFieldEnum[]
+}
+
+/**
+ * Brand.inquiryBrandSettings
+ */
+export type Brand$inquiryBrandSettingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryBrandSetting
+   */
+  select?: Prisma.InquiryBrandSettingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryBrandSetting
+   */
+  omit?: Prisma.InquiryBrandSettingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryBrandSettingInclude<ExtArgs> | null
+  where?: Prisma.InquiryBrandSettingWhereInput
+  orderBy?: Prisma.InquiryBrandSettingOrderByWithRelationInput | Prisma.InquiryBrandSettingOrderByWithRelationInput[]
+  cursor?: Prisma.InquiryBrandSettingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InquiryBrandSettingScalarFieldEnum | Prisma.InquiryBrandSettingScalarFieldEnum[]
+}
+
+/**
+ * Brand.inquiryConversations
+ */
+export type Brand$inquiryConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryConversation
+   */
+  select?: Prisma.InquiryConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryConversation
+   */
+  omit?: Prisma.InquiryConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryConversationInclude<ExtArgs> | null
+  where?: Prisma.InquiryConversationWhereInput
+  orderBy?: Prisma.InquiryConversationOrderByWithRelationInput | Prisma.InquiryConversationOrderByWithRelationInput[]
+  cursor?: Prisma.InquiryConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InquiryConversationScalarFieldEnum | Prisma.InquiryConversationScalarFieldEnum[]
 }
 
 /**
