@@ -1,0 +1,323 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": -30,
+      "text": "폼 관리 /d/inquiry/forms — ADMIN 이상",
+      "fontSize": 16,
+      "id": "e1"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 330,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e2"
+    },
+    {
+      "type": "rectangle",
+      "x": 12,
+      "y": 12,
+      "width": 150,
+      "height": 306,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "label": {
+        "text": "사이드바\n\n문의 관리\n  문의함\n  ▸ 폼 관리\n  응대 설정",
+        "fontSize": 12
+      },
+      "id": "e3"
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 18,
+      "text": "폼 관리",
+      "fontSize": 22,
+      "id": "e4"
+    },
+    {
+      "type": "rectangle",
+      "x": 772,
+      "y": 14,
+      "width": 116,
+      "height": 34,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⑮ Button [새 폼]",
+        "fontSize": 11
+      },
+      "id": "e5"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 64,
+      "width": 708,
+      "height": 30,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e6"
+    },
+    {
+      "type": "text",
+      "x": 188,
+      "y": 71,
+      "text": "⑮ 폼 이름",
+      "fontSize": 12,
+      "id": "e7"
+    },
+    {
+      "type": "text",
+      "x": 360,
+      "y": 71,
+      "text": "브랜드",
+      "fontSize": 12,
+      "id": "e8"
+    },
+    {
+      "type": "text",
+      "x": 450,
+      "y": 71,
+      "text": "상태",
+      "fontSize": 12,
+      "id": "e9"
+    },
+    {
+      "type": "text",
+      "x": 530,
+      "y": 71,
+      "text": "최근 30일 접수",
+      "fontSize": 12,
+      "id": "e10"
+    },
+    {
+      "type": "text",
+      "x": 690,
+      "y": 71,
+      "text": "삽입 코드",
+      "fontSize": 12,
+      "id": "e11"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 98,
+      "width": 708,
+      "height": 32.5,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e12"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 130.5,
+      "width": 708,
+      "height": 32.5,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e13"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 163,
+      "width": 708,
+      "height": 32.5,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e14"
+    },
+    {
+      "type": "text",
+      "x": 188,
+      "y": 103,
+      "text": "미닝랩 기본 문의\n\n교육키트 견적\n\n크림드 입점 문의",
+      "fontSize": 12,
+      "id": "e15"
+    },
+    {
+      "type": "text",
+      "x": 360,
+      "y": 103,
+      "text": "미닝랩\n\n미닝랩\n\n크림드",
+      "fontSize": 12,
+      "id": "e16"
+    },
+    {
+      "type": "text",
+      "x": 450,
+      "y": 103,
+      "text": "사용\n\n사용\n\n중지",
+      "fontSize": 12,
+      "id": "e17"
+    },
+    {
+      "type": "text",
+      "x": 530,
+      "y": 103,
+      "text": "23건\n\n9건\n\n0건",
+      "fontSize": 12,
+      "id": "e18"
+    },
+    {
+      "type": "text",
+      "x": 690,
+      "y": 103,
+      "text": "[삽입 코드 복사]\n\n[삽입 코드 복사]\n\n[삽입 코드 복사]",
+      "fontSize": 12,
+      "id": "e19"
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 206,
+      "text": "Table · Badge(사용/중지) · Button. 줄 클릭 → 편집 페이지",
+      "fontSize": 11,
+      "id": "e20"
+    },
+    {
+      "type": "text",
+      "x": 0,
+      "y": 390,
+      "text": "폼 편집 /d/inquiry/forms/[id]",
+      "fontSize": 16,
+      "id": "e21"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 420,
+      "width": 900,
+      "height": 570,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e22"
+    },
+    {
+      "type": "rectangle",
+      "x": 12,
+      "y": 432,
+      "width": 876,
+      "height": 84,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⑰ 삽입 코드 (맨 위 고정 카드)\n<script> 한 줄  [복사]    ·    단독 링크 /f/3f8a-… [복사]\nsource 값 안내: 삽입한 페이지를 구분하는 값(예: meaninglab-site)",
+        "fontSize": 12
+      },
+      "id": "e23"
+    },
+    {
+      "type": "rectangle",
+      "x": 12,
+      "y": 528,
+      "width": 430,
+      "height": 56,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⑯ 기본 정보 — Input 폼 이름 · Select 브랜드",
+        "fontSize": 12
+      },
+      "id": "e24"
+    },
+    {
+      "type": "rectangle",
+      "x": 12,
+      "y": 592,
+      "width": 430,
+      "height": 84,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "항목 — 연락처 Switch ● 필수 ☑\n회사 Switch ● 필수 ☐ · 기관명 Switch ○",
+        "fontSize": 12
+      },
+      "id": "e25"
+    },
+    {
+      "type": "rectangle",
+      "x": 12,
+      "y": 684,
+      "width": 430,
+      "height": 124,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "추가 질문 (최대 8개, 드래그 순서)\n⋮⋮ 희망 수량 · Select 숫자 · 필수 ☐\n⋮⋮ 회사 소개서 받기 · Select 체크박스\n[+ 질문 추가]  (선택지 유형은 선택지 입력)",
+        "fontSize": 12
+      },
+      "id": "e26"
+    },
+    {
+      "type": "rectangle",
+      "x": 12,
+      "y": 816,
+      "width": 430,
+      "height": 72,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "머리말 — Textarea",
+        "fontSize": 12
+      },
+      "id": "e27"
+    },
+    {
+      "type": "rectangle",
+      "x": 12,
+      "y": 896,
+      "width": 430,
+      "height": 72,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "완료 문구 — Textarea (마크다운)",
+        "fontSize": 12
+      },
+      "id": "e28"
+    },
+    {
+      "type": "rectangle",
+      "x": 458,
+      "y": 528,
+      "width": 430,
+      "height": 440,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⑯ 미리보기 — iframe (실제 폼)",
+        "fontSize": 12
+      },
+      "id": "e29"
+    },
+    {
+      "type": "rectangle",
+      "x": 474,
+      "y": 570,
+      "width": 398,
+      "height": 386,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "미닝랩 문의하기\n\n[머리말]\n이름 · 이메일\n연락처 · 회사 · 기관명\n희망 수량 · 회사 소개서 받기\n문의 내용\n☐ 동의     [보내기]",
+        "fontSize": 12
+      },
+      "id": "e30"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
