@@ -21,7 +21,11 @@ export const inquiryQuestionSchema = z.discriminatedUnion('type', [
   z.object({
     ...questionBase,
     type: z.literal('select'),
-    options: z.array(z.string().trim().min(1).max(100)).min(2).max(20),
+    options: z
+      .array(z.string().trim().min(1).max(100))
+      .min(2)
+      .max(20)
+      .refine((o) => new Set(o).size === o.length, { message: '선택지가 중복되었습니다' }),
   }),
   z.object({ ...questionBase, type: z.literal('checkbox') }),
 ])

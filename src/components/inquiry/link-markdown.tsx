@@ -11,8 +11,9 @@ export function LinkMarkdown({ text, className }: { text: string; className?: st
               <a
                 key={j}
                 href={part.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...(part.href.startsWith('mailto:')
+                  ? {}
+                  : { target: '_blank', rel: 'noopener noreferrer' })}
                 className="text-primary underline underline-offset-2"
               >
                 {part.text}

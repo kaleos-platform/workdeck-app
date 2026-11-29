@@ -9,6 +9,8 @@ type Params = { params: Promise<{ id: string }> }
 export async function GET(_req: NextRequest, { params }: Params) {
   const resolved = await resolveDeckContext(INQUIRY_DECK_ID)
   if ('error' in resolved) return resolved.error
+  const denied = assertRole(resolved.role, 'ADMIN')
+  if (denied) return denied
   const { id } = await params
 
   const form = await prisma.inquiryForm.findFirst({

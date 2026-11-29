@@ -47,7 +47,9 @@ export const SPAM_REASON_LABELS: Record<string, string> = {
 }
 
 export function formatInquiryDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('ko-KR', {
+  const d = new Date(iso)
+  return d.toLocaleString('ko-KR', {
+    ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' as const }),
     month: 'numeric',
     day: 'numeric',
     hour: '2-digit',

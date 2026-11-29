@@ -4,10 +4,12 @@ import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { createInquiryFormSchema, DEFAULT_INQUIRY_FIELDS } from '@/lib/validations/inquiry'
 
-// 폼 목록 — MEMBER 이상(문의함 필터용)
+// 폼 목록 — ADMIN 이상(폼 관리 화면 전용)
 export async function GET() {
   const resolved = await resolveDeckContext(INQUIRY_DECK_ID)
   if ('error' in resolved) return resolved.error
+  const denied = assertRole(resolved.role, 'ADMIN')
+  if (denied) return denied
 
   const forms = await prisma.inquiryForm.findMany({
     where: { spaceId: resolved.space.id },

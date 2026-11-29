@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowDown, ArrowLeft, ArrowUp, Loader2, Plus, Trash2 } from 'lucide-react'
@@ -24,11 +24,13 @@ import {
   MAX_INQUIRY_QUESTIONS,
   createInquiryFormSchema,
   inquiryFormFieldsSchema,
+  inquiryQuestionSchema,
   inquirySourceSchema,
   updateInquiryFormSchema,
   type InquiryFormFields,
   type InquiryQuestion,
 } from '@/lib/validations/inquiry'
+import { PublicInquiryForm } from './public-inquiry-form'
 import { CopyButton, buildEmbedSnippet, buildPublicFormUrl } from './inquiry-embed-code'
 
 type Draft = {
@@ -111,7 +113,6 @@ export function InquiryFormEditor({
   const [brands, setBrands] = useState<{ id: string; name: string }[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [previewKey, setPreviewKey] = useState(0)
   const [source, setSource] = useState('')
   const [origin, setOrigin] = useState('')
 
@@ -208,10 +209,13 @@ export function InquiryFormEditor({
     }
     const check = (formId ? updateInquiryFormSchema : createInquiryFormSchema).safeParse(payload)
     if (!check.success) {
-      const issue = check.error.issues[0]
-      const where = issue?.path.includes('questions') ? '추가 질문: ' : ''
+      const badIndex = payload.fields.questions.findIndex(
+        (q) => !inquiryQuestionSchema.safeParse(q).success
+      )
       toast.error(
-        `${where}입력값을 확인해 주세요. 이름·질문 문구는 비울 수 없고, 선택지는 2개 이상 필요합니다.`
+        badIndex >= 0
+          ? `추가 질문 ${badIndex + 1}번을 확인해 주세요. 질문 문구는 비울 수 없고, 선택지는 서로 다른 값 2개 이상이어야 합니다.`
+          : '입력값을 확인해 주세요. 폼 이름은 비울 수 없습니다.'
       )
       return
     }
@@ -233,8 +237,7 @@ export function InquiryFormEditor({
       }
       const { form } = (await res.json()) as { form: { id: string } }
       toast.success('저장했습니다')
-      if (formId) setPreviewKey((k) => k + 1)
-      else router.replace(getInquiryFormPath(form.id))
+      if (!formId) router.replace(getInquiryFormPath(form.id))
     } catch {
       toast.error('저장하지 못했습니다. 네트워크를 확인해 주세요.')
     } finally {
@@ -288,6 +291,11 @@ export function InquiryFormEditor({
               aria-invalid={!validSource}
               placeholder="예: homepage"
             />
+            {!validSource && (
+              <p role="alert" className="w-full text-xs text-destructive">
+                영문·숫자·_ 만 32자까지 쓸 수 있습니다. 올바르지 않은 값은 코드에 넣지 않습니다.
+              </p>
+            )}
           </div>
         </section>
       )}
@@ -509,25 +517,38 @@ export function InquiryFormEditor({
 
         <aside className="space-y-2" aria-label="미리보기">
           <h2 className="text-sm font-semibold">미리보기</h2>
-          {uuid ? (
-            <>
-              <iframe
-                key={previewKey}
-                title="문의 폼 미리보기"
-                src={`/f/${uuid}?embed=1&preview=1`}
-                className="h-[720px] w-full rounded-md border bg-background"
-              />
-              <p className="text-xs text-muted-foreground">
-                저장한 설정이 표시됩니다. 미리보기에서는 문의가 접수되지 않습니다.
-              </p>
-            </>
-          ) : (
-            <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-              저장하면 실제 폼 미리보기와 삽입 코드가 나타납니다.
-            </p>
-          )}
+          <PreviewPane draft={draft} />
+          <p className="text-xs text-muted-foreground">
+            편집 중인 설정이 바로 반영됩니다. 미리보기에서는 문의가 접수되지 않습니다.
+          </p>
         </aside>
       </div>
+    </div>
+  )
+}
+
+/** 편집 중인 초안을 실제 공개 폼 컴포넌트로 그린다. 항목이 아직 불완전하면(빈 질문 문구·선택지 부족) 안내만 보인다. */
+function PreviewPane({ draft }: { draft: Draft }) {
+  const parsed = useMemo(() => inquiryFormFieldsSchema.safeParse(toFields(draft)), [draft])
+  if (!parsed.success) {
+    return (
+      <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+        질문 문구와 선택지를 모두 입력하면 미리보기가 나타납니다.
+      </p>
+    )
+  }
+  return (
+    <div className="rounded-md border bg-background p-3" style={{ colorScheme: 'light' }}>
+      <PublicInquiryForm
+        // 질문 구성이 바뀌면 폼 상태를 초기화한다
+        key={JSON.stringify(parsed.data.questions)}
+        formUuid="preview"
+        fields={parsed.data}
+        retentionMonths={12}
+        token=""
+        embed
+        preview
+      />
     </div>
   )
 }

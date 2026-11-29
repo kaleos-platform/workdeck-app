@@ -759,16 +759,18 @@ export function Sidebar({
                 collapsed={collapsed}
                 size="sm"
               />
-              <RailLink
-                href={INQUIRY_FORMS_PATH}
-                icon={ClipboardList}
-                label="폼 관리"
-                isActive={
-                  pathname === INQUIRY_FORMS_PATH || pathname.startsWith(`${INQUIRY_FORMS_PATH}/`)
-                }
-                collapsed={collapsed}
-                size="sm"
-              />
+              {canAdmin && (
+                <RailLink
+                  href={INQUIRY_FORMS_PATH}
+                  icon={ClipboardList}
+                  label="폼 관리"
+                  isActive={
+                    pathname === INQUIRY_FORMS_PATH || pathname.startsWith(`${INQUIRY_FORMS_PATH}/`)
+                  }
+                  collapsed={collapsed}
+                  size="sm"
+                />
+              )}
             </div>
           </div>
         )}

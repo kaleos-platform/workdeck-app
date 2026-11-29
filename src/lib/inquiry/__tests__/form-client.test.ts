@@ -9,6 +9,8 @@ describe('buildConsentText', () => {
     expect(base).toContain('이름·이메일·문의 내용')
     expect(base).not.toContain('연락처')
     expect(base).toContain('12개월')
+    expect(base).toContain('문의 처리 완료일(미처리 시 접수일)부터 12개월 보관 후 파기')
+    expect(base).not.toContain('추가 질문 답변')
 
     const full = buildConsentText(
       { phone: { enabled: true, required: false }, company: { enabled: true, required: true } },
@@ -16,6 +18,12 @@ describe('buildConsentText', () => {
     )
     expect(full).toContain('이름·이메일·연락처·회사·기관명·문의 내용')
     expect(full).toContain('3개월')
+
+    const withQuestions = buildConsentText(
+      { phone: off, company: off, questions: [{ id: 'a' }] },
+      6
+    )
+    expect(withQuestions).toContain('문의 내용·추가 질문 답변')
   })
 })
 

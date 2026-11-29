@@ -3,6 +3,7 @@ import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { z } from 'zod'
+import { decryptInquiryContact } from '@/lib/inquiry/pii'
 import type { Prisma } from '@/generated/prisma/client'
 
 const querySchema = z.object({
@@ -11,7 +12,7 @@ const querySchema = z.object({
     .optional(),
   formId: z.string().max(64).optional(),
   brandId: z.string().max(64).optional(),
-  // 분류 키. 'none' 은 미분류(category null)
+  // 분류 키. '__none__' 은 미분류(category null)
   category: z.string().max(100).optional(),
   // 본문·회사명 검색 (연락처 이름·이메일은 암호화되어 검색하지 않는다)
   q: z.string().trim().max(100).optional(),
@@ -19,7 +20,7 @@ const querySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(30),
 })
 
-// 문의함 목록 — MEMBER 이상. 연락처는 목록에 싣지 않는다(상세에서만 복호화).
+// 문의함 목록 — MEMBER 이상. 연락처는 이름만 서버에서 복호화해 싣는다(이메일·전화는 상세에서만).
 export async function GET(req: NextRequest) {
   const resolved = await resolveDeckContext(INQUIRY_DECK_ID)
   if ('error' in resolved) return resolved.error
@@ -33,13 +34,14 @@ export async function GET(req: NextRequest) {
     spaceId: resolved.space.id,
     ...(formId ? { formId } : {}),
     ...(brandId ? { brandId } : {}),
-    ...(category ? { category: category === 'none' ? null : category } : {}),
+    ...(category ? { category: category === '__none__' ? null : category } : {}),
     ...(q
       ? {
           messages: {
             some: {
               OR: [
                 { bodyText: { contains: q, mode: 'insensitive' } },
+                // string_contains 는 대소문자를 구분한다(본문 검색과 달리) — 회사명은 입력 그대로만 맞는다
                 { aiMeta: { path: ['company'], string_contains: q } },
               ],
             },
@@ -73,6 +75,8 @@ export async function GET(req: NextRequest) {
         summary: true,
         source: true,
         spamReason: true,
+        contactNameEnc: true,
+        contactNameIv: true,
         triageState: true,
         createdAt: true,
         repliedAt: true,
@@ -88,13 +92,22 @@ export async function GET(req: NextRequest) {
     }),
   ])
 
-  const conversations = rows.map(({ messages, ...rest }) => {
+  const conversations = rows.map(({ messages, contactNameEnc, contactNameIv, ...rest }) => {
     const meta = messages[0]?.aiMeta
     const company =
       meta && typeof meta === 'object' && !Array.isArray(meta) && typeof meta.company === 'string'
         ? meta.company
         : null
-    return { ...rest, preview: messages[0]?.bodyText.slice(0, 120) ?? null, company }
+    // 이름은 이 페이지 행만 서버에서 복호화한다(암호문·IV 는 응답에 싣지 않는다)
+    const { name } = decryptInquiryContact({
+      contactNameEnc,
+      contactNameIv,
+      contactEmailEnc: null,
+      contactEmailIv: null,
+      contactPhoneEnc: null,
+      contactPhoneIv: null,
+    })
+    return { ...rest, name, preview: messages[0]?.bodyText.slice(0, 120) ?? null, company }
   })
   const counts = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]))
   const categories = categoryGroups.flatMap((g) => (g.category ? [g.category] : []))

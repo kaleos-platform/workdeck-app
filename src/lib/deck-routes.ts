@@ -187,7 +187,8 @@ export const INQUIRY_FORMS_PATH = `${INQUIRY_BASE_PATH}/forms`
 export const INQUIRY_FORM_NEW_PATH = `${INQUIRY_FORMS_PATH}/new`
 
 export function getInquiryConversationPath(id: string): string {
-  return `${INQUIRY_BASE_PATH}/${id}`
+  // /d/inquiry/login 등 덱 예약 경로와 겹치지 않도록 c/ 아래에 둔다
+  return `${INQUIRY_BASE_PATH}/c/${id}`
 }
 
 export function getInquiryFormPath(id: string): string {

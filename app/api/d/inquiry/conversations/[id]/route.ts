@@ -66,6 +66,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
           brandId: row.brandId,
           contactEmailHash: row.contactEmailHash,
           id: { not: row.id },
+          createdAt: { lt: row.createdAt },
         },
         orderBy: { createdAt: 'desc' },
         take: 10,

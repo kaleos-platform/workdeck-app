@@ -6,6 +6,7 @@ import { inquiryFormFieldsSchema, type InquiryFormFields } from '@/lib/validatio
 export type PublicInquiryForm = {
   uuid: string
   name: string
+  brand: { name: string; logoUrl: string | null } | null
   fields: InquiryFormFields
   retentionMonths: number
 }
@@ -17,7 +18,14 @@ export const loadPublicInquiryForm = cache(
   async (uuid: string): Promise<PublicInquiryForm | null> => {
     const form = await prisma.inquiryForm.findUnique({
       where: { uuid },
-      select: { uuid: true, name: true, spaceId: true, isActive: true, fields: true },
+      select: {
+        uuid: true,
+        name: true,
+        spaceId: true,
+        isActive: true,
+        fields: true,
+        brand: { select: { name: true, logoUrl: true } },
+      },
     })
     if (!form || !form.isActive) return null
     const [instance, settings] = await Promise.all([
@@ -36,6 +44,7 @@ export const loadPublicInquiryForm = cache(
     return {
       uuid: form.uuid,
       name: form.name,
+      brand: form.brand,
       fields: fields.data,
       retentionMonths: settings?.rawRetentionMonths ?? DEFAULT_RETENTION_MONTHS,
     }

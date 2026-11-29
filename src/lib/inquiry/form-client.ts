@@ -8,14 +8,15 @@ import {
 
 /** 동의 문구 — 수집 항목은 폼 설정에서, 보관 기간은 Space 설정에서 자동으로 만든다 */
 export function buildConsentText(
-  fields: Pick<InquiryFormFields, 'phone' | 'company'>,
+  fields: Pick<InquiryFormFields, 'phone' | 'company'> & { questions?: unknown[] },
   retentionMonths: number
 ): string {
   const items = ['이름', '이메일']
   if (fields.phone.enabled) items.push('연락처')
   if (fields.company.enabled) items.push('회사·기관명')
   items.push('문의 내용')
-  return `문의 답변을 위해 ${items.join('·')}을(를) 수집하며, 접수일부터 ${retentionMonths}개월 보관 후 파기합니다. 동의하지 않을 수 있으나 이 경우 문의를 접수할 수 없습니다.`
+  if (fields.questions?.length) items.push('추가 질문 답변')
+  return `문의 답변을 위해 ${items.join('·')}을(를) 수집하며, 문의 처리 완료일(미처리 시 접수일)부터 ${retentionMonths}개월 보관 후 파기합니다. 동의하지 않을 수 있으나 이 경우 문의를 접수할 수 없습니다.`
 }
 
 /** 폼 설정에서 클라이언트 검증 스키마를 만든다(서버 스키마·checkAnswers 와 같은 규칙) */

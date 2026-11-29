@@ -38,7 +38,9 @@ type Row = {
   spamReason: string | null
   createdAt: string
   brand: { id: string; name: string } | null
+  summary: string | null
   preview: string | null
+  name: string | null
   company: string | null
 }
 
@@ -52,14 +54,16 @@ type ListResponse = {
 }
 
 const ALL = '__all__'
-const NONE = 'none'
+const NONE = '__none__'
 const PAGE_SIZE = 30
 
 export function InquiryInbox() {
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
-  const status = (params.get('status') as InquiryStatus | null) ?? 'NEEDS_REPLY'
+  const statusParam = params.get('status')
+  const status: InquiryStatus =
+    INQUIRY_STATUS_TABS.find((t) => t.value === statusParam)?.value ?? 'NEEDS_REPLY'
   const brandId = params.get('brandId') ?? ALL
   const category = params.get('category') ?? ALL
   const q = params.get('q') ?? ''
@@ -85,7 +89,7 @@ export function InquiryInbox() {
 
   // 검색어는 입력이 멈춘 뒤 URL 에 반영한다
   useEffect(() => {
-    if (search === q) return
+    if (search.trim() === q) return
     const t = setTimeout(() => setParam({ q: search.trim() }), 300)
     return () => clearTimeout(t)
   }, [search, q, setParam])
@@ -172,7 +176,7 @@ export function InquiryInbox() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="본문·회사명 검색"
+            placeholder="본문·회사 검색"
             aria-label="문의 검색"
             className="pl-8"
           />
@@ -186,7 +190,7 @@ export function InquiryInbox() {
               <TableHead className="w-28">접수</TableHead>
               <TableHead className="w-32">브랜드</TableHead>
               <TableHead className="w-28">분류</TableHead>
-              <TableHead className="w-36">회사·기관</TableHead>
+              <TableHead className="w-44">이름 · 회사</TableHead>
               <TableHead>{isSpamTab ? '걸린 이유' : '요약'}</TableHead>
               <TableHead className="w-28">상태</TableHead>
             </TableRow>
@@ -227,7 +231,10 @@ export function InquiryInbox() {
                   <TableCell className="truncate text-muted-foreground">
                     {row.category ?? '미분류'}
                   </TableCell>
-                  <TableCell className="truncate">{row.company ?? '-'}</TableCell>
+                  <TableCell className="truncate">
+                    {row.name ?? '-'}
+                    {row.company && <span className="text-muted-foreground"> · {row.company}</span>}
+                  </TableCell>
                   <TableCell className="max-w-0">
                     <Link
                       href={getInquiryConversationPath(row.id)}
@@ -235,7 +242,7 @@ export function InquiryInbox() {
                     >
                       {isSpamTab
                         ? (SPAM_REASON_LABELS[row.spamReason ?? ''] ?? row.spamReason ?? '-')
-                        : (row.preview?.slice(0, 80) ?? '-')}
+                        : (row.summary ?? row.preview?.slice(0, 80) ?? '-')}
                     </Link>
                   </TableCell>
                   <TableCell>

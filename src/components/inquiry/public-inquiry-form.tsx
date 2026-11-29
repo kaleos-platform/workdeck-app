@@ -40,6 +40,8 @@ type Props = {
   /** 편집 화면 미리보기 — 실제로 접수하지 않는다 */
   preview: boolean
   source?: string
+  /** 단독 페이지 머리: 브랜드·폼 이름 */
+  header?: { brandName: string | null; logoUrl: string | null; formName: string }
 }
 
 const DEFAULT_COMPLETION = '문의가 접수되었습니다. 확인 후 입력하신 이메일로 답변드리겠습니다.'
@@ -54,7 +56,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   )
 }
 
-export function InquiryForm({
+export function PublicInquiryForm({
   formUuid,
   fields,
   retentionMonths,
@@ -62,6 +64,7 @@ export function InquiryForm({
   embed,
   preview,
   source,
+  header,
 }: Props) {
   const schema = useMemo(() => buildInquiryClientSchema(fields), [fields])
   const {
@@ -89,11 +92,16 @@ export function InquiryForm({
         { type: 'workdeck-inquiry:height', height: Math.ceil(el.getBoundingClientRect().height) },
         '*'
       )
+    // 폼 내용 요소(rootRef)의 실제 높이를 잰다 — 뷰포트 높이가 아니다. 크기 변화·창 폭 변화·완료 화면 전환마다 다시 알린다.
     const observer = new ResizeObserver(post)
     observer.observe(el)
+    window.addEventListener('resize', post)
     post()
-    return () => observer.disconnect()
-  }, [embed])
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', post)
+    }
+  }, [embed, done])
 
   async function onSubmit(values: FormValues) {
     setFormError(null)
@@ -162,6 +170,20 @@ export function InquiryForm({
         ref={rootRef}
         className={cn('mx-auto w-full max-w-xl', embed ? 'p-1' : 'px-4 py-8 sm:py-12')}
       >
+        {!embed && header && (
+          <div className="mb-4 flex items-center gap-3">
+            {header.logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={header.logoUrl} alt="" className="size-10 rounded object-contain" />
+            )}
+            <div className="min-w-0">
+              {header.brandName && (
+                <p className="truncate text-xs text-muted-foreground">{header.brandName}</p>
+              )}
+              <h1 className="truncate text-lg font-semibold">{header.formName}</h1>
+            </div>
+          </div>
+        )}
         {done ? (
           <div
             role="status"
@@ -358,7 +380,7 @@ export function InquiryForm({
                 웹사이트
                 <input
                   type="text"
-                  name="website"
+                  name="hp_extra"
                   tabIndex={-1}
                   autoComplete="off"
                   value={website}
