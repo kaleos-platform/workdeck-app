@@ -116,6 +116,7 @@ describe('거부 경로(모두 nonce 쿠키 삭제 + admin 오리진 리다이�
   test('다른 사용자', async () => {
     const { state, nonce } = fresh('someone-else')
     await expectDenied(await GET(request({ state, nonce })), 'forbidden')
+    expect(requireAdminPermission).toHaveBeenCalledWith('INTEGRATIONS')
   })
 
   test('비운영자', async () => {

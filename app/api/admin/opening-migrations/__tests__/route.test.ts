@@ -54,6 +54,7 @@ test('비운영자는 404 를 그대로 받고 DB 에 접근하지 않는다', a
   expect(jobs.findMany).not.toHaveBeenCalled()
   expect(jobs.findUnique).not.toHaveBeenCalled()
   expect(jobs.updateMany).not.toHaveBeenCalled()
+  expect(requireAdminPermission).toHaveBeenCalledWith('OPENING_MIGRATIONS')
 })
 
 test('GET 은 연락처 조각을 복호화하고 Space 이름을 붙인다', async () => {

@@ -76,6 +76,7 @@ describe('PATCH — 공개/가격/과금 모드', () => {
       expect.anything()
     )
     expect(invalidateDeckReleaseCache).toHaveBeenCalled()
+    expect(requireAdminPermission).toHaveBeenCalledWith('BILLING')
   })
 
   it('Serializable 트랜잭션 안에서 판정·저장한다', async () => {

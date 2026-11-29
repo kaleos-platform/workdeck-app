@@ -69,6 +69,7 @@ describe('비운영자 404(모든 라우트)', () => {
   test('PUT', async () => {
     expect((await PUT(put(valid))).status).toBe(404)
     expect(registerPlatformGoogle).not.toHaveBeenCalled()
+    expect(requireAdminPermission).toHaveBeenCalledWith('INTEGRATIONS')
   })
   test('install', async () => expect((await install(post(ADMIN))).status).toBe(404))
 })

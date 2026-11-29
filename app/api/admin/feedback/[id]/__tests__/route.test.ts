@@ -47,6 +47,7 @@ it('비운영자는 requireAdminPermission 응답 그대로', async () => {
   } as never)
   expect((await call({ memo: 'a' })).status).toBe(404)
   expect(prisma.userFeedback.findUnique).not.toHaveBeenCalled()
+  expect(requireAdminPermission).toHaveBeenCalledWith('FEEDBACK')
 })
 it('빈 본문 400, 없는 id 404', async () => {
   expect((await call({})).status).toBe(400)

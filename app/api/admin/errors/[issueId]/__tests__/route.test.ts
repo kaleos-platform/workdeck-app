@@ -8,7 +8,7 @@ const addComment = jest.fn()
 
 jest.mock('server-only', () => ({}))
 jest.mock('@/lib/admin/auth', () => ({
-  requireAdminPermission: () => requireAdminPermission(),
+  requireAdminPermission: (k: string) => requireAdminPermission(k),
   writeAuditLog: (...a: unknown[]) => writeAuditLog(...a),
 }))
 jest.mock('@/lib/sentry/api', () => ({
@@ -53,6 +53,7 @@ describe('POST action=analyze', () => {
       action: 'analyze',
       status: 'requested',
     })
+    expect(requireAdminPermission).toHaveBeenCalledWith('ERRORS')
   })
 
   it('이미 요청됨이면 skipped, 메모·감사 없음', async () => {

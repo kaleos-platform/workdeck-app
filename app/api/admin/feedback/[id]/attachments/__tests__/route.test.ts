@@ -62,6 +62,7 @@ it('비운영자·없는 의견', async () => {
   jest.mocked(prisma.userFeedback.findUnique).mockResolvedValue(null)
   expect((await GET(req('GET'), ctx)).status).toBe(404)
   expect((await DELETE(req('DELETE'), ctx)).status).toBe(404)
+  expect(requireAdminPermission).toHaveBeenCalledWith('FEEDBACK')
 })
 it('GET은 전체 행을 반환하고 삭제된 행만 url null, 부작용 없음', async () => {
   const res = await GET(req('GET'), ctx)

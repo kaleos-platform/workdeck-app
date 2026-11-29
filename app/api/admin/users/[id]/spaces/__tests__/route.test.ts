@@ -71,6 +71,7 @@ it('비운영자는 404 를 그대로 받고 DB 에 접근하지 않는다', asy
   expect((await call({ name: 'a' })).status).toBe(404)
   expect(m.user.findUnique).not.toHaveBeenCalled()
   expect(m.$transaction).not.toHaveBeenCalled()
+  expect(requireAdminPermission).toHaveBeenCalledWith('USERS')
 })
 
 it('잘못된 본문은 422', async () => {

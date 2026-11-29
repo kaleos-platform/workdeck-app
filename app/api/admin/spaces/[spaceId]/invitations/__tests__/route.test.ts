@@ -55,6 +55,7 @@ describe('GET', () => {
     const res = await GET(new Request('https://x'), ctx)
     expect(res.status).toBe(status)
     expect(listInvitations).not.toHaveBeenCalled()
+    expect(requireAdminPermission).toHaveBeenCalledWith('BILLING')
   })
   it('운영자면 목록', async () => {
     ;(listInvitations as jest.Mock).mockResolvedValue([{ id: 'inv-1' }])

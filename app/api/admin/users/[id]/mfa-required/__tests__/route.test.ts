@@ -37,6 +37,7 @@ it('운영자가 아니면 그 응답을 그대로 돌려준다', async () => {
   })
   expect((await call({ mfaRequired: true })).status).toBe(403)
   expect(m.user.update).not.toHaveBeenCalled()
+  expect(requireAdminPermission).toHaveBeenCalledWith('USERS')
 })
 
 it('대상이 없으면 404', async () => {

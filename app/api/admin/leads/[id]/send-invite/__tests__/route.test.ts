@@ -56,6 +56,8 @@ it('운영자 권한을 먼저 검사한다', async () => {
   expect((await call()).status).toBe(404)
   expect(prisma.marketingLead.findUnique).not.toHaveBeenCalled()
   expect(sendEmail).not.toHaveBeenCalled()
+
+  expect(requireAdminPermission).toHaveBeenCalledWith('LEADS')
 })
 it('없는 신청·종료 신청·300자 초과 메시지는 보내지 않는다', async () => {
   jest.mocked(prisma.marketingLead.findUnique).mockResolvedValueOnce(null)

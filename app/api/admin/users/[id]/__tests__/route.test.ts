@@ -58,6 +58,7 @@ it('첨부 조회 전에 User·UserFeedback 행을 먼저 잠근다', async () =
   expect((raw.calls[1][0] as unknown as string[]).join('?')).toContain('"UserFeedback"')
   const find = jest.mocked(prisma.userFeedbackAttachment.findMany).mock.invocationCallOrder[0]
   expect(raw.invocationCallOrder[1]).toBeLessThan(find)
+  expect(requireAdminPermission).toHaveBeenCalledWith('USERS')
 })
 it('미삭제 첨부가 없으면 원장을 만들지 않는다', async () => {
   expect((await call()).status).toBe(200)

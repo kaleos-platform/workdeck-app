@@ -6,7 +6,9 @@ const requireAdminPermission = jest.fn()
 jest.mock('@/lib/prisma', () => ({
   prisma: { cronRun: { findMany: (...args: unknown[]) => findMany(...args) } },
 }))
-jest.mock('@/lib/admin/auth', () => ({ requireAdminPermission: () => requireAdminPermission() }))
+jest.mock('@/lib/admin/auth', () => ({
+  requireAdminPermission: (k: string) => requireAdminPermission(k),
+}))
 jest.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NOT_FOUND')
@@ -25,6 +27,8 @@ test('권한이 없으면 조회하지 않는다', async () => {
   requireAdminPermission.mockResolvedValue({ ok: false, reason: 'NOT_OPERATOR' })
   await expect(Page()).rejects.toThrow('NOT_FOUND')
   expect(findMany).not.toHaveBeenCalled()
+
+  expect(requireAdminPermission).toHaveBeenCalledWith('TEMPLATES')
 })
 
 test('부분 실패와 중단을 구분하고 민감 내용을 표시하지 않는다', async () => {

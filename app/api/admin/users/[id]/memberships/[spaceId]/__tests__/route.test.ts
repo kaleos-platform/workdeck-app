@@ -44,6 +44,7 @@ it('운영자가 아니면 그 응답을 그대로 돌려준다', async () => {
   ;(requireAdminPermission as jest.Mock).mockResolvedValue({ ok: false, response: denied })
   expect((await call({ role: 'ADMIN' })).status).toBe(403)
   expect(m.spaceMember.create).not.toHaveBeenCalled()
+  expect(requireAdminPermission).toHaveBeenCalledWith('USERS')
 })
 
 it('ADMIN으로 추가하고 감사 로그를 남긴다', async () => {
