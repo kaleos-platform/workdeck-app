@@ -38,3 +38,14 @@ export function visibleAdminNav(permissions: AdminPermission[]): { href: string;
     })),
   ]
 }
+
+// 대시보드 지표 카드 노출: 가입자 지표 = 사용자 권한, 매출·유료 지표 = 결제 또는 구독 권한.
+export function visibleMetricGroups(permissions: AdminPermission[]): {
+  users: boolean
+  revenue: boolean
+} {
+  return {
+    users: permissions.includes('USERS'),
+    revenue: permissions.includes('BILLING') || permissions.includes('SUBSCRIPTIONS'),
+  }
+}

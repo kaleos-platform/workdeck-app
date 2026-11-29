@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { requireOperator } from '@/lib/admin/auth'
-import type { AdminPermission } from '@/lib/admin/permissions'
+import { visibleMetricGroups, type AdminPermission } from '@/lib/admin/permissions'
 import { mfaStepUpPath } from '@/lib/auth/mfa-policy'
 import { getAdminMetrics } from '@/lib/admin/metrics'
 import { MetricCards } from '@/components/admin/metric-cards'
@@ -57,7 +57,9 @@ export default async function AdminHomePage() {
   if (!auth.ok && auth.reason === 'MFA_REQUIRED') redirect(mfaStepUpPath('/admin'))
   if (!auth.ok) notFound()
 
-  const metrics = await getAdminMetrics()
+  // 지표는 권한 있는 묶음만 보인다(권한 0개 운영자에게 매출 노출 금지). 볼 게 없으면 조회도 안 한다.
+  const show = visibleMetricGroups(auth.user.permissions)
+  const metrics = show.users || show.revenue ? await getAdminMetrics() : null
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,7 +68,7 @@ export default async function AdminHomePage() {
         <p className="text-sm text-muted-foreground">워크덱 운영사 전용 관리 도구</p>
       </div>
 
-      <MetricCards metrics={metrics} />
+      {metrics && <MetricCards metrics={metrics} show={show} />}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SECTIONS.filter((section) => auth.user.permissions.includes(section.permission)).map(
