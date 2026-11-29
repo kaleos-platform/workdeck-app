@@ -249,3 +249,20 @@ test('추가 중 402(DECK_SUBSCRIPTION_REQUIRED)면 소유자는 구독 모달�
     )
   )
 })
+
+test('소개 페이지가 있는 업무만 「자세히」 링크를 보인다(준비중 inquiry 는 없음)', () => {
+  render(
+    <MyDeckClient
+      {...base}
+      availableDecks={[
+        { ...deck, comingSoon: false },
+        { id: 'inquiry', name: '문의 관리', description: null, comingSoon: true },
+      ]}
+      billing={[{ ...bill, allowed: false, reason: 'LOCKED', trialEndsAt: null }]}
+    />
+  )
+  expect(
+    screen.getByRole('link', { name: '모집 관리 소개 페이지 새 탭에서 열기' })
+  ).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: '문의 관리 소개 페이지 새 탭에서 열기' })).toBeNull()
+})
