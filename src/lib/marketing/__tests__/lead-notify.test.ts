@@ -38,7 +38,7 @@ const lead = {
 describe('신청자 접수 확인 메일', () => {
   beforeEach(() => (sendEmail as jest.Mock).mockClear())
 
-  it('공개 업무: 도입 신청 접수 제목·24시간 안내·바로 시작 버튼, 신청자에게 회신은 운영 주소로', async () => {
+  it('공개 업무: 도입 신청 접수 제목·기한 없는 안내·바로 시작 버튼, 신청자에게 회신은 운영 주소로', async () => {
     await notifyApplicant(lead, {
       released: true,
       signupUrl: 'https://app.test/signup?lead=id.signature',
@@ -48,11 +48,12 @@ describe('신청자 접수 확인 메일', () => {
     expect(arg.to).toBe('ceo@brand.kr')
     expect(arg.subject).toContain('모집 관리 도입 신청이 접수됐습니다')
     expect(arg.replyTo).toBe('hello@workdeck.work')
-    expect(arg.html).toContain('24시간')
+    expect(arg.html).toContain('담당자가 확인한 뒤 이 메일 주소로 이용 방법을 안내드립니다.')
+    expect(arg.html).not.toContain('24시간')
     expect(arg.html).toContain('바로 시작하기')
     expect(arg.html).toContain('https://app.test/signup?lead=id.signature')
     expect(arg.html).toContain('신청한 이메일로 가입해 주세요')
-    expect(arg.text).toContain('24시간')
+    expect(arg.text).not.toContain('24시간')
   })
 
   it('준비중 업무: 출시 알림 접수 문구, 바로 시작 버튼 없음', async () => {
