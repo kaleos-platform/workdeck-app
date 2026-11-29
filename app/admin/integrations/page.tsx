@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { loadPlatformGoogleView } from '@/lib/admin/platform-ga4'
 import { PlatformGoogleCard } from '@/components/admin/platform-google-card'
 
@@ -8,7 +8,7 @@ export default async function AdminIntegrationsPage({
 }: {
   searchParams: Promise<{ google?: string }>
 }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('INTEGRATIONS')
   if (!auth.ok) notFound()
 
   const { google } = await searchParams

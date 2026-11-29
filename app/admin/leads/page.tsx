@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
 import { decryptPii } from '@/lib/del/encryption'
 import { leadSignupSource, leadSignupUrl } from '@/lib/marketing/lead-signup'
@@ -14,7 +14,7 @@ export default async function AdminLeadsPage({
   searchParams: Promise<{ status?: string }>
 }) {
   // layout 가드와 별개로 PII 를 직접 읽는 페이지라 한 번 더 확정 검증한다
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('LEADS')
   if (!auth.ok) notFound()
 
   const { status } = await searchParams

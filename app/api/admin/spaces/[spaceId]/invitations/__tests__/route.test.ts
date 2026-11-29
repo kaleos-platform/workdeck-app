@@ -1,5 +1,8 @@
 /** @jest-environment node */
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: jest.fn(), writeAuditLog: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({
+  requireAdminPermission: jest.fn(),
+  writeAuditLog: jest.fn(),
+}))
 jest.mock('@/lib/domain', () => ({ getAppOrigin: () => 'https://app.example.com' }))
 jest.mock('@/lib/spaces/invite-email', () => ({ sendInviteEmail: jest.fn() }))
 jest.mock('@/lib/spaces/invitations', () => {
@@ -12,7 +15,7 @@ jest.mock('@/lib/spaces/invitations', () => {
   }
 })
 
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { sendInviteEmail } from '@/lib/spaces/invite-email'
 import {
   InvitationError,
@@ -29,7 +32,7 @@ const denied = (status: number) => ({ ok: false, response: new Response(null, { 
 
 beforeEach(() => {
   jest.resetAllMocks()
-  ;(requireOperator as jest.Mock).mockResolvedValue({
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({
     ok: true,
     user: { id: 'op-1', email: 'o@x' },
   })
@@ -48,7 +51,7 @@ beforeEach(() => {
 
 describe('GET', () => {
   it.each([404, 403])('운영자 게이트 거부 %s 면 조회 안 함', async (status) => {
-    ;(requireOperator as jest.Mock).mockResolvedValue(denied(status))
+    ;(requireAdminPermission as jest.Mock).mockResolvedValue(denied(status))
     const res = await GET(new Request('https://x'), ctx)
     expect(res.status).toBe(status)
     expect(listInvitations).not.toHaveBeenCalled()
@@ -63,7 +66,7 @@ describe('GET', () => {
 
 describe('POST resend', () => {
   it.each([404, 403])('운영자 게이트 거부 %s 면 아무것도 안 함', async (status) => {
-    ;(requireOperator as jest.Mock).mockResolvedValue(denied(status))
+    ;(requireAdminPermission as jest.Mock).mockResolvedValue(denied(status))
     expect((await resend()).status).toBe(status)
     expect(writeAuditLog).not.toHaveBeenCalled()
     expect(resendInvitation).not.toHaveBeenCalled()

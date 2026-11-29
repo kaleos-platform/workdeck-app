@@ -6,7 +6,7 @@
  * 토큰·응답 본문은 기록하지 않는다(오류는 단계명+상태+허용 코드만).
  */
 import { NextRequest, NextResponse } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { isAal2Fresh } from '@/lib/auth/mfa'
 import {
   GoogleOAuthError,
@@ -64,7 +64,7 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   const state = stateParam ? verifyOAuthState(PLATFORM_STATE_PURPOSE, stateParam) : null
   if (!state || state.spaceId !== 'platform') return done('expired')
 
-  const op = await requireOperator()
+  const op = await requireAdminPermission('INTEGRATIONS')
   if (!op.ok && op.reason === 'NOT_OPERATOR') return done('forbidden')
   if (op.user.id !== state.userId) return done('forbidden')
   if (!oauthNonceMatches(state, req.cookies.get(PLATFORM_NONCE_COOKIE)?.value)) {

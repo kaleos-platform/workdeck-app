@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { NextResponse } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import {
   getSubscriptionAccessOverview,
   updateSubscriptionAccess,
@@ -9,7 +9,7 @@ import {
 import { GET } from '../route'
 import { PATCH } from '../[spaceId]/[deckAppId]/route'
 
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({ requireAdminPermission: jest.fn() }))
 jest.mock('@/lib/billing/subscription-admin', () => ({
   getSubscriptionAccessOverview: jest.fn(),
   updateSubscriptionAccess: jest.fn(),
@@ -30,15 +30,16 @@ const request = (body: unknown) =>
   })
 beforeEach(() => {
   jest.clearAllMocks()
-  ;(requireOperator as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op' } })
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op' } })
 })
 
 test.each([404, 403])('GET/PATCH는 운영자·MFA 거절 응답을 그대로 반환한다: %s', async (status) => {
-  ;(requireOperator as jest.Mock).mockResolvedValue({
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({
     ok: false,
     response: NextResponse.json({ message: 'denied' }, { status }),
   })
   expect((await GET()).status).toBe(status)
+  expect(requireAdminPermission).toHaveBeenCalledWith('SUBSCRIPTIONS')
   expect((await PATCH(request({ exempt: true, note: '지원' }), { params })).status).toBe(status)
   expect(getSubscriptionAccessOverview).not.toHaveBeenCalled()
   expect(updateSubscriptionAccess).not.toHaveBeenCalled()

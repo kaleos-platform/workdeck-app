@@ -1,6 +1,6 @@
 import { AdminDeckContext } from '@/components/admin/admin-deck-context'
 import { notFound, redirect } from 'next/navigation'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { mfaStepUpPath } from '@/lib/auth/mfa-policy'
 import { prisma } from '@/lib/prisma'
 import { Badge } from '@/components/ui/badge'
@@ -26,7 +26,7 @@ function counts(detail: unknown) {
 }
 
 export default async function HiringUploadSweepPage() {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   if (!auth.ok && auth.reason === 'MFA_REQUIRED')
     redirect(mfaStepUpPath('/admin/hiring-upload-sweep'))
   if (!auth.ok) notFound()

@@ -2,9 +2,12 @@
 import { NextResponse } from 'next/server'
 import { PATCH } from '../route'
 import { prisma } from '@/lib/prisma'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: jest.fn(), writeAuditLog: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({
+  requireAdminPermission: jest.fn(),
+  writeAuditLog: jest.fn(),
+}))
 jest.mock('@/lib/prisma', () => {
   const p = { userFeedback: { findUnique: jest.fn(), update: jest.fn() }, $transaction: jest.fn() }
   p.$transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(p))
@@ -24,15 +27,20 @@ const closed = new Date('2026-11-01T00:00:00Z')
 
 beforeEach(() => {
   jest.clearAllMocks()
-  jest.mocked(requireOperator).mockResolvedValue({ ok: true, user: { id: 'op', email: 'o@x.com' } } as never)
+  jest
+    .mocked(requireAdminPermission)
+    .mockResolvedValue({ ok: true, user: { id: 'op', email: 'o@x.com' } } as never)
   jest
     .mocked(prisma.userFeedback.findUnique)
     .mockResolvedValue({ id: 'f1', status: 'DONE', closedAt: closed } as never)
-  jest.mocked(prisma.userFeedback.update).mockImplementation((async (a: { data: unknown }) => ({ id: 'f1', ...(a.data as object) })) as never)
+  jest.mocked(prisma.userFeedback.update).mockImplementation((async (a: { data: unknown }) => ({
+    id: 'f1',
+    ...(a.data as object),
+  })) as never)
 })
 
-it('비운영자는 requireOperator 응답 그대로', async () => {
-  jest.mocked(requireOperator).mockResolvedValue({
+it('비운영자는 requireAdminPermission 응답 그대로', async () => {
+  jest.mocked(requireAdminPermission).mockResolvedValue({
     ok: false,
     reason: 'NOT_OPERATOR',
     response: NextResponse.json({}, { status: 404 }),

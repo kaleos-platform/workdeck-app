@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { NextResponse, type NextRequest } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { requireFreshAal2 } from '@/lib/auth/mfa'
 import { readPlatformGoogle, registerPlatformGoogle } from '@/lib/admin/platform-google'
 import { loadPlatformGoogleView } from '@/lib/admin/platform-ga4'
@@ -8,7 +8,7 @@ import { GET, PUT } from '../route'
 import { POST as install } from '../install/route'
 
 jest.mock('server-only', () => ({}))
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({ requireAdminPermission: jest.fn() }))
 jest.mock('@/lib/auth/mfa', () => ({ requireFreshAal2: jest.fn() }))
 jest.mock('@/lib/admin/platform-google', () => ({
   PLATFORM_STATE_PURPOSE: 'admin-google-analytics',
@@ -35,7 +35,7 @@ const post = (origin: string | null) =>
     headers: origin ? { origin } : {},
   }) as NextRequest
 const notOperator = () =>
-  (requireOperator as jest.Mock).mockResolvedValue({
+  (requireAdminPermission as jest.Mock).mockResolvedValue({
     ok: false,
     response: NextResponse.json({}, { status: 404 }),
   })
@@ -48,7 +48,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   process.env.SLACK_SIGNING_SECRET = 'signing'
   process.env.NEXT_PUBLIC_ADMIN_URL = ADMIN
-  ;(requireOperator as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op1' } })
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op1' } })
   ;(requireFreshAal2 as jest.Mock).mockResolvedValue(null)
   ;(registerPlatformGoogle as jest.Mock).mockResolvedValue('ok')
   ;(loadPlatformGoogleView as jest.Mock).mockResolvedValue({

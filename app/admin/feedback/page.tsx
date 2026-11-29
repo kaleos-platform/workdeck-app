@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { feedbackStorageUsedBytes } from '@/lib/feedback/usage'
 import { prisma } from '@/lib/prisma'
 import { FeedbackTable } from '@/components/admin/feedback-table'
@@ -13,7 +13,7 @@ export default async function AdminFeedbackPage({
 }: {
   searchParams: Promise<{ type?: string; status?: string; page?: string }>
 }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('FEEDBACK')
   if (!auth.ok) notFound()
 
   const sp = await searchParams

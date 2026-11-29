@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { addMembershipSchema, updateMembershipSchema } from '@/lib/validations/admin-users'
@@ -9,7 +9,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string; spaceId: string }> }
 ) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
 
   const { id, spaceId } = await params
@@ -61,7 +61,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string; spaceId: string }> }
 ) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
 
   const { id, spaceId } = await params
@@ -108,7 +108,7 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string; spaceId: string }> }
 ) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
 
   const { id, spaceId } = await params

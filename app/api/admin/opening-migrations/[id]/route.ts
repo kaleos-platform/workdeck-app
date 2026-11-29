@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { decryptField } from '@/lib/crypto/field-crypto'
 import { prisma } from '@/lib/prisma'
@@ -19,7 +19,7 @@ const bodySchema = z
 // POST /api/admin/opening-migrations/[id] — 승인(PLANNED→APPROVED) / 수동 적용 완료(APPROVED→DONE)
 // / 보류(MATCHED·PLANNED·BLOCKED·FAILED·APPROVED→HELD). 1차에는 적용 처리기가 없어 APPROVED 를 운영자가 닫는다.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('OPENING_MIGRATIONS')
   if (!auth.ok) return auth.response
 
   const { id } = await params

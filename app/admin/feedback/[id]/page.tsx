@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
 import { FeedbackDetail } from '@/components/admin/feedback-detail'
 import { attachmentDeleteAt } from '@/lib/feedback/policy'
@@ -10,7 +10,7 @@ export default async function AdminFeedbackDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('FEEDBACK')
   if (!auth.ok) notFound()
 
   const { id } = await params

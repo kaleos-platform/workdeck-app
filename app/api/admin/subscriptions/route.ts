@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { getSubscriptionAccessOverview } from '@/lib/billing/subscription-admin'
 
 export async function GET() {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('SUBSCRIPTIONS')
   if (!auth.ok) return auth.response
   try {
     return NextResponse.json(await getSubscriptionAccessOverview())

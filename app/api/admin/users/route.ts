@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
 import { getVerifiedTotpUserIds } from '@/lib/admin/mfa-status'
 import type { Prisma } from '@/generated/prisma/client'
@@ -31,7 +31,7 @@ const SORTS = {
 // GET /api/admin/users — 검색(email·name 부분일치) + 가입 경로(source)·대표 권한(role=operator|owner|admin|member)·Space 소속(spaces) 필터
 // + 정렬(sort=createdAt|email|name|spaces, dir=asc|desc) + offset 페이지네이션
 export async function GET(request: NextRequest) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
 
   const url = new URL(request.url)

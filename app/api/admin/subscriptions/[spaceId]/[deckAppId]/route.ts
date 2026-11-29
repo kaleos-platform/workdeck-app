@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { SubscriptionAdminError, updateSubscriptionAccess } from '@/lib/billing/subscription-admin'
 import { adminSubscriptionPatchSchema } from '@/lib/validations/admin-subscriptions'
 
@@ -7,7 +7,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ spaceId: string; deckAppId: string }> }
 ) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('SUBSCRIPTIONS')
   if (!auth.ok) return auth.response
   const parsed = adminSubscriptionPatchSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success)
