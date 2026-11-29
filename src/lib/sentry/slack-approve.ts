@@ -3,6 +3,7 @@ import { writeAuditLog } from '@/lib/admin/auth'
 import { addComment, isSentryApiConfigured, listComments } from '@/lib/sentry/api'
 import { analyzeRequestNote, isNoteSigConfigured, noteSig } from '@/lib/sentry/autofix-sig'
 import { canApprove, parseAutofixState, shouldWriteNote } from '@/lib/sentry/autofix-status'
+import { getVerifiedTotpUserIds } from '@/lib/admin/mfa-status'
 import { resolveSlackMember } from '@/lib/slack/member-link'
 import { NOTIFICATION_CHANNEL_KIND } from '@/lib/slack/notification-target'
 import { OPS_SPACE_ID } from '@/lib/slack/send-notification'
@@ -13,7 +14,7 @@ const VALUE = /^(\d+)\|(\d{8}-\d{6}-[0-9a-f]{4}-[A-Za-z0-9-]{3,40})\|([0-9a-f]{1
 
 type SlackInput = { teamId?: string; channelId?: string; slackUserId?: string }
 
-// 공통 가드: OPS 설치 → OPS 알림 채널 → 연결된 구성원 → OPERATOR → Sentry·서명 키. 통과하면 { userId }, 아니면 안내문(또는 조용히 무시 null)
+// 공통 가드: OPS 설치 → OPS 알림 채널 → 연결된 구성원 → OPERATOR+ERRORS 권한 → 2단계 인증 등록 → Sentry·서명 키. 통과하면 { userId }, 아니면 안내문(또는 조용히 무시 null)
 async function authorize(
   input: SlackInput,
   verb: string
@@ -41,9 +42,14 @@ async function authorize(
 
   const user = await prisma.user.findUnique({
     where: { id: member.userId },
-    select: { platformRole: true },
+    select: { platformRole: true, adminPermissions: true },
   })
-  if (user?.platformRole !== 'OPERATOR') return `운영자만 ${verb}할 수 있습니다.`
+  if (user?.platformRole !== 'OPERATOR' || !user.adminPermissions.includes('ERRORS')) {
+    return `오류 권한이 있는 운영자만 ${verb}할 수 있습니다.`
+  }
+  // Slack 경로는 웹 aal2 를 볼 수 없어 최소한 verified TOTP 등록 여부를 본다. 조회 실패(null)도 거부.
+  const totp = await getVerifiedTotpUserIds([member.userId])
+  if (!totp?.has(member.userId)) return `2단계 인증을 등록한 운영자만 ${verb}할 수 있습니다.`
 
   if (!isSentryApiConfigured()) return `Sentry 연결이 설정되지 않아 ${verb}할 수 없습니다.`
   if (!isNoteSigConfigured()) return '승인 서명 키가 설정되지 않았습니다'
@@ -52,7 +58,7 @@ async function authorize(
 
 /**
  * Slack「PR 올리기」버튼 처리. 사용자에게 보일 안내(ephemeral)를 반환하고, 조용히 무시할 때는 null.
- * 가드: OPS team 설치 → OPS 알림 채널 → 연결된 구성원 → platformRole=OPERATOR → 최신 ready 의 id·sha 일치.
+ * 가드: OPS team 설치 → OPS 알림 채널 → 연결된 구성원 → platformRole=OPERATOR+ERRORS 권한 → verified TOTP 등록 → 최신 ready 의 id·sha 일치.
  */
 export async function handleSentryAutofixApprove(input: {
   value: string

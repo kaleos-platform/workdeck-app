@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 
@@ -10,7 +10,7 @@ const SAMPLE_SCOPE = { spaceId: null, isSample: true } as const
 
 // GET /api/admin/hiring-templates/[id] — 상세(블록 전체, sortOrder 정렬)
 export async function GET(_req: NextRequest, { params }: Params) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   if (!auth.ok) return auth.response
   const { id } = await params
 
@@ -44,7 +44,7 @@ const patchSchema = z
 
 // PATCH /api/admin/hiring-templates/[id] — 이름/대표이미지 변경
 export async function PATCH(req: NextRequest, { params }: Params) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   if (!auth.ok) return auth.response
   const { id } = await params
 
@@ -80,7 +80,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 
 // DELETE /api/admin/hiring-templates/[id] — 템플릿 삭제 (HiringContent onDelete: Cascade)
 export async function DELETE(_req: NextRequest, { params }: Params) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   if (!auth.ok) return auth.response
   const { id } = await params
 

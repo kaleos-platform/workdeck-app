@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { getAppOrigin } from '@/lib/domain'
 import { sendInviteEmail } from '@/lib/spaces/invite-email'
@@ -11,7 +11,7 @@ export async function POST(
   _request: Request,
   { params }: { params: Promise<{ spaceId: string; invitationId: string }> }
 ) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('BILLING')
   if (!auth.ok) return auth.response
   const { spaceId, invitationId } = await params
   try {

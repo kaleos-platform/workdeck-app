@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { adminUpdateSchema, nextClosedAt } from '@/lib/feedback/policy'
 import { prisma } from '@/lib/prisma'
 
 // PATCH /api/admin/feedback/[id] — 의견 상태·메모 변경
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('FEEDBACK')
   if (!auth.ok) return auth.response
 
   const { id } = await params

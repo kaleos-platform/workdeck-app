@@ -1,10 +1,10 @@
 import { notFound, redirect } from 'next/navigation'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { mfaStepUpPath } from '@/lib/auth/mfa-policy'
 import { RecoveryKeySettings } from '@/components/admin/recovery-key-settings'
 
 export default async function AdminRecoveryPage() {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('RECOVERY')
   if (!auth.ok && auth.reason === 'MFA_REQUIRED') redirect(mfaStepUpPath('/admin/recovery'))
   if (!auth.ok) notFound()
   return (

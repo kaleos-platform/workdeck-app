@@ -2,10 +2,13 @@
 import { NextResponse } from 'next/server'
 import { GET, DELETE } from '../route'
 import { prisma } from '@/lib/prisma'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { assertFeedbackBucket, removeFeedbackFiles, signFeedbackFile } from '@/lib/feedback/storage'
 
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: jest.fn(), writeAuditLog: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({
+  requireAdminPermission: jest.fn(),
+  writeAuditLog: jest.fn(),
+}))
 jest.mock('@/lib/feedback/storage', () => ({
   assertFeedbackBucket: jest.fn(),
   removeFeedbackFiles: jest.fn(),
@@ -39,7 +42,7 @@ const rows = [
 beforeEach(() => {
   jest.clearAllMocks()
   jest
-    .mocked(requireOperator)
+    .mocked(requireAdminPermission)
     .mockResolvedValue({ ok: true, user: { id: 'op', email: 'o@x.com' } } as never)
   jest.mocked(prisma.userFeedback.findUnique).mockResolvedValue({ id: 'f1' } as never)
   jest.mocked(prisma.userFeedbackAttachment.findMany).mockResolvedValue(rows as never)
@@ -50,7 +53,7 @@ beforeEach(() => {
 })
 
 it('비운영자·없는 의견', async () => {
-  jest.mocked(requireOperator).mockResolvedValueOnce({
+  jest.mocked(requireAdminPermission).mockResolvedValueOnce({
     ok: false,
     reason: 'NOT_OPERATOR',
     response: NextResponse.json({}, { status: 404 }),
@@ -59,6 +62,7 @@ it('비운영자·없는 의견', async () => {
   jest.mocked(prisma.userFeedback.findUnique).mockResolvedValue(null)
   expect((await GET(req('GET'), ctx)).status).toBe(404)
   expect((await DELETE(req('DELETE'), ctx)).status).toBe(404)
+  expect(requireAdminPermission).toHaveBeenCalledWith('FEEDBACK')
 })
 it('GET은 전체 행을 반환하고 삭제된 행만 url null, 부작용 없음', async () => {
   const res = await GET(req('GET'), ctx)

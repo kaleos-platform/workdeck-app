@@ -1,5 +1,8 @@
 /** @jest-environment node */
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: jest.fn(), writeAuditLog: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({
+  requireAdminPermission: jest.fn(),
+  writeAuditLog: jest.fn(),
+}))
 jest.mock('@/lib/supabase/admin', () => ({ getSupabaseAdminClient: jest.fn() }))
 jest.mock('@/lib/spaces/owner-space-lock', () => ({ lockOwnerSpaces: jest.fn() }))
 jest.mock('@/lib/spaces/enable-deck', () => ({
@@ -17,7 +20,7 @@ jest.mock('@/lib/prisma', () => ({
 }))
 
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
 import { EnableDeckError, enableDeckInTx } from '@/lib/spaces/enable-deck'
@@ -48,7 +51,7 @@ const authUser = (bannedUntil: string | null) =>
 
 beforeEach(() => {
   jest.resetAllMocks()
-  ;(requireOperator as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op-1' } })
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op-1' } })
   jest.mocked(enableDeckInTx).mockResolvedValue(undefined as never)
   m.$transaction.mockImplementation((fn) => fn(prisma))
   m.user.findUnique.mockResolvedValue({ id: 'u-1' })
@@ -61,13 +64,14 @@ beforeEach(() => {
 })
 
 it('비운영자는 404 를 그대로 받고 DB 에 접근하지 않는다', async () => {
-  ;(requireOperator as jest.Mock).mockResolvedValue({
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({
     ok: false,
     response: NextResponse.json({ message: 'Not Found' }, { status: 404 }),
   })
   expect((await call({ name: 'a' })).status).toBe(404)
   expect(m.user.findUnique).not.toHaveBeenCalled()
   expect(m.$transaction).not.toHaveBeenCalled()
+  expect(requireAdminPermission).toHaveBeenCalledWith('USERS')
 })
 
 it('잘못된 본문은 422', async () => {

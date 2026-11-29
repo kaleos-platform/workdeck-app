@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { assertFeedbackBucket, removeFeedbackFiles, signFeedbackFile } from '@/lib/feedback/storage'
 import { prisma } from '@/lib/prisma'
@@ -9,7 +9,7 @@ const NOT_FOUND = '의견을 찾을 수 없습니다'
 
 // GET — 첨부 목록(미삭제 행만 600초 서명 URL, 삭제된 행은 url null)
 export async function GET(_request: Request, { params }: Ctx) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('FEEDBACK')
   if (!auth.ok) return auth.response
   const { id } = await params
   if (!(await prisma.userFeedback.findUnique({ where: { id }, select: { id: true } })))
@@ -39,7 +39,7 @@ export async function GET(_request: Request, { params }: Ctx) {
 
 // DELETE — cron과 같은 순서: 선점+원장+감사 로그(한 tx) → Storage 삭제 → 성공 시 원장 삭제, 실패 시 원장 유지(cron 재시도)
 export async function DELETE(_request: Request, { params }: Ctx) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('FEEDBACK')
   if (!auth.ok) return auth.response
   const { id } = await params
   if (!(await prisma.userFeedback.findUnique({ where: { id }, select: { id: true } })))

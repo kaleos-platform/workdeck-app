@@ -1,6 +1,13 @@
+import { notFound, redirect } from 'next/navigation'
+import { requireAdminPermission } from '@/lib/admin/auth'
+import { mfaStepUpPath } from '@/lib/auth/mfa-policy'
 import { BillingDashboard } from '@/components/admin/billing-dashboard'
 
-export default function AdminBillingPage() {
+export default async function AdminBillingPage() {
+  const auth = await requireAdminPermission('BILLING')
+  if (!auth.ok && auth.reason === 'MFA_REQUIRED') redirect(mfaStepUpPath('/admin/billing'))
+  if (!auth.ok) notFound()
+
   return (
     <div className="flex flex-col gap-6">
       <div>

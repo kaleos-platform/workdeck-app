@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
@@ -9,7 +9,7 @@ import { banUserSchema } from '@/lib/validations/admin-users'
 // ban=true: 87600h(약 10년) 정지 (신규 로그인·리프레시만 차단, 기존 access token은 만료 전까지 유효)
 // ban=false: 정지 해제
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
 
   const { id } = await params

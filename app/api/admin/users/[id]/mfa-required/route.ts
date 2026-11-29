@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { mfaRequiredSchema } from '@/lib/validations/admin-users'
@@ -7,7 +7,7 @@ import { mfaRequiredSchema } from '@/lib/validations/admin-users'
 // POST /api/admin/users/[id]/mfa-required — { mfaRequired: boolean }
 // 일반 사용자의 2단계 인증 필수 여부. 운영자는 게이트에서 항상 필수라 변경하지 않는다.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
 
   const { id } = await params

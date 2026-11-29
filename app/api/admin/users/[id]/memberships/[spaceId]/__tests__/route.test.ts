@@ -1,6 +1,6 @@
 /** @jest-environment node */
 jest.mock('@/lib/admin/auth', () => ({
-  requireOperator: jest.fn(),
+  requireAdminPermission: jest.fn(),
   writeAuditLog: jest.fn(),
 }))
 jest.mock('@/lib/prisma', () => ({
@@ -11,7 +11,7 @@ jest.mock('@/lib/prisma', () => ({
   },
 }))
 
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
 import { POST } from '../route'
 
@@ -27,7 +27,7 @@ const call = (body: unknown) =>
 
 beforeEach(() => {
   jest.clearAllMocks()
-  ;(requireOperator as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op-1' } })
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op-1' } })
   m.user.findUnique.mockResolvedValue({ id: 'u-2' })
   m.space.findUnique.mockResolvedValue({ id: 'sp-1', type: 'ORGANIZATION' })
   m.spaceMember.findUnique.mockResolvedValue(null)
@@ -41,9 +41,10 @@ beforeEach(() => {
 
 it('운영자가 아니면 그 응답을 그대로 돌려준다', async () => {
   const denied = new Response(null, { status: 403 })
-  ;(requireOperator as jest.Mock).mockResolvedValue({ ok: false, response: denied })
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({ ok: false, response: denied })
   expect((await call({ role: 'ADMIN' })).status).toBe(403)
   expect(m.spaceMember.create).not.toHaveBeenCalled()
+  expect(requireAdminPermission).toHaveBeenCalledWith('USERS')
 })
 
 it('ADMIN으로 추가하고 감사 로그를 남긴다', async () => {

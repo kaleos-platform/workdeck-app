@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 
@@ -14,11 +14,8 @@ const exemptSchema = z.object({
 // exempt=true: upsert(없으면 TRIALING 상태로 생성) — CLI와 동일 동작.
 // exempt=false: 레코드 없으면 면제할 대상 자체가 없으므로 404(CLI unexempt는 UPDATE rowCount=0이면 무동작이지만,
 //   웹에서는 존재하지 않는 구독의 해제 시도를 명확한 에러로 알리는 편이 안전).
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ spaceId: string }> }
-) {
-  const auth = await requireOperator()
+export async function POST(request: Request, { params }: { params: Promise<{ spaceId: string }> }) {
+  const auth = await requireAdminPermission('BILLING')
   if (!auth.ok) return auth.response
 
   const { spaceId } = await params
@@ -57,11 +54,17 @@ export async function POST(
         data: { exemptFlag: false },
       })
 
-  await writeAuditLog(auth.user.id, exempt ? 'billing.exempt' : 'billing.unexempt', 'space', spaceId, {
-    before,
-    after: { exemptFlag: subscription.exemptFlag, exemptNote: subscription.exemptNote },
-    note,
-  })
+  await writeAuditLog(
+    auth.user.id,
+    exempt ? 'billing.exempt' : 'billing.unexempt',
+    'space',
+    spaceId,
+    {
+      before,
+      after: { exemptFlag: subscription.exemptFlag, exemptNote: subscription.exemptNote },
+      note,
+    }
+  )
 
   return NextResponse.json({ subscription })
 }

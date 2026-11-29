@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { createSampleTemplateSchema } from '@/lib/validations/hiring-posts'
 
 // GET /api/admin/hiring-templates — 글로벌 샘플 템플릿 목록 (spaceId=null, isSample=true 고정 스코프)
 export async function GET() {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   if (!auth.ok) return auth.response
 
   const templates = await prisma.hiringDetailTemplate.findMany({
@@ -26,7 +26,7 @@ export async function GET() {
 
 // POST /api/admin/hiring-templates — 빈 샘플 템플릿 생성
 export async function POST(req: NextRequest) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   if (!auth.ok) return auth.response
 
   let body: unknown

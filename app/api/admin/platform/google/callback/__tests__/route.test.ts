@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { NextRequest } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { isAal2Fresh } from '@/lib/auth/mfa'
 import { exchangeGoogleCode, GoogleOAuthError } from '@/lib/agent/integrations/google-marketing'
 import {
@@ -13,7 +13,7 @@ import { createOAuthState } from '@/lib/integrations/oauth-state'
 import { GET } from '../route'
 
 jest.mock('server-only', () => ({}))
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({ requireAdminPermission: jest.fn() }))
 jest.mock('@/lib/auth/mfa', () => ({ isAal2Fresh: jest.fn() }))
 jest.mock('@/lib/agent/integrations/google-marketing', () => ({
   ...jest.requireActual('@/lib/agent/integrations/google-marketing'),
@@ -63,7 +63,7 @@ beforeEach(() => {
   delete process.env.ADMIN_REQUIRE_MFA
   process.env.SLACK_SIGNING_SECRET = 'signing'
   process.env.NEXT_PUBLIC_ADMIN_URL = ADMIN
-  ;(requireOperator as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op1' } })
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op1' } })
   ;(isAal2Fresh as jest.Mock).mockResolvedValue(true)
   ;(readPlatformGoogle as jest.Mock).mockReset() // 쓰지 않고 남은 Once 큐가 다음 테스트로 새지 않게
   // 첫 읽기 = 승인 전 행, 이후 읽기 = 토큰 저장 뒤 행(승격 전 재검증)
@@ -116,10 +116,11 @@ describe('거부 경로(모두 nonce 쿠키 삭제 + admin 오리진 리다이�
   test('다른 사용자', async () => {
     const { state, nonce } = fresh('someone-else')
     await expectDenied(await GET(request({ state, nonce })), 'forbidden')
+    expect(requireAdminPermission).toHaveBeenCalledWith('INTEGRATIONS')
   })
 
   test('비운영자', async () => {
-    ;(requireOperator as jest.Mock).mockResolvedValue({ ok: false, reason: 'NOT_OPERATOR' })
+    ;(requireAdminPermission as jest.Mock).mockResolvedValue({ ok: false, reason: 'NOT_OPERATOR' })
     const { state, nonce } = fresh()
     await expectDenied(await GET(request({ state, nonce })), 'forbidden')
   })

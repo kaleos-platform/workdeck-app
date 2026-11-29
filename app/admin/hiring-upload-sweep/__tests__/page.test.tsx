@@ -2,11 +2,13 @@ import { render, screen } from '@testing-library/react'
 import Page from '../page'
 
 const findMany = jest.fn()
-const requireOperator = jest.fn()
+const requireAdminPermission = jest.fn()
 jest.mock('@/lib/prisma', () => ({
   prisma: { cronRun: { findMany: (...args: unknown[]) => findMany(...args) } },
 }))
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: () => requireOperator() }))
+jest.mock('@/lib/admin/auth', () => ({
+  requireAdminPermission: (k: string) => requireAdminPermission(k),
+}))
 jest.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NOT_FOUND')
@@ -18,13 +20,15 @@ jest.mock('next/navigation', () => ({
 
 beforeEach(() => {
   jest.clearAllMocks()
-  requireOperator.mockResolvedValue({ ok: true })
+  requireAdminPermission.mockResolvedValue({ ok: true })
 })
 
 test('권한이 없으면 조회하지 않는다', async () => {
-  requireOperator.mockResolvedValue({ ok: false, reason: 'NOT_OPERATOR' })
+  requireAdminPermission.mockResolvedValue({ ok: false, reason: 'NOT_OPERATOR' })
   await expect(Page()).rejects.toThrow('NOT_FOUND')
   expect(findMany).not.toHaveBeenCalled()
+
+  expect(requireAdminPermission).toHaveBeenCalledWith('TEMPLATES')
 })
 
 test('부분 실패와 중단을 구분하고 민감 내용을 표시하지 않는다', async () => {
@@ -62,7 +66,7 @@ test('기록 없음과 조회 실패를 구분한다', async () => {
 })
 
 test('MFA가 필요하면 조회 전에 인증으로 이동한다', async () => {
-  requireOperator.mockResolvedValue({ ok: false, reason: 'MFA_REQUIRED' })
+  requireAdminPermission.mockResolvedValue({ ok: false, reason: 'MFA_REQUIRED' })
   await expect(Page()).rejects.toThrow('REDIRECT')
   expect(findMany).not.toHaveBeenCalled()
 })

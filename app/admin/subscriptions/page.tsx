@@ -1,6 +1,13 @@
+import { notFound, redirect } from 'next/navigation'
+import { requireAdminPermission } from '@/lib/admin/auth'
+import { mfaStepUpPath } from '@/lib/auth/mfa-policy'
 import { SubscriptionsClient } from '@/components/admin/subscriptions-client'
 
-export default function AdminSubscriptionsPage() {
+export default async function AdminSubscriptionsPage() {
+  const auth = await requireAdminPermission('SUBSCRIPTIONS')
+  if (!auth.ok && auth.reason === 'MFA_REQUIRED') redirect(mfaStepUpPath('/admin/subscriptions'))
+  if (!auth.ok) notFound()
+
   return (
     <div className="space-y-6">
       <div>

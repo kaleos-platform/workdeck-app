@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
 
 // GET /api/admin/billing/overview — deck 과금 모드, 구독 현황, 최근 청구 요약
 // scripts/billing-admin.mjs `status` 명령의 3개 쿼리를 Prisma로 이식
 export async function GET() {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('BILLING')
   if (!auth.ok) return auth.response
 
   const [products, subscriptions, recentCharges, statusCounts] = await Promise.all([

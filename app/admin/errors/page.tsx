@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { ErrorsTable, type ErrorRow, type Summary } from '@/components/admin/errors-table'
 import { isSentryApiConfigured } from '@/lib/sentry/api'
 import { buildErrorRows } from '@/lib/sentry/error-rows'
@@ -12,7 +12,7 @@ export default async function AdminErrorsPage({
 }: {
   searchParams: Promise<{ service?: string; stage?: string; priority?: string }>
 }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('ERRORS')
   if (!auth.ok) notFound()
 
   const header = (

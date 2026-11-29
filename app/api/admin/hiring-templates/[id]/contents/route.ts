@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { createSampleContentSchema } from '@/lib/validations/hiring-posts'
@@ -11,7 +11,7 @@ const SAMPLE_SCOPE = { spaceId: null, isSample: true } as const
 // POST /api/admin/hiring-templates/[id]/contents — 샘플 템플릿 블록 추가
 // 'positions'(직무 정보)는 실제 공고에 종속된 블록이라 샘플 템플릿에서는 추가 불가(스키마에서 차단).
 export async function POST(req: NextRequest, { params }: Params) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   if (!auth.ok) return auth.response
   const { id } = await params
 

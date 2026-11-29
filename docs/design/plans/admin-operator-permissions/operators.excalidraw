@@ -1,0 +1,268 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "rectangle",
+   "id": "frame",
+   "x": 0,
+   "y": 0,
+   "width": 900,
+   "height": 600,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "rectangle",
+   "id": "nav",
+   "x": 12,
+   "y": 12,
+   "width": 876,
+   "height": 34,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "navt",
+   "x": 22,
+   "y": 22,
+   "text": "① 상단 네비 — 권한 있는 메뉴만: 대시보드 · 사용자 · 결제 · … · 오류 · 운영자 권한",
+   "fontSize": 12,
+   "fontFamily": 2
+  },
+  {
+   "type": "text",
+   "id": "title",
+   "x": 24,
+   "y": 62,
+   "text": "운영자 권한",
+   "fontSize": 22,
+   "fontFamily": 2
+  },
+  {
+   "type": "text",
+   "id": "sub",
+   "x": 24,
+   "y": 94,
+   "text": "운영자마다 쓸 수 있는 어드민 메뉴를 정합니다. 바꾸면 바로 적용되고 감사 로그에 남습니다.",
+   "fontSize": 12,
+   "fontFamily": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "add",
+   "x": 716,
+   "y": 60,
+   "width": 160,
+   "height": 32,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "② 운영자 추가 — Button",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "thead",
+   "x": 24,
+   "y": 124,
+   "width": 852,
+   "height": 30,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "label": {
+    "text": "③ Table 머리글: 이메일 · 이름 · 2단계 인증 · 권한 · (동작)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "row1",
+   "x": 24,
+   "y": 154,
+   "width": 852,
+   "height": 40,
+   "backgroundColor": "#f9fafb",
+   "fillStyle": "solid",
+   "label": {
+    "text": "hello@… · 워크덱 · Badge 등록됨 · 전체(12) · [권한 수정]",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "row2",
+   "x": 24,
+   "y": 194,
+   "width": 852,
+   "height": 40,
+   "backgroundColor": "#f9fafb",
+   "fillStyle": "solid",
+   "label": {
+    "text": "eddy@… (나) · 에디 · Badge 등록됨 · 전체(12) · [권한 수정]",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "row3",
+   "x": 24,
+   "y": 234,
+   "width": 852,
+   "height": 40,
+   "backgroundColor": "#f9fafb",
+   "fillStyle": "solid",
+   "label": {
+    "text": "cs@… · 상담 · Badge 미등록 · 사용자 · 도입 신청 · 의견 · [권한 수정]",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "note",
+   "x": 24,
+   "y": 284,
+   "text": "권한 칸: 전체면 「전체(12)」, 아니면 메뉴 이름 Badge 나열(4개 넘으면 「외 N」)",
+   "fontSize": 12,
+   "fontFamily": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "dlg",
+   "x": 24,
+   "y": 316,
+   "width": 520,
+   "height": 270,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "dlgt",
+   "x": 40,
+   "y": 326,
+   "text": "④ Dialog — cs@… 권한 수정",
+   "fontSize": 16,
+   "fontFamily": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "grid",
+   "x": 40,
+   "y": 356,
+   "width": 488,
+   "height": 150,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "Checkbox 12개 (2열)\n사용자 · 구독 현황 · 결제 · 업무 관리 · 도입 신청 · 의견\n템플릿 · 오프닝 이전 · 플랫폼 연동 · 복구 관리 · 오류\n운영자 권한 (⑤ 자기 자신·마지막 보유자면 잠김 + 이유 문구)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "rm",
+   "x": 40,
+   "y": 520,
+   "width": 150,
+   "height": 32,
+   "backgroundColor": "#fee2e2",
+   "fillStyle": "solid",
+   "label": {
+    "text": "⑥ 운영자 해제 — Button destructive",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "save",
+   "x": 420,
+   "y": 520,
+   "width": 108,
+   "height": 32,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "저장 — Button",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "adlg",
+   "x": 564,
+   "y": 316,
+   "width": 312,
+   "height": 270,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "adt",
+   "x": 580,
+   "y": 326,
+   "text": "② Dialog — 운영자 추가",
+   "fontSize": 16,
+   "fontFamily": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "email",
+   "x": 580,
+   "y": 356,
+   "width": 280,
+   "height": 34,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "Input 이메일 (가입된 계정만)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "agrid",
+   "x": 580,
+   "y": 400,
+   "width": 280,
+   "height": 100,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "Checkbox 12개 — 기본 모두 해제",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "anote",
+   "x": 580,
+   "y": 506,
+   "text": "추가된 계정은 첫 접속 때 2단계 인증 등록",
+   "fontSize": 10,
+   "fontFamily": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "asave",
+   "x": 752,
+   "y": 536,
+   "width": 108,
+   "height": 32,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "추가 — Button",
+    "fontSize": 12
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
