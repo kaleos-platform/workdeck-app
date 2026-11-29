@@ -88,6 +88,24 @@ export const PlatformRole = {
 export type PlatformRole = (typeof PlatformRole)[keyof typeof PlatformRole]
 
 
+export const AdminPermission = {
+  USERS: 'USERS',
+  SUBSCRIPTIONS: 'SUBSCRIPTIONS',
+  BILLING: 'BILLING',
+  DECKS: 'DECKS',
+  LEADS: 'LEADS',
+  FEEDBACK: 'FEEDBACK',
+  TEMPLATES: 'TEMPLATES',
+  OPENING_MIGRATIONS: 'OPENING_MIGRATIONS',
+  INTEGRATIONS: 'INTEGRATIONS',
+  RECOVERY: 'RECOVERY',
+  ERRORS: 'ERRORS',
+  OPERATORS: 'OPERATORS'
+} as const
+
+export type AdminPermission = (typeof AdminPermission)[keyof typeof AdminPermission]
+
+
 export const AgentActionStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',

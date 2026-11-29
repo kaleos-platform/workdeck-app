@@ -52,6 +52,7 @@ export type UserCountAggregateOutputType = {
   name: number
   avatarUrl: number
   platformRole: number
+  adminPermissions: number
   mfaRequired: number
   signupSource: number
   createdAt: number
@@ -88,6 +89,7 @@ export type UserCountAggregateInputType = {
   name?: true
   avatarUrl?: true
   platformRole?: true
+  adminPermissions?: true
   mfaRequired?: true
   signupSource?: true
   createdAt?: true
@@ -173,6 +175,7 @@ export type UserGroupByOutputType = {
   name: string | null
   avatarUrl: string | null
   platformRole: $Enums.PlatformRole | null
+  adminPermissions: $Enums.AdminPermission[]
   mfaRequired: boolean
   signupSource: runtime.JsonValue | null
   createdAt: Date
@@ -206,6 +209,7 @@ export type UserWhereInput = {
   name?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   platformRole?: Prisma.EnumPlatformRoleNullableFilter<"User"> | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.EnumAdminPermissionNullableListFilter<"User">
   mfaRequired?: Prisma.BoolFilter<"User"> | boolean
   signupSource?: Prisma.JsonNullableFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -223,6 +227,7 @@ export type UserOrderByWithRelationInput = {
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   platformRole?: Prisma.SortOrderInput | Prisma.SortOrder
+  adminPermissions?: Prisma.SortOrder
   mfaRequired?: Prisma.SortOrder
   signupSource?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -243,6 +248,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringNullableFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   platformRole?: Prisma.EnumPlatformRoleNullableFilter<"User"> | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.EnumAdminPermissionNullableListFilter<"User">
   mfaRequired?: Prisma.BoolFilter<"User"> | boolean
   signupSource?: Prisma.JsonNullableFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -260,6 +266,7 @@ export type UserOrderByWithAggregationInput = {
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   platformRole?: Prisma.SortOrderInput | Prisma.SortOrder
+  adminPermissions?: Prisma.SortOrder
   mfaRequired?: Prisma.SortOrder
   signupSource?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -278,6 +285,7 @@ export type UserScalarWhereWithAggregatesInput = {
   name?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   platformRole?: Prisma.EnumPlatformRoleNullableWithAggregatesFilter<"User"> | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.EnumAdminPermissionNullableListFilter<"User">
   mfaRequired?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   signupSource?: Prisma.JsonNullableWithAggregatesFilter<"User">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -290,6 +298,7 @@ export type UserCreateInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -307,6 +316,7 @@ export type UserUncheckedCreateInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -324,6 +334,7 @@ export type UserUpdateInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -341,6 +352,7 @@ export type UserUncheckedUpdateInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -358,6 +370,7 @@ export type UserCreateManyInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -370,6 +383,7 @@ export type UserUpdateManyMutationInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -382,10 +396,19 @@ export type UserUncheckedUpdateManyInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EnumAdminPermissionNullableListFilter<$PrismaModel = never> = {
+  equals?: $Enums.AdminPermission[] | Prisma.ListEnumAdminPermissionFieldRefInput<$PrismaModel> | null
+  has?: $Enums.AdminPermission | Prisma.EnumAdminPermissionFieldRefInput<$PrismaModel> | null
+  hasEvery?: $Enums.AdminPermission[] | Prisma.ListEnumAdminPermissionFieldRefInput<$PrismaModel>
+  hasSome?: $Enums.AdminPermission[] | Prisma.ListEnumAdminPermissionFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -394,6 +417,7 @@ export type UserCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   platformRole?: Prisma.SortOrder
+  adminPermissions?: Prisma.SortOrder
   mfaRequired?: Prisma.SortOrder
   signupSource?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -432,6 +456,10 @@ export type UserNullableScalarRelationFilter = {
   isNot?: Prisma.UserWhereInput | null
 }
 
+export type UserCreateadminPermissionsInput = {
+  set: $Enums.AdminPermission[]
+}
+
 export type StringFieldUpdateOperationsInput = {
   set?: string
 }
@@ -442,6 +470,11 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type NullableEnumPlatformRoleFieldUpdateOperationsInput = {
   set?: $Enums.PlatformRole | null
+}
+
+export type UserUpdateadminPermissionsInput = {
+  set?: $Enums.AdminPermission[]
+  push?: $Enums.AdminPermission | $Enums.AdminPermission[]
 }
 
 export type BoolFieldUpdateOperationsInput = {
@@ -530,6 +563,7 @@ export type UserCreateWithoutWorkspaceInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -546,6 +580,7 @@ export type UserUncheckedCreateWithoutWorkspaceInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -578,6 +613,7 @@ export type UserUpdateWithoutWorkspaceInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -594,6 +630,7 @@ export type UserUncheckedUpdateWithoutWorkspaceInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -610,6 +647,7 @@ export type UserCreateWithoutSpaceMembershipsInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -626,6 +664,7 @@ export type UserUncheckedCreateWithoutSpaceMembershipsInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -658,6 +697,7 @@ export type UserUpdateWithoutSpaceMembershipsInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -674,6 +714,7 @@ export type UserUncheckedUpdateWithoutSpaceMembershipsInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -690,6 +731,7 @@ export type UserCreateWithoutReorderPlansInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -706,6 +748,7 @@ export type UserUncheckedCreateWithoutReorderPlansInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -738,6 +781,7 @@ export type UserUpdateWithoutReorderPlansInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -754,6 +798,7 @@ export type UserUncheckedUpdateWithoutReorderPlansInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -770,6 +815,7 @@ export type UserCreateWithoutOpeningMigrationJobsInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -786,6 +832,7 @@ export type UserUncheckedCreateWithoutOpeningMigrationJobsInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -818,6 +865,7 @@ export type UserUpdateWithoutOpeningMigrationJobsInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -834,6 +882,7 @@ export type UserUncheckedUpdateWithoutOpeningMigrationJobsInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -850,6 +899,7 @@ export type UserCreateWithoutFeedbacksInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -866,6 +916,7 @@ export type UserUncheckedCreateWithoutFeedbacksInput = {
   name?: string | null
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -898,6 +949,7 @@ export type UserUpdateWithoutFeedbacksInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -914,6 +966,7 @@ export type UserUncheckedUpdateWithoutFeedbacksInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -988,6 +1041,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   name?: boolean
   avatarUrl?: boolean
   platformRole?: boolean
+  adminPermissions?: boolean
   mfaRequired?: boolean
   signupSource?: boolean
   createdAt?: boolean
@@ -1006,6 +1060,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   name?: boolean
   avatarUrl?: boolean
   platformRole?: boolean
+  adminPermissions?: boolean
   mfaRequired?: boolean
   signupSource?: boolean
   createdAt?: boolean
@@ -1018,6 +1073,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   name?: boolean
   avatarUrl?: boolean
   platformRole?: boolean
+  adminPermissions?: boolean
   mfaRequired?: boolean
   signupSource?: boolean
   createdAt?: boolean
@@ -1030,13 +1086,14 @@ export type UserSelectScalar = {
   name?: boolean
   avatarUrl?: boolean
   platformRole?: boolean
+  adminPermissions?: boolean
   mfaRequired?: boolean
   signupSource?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "avatarUrl" | "platformRole" | "mfaRequired" | "signupSource" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "avatarUrl" | "platformRole" | "adminPermissions" | "mfaRequired" | "signupSource" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   workspace?: boolean | Prisma.User$workspaceArgs<ExtArgs>
   spaceMemberships?: boolean | Prisma.User$spaceMembershipsArgs<ExtArgs>
@@ -1063,6 +1120,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     name: string | null
     avatarUrl: string | null
     platformRole: $Enums.PlatformRole | null
+    adminPermissions: $Enums.AdminPermission[]
     mfaRequired: boolean
     signupSource: runtime.JsonValue | null
     createdAt: Date
@@ -1500,6 +1558,7 @@ export interface UserFieldRefs {
   readonly name: Prisma.FieldRef<"User", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
   readonly platformRole: Prisma.FieldRef<"User", 'PlatformRole'>
+  readonly adminPermissions: Prisma.FieldRef<"User", 'AdminPermission[]'>
   readonly mfaRequired: Prisma.FieldRef<"User", 'Boolean'>
   readonly signupSource: Prisma.FieldRef<"User", 'Json'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
