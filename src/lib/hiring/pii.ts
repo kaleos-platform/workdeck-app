@@ -11,24 +11,13 @@
  */
 import crypto from 'node:crypto'
 import { encryptPii, decryptPii, type EncryptedField } from '@/lib/del/encryption'
+import { hmacBlindIndex } from '@/lib/crypto/blind-index'
 
 // ─── HMAC 해시 ────────────────────────────────────────────────────────────────
 
-function getHmacKey(): Buffer {
-  const hexKey = process.env.HIRING_HMAC_KEY
-  if (!hexKey) {
-    throw new Error('HIRING_HMAC_KEY 환경변수가 설정되지 않았습니다')
-  }
-  const buf = Buffer.from(hexKey, 'hex')
-  if (buf.length < 32) {
-    throw new Error('HIRING_HMAC_KEY 는 최소 32바이트(64자 hex)여야 합니다')
-  }
-  return buf
-}
-
 /** 정규화된 값의 HMAC-SHA256 해시 (hex) — 동등검색·중복판정·블랙리스트 매칭 키 */
 export function hmacHash(normalized: string): string {
-  return crypto.createHmac('sha256', getHmacKey()).update(normalized, 'utf8').digest('hex')
+  return hmacBlindIndex('HIRING_HMAC_KEY', normalized)
 }
 
 // ─── 정규화 ──────────────────────────────────────────────────────────────────
