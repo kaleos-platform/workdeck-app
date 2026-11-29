@@ -94,6 +94,13 @@ describe('addOperator', () => {
     users(op([...ALL]), { id: 'new', email: 'a', platformRole: 'OPERATOR' })
     expect(code(await addOperator('actor', input))).toBe('ALREADY_OPERATOR')
   })
+  it('MFA_NOT_ENROLLED 문구에 인증 앱 등록 주소(/auth/mfa)가 있다', async () => {
+    ;(getVerifiedTotpUserIds as jest.Mock).mockResolvedValueOnce(new Set())
+    const r = await addOperator('actor', input)
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.message).toMatch(/인증 앱 등록.*\/auth\/mfa/)
+  })
+
   it('TOTP 미등록·조회 실패는 MFA_NOT_ENROLLED', async () => {
     ;(getVerifiedTotpUserIds as jest.Mock).mockResolvedValue(new Set())
     expect(code(await addOperator('actor', input))).toBe('MFA_NOT_ENROLLED')
