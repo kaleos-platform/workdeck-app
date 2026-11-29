@@ -147,6 +147,32 @@ test('deriveStage', () => {
   expect(deriveStage({ kind: 'pr' }, null)).toBe('pr')
 })
 
+test('정보 부족 failed → 자동 수정 불가 단계, 사유 첫 토큰·위치 힌트 파싱', () => {
+  const s = parseAutofixState([
+    c('autofix:failed blocked-label-path loc=worker/src/a.ts:12', '2026-11-30T01:00:00Z'),
+  ])
+  expect(s).toMatchObject({
+    kind: 'failed',
+    reason: 'blocked-label-path',
+    loc: 'worker/src/a.ts:12',
+  })
+  expect(deriveStage(s, { p: 'P2', cat: 'noise', act: 'fix', at: 'x' })).toBe('unfixable')
+  const m = parseAutofixState([
+    c('autofix:failed insufficient-message-only', '2026-11-30T01:00:00Z'),
+  ])
+  expect(m.loc).toBeUndefined()
+  expect(deriveStage(m, null)).toBe('unfixable')
+  // 잘못된 위치는 버린다, 수정 실패·모르는 사유는 기존 「실패」
+  expect(
+    parseAutofixState([c('autofix:failed blocked-label-path loc=../x:1', '2026-11-30T01:00:00Z')])
+      .loc
+  ).toBeUndefined()
+  expect(deriveStage(parseAutofixState([c('autofix:failed fix-failed', 'x')]), null)).toBe('failed')
+  expect(deriveStage({ kind: 'failed', reason: 'toString' }, null)).toBe('failed')
+  // 수정 요청은 다시 쓸 수 있다
+  expect(shouldWriteNote(m, 'request')).toBe(true)
+})
+
 test('triageReason 은 코드와 수치로만 만든다', () => {
   const now = Date.parse('2026-11-25T00:00:00Z')
   const t = { p: 'P1', cat: 'data-loss', act: 'fix', at: 'x' } as const

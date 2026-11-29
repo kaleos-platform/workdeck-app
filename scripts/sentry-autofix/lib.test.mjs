@@ -76,6 +76,38 @@ test('선정: skip 우선(마지막 request 이후 skip 은 뒤의 pr 보다 우
   assert.equal(j([note(`autofix:running run=a until=${past}`, 1)]).eligible, true)
 })
 
+test('unfixableNote·parseNotes: 허용 사유만, loc 은 엄격 형식만', () => {
+  assert.equal(
+    lib.unfixableNote('blocked-label-path', { path: 'worker/src/a.ts', line: 12 }),
+    'autofix:failed blocked-label-path loc=worker/src/a.ts:12'
+  )
+  for (const path of ['../etc/passwd', 'a b.ts', 'a;rm.ts', '/abs.ts', 'x/../y.ts'])
+    assert.equal(
+      lib.unfixableNote('blocked-label-path', { path, line: 1 }),
+      'autofix:failed blocked-label-path'
+    )
+  assert.throws(() => lib.unfixableNote('insufficient-label-cap'))
+  assert.throws(() => lib.unfixableNote('fix-failed'))
+  const [n] = lib.parseNotes([note('autofix:failed blocked-label-path loc=worker/a.ts:3', 1)])
+  assert.deepEqual([n.reason, n.loc], ['blocked-label-path', 'worker/a.ts:3'])
+  // 정보 부족 failed 는 재선정 대상, 수정 실패 failed 는 영구 제외
+  const j = (t) => lib.judgeIssue(lib.parseNotes([note(t, 1)]), NOW).eligible
+  assert.equal(j('autofix:failed insufficient-message-only'), true)
+  assert.equal(j('autofix:failed fix-failed'), false)
+  // pickCandidates: lastSeen 이 저장값보다 새로울 때만
+  const pick = (lastSeen, notes = [note('autofix:failed insufficient-message-only', 1)]) =>
+    lib.pickCandidates({
+      issues: [{ ...issue('1'), lastSeen }],
+      notesById: new Map([['1', notes]]),
+      unfixableSeen: { 'WD-1': '2026-11-21T00:00:00Z' },
+      now: NOW,
+    }).length
+  assert.equal(pick('2026-11-21T00:00:00Z'), 0)
+  assert.equal(pick('2026-11-20T00:00:00Z'), 0)
+  assert.equal(pick('2026-11-21T00:00:01Z'), 1)
+  assert.equal(pick('2026-11-21T00:00:00Z', [note('autofix:request', 1)]), 1)
+})
+
 test('선정: 처리 기록(processed)이 있으면 중복 선정 안 함, 최대 3건', () => {
   const issues = [1, 2, 3, 4, 5].map((n) => issue(String(n), 10 - n))
   const picked = lib.pickCandidates({
@@ -233,6 +265,9 @@ test('judgeLabelHits', () => {
   assert.equal(lib.judgeLabelHits([ok, bad]).reason, 'insufficient-ambiguous-label')
   assert.equal(lib.judgeLabelHits([bad]).reason, 'blocked-label-path')
   assert.equal(lib.judgeLabelHits(null).reason, 'insufficient-locator-error')
+  // 차단 경로 1곳만 위치 힌트, 여러 곳이면 힌트 없음
+  assert.deepEqual(lib.judgeLabelHits([bad]).hint, { path: bad.path, line: bad.line })
+  assert.equal(lib.judgeLabelHits([bad, { ...bad, line: bad.line + 9 }]).hint, undefined)
   // 문서·테스트 위치는 무시
   const noise = [
     { path: 'docs/plans/x.md', line: 1 },
@@ -2878,7 +2913,7 @@ test('통합: 같은 판단의 최근 triage 노트가 있으면 다시 쓰지 �
   cleanup(h)
 })
 
-test('통합: 실패 기록이 남으면 failed 노트(첫 사유 코드), insufficient 는 노트 없음', async () => {
+test('통합: 실패 기록이 남으면 failed 노트(첫 사유 코드), 정보 부족은 failed <사유> 노트', async () => {
   const h = harness({
     fixCode: 1,
     triageOut: () => JSON.stringify([{ shortId: 'WD-1', p: 'P1', cat: 'user-block', act: 'fix' }]),
@@ -2896,8 +2931,88 @@ test('통합: 실패 기록이 남으면 failed 노트(첫 사유 코드), insuf
     u.includes('/events/latest/') ? { message: 'x', entries: [] } : f(u))(h2.deps.fetchJson)
   const r2 = await runDaily({ argv: ['--no-slack'], cfg: h2.cfg, deps: h2.deps })
   assert.equal(r2.results[0].status, 'insufficient')
-  assert.deepEqual(h2.comments, [])
+  assert.deepEqual(
+    h2.comments.map((c) => c.text),
+    ['autofix:failed insufficient-message-only']
+  )
   cleanup(h2)
+})
+
+// 댓글 저장소가 쓰기를 반영하는 대역: 정보 부족 이벤트, 이슈 lastSeen 은 바꿀 수 있다
+function unfixHarness() {
+  const h = harness({ triageOut: () => '[]' })
+  const store = { 1: [] }
+  const state = { lastSeen: '2026-11-24T00:00:00Z', onRead: null }
+  daily(h, [])
+  h.deps.fetchJson = async (url) => {
+    if (url.includes('/comments/')) {
+      const id = url.match(/issues\/(\w+)\/comments/)[1]
+      const out = [...(store[id] ?? [])]
+      state.onRead?.(id)
+      return out
+    }
+    if (url.includes('/events/latest/')) return { message: 'x', entries: [] }
+    return [tIssue({ lastSeen: state.lastSeen })]
+  }
+  let t = Date.parse('2026-11-25T00:00:00Z')
+  h.deps.addComment = async (id, text) => {
+    h.comments.push({ id, text })
+    store[id].push({ data: { text }, dateCreated: new Date((t += 60_000)).toISOString() })
+  }
+  return { h, store, state }
+}
+const run = (h, argv = ['--no-slack']) => runDaily({ argv, cfg: h.cfg, deps: h.deps })
+
+test('통합: 정보 부족 — 새 이벤트 없으면 다시 시도 안 함, 새 이벤트면 시도하되 같은 메모는 다시 쓰지 않음', async () => {
+  const { h, state } = unfixHarness()
+  assert.equal((await run(h)).results[0]?.status, 'insufficient')
+  assert.equal(h.comments.length, 1)
+  assert.deepEqual(
+    JSON.parse(fs.readFileSync(path.join(h.cfg.stateDir, 'unfixable.json'), 'utf8')),
+    { 'WD-1': '2026-11-24T00:00:00Z' }
+  )
+  // 같은 lastSeen → 선정 안 됨
+  assert.deepEqual((await run(h)).results, [])
+  // 새 이벤트 → 다시 시도, 메모는 같은 사유라 생략
+  state.lastSeen = '2026-11-26T00:00:00Z'
+  assert.equal((await run(h)).results[0]?.status, 'insufficient')
+  assert.equal(h.comments.length, 1)
+  assert.deepEqual((await run(h)).results, [])
+  cleanup(h)
+})
+
+test('통합: 정보 부족 — 운영자 request 가 최신이면 억제 무시, --no-write 는 상태를 남기지 않음', async () => {
+  const { h, store } = unfixHarness()
+  await run(h)
+  store[1].push({ data: { text: 'autofix:request' }, dateCreated: '2026-11-29T00:00:00Z' })
+  assert.equal((await run(h)).results[0]?.status, 'insufficient')
+  // request 뒤에 다시 failed 메모(같은 사유라도 최신이 request 였으므로 기록)
+  assert.equal(h.comments.at(-1).text, 'autofix:failed insufficient-message-only')
+  assert.equal(h.comments.length, 2)
+  cleanup(h)
+
+  const n = unfixHarness()
+  await run(n.h, ['--no-slack', '--no-write'])
+  assert.ok(!fs.existsSync(path.join(n.h.cfg.stateDir, 'unfixable.json')))
+  assert.equal((await run(n.h)).results[0]?.status, 'insufficient')
+  cleanup(n.h)
+})
+
+test('통합: 정보 부족 — 선정 뒤 운영자 메모가 오면 결과 메모로 덮지 않음', async () => {
+  const { h, store, state } = unfixHarness()
+  let reads = 0
+  state.onRead = (id) => {
+    // 첫 조회(선정) 직후 운영자가 제외
+    if (++reads === 1)
+      store[id].push({
+        data: { text: 'autofix:skip' },
+        dateCreated: '2026-11-25T00:00:00Z',
+      })
+  }
+  const r = await run(h)
+  assert.equal(r.results[0]?.status, 'insufficient')
+  assert.deepEqual(h.comments, [])
+  cleanup(h)
 })
 
 test('통합: --no-write 와 cfg.noWrite 는 Sentry 쓰기 0건(로그만), 픽스처 모드도 쓰기 0건', async () => {

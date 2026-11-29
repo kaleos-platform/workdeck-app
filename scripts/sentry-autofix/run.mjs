@@ -791,7 +791,13 @@ export async function processIssue({ cfg, deps, runId, deadline, issue, event })
       const prep = await deps.prepareSource({ repoDir: d.repo, baseDir: d.base, label: cls.label })
       if (!cls.usable) {
         const j = lib.judgeLabelHits(prep.labelHits)
-        if (j.reason) return { ...res, status: 'insufficient', reasons: [j.reason] }
+        if (j.reason)
+          return {
+            ...res,
+            status: 'insufficient',
+            reasons: [j.reason],
+            ...(j.hint ? { hint: j.hint } : {}),
+          }
         locator = j.locator
         res.locator = true
       }
@@ -1481,11 +1487,22 @@ export async function runDaily({ argv, cfg, deps }) {
   }
   process.on('SIGTERM', onSignal)
   process.on('SIGINT', onSignal)
-  // 처리 결과 노트: ready → ready 노트(manifest 기준), 기록이 남은 실패 → failed 노트. 그 외(insufficient 등)는 없음
-  const putOutcomeNote = async (issue, r) => {
+  // 처리 결과 노트: ready → ready 노트(manifest 기준), 기록이 남은 실패 → failed 노트,
+  // 정보 부족(UNFIXABLE) → failed <사유> 노트. 그 외(일시 insufficient·quarantined 등)는 없음
+  const putOutcomeNote = async (issue, r, seenNotes, reread) => {
     let text
     try {
-      if (r.status === 'ready' && r.pending) {
+      if (r.status === 'insufficient' && lib.UNFIXABLE.has(r.reasons[0])) {
+        if (fixture) return
+        text = lib.unfixableNote(r.reasons[0], r.hint)
+        // 쓰기 직전 다시 읽는다: 선정 뒤 운영자 메모(request·analyze-request·skip 등)가 왔으면 덮지 않고,
+        // 직전 메모와 같은 사유·위치면 다시 쓰지 않는다(매일 이벤트가 나는 이슈의 댓글 누적 방지)
+        const fresh = lib.parseNotes(await reread(issue.id))
+        if (fresh.length > lib.parseNotes(seenNotes ?? []).length) return
+        const last = fresh[fresh.length - 1]
+        const mine = lib.parseNotes([{ text, dateCreated: new Date(0).toISOString() }])[0]
+        if (last?.kind === 'failed' && last.reason === mine.reason && last.loc === mine.loc) return
+      } else if (r.status === 'ready' && r.pending) {
         const secret = parseEnvFile(cfg.envFile)?.SENTRY_AUTOFIX_NOTE_SECRET
         if (!secret || secret.length < 32) {
           if (!fixture) {
@@ -1516,6 +1533,12 @@ export async function runDaily({ argv, cfg, deps }) {
     }
     if (text) await putNote(issue.id, text)
   }
+  // 정보 부족으로 끝난 이슈의 그때 lastSeen: { [shortId]: ISO }. 이보다 새 이벤트가 있어야 다시 시도한다
+  const unfixFile = path.join(cfg.stateDir, 'unfixable.json')
+  let unfixableSeen = {}
+  try {
+    unfixableSeen = JSON.parse(fs.readFileSync(unfixFile, 'utf8'))
+  } catch {}
   const failFile = path.join(cfg.stateDir, 'failures.json')
   let failures = {}
   try {
@@ -1568,15 +1591,18 @@ export async function runDaily({ argv, cfg, deps }) {
         dateCreated: c.dateCreated,
       }))
 
-    // 후보 수집: 픽스처 / --issue / 일일 선정
+    // 후보 수집: 픽스처 / --issue / 일일 선정. notesSnap = 선정 때 본 댓글(결과 메모 직전 비교용)
     let candidates
+    let notesSnap = new Map()
     const getEvent = async (issue) =>
       fixture ? fixture.event : get(`/organizations/${org}/issues/${issue.id}/events/latest/`)
     if (fixture) candidates = [fixture.issue]
     else if (args.issue) {
       const sid = await get(`/organizations/${org}/shortids/${encodeURIComponent(args.issue)}/`)
       // 수동 실행도 운영자의 skip 노트는 존중한다
-      const j = lib.judgeIssue(lib.parseNotes(await notesOf(sid.group.id)), deps.now())
+      const snap = await notesOf(sid.group.id)
+      notesSnap.set(sid.group.id, snap)
+      const j = lib.judgeIssue(lib.parseNotes(snap), deps.now())
       if (j.why === 'skip') {
         results.push({
           shortId: String(sid.group.shortId),
@@ -1627,6 +1653,7 @@ export async function runDaily({ argv, cfg, deps }) {
           ))
         )
       const notesById = new Map(settled.filter(([, n]) => n).map(([i, n]) => [i.id, n]))
+      notesSnap = notesById
       const commentFail = settled.length - notesById.size
       if (commentFail) warnings.push(`댓글 조회 실패 ${commentFail}건`)
       issues.splice(0, issues.length, ...issues.filter((i) => notesById.has(i.id)))
@@ -1686,6 +1713,7 @@ export async function runDaily({ argv, cfg, deps }) {
         issues,
         notesById,
         processed,
+        unfixableSeen,
         now: deps.now(),
         max: Infinity,
       })
@@ -1721,7 +1749,16 @@ export async function runDaily({ argv, cfg, deps }) {
       if (diskLow) throw Object.assign(new AbortRun('disk-low'), { shortId: issue.shortId })
       if (r.cleanupFailed) warnings.push(`정리 실패: ${r.shortId}`)
       results.push(r)
-      await putOutcomeNote(issue, r)
+      await putOutcomeNote(issue, r, notesSnap.get(issue.id), notesOf)
+      // 정보 부족은 그때 본 lastSeen 을 남겨 새 이벤트가 올 때까지 건너뛴다. 다른 결과면 지운다.
+      // 메모를 쓰지 않는 실행(--no-write·픽스처)은 기록하지 않는다 — 다음 정식 실행이 메모를 남기게
+      if (canWrite) {
+        const unfix = r.status === 'insufficient' && lib.UNFIXABLE.has(r.reasons[0])
+        if (unfix && Number.isFinite(Date.parse(issue.lastSeen)))
+          unfixableSeen[r.shortId] = issue.lastSeen
+        else if (!unfix && r.status !== 'insufficient') delete unfixableSeen[r.shortId]
+        writeJsonAtomic(unfixFile, unfixableSeen)
+      }
       if (r.status !== 'insufficient') worked++
       // 일시 오류(deadline·error)는 횟수를 세어 3회면 제외한다
       const key = r.shortId

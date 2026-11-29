@@ -20,6 +20,8 @@ export type AutofixState = {
   prUrl?: string
   until?: string
   reason?: string
+  // failed 의 위치 힌트(path:line) — 정보 부족 사유에서 라벨 위치가 1곳일 때만
+  loc?: string
   // ready · approve 메모
   id?: string
   sha?: string
@@ -153,8 +155,10 @@ export function parseAutofixState(comments: Comment[]): AutofixState {
     }
     case 'analyze-failed':
       return { kind: head, at, reason: rest[0] }
-    case 'failed':
-      return { kind: 'failed', at, reason: arg || undefined }
+    case 'failed': {
+      const loc = arg.match(/(?:^|\s)loc=(\S+)/)?.[1]
+      return { kind: 'failed', at, reason: rest[0] || undefined, ...(isLoc(loc) ? { loc } : {}) }
+    }
     default:
       return { kind: 'none' }
   }
@@ -212,6 +216,44 @@ export function parseTriage(comments: Comment[]): Triage | null {
   return best
 }
 
+// 정보 부족으로 자동 수정을 못 한 사유 — 러너 lib.mjs 의 UNFIXABLE 과 같은 목록. 문구는 고정(AI 문장 아님)
+export const UNFIXABLE_REASONS: Record<string, { short: string; text: string }> = {
+  'insufficient-message-only': {
+    short: '스택 없음',
+    text: '스택 없음 — 호출부가 err 객체를 넘겨야 함',
+  },
+  'insufficient-library-only': {
+    short: '라이브러리 스택만',
+    text: '라이브러리 내부 스택만 있음 — 앱 코드에서 감싸 다시 던지거나 호출부를 남겨야 함',
+  },
+  'insufficient-runtime-frames': {
+    short: '앱 위치 불명',
+    text: '앱 프레임이 런타임·빌드 파일뿐 — 원본 위치를 알 수 없음',
+  },
+  'insufficient-minified-no-sourcemap': {
+    short: '소스맵 없음',
+    text: '소스맵 없는 압축 코드 — 소스맵 업로드 확인 필요',
+  },
+  'insufficient-no-locator': {
+    short: '로그 위치 없음',
+    text: '로그 라벨 위치를 찾지 못함 — 호출부가 err 객체를 넘겨야 함',
+  },
+  'insufficient-ambiguous-label': {
+    short: '로그 위치 여러 곳',
+    text: '같은 로그 라벨이 여러 곳에 있음 — 라벨을 구분하거나 err 객체를 넘겨야 함',
+  },
+  'blocked-label-path': {
+    short: '수정 금지 경로',
+    text: '로그 위치가 자동 수정 금지 경로(워커 등) — 사람이 직접 수정',
+  },
+}
+
+const isLoc = (s: string | undefined): s is string =>
+  !!s && /^[A-Za-z0-9_][\w./-]{0,150}:\d{1,6}$/.test(s) && !s.includes('..')
+
+export const isUnfixable = (s: AutofixState) =>
+  s.kind === 'failed' && !!s.reason && Object.hasOwn(UNFIXABLE_REASONS, s.reason)
+
 export type Stage =
   | 'unjudged'
   | 'fix-planned'
@@ -228,6 +270,7 @@ export type Stage =
   | 'analyzed'
   | 'analyze-failed'
   | 'failed'
+  | 'unfixable'
   | 'skipped'
 
 export const STAGE_LABELS: Record<Stage, string> = {
@@ -246,6 +289,7 @@ export const STAGE_LABELS: Record<Stage, string> = {
   analyzed: '분석 완료',
   'analyze-failed': '분석 실패',
   failed: '실패',
+  unfixable: '자동 수정 불가',
   skipped: '제외',
 }
 
@@ -270,6 +314,7 @@ const BY_ACT: Record<Triage['act'], Stage> = {
 }
 
 export function deriveStage(state: AutofixState, triage: Triage | null): Stage {
+  if (isUnfixable(state)) return 'unfixable'
   return BY_KIND[state.kind] ?? (triage ? BY_ACT[triage.act] : 'unjudged')
 }
 

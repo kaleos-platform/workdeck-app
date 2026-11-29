@@ -47,13 +47,38 @@ export function parseNotes(comments) {
       const note = { kind: head, at: c.dateCreated }
       if (head === 'running') note.until = arg.match(/until=(\S+)/)?.[1]
       if (head === 'pr') note.prUrl = PR_URL.test(rest[0] ?? '') ? rest[0] : undefined
-      if (head === 'failed') note.reason = arg || undefined
+      if (head === 'failed') {
+        note.reason = rest[0] || undefined
+        const loc = arg.match(/(?:^|\s)loc=(\S+)/)?.[1]
+        if (loc && isLoc(loc)) note.loc = loc
+      }
       if (head === 'analyze-failed') note.reason = arg || undefined
       if (/^analy[sz]/.test(head) && head !== 'analysis')
         for (const [, k, v] of arg.matchAll(/(\w+)=(\S+)/g))
           if (['id', 'by', 'until', 'verdict', 'conf', 'auto', 'issue'].includes(k)) note[k] = v
       return note
     })
+}
+
+// 정보 부족으로 자동 수정을 못 한 사유 — `autofix:failed <코드>` 로 남기고 새 이벤트가 오면 다시 시도한다.
+// src/lib/sentry/autofix-status.ts 의 UNFIXABLE_REASONS 와 같은 목록. 일시 사유(label-cap·locator-error)는 넣지 않는다
+export const UNFIXABLE = new Set([
+  'insufficient-message-only',
+  'insufficient-library-only',
+  'insufficient-runtime-frames',
+  'insufficient-minified-no-sourcemap',
+  'insufficient-no-locator',
+  'insufficient-ambiguous-label',
+  'blocked-label-path',
+])
+// 저장소 안 코드 위치(path:line). 공개 저장소 경로라 노출돼도 된다
+export const isLoc = (s) =>
+  typeof s === 'string' && /^[A-Za-z0-9_][\w./-]{0,150}:\d{1,6}$/.test(s) && !s.includes('..')
+
+export function unfixableNote(code, hint) {
+  if (!UNFIXABLE.has(code)) throw new Error('bad-unfixable')
+  const loc = hint ? `${hint.path}:${hint.line}` : null
+  return isLoc(loc) ? `autofix:failed ${code} loc=${loc}` : `autofix:failed ${code}`
 }
 
 // 선정 판단. 반환: { eligible, priority, why }
@@ -74,6 +99,9 @@ export function judgeIssue(notes, now) {
     return { eligible: true, priority: 1 } // 만료된 running 은 stale — 재선정 대상
   }
   if (latest.kind === 'request') return { eligible: true, priority: 0 }
+  // 정보 부족 실패는 다시 볼 수 있다 — 새 이벤트 여부는 pickCandidates 의 unfixableSeen 이 거른다
+  if (latest.kind === 'failed' && UNFIXABLE.has(latest.reason))
+    return { eligible: true, priority: 1 }
   return { eligible: false, why: latest.kind } // pr / analysis / failed / ready / approve
 }
 
@@ -82,12 +110,21 @@ export function pickCandidates({
   issues,
   notesById,
   processed = {},
+  unfixableSeen = {},
   now,
   max = MAX_ISSUES_PER_RUN,
 }) {
   const out = []
   for (const issue of issues) {
     const notes = parseNotes(notesById.get(issue.id) ?? [])
+    // 정보 부족으로 끝난 이슈: 그때 본 lastSeen(Sentry 시계) 뒤로 새 이벤트가 없으면 건너뛴다. 운영자 request 가 최신이면 무시
+    const seen = unfixableSeen[issue.shortId]
+    if (
+      seen &&
+      notes[notes.length - 1]?.kind !== 'request' &&
+      !(Date.parse(issue.lastSeen) > Date.parse(seen))
+    )
+      continue
     // processed[shortId] = 최신 pending 기록 시각(ms). 그 뒤의 운영자 request 는 다시 선정한다
     const rec = processed[issue.shortId]
     if (rec) {
@@ -348,7 +385,11 @@ export function judgeLabelHits(hits) {
   const ok = hits.filter((h) => isAllowedPath(h.path) && !isForbiddenPath(h.path))
   const other = hits.length - ok.length
   if (ok.length === 1 && other === 0) return { locator: ok[0] }
-  if (ok.length === 0 && other > 0) return { reason: 'blocked-label-path' }
+  // 위치 힌트는 실행 코드 hit 가 정확히 1곳일 때만(어느 곳이 호출부인지 확실할 때)
+  if (ok.length === 0 && other > 0)
+    return other === 1
+      ? { reason: 'blocked-label-path', hint: { path: hits[0].path, line: hits[0].line } }
+      : { reason: 'blocked-label-path' }
   if (ok.length > 0) return { reason: 'insufficient-ambiguous-label' }
   return { reason: 'insufficient-no-locator' }
 }
