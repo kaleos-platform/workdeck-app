@@ -110,7 +110,7 @@ export async function notifyApplicant(
   const startUrl = opts.signupUrl
   const kind = opts.released ? '도입 신청' : '출시 알림 신청'
   const next = opts.released
-    ? '담당자가 확인 후 24시간 안에 이 메일 주소로 이용 방법을 안내드립니다.'
+    ? '담당자가 확인한 뒤 이 메일 주소로 이용 방법을 안내드립니다.'
     : '업무가 출시되면 이 메일 주소로 가장 먼저 알려드립니다.'
   const title = `${lead.deckName} ${kind}이 접수됐습니다`
   const html = renderEmail({
