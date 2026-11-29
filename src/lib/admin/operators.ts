@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { writeAuditLog } from '@/lib/admin/auth'
 import { getVerifiedTotpUserIds } from '@/lib/admin/mfa-status'
 import type { AdminPermission } from '@/lib/admin/permissions'
+import { buildAppUrl } from '@/lib/domain'
 import type { Prisma } from '@/generated/prisma/client'
 
 export type OperatorFailCode =
@@ -18,7 +19,7 @@ type Fail = Extract<OperatorResult, { ok: false }>
 const MESSAGES: Record<OperatorFailCode, string> = {
   NOT_FOUND: '가입된 계정이 없습니다',
   ALREADY_OPERATOR: '이미 운영자입니다',
-  MFA_NOT_ENROLLED: '먼저 워크덱 계정 설정에서 2단계 인증을 등록해야 합니다',
+  MFA_NOT_ENROLLED: `이 계정은 인증 앱 등록이 안 되어 있습니다. 그 계정으로 ${buildAppUrl('/auth/mfa')} 에서 인증 앱을 등록한 뒤 다시 추가하세요`,
   ESCALATION: '내가 가진 권한만 줄 수 있습니다',
   SELF_LOCKOUT: '자기 자신의 운영자 권한 관리 권한은 회수할 수 없습니다',
   LAST_OPERATORS_HOLDER: '운영자 권한 관리 권한을 가진 사람이 최소 1명 있어야 합니다',
