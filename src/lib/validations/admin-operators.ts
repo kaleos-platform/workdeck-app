@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { ALL_ADMIN_PERMISSIONS } from '@/lib/admin/permissions'
+import { AdminPermission } from '@/generated/prisma/enums'
 
 const permissionsSchema = z
-  .array(z.enum(ALL_ADMIN_PERMISSIONS as [string, ...string[]]))
+  .array(z.enum(AdminPermission))
   .max(12)
   .transform((list) => [...new Set(list)])
 

@@ -4,7 +4,6 @@ import { addOperator, listOperators } from '@/lib/admin/operators'
 import { operatorResultResponse } from '@/lib/admin/operator-response'
 import { errorResponse } from '@/lib/api-helpers'
 import { addOperatorSchema } from '@/lib/validations/admin-operators'
-import type { AdminPermission } from '@/lib/admin/permissions'
 
 // GET /api/admin/operators — 운영자 목록
 export async function GET() {
@@ -24,7 +23,7 @@ export async function POST(request: Request) {
   }
   const result = await addOperator(auth.user.id, {
     email: parsed.data.email,
-    permissions: parsed.data.permissions as AdminPermission[],
+    permissions: parsed.data.permissions,
   })
   return operatorResultResponse(result)
 }

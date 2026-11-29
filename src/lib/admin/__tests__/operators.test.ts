@@ -10,12 +10,14 @@ jest.mock('../mfa-status', () => ({ getVerifiedTotpUserIds: jest.fn() }))
 jest.mock('@/lib/prisma', () => {
   const tx = {
     $executeRaw: jest.fn(),
+    $queryRaw: jest.fn(),
     user: { findUnique: jest.fn(), update: jest.fn(), count: jest.fn() },
     adminAuditLog: { create: jest.fn() },
   }
   return {
     prisma: {
-      user: { findFirst: jest.fn(), findMany: jest.fn() },
+      user: { findUnique: jest.fn(), findMany: jest.fn() },
+      $queryRaw: jest.fn(),
       $transaction: jest.fn((fn: (t: unknown) => unknown) => fn(tx)),
       __tx: tx,
     },
@@ -37,7 +39,8 @@ function users(actor: unknown, target?: unknown) {
 beforeEach(() => {
   jest.clearAllMocks()
   tx.user.count.mockResolvedValue(1)
-  ;(prisma.user.findFirst as jest.Mock).mockResolvedValue({ id: 'new' })
+  ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: 'new' })
+  tx.$queryRaw.mockResolvedValue([{ user_id: 'new' }])
   ;(getVerifiedTotpUserIds as jest.Mock).mockResolvedValue(new Set(['new']))
 })
 
@@ -60,16 +63,32 @@ describe('addOperator', () => {
       meta: { email: 'a@x.com', permissions: ['USERS'] },
     })
   })
-  it('이메일 대소문자 무시 조회', async () => {
+  it('정확 일치 없으면 lower() 조회로 대소문자 무시', async () => {
+    ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
+    ;(prisma.$queryRaw as jest.Mock).mockResolvedValue([{ id: 'new' }])
     users(op([...ALL]), { id: 'new', email: 'a', platformRole: null })
-    await addOperator('actor', input)
-    expect((prisma.user.findFirst as jest.Mock).mock.calls[0][0].where.email.mode).toBe(
-      'insensitive'
-    )
+    expect(code(await addOperator('actor', input))).toBe('ok')
   })
-  it('없는 이메일 NOT_FOUND', async () => {
-    ;(prisma.user.findFirst as jest.Mock).mockResolvedValue(null)
-    expect(code(await addOperator('actor', input))).toBe('NOT_FOUND')
+  it('와일드카드 입력(a_b@x.com)은 일치 없음 → NOT_FOUND', async () => {
+    ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
+    ;(prisma.$queryRaw as jest.Mock).mockResolvedValue([])
+    expect(code(await addOperator('actor', { ...input, email: 'a_b@x.com' }))).toBe('NOT_FOUND')
+  })
+  it('대소문자만 다른 계정이 여럿이면 거부', async () => {
+    ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
+    ;(prisma.$queryRaw as jest.Mock).mockResolvedValue([{ id: 'a' }, { id: 'b' }])
+    const r = await addOperator('actor', input)
+    expect(r).toMatchObject({ ok: false, code: 'NOT_FOUND' })
+    expect(prisma.$transaction).not.toHaveBeenCalled()
+  })
+  it('락 안 TOTP 재확인 실패(0행·오류) → MFA_NOT_ENROLLED', async () => {
+    users(op([...ALL]), { id: 'new', email: 'a', platformRole: null })
+    tx.$queryRaw.mockResolvedValue([])
+    expect(code(await addOperator('actor', input))).toBe('MFA_NOT_ENROLLED')
+    users(op([...ALL]), { id: 'new', email: 'a', platformRole: null })
+    tx.$queryRaw.mockRejectedValue(new Error('x'))
+    expect(code(await addOperator('actor', input))).toBe('MFA_NOT_ENROLLED')
+    expect(tx.user.update).not.toHaveBeenCalled()
   })
   it('이미 운영자', async () => {
     users(op([...ALL]), { id: 'new', email: 'a', platformRole: 'OPERATOR' })

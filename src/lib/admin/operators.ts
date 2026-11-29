@@ -105,32 +105,50 @@ export async function addOperator(
   actorId: string,
   input: { email: string; permissions: AdminPermission[] }
 ): Promise<OperatorResult> {
-  const found = await prisma.user.findFirst({
-    where: { email: { equals: input.email, mode: 'insensitive' } },
-    select: { id: true },
-  })
+  // 정확 일치 우선. 없으면 lower() 비교(ILIKE 와일드카드 `_`/`%` 회피). 대소문자만 다른 계정이 여럿이면 거부.
+  let found = await prisma.user.findUnique({ where: { email: input.email }, select: { id: true } })
+  if (!found) {
+    const rows = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT id FROM "User" WHERE lower(email) = lower(${input.email})`
+    if (rows.length > 1) {
+      return {
+        ok: false,
+        code: 'NOT_FOUND',
+        message: '같은 이메일(대소문자만 다름) 계정이 여러 개라 정확한 이메일을 입력하세요',
+      }
+    }
+    found = rows[0] ?? null
+  }
   if (!found) return fail('NOT_FOUND')
-  // auth 스키마 조회라 트랜잭션·락 밖에서 한다. 조회 실패(null)도 미등록으로 본다.
-  const enrolled = await getVerifiedTotpUserIds([found.id])
-  if (!enrolled?.has(found.id)) return fail('MFA_NOT_ENROLLED')
+  const targetId = found.id
+  // auth 스키마 조회라 락 밖에서 먼저 거른다(락 안에서도 한 번 더 확인). 조회 실패(null)도 미등록으로 본다.
+  const enrolled = await getVerifiedTotpUserIds([targetId])
+  if (!enrolled?.has(targetId)) return fail('MFA_NOT_ENROLLED')
 
   return runLocked(actorId, async (tx, actorPerms) => {
     const target = await tx.user.findUnique({
-      where: { id: found.id },
+      where: { id: targetId },
       select: { id: true, email: true, platformRole: true },
     })
     if (!target) abort('NOT_FOUND')
     if (target!.platformRole !== null) abort('ALREADY_OPERATOR')
-    checkChange(actorId, actorPerms, found.id, [], input.permissions)
+    // 락 안 재확인 — 사전 확인 이후 인증 앱이 해제됐을 수 있다. 실패는 미등록으로 본다.
+    const totp = await tx.$queryRaw<{ user_id: string }[]>`
+      SELECT user_id FROM auth.mfa_factors
+      WHERE status = 'verified' AND factor_type = 'totp' AND user_id = ${targetId}::uuid LIMIT 1`.catch(
+      () => []
+    )
+    if (totp.length === 0) abort('MFA_NOT_ENROLLED')
+    checkChange(actorId, actorPerms, targetId, [], input.permissions)
     await tx.user.update({
-      where: { id: found.id },
+      where: { id: targetId },
       data: { platformRole: 'OPERATOR', adminPermissions: input.permissions },
     })
     await writeAuditLog(
       actorId,
       'operator.grant',
       'User',
-      found.id,
+      targetId,
       { email: target!.email, permissions: input.permissions },
       tx
     )
