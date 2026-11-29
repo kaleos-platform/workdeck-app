@@ -1,0 +1,469 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": -30,
+      "text": "문의함 /d/inquiry — 데스크톱",
+      "fontSize": 16,
+      "id": "e1"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 430,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e2"
+    },
+    {
+      "type": "rectangle",
+      "x": 12,
+      "y": 12,
+      "width": 150,
+      "height": 406,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⑦ 사이드바\n\n문의 관리 (그룹)\n  ▸ 문의함\n  폼 관리\n  응대 설정\n  (단계 2부터 노출)",
+        "fontSize": 12
+      },
+      "id": "e3"
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 18,
+      "text": "문의함",
+      "fontSize": 22,
+      "id": "e4"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 56,
+      "width": 110,
+      "height": 34,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "label": {
+        "text": "답장 필요 7",
+        "fontSize": 12
+      },
+      "id": "e5"
+    },
+    {
+      "type": "rectangle",
+      "x": 298,
+      "y": 56,
+      "width": 110,
+      "height": 34,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "label": {
+        "text": "초안 준비 0",
+        "fontSize": 12
+      },
+      "id": "e6"
+    },
+    {
+      "type": "rectangle",
+      "x": 416,
+      "y": 56,
+      "width": 110,
+      "height": 34,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "label": {
+        "text": "답장 완료 12",
+        "fontSize": 12
+      },
+      "id": "e7"
+    },
+    {
+      "type": "rectangle",
+      "x": 534,
+      "y": 56,
+      "width": 110,
+      "height": 34,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "label": {
+        "text": "처리 완료 34",
+        "fontSize": 12
+      },
+      "id": "e8"
+    },
+    {
+      "type": "rectangle",
+      "x": 652,
+      "y": 56,
+      "width": 110,
+      "height": 34,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "label": {
+        "text": "스팸 의심 3",
+        "fontSize": 12
+      },
+      "id": "e9"
+    },
+    {
+      "type": "text",
+      "x": 772,
+      "y": 64,
+      "text": "⑧ Tabs + 건수",
+      "fontSize": 11,
+      "id": "e10"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 102,
+      "width": 150,
+      "height": 34,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "브랜드: 전체 — Select",
+        "fontSize": 11
+      },
+      "id": "e11"
+    },
+    {
+      "type": "rectangle",
+      "x": 338,
+      "y": 102,
+      "width": 150,
+      "height": 34,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "분류: 전체 — Select",
+        "fontSize": 11
+      },
+      "id": "e12"
+    },
+    {
+      "type": "rectangle",
+      "x": 496,
+      "y": 102,
+      "width": 392,
+      "height": 34,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⑨ 필터 · 검색 — Input (이름·회사·본문)",
+        "fontSize": 11
+      },
+      "id": "e13"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 148,
+      "width": 708,
+      "height": 30,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e14"
+    },
+    {
+      "type": "text",
+      "x": 188,
+      "y": 155,
+      "text": "⑩ 접수",
+      "fontSize": 12,
+      "id": "e15"
+    },
+    {
+      "type": "text",
+      "x": 262,
+      "y": 155,
+      "text": "브랜드",
+      "fontSize": 12,
+      "id": "e16"
+    },
+    {
+      "type": "text",
+      "x": 332,
+      "y": 155,
+      "text": "분류",
+      "fontSize": 12,
+      "id": "e17"
+    },
+    {
+      "type": "text",
+      "x": 402,
+      "y": 155,
+      "text": "이름/회사",
+      "fontSize": 12,
+      "id": "e18"
+    },
+    {
+      "type": "text",
+      "x": 520,
+      "y": 155,
+      "text": "요약",
+      "fontSize": 12,
+      "id": "e19"
+    },
+    {
+      "type": "text",
+      "x": 796,
+      "y": 155,
+      "text": "상태",
+      "fontSize": 12,
+      "id": "e20"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 182,
+      "width": 708,
+      "height": 32.5,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e21"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 214.5,
+      "width": 708,
+      "height": 32.5,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e22"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 247,
+      "width": 708,
+      "height": 32.5,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e23"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 279.5,
+      "width": 708,
+      "height": 32.5,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e24"
+    },
+    {
+      "type": "rectangle",
+      "x": 180,
+      "y": 312,
+      "width": 708,
+      "height": 32.5,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e25"
+    },
+    {
+      "type": "text",
+      "x": 188,
+      "y": 187,
+      "text": "11/30 14:20\n\n11/30 11:05\n\n11/29 17:42\n\n11/29 09:13\n\n11/28 16:30",
+      "fontSize": 12,
+      "id": "e26",
+      "lineHeight": 1.3541666666666667
+    },
+    {
+      "type": "text",
+      "x": 262,
+      "y": 187,
+      "text": "미닝랩\n\n미닝랩\n\n크림드\n\n미닝랩\n\n크림드",
+      "fontSize": 12,
+      "id": "e27",
+      "lineHeight": 1.3541666666666667
+    },
+    {
+      "type": "text",
+      "x": 332,
+      "y": 187,
+      "text": "미분류\n\n미분류\n\n미분류\n\n미분류\n\n미분류",
+      "fontSize": 12,
+      "id": "e28",
+      "lineHeight": 1.3541666666666667
+    },
+    {
+      "type": "text",
+      "x": 402,
+      "y": 187,
+      "text": "김하늘 · 초록학교\n\n박서준 · 바다유치원\n\n이도윤 · 햇살어린이집\n\n최민지 · (개인)\n\n정우진 · 푸른기업",
+      "fontSize": 12,
+      "id": "e29",
+      "lineHeight": 1.3541666666666667
+    },
+    {
+      "type": "text",
+      "x": 520,
+      "y": 187,
+      "text": "환경교육키트 30세트 견적 문의\n\n맞춤 제작 가능한지 궁금합니다\n\n단체 납품 일정 문의드려요\n\n샘플 키트 구매 방법 문의\n\n사은품 대량 주문 상담 요청",
+      "fontSize": 12,
+      "id": "e30",
+      "lineHeight": 1.3541666666666667
+    },
+    {
+      "type": "text",
+      "x": 796,
+      "y": 187,
+      "text": "답장 필요\n\n답장 필요\n\n답장 필요\n\n답장 필요\n\n답장 필요",
+      "fontSize": 12,
+      "id": "e31",
+      "lineHeight": 1.3541666666666667
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 350,
+      "text": "단계 1: 분류=미분류, 요약=본문 앞 80자. 스팸 의심 탭은 요약 자리에 걸린 이유(예: 링크 3개 이상).",
+      "fontSize": 11,
+      "id": "e32"
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 372,
+      "text": "표 한 줄 = 문의 1건 — Table · Badge. 줄 클릭 → ⑪ 상세",
+      "fontSize": 11,
+      "id": "e33"
+    },
+    {
+      "type": "text",
+      "x": 0,
+      "y": 470,
+      "text": "⑪ 안 A — 오른쪽 Sheet (목록 유지, 차례로 검토)",
+      "fontSize": 15,
+      "id": "e34"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 500,
+      "width": 440,
+      "height": 300,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e35"
+    },
+    {
+      "type": "rectangle",
+      "x": 12,
+      "y": 512,
+      "width": 232,
+      "height": 276,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "label": {
+        "text": "문의함 목록 (Table 축소)\n\n▸ 김하늘 · 초록학교\n  박서준 · 바다유치원\n  이도윤 · 햇살어린이집\n  최민지 · (개인)",
+        "fontSize": 11
+      },
+      "id": "e36"
+    },
+    {
+      "type": "rectangle",
+      "x": 252,
+      "y": 512,
+      "width": 176,
+      "height": 276,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "label": {
+        "text": "Sheet\n\n김하늘 · 초록학교\n원문 · 추가 질문 답\n\n[초안·발송 영역]\n→ 폭이 좁음",
+        "fontSize": 11
+      },
+      "id": "e37"
+    },
+    {
+      "type": "text",
+      "x": 480,
+      "y": 470,
+      "text": "⑪ 안 B — 별도 페이지 /d/inquiry/[id]",
+      "fontSize": 15,
+      "id": "e38"
+    },
+    {
+      "type": "rectangle",
+      "x": 790,
+      "y": 462,
+      "width": 60,
+      "height": 28,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "label": {
+        "text": "추천",
+        "fontSize": 13
+      },
+      "id": "e39"
+    },
+    {
+      "type": "rectangle",
+      "x": 480,
+      "y": 500,
+      "width": 440,
+      "height": 300,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e40"
+    },
+    {
+      "type": "rectangle",
+      "x": 492,
+      "y": 512,
+      "width": 416,
+      "height": 30,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "label": {
+        "text": "← 문의함  /  김하늘 · 초록학교",
+        "fontSize": 11
+      },
+      "id": "e41"
+    },
+    {
+      "type": "rectangle",
+      "x": 492,
+      "y": 552,
+      "width": 290,
+      "height": 236,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "label": {
+        "text": "본문 영역 (넓음)\n\n문의 원문 · 추가 질문 답\n\n단계 2: 초안 편집 · [발송]",
+        "fontSize": 11
+      },
+      "id": "e42"
+    },
+    {
+      "type": "rectangle",
+      "x": 790,
+      "y": 552,
+      "width": 118,
+      "height": 236,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "label": {
+        "text": "이전 문의\n2건 링크",
+        "fontSize": 11
+      },
+      "id": "e43"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
