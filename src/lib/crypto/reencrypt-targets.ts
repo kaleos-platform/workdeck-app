@@ -67,6 +67,20 @@ export const REENCRYPT_TARGETS: ReadonlyArray<{
     pairs: [['sourceSnapshotEnc', 'sourceSnapshotIv']],
   },
   { model: 'HiringBlacklist', purpose: 'pii', pairs: [['phoneEnc', 'phoneIv']] },
+  {
+    model: 'InquiryConversation',
+    purpose: 'pii',
+    pairs: [
+      ['contactNameEnc', 'contactNameIv'],
+      ['contactEmailEnc', 'contactEmailIv'],
+      ['contactPhoneEnc', 'contactPhoneIv'],
+    ],
+  },
+  {
+    model: 'InquiryMailbox',
+    purpose: 'space-credential',
+    pairs: [['refreshTokenEnc', 'refreshTokenIv']],
+  },
   { model: 'SpaceCredential', purpose: 'space-credential', pairs: [['encryptedPayload', 'iv']] },
   {
     model: 'PlatformCredential',

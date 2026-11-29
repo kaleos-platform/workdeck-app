@@ -37,6 +37,8 @@ test('모델별 purpose 고정', () => {
     HiringApplication: 'pii',
     HiringMigrationRecord: 'pii',
     HiringBlacklist: 'pii',
+    InquiryConversation: 'pii',
+    InquiryMailbox: 'space-credential',
     SpaceCredential: 'space-credential',
     SpaceSecret: 'space-secret',
     PlatformCredential: 'platform-credential',

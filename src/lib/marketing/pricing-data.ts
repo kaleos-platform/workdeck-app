@@ -20,7 +20,9 @@ export interface DeckPricingRow {
  * 가격을 두 곳에서 따로 관리하지 않는다. 마케팅 사이트 표시 금액과
  * 실제 청구 금액이 어긋나지 않도록 이 파생 관계를 유지한다.
  */
-export const DECK_PRICING_ROWS: DeckPricingRow[] = DECK_CATALOG_DEFAULTS.map((deck) => {
+export const DECK_PRICING_ROWS: DeckPricingRow[] = DECK_CATALOG_DEFAULTS.filter(
+  (deck) => deck.id in DECK_LANDINGS // 랜딩이 아직 없는 업무(inquiry)는 가격표에서 뺀다
+).map((deck) => {
   const slug = deck.id as MarketingDeckSlug
   const { amount } = calcAmounts(deck.monthlyPrice)
   return {

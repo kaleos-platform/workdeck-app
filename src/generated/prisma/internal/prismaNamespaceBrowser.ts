@@ -230,7 +230,14 @@ export const ModelName = {
   ChannelOrderScanLine: 'ChannelOrderScanLine',
   PipelineOperation: 'PipelineOperation',
   HiringFileDeletion: 'HiringFileDeletion',
-  HiringCompanyProfile: 'HiringCompanyProfile'
+  HiringCompanyProfile: 'HiringCompanyProfile',
+  InquiryForm: 'InquiryForm',
+  InquirySettings: 'InquirySettings',
+  InquiryBrandSetting: 'InquiryBrandSetting',
+  InquiryFollowupLog: 'InquiryFollowupLog',
+  InquiryMailbox: 'InquiryMailbox',
+  InquiryConversation: 'InquiryConversation',
+  InquiryMessage: 'InquiryMessage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3343,6 +3350,135 @@ export const HiringCompanyProfileScalarFieldEnum = {
 } as const
 
 export type HiringCompanyProfileScalarFieldEnum = (typeof HiringCompanyProfileScalarFieldEnum)[keyof typeof HiringCompanyProfileScalarFieldEnum]
+
+
+export const InquiryFormScalarFieldEnum = {
+  id: 'id',
+  uuid: 'uuid',
+  spaceId: 'spaceId',
+  brandId: 'brandId',
+  name: 'name',
+  fields: 'fields',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InquiryFormScalarFieldEnum = (typeof InquiryFormScalarFieldEnum)[keyof typeof InquiryFormScalarFieldEnum]
+
+
+export const InquirySettingsScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  categories: 'categories',
+  rawRetentionMonths: 'rawRetentionMonths',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InquirySettingsScalarFieldEnum = (typeof InquirySettingsScalarFieldEnum)[keyof typeof InquirySettingsScalarFieldEnum]
+
+
+export const InquiryBrandSettingScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  brandId: 'brandId',
+  knowledgeMd: 'knowledgeMd',
+  requiredInfo: 'requiredInfo',
+  replyTemplateMd: 'replyTemplateMd',
+  signatureMd: 'signatureMd',
+  mailboxId: 'mailboxId',
+  slackChannelId: 'slackChannelId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InquiryBrandSettingScalarFieldEnum = (typeof InquiryBrandSettingScalarFieldEnum)[keyof typeof InquiryBrandSettingScalarFieldEnum]
+
+
+export const InquiryFollowupLogScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  formId: 'formId',
+  ipHash: 'ipHash',
+  createdAt: 'createdAt'
+} as const
+
+export type InquiryFollowupLogScalarFieldEnum = (typeof InquiryFollowupLogScalarFieldEnum)[keyof typeof InquiryFollowupLogScalarFieldEnum]
+
+
+export const InquiryMailboxScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  emailAddress: 'emailAddress',
+  refreshTokenEnc: 'refreshTokenEnc',
+  refreshTokenIv: 'refreshTokenIv',
+  connectedByUserId: 'connectedByUserId',
+  status: 'status',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InquiryMailboxScalarFieldEnum = (typeof InquiryMailboxScalarFieldEnum)[keyof typeof InquiryMailboxScalarFieldEnum]
+
+
+export const InquiryConversationScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  formId: 'formId',
+  brandId: 'brandId',
+  source: 'source',
+  status: 'status',
+  resolvedNote: 'resolvedNote',
+  category: 'category',
+  summary: 'summary',
+  contactNameEnc: 'contactNameEnc',
+  contactNameIv: 'contactNameIv',
+  contactEmailEnc: 'contactEmailEnc',
+  contactEmailIv: 'contactEmailIv',
+  contactPhoneEnc: 'contactPhoneEnc',
+  contactPhoneIv: 'contactPhoneIv',
+  contactEmailHash: 'contactEmailHash',
+  ipHash: 'ipHash',
+  userAgent: 'userAgent',
+  spamReason: 'spamReason',
+  consentAt: 'consentAt',
+  lastHandledAt: 'lastHandledAt',
+  rawPurgedAt: 'rawPurgedAt',
+  insights: 'insights',
+  slackChannelId: 'slackChannelId',
+  slackMessageTs: 'slackMessageTs',
+  notifyAttempts: 'notifyAttempts',
+  notifiedAt: 'notifiedAt',
+  triageState: 'triageState',
+  triageAttempts: 'triageAttempts',
+  replyCycle: 'replyCycle',
+  sendState: 'sendState',
+  sendLockActionId: 'sendLockActionId',
+  sendAttemptAt: 'sendAttemptAt',
+  createdAt: 'createdAt',
+  repliedAt: 'repliedAt'
+} as const
+
+export type InquiryConversationScalarFieldEnum = (typeof InquiryConversationScalarFieldEnum)[keyof typeof InquiryConversationScalarFieldEnum]
+
+
+export const InquiryMessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  direction: 'direction',
+  channel: 'channel',
+  bodyText: 'bodyText',
+  bodySha256: 'bodySha256',
+  aiMeta: 'aiMeta',
+  pendingActionId: 'pendingActionId',
+  sentMessageId: 'sentMessageId',
+  createdBy: 'createdBy',
+  createdAt: 'createdAt'
+} as const
+
+export type InquiryMessageScalarFieldEnum = (typeof InquiryMessageScalarFieldEnum)[keyof typeof InquiryMessageScalarFieldEnum]
 
 
 export const SortOrder = {

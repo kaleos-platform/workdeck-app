@@ -12,6 +12,7 @@ import {
   Play,
   LogOut,
   ChevronDown,
+  Inbox,
   Home,
   Settings,
   Package,
@@ -99,6 +100,8 @@ import {
   RECRUITING_POSTINGS_PATH,
   RECRUITING_APPLICATIONS_PATH,
   RECRUITING_SETTINGS_PATH,
+  INQUIRY_INBOX_PATH,
+  INQUIRY_FORMS_PATH,
   APPROVALS_PATH,
   SETTINGS_INTEGRATIONS_PATH,
   SETTINGS_ACCOUNT_PATH,
@@ -359,6 +362,7 @@ export function Sidebar({
   const isSalesContentSidebar = variant === 'sales-content'
   const isFinanceSidebar = variant === 'finance'
   const isRecruitingSidebar = variant === 'recruiting'
+  const isInquirySidebar = variant === 'inquiry'
   const isMyDeckMode = mode === 'my-deck'
   const meta = DECK_META[variant]
   const BrandIcon = meta.icon
@@ -727,6 +731,43 @@ export function Sidebar({
                   />
                 )
               })}
+            </div>
+          </div>
+        )}
+
+        {isInquirySidebar && (
+          <div className="space-y-1">
+            {!collapsed && (
+              <p className="px-3 pt-1 text-[11px] font-semibold tracking-wide text-zinc-400">
+                문의 관리
+              </p>
+            )}
+            <div className="space-y-0.5">
+              {/* 응대 설정은 단계 2(AI·답장)부터 노출 */}
+              <RailLink
+                href={INQUIRY_INBOX_PATH}
+                icon={Inbox}
+                label="문의함"
+                isActive={
+                  pathname === INQUIRY_INBOX_PATH ||
+                  (pathname.startsWith(`${INQUIRY_INBOX_PATH}/`) &&
+                    !pathname.startsWith(INQUIRY_FORMS_PATH))
+                }
+                collapsed={collapsed}
+                size="sm"
+              />
+              {canAdmin && (
+                <RailLink
+                  href={INQUIRY_FORMS_PATH}
+                  icon={ClipboardList}
+                  label="폼 관리"
+                  isActive={
+                    pathname === INQUIRY_FORMS_PATH || pathname.startsWith(`${INQUIRY_FORMS_PATH}/`)
+                  }
+                  collapsed={collapsed}
+                  size="sm"
+                />
+              )}
             </div>
           </div>
         )}
