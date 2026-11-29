@@ -180,6 +180,25 @@ export function safeRecruitingReturnPath(from: unknown): string {
     : RECRUITING_APPLICATIONS_PATH
 }
 
+// ─── 문의 관리 (Inquiry) ──────────────────────────────────────────────────────
+export const INQUIRY_BASE_PATH = '/d/inquiry'
+export const INQUIRY_INBOX_PATH = INQUIRY_BASE_PATH
+export const INQUIRY_FORMS_PATH = `${INQUIRY_BASE_PATH}/forms`
+export const INQUIRY_FORM_NEW_PATH = `${INQUIRY_FORMS_PATH}/new`
+
+export function getInquiryConversationPath(id: string): string {
+  return `${INQUIRY_BASE_PATH}/${id}`
+}
+
+export function getInquiryFormPath(id: string): string {
+  return `${INQUIRY_FORMS_PATH}/${id}`
+}
+
+/** 공개 문의 폼 주소(경로). 삽입 스크립트 경로는 `/inquiry/embed.js`. */
+export function getInquiryPublicFormPath(uuid: string): string {
+  return `/f/${uuid}`
+}
+
 // ─── 채용 관리 ① 공고 제작 (Hiring Posts) ─────────────────────────────────────
 /** @deprecated recruiting 통합으로 대체 — 리다이렉트 전용 */
 export const HIRING_POSTS_DECK_ID = 'hiring-posts'

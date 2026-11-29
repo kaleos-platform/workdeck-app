@@ -12,9 +12,22 @@ export async function GET() {
   const forms = await prisma.inquiryForm.findMany({
     where: { spaceId: resolved.space.id },
     orderBy: [{ isActive: 'desc' }, { createdAt: 'desc' }],
-    include: { _count: { select: { conversations: true } } },
+    include: { brand: { select: { id: true, name: true } } },
   })
-  return NextResponse.json({ forms })
+  // 최근 30일 접수 수(스팸 의심 제외)
+  const recent = await prisma.inquiryConversation.groupBy({
+    by: ['formId'],
+    where: {
+      spaceId: resolved.space.id,
+      createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+      status: { not: 'SPAM_SUSPECTED' },
+    },
+    _count: { _all: true },
+  })
+  const recentByForm = new Map(recent.map((r) => [r.formId, r._count._all]))
+  return NextResponse.json({
+    forms: forms.map((f) => ({ ...f, recent30: recentByForm.get(f.id) ?? 0 })),
+  })
 }
 
 // 폼 생성 — ADMIN 이상

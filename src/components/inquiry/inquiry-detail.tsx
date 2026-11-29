@@ -1,0 +1,174 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { INQUIRY_BASE_PATH, getInquiryConversationPath } from '@/lib/deck-routes'
+import {
+  InquiryStatusBadge,
+  SPAM_REASON_LABELS,
+  formatInquiryDateTime,
+  type InquiryStatus,
+} from './inquiry-status'
+
+type Answer = { id: string; label: string; value: string | number | boolean }
+
+type Detail = {
+  conversation: {
+    id: string
+    status: InquiryStatus
+    category: string | null
+    source: string | null
+    spamReason: string | null
+    rawPurgedAt: string | null
+    createdAt: string
+    form: { id: string; name: string }
+    brand: { id: string; name: string } | null
+    messages: {
+      id: string
+      direction: 'INBOUND' | 'OUTBOUND'
+      bodyText: string
+      aiMeta: { company?: string | null; answers?: Answer[] } | null
+      createdAt: string
+    }[]
+  }
+  contact: { name: string | null; email: string | null; phone: string | null }
+  previous: { id: string; status: InquiryStatus; category: string | null; createdAt: string }[]
+}
+
+function Meta({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="truncate text-sm">{children || '-'}</dd>
+    </div>
+  )
+}
+
+export function InquiryDetail({ id }: { id: string }) {
+  const [data, setData] = useState<Detail | null>(null)
+  const [state, setState] = useState<'loading' | 'ready' | 'notfound' | 'error'>('loading')
+
+  useEffect(() => {
+    let alive = true
+    fetch(`/api/d/inquiry/conversations/${id}`)
+      .then(async (r) => {
+        if (!alive) return
+        if (r.status === 404) return setState('notfound')
+        if (!r.ok) return setState('error')
+        setData((await r.json()) as Detail)
+        setState('ready')
+      })
+      .catch(() => alive && setState('error'))
+    return () => {
+      alive = false
+    }
+  }, [id])
+
+  const back = (
+    <Button variant="ghost" size="sm" asChild className="-ml-2 w-fit">
+      <Link href={INQUIRY_BASE_PATH}>
+        <ArrowLeft aria-hidden /> 문의함
+      </Link>
+    </Button>
+  )
+
+  if (state !== 'ready' || !data) {
+    return (
+      <div className="space-y-3">
+        {back}
+        <p className="text-sm text-muted-foreground">
+          {state === 'loading'
+            ? '불러오는 중…'
+            : state === 'notfound'
+              ? '문의를 찾을 수 없습니다.'
+              : '문의를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'}
+        </p>
+      </div>
+    )
+  }
+
+  const { conversation: c, contact, previous } = data
+  const inbound = c.messages.find((m) => m.direction === 'INBOUND')
+  const answers = inbound?.aiMeta?.answers ?? []
+  const company = inbound?.aiMeta?.company ?? null
+
+  return (
+    <div className="space-y-4">
+      {back}
+
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-xl font-semibold">{contact.name ?? '(보관 기간 만료)'}</h1>
+          <InquiryStatusBadge status={c.status} />
+        </div>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-4">
+          <Meta label="회사·기관">{company}</Meta>
+          <Meta label="이메일">{contact.email}</Meta>
+          <Meta label="연락처">{contact.phone}</Meta>
+          <Meta label="브랜드">{c.brand?.name}</Meta>
+          <Meta label="분류">{c.category ?? '미분류'}</Meta>
+          <Meta label="접수 시각">{formatInquiryDateTime(c.createdAt)}</Meta>
+          <Meta label="폼">{c.form.name}</Meta>
+          <Meta label="출처">{c.source}</Meta>
+        </dl>
+      </header>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <section className="space-y-4" aria-label="문의 내용">
+          <div>
+            <h2 className="mb-1.5 text-sm font-semibold">문의 내용</h2>
+            <div className="rounded-md border bg-card p-4 text-sm whitespace-pre-wrap">
+              {inbound?.bodyText ?? '(보관 기간이 지나 삭제되었습니다)'}
+            </div>
+          </div>
+          {answers.length > 0 && (
+            <div>
+              <h2 className="mb-1.5 text-sm font-semibold">추가 질문 답변</h2>
+              <dl className="divide-y rounded-md border bg-card text-sm">
+                {answers.map((a) => (
+                  <div key={a.id} className="grid grid-cols-[minmax(0,140px)_1fr] gap-3 px-4 py-2">
+                    <dt className="text-muted-foreground">{a.label}</dt>
+                    <dd className="break-words">
+                      {typeof a.value === 'boolean' ? (a.value ? '예' : '아니오') : String(a.value)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </section>
+
+        <aside className="space-y-4" aria-label="관련 정보">
+          {c.status === 'SPAM_SUSPECTED' && (
+            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
+              <p className="font-medium">스팸 의심</p>
+              <p>{SPAM_REASON_LABELS[c.spamReason ?? ''] ?? c.spamReason ?? '이유 없음'}</p>
+            </div>
+          )}
+          <div>
+            <h2 className="mb-1.5 text-sm font-semibold">같은 이메일의 이전 문의</h2>
+            {previous.length === 0 ? (
+              <p className="text-sm text-muted-foreground">이전 문의가 없습니다.</p>
+            ) : (
+              <ul className="divide-y rounded-md border bg-card text-sm">
+                {previous.map((p) => (
+                  <li key={p.id}>
+                    <Link
+                      href={getInquiryConversationPath(p.id)}
+                      className="flex items-center justify-between gap-2 px-3 py-2 hover:bg-muted/50"
+                    >
+                      <span className="tabular-nums">{formatInquiryDateTime(p.createdAt)}</span>
+                      <InquiryStatusBadge status={p.status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  )
+}

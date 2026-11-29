@@ -14,6 +14,7 @@ import {
   SALES_CONTENT_BASE_PATH,
   FINANCE_DASHBOARD_PATH,
   RECRUITING_HOME_PATH,
+  INQUIRY_INBOX_PATH,
 } from './deck-routes'
 
 export type DeckVariant =
@@ -82,8 +83,7 @@ export const DECK_META: Record<DeckVariant, DeckMeta> = {
   },
   inquiry: {
     name: '문의 관리',
-    // 화면(1b 단계) 전까지 임시 — deck-routes 상수는 화면과 함께 추가한다
-    href: '/d/inquiry/inbox',
+    href: INQUIRY_INBOX_PATH,
     icon: MessageSquareText,
     gradient: 'from-teal-500 to-cyan-700',
     description: '웹 문의 폼으로 접수한 문의를 한곳에서 확인하고 답장까지 이어서 처리합니다.',
