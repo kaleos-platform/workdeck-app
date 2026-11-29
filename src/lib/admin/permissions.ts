@@ -28,3 +28,13 @@ export const ALL_ADMIN_PERMISSIONS: AdminPermission[] = ADMIN_PERMISSIONS.map((p
 export function adminPermissionLabel(key: AdminPermission): string {
   return ADMIN_PERMISSIONS.find((p) => p.key === key)?.label ?? key
 }
+
+export function visibleAdminNav(permissions: AdminPermission[]): { href: string; label: string }[] {
+  return [
+    { href: '/admin', label: '대시보드' },
+    ...ADMIN_PERMISSIONS.filter((p) => permissions.includes(p.key)).map(({ href, label }) => ({
+      href,
+      label,
+    })),
+  ]
+}
