@@ -27,7 +27,11 @@ beforeEach(() => {
   jest.clearAllMocks()
   jest.mocked(requireOperator).mockResolvedValue({
     ok: true,
-    user: { id: 'operator', email: 'operator@example.test', permissions: ['DECKS'] },
+    user: {
+      id: 'operator',
+      email: 'operator@example.test',
+      permissions: ['DECKS', 'SUBSCRIPTIONS', 'BILLING'],
+    },
   })
   jest.mocked(requireAdminPermission).mockResolvedValue({
     ok: true,
