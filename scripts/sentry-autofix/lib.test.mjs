@@ -2998,6 +2998,20 @@ test('통합: 정보 부족 — 운영자 request 가 최신이면 억제 무시
   cleanup(n.h)
 })
 
+test('통합: 정보 부족 — 메모 쓰기 실패면 억제 기록 없이 다음 실행에서 다시 시도', async () => {
+  const { h } = unfixHarness()
+  h.deps.addComment = async () => {
+    throw new Error('500')
+  }
+  await run(h)
+  assert.deepEqual(
+    JSON.parse(fs.readFileSync(path.join(h.cfg.stateDir, 'unfixable.json'), 'utf8')),
+    {}
+  )
+  assert.equal((await run(h)).results[0]?.status, 'insufficient')
+  cleanup(h)
+})
+
 test('통합: 정보 부족 — 선정 뒤 운영자 메모가 오면 결과 메모로 덮지 않음', async () => {
   const { h, store, state } = unfixHarness()
   let reads = 0

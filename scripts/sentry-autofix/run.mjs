@@ -1447,15 +1447,21 @@ export async function runDaily({ argv, cfg, deps }) {
   const log = deps.log ?? console.log
   let writeFails = 0
   let writeWarnAt = -1
+  // 반환: 실제로 썼으면 true
   const putNote = async (issueId, text) => {
-    if (fixture) return
-    if (!canWrite) return void log(`[no-write] ${issueId}: ${text}`)
+    if (fixture) return false
+    if (!canWrite) {
+      log(`[no-write] ${issueId}: ${text}`)
+      return false
+    }
     try {
       await deps.addComment(issueId, text)
+      return true
     } catch {
       writeFails++
       if (writeWarnAt < 0) writeWarnAt = warnings.push('') - 1
       warnings[writeWarnAt] = `노트 쓰기 실패 ${writeFails}건`
+      return false
     }
   }
 
@@ -1488,20 +1494,24 @@ export async function runDaily({ argv, cfg, deps }) {
   process.on('SIGTERM', onSignal)
   process.on('SIGINT', onSignal)
   // 처리 결과 노트: ready → ready 노트(manifest 기준), 기록이 남은 실패 → failed 노트,
-  // 정보 부족(UNFIXABLE) → failed <사유> 노트. 그 외(일시 insufficient·quarantined 등)는 없음
+  // 정보 부족(UNFIXABLE) → failed <사유> 노트. 그 외(일시 insufficient·quarantined 등)는 없음.
+  // 반환 true = 정보 부족 상태가 Sentry 에 남았다(썼음·같은 메모 있음·운영자 메모가 우선) — 재시도 억제 기록 조건
   const putOutcomeNote = async (issue, r, seenNotes, reread) => {
     let text
     try {
       if (r.status === 'insufficient' && lib.UNFIXABLE.has(r.reasons[0])) {
-        if (fixture) return
+        if (fixture) return false
         text = lib.unfixableNote(r.reasons[0], r.hint)
         // 쓰기 직전 다시 읽는다: 선정 뒤 운영자 메모(request·analyze-request·skip 등)가 왔으면 덮지 않고,
         // 직전 메모와 같은 사유·위치면 다시 쓰지 않는다(매일 이벤트가 나는 이슈의 댓글 누적 방지)
         const fresh = lib.parseNotes(await reread(issue.id))
-        if (fresh.length > lib.parseNotes(seenNotes ?? []).length) return
+        const seenAt = Math.max(0, ...lib.parseNotes(seenNotes ?? []).map((n) => Date.parse(n.at)))
+        if (fresh.some((n) => Date.parse(n.at) > seenAt)) return true
         const last = fresh[fresh.length - 1]
         const mine = lib.parseNotes([{ text, dateCreated: new Date(0).toISOString() }])[0]
-        if (last?.kind === 'failed' && last.reason === mine.reason && last.loc === mine.loc) return
+        if (last?.kind === 'failed' && last.reason === mine.reason && last.loc === mine.loc)
+          return true
+        return await putNote(issue.id, text)
       } else if (r.status === 'ready' && r.pending) {
         const secret = parseEnvFile(cfg.envFile)?.SENTRY_AUTOFIX_NOTE_SECRET
         if (!secret || secret.length < 32) {
@@ -1529,15 +1539,17 @@ export async function runDaily({ argv, cfg, deps }) {
       )
         text = lib.failedNote(r.reasons[0])
     } catch {
-      return // 노트를 만들 수 없으면(코드 형식 위반 등) 쓰지 않는다
+      return false // 노트를 만들 수 없으면(코드 형식 위반·재조회 실패 등) 쓰지 않는다
     }
     if (text) await putNote(issue.id, text)
+    return false
   }
   // 정보 부족으로 끝난 이슈의 그때 lastSeen: { [shortId]: ISO }. 이보다 새 이벤트가 있어야 다시 시도한다
   const unfixFile = path.join(cfg.stateDir, 'unfixable.json')
   let unfixableSeen = {}
   try {
-    unfixableSeen = JSON.parse(fs.readFileSync(unfixFile, 'utf8'))
+    const v = JSON.parse(fs.readFileSync(unfixFile, 'utf8'))
+    if (v && typeof v === 'object' && !Array.isArray(v)) unfixableSeen = v
   } catch {}
   const failFile = path.join(cfg.stateDir, 'failures.json')
   let failures = {}
@@ -1749,12 +1761,13 @@ export async function runDaily({ argv, cfg, deps }) {
       if (diskLow) throw Object.assign(new AbortRun('disk-low'), { shortId: issue.shortId })
       if (r.cleanupFailed) warnings.push(`정리 실패: ${r.shortId}`)
       results.push(r)
-      await putOutcomeNote(issue, r, notesSnap.get(issue.id), notesOf)
+      const noted = await putOutcomeNote(issue, r, notesSnap.get(issue.id), notesOf)
       // 정보 부족은 그때 본 lastSeen 을 남겨 새 이벤트가 올 때까지 건너뛴다. 다른 결과면 지운다.
-      // 메모를 쓰지 않는 실행(--no-write·픽스처)은 기록하지 않는다 — 다음 정식 실행이 메모를 남기게
-      if (canWrite) {
+      // 메모가 Sentry 에 남지 않았으면(--no-write·픽스처·쓰기 실패) 기록하지 않는다 — 다음 실행이 다시 시도.
+      // --issue 의 lastSeen 은 production 필터가 없어 일일 목록과 기준이 달라 기록하지 않는다
+      if (canWrite && !args.issue) {
         const unfix = r.status === 'insufficient' && lib.UNFIXABLE.has(r.reasons[0])
-        if (unfix && Number.isFinite(Date.parse(issue.lastSeen)))
+        if (unfix && noted && Number.isFinite(Date.parse(issue.lastSeen)))
           unfixableSeen[r.shortId] = issue.lastSeen
         else if (!unfix && r.status !== 'insufficient') delete unfixableSeen[r.shortId]
         writeJsonAtomic(unfixFile, unfixableSeen)
