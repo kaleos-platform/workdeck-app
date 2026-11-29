@@ -1,0 +1,331 @@
+/** @jest-environment node */
+import { inquiryIpHash, submitInquiry } from '../submit'
+import { issueFormToken } from '../spam'
+import { decryptInquiryContact } from '../pii'
+import type { PublicInquirySubmission } from '@/lib/validations/inquiry'
+
+type Row = Record<string, unknown> & { id: string; createdAt: Date; formId: string; ipHash: string }
+type Msg = Record<string, unknown>
+
+const mockState: {
+  rows: Row[]
+  messages: Msg[]
+  form: Record<string, unknown> | null
+  writeBlocked: string | null
+} = { rows: [], messages: [], form: null, writeBlocked: null }
+
+jest.mock('@/lib/billing/entitlement', () => ({
+  assertDeckWritable: async () => mockState.writeBlocked,
+}))
+
+jest.mock('@/lib/prisma', () => {
+  type W = { formId?: string; ipHash?: string; createdAt?: { gte: Date } }
+  const match = (r: Row, w: W) =>
+    (!w.formId || r.formId === w.formId) &&
+    (!w.ipHash || r.ipHash === w.ipHash) &&
+    (!w.createdAt || r.createdAt >= w.createdAt.gte)
+  const tx = {
+    $queryRaw: async () => [],
+    inquiryConversation: {
+      findMany: async ({ where }: { where: W }) =>
+        mockState.rows.filter((r) => match(r, where)).map((r) => ({ createdAt: r.createdAt })),
+      count: async ({ where }: { where: W }) =>
+        mockState.rows.filter((r) => match(r, where)).length,
+      create: async ({
+        data,
+      }: {
+        data: Record<string, unknown> & { messages: { create: Msg } }
+      }) => {
+        const { messages, ...row } = data
+        const created = { id: `c${mockState.rows.length + 1}`, ...row } as unknown as Row
+        mockState.rows.push(created)
+        mockState.messages.push({ conversationId: created.id, ...messages.create })
+        return { id: created.id, status: created.status }
+      },
+    },
+  }
+  return {
+    prisma: {
+      inquiryForm: { findUnique: async () => mockState.form },
+      $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
+    },
+  }
+})
+
+const FORM_UUID = 'form-uuid-1'
+const FORM_ID = 'form-1'
+const NOW = new Date('2026-11-30T03:00:00.000Z')
+const DEFAULT_FIELDS = {
+  phone: { enabled: true, required: false },
+  company: { enabled: true, required: false },
+  questions: [],
+}
+
+const headers = (h: Record<string, string> = {}) =>
+  new Headers({ 'x-vercel-forwarded-for': '203.0.113.7', 'user-agent': 'jest', ...h })
+
+/** 폼 렌더 후 5초 지난 정상 제출 */
+const input = (over: Partial<PublicInquirySubmission> = {}): PublicInquirySubmission => ({
+  name: '홍길동',
+  email: 'Hong@Example.com',
+  body: '견적 문의드립니다.',
+  consent: true,
+  token: issueFormToken(FORM_UUID, NOW.getTime() - 5_000),
+  ...over,
+})
+
+const submit = (over: Partial<PublicInquirySubmission> = {}, h = headers(), now = NOW) =>
+  submitInquiry({ formUuid: FORM_UUID, input: input(over), headers: h, now })
+
+const at = (ms: number) => new Date(NOW.getTime() + ms)
+/** 같은 IP 의 이전 제출과 30초 이상 떨어뜨려 연속 제출 판정을 피한다 */
+const later = (i: number) => at(i * 60_000)
+const tokenFor = (now: Date) => issueFormToken(FORM_UUID, now.getTime() - 5_000)
+
+beforeEach(() => {
+  process.env.INQUIRY_HMAC_KEY = 'b'.repeat(64)
+  process.env.ENCRYPTION_KEY_V1 = 'c'.repeat(64)
+  mockState.rows = []
+  mockState.messages = []
+  mockState.writeBlocked = null
+  mockState.form = {
+    id: FORM_ID,
+    spaceId: 'space-1',
+    brandId: 'brand-1',
+    isActive: true,
+    fields: DEFAULT_FIELDS,
+  }
+})
+
+describe('저장 결정', () => {
+  it('정상 제출: NEEDS_REPLY, 폼에서 정한 spaceId·brandId, 연락처는 암호화', async () => {
+    const res = await submit({ phone: '010-1234-5678', company: 'ACME' })
+    expect(res).toMatchObject({ ok: true, status: 'NEEDS_REPLY' })
+    const row = mockState.rows[0]
+    expect(row).toMatchObject({
+      spaceId: 'space-1',
+      brandId: 'brand-1',
+      formId: FORM_ID,
+      triageState: 'PENDING',
+      spamReason: null,
+    })
+    expect(JSON.stringify(row)).not.toContain('Hong@Example.com')
+    expect(JSON.stringify(row)).not.toContain('010-1234-5678')
+    expect(decryptInquiryContact(row as never)).toEqual({
+      name: '홍길동',
+      email: 'hong@example.com',
+      phone: '010-1234-5678',
+    })
+    expect(row.contactEmailHash).toMatch(/^[0-9a-f]{64}$/)
+    expect(mockState.messages[0]).toMatchObject({
+      direction: 'INBOUND',
+      bodyText: '견적 문의드립니다.',
+    })
+  })
+
+  it('클라이언트가 보낸 spaceId·brandId 는 무시한다', async () => {
+    await submit({ spaceId: 'evil-space', brandId: 'evil-brand' } as never)
+    expect(mockState.rows[0]).toMatchObject({ spaceId: 'space-1', brandId: 'brand-1' })
+  })
+
+  it('없는·비활성 폼은 NOT_FOUND, 구독 만료는 WRITE_BLOCKED(저장 없음)', async () => {
+    mockState.form = null
+    expect(await submit()).toEqual({ ok: false, reason: 'NOT_FOUND' })
+    mockState.form = {
+      id: FORM_ID,
+      spaceId: 's',
+      brandId: null,
+      isActive: false,
+      fields: DEFAULT_FIELDS,
+    }
+    expect(await submit()).toEqual({ ok: false, reason: 'NOT_FOUND' })
+    mockState.form = {
+      id: FORM_ID,
+      spaceId: 's',
+      brandId: null,
+      isActive: true,
+      fields: DEFAULT_FIELDS,
+    }
+    mockState.writeBlocked = '구독이 만료되어 조회만 가능합니다'
+    expect(await submit()).toEqual({ ok: false, reason: 'WRITE_BLOCKED' })
+    expect(mockState.rows).toHaveLength(0)
+  })
+
+  it('필수 연락처 누락·알 수 없는 질문·select 값 오류는 INVALID', async () => {
+    mockState.form = {
+      id: FORM_ID,
+      spaceId: 's',
+      brandId: null,
+      isActive: true,
+      fields: {
+        phone: { enabled: true, required: true },
+        company: { enabled: false, required: false },
+        questions: [
+          { id: 'kind', type: 'select', label: '유형', required: true, options: ['A', 'B'] },
+        ],
+      },
+    }
+    expect(await submit({ answers: { kind: 'A' } })).toMatchObject({ ok: false, reason: 'INVALID' })
+    expect(await submit({ phone: '010', answers: { kind: 'Z' } })).toMatchObject({
+      reason: 'INVALID',
+    })
+    expect(await submit({ phone: '010', answers: { kind: 'A', other: 'x' } })).toMatchObject({
+      reason: 'INVALID',
+    })
+    expect(await submit({ phone: '010', answers: { kind: 'A' } })).toMatchObject({ ok: true })
+    expect(mockState.messages[0]).toMatchObject({
+      aiMeta: { answers: [{ id: 'kind', label: '유형', value: 'A' }] },
+    })
+  })
+})
+
+describe('스팸 의심 3종 — SPAM_SUSPECTED 저장, AI 대상 아님', () => {
+  it('함정 입력칸', async () => {
+    const res = await submit({ website: 'http://spam.example' })
+    expect(res).toMatchObject({ ok: true, status: 'SPAM_SUSPECTED' })
+    expect(mockState.rows[0]).toMatchObject({ spamReason: 'honeypot', triageState: 'DONE' })
+  })
+
+  it('즉시 제출(토큰 발급 1초 후)', async () => {
+    const res = await submit({ token: issueFormToken(FORM_UUID, NOW.getTime() - 1_000) })
+    expect(res).toMatchObject({ ok: true, status: 'SPAM_SUSPECTED' })
+    expect(mockState.rows[0]).toMatchObject({ spamReason: 'too_fast', triageState: 'DONE' })
+  })
+
+  it('연속 제출(같은 IP 30초 안 재제출): 첫 건은 정상, 두 번째는 의심', async () => {
+    expect(
+      await submitInquiry({
+        formUuid: FORM_UUID,
+        input: input({ token: tokenFor(at(0)) }),
+        headers: headers(),
+        now: at(0),
+      })
+    ).toMatchObject({ status: 'NEEDS_REPLY' })
+    const second = await submitInquiry({
+      formUuid: FORM_UUID,
+      input: input({ token: tokenFor(at(10_000)) }),
+      headers: headers(),
+      now: at(10_000),
+    })
+    expect(second).toMatchObject({ ok: true, status: 'SPAM_SUSPECTED' })
+    expect(mockState.rows[1]).toMatchObject({ spamReason: 'consecutive' })
+  })
+
+  it('의심 건 본문은 1,000자로 잘라 저장한다', async () => {
+    await submit({ website: 'x', body: 'a'.repeat(5000) })
+    expect((mockState.messages[0].bodyText as string).length).toBe(1000)
+  })
+})
+
+describe('IP 제한', () => {
+  const submitAt = (i: number, h = headers()) =>
+    submitInquiry({
+      formUuid: FORM_UUID,
+      input: input({ token: tokenFor(later(i)) }),
+      headers: h,
+      now: later(i),
+    })
+
+  it('10분 3건까지 저장, 4번째는 RATE_LIMITED 이고 저장하지 않는다', async () => {
+    // 1분 간격 → 연속 제출(30초) 판정은 피하고 10분 창 안에 모은다
+    for (let i = 0; i < 3; i++) expect(await submitAt(i)).toMatchObject({ ok: true })
+    expect(await submitAt(3)).toEqual({ ok: false, reason: 'RATE_LIMITED' })
+    expect(mockState.rows).toHaveLength(3)
+    expect(mockState.messages).toHaveLength(3)
+  })
+
+  it('다른 IP 는 영향받지 않는다', async () => {
+    for (let i = 0; i < 3; i++) await submitAt(i)
+    const other = headers({ 'x-vercel-forwarded-for': '198.51.100.9' })
+    expect(await submitAt(3, other)).toMatchObject({ ok: true })
+  })
+
+  it('1시간 10건까지 저장, 11번째는 거부된다', async () => {
+    for (let i = 0; i < 10; i++) {
+      const t = at(i * 5.5 * 60_000) // 10분 창에는 2건 이하, 1시간 안에는 10건
+      expect(
+        await submitInquiry({
+          formUuid: FORM_UUID,
+          input: input({ token: tokenFor(t) }),
+          headers: headers(),
+          now: t,
+        })
+      ).toMatchObject({ ok: true })
+    }
+    const t = at(55 * 60_000)
+    expect(
+      await submitInquiry({
+        formUuid: FORM_UUID,
+        input: input({ token: tokenFor(t) }),
+        headers: headers(),
+        now: t,
+      })
+    ).toEqual({ ok: false, reason: 'RATE_LIMITED' })
+    expect(mockState.rows).toHaveLength(10)
+  })
+
+  it('x-forwarded-for·x-real-ip 위조로 우회할 수 없다(x-vercel-forwarded-for 만 신뢰)', async () => {
+    for (let i = 0; i < 3; i++) {
+      await submitAt(i, headers({ 'x-forwarded-for': `10.0.0.${i}`, 'x-real-ip': `10.1.1.${i}` }))
+    }
+    const spoofed = headers({ 'x-forwarded-for': '1.2.3.4', 'x-real-ip': '5.6.7.8' })
+    expect(await submitAt(3, spoofed)).toEqual({ ok: false, reason: 'RATE_LIMITED' })
+    expect(new Set(mockState.rows.map((r) => r.ipHash)).size).toBe(1)
+  })
+})
+
+describe('inquiryIpHash', () => {
+  it('x-vercel-forwarded-for 가 있으면 첫 값만 쓰고 다른 헤더는 무시', () => {
+    const base = inquiryIpHash(new Headers({ 'x-vercel-forwarded-for': '203.0.113.7, 10.0.0.1' }))
+    expect(base).not.toBe('unknown')
+    expect(
+      inquiryIpHash(
+        new Headers({
+          'x-vercel-forwarded-for': '203.0.113.7',
+          'x-forwarded-for': '9.9.9.9',
+          'x-real-ip': '8.8.8.8',
+        })
+      )
+    ).toBe(base)
+  })
+
+  it('x-forwarded-for 만 있으면 unknown 버킷, x-real-ip 는 로컬 폴백으로 쓴다', () => {
+    expect(inquiryIpHash(new Headers({ 'x-forwarded-for': '9.9.9.9' }))).toBe('unknown')
+    expect(inquiryIpHash(new Headers())).toBe('unknown')
+    expect(inquiryIpHash(new Headers({ 'x-real-ip': '8.8.8.8' }))).not.toBe('unknown')
+  })
+})
+
+describe('폼 전체 상한', () => {
+  const seed = (n: number, ageMs: number) => {
+    for (let i = 0; i < n; i++) {
+      mockState.rows.push({
+        id: `seed${i}-${ageMs}`,
+        formId: FORM_ID,
+        ipHash: `other-${i}`,
+        createdAt: new Date(NOW.getTime() - ageMs),
+      })
+    }
+  }
+
+  it('시간당 60건 초과분도 NEEDS_REPLY 로 저장되고 AI 만 생략(triageState DONE)', async () => {
+    seed(60, 30 * 60_000)
+    const res = await submit()
+    expect(res).toMatchObject({ ok: true, status: 'NEEDS_REPLY' })
+    const row = mockState.rows.at(-1)!
+    expect(row).toMatchObject({ status: 'NEEDS_REPLY', triageState: 'DONE', spamReason: null })
+    expect(mockState.messages.at(-1)).toMatchObject({ aiMeta: { aiSkipped: 'form_hourly_cap' } })
+  })
+
+  it('59건이면 평소대로 AI 대상(PENDING)', async () => {
+    seed(59, 30 * 60_000)
+    await submit()
+    expect(mockState.rows.at(-1)).toMatchObject({ triageState: 'PENDING' })
+  })
+
+  it('하루 500건 초과는 저장 거부(DAILY_CAP)', async () => {
+    seed(500, 5 * 60 * 60_000)
+    expect(await submit()).toEqual({ ok: false, reason: 'DAILY_CAP' })
+    expect(mockState.rows).toHaveLength(500)
+  })
+})
