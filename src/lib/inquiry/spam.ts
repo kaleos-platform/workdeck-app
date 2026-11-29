@@ -6,7 +6,7 @@
  * - IP 제한 초과는 스팸 의심이 아니라 저장하지 않고 거부한다(submit.ts)
  */
 import crypto from 'node:crypto'
-import { inquiryHmac } from '@/lib/inquiry/pii'
+import { INQUIRY_HMAC_ENV } from '@/lib/inquiry/pii'
 
 export const MIN_FILL_MS = 2_000
 export const MAX_TOKEN_AGE_MS = 24 * 60 * 60 * 1000
@@ -19,8 +19,16 @@ export const FORM_DAILY_CAP = 500
 
 export type SpamReason = 'honeypot' | 'too_fast' | 'token_invalid' | 'token_expired' | 'consecutive'
 
+/** 이메일 blind index 와 원 키를 나눠 쓰지 않도록 토큰 서명 키는 HKDF 로 따로 파생한다 */
+function tokenKey(): Buffer {
+  const root = Buffer.from(process.env[INQUIRY_HMAC_ENV] ?? '', 'hex')
+  if (root.length < 32)
+    throw new Error(`${INQUIRY_HMAC_ENV} 가 설정되지 않았거나 32바이트 미만입니다`)
+  return Buffer.from(crypto.hkdfSync('sha256', root, Buffer.alloc(0), 'inquiry-form-token', 32))
+}
+
 const tokenSignature = (formUuid: string, issuedAtMs: number) =>
-  inquiryHmac(`inquiry-form-token:${formUuid}:${issuedAtMs}`)
+  crypto.createHmac('sha256', tokenKey()).update(`${formUuid}:${issuedAtMs}`).digest('hex')
 
 /** 폼 페이지 렌더 때 발급 — 쿠키·세션 없이 폼 uuid + 발급 시각을 서명한다 */
 export function issueFormToken(formUuid: string, now: number = Date.now()): string {

@@ -6,7 +6,8 @@ import { publicInquirySubmissionSchema } from '@/lib/validations/inquiry'
 
 export const runtime = 'nodejs'
 
-// zod 한도(본문 5,000자 + 답변 등)보다 넉넉한 원문 상한 — 파싱 전에 거른다
+// zod 한도(본문 5,000자 + 답변 등)보다 넉넉한 원문 상한 — 읽기 전에 content-length 로, 읽은 뒤 길이로 거른다
+const MAX_REQUEST_BYTES = 64 * 1024
 const MAX_REQUEST_CHARS = 20_000
 
 type Params = { params: Promise<{ formUuid: string }> }
@@ -14,6 +15,9 @@ type Params = { params: Promise<{ formUuid: string }> }
 export async function POST(req: NextRequest, { params }: Params) {
   const { formUuid } = await params
 
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_REQUEST_BYTES) {
+    return errorResponse('요청이 너무 큽니다', 413)
+  }
   const raw = await req.text()
   if (raw.length > MAX_REQUEST_CHARS) return errorResponse('요청이 너무 큽니다', 413)
   let json: unknown
@@ -29,7 +33,18 @@ export async function POST(req: NextRequest, { params }: Params) {
     })
   }
 
-  const result = await submitInquiry({ formUuid, input: parsed.data, headers: req.headers })
+  let result
+  try {
+    result = await submitInquiry({ formUuid, input: parsed.data, headers: req.headers })
+  } catch (err) {
+    // Prisma 오류 메시지·인자에는 문의 원문·연락처가 섞일 수 있어 이름·코드만 남긴다
+    const code = (err as { code?: unknown } | null)?.code
+    console.error('[inquiry-public] submit failed', {
+      name: err instanceof Error ? err.name : typeof err,
+      code: typeof code === 'string' ? code : undefined,
+    })
+    return errorResponse('문의를 접수하지 못했습니다. 잠시 후 다시 시도해 주세요', 500)
+  }
   if (result.ok) {
     // 스팸 의심도 같은 응답 — 판정 결과를 알려주지 않는다
     return NextResponse.json({ ok: true }, { status: 201 })

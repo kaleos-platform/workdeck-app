@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { inquiryIpHash, submitInquiry } from '../submit'
+import { inquiryIpHash, normalizeIp, submitInquiry } from '../submit'
 import { issueFormToken } from '../spam'
 import { decryptInquiryContact } from '../pii'
 import type { PublicInquirySubmission } from '@/lib/validations/inquiry'
@@ -12,18 +12,26 @@ const mockState: {
   messages: Msg[]
   form: Record<string, unknown> | null
   writeBlocked: string | null
-} = { rows: [], messages: [], form: null, writeBlocked: null }
+  deckActive: boolean
+} = { rows: [], messages: [], form: null, writeBlocked: null, deckActive: true }
 
 jest.mock('@/lib/billing/entitlement', () => ({
   assertDeckWritable: async () => mockState.writeBlocked,
 }))
 
 jest.mock('@/lib/prisma', () => {
-  type W = { formId?: string; ipHash?: string; createdAt?: { gte: Date } }
+  type W = {
+    formId?: string
+    ipHash?: string
+    createdAt?: { gte: Date }
+    status?: string | { not: string }
+  }
   const match = (r: Row, w: W) =>
     (!w.formId || r.formId === w.formId) &&
     (!w.ipHash || r.ipHash === w.ipHash) &&
-    (!w.createdAt || r.createdAt >= w.createdAt.gte)
+    (!w.createdAt || r.createdAt >= w.createdAt.gte) &&
+    (w.status === undefined ||
+      (typeof w.status === 'string' ? r.status === w.status : r.status !== w.status.not))
   const tx = {
     $queryRaw: async () => [],
     inquiryConversation: {
@@ -47,6 +55,7 @@ jest.mock('@/lib/prisma', () => {
   return {
     prisma: {
       inquiryForm: { findUnique: async () => mockState.form },
+      deckInstance: { findUnique: async () => ({ isActive: mockState.deckActive }) },
       $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
     },
   }
@@ -88,6 +97,8 @@ beforeEach(() => {
   mockState.rows = []
   mockState.messages = []
   mockState.writeBlocked = null
+  mockState.deckActive = true
+  delete process.env.VERCEL
   mockState.form = {
     id: FORM_ID,
     spaceId: 'space-1',
@@ -297,11 +308,12 @@ describe('inquiryIpHash', () => {
 })
 
 describe('폼 전체 상한', () => {
-  const seed = (n: number, ageMs: number) => {
+  const seed = (n: number, ageMs: number, status = 'NEEDS_REPLY') => {
     for (let i = 0; i < n; i++) {
       mockState.rows.push({
         id: `seed${i}-${ageMs}`,
         formId: FORM_ID,
+        status,
         ipHash: `other-${i}`,
         createdAt: new Date(NOW.getTime() - ageMs),
       })
@@ -327,5 +339,99 @@ describe('폼 전체 상한', () => {
     seed(500, 5 * 60 * 60_000)
     expect(await submit()).toEqual({ ok: false, reason: 'DAILY_CAP' })
     expect(mockState.rows).toHaveLength(500)
+  })
+})
+
+describe('스팸 행은 정상 문의 상한을 소진하지 않는다', () => {
+  const seedSpam = (n: number, ageMs: number) => {
+    for (let i = 0; i < n; i++) {
+      mockState.rows.push({
+        id: `spam${i}-${ageMs}`,
+        formId: FORM_ID,
+        status: 'SPAM_SUSPECTED',
+        ipHash: `spam-ip-${i}`,
+        createdAt: new Date(NOW.getTime() - ageMs),
+      })
+    }
+  }
+
+  it('스팸 500건이 쌓여도 정상 제출은 저장된다', async () => {
+    seedSpam(500, 5 * 60 * 60_000)
+    expect(await submit()).toMatchObject({ ok: true, status: 'NEEDS_REPLY' })
+  })
+
+  it('시간당 상한(60)은 스팸 행을 세지 않아 AI 대상(PENDING)으로 남는다', async () => {
+    seedSpam(60, 30 * 60_000)
+    await submit()
+    expect(mockState.rows.at(-1)).toMatchObject({ triageState: 'PENDING' })
+  })
+
+  it('스팸 하루 1,000건 초과는 저장 거부(DAILY_CAP), 999건이면 저장', async () => {
+    seedSpam(999, 5 * 60 * 60_000)
+    expect(await submit({ website: 'x' })).toMatchObject({ ok: true, status: 'SPAM_SUSPECTED' })
+    expect(
+      await submit({ website: 'x' }, headers({ 'x-vercel-forwarded-for': '198.51.100.1' }))
+    ).toEqual({
+      ok: false,
+      reason: 'DAILY_CAP',
+    })
+  })
+})
+
+describe('보완 규칙', () => {
+  it('덱 인스턴스가 비활성이면 NOT_FOUND', async () => {
+    mockState.deckActive = false
+    expect(await submit()).toEqual({ ok: false, reason: 'NOT_FOUND' })
+    expect(mockState.rows).toHaveLength(0)
+  })
+
+  it('폼에서 꺼진 phone·company 는 값이 와도 저장하지 않는다', async () => {
+    mockState.form = {
+      id: FORM_ID,
+      spaceId: 's',
+      brandId: null,
+      isActive: true,
+      fields: {
+        ...DEFAULT_FIELDS,
+        phone: { enabled: false, required: false },
+        company: { enabled: false, required: false },
+      },
+    }
+    await submit({ phone: '010-9999-9999', company: 'ACME' })
+    const row = mockState.rows[0]
+    expect(row.contactPhoneEnc).toBeNull()
+    expect(mockState.messages[0]).toMatchObject({ aiMeta: { company: null } })
+  })
+
+  it('스팸 의심 건은 추가 답·회사명을 저장하지 않고 본문은 코드포인트 1,000자로 자른다', async () => {
+    await submit({ website: 'x', company: 'ACME', body: '😀'.repeat(1500) })
+    expect(mockState.messages[0].aiMeta).toEqual({})
+    expect(Array.from(mockState.messages[0].bodyText as string)).toHaveLength(1000)
+  })
+
+  it('answers 의 prototype 키(__proto__ 등)는 알 수 없는 질문으로 거부', async () => {
+    const answers = JSON.parse('{"__proto__": "x"}')
+    expect(await submit({ answers })).toMatchObject({ ok: false, reason: 'INVALID' })
+  })
+})
+
+describe('IPv6 /64 정규화', () => {
+  it('같은 /64 는 같은 버킷, 다른 /64 는 다른 버킷', () => {
+    const h = (ip: string) => inquiryIpHash(new Headers({ 'x-vercel-forwarded-for': ip }))
+    expect(h('2001:db8:1:2::1')).toBe(h('2001:0db8:0001:0002:ffff:ffff:ffff:ffff'))
+    expect(h('2001:db8:1:2::1')).not.toBe(h('2001:db8:1:3::1'))
+  })
+
+  it('압축 표기 펼치기와 IPv4-mapped 처리', () => {
+    expect(normalizeIp('::1')).toBe('0000:0000:0000:0000::/64')
+    expect(normalizeIp('2001:db8::')).toBe('2001:0db8:0000:0000::/64')
+    expect(normalizeIp('::ffff:203.0.113.7')).toBe('203.0.113.7')
+    expect(normalizeIp('::ffff:cb00:7107')).toBe('203.0.113.7')
+    expect(normalizeIp('203.0.113.7')).toBe('203.0.113.7')
+  })
+
+  it('Vercel 환경에서는 x-real-ip 폴백을 쓰지 않는다', () => {
+    process.env.VERCEL = '1'
+    expect(inquiryIpHash(new Headers({ 'x-real-ip': '8.8.8.8' }))).toBe('unknown')
   })
 })

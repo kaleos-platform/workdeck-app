@@ -27,6 +27,12 @@ describe('문의 동시 제출', () => {
   beforeAll(async () => {
     const space = await prisma.space.create({ data: { name: 'inquiry-concurrency-e2e' } })
     spaceId = space.id
+    await prisma.deckApp.upsert({
+      where: { id: 'inquiry' },
+      create: { id: 'inquiry', name: '문의 관리', isActive: true },
+      update: {},
+    })
+    await prisma.deckInstance.create({ data: { spaceId, deckAppId: 'inquiry', isActive: true } })
     const form = await prisma.inquiryForm.create({
       data: { spaceId, name: 'e2e', fields: DEFAULT_INQUIRY_FIELDS },
     })
