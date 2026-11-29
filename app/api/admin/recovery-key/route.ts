@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { requireFreshAal2 } from '@/lib/auth/mfa'
 import { getRecoveryKeyStatus, manageRecoveryKey, RecoveryKeyError } from '@/lib/admin/recovery-key'
 
@@ -30,7 +30,7 @@ function failure(error: unknown) {
 }
 
 export async function GET() {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('RECOVERY')
   if (!auth.ok) return noStore(auth.response)
   try {
     return NextResponse.json(await getRecoveryKeyStatus(), { headers })
@@ -40,7 +40,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('RECOVERY')
   if (!auth.ok) return noStore(auth.response)
   // 상태 변경은 같은 origin의 운영자 화면에서만 받는다.
   if (req.headers.get('origin') !== new URL(req.url).origin) {

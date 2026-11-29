@@ -1,13 +1,16 @@
 /** @jest-environment node */
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { decryptField } from '@/lib/crypto/field-crypto'
 import { prisma } from '@/lib/prisma'
 import { GET } from '../route'
 import { POST } from '../[id]/route'
 
 jest.mock('server-only', () => ({}))
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: jest.fn(), writeAuditLog: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({
+  requireAdminPermission: jest.fn(),
+  writeAuditLog: jest.fn(),
+}))
 jest.mock('@/lib/crypto/field-crypto', () => ({ decryptField: jest.fn() }))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
@@ -37,12 +40,12 @@ const planned = {
 beforeEach(() => {
   jest.clearAllMocks()
   ;(prisma.$transaction as jest.Mock).mockImplementation((fn) => fn(prisma))
-  ;(requireOperator as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op' } })
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op' } })
   jobs.findUnique.mockResolvedValue(planned)
 })
 
 test('비운영자는 404 를 그대로 받고 DB 에 접근하지 않는다', async () => {
-  ;(requireOperator as jest.Mock).mockResolvedValue({
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({
     ok: false,
     response: NextResponse.json({ message: 'Not Found' }, { status: 404 }),
   })
@@ -51,6 +54,7 @@ test('비운영자는 404 를 그대로 받고 DB 에 접근하지 않는다', a
   expect(jobs.findMany).not.toHaveBeenCalled()
   expect(jobs.findUnique).not.toHaveBeenCalled()
   expect(jobs.updateMany).not.toHaveBeenCalled()
+  expect(requireAdminPermission).toHaveBeenCalledWith('OPENING_MIGRATIONS')
 })
 
 test('GET 은 연락처 조각을 복호화하고 Space 이름을 붙인다', async () => {

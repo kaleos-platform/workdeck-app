@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/lib/email/send'
@@ -13,7 +13,7 @@ import {
 import { leadInviteSchema } from '@/lib/validations/lead-invite'
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('LEADS')
   if (!auth.ok) return auth.response
   const parsed = leadInviteSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return errorResponse('메시지는 300자 이내로 입력해 주세요', 400)

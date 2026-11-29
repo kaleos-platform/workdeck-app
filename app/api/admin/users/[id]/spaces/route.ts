@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
@@ -10,7 +10,7 @@ import { createSpaceSchema } from '@/lib/validations/admin-users'
 // POST /api/admin/users/[id]/spaces — { name, enableRecruiting? } 기존 사용자를 OWNER 로 하는 새 Space 생성
 // 같은 OWNER 에게 같은 이름 Space 가 이미 있으면 409 + 기존 spaceId(재시도·동시 제출 중복 방지).
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
 
   const { id } = await params

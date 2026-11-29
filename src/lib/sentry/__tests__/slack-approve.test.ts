@@ -5,6 +5,7 @@ const findInstall = jest.fn()
 const findChannel = jest.fn()
 const resolveMember = jest.fn()
 const findUser = jest.fn()
+const getTotp = jest.fn()
 const listComments = jest.fn()
 const addComment = jest.fn()
 const writeAuditLog = jest.fn()
@@ -25,6 +26,9 @@ jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'tok' }))
 jest.mock('@/lib/slack/notification-target', () => ({ NOTIFICATION_CHANNEL_KIND: 'notifications' }))
 jest.mock('@/lib/slack/send-notification', () => ({ OPS_SPACE_ID: 'ops' }))
 jest.mock('@/lib/admin/auth', () => ({ writeAuditLog: (...a: unknown[]) => writeAuditLog(...a) }))
+jest.mock('@/lib/admin/mfa-status', () => ({
+  getVerifiedTotpUserIds: (...a: unknown[]) => getTotp(...a),
+}))
 jest.mock('server-only', () => ({}))
 jest.mock('@/lib/sentry/api', () => ({
   isSentryApiConfigured: () => true,
@@ -56,7 +60,8 @@ beforeEach(() => {
   findInstall.mockResolvedValue({ teamId: 'T1', botToken: 'b', botTokenIv: 'i' })
   findChannel.mockResolvedValue({ channelId: 'C1' })
   resolveMember.mockResolvedValue({ userId: 'u1', role: 'ADMIN' })
-  findUser.mockResolvedValue({ platformRole: 'OPERATOR' })
+  findUser.mockResolvedValue({ platformRole: 'OPERATOR', adminPermissions: ['ERRORS'] })
+  getTotp.mockResolvedValue(new Set(['u1']))
   listComments.mockResolvedValue(ready)
   addComment.mockResolvedValue(undefined)
 })
@@ -88,9 +93,41 @@ describe('handleSentryAutofixApprove', () => {
     expect(addComment).not.toHaveBeenCalled()
   })
 
+  it('OPERATOR 이지만 ERRORS 권한이 없으면 거부', async () => {
+    findUser.mockResolvedValue({ platformRole: 'OPERATOR', adminPermissions: ['USERS'] })
+    expect(await handleSentryAutofixApprove(input)).toBe(
+      '오류 권한이 있는 운영자만 승인할 수 있습니다.'
+    )
+    expect(addComment).not.toHaveBeenCalled()
+  })
+
+  it('OPERATOR+ERRORS+TOTP 등록이면 통과', async () => {
+    expect(await handleSentryAutofixApprove(input)).not.toMatch(/운영자만|2단계/)
+    expect(getTotp).toHaveBeenCalledWith(['u1'])
+    expect(addComment).toHaveBeenCalled()
+  })
+
+  it('TOTP 미등록이면 거부', async () => {
+    getTotp.mockResolvedValue(new Set())
+    expect(await handleSentryAutofixApprove(input)).toBe(
+      '2단계 인증을 등록한 운영자만 승인할 수 있습니다.'
+    )
+    expect(addComment).not.toHaveBeenCalled()
+  })
+
+  it('TOTP 조회 실패(null)면 거부', async () => {
+    getTotp.mockResolvedValue(null)
+    expect(await handleSentryAutofixApprove(input)).toBe(
+      '2단계 인증을 등록한 운영자만 승인할 수 있습니다.'
+    )
+    expect(addComment).not.toHaveBeenCalled()
+  })
+
   it('운영자가 아니면 거부', async () => {
     findUser.mockResolvedValue({ platformRole: null })
-    expect(await handleSentryAutofixApprove(input)).toBe('운영자만 승인할 수 있습니다.')
+    expect(await handleSentryAutofixApprove(input)).toBe(
+      '오류 권한이 있는 운영자만 승인할 수 있습니다.'
+    )
     expect(addComment).not.toHaveBeenCalled()
   })
 
@@ -191,7 +228,9 @@ describe('handleSentryAnalyzeRequest', () => {
     expect(await handleSentryAnalyzeRequest(ain)).toContain('Slack 연결이 없어')
     resolveMember.mockResolvedValue({ userId: 'u1', role: 'ADMIN' })
     findUser.mockResolvedValue({ platformRole: null })
-    expect(await handleSentryAnalyzeRequest(ain)).toBe('운영자만 요청할 수 있습니다.')
+    expect(await handleSentryAnalyzeRequest(ain)).toBe(
+      '오류 권한이 있는 운영자만 요청할 수 있습니다.'
+    )
     expect(addComment).not.toHaveBeenCalled()
   })
 

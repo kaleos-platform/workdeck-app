@@ -1,10 +1,10 @@
 /**
  * GET/PUT /api/admin/platform/google — 운영사 GA4 연동 상태 조회·저장.
- * 첫 줄 requireOperator(404 은닉). 저장은 ADMIN_REQUIRE_MFA=false 여도 aal2 를 요구한다.
+ * 첫 줄 requireAdminPermission(404 은닉). 저장은 ADMIN_REQUIRE_MFA=false 여도 aal2 를 요구한다.
  */
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { requireFreshAal2 } from '@/lib/auth/mfa'
 import { registerPlatformGoogle } from '@/lib/admin/platform-google'
@@ -26,13 +26,13 @@ const putSchema = z.object({
 })
 
 export async function GET() {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('INTEGRATIONS')
   if (!auth.ok) return auth.response
   return NextResponse.json(await loadPlatformGoogleView())
 }
 
 export async function PUT(request: Request) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('INTEGRATIONS')
   if (!auth.ok) return auth.response
   const mfa = await requireFreshAal2()
   if (mfa) return mfa

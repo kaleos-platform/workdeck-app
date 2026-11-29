@@ -75,6 +75,22 @@ enum PlatformRole {
   OPERATOR
 }
 
+// 운영자 메뉴별 권한 (웹 어드민). 정본 라벨·href: src/lib/admin/permissions.ts
+enum AdminPermission {
+  USERS
+  SUBSCRIPTIONS
+  BILLING
+  DECKS
+  LEADS
+  FEEDBACK
+  TEMPLATES
+  OPENING_MIGRATIONS
+  INTEGRATIONS
+  RECOVERY
+  ERRORS
+  OPERATORS
+}
+
 // 에이전트 승인 큐 액션 상태 (Phase 4)
 enum AgentActionStatus {
   PENDING
@@ -177,6 +193,8 @@ model User {
 
   // 전역 운영자 role — null이면 일반 사용자 (워크덱 운영사 웹 어드민)
   platformRole PlatformRole?
+  // 운영자 메뉴 권한 — platformRole 이 null 이면 비어 있어야 한다(DB CHECK User_adminPermissions_operator_only)
+  adminPermissions AdminPermission[] @default([])
 
   // 2단계 인증 필수(계정 단위). false 면 requireAal2 를 통과한다(운영자·ignoreUserFlag 경로 제외).
   mfaRequired Boolean @default(false)

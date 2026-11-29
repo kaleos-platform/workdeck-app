@@ -1,14 +1,14 @@
 /**
  * @jest-environment node
  */
-const requireOperator = jest.fn()
+const requireAdminPermission = jest.fn()
 const writeAuditLog = jest.fn()
 const listComments = jest.fn()
 const addComment = jest.fn()
 
 jest.mock('server-only', () => ({}))
 jest.mock('@/lib/admin/auth', () => ({
-  requireOperator: () => requireOperator(),
+  requireAdminPermission: (k: string) => requireAdminPermission(k),
   writeAuditLog: (...a: unknown[]) => writeAuditLog(...a),
 }))
 jest.mock('@/lib/sentry/api', () => ({
@@ -29,7 +29,7 @@ const call = (body: unknown) =>
 beforeEach(() => {
   jest.clearAllMocks()
   process.env.SENTRY_AUTOFIX_NOTE_SECRET = 's'.repeat(40)
-  requireOperator.mockResolvedValue({ ok: true, user: { id: 'u1' } })
+  requireAdminPermission.mockResolvedValue({ ok: true, user: { id: 'u1' } })
   listComments.mockResolvedValue([])
   addComment.mockResolvedValue(undefined)
 })
@@ -53,6 +53,7 @@ describe('POST action=analyze', () => {
       action: 'analyze',
       status: 'requested',
     })
+    expect(requireAdminPermission).toHaveBeenCalledWith('ERRORS')
   })
 
   it('이미 요청됨이면 skipped, 메모·감사 없음', async () => {

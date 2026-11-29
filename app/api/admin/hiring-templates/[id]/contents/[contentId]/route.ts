@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import type { Prisma } from '@/generated/prisma/client'
@@ -19,7 +19,7 @@ const SAMPLE_SCOPE = { spaceId: null, isSample: true } as const
 // 콘텐츠 블록 업데이트 — app/api/hiring-posts/postings/[id]/contents/[contentId]/route.ts PATCH 이식
 // (postingId 스코프 대신 templateId + isSample 글로벌 샘플 스코프)
 export async function PATCH(req: NextRequest, { params }: Params) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   if (!auth.ok) return auth.response
   const { id, contentId } = await params
 
@@ -129,7 +129,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 
 // 콘텐츠 블록 삭제
 export async function DELETE(_req: NextRequest, { params }: Params) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('TEMPLATES')
   if (!auth.ok) return auth.response
   const { id, contentId } = await params
 

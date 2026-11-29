@@ -1,11 +1,11 @@
 /** @jest-environment node */
 import { NextResponse, type NextRequest } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { requireFreshAal2 } from '@/lib/auth/mfa'
 import { getRecoveryKeyStatus, manageRecoveryKey, RecoveryKeyError } from '@/lib/admin/recovery-key'
 import { GET, POST } from '../route'
 
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({ requireAdminPermission: jest.fn() }))
 jest.mock('@/lib/auth/mfa', () => ({ requireFreshAal2: jest.fn() }))
 jest.mock('@/lib/admin/recovery-key', () => ({
   getRecoveryKeyStatus: jest.fn(),
@@ -31,13 +31,13 @@ const request = (body: unknown, origin = 'https://admin.workdeck.work') =>
   }) as NextRequest
 beforeEach(() => {
   jest.clearAllMocks()
-  ;(requireOperator as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op' } })
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({ ok: true, user: { id: 'op' } })
   ;(requireFreshAal2 as jest.Mock).mockResolvedValue(null)
   ;(getRecoveryKeyStatus as jest.Mock).mockResolvedValue(state)
   ;(manageRecoveryKey as jest.Mock).mockResolvedValue(state)
 })
 test('일반 계정/미로그인은 GET·POST에서 존재를 숨기며 Vault에 접근하지 않는다', async () => {
-  ;(requireOperator as jest.Mock).mockResolvedValue({
+  ;(requireAdminPermission as jest.Mock).mockResolvedValue({
     ok: false,
     response: NextResponse.json({}, { status: 404 }),
   })
@@ -48,6 +48,7 @@ test('일반 계정/미로그인은 GET·POST에서 존재를 숨기며 Vault에
 })
 test('운영자 상태 조회는 no-store이고 metadata만 반환한다', async () => {
   const res = await GET()
+  expect(requireAdminPermission).toHaveBeenCalledWith('RECOVERY')
   expect(res.headers.get('Cache-Control')).toBe('private, no-store')
   expect(await res.json()).toEqual(state)
 })
@@ -78,6 +79,7 @@ test('등록은 서버 세션의 운영자 ID와 고정 action으로만 수행�
   const res = await POST(request({ action: 'backup' }))
   expect(res.status).toBe(200)
   expect(manageRecoveryKey).toHaveBeenCalledWith('backup', 'op')
+  expect(requireAdminPermission).toHaveBeenCalledWith('RECOVERY')
   expect(res.headers.get('Cache-Control')).toBe('private, no-store')
 })
 test('다른 사본이면 409이며 내부 오류/키를 반환하지 않는다', async () => {

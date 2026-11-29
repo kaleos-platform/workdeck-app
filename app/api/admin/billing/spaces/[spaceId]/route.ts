@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server'
-import { requireOperator } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 
 // GET /api/admin/billing/spaces/[spaceId] — Space 결제 상세
 // 카드 원문(billingKey/billingKeyIv)은 절대 응답에 포함하지 않는다 — select로 명시 제외
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ spaceId: string }> }
-) {
-  const auth = await requireOperator()
+export async function GET(_request: Request, { params }: { params: Promise<{ spaceId: string }> }) {
+  const auth = await requireAdminPermission('BILLING')
   if (!auth.ok) return auth.response
 
   const { spaceId } = await params

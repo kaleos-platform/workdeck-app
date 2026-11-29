@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { addComment, isSentryApiConfigured, listComments } from '@/lib/sentry/api'
 import { analyzeRequestNote, isNoteSigConfigured, noteSig } from '@/lib/sentry/autofix-sig'
@@ -17,7 +17,7 @@ const bodySchema = z.discriminatedUnion('action', [
 
 // POST /api/admin/errors/[issueId] — Sentry 이슈에 자동 수정 요청/제외/승인 노트를 남긴다
 export async function POST(request: Request, { params }: { params: Promise<{ issueId: string }> }) {
-  const auth = await requireOperator()
+  const auth = await requireAdminPermission('ERRORS')
   if (!auth.ok) return auth.response
 
   const { issueId } = await params

@@ -2,10 +2,13 @@
 import { NextResponse } from 'next/server'
 import { POST } from '../route'
 import { prisma } from '@/lib/prisma'
-import { requireOperator, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { sendEmail } from '@/lib/email/send'
 
-jest.mock('@/lib/admin/auth', () => ({ requireOperator: jest.fn(), writeAuditLog: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({
+  requireAdminPermission: jest.fn(),
+  writeAuditLog: jest.fn(),
+}))
 jest.mock('@/lib/email/send', () => ({ sendEmail: jest.fn() }))
 jest.mock('@/lib/marketing/lead-signup', () => {
   const actual = jest.requireActual('@/lib/marketing/lead-signup')
@@ -35,16 +38,17 @@ const call = (message = '', id = 'lead-first') =>
   )
 beforeEach(() => {
   jest.clearAllMocks()
-  jest
-    .mocked(requireOperator)
-    .mockResolvedValue({ ok: true, user: { id: 'operator', email: 'ops@example.com' } })
+  jest.mocked(requireAdminPermission).mockResolvedValue({
+    ok: true,
+    user: { id: 'operator', email: 'ops@example.com', permissions: [] },
+  })
   jest.mocked(prisma.marketingLead.findUnique).mockResolvedValue(lead as never)
   jest.mocked(prisma.marketingLead.findFirst).mockResolvedValue(lead as never)
   jest.mocked(prisma.marketingLead.updateMany).mockResolvedValue({ count: 1 })
   jest.mocked(sendEmail).mockResolvedValue(true)
 })
 it('운영자 권한을 먼저 검사한다', async () => {
-  jest.mocked(requireOperator).mockResolvedValue({
+  jest.mocked(requireAdminPermission).mockResolvedValue({
     ok: false,
     reason: 'NOT_OPERATOR',
     response: NextResponse.json({}, { status: 404 }),
@@ -52,6 +56,8 @@ it('운영자 권한을 먼저 검사한다', async () => {
   expect((await call()).status).toBe(404)
   expect(prisma.marketingLead.findUnique).not.toHaveBeenCalled()
   expect(sendEmail).not.toHaveBeenCalled()
+
+  expect(requireAdminPermission).toHaveBeenCalledWith('LEADS')
 })
 it('없는 신청·종료 신청·300자 초과 메시지는 보내지 않는다', async () => {
   jest.mocked(prisma.marketingLead.findUnique).mockResolvedValueOnce(null)
@@ -129,9 +135,10 @@ it('같은 KST 날짜 발송이 기록됐으면 다른 운영자의 재클릭도
     jest
       .mocked(prisma.marketingLead.findFirst)
       .mockResolvedValue({ ...lead, invitedAt: recordedAt, invitedBy: 'first-operator' } as never)
-    jest
-      .mocked(requireOperator)
-      .mockResolvedValue({ ok: true, user: { id: 'second-operator', email: 'second@example.com' } })
+    jest.mocked(requireAdminPermission).mockResolvedValue({
+      ok: true,
+      user: { id: 'second-operator', email: 'second@example.com', permissions: [] },
+    })
     const res = await call('같은 안내')
     expect(await res.json()).toEqual({ ok: true, alreadySent: true })
     expect(sendEmail).not.toHaveBeenCalled()
