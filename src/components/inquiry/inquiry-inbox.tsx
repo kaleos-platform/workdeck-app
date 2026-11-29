@@ -128,9 +128,9 @@ export function InquiryInbox() {
   return (
     <div className="space-y-3">
       <Tabs value={status} onValueChange={(v) => setParam({ status: v })}>
-        <TabsList className="h-auto flex-wrap justify-start">
+        <TabsList className="w-full max-w-full justify-start overflow-x-auto">
           {INQUIRY_STATUS_TABS.map((t) => (
-            <TabsTrigger key={t.value} value={t.value} className="gap-1.5">
+            <TabsTrigger key={t.value} value={t.value} className="flex-none gap-1.5">
               {t.label}
               <span className="text-xs text-muted-foreground tabular-nums">
                 {data?.counts[t.value] ?? 0}
