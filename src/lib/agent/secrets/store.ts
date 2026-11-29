@@ -215,20 +215,6 @@ export async function loadSecretForUse(
   return { id: row.id, revision: row.revision, value, config: row.config as ApiKeyConfig }
 }
 
-/** 브라우저 로그인용: 허용된 agent·연동 계정만 비밀번호를 복호화해 받는다. audit 배열에 비밀값 id를 넣는다. */
-export async function loadLoginForUse(
-  spaceId: string,
-  name: string,
-  actor: Actor,
-  audit: string[]
-): Promise<{ id: string; loginUrl: string; username: string; password: string }> {
-  const row = await findUsable(spaceId, name, actor, 'LOGIN')
-  const cfg = row.config as LoginConfig
-  const password = decryptField('space-secret', row.encryptedPayload, row.iv)
-  audit.push('secret:' + row.id)
-  return { id: row.id, loginUrl: cfg.loginUrl, username: cfg.username, password }
-}
-
 /**
  * 서버 내부 전용(위킵 재고 연동 등): actor·허용목록 검사 없이 LOGIN 비밀값을 복호화한다.
  * 호출자가 위치에 연결된 이름만 넘긴다. 없거나 LOGIN이 아니면 throw(비밀번호는 메시지에 싣지 않는다).
@@ -405,7 +391,7 @@ export async function revealSecretValue(
     where: { spaceId_name: { spaceId, name } },
     select: { id: true, kind: true, encryptedPayload: true, iv: true },
   })
-  // LOGIN 비밀번호는 화면에서 다시 보지 않는다 — 허용된 에이전트(secret_login_get)만 꺼낸다.
+  // LOGIN 비밀번호는 화면에서 다시 보지 않는다 — MCP로도 평문을 돌려주지 않는다(서버 내부 loadLoginSecretForSystem만 복호화).
   if (!row || row.kind === 'LOGIN') return null
   return { id: row.id, value: decryptField('space-secret', row.encryptedPayload, row.iv) }
 }
