@@ -129,7 +129,11 @@ it('해제: 확인 후 DELETE', async () => {
 it('추가 Dialog: 내 권한만 선택 가능, POST 본문', async () => {
   setup([{ ...me, permissions: ['OPERATORS', 'USERS'] }], ['OPERATORS', 'USERS'])
   fireEvent.click(screen.getByRole('button', { name: '운영자 추가' }))
-  expect(screen.getByText('2단계 인증을 등록한 계정만 추가할 수 있습니다')).toBeInTheDocument()
+  expect(screen.getByText(/인증 앱을 등록한 계정만 추가할 수 있습니다/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /\/auth\/mfa$/ })).toHaveAttribute(
+    'href',
+    expect.stringMatching(/\/auth\/mfa$/)
+  )
   expect(box('결제')).toBeDisabled()
   fireEvent.change(screen.getByLabelText('이메일'), { target: { value: 'new@x.com' } })
   fireEvent.click(box('사용자'))
