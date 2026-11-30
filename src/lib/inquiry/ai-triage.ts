@@ -102,21 +102,49 @@ export function buildTriagePrompt(input: TriagePromptInput): {
 
 // ── 수치 대조 ──────────────────────────────────────────────────────────
 
-const FIGURE_PATTERNS = [
+const MONEY_PATTERNS = [
   /(\d[\d,]*(?:\.\d+)?)\s*(?:만\s*원|원)/g, // 금액
   /₩\s*(\d[\d,]*(?:\.\d+)?)/g,
+]
+const QTY_TERM_PATTERNS = [
   /(\d[\d,]*)\s*(?:영업일|개월|일|주)/g, // 기간
   /(\d[\d,]*)\s*(?:개|EA|장|세트|박스)/gi, // 수량
 ]
 const normNum = (s: string) => s.replace(/,/g, '').replace(/\.0+$/, '')
+const numbersIn = (text: string) => new Set((text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map(normNum))
 
-/** 초안의 금액·기간·수량 중 응대 지식에 같은 숫자 표기가 없는 것을 경고 문자열로 돌려준다 */
-export function findUnsupportedFigures(draft: string, knowledgeMd: string): string[] {
-  const known = new Set((knowledgeMd.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map(normNum))
+/** 고객이 직접 쓴 텍스트(본문 + 추가 질문 답 + 보충 질문 답) — 기간·수량 근거 대조용 */
+export function customerTextOf(inbound: { body: string; aiMeta: Record<string, unknown> }): string {
+  return [
+    inbound.body,
+    JSON.stringify(inbound.aiMeta.answers ?? []),
+    JSON.stringify(inbound.aiMeta.followup ?? []),
+  ].join('\n')
+}
+
+/**
+ * 초안의 금액·기간·수량 중 근거 없는 것을 경고 문자열로 돌려준다.
+ * - 금액: 응대 지식에 같은 숫자가 있어야 한다(고객이 쓴 가격을 그대로 약속하지 않게).
+ * - 기간·수량: 응대 지식 또는 고객이 직접 쓴 내용(본문·추가 답·보충 질문 답)에 있으면 근거로 본다
+ *   — "약 500개 문의 주셨는데"처럼 고객 요청을 되짚는 문장은 경고하지 않는다.
+ */
+export function findUnsupportedFigures(
+  draft: string,
+  knowledgeMd: string,
+  customerText = ''
+): string[] {
+  const known = numbersIn(knowledgeMd)
+  const fromCustomer = numbersIn(customerText)
   const warnings = new Set<string>()
-  for (const re of FIGURE_PATTERNS) {
-    for (const m of draft.matchAll(re)) {
-      if (!known.has(normNum(m[1]!))) warnings.add(`근거 없는 수치: ${m[0].trim()}`)
+  for (const [patterns, extra] of [
+    [MONEY_PATTERNS, null],
+    [QTY_TERM_PATTERNS, fromCustomer],
+  ] as const) {
+    for (const re of patterns) {
+      for (const m of draft.matchAll(re)) {
+        const n = normNum(m[1]!)
+        if (!known.has(n) && !extra?.has(n)) warnings.add(`근거 없는 수치: ${m[0].trim()}`)
+      }
     }
   }
   return [...warnings]
@@ -313,7 +341,11 @@ async function runAi(ctx: TriageContext): Promise<AiDraft> {
   const signature = ctx.brand?.signatureMd.trim()
   const bodyText = signature ? `${out.draftReply.trim()}\n\n${signature}` : out.draftReply.trim()
   const warnings = [
-    ...findUnsupportedFigures(out.draftReply, ctx.brand?.knowledgeMd ?? ''),
+    ...findUnsupportedFigures(
+      out.draftReply,
+      ctx.brand?.knowledgeMd ?? '',
+      customerTextOf(ctx.inbound)
+    ),
     ...findUnsupportedLinks(out.draftReply, linkKnowledgeOf(ctx.brand)),
   ]
   return {

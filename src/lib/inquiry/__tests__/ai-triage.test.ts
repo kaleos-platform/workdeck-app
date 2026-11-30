@@ -204,6 +204,12 @@ describe('findUnsupportedLinks', () => {
 })
 
 describe('findUnsupportedFigures', () => {
+  it('고객이 쓴 수량·기간은 근거로 인정하고, 고객이 쓴 금액은 인정하지 않는다', () => {
+    const customer = '친환경 키트 약 500개, 3주 안에 받고 싶어요. 예산 200만원'
+    expect(findUnsupportedFigures('500개를 3주 안에 200만원에 드릴게요', '', customer)).toEqual([
+      '근거 없는 수치: 200만원',
+    ])
+  })
   const know = '단가 3,000원, 납기 7일, 최소 50개'
   it('지식에 있는 값은 통과', () => {
     expect(findUnsupportedFigures('3000원, 7일 이내, 50개', know)).toEqual([])
