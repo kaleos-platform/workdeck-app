@@ -133,14 +133,24 @@ export function buildSuggestions(ctx: {
     .sort((a, b) => rank(a.priority) - rank(b.priority))
 }
 
+const MAX_STORED_KEYWORD_SUGGESTIONS = 50
+
 /** 저장할 리포트(요약·제안·metadata) 구성 — LLM 없이 컨텍스트만으로 만든다. 테스트용으로 export. */
 export function buildReportPayload(ctx: Record<string, unknown>) {
-  const suggestions = buildSuggestions(ctx)
+  const all = buildSuggestions(ctx)
+  // 제외 키워드 후보는 광고비 상위 N건만 저장(전체는 제외 키워드 화면). 캠페인 제안은 전부 유지.
+  const keywordAll = all.filter((s) => s.type === 'REMOVE_KEYWORD')
+  const keep = new Set(
+    [...keywordAll]
+      .sort((a, b) => (b.currentValue ?? 0) - (a.currentValue ?? 0))
+      .slice(0, MAX_STORED_KEYWORD_SUGGESTIONS)
+  )
+  const suggestions = all.filter((s) => s.type !== 'REMOVE_KEYWORD' || keep.has(s))
   const campaigns = (ctx.campaigns as Array<Record<string, unknown>>) ?? []
   const inefficientKeywords = (ctx.inefficientKeywords as Array<unknown>) ?? []
   const activeRules = (ctx.activeRules as Array<{ id: string }>) ?? []
-  const keywordCandidateCount = suggestions.filter((s) => s.type === 'REMOVE_KEYWORD').length
-  const campaignSuggestionCount = suggestions.length - keywordCandidateCount
+  const keywordCandidateCount = keywordAll.length
+  const campaignSuggestionCount = all.length - keywordCandidateCount
   // campaignTargets 는 effectiveDate desc — 가장 최근의 non-null targetRoas 가 현재 목표
   const targets = (ctx.campaignTargets as Array<{ campaignId: string; targetRoas: unknown }>) ?? []
   const latestTarget = new Map<string, unknown>()
@@ -160,6 +170,7 @@ export function buildReportPayload(ctx: Record<string, unknown>) {
       improvementSuggestions: [] as unknown[],
       rulesApplied: false,
       activeRuleCount: activeRules.length,
+      keywordCandidatesTruncated: keywordAll.length > keep.size,
     },
   }
 }

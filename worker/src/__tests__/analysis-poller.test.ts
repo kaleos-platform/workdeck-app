@@ -124,6 +124,7 @@ describe('buildReportPayload (리포트 저장 형태 계약)', () => {
       improvementSuggestions: [],
       rulesApplied: false,
       activeRuleCount: 3,
+      keywordCandidatesTruncated: false,
     })
   })
 
@@ -152,6 +153,24 @@ describe('buildReportPayload (리포트 저장 형태 계약)', () => {
       deterministicSignals: [],
     })
     expect(summary).toContain('목표 미설정 캠페인 1개')
+  })
+
+  test('키워드 후보 60건 → 광고비 상위 50건만 저장, 요약·개수는 전체 60건', () => {
+    const signals = Array.from({ length: 60 }, (_, i) =>
+      signal({ type: 'REMOVE_KEYWORD', priority: 'HIGH', target: `k${i}`, currentValue: i + 1 })
+    )
+    const { summary, suggestions, metadata } = buildReportPayload({
+      ...base,
+      inefficientKeywords: signals,
+      deterministicSignals: [...signals, signal({})],
+    })
+    const kws = suggestions.filter((s) => s.type === 'REMOVE_KEYWORD')
+    expect(kws).toHaveLength(50)
+    expect(Math.min(...kws.map((s) => s.currentValue!))).toBe(11) // 1~10 탈락
+    expect(suggestions).toHaveLength(51) // 캠페인 제안은 전부 유지
+    expect(summary).toContain('캠페인 제안 1건 · 제외 키워드 후보 60건')
+    expect(metadata.inefficientKeywordCount).toBe(60)
+    expect(metadata.keywordCandidatesTruncated).toBe(true)
   })
 
   test('(a) 키워드 후보만: 제안 0건 · 후보 2건', () => {
