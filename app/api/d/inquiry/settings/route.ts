@@ -3,7 +3,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
-import { getInquirySettings, type InquiryCategory } from '@/lib/inquiry/categories'
+import {
+  FALLBACK_CATEGORY_KEY,
+  getInquirySettings,
+  type InquiryCategory,
+} from '@/lib/inquiry/categories'
 import { MAX_INQUIRY_CATEGORIES, updateInquirySettingsSchema } from '@/lib/validations/inquiry'
 
 // 응대 설정 조회 — MEMBER 이상(문의함 분류 목록·Slack 경고용, 비밀값 없음). 수정은 ADMIN 이상.
@@ -62,10 +66,13 @@ export async function PUT(req: NextRequest) {
       }
       key ??= `c_${randomBytes(5).toString('hex')}`
       used.add(key)
-      next.push({ key, label: c.label, active: c.active })
+      // '기타'는 AI 분류 실패의 도착지라 항상 켠다
+      next.push({ key, label: c.label, active: key === FALLBACK_CATEGORY_KEY || c.active })
     }
     // 목록에서 빠진 기존 분류는 지우지 않고 비활성으로 남긴다
-    for (const c of existing) if (!used.has(c.key)) next.push({ ...c, active: false })
+    for (const c of existing) {
+      if (!used.has(c.key)) next.push({ ...c, active: c.key === FALLBACK_CATEGORY_KEY })
+    }
     if (next.length > MAX_INQUIRY_CATEGORIES) {
       return errorResponse(`분류는 최대 ${MAX_INQUIRY_CATEGORIES}개입니다`, 400)
     }

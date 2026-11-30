@@ -1,0 +1,513 @@
+'use client'
+
+import { useState } from 'react'
+import { AlertTriangle, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import type { InquiryStatus } from './inquiry-status'
+
+export type DraftInfo = {
+  id: string
+  bodyText: string
+  missingInfo: string[]
+  priorRefsCount: number
+  action: { status: string; error: string | null } | null
+}
+
+export type DraftConversation = {
+  id: string
+  status: InquiryStatus
+  category: string | null
+  summary: string | null
+  resolvedNote: string | null
+  triageState: 'PENDING' | 'DONE' | 'FAILED'
+  sendState: 'IDLE' | 'SENDING' | 'SENT' | 'UNKNOWN'
+  brand: { id: string; name: string } | null
+  messages: { id: string; direction: string; bodyText: string }[]
+  latestDraft: DraftInfo | null
+  requiresWebReview: boolean
+  activeCategories: { key: string; label: string }[]
+}
+
+type Notice = { tone: 'error' | 'info'; title: string; text: string }
+
+async function call(path: string, init?: RequestInit) {
+  try {
+    const res = await fetch(path, init)
+    const data = (await res.json().catch(() => null)) as {
+      message?: string
+      outcome?: 'SENT' | 'FAILED'
+    } | null
+    return { res, data }
+  } catch {
+    return {
+      res: null,
+      data: { message: '네트워크 연결을 확인한 뒤 다시 시도해 주세요.' } as { message: string },
+    }
+  }
+}
+
+/** 문의 상세 — 분류·요약·답장 초안·발송. 서버가 권한과 발송 가능 여부를 최종 판정한다. */
+export function InquiryDraftPanel({
+  c,
+  recipient,
+  onChanged,
+}: {
+  c: DraftConversation
+  recipient: string | null
+  onChanged: () => void
+}) {
+  const [busy, setBusy] = useState<string | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [resolveOpen, setResolveOpen] = useState(false)
+  const [note, setNote] = useState('')
+  const draft = c.latestDraft
+  const [body, setBody] = useState(draft?.bodyText ?? '')
+  // 새 초안이 생기면(다시 만들기·발송 시도 뒤) 편집창을 그 내용으로 맞춘다 — 안내 메시지는 유지
+  const [seenDraftId, setSeenDraftId] = useState(draft?.id ?? null)
+  if ((draft?.id ?? null) !== seenDraftId) {
+    setSeenDraftId(draft?.id ?? null)
+    setBody(draft?.bodyText ?? '')
+  }
+
+  async function run(
+    key: string,
+    path: string,
+    init: RequestInit | undefined,
+    success: string,
+    onOk?: () => void
+  ) {
+    setBusy(key)
+    setNotice(null)
+    const { res, data } = await call(path, init)
+    setBusy(null)
+    if (res?.ok) {
+      toast.success(success)
+      onOk?.()
+      onChanged()
+      return data
+    }
+    setNotice({
+      tone: 'error',
+      title: res?.status === 409 ? '처리할 수 없는 상태입니다' : '처리하지 못했습니다',
+      text: data?.message ?? '잠시 후 다시 시도해 주세요.',
+    })
+    // 이미 상태가 바뀐 경우가 많아 화면을 다시 맞춘다
+    if (res?.status === 409) onChanged()
+    return null
+  }
+
+  const post = (
+    key: string,
+    action: string,
+    payload: unknown,
+    success: string,
+    onOk?: () => void
+  ) =>
+    run(
+      key,
+      `/api/d/inquiry/conversations/${c.id}/${action}`,
+      {
+        method: 'POST',
+        ...(payload === undefined
+          ? {}
+          : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }),
+      },
+      success,
+      onOk
+    )
+
+  function changeCategory(category: string) {
+    run(
+      'category',
+      `/api/d/inquiry/conversations/${c.id}`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category }),
+      },
+      '분류를 바꿨습니다'
+    )
+  }
+
+  async function send() {
+    setBusy('send')
+    setNotice(null)
+    const { res, data } = await call(`/api/d/inquiry/conversations/${c.id}/reply`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ body }),
+    })
+    setBusy(null)
+    setConfirmOpen(false)
+    if (res?.ok && data?.outcome === 'SENT') {
+      toast.success('답장을 보냈습니다')
+    } else if (res?.ok) {
+      setNotice({
+        tone: 'error',
+        title: '답장을 보내지 못했습니다',
+        text: data?.message ?? '발송 채널이 아직 연결되지 않았습니다.',
+      })
+    } else if (res?.status === 409) {
+      setNotice({
+        tone: 'error',
+        title: 'Slack에서 이미 승인됨',
+        text: data?.message ?? 'Slack에서 이미 승인되었거나 처리 중이라 수정 발송할 수 없습니다.',
+      })
+    } else {
+      setNotice({
+        tone: 'error',
+        title: '답장을 보내지 못했습니다',
+        text: data?.message ?? '잠시 후 다시 시도해 주세요.',
+      })
+    }
+    onChanged()
+  }
+
+  // ── 스팸 의심: 초안 영역 대신 해제 버튼
+  if (c.status === 'SPAM_SUSPECTED') {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">스팸 의심</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <p className="text-muted-foreground">
+            스팸으로 보이는 문의라 답장 초안을 만들지 않았습니다. 정상 문의라면 풀어 주세요.
+          </p>
+          {notice && <NoticeAlert notice={notice} />}
+          <Button
+            variant="outline"
+            disabled={busy !== null}
+            onClick={() => post('spam', 'spam-release', undefined, '스팸 의심을 풀었습니다')}
+          >
+            {busy === 'spam' && <Loader2 className="animate-spin" aria-hidden />}
+            스팸 아님
+          </Button>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  // ── 답장 완료·처리 완료: 읽기 전용 + 다시 열기
+  if (c.status === 'REPLIED' || c.status === 'RESOLVED_NO_REPLY') {
+    const sent = [...c.messages].reverse().find((m) => m.direction === 'OUTBOUND_SENT')
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">
+            {c.status === 'REPLIED' ? '보낸 답장' : '답장 없이 완료'}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          {c.status === 'REPLIED' ? (
+            <div className="rounded-md bg-muted/40 p-3 whitespace-pre-wrap">
+              {sent?.bodyText ?? '(보낸 답장 내용이 없습니다)'}
+            </div>
+          ) : (
+            <p>이유: {c.resolvedNote ?? '-'}</p>
+          )}
+          {notice && <NoticeAlert notice={notice} />}
+          <Button
+            variant="outline"
+            disabled={busy !== null}
+            onClick={() => post('reopen', 'reopen', undefined, '다시 열었습니다')}
+          >
+            {busy === 'reopen' && <Loader2 className="animate-spin" aria-hidden />}
+            다시 열기
+          </Button>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  // ── 답장 필요·초안 준비: 편집
+  const expired = draft?.action?.status === 'EXPIRED'
+  const slackApproved = draft?.action?.status === 'APPROVED' || draft?.action?.status === 'EXECUTED'
+  const sending = c.sendState === 'SENDING' || c.sendState === 'UNKNOWN'
+  const locked = expired || slackApproved || sending
+  const warnings = draft?.missingInfo ?? []
+  const needsWarning = warnings.length > 0 || c.requiresWebReview
+  const categoryValue = c.activeCategories.some((k) => k.key === c.category)
+    ? (c.category ?? undefined)
+    : undefined
+
+  return (
+    <Card>
+      <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
+        <CardTitle className="text-sm">답장 초안</CardTitle>
+        <div className="flex flex-wrap items-center gap-2">
+          {c.triageState === 'FAILED' && (
+            <Badge variant="outline" className="border-red-200 text-red-700 dark:text-red-400">
+              분석 실패
+            </Badge>
+          )}
+          {draft && draft.priorRefsCount > 0 && (
+            <Badge variant="secondary">이전 문의 {draft.priorRefsCount}건 참고</Badge>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4 text-sm">
+        <div className="space-y-1.5">
+          <Label htmlFor="inq-category">분류</Label>
+          <Select
+            value={categoryValue}
+            onValueChange={changeCategory}
+            disabled={busy === 'category'}
+          >
+            <SelectTrigger id="inq-category" className="w-full sm:w-56">
+              <SelectValue placeholder="미분류" />
+            </SelectTrigger>
+            <SelectContent>
+              {c.activeCategories.map((k) => (
+                <SelectItem key={k.key} value={k.key}>
+                  {k.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {c.summary && (
+          <div>
+            <p className="mb-1 text-xs text-muted-foreground">AI 요약</p>
+            <p>{c.summary}</p>
+          </div>
+        )}
+
+        {c.triageState === 'FAILED' && (
+          <Alert>
+            <AlertTriangle aria-hidden />
+            <AlertTitle>AI 분석에 실패했습니다</AlertTitle>
+            <AlertDescription>
+              직접 답장을 작성하거나, 아래 [초안 다시 만들기]로 다시 시도해 주세요.
+            </AlertDescription>
+          </Alert>
+        )}
+        {expired && (
+          <Alert>
+            <AlertTriangle aria-hidden />
+            <AlertTitle>초안이 만료되었습니다</AlertTitle>
+            <AlertDescription>
+              초안을 만든 지 72시간이 지났습니다. [초안 다시 만들기]를 눌러 새로 받아 주세요.
+            </AlertDescription>
+          </Alert>
+        )}
+        {slackApproved && (
+          <Alert>
+            <AlertTriangle aria-hidden />
+            <AlertTitle>Slack에서 이미 승인됨</AlertTitle>
+            <AlertDescription>이미 처리 중이라 여기서 고치거나 보낼 수 없습니다.</AlertDescription>
+          </Alert>
+        )}
+        {sending && (
+          <Alert>
+            <AlertTriangle aria-hidden />
+            <AlertTitle>발송 결과를 확인하는 중입니다</AlertTitle>
+            <AlertDescription>
+              보내는 중이거나 결과를 아직 알 수 없어 다시 보낼 수 없습니다. 잠시 뒤 새로고침해
+              주세요.
+            </AlertDescription>
+          </Alert>
+        )}
+        {draft?.action?.status === 'FAILED' && !notice && (
+          <Alert variant="destructive">
+            <AlertTriangle aria-hidden />
+            <AlertTitle>마지막 발송에 실패했습니다</AlertTitle>
+            <AlertDescription>{draft.action.error ?? '발송 채널 미연결'}</AlertDescription>
+          </Alert>
+        )}
+        {warnings.length > 0 && (
+          <Alert variant="destructive">
+            <AlertTriangle aria-hidden />
+            <AlertTitle>확인이 필요한 내용</AlertTitle>
+            <AlertDescription>
+              <ul className="list-disc pl-4">
+                {warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        )}
+        {notice && <NoticeAlert notice={notice} />}
+
+        <div className="space-y-1.5">
+          <Label htmlFor="inq-draft">답장 내용</Label>
+          <Textarea
+            id="inq-draft"
+            rows={10}
+            value={body}
+            maxLength={10000}
+            disabled={locked}
+            placeholder={
+              draft
+                ? undefined
+                : 'AI 초안이 없습니다. 답장을 직접 작성해 주세요. (자주 쓰는 문구는 응대 설정의 답장 템플릿에 적어 둘 수 있습니다)'
+            }
+            onChange={(e) => setBody(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            {c.brand?.name ?? '공통'} 메일함에서 {recipient ?? '고객'} 님께 보냅니다.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <Button
+            disabled={locked || busy !== null || body.trim() === ''}
+            onClick={() => setConfirmOpen(true)}
+          >
+            {busy === 'send' && <Loader2 className="animate-spin" aria-hidden />}
+            발송
+          </Button>
+          <Button
+            variant="outline"
+            disabled={busy !== null || sending || slackApproved}
+            onClick={() => post('regen', 'regenerate', undefined, '초안을 다시 만들었습니다')}
+          >
+            {busy === 'regen' && <Loader2 className="animate-spin" aria-hidden />}
+            초안 다시 만들기
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={busy !== null || sending}
+            onClick={() => setResolveOpen(true)}
+          >
+            답장 없이 완료
+          </Button>
+        </div>
+      </CardContent>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>이 내용으로 답장을 보낼까요?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3 text-left">
+                <p>
+                  {c.brand?.name ?? '공통'} 메일함에서 {recipient ?? '고객'} 님께 보냅니다. 보낸
+                  뒤에는 되돌릴 수 없습니다.
+                </p>
+                {needsWarning && (
+                  <div
+                    role="alert"
+                    className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-destructive"
+                  >
+                    <p className="font-medium">확인이 필요한 내용이 있습니다</p>
+                    {warnings.length > 0 ? (
+                      <ul className="list-disc pl-4">
+                        {warnings.map((w) => (
+                          <li key={w}>{w}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>가격·납기 등 확인하지 못한 수치가 있을 수 있습니다. 전문을 읽어 주세요.</p>
+                    )}
+                  </div>
+                )}
+                <p className="max-h-48 overflow-y-auto rounded-md bg-muted/50 p-3 whitespace-pre-wrap text-foreground">
+                  {body}
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy === 'send'}>취소</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={busy === 'send'}
+              onClick={(e) => {
+                e.preventDefault()
+                void send()
+              }}
+            >
+              {busy === 'send' && <Loader2 className="animate-spin" aria-hidden />}
+              보내기
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Dialog open={resolveOpen} onOpenChange={setResolveOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>답장 없이 완료</DialogTitle>
+            <DialogDescription>
+              전화 등으로 이미 처리한 문의를 닫습니다. 이유를 한 줄 남겨 주세요.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="inq-resolve-note">이유 *</Label>
+            <Input
+              id="inq-resolve-note"
+              maxLength={200}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setResolveOpen(false)}>
+              취소
+            </Button>
+            <Button
+              disabled={note.trim() === '' || busy !== null}
+              onClick={async () => {
+                const ok = await post(
+                  'resolve',
+                  'resolve',
+                  { note: note.trim() },
+                  '완료 처리했습니다'
+                )
+                if (ok !== null) setResolveOpen(false)
+              }}
+            >
+              {busy === 'resolve' && <Loader2 className="animate-spin" aria-hidden />}
+              완료
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  )
+}
+
+function NoticeAlert({ notice }: { notice: Notice }) {
+  return (
+    <Alert variant={notice.tone === 'error' ? 'destructive' : 'default'}>
+      <AlertTriangle aria-hidden />
+      <AlertTitle>{notice.title}</AlertTitle>
+      <AlertDescription>{notice.text}</AlertDescription>
+    </Alert>
+  )
+}

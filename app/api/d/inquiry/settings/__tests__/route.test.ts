@@ -66,6 +66,20 @@ describe('역할', () => {
     )
   })
 
+  test("ADMIN — '기타'(other)는 끄거나 빼도 항상 활성", async () => {
+    role.value = 'ADMIN'
+    await PUT(put({ categories: [{ key: 'other', label: '기타', active: false }] }))
+    let saved = p.inquirySettings.upsert.mock.calls[0]![0].update.categories as {
+      key: string
+      active: boolean
+    }[]
+    expect(saved.find((c) => c.key === 'other')!.active).toBe(true)
+    p.inquirySettings.upsert.mockClear()
+    await PUT(put({ categories: [{ key: 'quote', label: '견적', active: true }] }))
+    saved = p.inquirySettings.upsert.mock.calls[0]![0].update.categories
+    expect(saved.find((c) => c.key === 'other')!.active).toBe(true)
+  })
+
   test('ADMIN — 모르는 key 는 400', async () => {
     role.value = 'ADMIN'
     const res = await PUT(put({ categories: [{ key: 'hacked', label: 'x', active: true }] }))
