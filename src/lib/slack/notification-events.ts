@@ -19,6 +19,14 @@ export type DeckNotificationEvent = {
 }
 
 export const DECK_NOTIFICATION_EVENTS: Record<string, DeckNotificationEvent[]> = {
+  inquiry: [
+    {
+      key: 'new_inquiry',
+      label: '새 문의',
+      description: '새 문의가 접수되면 알립니다',
+      togglable: false,
+    },
+  ],
   'coupang-ads': [
     {
       key: 'collection_done',
