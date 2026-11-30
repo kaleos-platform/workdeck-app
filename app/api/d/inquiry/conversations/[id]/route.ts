@@ -3,6 +3,8 @@ import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
+import { loadBrandSetting } from '@/lib/inquiry/brand-setting'
+import { maskEmail } from '@/lib/inquiry/notify'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import { setCategory } from '@/lib/inquiry/conversation-ops'
 import { computeRequiresWebReview, missingInfoOf } from '@/lib/inquiry/reply-rules'
@@ -121,6 +123,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
       }
     : null
   const { categories } = await getInquirySettings(resolved.space.id)
+  // AI 초안이 없을 때 시작 문구 — 응대 지식(knowledgeMd)은 내보내지 않는다
+  const brandSetting = await loadBrandSetting(resolved.space.id, row.brandId)
 
   const conversation = {
     id: row.id,
@@ -143,6 +147,11 @@ export async function GET(_req: NextRequest, { params }: Params) {
     latestDraft,
     requiresWebReview: draft ? computeRequiresWebReview(draft.bodyText, missingInfo) : false,
     activeCategories: categories.filter((c) => c.active),
+    replyTemplate: {
+      templateMd: brandSetting?.replyTemplateMd ?? '',
+      signatureMd: brandSetting?.signatureMd ?? '',
+    },
+    recipientMasked: maskEmail(contact.email),
   }
   return NextResponse.json({ conversation, contact, previous })
 }

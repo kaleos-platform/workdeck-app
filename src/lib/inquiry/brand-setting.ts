@@ -24,7 +24,13 @@ export function parseRequiredInfo(value: unknown): RequiredInfoItem[] {
 export async function loadBrandSetting(spaceId: string, brandId: string | null) {
   const rows = await prisma.inquiryBrandSetting.findMany({
     where: { spaceId, OR: brandId ? [{ brandId }, { brandId: null }] : [{ brandId: null }] },
-    select: { brandId: true, requiredInfo: true, knowledgeMd: true },
+    select: {
+      brandId: true,
+      requiredInfo: true,
+      knowledgeMd: true,
+      replyTemplateMd: true,
+      signatureMd: true,
+    },
   })
   return rows.find((r) => r.brandId === brandId) ?? rows.find((r) => r.brandId === null) ?? null
 }

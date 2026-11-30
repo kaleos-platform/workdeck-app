@@ -29,6 +29,9 @@ const base: DraftConversation = {
   },
   requiresWebReview: true,
   activeCategories: [{ key: 'quote', label: '견적' }],
+  spamReason: null,
+  replyTemplate: { templateMd: '안녕하세요.', signatureMd: '미닝랩 드림' },
+  recipientMasked: 'k***@gmail.com',
 }
 
 beforeEach(() => {
@@ -37,7 +40,7 @@ beforeEach(() => {
 })
 
 it('경고가 있으면 발송 확인창에 경고를 다시 보여 준다', async () => {
-  render(<InquiryDraftPanel c={base} recipient="a@b.com" onChanged={jest.fn()} />)
+  render(<InquiryDraftPanel c={base} onChanged={jest.fn()} />)
   expect(screen.getByText('이전 문의 2건 참고')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '발송' }))
   const dialog = await screen.findByRole('alertdialog')
@@ -48,11 +51,19 @@ it('경고가 있으면 발송 확인창에 경고를 다시 보여 준다', asy
 it('Slack 에서 이미 승인되어 409 면 안내를 보여 준다', async () => {
   const onChanged = jest.fn()
   fetchMock.mockResolvedValueOnce(res(409, { message: 'Slack에서 이미 승인되었거나 처리 중' }))
-  render(<InquiryDraftPanel c={base} recipient="a@b.com" onChanged={onChanged} />)
+  render(<InquiryDraftPanel c={base} onChanged={onChanged} />)
   fireEvent.click(screen.getByRole('button', { name: '발송' }))
   fireEvent.click(await screen.findByRole('button', { name: '보내기' }))
   await waitFor(() =>
     expect(screen.getAllByText('Slack에서 이미 승인됨').length).toBeGreaterThan(0)
   )
   expect(onChanged).toHaveBeenCalled()
+})
+
+it('AI 초안이 없으면 템플릿 + 빈 줄 + 서명으로 시작하고 마스킹된 수신자를 보여 준다', () => {
+  render(<InquiryDraftPanel c={{ ...base, latestDraft: null }} onChanged={jest.fn()} />)
+  expect((screen.getByLabelText('답장 내용') as HTMLTextAreaElement).value).toBe(
+    '안녕하세요.\n\n미닝랩 드림'
+  )
+  expect(screen.getByText('미닝랩 · k***@gmail.com 에게 발송')).toBeTruthy()
 })

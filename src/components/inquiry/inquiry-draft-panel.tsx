@@ -35,7 +35,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import type { InquiryStatus } from './inquiry-status'
+import { SPAM_REASON_LABELS, type InquiryStatus } from './inquiry-status'
 
 export type DraftInfo = {
   id: string
@@ -50,6 +50,7 @@ export type DraftConversation = {
   status: InquiryStatus
   category: string | null
   summary: string | null
+  spamReason: string | null
   resolvedNote: string | null
   triageState: 'PENDING' | 'DONE' | 'FAILED'
   sendState: 'IDLE' | 'SENDING' | 'SENT' | 'UNKNOWN'
@@ -58,6 +59,8 @@ export type DraftConversation = {
   latestDraft: DraftInfo | null
   requiresWebReview: boolean
   activeCategories: { key: string; label: string }[]
+  replyTemplate: { templateMd: string; signatureMd: string }
+  recipientMasked: string
 }
 
 type Notice = { tone: 'error' | 'info'; title: string; text: string }
@@ -79,27 +82,33 @@ async function call(path: string, init?: RequestInit) {
 }
 
 /** 문의 상세 — 분류·요약·답장 초안·발송. 서버가 권한과 발송 가능 여부를 최종 판정한다. */
+/** AI 초안이 없으면 답장 템플릿 + 빈 줄 + 서명으로 시작한다 */
+function initialBody(c: DraftConversation): string {
+  if (c.latestDraft) return c.latestDraft.bodyText
+  const { templateMd, signatureMd } = c.replyTemplate
+  return [templateMd.trim(), signatureMd.trim()].filter(Boolean).join('\n\n')
+}
+
 export function InquiryDraftPanel({
   c,
-  recipient,
   onChanged,
 }: {
   c: DraftConversation
-  recipient: string | null
   onChanged: () => void
 }) {
+  const recipient = c.recipientMasked
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [resolveOpen, setResolveOpen] = useState(false)
   const [note, setNote] = useState('')
   const draft = c.latestDraft
-  const [body, setBody] = useState(draft?.bodyText ?? '')
+  const [body, setBody] = useState(() => initialBody(c))
   // 새 초안이 생기면(다시 만들기·발송 시도 뒤) 편집창을 그 내용으로 맞춘다 — 안내 메시지는 유지
   const [seenDraftId, setSeenDraftId] = useState(draft?.id ?? null)
   if ((draft?.id ?? null) !== seenDraftId) {
     setSeenDraftId(draft?.id ?? null)
-    setBody(draft?.bodyText ?? '')
+    setBody(initialBody(c))
   }
 
   async function run(
@@ -207,6 +216,7 @@ export function InquiryDraftPanel({
           <p className="text-muted-foreground">
             스팸으로 보이는 문의라 답장 초안을 만들지 않았습니다. 정상 문의라면 풀어 주세요.
           </p>
+          <p>걸린 이유: {SPAM_REASON_LABELS[c.spamReason ?? ''] ?? c.spamReason ?? '이유 없음'}</p>
           {notice && <NoticeAlert notice={notice} />}
           <Button
             variant="outline"
@@ -380,7 +390,7 @@ export function InquiryDraftPanel({
             onChange={(e) => setBody(e.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            {c.brand?.name ?? '공통'} 메일함에서 {recipient ?? '고객'} 님께 보냅니다.
+            {c.brand?.name ?? '공통'} · {recipient} 에게 발송
           </p>
         </div>
 
@@ -417,8 +427,8 @@ export function InquiryDraftPanel({
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-left">
                 <p>
-                  {c.brand?.name ?? '공통'} 메일함에서 {recipient ?? '고객'} 님께 보냅니다. 보낸
-                  뒤에는 되돌릴 수 없습니다.
+                  {c.brand?.name ?? '공통'} · {recipient} 에게 발송합니다. 보낸 뒤에는 되돌릴 수
+                  없습니다.
                 </p>
                 {needsWarning && (
                   <div

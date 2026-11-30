@@ -6,12 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { INQUIRY_BASE_PATH, getInquiryConversationPath } from '@/lib/deck-routes'
 import { InquiryDraftPanel, type DraftConversation } from './inquiry-draft-panel'
-import {
-  InquiryStatusBadge,
-  SPAM_REASON_LABELS,
-  formatInquiryDateTime,
-  type InquiryStatus,
-} from './inquiry-status'
+import { InquiryStatusBadge, formatInquiryDateTime, type InquiryStatus } from './inquiry-status'
 
 type Answer = { id: string; label: string; value: string | number | boolean }
 
@@ -138,16 +133,10 @@ export function InquiryDetail({ id }: { id: string }) {
               </dl>
             </div>
           )}
-          <InquiryDraftPanel c={c} recipient={contact.email} onChanged={load} />
+          <InquiryDraftPanel c={c} onChanged={load} />
         </section>
 
         <aside className="space-y-4" aria-label="관련 정보">
-          {c.status === 'SPAM_SUSPECTED' && (
-            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-              <p className="font-medium">스팸 의심</p>
-              <p>{SPAM_REASON_LABELS[c.spamReason ?? ''] ?? c.spamReason ?? '이유 없음'}</p>
-            </div>
-          )}
           <div>
             <h2 className="mb-1.5 text-sm font-semibold">같은 이메일의 이전 문의</h2>
             {previous.length === 0 ? (
