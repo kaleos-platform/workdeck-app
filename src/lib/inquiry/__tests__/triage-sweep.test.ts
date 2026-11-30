@@ -2,7 +2,12 @@
 import { runInquiryTriageSweep } from '../triage-sweep'
 
 const p = {
-  inquiryConversation: { updateMany: jest.fn(), findMany: jest.fn(), update: jest.fn() },
+  inquiryConversation: {
+    updateMany: jest.fn(),
+    findMany: jest.fn(),
+    findUnique: jest.fn(),
+    update: jest.fn(),
+  },
   inquiryMessage: { findMany: jest.fn() },
   inquiryFollowupLog: { deleteMany: jest.fn() },
   agentPendingAction: { findUnique: jest.fn(), findMany: jest.fn() },
@@ -13,6 +18,8 @@ jest.mock('@/lib/prisma', () => ({
   },
 }))
 const triage = jest.fn()
+const propose = jest.fn()
+jest.mock('../reply', () => ({ proposeInquiryReply: (...a: unknown[]) => propose(...a) }))
 jest.mock('../ai-triage', () => ({
   triageConversation: (...a: unknown[]) => triage(...a),
   TRIAGE_MAX_ATTEMPTS: 3,
@@ -35,12 +42,26 @@ const notifyConv = (over = {}) => ({
   ...over,
 })
 
+/** 쿼리 모양으로 어느 단계의 findMany 인지 구분해 응답한다(호출 순서에 기대지 않음) */
+function convQueries(q: { pending?: unknown[]; notify?: unknown[][]; orphan?: unknown[] }) {
+  const notify = [...(q.notify ?? [])]
+  p.inquiryConversation.findMany.mockImplementation(
+    async ({ where }: { where: Record<string, unknown> }) => {
+      if (where.triageState === 'PENDING') return q.pending ?? []
+      if (where.status === 'DRAFT_READY') return q.orphan ?? []
+      if (where.triageState) return notify.shift() ?? []
+      return []
+    }
+  )
+}
+
 beforeEach(() => {
   jest.clearAllMocks()
   p.inquiryConversation.updateMany.mockResolvedValue({ count: 0 })
   p.inquiryConversation.findMany.mockResolvedValue([])
   p.inquiryMessage.findMany.mockResolvedValue([])
   p.agentPendingAction.findMany.mockResolvedValue([])
+  p.inquiryConversation.findUnique.mockResolvedValue(null)
   p.inquiryFollowupLog.deleteMany.mockResolvedValue({ count: 0 })
 })
 
@@ -58,19 +79,19 @@ it('3회 시도한 PENDING 은 FAILED, SENDING 5분 초과는 UNKNOWN', async ()
 })
 
 it('PENDING 재시도 대상에 triageConversation 호출', async () => {
-  p.inquiryConversation.findMany.mockResolvedValueOnce([{ id: 'c9' }])
+  convQueries({ pending: [{ id: 'c9' }] })
   await runInquiryTriageSweep()
   expect(triage).toHaveBeenCalledWith('c9')
 })
 
 it('Slack 재시도 쿼리는 스팸·시도 3회 이상을 거르고, form_hourly_cap 은 게시 안 함', async () => {
-  p.inquiryConversation.findMany
-    .mockResolvedValueOnce([]) // pending
-    .mockResolvedValueOnce([
-      notifyConv({ messages: [{ aiMeta: { aiSkipped: 'form_hourly_cap' } }] }),
-    ])
+  convQueries({
+    notify: [[notifyConv({ messages: [{ aiMeta: { aiSkipped: 'form_hourly_cap' } }] })]],
+  })
   await runInquiryTriageSweep()
-  const where = p.inquiryConversation.findMany.mock.calls[1][0].where
+  const where = p.inquiryConversation.findMany.mock.calls
+    .map((c) => c[0].where)
+    .find((w) => w.triageState?.in)
   expect(where).toMatchObject({
     triageState: { in: ['DONE', 'FAILED'] },
     notifiedAt: null,
@@ -79,10 +100,43 @@ it('Slack 재시도 쿼리는 스팸·시도 3회 이상을 거르고, form_hour
   })
   expect(noDraft).not.toHaveBeenCalled()
   expect(notifyAction).not.toHaveBeenCalled()
+  // 알림 대상 아님 표시(시도 횟수 최대)로 다음 실행에서 재조회되지 않는다
+  expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
+    where: { id: 'c1', notifiedAt: null },
+    data: { notifyAttempts: 3 },
+  })
+})
+
+it('부적격 10건이 앞에 있어도 다음 실행에서 적격 건이 처리된다', async () => {
+  // DB 흉내: 시도 횟수 3 으로 표시된 행은 재조회되지 않는다
+  const rows = [
+    ...Array.from({ length: 10 }, (_, i) =>
+      notifyConv({ id: `x${i}`, messages: [{ aiMeta: { aiSkipped: 'form_hourly_cap' } }] })
+    ),
+    notifyConv({ id: 'ok' }),
+  ] as { id: string; notifyAttempts: number }[]
+  p.inquiryConversation.findMany.mockImplementation(
+    async ({ where, take }: { where: Record<string, unknown>; take: number }) =>
+      where.triageState === 'PENDING' || where.status === 'DRAFT_READY'
+        ? []
+        : rows.filter((r) => r.notifyAttempts < 3).slice(0, take)
+  )
+  p.inquiryConversation.updateMany.mockImplementation(
+    async ({ where, data }: { where: { id?: string }; data: { notifyAttempts?: number } }) => {
+      const r = rows.find((x) => x.id === where.id)
+      if (r && data.notifyAttempts !== undefined) r.notifyAttempts = data.notifyAttempts
+      return { count: 1 }
+    }
+  )
+  noDraft.mockResolvedValue({ ok: true })
+  await runInquiryTriageSweep()
+  expect(noDraft).not.toHaveBeenCalled()
+  await runInquiryTriageSweep()
+  expect(noDraft).toHaveBeenCalledWith('ok')
 })
 
 it('초안 action 없으면 초안 없는 알림', async () => {
-  p.inquiryConversation.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([notifyConv()])
+  convQueries({ notify: [[notifyConv()]] })
   noDraft.mockResolvedValue({ ok: true })
   const r = await runInquiryTriageSweep()
   expect(noDraft).toHaveBeenCalledWith('c1')
@@ -90,7 +144,7 @@ it('초안 action 없으면 초안 없는 알림', async () => {
 })
 
 it('action 에 이미 ts 가 있으면 재게시 없이 notifiedAt 만', async () => {
-  p.inquiryConversation.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([notifyConv()])
+  convQueries({ notify: [[notifyConv()]] })
   p.inquiryMessage.findMany.mockResolvedValueOnce([{ pendingActionId: 'a1' }])
   p.agentPendingAction.findUnique.mockResolvedValue({
     id: 'a1',
@@ -98,17 +152,14 @@ it('action 에 이미 ts 가 있으면 재게시 없이 notifiedAt 만', async (
     slackChannelId: 'C',
     slackMessageTs: '1.2',
   })
-  p.inquiryConversation.updateMany
-    .mockResolvedValueOnce({ count: 0 })
-    .mockResolvedValueOnce({ count: 0 })
-    .mockResolvedValue({ count: 1 })
+  p.inquiryConversation.updateMany.mockResolvedValue({ count: 1 })
   await runInquiryTriageSweep()
   expect(notifyAction).not.toHaveBeenCalled()
   expect(p.inquiryConversation.update.mock.calls[0][0].data.notifiedAt).toBeInstanceOf(Date)
 })
 
 it('ts 없는 PENDING action 은 notifyPendingAction 으로 재전송', async () => {
-  p.inquiryConversation.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([notifyConv()])
+  convQueries({ notify: [[notifyConv()]] })
   p.inquiryMessage.findMany.mockResolvedValueOnce([{ pendingActionId: 'a1' }])
   p.agentPendingAction.findUnique.mockResolvedValue({
     id: 'a1',
@@ -116,17 +167,14 @@ it('ts 없는 PENDING action 은 notifyPendingAction 으로 재전송', async ()
     slackChannelId: null,
     slackMessageTs: null,
   })
-  p.inquiryConversation.updateMany
-    .mockResolvedValueOnce({ count: 0 })
-    .mockResolvedValueOnce({ count: 0 })
-    .mockResolvedValue({ count: 1 })
+  p.inquiryConversation.updateMany.mockResolvedValue({ count: 1 })
   notifyAction.mockResolvedValue({ ok: true, channelId: 'C', ts: '1.2' })
   await runInquiryTriageSweep()
   expect(notifyAction).toHaveBeenCalledWith('a1')
 })
 
 it('시도권을 못 잡으면 재전송 안 함(중복 방지)', async () => {
-  p.inquiryConversation.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([notifyConv()])
+  convQueries({ notify: [[notifyConv()]] })
   p.inquiryMessage.findMany.mockResolvedValueOnce([{ pendingActionId: 'a1' }])
   p.agentPendingAction.findUnique.mockResolvedValue({
     id: 'a1',
@@ -138,13 +186,68 @@ it('시도권을 못 잡으면 재전송 안 함(중복 방지)', async () => {
   expect(notifyAction).not.toHaveBeenCalled()
 })
 
-it('만료·거절된 초안의 DRAFT_READY 는 NEEDS_REPLY 로', async () => {
-  p.inquiryConversation.findMany
-    .mockResolvedValueOnce([])
-    .mockResolvedValueOnce([])
-    .mockResolvedValueOnce([{ id: 'c1', messages: [{ pendingActionId: 'a1' }] }])
-  p.agentPendingAction.findMany.mockResolvedValue([{ id: 'a1' }])
+it('유효 action 100건이 앞에 있어도 끝난 action 의 DRAFT_READY 는 NEEDS_REPLY 로', async () => {
+  // 끝난 action 만 조회하므로 유효 action 대화는 쿼리에 나오지 않는다
+  p.agentPendingAction.findMany.mockResolvedValue([
+    { payload: { conversationId: 'c1', messageId: 'm1' } },
+    { payload: { conversationId: 'c2', messageId: 'old' } }, // 다시 만든 초안 — 건드리지 않음
+  ])
+  p.inquiryConversation.findUnique.mockImplementation(
+    async ({ where }: { where: { id: string } }) => ({
+      status: 'DRAFT_READY',
+      sendState: 'IDLE',
+      messages: [{ id: where.id === 'c1' ? 'm1' : 'm2', pendingActionId: 'a' }],
+    })
+  )
   p.inquiryConversation.updateMany.mockResolvedValue({ count: 1 })
   const r = await runInquiryTriageSweep()
   expect(r.draftsReopened).toBe(1)
+  const q = p.agentPendingAction.findMany.mock.calls[0][0]
+  expect(q.where.status).toEqual({ in: ['EXPIRED', 'REJECTED', 'FAILED'] })
+  expect(q.where.updatedAt.gte).toBeInstanceOf(Date)
+})
+
+describe('승인 요청 생성 실패 복구', () => {
+  const orphan = (attempts: number) => ({
+    id: 'c1',
+    spaceId: 's1',
+    notifyAttempts: attempts,
+    messages: [{ id: 'm1', pendingActionId: null }],
+  })
+  it('proposeInquiryReply 재시도 후 ts 있으면 notifiedAt 기록', async () => {
+    convQueries({ orphan: [orphan(0)] })
+    p.inquiryConversation.updateMany.mockResolvedValue({ count: 1 })
+    propose.mockResolvedValue({ actionId: 'a1' })
+    p.agentPendingAction.findUnique.mockResolvedValue({
+      slackChannelId: 'C',
+      slackMessageTs: '1.2',
+    })
+    const r = await runInquiryTriageSweep()
+    expect(propose.mock.calls[0][0]).toMatchObject({
+      conversationId: 'c1',
+      messageId: 'm1',
+      source: 'SYSTEM',
+    })
+    expect(r.proposeRecovered).toBe(1)
+    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'c1', notifiedAt: null },
+      data: { notifiedAt: expect.any(Date), slackChannelId: 'C' },
+    })
+  })
+  it('두 번 실패한 건은 초안 없는 알림으로 폴백', async () => {
+    convQueries({ orphan: [orphan(2)] })
+    noDraft.mockResolvedValue({ ok: true })
+    await runInquiryTriageSweep()
+    expect(propose).not.toHaveBeenCalled()
+    expect(noDraft).toHaveBeenCalledWith('c1')
+  })
+  it('재시도가 또 실패하면 로그만 남기고 계속(본문 미포함)', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    convQueries({ orphan: [orphan(0)] })
+    p.inquiryConversation.updateMany.mockResolvedValue({ count: 1 })
+    propose.mockRejectedValue(new Error('본문 secret'))
+    await runInquiryTriageSweep()
+    expect(JSON.stringify(spy.mock.calls)).not.toContain('secret')
+    spy.mockRestore()
+  })
 })

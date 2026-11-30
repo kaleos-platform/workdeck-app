@@ -4,18 +4,21 @@
  */
 import { prisma } from '@/lib/prisma'
 import { notifyPendingAction } from '@/lib/slack/notify-pending-action'
+import { proposeInquiryReply } from '@/lib/inquiry/reply'
 import { triageConversation, TRIAGE_MAX_ATTEMPTS } from '@/lib/inquiry/ai-triage'
 import { isNotifyEligible, postInquiryNoDraft, NOTIFY_MAX_ATTEMPTS } from '@/lib/inquiry/notify'
 
 const MIN = 60 * 1000
 const BATCH = 10
 
+/** 대화의 가장 최근 초안 메시지(action 연결 여부와 무관) */
 const latestDraft = {
-  where: { direction: 'OUTBOUND_DRAFT' as const, pendingActionId: { not: null } },
+  where: { direction: 'OUTBOUND_DRAFT' as const },
   orderBy: { createdAt: 'desc' as const },
   take: 1,
-  select: { pendingActionId: true },
+  select: { id: true, pendingActionId: true },
 }
+const DAY = 24 * 60 * MIN
 
 export async function runInquiryTriageSweep(now = new Date()) {
   const t = now.getTime()
@@ -45,6 +48,65 @@ export async function runInquiryTriageSweep(now = new Date()) {
     data: { sendState: 'UNKNOWN' },
   })
 
+  // 3.5) 초안은 저장됐는데 승인 요청 생성이 실패한 DRAFT_READY 복구 — 멱등키(inquiry-reply:<messageId>)라 중복 없음.
+  // 실패 누적은 notifyAttempts 로 센다. 2회 실패한 건은 초안 없는 알림으로 폴백(postInquiryNoDraft 가 3번째 시도권을 쓴다).
+  const orphanDrafts = await prisma.inquiryConversation.findMany({
+    where: {
+      status: 'DRAFT_READY',
+      sendState: 'IDLE',
+      notifiedAt: null,
+      notifyAttempts: { lt: NOTIFY_MAX_ATTEMPTS },
+      createdAt: { lt: new Date(t - 5 * MIN) },
+      messages: { some: { direction: 'OUTBOUND_DRAFT', pendingActionId: null } },
+    },
+    orderBy: { createdAt: 'asc' },
+    take: BATCH,
+    select: {
+      id: true,
+      spaceId: true,
+      notifyAttempts: true,
+      messages: latestDraft,
+    },
+  })
+  let proposeRecovered = 0
+  for (const conv of orphanDrafts) {
+    const msg = conv.messages[0]
+    if (!msg || msg.pendingActionId) continue // 최신 초안은 정상(오래된 고아 메시지만 있음)
+    if (conv.notifyAttempts >= NOTIFY_MAX_ATTEMPTS - 1) {
+      await postInquiryNoDraft(conv.id)
+      continue
+    }
+    const claim = await prisma.inquiryConversation.updateMany({
+      where: { id: conv.id, notifyAttempts: conv.notifyAttempts, notifiedAt: null },
+      data: { notifyAttempts: conv.notifyAttempts + 1 },
+    })
+    if (claim.count !== 1) continue
+    try {
+      const res = await proposeInquiryReply({
+        spaceId: conv.spaceId,
+        conversationId: conv.id,
+        messageId: msg.id,
+        source: 'SYSTEM',
+        actor: { type: 'system', id: 'inquiry-triage' },
+      })
+      proposeRecovered++
+      const action = await prisma.agentPendingAction.findUnique({
+        where: { id: res.actionId },
+        select: { slackChannelId: true, slackMessageTs: true },
+      })
+      if (action?.slackMessageTs) {
+        await prisma.inquiryConversation.updateMany({
+          where: { id: conv.id, notifiedAt: null },
+          data: { notifiedAt: now, slackChannelId: action.slackChannelId },
+        })
+      }
+    } catch (err) {
+      console.error('[inquiry-sweep] 승인 요청 재생성 실패', {
+        name: err instanceof Error ? err.name : typeof err,
+      })
+    }
+  }
+
   // 4) Slack 재시도 — 분석 직후 진행 중인 게시와 겹치지 않게 5분 지난 건만
   const toNotify = await prisma.inquiryConversation.findMany({
     where: {
@@ -66,7 +128,14 @@ export async function runInquiryTriageSweep(now = new Date()) {
   })
   let notified = 0
   for (const conv of toNotify) {
-    if (!isNotifyEligible(conv, conv.messages[0]?.aiMeta)) continue
+    if (!isNotifyEligible(conv, conv.messages[0]?.aiMeta)) {
+      // 알림 대상 아님 표시 — 시도 횟수를 최대로 올려 재조회 대상에서 빠지게 한다(배치 고착 방지)
+      await prisma.inquiryConversation.updateMany({
+        where: { id: conv.id, notifiedAt: null },
+        data: { notifyAttempts: NOTIFY_MAX_ATTEMPTS },
+      })
+      continue
+    }
     const draft = (
       await prisma.inquiryMessage.findMany({
         where: { conversationId: conv.id, ...latestDraft.where },
@@ -75,6 +144,14 @@ export async function runInquiryTriageSweep(now = new Date()) {
         select: latestDraft.select,
       })
     )[0]
+    // 초안은 있는데 승인 요청이 없는 DRAFT_READY — 3.5 단계가 먼저 재시도하게 둔다(2회 실패 뒤에야 폴백)
+    if (
+      draft &&
+      !draft.pendingActionId &&
+      conv.status === 'DRAFT_READY' &&
+      conv.notifyAttempts < NOTIFY_MAX_ATTEMPTS - 1
+    )
+      continue
     const action = draft?.pendingActionId
       ? await prisma.agentPendingAction.findUnique({
           where: { id: draft.pendingActionId },
@@ -109,30 +186,34 @@ export async function runInquiryTriageSweep(now = new Date()) {
     }
   }
 
-  // 5) 초안 action 이 만료·거절·실패로 끝난 DRAFT_READY → NEEDS_REPLY
-  const drafts = await prisma.inquiryConversation.findMany({
-    where: { status: 'DRAFT_READY', sendState: 'IDLE' },
-    orderBy: { createdAt: 'asc' },
-    take: 100,
-    select: { id: true, messages: { ...latestDraft, where: latestDraft.where } },
+  // 5) 초안 action 이 만료·거절·실패로 끝난 DRAFT_READY → NEEDS_REPLY.
+  // 끝난 action 부터(최근 2일) 조회해, 유효 action 을 가진 오래된 대화가 배치를 점유하지 못하게 한다.
+  const ended = await prisma.agentPendingAction.findMany({
+    where: {
+      actionType: 'inquiry.reply.send',
+      status: { in: ['EXPIRED', 'REJECTED', 'FAILED'] },
+      updatedAt: { gte: new Date(t - 2 * DAY) },
+    },
+    orderBy: { updatedAt: 'desc' },
+    take: 200,
+    select: { payload: true },
   })
-  const ids = drafts.map((d) => d.messages[0]?.pendingActionId).filter((x): x is string => !!x)
-  const dead = ids.length
-    ? new Set(
-        (
-          await prisma.agentPendingAction.findMany({
-            where: { id: { in: ids }, status: { in: ['EXPIRED', 'REJECTED', 'FAILED'] } },
-            select: { id: true },
-          })
-        ).map((a) => a.id)
-      )
-    : new Set<string>()
   let reopened = 0
-  for (const d of drafts) {
-    const aid = d.messages[0]?.pendingActionId
-    if (!aid || !dead.has(aid)) continue
+  for (const a of ended) {
+    const { conversationId, messageId } = (a.payload ?? {}) as {
+      conversationId?: unknown
+      messageId?: unknown
+    }
+    if (typeof conversationId !== 'string' || typeof messageId !== 'string') continue
+    const conv = await prisma.inquiryConversation.findUnique({
+      where: { id: conversationId },
+      select: { status: true, sendState: true, messages: latestDraft },
+    })
+    // 그 메시지가 대화의 최신 초안이고 아직 DRAFT_READY 일 때만(다시 만든 초안은 건드리지 않는다)
+    if (!conv || conv.status !== 'DRAFT_READY' || conv.sendState !== 'IDLE') continue
+    if (conv.messages[0]?.id !== messageId) continue
     const r = await prisma.inquiryConversation.updateMany({
-      where: { id: d.id, status: 'DRAFT_READY' },
+      where: { id: conversationId, status: 'DRAFT_READY' },
       data: { status: 'NEEDS_REPLY' },
     })
     reopened += r.count
@@ -148,6 +229,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
     triageRetried: pending.length,
     sendUnknown: stuck.count,
     notified,
+    proposeRecovered,
     draftsReopened: reopened,
   }
 }
