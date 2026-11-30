@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import {
   alertAnalysisProblem,
+  buildReportPayload,
   buildSuggestions,
   handleAnalysisFailure,
   fetchNegativeKeywordSummary,
@@ -90,6 +91,72 @@ describe('buildSuggestions', () => {
 
   test('신호가 없으면 빈 배열', () => {
     expect(buildSuggestions({})).toEqual([])
+  })
+})
+
+describe('buildReportPayload (리포트 저장 형태 계약)', () => {
+  const kw = (target: string) =>
+    signal({ type: 'REMOVE_KEYWORD', priority: 'HIGH', target, metric: 'inefficient_keyword' })
+  const base = {
+    campaigns: [{ campaignId: 'c1' }, { campaignId: 'c2' }],
+    inefficientKeywords: [{}, {}],
+    activeRules: [{ id: 'r1' }, { id: 'r2' }, { id: 'r3' }],
+    campaignTargets: [{ campaignId: 'c1', targetRoas: 200 }],
+  }
+
+  test('metadata 키 계약', () => {
+    const { metadata } = buildReportPayload({ ...base, deterministicSignals: [signal({})] })
+    expect(metadata).toEqual({
+      campaignCount: 2,
+      inefficientKeywordCount: 2,
+      engine: 'deterministic',
+      improvementSuggestions: [],
+      rulesApplied: false,
+      activeRuleCount: 3,
+    })
+  })
+
+  test('suggestions 항목은 type·priority·campaignId·target·reason·appliedRule 을 가진다', () => {
+    const { suggestions } = buildReportPayload({ ...base, deterministicSignals: [signal({})] })
+    expect(suggestions[0]).toEqual(
+      expect.objectContaining({
+        type: 'ADJUST_BUDGET',
+        priority: 'MEDIUM',
+        campaignId: 'c1',
+        target: 'camp',
+        reason: '근거',
+        appliedRule: '목표 ROAS',
+      })
+    )
+  })
+
+  test('(a) 키워드 후보만: 제안 0건 · 후보 2건', () => {
+    const { summary } = buildReportPayload({ ...base, deterministicSignals: [kw('a'), kw('b')] })
+    expect(summary).toBe(
+      '2개 캠페인 분석. 캠페인 제안 0건 · 제외 키워드 후보 2건 · 목표 미설정 캠페인 1개'
+    )
+  })
+
+  test('(b) 캠페인 제안만: 제안 2건 · 후보 0건', () => {
+    const { summary } = buildReportPayload({
+      ...base,
+      deterministicSignals: [signal({}), signal({ target: 'x' })],
+    })
+    expect(summary).toBe(
+      '2개 캠페인 분석. 캠페인 제안 2건 · 제외 키워드 후보 0건 · 목표 미설정 캠페인 1개'
+    )
+  })
+
+  test('(c) 혼합: 제거된 키워드는 후보에서 빠진다', () => {
+    const { summary, suggestions } = buildReportPayload({
+      ...base,
+      deterministicSignals: [kw('a'), kw('gone'), signal({})],
+      removedKeywords: [{ campaignId: 'c1', keyword: 'gone' }],
+    })
+    expect(suggestions).toHaveLength(2)
+    expect(summary).toBe(
+      '2개 캠페인 분석. 캠페인 제안 1건 · 제외 키워드 후보 1건 · 목표 미설정 캠페인 1개'
+    )
   })
 })
 

@@ -131,6 +131,36 @@ export function buildSuggestions(ctx: {
     .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority])
 }
 
+/** 저장할 리포트(요약·제안·metadata) 구성 — LLM 없이 컨텍스트만으로 만든다. 테스트용으로 export. */
+export function buildReportPayload(ctx: Record<string, unknown>) {
+  const suggestions = buildSuggestions(ctx)
+  const campaigns = (ctx.campaigns as Array<Record<string, unknown>>) ?? []
+  const inefficientKeywords = (ctx.inefficientKeywords as Array<unknown>) ?? []
+  const activeRules = (ctx.activeRules as Array<{ id: string }>) ?? []
+  const keywordCandidateCount = suggestions.filter((s) => s.type === 'REMOVE_KEYWORD').length
+  const campaignSuggestionCount = suggestions.length - keywordCandidateCount
+  // campaignTargets 는 effectiveDate desc — 캠페인별 첫 값이 최신
+  const targets = (ctx.campaignTargets as Array<{ campaignId: string; targetRoas: unknown }>) ?? []
+  const latestTarget = new Map<string, unknown>()
+  for (const t of targets)
+    if (!latestTarget.has(t.campaignId)) latestTarget.set(t.campaignId, t.targetRoas)
+  const noTargetCount = campaigns.filter(
+    (c) => latestTarget.get(c.campaignId as string) == null
+  ).length
+  return {
+    summary: `${campaigns.length}개 캠페인 분석. 캠페인 제안 ${campaignSuggestionCount}건 · 제외 키워드 후보 ${keywordCandidateCount}건 · 목표 미설정 캠페인 ${noTargetCount}개`,
+    suggestions,
+    metadata: {
+      campaignCount: campaigns.length,
+      inefficientKeywordCount: inefficientKeywords.length,
+      engine: 'deterministic' as const,
+      improvementSuggestions: [] as unknown[],
+      rulesApplied: false,
+      activeRuleCount: activeRules.length,
+    },
+  }
+}
+
 /**
  * 분석 완료 Slack 알림 발송 — 분석 파이프라인에서 분리된 부수효과.
  * @param enabled complete 응답의 slackNotify 게이트. false면 발송 스킵.
@@ -223,24 +253,10 @@ export function startAnalysisPoller(): void {
         const { context } = (await runRes.json()) as { context: Record<string, unknown> }
 
         // 3. 코드가 계산한 판정 후보를 제안으로 변환 (LLM 호출 없음)
-        const suggestions = buildSuggestions(context)
+        const { summary, suggestions, metadata } = buildReportPayload(context)
         console.log(`[analysis-poller] 분석 완료: ${suggestions.length}개 제안 (deterministic)`)
-
-        const campaigns = (context.campaigns as Array<Record<string, unknown>>) ?? []
-        const inefficientKeywords = (context.inefficientKeywords as Array<unknown>) ?? []
-        const activeRules = (context.activeRules as Array<{ id: string }>) ?? []
-        const keywordCandidateCount = suggestions.filter((s) => s.type === 'REMOVE_KEYWORD').length
-        const campaignSuggestionCount = suggestions.length - keywordCandidateCount
-        // campaignTargets 는 effectiveDate desc — 캠페인별 첫 값이 최신
-        const targets =
-          (context.campaignTargets as Array<{ campaignId: string; targetRoas: unknown }>) ?? []
-        const latestTarget = new Map<string, unknown>()
-        for (const t of targets)
-          if (!latestTarget.has(t.campaignId)) latestTarget.set(t.campaignId, t.targetRoas)
-        const noTargetCount = campaigns.filter(
-          (c) => latestTarget.get(c.campaignId as string) == null
-        ).length
-        const summary = `${campaigns.length}개 캠페인 분석. 캠페인 제안 ${campaignSuggestionCount}건 · 제외 키워드 후보 ${keywordCandidateCount}건 · 목표 미설정 캠페인 ${noTargetCount}개`
+        const activeRuleCount = metadata.activeRuleCount
+        const campaignCount = metadata.campaignCount
 
         // 4. 결과 저장 (API — 빠름)
         const completeRes = await workerFetch(`/api/analysis/reports/${reportId}/complete`, {
@@ -249,14 +265,7 @@ export function startAnalysisPoller(): void {
             status: 'COMPLETED',
             summary,
             suggestions,
-            metadata: {
-              campaignCount: campaigns.length,
-              inefficientKeywordCount: inefficientKeywords.length,
-              engine: 'deterministic',
-              improvementSuggestions: [],
-              rulesApplied: false,
-              activeRuleCount: activeRules.length,
-            },
+            metadata,
           }),
         })
 
@@ -276,9 +285,9 @@ export function startAnalysisPoller(): void {
             negativeKeywordSummary,
             summary,
             suggestionCount: suggestions.length,
-            campaignCount: campaigns.length,
+            campaignCount,
             workspaceId,
-            activeRuleCount: activeRules.length,
+            activeRuleCount,
             topSuggestions: suggestions.map((s) => ({
               type: s.type,
               priority: s.priority,
