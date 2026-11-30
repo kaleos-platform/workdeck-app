@@ -221,6 +221,35 @@ describe('분석 요청 단계별 버튼', () => {
     expect(rowButtons()).toEqual(['분석 요청', '수정 요청', '제외'])
   })
 
+  it('자동 수정 불가 행: 주의 배지·사유, [수정 요청][제외], 시트에 고정 문구·위치', () => {
+    render(
+      <ErrorsTable
+        rows={[
+          an(
+            {
+              kind: 'failed',
+              reason: 'blocked-label-path',
+              loc: 'worker/src/a.ts:12',
+              at: '2026-11-30T00:00:00Z',
+            },
+            'unfixable'
+          ),
+        ]}
+        {...props}
+        summary={{ ...summary, unfixable: 1 }}
+      />
+    )
+    expect(rowButtons()).toEqual(['수정 요청', '제외'])
+    const badge = screen.getByText('자동 수정 불가 · 수정 금지 경로')
+    expect(badge.className).toMatch(/amber/)
+    expect(screen.getByRole('button', { name: '자동 수정 불가 1' }).className).toMatch(/amber/)
+    fireEvent.click(badge)
+    expect(
+      screen.getByText('로그 위치가 자동 수정 금지 경로(워커 등) — 사람이 직접 수정')
+    ).toBeInTheDocument()
+    expect(screen.getByText('worker/src/a.ts:12')).toBeInTheDocument()
+  })
+
   it('분석 요청 → analyze 액션과 토스트 대상 호출', async () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200 })
     render(<ErrorsTable rows={[an({ kind: 'none' }, 'confirm')]} {...props} />)

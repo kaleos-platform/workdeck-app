@@ -50,6 +50,7 @@ export default async function AdminErrorsPage({
       total: all.length,
       approval: all.filter((r) => r.stage === 'approval').length,
       confirm: all.filter((r) => r.stage === 'confirm').length,
+      unfixable: all.filter((r) => r.stage === 'unfixable').length,
       ignore: all.filter((r) => r.stage === 'ignore-suggested').length,
       p1: all.filter((r) => r.triage?.p === 'P1').length,
     }
