@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -35,6 +36,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { INQUIRY_SETTINGS_PATH } from '@/lib/deck-routes'
 import { SLACK_ALREADY_APPROVED } from '@/lib/inquiry/slack-approved'
 import { SPAM_REASON_LABELS, type InquiryStatus } from './inquiry-status'
 
@@ -55,6 +57,10 @@ export type DraftConversation = {
   resolvedNote: string | null
   triageState: 'PENDING' | 'DONE' | 'FAILED'
   sendState: 'IDLE' | 'SENDING' | 'SENT' | 'UNKNOWN'
+  /** 결과 불명 복구용 — 서버가 준 값을 그대로 되돌려 보낸다 */
+  sendAttemptAt: string | null
+  sendLockActionId: string | null
+  senderMailbox: { emailAddress: string; status: 'ACTIVE' | 'REAUTH_REQUIRED' } | null
   brand: { id: string; name: string } | null
   messages: { id: string; direction: string; bodyText: string }[]
   latestDraft: DraftInfo | null
@@ -64,7 +70,113 @@ export type DraftConversation = {
   recipientMasked: string
 }
 
+// 서버 SEND_RELEASE_WAIT_MS 와 같은 30분 — 서버가 최종 판정하고 화면은 버튼 비활성·안내만 한다
+const RELEASE_WAIT_MS = 30 * 60 * 1000
+const DELIVERY_HINT = '반송·전달 여부는 그 Gmail 메일함에서 확인하세요'
+
 type Notice = { tone: 'error' | 'info'; title: string; text: string }
+
+/** 발송 위치 문구 — 메일함이 없으면 응대 설정 링크 */
+function SenderLine({ c }: { c: DraftConversation }) {
+  const brand = c.brand?.name ?? '공통'
+  if (!c.senderMailbox) {
+    return (
+      <>
+        {brand} · 발신 메일함이 연결되지 않았습니다 —{' '}
+        <Link href={INQUIRY_SETTINGS_PATH} className="underline underline-offset-2">
+          응대 설정에서 연결
+        </Link>
+      </>
+    )
+  }
+  return (
+    <>
+      {brand} · {c.senderMailbox.emailAddress}에서 {c.recipientMasked}에게 발송
+    </>
+  )
+}
+
+/** 결과 불명 — 보낸편지함 확인 안내와 ADMIN 이상 수동 복구(서버가 권한을 판정) */
+function UnknownSendAlert({
+  c,
+  busy,
+  onRecover,
+}: {
+  c: DraftConversation
+  busy: string | null
+  onRecover: (resolution: 'MARK_SENT' | 'RELEASE') => Promise<void>
+}) {
+  const [now, setNow] = useState(() => Date.now())
+  const [confirm, setConfirm] = useState<'MARK_SENT' | 'RELEASE' | null>(null)
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30_000)
+    return () => clearInterval(t)
+  }, [])
+  const waitMs = c.sendAttemptAt ? new Date(c.sendAttemptAt).getTime() + RELEASE_WAIT_MS - now : 0
+  const waitMin = Math.max(0, Math.ceil(waitMs / 60000))
+  const noAction = c.sendLockActionId === null
+  const where = c.senderMailbox?.emailAddress ?? '발신 메일함'
+
+  return (
+    <Alert variant="destructive">
+      <AlertTriangle aria-hidden />
+      <AlertTitle>발송 결과를 확인하지 못했습니다</AlertTitle>
+      <AlertDescription>
+        <p>발송 결과를 확인하지 못했습니다. {where} 보낸편지함을 확인해 주세요.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy !== null || noAction}
+            onClick={() => setConfirm('MARK_SENT')}
+          >
+            보냈음으로 표시
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy !== null || noAction || waitMin > 0}
+            onClick={() => setConfirm('RELEASE')}
+          >
+            안 갔음, 다시 보낼 수 있게
+          </Button>
+        </div>
+        {waitMin > 0 && (
+          <p className="mt-1 text-xs">다시 보낼 수 있게 하려면 {waitMin}분 뒤 가능합니다.</p>
+        )}
+      </AlertDescription>
+      <AlertDialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirm === 'MARK_SENT' ? '보낸 것으로 표시할까요?' : '다시 보낼 수 있게 할까요?'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirm === 'MARK_SENT'
+                ? `${where} 보낸편지함에서 답장이 나간 것을 확인했을 때만 표시하세요. 문의가 답장 완료로 바뀝니다.`
+                : `${where} 보낸편지함에 답장이 없는 것을 확인했을 때만 누르세요. 이미 나갔다면 고객이 같은 답장을 두 번 받게 됩니다.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy !== null}>취소</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={busy !== null}
+              onClick={async (e) => {
+                e.preventDefault()
+                if (!confirm) return
+                await onRecover(confirm)
+                setConfirm(null)
+              }}
+            >
+              {busy === 'recover' && <Loader2 className="animate-spin" aria-hidden />}
+              확인
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Alert>
+  )
+}
 
 async function call(path: string, init?: RequestInit) {
   try {
@@ -97,7 +209,6 @@ export function InquiryDraftPanel({
   c: DraftConversation
   onChanged: () => void
 }) {
-  const recipient = c.recipientMasked
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -172,6 +283,15 @@ export function InquiryDraftPanel({
     )
   }
 
+  async function recover(resolution: 'MARK_SENT' | 'RELEASE') {
+    await post(
+      'recover',
+      'send-recovery',
+      { resolution, actionId: c.sendLockActionId },
+      resolution === 'MARK_SENT' ? '보낸 것으로 표시했습니다' : '다시 보낼 수 있게 했습니다'
+    )
+  }
+
   async function send() {
     setBusy('send')
     setNotice(null)
@@ -183,7 +303,7 @@ export function InquiryDraftPanel({
     setBusy(null)
     setConfirmOpen(false)
     if (res?.ok && data?.outcome === 'SENT') {
-      toast.success('답장을 보냈습니다')
+      toast.success('답장을 보냈습니다(Gmail 접수)', { description: DELIVERY_HINT })
     } else if (res?.ok) {
       setNotice({
         tone: 'error',
@@ -252,6 +372,9 @@ export function InquiryDraftPanel({
           ) : (
             <p>이유: {c.resolvedNote ?? '-'}</p>
           )}
+          {c.status === 'REPLIED' && (
+            <p className="text-xs text-muted-foreground">{DELIVERY_HINT}</p>
+          )}
           {notice && <NoticeAlert notice={notice} />}
           <Button
             variant="outline"
@@ -269,7 +392,8 @@ export function InquiryDraftPanel({
   // ── 답장 필요·초안 준비: 편집
   const expired = draft?.action?.status === 'EXPIRED'
   const slackApproved = draft?.action?.status === 'APPROVED' || draft?.action?.status === 'EXECUTED'
-  const sending = c.sendState === 'SENDING' || c.sendState === 'UNKNOWN'
+  const unknownSend = c.sendState === 'UNKNOWN'
+  const sending = c.sendState === 'SENDING' || unknownSend
   // 만료는 잠그지 않는다 — 고쳐서 발송하면 서버가 새 초안·승인 요청을 만든다
   const locked = slackApproved || sending
   const warnings = draft?.missingInfo ?? []
@@ -347,13 +471,25 @@ export function InquiryDraftPanel({
             <AlertDescription>이미 처리 중이라 여기서 고치거나 보낼 수 없습니다.</AlertDescription>
           </Alert>
         )}
-        {sending && (
+        {unknownSend && <UnknownSendAlert c={c} busy={busy} onRecover={recover} />}
+        {c.sendState === 'SENDING' && (
           <Alert>
             <AlertTriangle aria-hidden />
-            <AlertTitle>발송 결과를 확인하는 중입니다</AlertTitle>
+            <AlertTitle>발송 중입니다</AlertTitle>
             <AlertDescription>
-              보내는 중이거나 결과를 아직 알 수 없어 다시 보낼 수 없습니다. 잠시 뒤 새로고침해
-              주세요.
+              보내는 중이라 다시 보낼 수 없습니다. 잠시 뒤 새로고침해 주세요.
+            </AlertDescription>
+          </Alert>
+        )}
+        {c.senderMailbox?.status === 'REAUTH_REQUIRED' && (
+          <Alert>
+            <AlertTriangle aria-hidden />
+            <AlertTitle>발신 메일함을 다시 연결해야 합니다</AlertTitle>
+            <AlertDescription>
+              {c.senderMailbox.emailAddress} 인증이 만료되어 지금은 발송되지 않습니다.{' '}
+              <Link href={INQUIRY_SETTINGS_PATH} className="underline underline-offset-2">
+                응대 설정에서 다시 연결
+              </Link>
             </AlertDescription>
           </Alert>
         )}
@@ -395,7 +531,7 @@ export function InquiryDraftPanel({
             onChange={(e) => setBody(e.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            {c.brand?.name ?? '공통'} · {recipient} 에게 발송
+            <SenderLine c={c} />
           </p>
         </div>
 
@@ -432,8 +568,8 @@ export function InquiryDraftPanel({
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-left">
                 <p>
-                  {c.brand?.name ?? '공통'} · {recipient} 에게 발송합니다. 보낸 뒤에는 되돌릴 수
-                  없습니다.
+                  <SenderLine c={c} />
+                  합니다. 보낸 뒤에는 되돌릴 수 없습니다.
                 </p>
                 {needsWarning && (
                   <div
