@@ -9,7 +9,7 @@ import { requireAal2 } from '@/lib/auth/mfa'
 import { OAUTH_STATE_TTL_SEC, createOAuthState } from '@/lib/integrations/oauth-state'
 import { getAppOrigin } from '@/lib/domain'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
-import { gmailClientFromEnv } from '@/lib/inquiry/gmail-config'
+import { gmailClientForSpace } from '@/lib/inquiry/gmail-client'
 import {
   GMAIL_COOKIE_PATH,
   GMAIL_NONCE_COOKIE,
@@ -30,8 +30,8 @@ export async function POST(req: NextRequest) {
   const mfaError = await requireAal2()
   if (mfaError) return mfaError
 
-  const client = gmailClientFromEnv()
-  if (!client) return errorResponse('Gmail 연동이 설정되지 않았습니다', 503)
+  const client = await gmailClientForSpace(resolved.space.id)
+  if (!client) return errorResponse('Google 연동 정보(Client ID·Secret)를 먼저 저장해 주세요', 409)
 
   const created = createOAuthState(GMAIL_STATE_PURPOSE, {
     spaceId: resolved.space.id,

@@ -12,12 +12,10 @@ const tx = {
     order.push(`lock:${key}`)
   }),
   inquiryMailbox: {
-    findFirst: jest.fn(),
     deleteMany: jest.fn(async () => {
       order.push('delete')
       return { count: 1 }
     }),
-    count: jest.fn(async () => 0),
   },
 }
 const p = {
@@ -29,11 +27,8 @@ jest.mock('@/lib/prisma', () => ({
     return p
   },
 }))
-jest.mock('@/lib/del/encryption', () => ({ decryptPii: () => 'rt' }))
-const revoke = jest.fn().mockImplementation(async () => {
-  order.push('revoke')
-})
-jest.mock('@/lib/inquiry/gmail-oauth', () => ({ revokeGoogleToken: (t: string) => revoke(t) }))
+// Google 토큰 철회 호출이 코드에 남아 있지 않은지 — fetch 가 불리면 실패
+const fetchSpy = jest.fn()
 
 import { GET } from '../route'
 import { DELETE } from '../[id]/route'
@@ -42,7 +37,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   order.length = 0
   ctx.role = 'ADMIN'
-  tx.inquiryMailbox.findFirst.mockResolvedValue({ refreshTokenEnc: 'e', refreshTokenIv: 'i' })
+  global.fetch = fetchSpy as unknown as typeof fetch
 })
 const del = () =>
   DELETE(new NextRequest('http://localhost/x', { method: 'DELETE' }), {
@@ -70,26 +65,16 @@ it('MEMBER 는 목록·삭제 모두 403', async () => {
   expect(p.$transaction).not.toHaveBeenCalled()
 })
 
-it('삭제 — exclusive 락 안에서 삭제하고, Google 폐기는 삭제 뒤에 시도', async () => {
+it('삭제 — exclusive 락 안에서 행만 삭제하고 Google 철회(revoke)는 호출하지 않는다', async () => {
   const res = await del()
   expect(res!.status).toBe(200)
-  expect(order).toEqual(['lock:inquiry-mailbox:mb1', 'delete', 'revoke'])
+  expect(order).toEqual(['lock:inquiry-mailbox:mb1', 'delete'])
   expect(tx.inquiryMailbox.deleteMany).toHaveBeenCalledWith({ where: { id: 'mb1', spaceId: 's1' } })
+  expect(fetchSpy).not.toHaveBeenCalled()
 })
 
-it('같은 주소를 다른 Space 가 연결 중이면 Google 폐기를 하지 않는다', async () => {
-  tx.inquiryMailbox.count.mockResolvedValueOnce(1)
-  expect((await del())!.status).toBe(200)
-  expect(revoke).not.toHaveBeenCalled()
-})
-
-it('폐기가 실패해도 삭제는 성공', async () => {
-  revoke.mockRejectedValueOnce(new Error('net'))
-  expect((await del())!.status).toBe(200)
-})
-
-it('없는(다른 Space) 메일함은 404·폐기 없음', async () => {
-  tx.inquiryMailbox.findFirst.mockResolvedValue(null)
+it('없는(다른 Space) 메일함은 404', async () => {
+  tx.inquiryMailbox.deleteMany.mockResolvedValueOnce({ count: 0 })
   expect((await del())!.status).toBe(404)
-  expect(revoke).not.toHaveBeenCalled()
+  expect(fetchSpy).not.toHaveBeenCalled()
 })
