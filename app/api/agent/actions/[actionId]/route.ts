@@ -12,6 +12,7 @@ import { getUser } from '@/hooks/use-user'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { decideAction } from '@/lib/agent/actions/decide'
+import { reviewOnlyPath } from '@/lib/agent/actions/decision-policy'
 import { maskParams } from '@/lib/agent/audit'
 import type { SpaceMemberRole } from '@/lib/api-helpers'
 
@@ -64,8 +65,17 @@ export async function PATCH(
   }
 
   // 판정 규칙은 일괄 승인(bulk)과 공유한다 — decideAction.
-  // 이 PATCH 는 전문을 보여주는 승인 상세 시트만 호출한다.
-  const r = await decideAction(user.id, actionId, decision, { webReviewed: true })
+  // 이 PATCH 는 승인 상세 시트만 호출한다. 시트는 파라미터만 보여주므로, 전용 확인 화면(reviewUrl)이 있고
+  // 전문 확인이 필요한 액션은 웹 확인을 인정하지 않는다(그 화면의 전용 경로에서만 승인) — 거절은 영향 없음.
+  let webReviewed = true
+  if (decision === 'approve') {
+    const target = await prisma.agentPendingAction.findUnique({
+      where: { id: actionId },
+      select: { spaceId: true, actionType: true, payload: true },
+    })
+    if (target && reviewOnlyPath(target)) webReviewed = false
+  }
+  const r = await decideAction(user.id, actionId, decision, { webReviewed })
   if (r.error !== undefined) return errorResponse(r.error, r.status)
   return NextResponse.json({ outcome: r.outcome }, { status: r.status })
 }

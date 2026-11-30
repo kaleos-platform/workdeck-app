@@ -63,6 +63,7 @@ const DECK_ROWS = [
   { key: 'naver', label: '네이버 광고' },
   { key: 'sc', label: '세일즈 콘텐츠' },
   { key: 'hiring', label: '모집 관리' },
+  { key: 'inquiry', label: '문의 관리' },
 ]
 const WRITE_LABEL = '쓰기(워크덱 안 작업은 바로 실행, 외부 반영은 승인)'
 const SAVE_NOTICE =

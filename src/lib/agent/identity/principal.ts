@@ -23,6 +23,7 @@ export const SCOPES = [
   'secret:env',
   'hiring:read',
   'hiring:write',
+  'inquiry:write',
 ] as const
 
 /** 폐지된 scope — 저장값에서는 조용히 제거하고, 새 입력으로는 거부한다(2026-11-20). */

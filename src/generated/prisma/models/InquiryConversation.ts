@@ -67,6 +67,7 @@ export type InquiryConversationMinAggregateOutputType = {
   notifiedAt: Date | null
   triageState: $Enums.InquiryTriageState | null
   triageAttempts: number | null
+  triageClaimedAt: Date | null
   replyCycle: number | null
   sendState: $Enums.InquirySendState | null
   sendLockActionId: string | null
@@ -104,6 +105,7 @@ export type InquiryConversationMaxAggregateOutputType = {
   notifiedAt: Date | null
   triageState: $Enums.InquiryTriageState | null
   triageAttempts: number | null
+  triageClaimedAt: Date | null
   replyCycle: number | null
   sendState: $Enums.InquirySendState | null
   sendLockActionId: string | null
@@ -142,6 +144,7 @@ export type InquiryConversationCountAggregateOutputType = {
   notifiedAt: number
   triageState: number
   triageAttempts: number
+  triageClaimedAt: number
   replyCycle: number
   sendState: number
   sendLockActionId: number
@@ -193,6 +196,7 @@ export type InquiryConversationMinAggregateInputType = {
   notifiedAt?: true
   triageState?: true
   triageAttempts?: true
+  triageClaimedAt?: true
   replyCycle?: true
   sendState?: true
   sendLockActionId?: true
@@ -230,6 +234,7 @@ export type InquiryConversationMaxAggregateInputType = {
   notifiedAt?: true
   triageState?: true
   triageAttempts?: true
+  triageClaimedAt?: true
   replyCycle?: true
   sendState?: true
   sendLockActionId?: true
@@ -268,6 +273,7 @@ export type InquiryConversationCountAggregateInputType = {
   notifiedAt?: true
   triageState?: true
   triageAttempts?: true
+  triageClaimedAt?: true
   replyCycle?: true
   sendState?: true
   sendLockActionId?: true
@@ -393,6 +399,7 @@ export type InquiryConversationGroupByOutputType = {
   notifiedAt: Date | null
   triageState: $Enums.InquiryTriageState
   triageAttempts: number
+  triageClaimedAt: Date | null
   replyCycle: number
   sendState: $Enums.InquirySendState
   sendLockActionId: string | null
@@ -454,6 +461,7 @@ export type InquiryConversationWhereInput = {
   notifiedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFilter<"InquiryConversation"> | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFilter<"InquiryConversation"> | number
+  triageClaimedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   replyCycle?: Prisma.IntFilter<"InquiryConversation"> | number
   sendState?: Prisma.EnumInquirySendStateFilter<"InquiryConversation"> | $Enums.InquirySendState
   sendLockActionId?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -496,6 +504,7 @@ export type InquiryConversationOrderByWithRelationInput = {
   notifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   triageState?: Prisma.SortOrder
   triageAttempts?: Prisma.SortOrder
+  triageClaimedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   replyCycle?: Prisma.SortOrder
   sendState?: Prisma.SortOrder
   sendLockActionId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -541,6 +550,7 @@ export type InquiryConversationWhereUniqueInput = Prisma.AtLeast<{
   notifiedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFilter<"InquiryConversation"> | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFilter<"InquiryConversation"> | number
+  triageClaimedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   replyCycle?: Prisma.IntFilter<"InquiryConversation"> | number
   sendState?: Prisma.EnumInquirySendStateFilter<"InquiryConversation"> | $Enums.InquirySendState
   sendLockActionId?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -583,6 +593,7 @@ export type InquiryConversationOrderByWithAggregationInput = {
   notifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   triageState?: Prisma.SortOrder
   triageAttempts?: Prisma.SortOrder
+  triageClaimedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   replyCycle?: Prisma.SortOrder
   sendState?: Prisma.SortOrder
   sendLockActionId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -629,6 +640,7 @@ export type InquiryConversationScalarWhereWithAggregatesInput = {
   notifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateWithAggregatesFilter<"InquiryConversation"> | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntWithAggregatesFilter<"InquiryConversation"> | number
+  triageClaimedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
   replyCycle?: Prisma.IntWithAggregatesFilter<"InquiryConversation"> | number
   sendState?: Prisma.EnumInquirySendStateWithAggregatesFilter<"InquiryConversation"> | $Enums.InquirySendState
   sendLockActionId?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
@@ -664,6 +676,7 @@ export type InquiryConversationCreateInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -706,6 +719,7 @@ export type InquiryConversationUncheckedCreateInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -742,6 +756,7 @@ export type InquiryConversationUpdateInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -784,6 +799,7 @@ export type InquiryConversationUncheckedUpdateInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -823,6 +839,7 @@ export type InquiryConversationCreateManyInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -858,6 +875,7 @@ export type InquiryConversationUpdateManyMutationInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -896,6 +914,7 @@ export type InquiryConversationUncheckedUpdateManyInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -944,6 +963,7 @@ export type InquiryConversationCountOrderByAggregateInput = {
   notifiedAt?: Prisma.SortOrder
   triageState?: Prisma.SortOrder
   triageAttempts?: Prisma.SortOrder
+  triageClaimedAt?: Prisma.SortOrder
   replyCycle?: Prisma.SortOrder
   sendState?: Prisma.SortOrder
   sendLockActionId?: Prisma.SortOrder
@@ -987,6 +1007,7 @@ export type InquiryConversationMaxOrderByAggregateInput = {
   notifiedAt?: Prisma.SortOrder
   triageState?: Prisma.SortOrder
   triageAttempts?: Prisma.SortOrder
+  triageClaimedAt?: Prisma.SortOrder
   replyCycle?: Prisma.SortOrder
   sendState?: Prisma.SortOrder
   sendLockActionId?: Prisma.SortOrder
@@ -1024,6 +1045,7 @@ export type InquiryConversationMinOrderByAggregateInput = {
   notifiedAt?: Prisma.SortOrder
   triageState?: Prisma.SortOrder
   triageAttempts?: Prisma.SortOrder
+  triageClaimedAt?: Prisma.SortOrder
   replyCycle?: Prisma.SortOrder
   sendState?: Prisma.SortOrder
   sendLockActionId?: Prisma.SortOrder
@@ -1222,6 +1244,7 @@ export type InquiryConversationCreateWithoutSpaceInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -1262,6 +1285,7 @@ export type InquiryConversationUncheckedCreateWithoutSpaceInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -1330,6 +1354,7 @@ export type InquiryConversationScalarWhereInput = {
   notifiedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFilter<"InquiryConversation"> | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFilter<"InquiryConversation"> | number
+  triageClaimedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   replyCycle?: Prisma.IntFilter<"InquiryConversation"> | number
   sendState?: Prisma.EnumInquirySendStateFilter<"InquiryConversation"> | $Enums.InquirySendState
   sendLockActionId?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -1365,6 +1390,7 @@ export type InquiryConversationCreateWithoutBrandInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -1405,6 +1431,7 @@ export type InquiryConversationUncheckedCreateWithoutBrandInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -1467,6 +1494,7 @@ export type InquiryConversationCreateWithoutFormInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -1507,6 +1535,7 @@ export type InquiryConversationUncheckedCreateWithoutFormInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -1569,6 +1598,7 @@ export type InquiryConversationCreateWithoutMessagesInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -1610,6 +1640,7 @@ export type InquiryConversationUncheckedCreateWithoutMessagesInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -1661,6 +1692,7 @@ export type InquiryConversationUpdateWithoutMessagesInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1702,6 +1734,7 @@ export type InquiryConversationUncheckedUpdateWithoutMessagesInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1739,6 +1772,7 @@ export type InquiryConversationCreateManySpaceInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -1774,6 +1808,7 @@ export type InquiryConversationUpdateWithoutSpaceInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1814,6 +1849,7 @@ export type InquiryConversationUncheckedUpdateWithoutSpaceInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1852,6 +1888,7 @@ export type InquiryConversationUncheckedUpdateManyWithoutSpaceInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1889,6 +1926,7 @@ export type InquiryConversationCreateManyBrandInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -1924,6 +1962,7 @@ export type InquiryConversationUpdateWithoutBrandInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1964,6 +2003,7 @@ export type InquiryConversationUncheckedUpdateWithoutBrandInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2002,6 +2042,7 @@ export type InquiryConversationUncheckedUpdateManyWithoutBrandInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2039,6 +2080,7 @@ export type InquiryConversationCreateManyFormInput = {
   notifiedAt?: Date | string | null
   triageState?: $Enums.InquiryTriageState
   triageAttempts?: number
+  triageClaimedAt?: Date | string | null
   replyCycle?: number
   sendState?: $Enums.InquirySendState
   sendLockActionId?: string | null
@@ -2074,6 +2116,7 @@ export type InquiryConversationUpdateWithoutFormInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2114,6 +2157,7 @@ export type InquiryConversationUncheckedUpdateWithoutFormInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2152,6 +2196,7 @@ export type InquiryConversationUncheckedUpdateManyWithoutFormInput = {
   notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
   triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
   sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
   sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2221,6 +2266,7 @@ export type InquiryConversationSelect<ExtArgs extends runtime.Types.Extensions.I
   notifiedAt?: boolean
   triageState?: boolean
   triageAttempts?: boolean
+  triageClaimedAt?: boolean
   replyCycle?: boolean
   sendState?: boolean
   sendLockActionId?: boolean
@@ -2264,6 +2310,7 @@ export type InquiryConversationSelectCreateManyAndReturn<ExtArgs extends runtime
   notifiedAt?: boolean
   triageState?: boolean
   triageAttempts?: boolean
+  triageClaimedAt?: boolean
   replyCycle?: boolean
   sendState?: boolean
   sendLockActionId?: boolean
@@ -2305,6 +2352,7 @@ export type InquiryConversationSelectUpdateManyAndReturn<ExtArgs extends runtime
   notifiedAt?: boolean
   triageState?: boolean
   triageAttempts?: boolean
+  triageClaimedAt?: boolean
   replyCycle?: boolean
   sendState?: boolean
   sendLockActionId?: boolean
@@ -2346,6 +2394,7 @@ export type InquiryConversationSelectScalar = {
   notifiedAt?: boolean
   triageState?: boolean
   triageAttempts?: boolean
+  triageClaimedAt?: boolean
   replyCycle?: boolean
   sendState?: boolean
   sendLockActionId?: boolean
@@ -2354,7 +2403,7 @@ export type InquiryConversationSelectScalar = {
   repliedAt?: boolean
 }
 
-export type InquiryConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "brandId" | "source" | "status" | "resolvedNote" | "category" | "summary" | "contactNameEnc" | "contactNameIv" | "contactEmailEnc" | "contactEmailIv" | "contactPhoneEnc" | "contactPhoneIv" | "contactEmailHash" | "ipHash" | "userAgent" | "spamReason" | "consentAt" | "lastHandledAt" | "rawPurgedAt" | "insights" | "slackChannelId" | "slackMessageTs" | "notifyAttempts" | "notifiedAt" | "triageState" | "triageAttempts" | "replyCycle" | "sendState" | "sendLockActionId" | "sendAttemptAt" | "createdAt" | "repliedAt", ExtArgs["result"]["inquiryConversation"]>
+export type InquiryConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "brandId" | "source" | "status" | "resolvedNote" | "category" | "summary" | "contactNameEnc" | "contactNameIv" | "contactEmailEnc" | "contactEmailIv" | "contactPhoneEnc" | "contactPhoneIv" | "contactEmailHash" | "ipHash" | "userAgent" | "spamReason" | "consentAt" | "lastHandledAt" | "rawPurgedAt" | "insights" | "slackChannelId" | "slackMessageTs" | "notifyAttempts" | "notifiedAt" | "triageState" | "triageAttempts" | "triageClaimedAt" | "replyCycle" | "sendState" | "sendLockActionId" | "sendAttemptAt" | "createdAt" | "repliedAt", ExtArgs["result"]["inquiryConversation"]>
 export type InquiryConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
@@ -2411,6 +2460,7 @@ export type $InquiryConversationPayload<ExtArgs extends runtime.Types.Extensions
     notifiedAt: Date | null
     triageState: $Enums.InquiryTriageState
     triageAttempts: number
+    triageClaimedAt: Date | null
     replyCycle: number
     sendState: $Enums.InquirySendState
     sendLockActionId: string | null
@@ -2873,6 +2923,7 @@ export interface InquiryConversationFieldRefs {
   readonly notifiedAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
   readonly triageState: Prisma.FieldRef<"InquiryConversation", 'InquiryTriageState'>
   readonly triageAttempts: Prisma.FieldRef<"InquiryConversation", 'Int'>
+  readonly triageClaimedAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
   readonly replyCycle: Prisma.FieldRef<"InquiryConversation", 'Int'>
   readonly sendState: Prisma.FieldRef<"InquiryConversation", 'InquirySendState'>
   readonly sendLockActionId: Prisma.FieldRef<"InquiryConversation", 'String'>

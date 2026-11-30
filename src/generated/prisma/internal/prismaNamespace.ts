@@ -17851,6 +17851,7 @@ export const InquirySettingsScalarFieldEnum = {
   spaceId: 'spaceId',
   categories: 'categories',
   rawRetentionMonths: 'rawRetentionMonths',
+  aiEnabled: 'aiEnabled',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -17932,6 +17933,7 @@ export const InquiryConversationScalarFieldEnum = {
   notifiedAt: 'notifiedAt',
   triageState: 'triageState',
   triageAttempts: 'triageAttempts',
+  triageClaimedAt: 'triageClaimedAt',
   replyCycle: 'replyCycle',
   sendState: 'sendState',
   sendLockActionId: 'sendLockActionId',

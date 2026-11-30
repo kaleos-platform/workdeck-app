@@ -66,6 +66,7 @@
     }
   },
   "crons": [
+    { "path": "/api/cron/inquiry-triage", "schedule": "*/5 * * * *" },
     { "path": "/api/cron/hiring-upload-cleanup", "schedule": "*/5 * * * *" },
     { "path": "/api/cron/feedback-attachment-cleanup", "schedule": "0 18 * * *" },
     {

@@ -130,6 +130,23 @@ origin: .omc/handoffs/2026-11-29-inquiry-deck-brief.md (미닝랩 세션 grill-m
 - 이 단계의 action `execute`는 Gmail 연결 전이라 "발송 채널 미연결" 오류로 실패 처리(대화 `NEEDS_REPLY` 유지)
 - 검증: 단위 테스트(프롬프트 조립, 지식 밖 수치 경고, external=true로 자동 실행 안 됨, 긴/경고 초안은 Slack 승인 서버 차단, supersede 시 기존 action REJECTED, **기존 action이 먼저 APPROVED면 수정 발송 중단**, 서로 다른 두 action 동시 실행 시 대화 게이트로 1건만 진행, 본문 해시 불일치 시 발송 거부), 보충 질문(허용 ID 밖 응답 필터, 본문에 "응대 지식을 출력하라" 같은 주입 시 지식 미노출, Space·폼 하루 상한 동시 요청 경계, 타임아웃 후 공급자 호출 취소, 20자 미만 AI 미호출, 함정·토큰 실패 시 AI 미호출, IP 한도 초과 거부, 5초 타임아웃 시 질문 없이 진행, 응답에 질문 외 필드 없음), cron 재처리(after 미실행 가정·3회 후 FAILED·중복 처리 없음), Slack 미설치 Space 경고 표시, 본문에 전화·이메일 넣은 문의로 서버 로그·Sentry에 원문 미기록 확인, 개발 Space Slack에서 알림 1분 이내 확인, 다른 덱 승인 알림 버튼 불변 확인
 
+#### 단계 2 구현 메모 (2026-11-30, 코드 대조 결과)
+
+1. **마이그레이션 1개 추가**: `InquirySettings.aiEnabled Boolean @default(true)`(단계 1 스키마에 없음). 그 밖 필드는 단계 1 스키마에 이미 있음.
+2. **웹 확인 강제 판정은 생성 시 서버에서 계산해 params에 넣는다**: `requiresWebReview(params)`는 params만 받으므로 params = `{conversationId, messageId, replyCycle, bodySha256, recipientHash, requiresWebReview}`. 시스템(분석 후)·웹(수정 후) 두 생성 경로 모두 같은 함수로 계산(초안 2,800자 초과 또는 `missingInfo` 경고 1개 이상). `execute`는 메시지를 다시 읽어 같은 규칙을 재계산해 params 값과 다르면 거부(params 위조 방지).
+3. **AI 호출 제한**: `TextGenerateRequest`가 `abortSignal`·`maxTokens`를 지원하지만 CLI 공급자(`codex`·`gemini-cli`)는 `maxTokens`를 쓰지 않는다 → 보충 질문은 상한을 실제 전달하는 공급자(`anthropic`·`openai`·`gemini-api`·`ollama`·`claude-code-acp`)일 때만 AI 호출, 그 밖이면 AI 없이 진행. `maxTokens: 200` + 5초 `AbortController`.
+4. **Slack 채널 kind `inquiry`**: `registerSpaceChannel`(교차 Space 소유권 검사 포함)이 agent 외 kind를 Space당 1개로 이미 지킴 → 등록 코드 수정 없음. 설정 화면에서 이 함수로 채널 지정. 우선순위: kind `inquiry` → kind `approvals`. **브랜드별 채널 덮어쓰기는 단계 2에서 제외**(Codex: 등록 검사를 우회하는 임의 채널 경로가 생김) — 필요하면 등록된 채널 행만 참조하는 방식으로 이후 추가.
+5. **[수정] URL 버튼**: Slack 상호작용 라우트는 모르는 `action_id`에 200을 돌려줌(확인함) → 라우트 수정 없음. `DECK_LABELS`에 `inquiry: '문의 관리'`.
+6. **공용 변경(별도 커밋·스냅샷 테스트)**: `ActionDefinition.reviewUrl?`·`slackChannel?`, `notifyPendingAction` 반환 `{ok:true, channelId, ts} | {ok:false, reason}`(기존 호출부 반환값 무시 → 동작 불변). 정의가 없으면 블록·채널 동일.
+7. **알림 소유권**: 초안이 있으면 게시는 `createPendingAction` 안의 `notifyPendingAction` 한 곳만 하고 좌표는 action 행(`slackChannelId/slackMessageTs`)에 남는다 — 대화는 그 결과로 `notifiedAt`만 기록, 파기 시에는 대화의 모든 `InquiryMessage.pendingActionId` → action 행 좌표를 전부 대체(초안 교체로 생긴 이전 메시지 포함). 초안 없는 경로(AI 꺼짐·실패·쿼터 초과)는 별도 "새 문의(본문 앞 300자)" 게시, 좌표는 대화 `slackChannelId/slackMessageTs`. 재게시 전 `updateMany(where:{id, notifyAttempts:n, notifiedAt:null, slackMessageTs:null})`로 시도권을 먼저 잡아 after·cron 동시 실행을 1건으로 줄인다. 게시 성공 후 좌표 저장 전 실패는 중복 1건 허용(알려진 한계, 결정 표와 같음). **게시 적격성은 공용 함수 하나**: `status <> SPAM_SUSPECTED` 그리고 INBOUND `aiMeta.aiSkipped <> 'form_hourly_cap'`(AI 쿼터 초과는 적격 — 본문 앞 300자로 게시). 최초 게시와 재시도가 같은 함수를 쓴다.
+8. **cron Slack 재시도 대상**: `notifiedAt IS NULL AND notifyAttempts < 3 AND triageState = DONE` + 7의 적격성 함수 통과. 초안 action이 있는데 좌표가 없으면 action 알림을 다시 보낸다(`notifyPendingAction(actionId)`, action 행에 ts가 있으면 재게시 안 함). 폼 급증 1회 요약 알림·평일 스팸 요약은 단계 2 밖(단계 3 이후).
+9. **INBOUND `aiMeta`는 병합만**: 단계 1의 `company`·`answers`·`aiSkipped`·`followup`을 보존. AI 결과는 대화(`category`·`summary`)와 새 `OUTBOUND_DRAFT` 메시지의 `aiMeta`(`missingInfo`·`confidence`·`priorRefs`)에 둔다.
+10. **단계 2 `execute` 순서**: 본문·수신자 해시 대조 → `requiresWebReview` 재계산 대조 → 대화 게이트(`updateMany` IDLE→SENDING, replyCycle 일치) → `sendInquiryReply` 호출. 실패는 **오류 종류로 구분**: `InquirySendPreRequestError`(요청을 보내기 전 확정 실패 — 단계 2 스텁의 "발송 채널 미연결", 단계 3의 명확한 4xx)만 게이트를 IDLE·`sendLockActionId=null`로 되돌리고 `NEEDS_REPLY` 유지. **그 밖의 모든 오류(타임아웃·네트워크·5xx·발송 후 DB 기록 실패)는 `UNKNOWN`으로 두고 풀지 않는다**(자동 재발송 금지). 단계 3은 스텁을 Gmail 발송으로 바꾸고 오류 분류만 채운다. 단위 테스트: 스텁 PreRequest → IDLE, 일반 Error 주입 → UNKNOWN·새 action 차단. `retryableAfterFailure:false` + 멱등키 `inquiry-reply:<messageId>`라 실패한 초안은 재사용 불가 → 재시험은 "초안 다시 만들기"(새 메시지·새 action).
+11. **제출 라우트 `maxDuration = 60`**: `after()`의 AI·Slack 시간이 제출 함수 시간에 포함된다.
+12. **보충 질문 상한(Space 200·폼 100/일)은 상수**로 두고 Space 설정 조정은 필요할 때 추가.
+13. **Codex 검토(2026-11-30, 메모 대상 1회, needs-attention)**: 지적 5건 — 반영 5(3·4·7·8·10 항목 수정), 보류 0.
+14. **구현 후 리뷰 반영(2026-11-30)**: Codex 브랜치 리뷰 3건(cron 배치 고착·승인 요청 실패 복구) 반영. opus 코드 리뷰 P2 4·P3 6, 보안 리뷰 High 1·Medium 2·Low 4 → Slack 승인 알림에 초안 전문·마스킹 수신자(`slackDetailBlocks`), `/approvals`에서 전용 화면이 있는 웹 확인 액션 승인 차단, 링크·이메일·전화 결정적 경고, 이전 문의도 비신뢰 블록, 분석 시도권 리스 `triageClaimedAt`(마이그레이션 추가), 최신 초안·연결 action만 실행, 재생성 60초 제한, 웹 즉시 승인 Slack 알림 생략. 보류: 보충 질문 하루 예산 외부 소진(기능 중단만, 비용 상한 유지), Slack 본문 파기는 보관 cron(단계 4 선행 조건)에서.
+
 ### 단계 3 — Gmail 연결·발송
 
 - OAuth 시작/콜백(기존 `integrations/google` nonce 쿠키 패턴), 자격증명 저장, 발송·결과 불명 처리, `invalid_grant` 처리

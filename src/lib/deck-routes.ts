@@ -184,6 +184,7 @@ export function safeRecruitingReturnPath(from: unknown): string {
 export const INQUIRY_BASE_PATH = '/d/inquiry'
 export const INQUIRY_INBOX_PATH = INQUIRY_BASE_PATH
 export const INQUIRY_FORMS_PATH = `${INQUIRY_BASE_PATH}/forms`
+export const INQUIRY_SETTINGS_PATH = `${INQUIRY_BASE_PATH}/settings`
 export const INQUIRY_FORM_NEW_PATH = `${INQUIRY_FORMS_PATH}/new`
 
 export function getInquiryConversationPath(id: string): string {

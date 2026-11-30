@@ -1,10 +1,13 @@
 // 공개 문의 제출 API — 무인증·쿠키/세션 없음. 남용 방어(IP 제한·스팸 판정·길이 제한)는 submitInquiry 가 한다.
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { errorResponse } from '@/lib/api-helpers'
 import { submitInquiry } from '@/lib/inquiry/submit'
+import { runTriageAfterSubmit } from '@/lib/inquiry/ai-triage'
 import { publicInquirySubmissionSchema } from '@/lib/validations/inquiry'
 
 export const runtime = 'nodejs'
+// after() 의 AI·Slack 시간이 이 함수 시간에 포함된다
+export const maxDuration = 60
 
 // zod 한도(본문 5,000자 + 답변 등)보다 넉넉한 원문 상한 — 읽기 전에 content-length 로, 읽은 뒤 길이로 거른다
 const MAX_REQUEST_BYTES = 64 * 1024
@@ -46,6 +49,8 @@ export async function POST(req: NextRequest, { params }: Params) {
     return errorResponse('문의를 접수하지 못했습니다. 잠시 후 다시 시도해 주세요', 500)
   }
   if (result.ok) {
+    // 응답 후 AI 분석·알림 — NEEDS_REPLY 만(스팸·상한 초과분은 triageState DONE 이라 어차피 건너뜀)
+    if (result.status === 'NEEDS_REPLY') after(() => runTriageAfterSubmit(result.conversationId))
     // 스팸 의심도 같은 응답 — 판정 결과를 알려주지 않는다
     return NextResponse.json({ ok: true }, { status: 201 })
   }

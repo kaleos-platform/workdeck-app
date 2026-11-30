@@ -92,6 +92,39 @@ export async function GET(req: NextRequest) {
     }),
   ])
 
+  // 초안 만료 배지 — 대기 중 문의의 최신 초안 action 을 두 번의 일괄 조회로 가져온다(N+1 없음)
+  const waitingIds = rows
+    .filter((r) => r.status === 'NEEDS_REPLY' || r.status === 'DRAFT_READY')
+    .map((r) => r.id)
+  const draftRows = waitingIds.length
+    ? await prisma.inquiryMessage.findMany({
+        where: {
+          conversationId: { in: waitingIds },
+          direction: 'OUTBOUND_DRAFT',
+          pendingActionId: { not: null },
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { conversationId: true, pendingActionId: true },
+      })
+    : []
+  const latestActionOf = new Map<string, string>()
+  for (const d of draftRows) {
+    if (!latestActionOf.has(d.conversationId))
+      latestActionOf.set(d.conversationId, d.pendingActionId!)
+  }
+  const actions = latestActionOf.size
+    ? await prisma.agentPendingAction.findMany({
+        where: { id: { in: [...latestActionOf.values()] } },
+        select: { id: true, status: true, expiresAt: true },
+      })
+    : []
+  const nowDate = new Date()
+  const expiredActions = new Set(
+    actions
+      .filter((a) => a.status === 'EXPIRED' || (a.status === 'PENDING' && a.expiresAt < nowDate))
+      .map((a) => a.id)
+  )
+
   const conversations = rows.map(({ messages, contactNameEnc, contactNameIv, ...rest }) => {
     const meta = messages[0]?.aiMeta
     const company =
@@ -107,7 +140,14 @@ export async function GET(req: NextRequest) {
       contactPhoneEnc: null,
       contactPhoneIv: null,
     })
-    return { ...rest, name, preview: messages[0]?.bodyText.slice(0, 120) ?? null, company }
+    const draftExpired = expiredActions.has(latestActionOf.get(rest.id) ?? '')
+    return {
+      ...rest,
+      name,
+      preview: messages[0]?.bodyText.slice(0, 120) ?? null,
+      company,
+      draftExpired,
+    }
   })
   const counts = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]))
   const categories = categoryGroups.flatMap((g) => (g.category ? [g.category] : []))
