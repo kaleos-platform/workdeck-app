@@ -260,7 +260,7 @@ describe('지원자 삭제', () => {
     mockCtx.role = 'ADMIN'
     const res = await deleteApplicationRoute(req(), idParams(a.id))
     expect(await res?.json()).toEqual({ deleted: 1 })
-    expect(removeCleanupFiles).toHaveBeenCalledWith([pathB])
+    expect(removeCleanupFiles).toHaveBeenCalledWith('hiring-files', [pathB])
     expect(await prisma.hiringFileDeletion.count({ where: { spaceId: spaceA } })).toBe(0)
   })
 

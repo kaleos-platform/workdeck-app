@@ -2142,6 +2142,23 @@ export type EnumTrialNoticeKindWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumTrialNoticeKindFilter<$PrismaModel>
 }
 
+export type EnumDeckDataPurgeStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeckDataPurgeStatus | Prisma.EnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DeckDataPurgeStatus[] | Prisma.ListEnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DeckDataPurgeStatus[] | Prisma.ListEnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDeckDataPurgeStatusFilter<$PrismaModel> | $Enums.DeckDataPurgeStatus
+}
+
+export type EnumDeckDataPurgeStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeckDataPurgeStatus | Prisma.EnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DeckDataPurgeStatus[] | Prisma.ListEnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DeckDataPurgeStatus[] | Prisma.ListEnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDeckDataPurgeStatusWithAggregatesFilter<$PrismaModel> | $Enums.DeckDataPurgeStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDeckDataPurgeStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDeckDataPurgeStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -4214,6 +4231,23 @@ export type NestedEnumTrialNoticeKindWithAggregatesFilter<$PrismaModel = never> 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTrialNoticeKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTrialNoticeKindFilter<$PrismaModel>
+}
+
+export type NestedEnumDeckDataPurgeStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeckDataPurgeStatus | Prisma.EnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DeckDataPurgeStatus[] | Prisma.ListEnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DeckDataPurgeStatus[] | Prisma.ListEnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDeckDataPurgeStatusFilter<$PrismaModel> | $Enums.DeckDataPurgeStatus
+}
+
+export type NestedEnumDeckDataPurgeStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeckDataPurgeStatus | Prisma.EnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DeckDataPurgeStatus[] | Prisma.ListEnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DeckDataPurgeStatus[] | Prisma.ListEnumDeckDataPurgeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDeckDataPurgeStatusWithAggregatesFilter<$PrismaModel> | $Enums.DeckDataPurgeStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDeckDataPurgeStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDeckDataPurgeStatusFilter<$PrismaModel>
 }
 
 
