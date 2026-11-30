@@ -44,15 +44,27 @@ const target = (targetRoas: number | null) => ({
 test('집계는 campaignId 로만 묶고 이름은 최신 이름을 고른다(이름 변경 캠페인이 갈라지지 않음)', async () => {
   await run([campaignRow()])
   const [campaignSql, keywordSql] = mockQueryRaw.mock.calls.map((c) => (c[0] as string[]).join('?'))
-  expect(campaignSql).toMatch(/GROUP BY "campaignId"\s+ORDER/)
-  expect(keywordSql).toMatch(/GROUP BY "campaignId", "keyword"\s+ORDER/)
-  expect(campaignSql).toMatch(/ORDER BY "date" DESC/)
+  const groupBy = (sql: string) => sql.match(/GROUP BY[^\n]*/)![0]
+  expect(groupBy(campaignSql)).toBe('GROUP BY "campaignId"')
+  expect(groupBy(keywordSql)).toBe('GROUP BY "campaignId", "keyword"')
+  expect(groupBy(campaignSql)).not.toContain('campaignName')
+  expect(groupBy(keywordSql)).not.toContain('campaignName')
+  expect(campaignSql).toMatch(/ORDER BY "date" DESC, "id" DESC/)
+  expect(keywordSql).toMatch(/ORDER BY "date" DESC, "id" DESC/)
 })
 
-test('이름이 바뀐 캠페인도 판정 신호는 1개', async () => {
-  const ctx = await run([campaignRow()], [target(100)])
-  expect(ctx.campaigns).toHaveLength(1)
-  expect(ctx.deterministicSignals.filter((s) => s.campaignId === 'c1')).toHaveLength(1)
+test('최신 목표 행의 targetRoas 가 null 이어도 가장 최근의 non-null 목표를 쓴다', async () => {
+  const ctx = await run(
+    [campaignRow()],
+    [target(null), { ...target(300), effectiveDate: new Date('2026-10-01') }]
+  )
+  expect(ctx.deterministicSignals).toEqual([
+    expect.objectContaining({
+      type: 'PAUSE_CAMPAIGN',
+      thresholdValue: 300,
+      appliedRule: '목표 ROAS',
+    }),
+  ])
 })
 
 describe('목표 ROAS 미설정 캠페인', () => {

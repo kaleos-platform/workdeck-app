@@ -92,12 +92,14 @@ function evaluateSignals(
 ): DeterministicSignal[] {
   const signals: DeterministicSignal[] = []
 
-  // 캠페인별 최신 목표 맵 (effectiveDate desc 정렬 → 첫 값이 최신, first-wins)
+  // 캠페인별 목표 ROAS 맵 (effectiveDate desc 정렬 → 가장 최근의 non-null 값, first-wins).
+  // 최신 행이 일예산만 바꾼 행(targetRoas null)이어도 이전 목표를 유지한다.
   const targetMap = new Map<string, { targetRoas: number | null }>()
   for (const t of campaignTargets) {
     if (targetMap.has(t.campaignId)) continue
     const roas = t.targetRoas == null ? null : Number(t.targetRoas)
-    targetMap.set(t.campaignId, { targetRoas: Number.isFinite(roas as number) ? roas : null })
+    if (roas == null || !Number.isFinite(roas)) continue
+    targetMap.set(t.campaignId, { targetRoas: roas })
   }
 
   // 1) 비효율 키워드 → 제거 후보 (이미 통계 유의성 가드 통과한 목록)
@@ -211,7 +213,7 @@ export async function buildAnalysisContext(
     }>
   >`
     SELECT "campaignId",
-      (ARRAY_AGG("campaignName" ORDER BY "date" DESC))[1] AS "campaignName",
+      (ARRAY_AGG("campaignName" ORDER BY "date" DESC, "id" DESC))[1] AS "campaignName",
       SUM("adCost") AS "adCost",
       SUM("impressions") AS "impressions",
       SUM("clicks") AS "clicks",
@@ -260,7 +262,7 @@ export async function buildAnalysisContext(
     }>
   >`
     SELECT "campaignId", "keyword",
-      (ARRAY_AGG("campaignName" ORDER BY "date" DESC))[1] AS "campaignName",
+      (ARRAY_AGG("campaignName" ORDER BY "date" DESC, "id" DESC))[1] AS "campaignName",
       SUM("adCost") AS "adCost",
       SUM("impressions") AS "impressions",
       SUM("clicks") AS "clicks",

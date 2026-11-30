@@ -89,6 +89,17 @@ describe('buildSuggestions', () => {
     expect(out.map((s) => s.target)).toEqual(['b', 'd', 'c', 'a'])
   })
 
+  test('알 수 없는 priority 는 NaN 없이 맨 뒤로 정렬한다', () => {
+    const out = buildSuggestions({
+      deterministicSignals: [
+        signal({ priority: 'WEIRD', target: 'x' }),
+        signal({ priority: 'LOW', target: 'a' }),
+        signal({ priority: 'HIGH', target: 'b' }),
+      ],
+    })
+    expect(out.map((s) => s.target)).toEqual(['b', 'a', 'x'])
+  })
+
   test('신호가 없으면 빈 배열', () => {
     expect(buildSuggestions({})).toEqual([])
   })
@@ -128,6 +139,19 @@ describe('buildReportPayload (리포트 저장 형태 계약)', () => {
         appliedRule: '목표 ROAS',
       })
     )
+  })
+
+  test('최신 목표 행이 null 이어도 이전 non-null 목표가 있으면 미설정이 아니다', () => {
+    const { summary } = buildReportPayload({
+      ...base,
+      campaignTargets: [
+        { campaignId: 'c1', targetRoas: null },
+        { campaignId: 'c1', targetRoas: 300 },
+        { campaignId: 'c2', targetRoas: null },
+      ],
+      deterministicSignals: [],
+    })
+    expect(summary).toContain('목표 미설정 캠페인 1개')
   })
 
   test('(a) 키워드 후보만: 제안 0건 · 후보 2건', () => {

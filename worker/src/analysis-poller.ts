@@ -108,6 +108,8 @@ export interface AnalysisSuggestion {
 }
 
 const PRIORITY_ORDER: Record<Priority, number> = { HIGH: 0, MEDIUM: 1, LOW: 2 }
+// 알 수 없는 priority 는 맨 뒤
+const rank = (p: string) => PRIORITY_ORDER[p as Priority] ?? 3
 
 /** 코드가 산출한 판정 후보를 제안으로 옮긴다. 이미 제거된 키워드는 뺀다. 테스트용으로 export. */
 export function buildSuggestions(ctx: {
@@ -128,7 +130,7 @@ export function buildSuggestions(ctx: {
       appliedRule: String(s.appliedRule),
       ...(s.currentValue != null ? { currentValue: Number(s.currentValue) } : {}),
     }))
-    .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority])
+    .sort((a, b) => rank(a.priority) - rank(b.priority))
 }
 
 /** 저장할 리포트(요약·제안·metadata) 구성 — LLM 없이 컨텍스트만으로 만든다. 테스트용으로 export. */
@@ -139,11 +141,12 @@ export function buildReportPayload(ctx: Record<string, unknown>) {
   const activeRules = (ctx.activeRules as Array<{ id: string }>) ?? []
   const keywordCandidateCount = suggestions.filter((s) => s.type === 'REMOVE_KEYWORD').length
   const campaignSuggestionCount = suggestions.length - keywordCandidateCount
-  // campaignTargets 는 effectiveDate desc — 캠페인별 첫 값이 최신
+  // campaignTargets 는 effectiveDate desc — 가장 최근의 non-null targetRoas 가 현재 목표
   const targets = (ctx.campaignTargets as Array<{ campaignId: string; targetRoas: unknown }>) ?? []
   const latestTarget = new Map<string, unknown>()
   for (const t of targets)
-    if (!latestTarget.has(t.campaignId)) latestTarget.set(t.campaignId, t.targetRoas)
+    if (t.targetRoas != null && !latestTarget.has(t.campaignId))
+      latestTarget.set(t.campaignId, t.targetRoas)
   const noTargetCount = campaigns.filter(
     (c) => latestTarget.get(c.campaignId as string) == null
   ).length
