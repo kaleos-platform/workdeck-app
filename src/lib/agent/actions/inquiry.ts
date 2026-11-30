@@ -181,7 +181,8 @@ async function inquirySlackDetail(
     : '발신 메일함 미연결'
   blocks.push(
     section(
-      `*${escapeMrkdwn(brandName)} · ${escapeMrkdwn(maskEmail(email))} 에게 발송*\n${senderLine}` +
+      // 마스킹 주소의 *** 가 굵게(*…*) 구문을 깨므로 이 줄은 굵게 하지 않는다
+      `${escapeMrkdwn(brandName)} · ${escapeMrkdwn(maskEmail(email))} 에게 발송\n${senderLine}` +
         (priorCount > 0 ? `\n이전 문의 ${priorCount}건 참고` : '')
     )
   )

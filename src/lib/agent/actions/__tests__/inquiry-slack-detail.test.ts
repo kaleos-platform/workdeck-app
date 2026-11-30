@@ -61,6 +61,7 @@ it('분류·요약·마스킹된 수신자·초안 전문·이전 문의 건수�
   expect(all).toContain('미닝랩')
   expect(all).toContain('homepage')
   expect(all).toContain('미닝랩 · k***@gmail.com 에게 발송')
+  expect(all).not.toContain('*미닝랩')
   expect(all).not.toContain('kim@gmail.com')
   expect(all).toContain('이전 문의 2건 참고')
   expect(all).toContain('안녕하세요. 견적 드립니다. &lt;b&gt;')
