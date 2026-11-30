@@ -17,8 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const email = result.user.email
   // 기능 네비만 둔다(권한 있는 메뉴만). 계정 설정은 개인 설정이라 우측 사용자 메뉴로 뺐다.
-  // 의견(FEEDBACK) 화면은 main 미출시(#1692 develop 전용) — 그 릴리스 때 이 필터를 지운다.
-  const navItems = visibleAdminNav(result.user.permissions.filter((p) => p !== 'FEEDBACK'))
+  const navItems = visibleAdminNav(result.user.permissions)
 
   return (
     <div className="flex min-h-screen flex-col">
