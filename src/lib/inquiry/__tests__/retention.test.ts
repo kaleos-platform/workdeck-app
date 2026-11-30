@@ -10,6 +10,7 @@ import {
 
 const p = {
   $queryRaw: jest.fn(),
+  $executeRaw: jest.fn(async () => 0),
   $transaction: jest.fn(),
   inquiryConversation: {
     findFirst: jest.fn(),
@@ -135,6 +136,7 @@ describe('purgeConversation — 조건부 파기', () => {
     })
     // 대화 행 잠금
     expect(p.$queryRaw).toHaveBeenCalledTimes(1)
+    expect(p.$executeRaw).toHaveBeenCalled() // lock_timeout
     // 위치는 tombstone 에만 남는다
     expect(p.inquirySlackTombstone.upsert.mock.calls.map((c) => c[0].create)).toEqual([
       { spaceId: 's1', channelId: 'C1', ts: '1.1' },

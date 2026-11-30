@@ -154,7 +154,8 @@ export async function purgeConversation(
   const collected = await collectCoords(prisma, pre.spaceId, pre)
 
   return prisma.$transaction(async (tx) => {
-    // 같은 대화를 쓰는 경로(발송 게이트·완료 처리)와 직렬화
+    // 같은 대화를 쓰는 경로(발송 게이트·완료 처리)와 직렬화. 오래 잠겨 있으면 3초 뒤 포기(연결을 붙잡지 않음) → 다음 날 재시도
+    await tx.$executeRaw`SET LOCAL lock_timeout = '3s'`
     await tx.$queryRaw`SELECT id FROM "InquiryConversation" WHERE id = ${conversationId} FOR UPDATE`
     const cur = await tx.inquiryConversation.findUnique({
       where: { id: conversationId },
@@ -228,10 +229,6 @@ export async function purgeConversation(
 const errCode = (e: unknown) => (e instanceof Error ? e.name : typeof e)
 
 /**
- * tombstone 의 Slack 메시지를 "삭제했습니다" 한 줄로 바꾼다.
- * 성공·이미 없음이면 행 삭제, 그 밖(설치 해제·권한·네트워크)은 attempts+1 로 남겨 계속 재시도.
- */
-/**
  * 파기 뒤에 게시가 끝나 좌표가 저장된 답장 승인 알림을 지울 목록으로 옮긴다.
  * (파기는 그 시점의 좌표만 모으므로, 진행 중이던 notifyPendingAction 이 나중에 action 행에 좌표를 쓰면 놓친다.)
  */
@@ -261,6 +258,10 @@ async function adoptLatePostedActionCoords() {
   }
 }
 
+/**
+ * tombstone 의 Slack 메시지를 "삭제했습니다" 한 줄로 바꾼다.
+ * 성공·이미 없음이면 행 삭제, 그 밖(설치 해제·권한·네트워크)은 attempts+1 로 남겨 계속 재시도.
+ */
 export async function processTombstones(opts: { coords?: SlackCoord[]; limit?: number } = {}) {
   if (opts.coords && opts.coords.length === 0) return { cleared: 0, remaining: 0 }
   if (!opts.coords) await adoptLatePostedActionCoords()
