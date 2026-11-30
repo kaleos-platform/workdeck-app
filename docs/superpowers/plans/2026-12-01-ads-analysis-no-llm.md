@@ -58,7 +58,7 @@
 - 기존 행의 `metadata.model`·`improvementSuggestions`는 그대로 남는다. 화면은 읽지 않지만 MCP `ads_get_latest_report`는 `metadata`를 그대로 돌려준다(`queries.ts:582-601`). 새 행도 같은 키(`improvementSuggestions: []`)를 둬 형태를 유지하고 `engine`·`rulesApplied`만 더한다.
 - `activeRuleIds`가 없으면 `appliedCount`는 오르지 않는다(`complete/route.ts:62-68`). 서버 변경 불필요.
 - REMOVE_KEYWORD 상한(LLM 때 20개)이 없어진다. 화면·Slack은 이미 빼므로 JSON 크기만 는다. MCP `ads_get_latest_report`는 전부 받는다 → 열린 질문 2.
-- **배포 순서는 상관없다.** `/run`의 `systemPrompt`를 남겨 두므로 구·신 워커 × 구·신 앱 네 조합 모두 동작한다. 새 워커는 `systemPrompt`를 읽지 않는다. 새 앱(UI·data-builder)은 구 워커와도 맞는다(구 워커는 여전히 LLM 경로).
+- **배포 순서: 앱(Vercel, data-builder 집계 수정 포함)을 먼저 배포하고 워커를 나중에 교체한다.** 새 워커가 구 앱의 이름별 분리 집계와 붙으면 중복 신호가 LLM 없이 그대로 저장되기 때문이다. `/run`의 `systemPrompt`를 남겨 두므로 구 워커 × 새 앱은 동작한다. 롤백은 여전히 순서 무관하다.
 - 워커 교체 절차: 운영 체크아웃 `/Users/kaleos/projects/kaleos/workdeck-runner` 갱신 → MCP `ads_get_latest_report`로 PROCESSING 리포트가 없는지 확인(있으면 끝날 때까지 대기) → 바로 `launchctl kickstart -k gui/$(id -u)/ai.workdeck.coupang-worker`. 확인과 재시작 사이에 새 claim이 생겨 PROCESSING에 남으면, 기존 정체 처리(2026-11-24 계획 §절차와 동일)대로 해당 행을 FAILED로 돌리고 다음 주기에 다시 돈다.
 - **배포 전 확인(읽기, 에디 승인 후):** 운영 DB에서 ① `AnalysisSchedule`·최근 30일 `AnalysisReport`가 있는 워크스페이스 목록 ② 그 워크스페이스의 목표 미설정 캠페인 수 ③ 활성 `AnalysisRule` 문장 목록을 뽑아 에디에게 보인다. 규칙이 결정론 기준으로 옮겨야 할 내용이면 그 Space는 전환을 보류하거나 규칙을 코드로 옮기는 후속 작업을 연다. (aml 규칙 2개는 11-24·25 리포트 기준 "0전환 키워드의 캠페인 광고비 비중 1% 초과"·"목표 ROAS 미달"로, 코드 신호의 부분집합이다.)
 
