@@ -158,6 +158,8 @@ origin: .omc/handoffs/2026-11-29-inquiry-deck-brief.md (미닝랩 세션 grill-m
 
 #### 단계 3 구현 메모 (2026-11-30, 코드 대조 결과)
 
+> **2026-11-30 변경**: 아래 1번의 워크덱 공용 env(`GOOGLE_GMAIL_CLIENT_ID/SECRET`)·연결 해제 시 Google revoke는 「Gmail 클라이언트 고객 입력 메모」로 대체됐다(고객이 응대 설정에서 자기 OAuth 클라이언트를 넣음, revoke 안 함).
+
 1. **OAuth = google-marketing 패턴 재사용**: `POST /api/d/inquiry/gmail/install`(Origin = 앱 도메인, ADMIN, `requireAal2`, `createOAuthState('inquiry-gmail', {spaceId, userId, clientId})` + 일회용 nonce 쿠키 path `/api/d/inquiry/gmail`, `googleAuthorizeUrl(..., {includeGrantedScopes:false})`, scope `openid email https://www.googleapis.com/auth/gmail.send`, `prompt=consent`·`access_type=offline`) → `GET /api/d/inquiry/gmail/callback`(state 서명·만료, 현재 사용자 = state.userId, nonce 쿠키 대조·삭제, 콜백 시점 ADMIN·aal2 재확인, state.clientId = 현재 env 클라이언트, `exchangeGoogleCode` 재사용, refresh token 없음·`gmail.send` 미부여 → 저장 거부, 연결 주소는 userinfo(`openid email`)로 확인). 결과는 `/d/inquiry/settings?tab=general&gmail=<connected|denied|error|scope_missing|mfa_required|forbidden|expired>`로 돌려보낸다. 클라이언트는 env `GOOGLE_GMAIL_CLIENT_ID/SECRET`(없으면 503 "Gmail 연동이 설정되지 않았습니다").
 2. **저장**: `InquiryMailbox` upsert(`spaceId+emailAddress`), refresh token은 `encryptPii`(field-crypto), status ACTIVE·lastError null. 재연결은 같은 행을 갱신. 연결 해제 = ADMIN `DELETE`(Google revoke는 시도만, 실패해도 행 삭제), 브랜드 설정 `mailboxId`는 `onDelete: SetNull`이라 자동 해제. 스키마 변경 없음.
 3. **발신 메일함 결정·묶기**: 승인 요청 생성 시 서버가 문의 `brandId` 응대 설정 `mailboxId` → 없으면 공통 설정 `mailboxId`로 결정해 **params `mailboxId`(nullable)에 묶는다**(paramsSchema 확장 — 단계 2 PENDING action 은 운영에 없음). 실행은 params 의 메일함만 쓴다(대체 없음): 없음·삭제됨·`REAUTH_REQUIRED`면 `InquirySendPreRequestError`. 메일함 삭제·재연결과 발송은 `pg_advisory_xact_lock(hashtext('inquiry-mailbox:'||id))`로 직렬화(발송은 shared, 삭제는 exclusive — 발송 중엔 삭제가 기다리고, 삭제 뒤 발송은 행 없음으로 실패). Slack 승인 알림·발송 버튼에 "<브랜드> · <메일함 주소>에서 발송"(미연결이면 "발신 메일함 미연결"). 응대 설정 브랜드 탭에 발신 메일함 Select, 공통 탭에 메일함 목록(주소·상태·[다시 연결]·[연결 해제]) + [Gmail 연결] — 기존 탭 안 카드 추가라 별도 와이어프레임 없이 구현(기존 화면 패턴).
@@ -198,6 +200,7 @@ origin: .omc/handoffs/2026-11-29-inquiry-deck-brief.md (미닝랩 세션 grill-m
 7. **화면**(응대 설정 공통 탭 발송 메일함 카드 — 기존 카드 안 필드 추가): 「Google 연동 정보」 Client ID, Client secret(password, 저장돼 있으면 placeholder "저장됨 — 바꿀 때만 입력"), 승인된 리디렉션 URI 읽기 전용 + [복사], 접이식 안내(Google Cloud 콘솔 → Gmail API 사용 → OAuth 동의 화면: Google Workspace 면 **내부(Internal)** 권장(앱 검증·7일 토큰 만료 없음), 외부면 게시 상태 "프로덕션" → OAuth 클라이언트 ID(웹 애플리케이션)에 위 URI 등록 → ID·Secret 붙여넣기), [저장](fetchWithMfa). 정보가 없으면 [Gmail 연결] 비활성 + 안내. clientId 변경 시 확인창("연결된 메일함은 다시 연결해야 합니다"). 연결 해제 확인창에 직접 철회 안내.
 8. **테스트**: 2~7 각 규칙 + callback 외부 요청 뒤 clientId 교체 경합(저장 거부), 발송 시 issuedClientId 불일치 차단, secret 암호문이 v1 형식(운영 env 흉내)·변조 시 복호화 실패, revoke 미호출.
 9. **Codex 검토(2026-11-30, 메모 대상, needs-attention)**: 지적 5건(high 4·medium 1) — 반영 5(1·3·4·5번 수정).
+10. **구현 후 리뷰(2026-11-30)**: Codex 브랜치 리뷰 P2 1(옛 pii 암호문 메일함 행의 재암호화) — 해당 행 없음 확인(운영은 OAuth 경로 미배포, dev 0행)으로 조치 불필요. opus 보안 리뷰 위험 LOW·P0~P2 0, P3 3 반영(저장 오류 처리·secret 길이 경계·복호화 실패 로그), 참고: 연결 해제 뒤 Google 쪽 토큰은 고객이 직접 철회해야 함.
 
 ### 단계 4 — AML 시범 10건·전환
 
