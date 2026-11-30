@@ -45,6 +45,10 @@ export async function getSubscriptionAccessOverview(
     prisma.billingDeckProduct.findMany({ orderBy: { name: 'asc' } }),
   ])
   return {
+    // 준비중 업무 — 어드민 「시범 켜기」 대상
+    closedDecks: products
+      .filter((product) => product.isActive && !product.released)
+      .map((product) => ({ id: product.id, name: product.name, pricingMode: product.pricingMode })),
     spaces: spaces.map((space) => ({
       id: space.id,
       name: space.name,
