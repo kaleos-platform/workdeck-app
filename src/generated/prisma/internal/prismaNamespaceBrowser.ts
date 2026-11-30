@@ -241,7 +241,8 @@ export const ModelName = {
   InquiryMailbox: 'InquiryMailbox',
   InquiryConversation: 'InquiryConversation',
   InquiryMessage: 'InquiryMessage',
-  InquirySlackTombstone: 'InquirySlackTombstone'
+  InquirySlackTombstone: 'InquirySlackTombstone',
+  TrialNoticeLog: 'TrialNoticeLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3545,6 +3546,20 @@ export const InquirySlackTombstoneScalarFieldEnum = {
 } as const
 
 export type InquirySlackTombstoneScalarFieldEnum = (typeof InquirySlackTombstoneScalarFieldEnum)[keyof typeof InquirySlackTombstoneScalarFieldEnum]
+
+
+export const TrialNoticeLogScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  deckAppId: 'deckAppId',
+  kind: 'kind',
+  trialEndsAt: 'trialEndsAt',
+  userId: 'userId',
+  sentAt: 'sentAt',
+  createdAt: 'createdAt'
+} as const
+
+export type TrialNoticeLogScalarFieldEnum = (typeof TrialNoticeLogScalarFieldEnum)[keyof typeof TrialNoticeLogScalarFieldEnum]
 
 
 export const SortOrder = {

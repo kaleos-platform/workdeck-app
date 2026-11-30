@@ -2125,6 +2125,23 @@ export type EnumInquiryMessageChannelWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumInquiryMessageChannelFilter<$PrismaModel>
 }
 
+export type EnumTrialNoticeKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.TrialNoticeKind | Prisma.EnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.TrialNoticeKind[] | Prisma.ListEnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TrialNoticeKind[] | Prisma.ListEnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTrialNoticeKindFilter<$PrismaModel> | $Enums.TrialNoticeKind
+}
+
+export type EnumTrialNoticeKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TrialNoticeKind | Prisma.EnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.TrialNoticeKind[] | Prisma.ListEnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TrialNoticeKind[] | Prisma.ListEnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTrialNoticeKindWithAggregatesFilter<$PrismaModel> | $Enums.TrialNoticeKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTrialNoticeKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTrialNoticeKindFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -4180,6 +4197,23 @@ export type NestedEnumInquiryMessageChannelWithAggregatesFilter<$PrismaModel = n
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumInquiryMessageChannelFilter<$PrismaModel>
   _max?: Prisma.NestedEnumInquiryMessageChannelFilter<$PrismaModel>
+}
+
+export type NestedEnumTrialNoticeKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.TrialNoticeKind | Prisma.EnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.TrialNoticeKind[] | Prisma.ListEnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TrialNoticeKind[] | Prisma.ListEnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTrialNoticeKindFilter<$PrismaModel> | $Enums.TrialNoticeKind
+}
+
+export type NestedEnumTrialNoticeKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TrialNoticeKind | Prisma.EnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.TrialNoticeKind[] | Prisma.ListEnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TrialNoticeKind[] | Prisma.ListEnumTrialNoticeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTrialNoticeKindWithAggregatesFilter<$PrismaModel> | $Enums.TrialNoticeKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTrialNoticeKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTrialNoticeKindFilter<$PrismaModel>
 }
 
 
