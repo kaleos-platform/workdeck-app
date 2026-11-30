@@ -258,7 +258,7 @@ describe('notifyPendingAction — 반환값·reviewUrl·slackChannelKind', () =>
     })
     afterEach(() => unregister())
 
-    test('reviewUrl 값이 나오면 [수정] URL 버튼이 추가되고 inquiry 채널로 간다', async () => {
+    test('reviewUrl 값이 나오면 웹 버튼이 그 화면으로 가고(버튼 1개) inquiry 채널로 간다', async () => {
       mockPrisma.spaceSlackChannel.findFirst.mockImplementation(
         async ({ where }: { where: { kind: string } }) =>
           where.kind === 'inquiry' ? { channelId: 'CINQ' } : { channelId: 'CAPP' }
@@ -268,8 +268,9 @@ describe('notifyPendingAction — 반환값·reviewUrl·slackChannelKind', () =>
 
       await notifyPendingAction('act-1')
       expect(JSON.parse(String(fetchMock.mock.calls[0][1].body)).channel).toBe('CINQ')
-      const review = actionsOf(fetchMock).find((e) => e.action_id === 'agent_action_open_review')!
-      expect(review.url).toContain('/d/inquiry/c/c1')
+      const links = actionsOf(fetchMock).filter((e) => typeof e.url === 'string')
+      expect(links).toHaveLength(1)
+      expect(links[0]!.url).toContain('/d/inquiry/c/c1')
     })
 
     test('inquiry 채널이 없으면 approvals 로 폴백', async () => {

@@ -175,23 +175,17 @@ export async function notifyPendingAction(actionId: string): Promise<NotifyPendi
           },
           {
             type: 'button',
-            text: { type: 'plain_text', text: '웹에서 보기', emoji: true },
-            action_id: 'agent_action_open_web',
             // 전용 확인 화면이 있는 액션은 그 화면으로(전문 확인·수정이 거기서 된다)
+            text: {
+              type: 'plain_text',
+              text: hints.reviewPath ? '웹에서 확인·수정' : '웹에서 보기',
+              emoji: true,
+            },
+            action_id: 'agent_action_open_web',
             url: buildAppUrl(
               hints.reviewPath ?? `/approvals?spaceId=${action.spaceId}&action=${action.id}`
             ),
           },
-          ...(hints.reviewPath
-            ? [
-                {
-                  type: 'button',
-                  text: { type: 'plain_text', text: '수정', emoji: true },
-                  action_id: 'agent_action_open_review',
-                  url: buildAppUrl(hints.reviewPath),
-                },
-              ]
-            : []),
         ],
       },
     ]

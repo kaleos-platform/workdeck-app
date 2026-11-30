@@ -145,6 +145,7 @@ origin: .omc/handoffs/2026-11-29-inquiry-deck-brief.md (미닝랩 세션 grill-m
 11. **제출 라우트 `maxDuration = 60`**: `after()`의 AI·Slack 시간이 제출 함수 시간에 포함된다.
 12. **보충 질문 상한(Space 200·폼 100/일)은 상수**로 두고 Space 설정 조정은 필요할 때 추가.
 13. **Codex 검토(2026-11-30, 메모 대상 1회, needs-attention)**: 지적 5건 — 반영 5(3·4·7·8·10 항목 수정), 보류 0.
+14. **구현 후 리뷰 반영(2026-11-30)**: Codex 브랜치 리뷰 3건(cron 배치 고착·승인 요청 실패 복구) 반영. opus 코드 리뷰 P2 4·P3 6, 보안 리뷰 High 1·Medium 2·Low 4 → Slack 승인 알림에 초안 전문·마스킹 수신자(`slackDetailBlocks`), `/approvals`에서 전용 화면이 있는 웹 확인 액션 승인 차단, 링크·이메일·전화 결정적 경고, 이전 문의도 비신뢰 블록, 분석 시도권 리스 `triageClaimedAt`(마이그레이션 추가), 최신 초안·연결 action만 실행, 재생성 60초 제한, 웹 즉시 승인 Slack 알림 생략. 보류: 보충 질문 하루 예산 외부 소진(기능 중단만, 비용 상한 유지), Slack 본문 파기는 보관 cron(단계 4 선행 조건)에서.
 
 ### 단계 3 — Gmail 연결·발송
 
