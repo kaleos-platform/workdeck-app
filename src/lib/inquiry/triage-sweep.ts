@@ -138,6 +138,11 @@ export async function runInquiryTriageSweep(now = new Date()) {
     reopened += r.count
   }
 
+  // 6) 보충 질문 호출 기록 90일 지난 행 삭제(하루 여러 번 돌아도 무해)
+  await prisma.inquiryFollowupLog.deleteMany({
+    where: { createdAt: { lt: new Date(t - 90 * 24 * 60 * MIN) } },
+  })
+
   return {
     triageFailed: failed.count,
     triageRetried: pending.length,

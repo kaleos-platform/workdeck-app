@@ -21,6 +21,7 @@ import { prisma } from '@/lib/prisma'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { hashIp } from '@/lib/sc/utm'
 import { buildInquiryContact } from '@/lib/inquiry/pii'
+import { loadRequiredInfo } from '@/lib/inquiry/brand-setting'
 import {
   detectFormSpam,
   isConsecutiveSubmit,
@@ -176,6 +177,23 @@ export async function submitInquiry(args: {
   })
   const userAgent = args.headers.get('user-agent')?.slice(0, 300) || null
 
+  // 보충 질문 답 — 브랜드 응대 설정 requiredInfo 의 id 만 인정(모르는 id·빈 답·중복은 버림).
+  // 스팸 신호가 이미 있으면 어차피 저장하지 않으므로 조회도 생략한다.
+  const followup: { id: string; label: string; question: string; answer: string }[] = []
+  if (!signalReason && args.input.followup?.length) {
+    const byId = new Map((await loadRequiredInfo(form.spaceId, form.brandId)).map((i) => [i.id, i]))
+    for (const f of args.input.followup) {
+      const item = byId.get(f.id)
+      if (!item || !f.answer || followup.some((x) => x.id === f.id)) continue
+      followup.push({
+        id: f.id,
+        label: item.label,
+        question: item.publicQuestion,
+        answer: f.answer,
+      })
+    }
+  }
+
   return prisma.$transaction(async (tx): Promise<SubmitResult> => {
     await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${`inquiry-submit:${form.id}:${ipHash}`}))`
 
@@ -226,6 +244,7 @@ export async function submitInquiry(args: {
       : {
           company: companyValue ?? null,
           answers: checked.answers,
+          ...(followup.length ? { followup } : {}),
           ...(overHourlyCap ? { aiSkipped: 'form_hourly_cap' } : {}),
         }
 

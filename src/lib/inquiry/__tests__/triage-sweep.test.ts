@@ -4,6 +4,7 @@ import { runInquiryTriageSweep } from '../triage-sweep'
 const p = {
   inquiryConversation: { updateMany: jest.fn(), findMany: jest.fn(), update: jest.fn() },
   inquiryMessage: { findMany: jest.fn() },
+  inquiryFollowupLog: { deleteMany: jest.fn() },
   agentPendingAction: { findUnique: jest.fn(), findMany: jest.fn() },
 }
 jest.mock('@/lib/prisma', () => ({
@@ -40,6 +41,7 @@ beforeEach(() => {
   p.inquiryConversation.findMany.mockResolvedValue([])
   p.inquiryMessage.findMany.mockResolvedValue([])
   p.agentPendingAction.findMany.mockResolvedValue([])
+  p.inquiryFollowupLog.deleteMany.mockResolvedValue({ count: 0 })
 })
 
 it('3회 시도한 PENDING 은 FAILED, SENDING 5분 초과는 UNKNOWN', async () => {

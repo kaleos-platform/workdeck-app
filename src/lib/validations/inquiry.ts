@@ -6,6 +6,7 @@ import { z } from 'zod'
 export const MAX_INQUIRY_QUESTIONS = 8
 export const INQUIRY_BODY_MAX = 5000
 export const INQUIRY_NAME_MAX = 100
+export const INQUIRY_FOLLOWUP_ANSWER_MAX = 1000
 
 const toggle = z.object({ enabled: z.boolean(), required: z.boolean() })
 
@@ -85,9 +86,74 @@ export const publicInquirySubmissionSchema = z.object({
     .refine((v) => Object.keys(v).length <= MAX_INQUIRY_QUESTIONS)
     .optional(),
   source: inquirySourceSchema.optional(),
+  // 보충 질문 답(최대 3개) — id 는 브랜드 응대 설정 requiredInfo 와 submit 에서 대조
+  followup: z
+    .array(
+      z.object({
+        id: z.string().max(40),
+        answer: z.string().trim().max(INQUIRY_FOLLOWUP_ANSWER_MAX),
+      })
+    )
+    .max(3)
+    .optional(),
   // 스팸 신호 — 화면이 채워 보낸다
   website: z.string().max(500).optional(), // 숨은 함정 입력칸(사람은 비워 둔다)
   token: z.string().max(200).optional(), // 폼 렌더 시각 서명 토큰
 })
 
 export type PublicInquirySubmission = z.infer<typeof publicInquirySubmissionSchema>
+
+// 보충 질문 요청 — 본문은 5,000자까지 받고 서버가 2,000자로 자른다(거부하지 않음)
+export const publicFollowupSchema = z.object({
+  body: z.string().trim().max(INQUIRY_BODY_MAX),
+  website: z.string().max(500).optional(),
+  token: z.string().max(200).optional(),
+})
+export type PublicFollowupRequest = z.infer<typeof publicFollowupSchema>
+
+// ─── 응대 설정 (관리 API) ─────────────────────────────────────────────────────
+
+export const MAX_INQUIRY_CATEGORIES = 30
+
+export const updateInquirySettingsSchema = z
+  .object({
+    aiEnabled: z.boolean(),
+    rawRetentionMonths: z.union([z.literal(3), z.literal(6), z.literal(12)]),
+    // key 는 기존 분류만 보낼 수 있고, 없으면 서버가 만든다. 목록에서 빠진 기존 분류는 비활성으로 남는다
+    categories: z
+      .array(
+        z.object({
+          key: z.string().min(1).max(40).optional(),
+          label: z.string().trim().min(1).max(30),
+          active: z.boolean(),
+        })
+      )
+      .max(MAX_INQUIRY_CATEGORIES),
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, { message: '변경할 값이 없습니다' })
+
+export const updateBrandSettingSchema = z.object({
+  brandId: z.string().min(1).max(64).nullable(),
+  knowledgeMd: z.string().max(20_000).optional(),
+  replyTemplateMd: z.string().max(5_000).optional(),
+  signatureMd: z.string().max(1_000).optional(),
+  // id 는 기존 항목만 보낼 수 있고, 없으면 서버가 만든다
+  requiredInfo: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(40).optional(),
+        kind: z.string().trim().min(1).max(30),
+        label: z.string().trim().min(1).max(100),
+        publicQuestion: z.string().trim().min(1).max(200),
+      })
+    )
+    .max(15)
+    .optional(),
+})
+
+// ─── 대화 조작 ────────────────────────────────────────────────────────────────
+
+export const updateConversationCategorySchema = z.object({ category: z.string().min(1).max(40) })
+export const resolveConversationSchema = z.object({ note: z.string().trim().min(1).max(200) })
+export const webReplySchema = z.object({ body: z.string().trim().min(1).max(10_000) })
