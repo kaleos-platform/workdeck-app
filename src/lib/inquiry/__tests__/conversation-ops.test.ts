@@ -8,7 +8,7 @@ import {
 
 const p = {
   inquiryConversation: { findFirst: jest.fn(), updateMany: jest.fn() },
-  inquiryMessage: { findMany: jest.fn(), create: jest.fn() },
+  inquiryMessage: { findMany: jest.fn(), create: jest.fn(), findFirst: jest.fn(async () => null) },
   agentPendingAction: { findMany: jest.fn() },
   $transaction: jest.fn(),
 }

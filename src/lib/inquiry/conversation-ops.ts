@@ -8,6 +8,7 @@ import { decideAction } from '@/lib/agent/actions/decide'
 import { rejectPendingReplies } from '@/lib/inquiry/reply-actions'
 import { ToolUserError } from '@/lib/agent/tools/errors'
 import {
+  customerTextOf,
   findUnsupportedFigures,
   findUnsupportedLinks,
   linkKnowledgeOf,
@@ -137,8 +138,19 @@ export async function sendWebReply(
   const brand = await loadBrandSetting(spaceId, conv.brandId)
   const knowledge = brand?.knowledgeMd ?? ''
   // 사람이 직접 쓴 본문이라 경고는 표시용 — 웹 발송은 webReviewed 라 막히지 않는다(실행 시 재계산과 같은 값이 aiMeta 에 남는다)
+  const inbound = await prisma.inquiryMessage.findFirst({
+    where: { conversationId: id, direction: 'INBOUND' },
+    orderBy: { createdAt: 'asc' },
+    select: { bodyText: true, aiMeta: true },
+  })
+  const customerText = inbound
+    ? customerTextOf({
+        body: inbound.bodyText,
+        aiMeta: (inbound.aiMeta ?? {}) as Record<string, unknown>,
+      })
+    : ''
   const warnings = [
-    ...findUnsupportedFigures(body, knowledge),
+    ...findUnsupportedFigures(body, knowledge, customerText),
     ...findUnsupportedLinks(body, linkKnowledgeOf(brand)),
   ]
   const message = await prisma.$transaction(async (tx) => {
