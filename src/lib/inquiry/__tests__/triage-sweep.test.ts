@@ -192,12 +192,17 @@ it('유효 action 100건이 앞에 있어도 끝난 action 의 DRAFT_READY 는 N
     { payload: { conversationId: 'c1', messageId: 'm1' } },
     { payload: { conversationId: 'c2', messageId: 'old' } }, // 다시 만든 초안 — 건드리지 않음
   ])
-  p.inquiryConversation.findUnique.mockImplementation(
-    async ({ where }: { where: { id: string } }) => ({
-      status: 'DRAFT_READY',
-      sendState: 'IDLE',
-      messages: [{ id: where.id === 'c1' ? 'm1' : 'm2', pendingActionId: 'a' }],
-    })
+  // 대화는 id IN 한 번으로 조회한다
+  p.inquiryConversation.findMany.mockImplementation(
+    async ({ where }: { where: { id?: { in: string[] } } }) =>
+      where.id
+        ? where.id.in.map((id) => ({
+            id,
+            status: 'DRAFT_READY',
+            sendState: 'IDLE',
+            messages: [{ id: id === 'c1' ? 'm1' : 'm2', pendingActionId: 'a' }],
+          }))
+        : []
   )
   p.inquiryConversation.updateMany.mockResolvedValue({ count: 1 })
   const r = await runInquiryTriageSweep()
@@ -205,6 +210,34 @@ it('유효 action 100건이 앞에 있어도 끝난 action 의 DRAFT_READY 는 N
   const q = p.agentPendingAction.findMany.mock.calls[0][0]
   expect(q.where.status).toEqual({ in: ['EXPIRED', 'REJECTED', 'FAILED'] })
   expect(q.where.updatedAt.gte).toBeInstanceOf(Date)
+  // 대화 조회는 개별 findUnique 가 아니라 id IN 한 번
+  expect(p.inquiryConversation.findUnique).not.toHaveBeenCalled()
+  const idQueries = p.inquiryConversation.findMany.mock.calls.filter((c) => c[0].where.id)
+  expect(idQueries).toHaveLength(1)
+  expect(idQueries[0][0].where.id.in.sort()).toEqual(['c1', 'c2'])
+})
+
+it('분석 재시도·FAILED 전환은 시도권 리스(2분)가 끝난 건만 대상', async () => {
+  const now = new Date('2026-11-30T12:00:00Z')
+  convQueries({ pending: [] })
+  await runInquiryTriageSweep(now)
+  const lease = {
+    OR: [{ triageClaimedAt: null }, { triageClaimedAt: { lt: new Date(now.getTime() - 120_000) } }],
+  }
+  expect(p.inquiryConversation.updateMany.mock.calls[0][0].where).toMatchObject(lease)
+  const pendingWhere = p.inquiryConversation.findMany.mock.calls
+    .map((c) => c[0].where)
+    .find((w) => w.triageState === 'PENDING')
+  expect(pendingWhere).toMatchObject(lease)
+})
+
+it('Slack 재시도 INBOUND 조회는 가장 오래된 메시지를 고른다', async () => {
+  convQueries({ notify: [[]] })
+  await runInquiryTriageSweep()
+  const q = p.inquiryConversation.findMany.mock.calls
+    .map((c) => c[0])
+    .find((x) => x.where.triageState?.in)
+  expect(q.select.messages.orderBy).toEqual({ createdAt: 'asc' })
 })
 
 describe('승인 요청 생성 실패 복구', () => {

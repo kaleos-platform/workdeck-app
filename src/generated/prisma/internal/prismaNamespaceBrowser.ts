@@ -3500,6 +3500,7 @@ export const InquiryConversationScalarFieldEnum = {
   notifiedAt: 'notifiedAt',
   triageState: 'triageState',
   triageAttempts: 'triageAttempts',
+  triageClaimedAt: 'triageClaimedAt',
   replyCycle: 'replyCycle',
   sendState: 'sendState',
   sendLockActionId: 'sendLockActionId',

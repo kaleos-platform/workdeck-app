@@ -28,6 +28,8 @@ jest.mock('../brand-setting', () => ({
 }))
 jest.mock('../ai-triage', () => ({
   findUnsupportedFigures: jest.requireActual('../ai-triage').findUnsupportedFigures,
+  findUnsupportedLinks: jest.requireActual('../ai-triage').findUnsupportedLinks,
+  linkKnowledgeOf: jest.requireActual('../ai-triage').linkKnowledgeOf,
 }))
 
 const rejected = { status: 200, outcome: { ok: false, status: 'REJECTED' } }
@@ -54,6 +56,18 @@ beforeEach(() => {
   p.inquiryMessage.create.mockResolvedValue({ id: 'm-new' })
   setConv()
   setPending([])
+})
+
+describe('웹 수정 발송 — 링크 경고', () => {
+  test('근거 없는 URL 은 missingInfo 에 담기지만 웹 발송(webReviewed 승인)은 막히지 않는다', async () => {
+    propose.mockResolvedValue({ actionId: 'a-new' })
+    decide.mockResolvedValueOnce({ status: 200, outcome: { ok: true, status: 'EXECUTED' } })
+    const r = await sendWebReply('s1', 'c1', 'u1', '자세한 내용은 https://evil.example 참고')
+    const data = p.inquiryMessage.create.mock.calls[0]![0].data
+    expect(data.aiMeta.missingInfo).toEqual(['근거 없는 링크: https://evil.example'])
+    expect(decide).toHaveBeenCalledWith('u1', 'a-new', 'approve', { webReviewed: true })
+    expect(r).toMatchObject({ ok: true, outcome: 'SENT' })
+  })
 })
 
 describe('웹 수정 발송(supersede)', () => {
@@ -89,6 +103,8 @@ describe('웹 수정 발송(supersede)', () => {
         source: 'WEB',
         requesterUserId: 'u1',
         actor: { type: 'user', id: 'u1' },
+        // 곧바로 웹 승인되므로 Slack 승인 카드는 만들지 않는다
+        skipNotify: true,
       })
     )
     expect(decide).toHaveBeenNthCalledWith(2, 'u1', 'a-new', 'approve', { webReviewed: true })

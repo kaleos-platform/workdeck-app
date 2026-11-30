@@ -5526,8 +5526,10 @@ model InquiryConversation {
   notifyAttempts Int       @default(0)
   notifiedAt     DateTime?
 
-  triageState    InquiryTriageState @default(PENDING)
-  triageAttempts Int                @default(0)
+  triageState     InquiryTriageState @default(PENDING)
+  triageAttempts  Int                @default(0)
+  // 분석 시도권 획득 시각 — cron 이 진행 중인 시도(2분 리스)를 가로채지 않게 한다
+  triageClaimedAt DateTime?
 
   replyCycle       Int              @default(0)
   sendState        InquirySendState @default(IDLE)

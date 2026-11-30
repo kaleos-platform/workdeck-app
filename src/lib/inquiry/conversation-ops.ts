@@ -5,12 +5,18 @@
  */
 import { prisma } from '@/lib/prisma'
 import { decideAction } from '@/lib/agent/actions/decide'
+import { rejectPendingReplies } from '@/lib/inquiry/reply-actions'
 import { ToolUserError } from '@/lib/agent/tools/errors'
-import { findUnsupportedFigures } from '@/lib/inquiry/ai-triage'
+import {
+  findUnsupportedFigures,
+  findUnsupportedLinks,
+  linkKnowledgeOf,
+} from '@/lib/inquiry/ai-triage'
 import { loadBrandSetting } from '@/lib/inquiry/brand-setting'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import { proposeInquiryReply } from '@/lib/inquiry/reply'
 import { sha256Hex } from '@/lib/inquiry/reply-rules'
+import { SLACK_ALREADY_APPROVED } from '@/lib/inquiry/slack-approved'
 
 export type OpResult<T = object> =
   | ({ ok: true } & T)
@@ -21,32 +27,7 @@ const fail = (status: number, message: string): { ok: false; status: number; mes
   message,
 })
 
-export const SLACK_ALREADY_APPROVED =
-  'Slack에서 이미 승인되었거나 처리 중이라 수정 발송할 수 없습니다'
-
-/** 이 대화 답장 초안에 연결된 PENDING action id (만료 전·후 무관, 상태만 PENDING) */
-export async function pendingReplyActionIds(conversationId: string): Promise<string[]> {
-  const drafts = await prisma.inquiryMessage.findMany({
-    where: { conversationId, direction: 'OUTBOUND_DRAFT', pendingActionId: { not: null } },
-    select: { pendingActionId: true },
-  })
-  const ids = drafts.map((d) => d.pendingActionId!).filter(Boolean)
-  if (!ids.length) return []
-  const rows = await prisma.agentPendingAction.findMany({
-    where: { id: { in: ids }, status: 'PENDING' },
-    select: { id: true },
-  })
-  return rows.map((r) => r.id)
-}
-
-/** PENDING 답장 action 전부 거절. 하나라도 거절 못 하면(이미 승인·실행 중) false */
-async function rejectPendingReplies(conversationId: string, userId: string): Promise<boolean> {
-  for (const id of await pendingReplyActionIds(conversationId)) {
-    const res = await decideAction(userId, id, 'reject')
-    if (res.outcome?.status !== 'REJECTED') return false
-  }
-  return true
-}
+export { SLACK_ALREADY_APPROVED }
 
 export async function setCategory(
   spaceId: string,
@@ -153,7 +134,13 @@ export async function sendWebReply(
   if (!(await rejectPendingReplies(id, userId))) return fail(409, SLACK_ALREADY_APPROVED)
 
   // ② 새 초안 메시지(본문 그대로) — 수치 대조는 응대 지식 기준
-  const knowledge = (await loadBrandSetting(spaceId, conv.brandId))?.knowledgeMd ?? ''
+  const brand = await loadBrandSetting(spaceId, conv.brandId)
+  const knowledge = brand?.knowledgeMd ?? ''
+  // 사람이 직접 쓴 본문이라 경고는 표시용 — 웹 발송은 webReviewed 라 막히지 않는다(실행 시 재계산과 같은 값이 aiMeta 에 남는다)
+  const warnings = [
+    ...findUnsupportedFigures(body, knowledge),
+    ...findUnsupportedLinks(body, linkKnowledgeOf(brand)),
+  ]
   const message = await prisma.$transaction(async (tx) => {
     await tx.inquiryConversation.updateMany({
       where: { id, status: 'NEEDS_REPLY' },
@@ -166,7 +153,7 @@ export async function sendWebReply(
         channel: 'EMAIL',
         bodyText: body,
         bodySha256: sha256Hex(body),
-        aiMeta: { source: 'web', missingInfo: findUnsupportedFigures(body, knowledge) },
+        aiMeta: { source: 'web', missingInfo: warnings },
         createdBy: userId,
       },
       select: { id: true },
@@ -183,6 +170,7 @@ export async function sendWebReply(
       actor: { type: 'user', id: userId },
       source: 'WEB',
       requesterUserId: userId,
+      skipNotify: true, // 곧바로 아래 ④에서 웹 승인 — Slack 카드를 만들었다가 바로 닫지 않는다
     })
     actionId = proposed.actionId
   } catch (err) {

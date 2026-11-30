@@ -19,13 +19,24 @@ const latestDraft = {
   select: { id: true, pendingActionId: true },
 }
 const DAY = 24 * 60 * MIN
+/** 분석 시도권 리스 — 이 시간 안에 획득된 시도는 진행 중으로 보고 cron 이 건드리지 않는다 */
+const TRIAGE_LEASE_MS = 2 * MIN
 
 export async function runInquiryTriageSweep(now = new Date()) {
   const t = now.getTime()
 
-  // 1) 3회 시도하고도 PENDING 인 건은 실패 처리
+  // 시도권 리스가 끝났거나 한 번도 획득하지 않은 건만 cron 대상
+  const leaseExpired = {
+    OR: [{ triageClaimedAt: null }, { triageClaimedAt: { lt: new Date(t - TRIAGE_LEASE_MS) } }],
+  }
+
+  // 1) 3회 시도하고도 PENDING 인 건은 실패 처리(마지막 시도가 진행 중이면 리스가 끝난 뒤에)
   const failed = await prisma.inquiryConversation.updateMany({
-    where: { triageState: 'PENDING', triageAttempts: { gte: TRIAGE_MAX_ATTEMPTS } },
+    where: {
+      triageState: 'PENDING',
+      triageAttempts: { gte: TRIAGE_MAX_ATTEMPTS },
+      ...leaseExpired,
+    },
     data: { triageState: 'FAILED' },
   })
 
@@ -35,6 +46,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
       triageState: 'PENDING',
       triageAttempts: { lt: TRIAGE_MAX_ATTEMPTS },
       createdAt: { lt: new Date(t - 2 * MIN) },
+      ...leaseExpired,
     },
     orderBy: { createdAt: 'asc' },
     take: BATCH,
@@ -124,7 +136,12 @@ export async function runInquiryTriageSweep(now = new Date()) {
       id: true,
       status: true,
       notifyAttempts: true,
-      messages: { where: { direction: 'INBOUND' }, take: 1, select: { aiMeta: true } },
+      messages: {
+        where: { direction: 'INBOUND' },
+        orderBy: { createdAt: 'asc' },
+        take: 1,
+        select: { aiMeta: true },
+      },
     },
   })
   let notified = 0
@@ -199,17 +216,26 @@ export async function runInquiryTriageSweep(now = new Date()) {
     take: 200,
     select: { payload: true },
   })
-  let reopened = 0
-  for (const a of ended) {
+  const endedRefs = ended.flatMap((a) => {
     const { conversationId, messageId } = (a.payload ?? {}) as {
       conversationId?: unknown
       messageId?: unknown
     }
-    if (typeof conversationId !== 'string' || typeof messageId !== 'string') continue
-    const conv = await prisma.inquiryConversation.findUnique({
-      where: { id: conversationId },
-      select: { status: true, sendState: true, messages: latestDraft },
-    })
+    return typeof conversationId === 'string' && typeof messageId === 'string'
+      ? [{ conversationId, messageId }]
+      : []
+  })
+  // 대화는 한 번에 조회한다(action 마다 개별 조회하지 않는다)
+  const endedConvs = endedRefs.length
+    ? await prisma.inquiryConversation.findMany({
+        where: { id: { in: [...new Set(endedRefs.map((r) => r.conversationId))] } },
+        select: { id: true, status: true, sendState: true, messages: latestDraft },
+      })
+    : []
+  const convById = new Map(endedConvs.map((c) => [c.id, c]))
+  let reopened = 0
+  for (const { conversationId, messageId } of endedRefs) {
+    const conv = convById.get(conversationId)
     // 그 메시지가 대화의 최신 초안이고 아직 DRAFT_READY 일 때만(다시 만든 초안은 건드리지 않는다)
     if (!conv || conv.status !== 'DRAFT_READY' || conv.sendState !== 'IDLE') continue
     if (conv.messages[0]?.id !== messageId) continue
@@ -217,6 +243,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
       where: { id: conversationId, status: 'DRAFT_READY' },
       data: { status: 'NEEDS_REPLY' },
     })
+    if (r.count === 1) convById.delete(conversationId) // 같은 대화를 두 번 세지 않는다
     reopened += r.count
   }
 
