@@ -77,30 +77,32 @@ export function buildTrialNoticeEmail(input: {
   const { kind, deckName, spaceName, trialEndsAt, url } = input
   const until = formatTrialUntil(trialEndsAt)
   const retention = retentionUntil(trialEndsAt)
+  const soon = kind === 'ENDING_SOON'
+  // 마지막 이용일 — 종료 시각은 exclusive 라 1ms 앞의 KST 날짜
+  const lastDay = formatKstMonthDay(trialEndsAt.getTime() - 1)
   const rows: Array<[string, string]> = [
     ['업무', deckName],
     ['작업 공간', spaceName],
-    ['체험 종료', until],
+    soon ? ['체험 종료', until] : ['체험 종료일', lastDay],
   ]
-  const soon = kind === 'ENDING_SOON'
-  const title = soon ? `${deckName} 체험이 곧 끝납니다` : `${deckName} 이용이 잠겼습니다`
+  const title = soon ? `${deckName} 체험이 곧 끝납니다` : `${deckName} 무료 체험이 종료되었습니다`
   const subject = soon
     ? `[워크덱] ${deckName} 무료 체험이 곧 끝납니다 (${until})`
-    : `[워크덱] ${deckName} 이용이 잠겼습니다`
+    : `[워크덱] ${title}`
   const preheader = soon
     ? `구독하면 ${deckName} 업무를 끊김 없이 계속 쓸 수 있습니다.`
-    : `입력한 데이터는 ${retention}까지 보관합니다. 구독하면 바로 다시 쓸 수 있습니다.`
+    : `입력한 데이터는 ${retention}까지 보관합니다. 구독하면 바로 이어서 쓸 수 있습니다.`
   const lead = soon
     ? `${spaceName}의 ${deckName} 무료 체험은 ${until} 이용할 수 있습니다. 계속 쓰려면 그 전에 구독을 시작해 주세요.`
-    : `${spaceName}의 ${deckName} 업무는 무료 체험이 끝나 지금은 잠겨 있습니다.`
+    : `${spaceName}의 ${deckName} 무료 체험이 ${lastDay}에 종료되어, 지금은 이용할 수 없습니다.`
   const detail = soon
     ? `지금 구독해도 남은 체험 기간은 그대로 쓰고, 첫 결제는 ${formatKstMonthDay(new Date(firstChargeAfterTrial(trialEndsAt)).getTime())}에 진행됩니다.`
-    : `입력한 데이터는 ${retention}까지 보관한 뒤 삭제합니다. 그 전에 구독하면 바로 다시 쓸 수 있습니다.`
-  const button = soon ? '구독하고 계속 쓰기' : '구독하고 다시 쓰기'
+    : `입력한 데이터는 ${retention}까지 보관한 뒤 삭제합니다. 그 전에 구독하면 바로 이어서 쓸 수 있습니다.`
+  const button = '구독하고 계속 쓰기'
   const footer = [
     ...(soon
       ? [
-          `구독하지 않으면 ${formatLockFrom(trialEndsAt)} 이 업무는 잠기고, 입력한 데이터는 ${retention}까지 30일간 보관한 뒤 삭제합니다. 그 안에 구독하면 그대로 이어서 쓸 수 있습니다.`,
+          `구독하지 않으면 ${formatLockFrom(trialEndsAt)} 이 업무를 이용할 수 없고, 입력한 데이터는 ${retention}까지 30일간 보관한 뒤 삭제합니다. 그 안에 구독하면 그대로 이어서 쓸 수 있습니다.`,
         ]
       : []),
     OWNER_NOTICE,
