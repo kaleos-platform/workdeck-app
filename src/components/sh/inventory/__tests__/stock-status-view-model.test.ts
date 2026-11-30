@@ -104,6 +104,56 @@ describe('stock status view model', () => {
     expect(buildStockStatusProducts(all, null)).toHaveLength(4)
   })
 
+  describe('카드 총 재고(currentQty)', () => {
+    // prod-a 두 옵션: 현재고 10(loc-1 3·loc-2 7) + 현재고 4(loc-1 1·입고예정 20 → totalQty 24)
+    const second: StockMatrixRow = {
+      ...rows[0],
+      optionId: 'opt-a3',
+      currentQty: 4,
+      totalQty: 24,
+      incomingQty: 20,
+      byLocation: { 'loc-1': 1, 'loc-2': 3 },
+    }
+
+    it('전체 위치는 옵션 현재고 합이다 — 입고예정(totalQty) 제외', () => {
+      const card = buildStockStatusProducts([rows[0], second], null)[0]
+      expect(card.currentQty).toBe(14)
+      expect(card.optionCount).toBe(2)
+    })
+
+    it('위치 선택 시 그 위치 재고 합이다', () => {
+      expect(buildStockStatusProducts([rows[0], second], 'loc-1')[0].currentQty).toBe(4)
+      expect(buildStockStatusProducts([rows[0], second], 'loc-2')[0].currentQty).toBe(10)
+    })
+
+    it('전체 위치에서 음수 합계도 그대로 숫자로 남는다', () => {
+      const negative: StockMatrixRow = { ...rows[1], currentQty: -5, totalQty: -5 }
+      expect(buildStockStatusProducts([negative], null)[0].currentQty).toBe(-5)
+    })
+
+    it('위치 선택 시 총 재고 많은 순으로 정렬한다 — 출고량보다 우선', () => {
+      // loc-2: prod-a 7(출고 4) vs prod-b 6(출고 2) vs prod-c 9(출고 0)
+      const bigStock: StockMatrixRow = {
+        ...rows[1],
+        optionId: 'opt-c',
+        productId: 'prod-c',
+        productName: '감마',
+        out30d: 0,
+        byLocation: { 'loc-2': 9 },
+      }
+      const all = [...rows, bigStock]
+      const order = ['prod-c', 'prod-a', 'prod-b']
+      expect(buildStockStatusProducts(all, 'loc-2').map((p) => p.productId)).toEqual(order)
+      const filtered = filterStockStatusProducts(buildStockStatusProducts(all, 'loc-2'), {
+        brandId: null,
+        groupId: null,
+        pinnedProductIds: [],
+        query: '',
+      })
+      expect(filtered.map((p) => p.productId)).toEqual(order)
+    })
+  })
+
   it('전체 위치에서는 계획재고 기준으로 등급·커버 일수를 매긴다', () => {
     const scoped = scopeStockStatusRows(rows, null)
 
