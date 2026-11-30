@@ -4,6 +4,7 @@ import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { parseRequiredInfo, type RequiredInfoItem } from '@/lib/inquiry/brand-setting'
+import { mailboxLockKey } from '@/lib/inquiry/gmail-config'
 import { isSpaceBrand } from '@/lib/sc/brand-profile'
 import { updateBrandSettingSchema } from '@/lib/validations/inquiry'
 
@@ -53,7 +54,7 @@ export async function PUT(req: NextRequest) {
   if (!parsed.success) {
     return errorResponse('invalid input', 400, { errors: parsed.error.flatten() })
   }
-  const { brandId, requiredInfo: inputInfo, ...texts } = parsed.data
+  const { brandId, requiredInfo: inputInfo, mailboxId, ...texts } = parsed.data
   if (brandId && !(await isSpaceBrand(spaceId, brandId))) {
     return errorResponse('브랜드를 찾을 수 없습니다', 404)
   }
@@ -61,6 +62,15 @@ export async function PUT(req: NextRequest) {
   const saved = await prisma.$transaction(async (tx) => {
     // 공통(null) 1개 제약 — Postgres 가 NULL 을 서로 다른 값으로 봐 unique 가 안 걸리므로 advisory lock
     await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${`inquiry-brand-setting:${spaceId}`}))`
+    if (mailboxId) {
+      // 메일함 삭제(exclusive)와 직렬화 — 이 Space 의 메일함인지 확인한 뒤 묶는다
+      await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock_shared(hashtext(${mailboxLockKey(mailboxId)}))`
+      const owned = await tx.inquiryMailbox.findFirst({
+        where: { id: mailboxId, spaceId },
+        select: { id: true },
+      })
+      if (!owned) return null
+    }
     const current = await tx.inquiryBrandSetting.findFirst({
       where: { spaceId, brandId },
       select: { id: true, requiredInfo: true },
@@ -78,11 +88,16 @@ export async function PUT(req: NextRequest) {
         return { id, kind: i.kind, label: i.label, publicQuestion: i.publicQuestion }
       })
     }
-    const data = { ...texts, ...(requiredInfo ? { requiredInfo } : {}) }
+    const data = {
+      ...texts,
+      ...(requiredInfo ? { requiredInfo } : {}),
+      ...(mailboxId !== undefined ? { mailboxId } : {}),
+    }
     return current
       ? tx.inquiryBrandSetting.update({ where: { id: current.id }, data, select })
       : tx.inquiryBrandSetting.create({ data: { spaceId, brandId, ...data }, select })
   })
+  if (!saved) return errorResponse('메일함을 찾을 수 없습니다', 404)
   return NextResponse.json({
     setting: { ...saved, requiredInfo: parseRequiredInfo(saved.requiredInfo) },
   })
