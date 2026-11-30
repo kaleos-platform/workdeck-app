@@ -5280,6 +5280,8 @@ model HiringFileDeletion {
   id        String   @id @default(cuid())
   spaceId   String
   paths     Json
+  // 경로가 속한 Storage 버킷 — hiring-files | hiring-assets (그 외는 처리 실패로 본다)
+  bucket    String   @default("hiring-files")
   attempts  Int      @default(0)
   lastError String?
   createdAt DateTime @default(now())
@@ -5594,6 +5596,7 @@ model InquirySlackTombstone {
 enum TrialNoticeKind {
   ENDING_SOON
   ENDED
+  PURGE_SOON
 }
 
 // 체험 종료 안내 메일 발송 원장 — (공간, 업무, 종류, 종료 시각, 수신자)당 1통. 이메일 주소는 저장하지 않는다.
@@ -5610,4 +5613,36 @@ model TrialNoticeLog {
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
 
   @@unique([spaceId, deckAppId, kind, trialEndsAt, userId])
+}
+
+enum DeckDataPurgeStatus {
+  PENDING_APPROVAL
+  APPROVED
+  RUNNING
+  DONE
+  SKIPPED
+}
+
+// 체험 종료 후 미구독 업무 데이터 파기 원장 — 건수·상태만 담는다(개인정보 없음).
+// spaceId 는 FK 가 아니다 — 공간이 사라져도 파기 기록은 남긴다.
+model DeckDataPurge {
+  id            String              @id @default(cuid())
+  spaceId       String
+  deckAppId     String
+  trialEndsAt   DateTime // 승인 시점 스냅샷 — 실행 시 현재 값과 다르면 SKIPPED
+  eligibleAt    DateTime
+  status        DeckDataPurgeStatus @default(PENDING_APPROVAL)
+  plannedCounts Json
+  deletedCounts Json?
+  approvedBy    String?
+  approvedAt    DateTime?
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  skipReason    String?
+  lastError     String? // 원문 아닌 코드
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@unique([spaceId, deckAppId, trialEndsAt])
+  @@index([status])
 }

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { evaluateDeckAccess } from './entitlement-core'
 import { isCheckoutPausedFor } from './entitlement'
 import { realignReservationOnly } from './trial-reservation'
+import { isPurgeRunning, PURGE_RUNNING_MESSAGE } from './purge-lock'
 import type { SubscriptionAccessOverview } from './subscription-admin-types'
 import {
   trialEndOfKstDay,
@@ -124,6 +125,9 @@ export async function updateSubscriptionAccess(
       async (tx) => {
         // 같은 Space의 청구 예약과 정책 변경을 같은 행 잠금으로 직렬화한다.
         await tx.$queryRaw`SELECT id FROM "Space" WHERE id=${spaceId} FOR UPDATE`
+        // 데이터 파기가 진행 중이면 체험 연장·면제 변경을 거절한다.
+        if (await isPurgeRunning(tx, spaceId))
+          throw new SubscriptionAdminError(409, PURGE_RUNNING_MESSAGE)
         const [space, product, instance, before, subscription, pendingCharge] = await Promise.all([
           tx.space.findUnique({ where: { id: spaceId }, select: { id: true } }),
           tx.billingDeckProduct.findUnique({ where: { id: deckAppId } }),

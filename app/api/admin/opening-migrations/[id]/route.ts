@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { decryptField } from '@/lib/crypto/field-crypto'
+import { isPurgeRunning, PURGE_RUNNING_MESSAGE } from '@/lib/billing/purge-lock'
 import { prisma } from '@/lib/prisma'
 import { lockOwnerSpaces } from '@/lib/spaces/owner-space-lock'
 import type { Prisma } from '@/generated/prisma/client'
@@ -32,6 +33,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       id: true,
       status: true,
       userId: true,
+      targetSpaceId: true,
       summary: true,
       updatedAt: true,
       openingBrandId: true,
@@ -69,6 +71,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const owned = await tx.spaceMember.count({ where: { userId: job.userId, role: 'OWNER' } })
       if (owned > 1) return 'MULTIPLE_OWNER_SPACES' as const
     }
+    // 데이터 파기가 진행 중인 공간에는 이전 승인을 하지 않는다.
+    if (action === 'approve' && job.targetSpaceId && (await isPurgeRunning(tx, job.targetSpaceId)))
+      return 'PURGE_RUNNING' as const
     const result =
       action === 'approve'
         ? // updatedAt 을 함께 걸어, 읽은 뒤 재계획으로 summary 가 바뀐 경우 낡은 snapshot 을 확정하지 않는다.
@@ -106,6 +111,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   })
   if (applied === 'MULTIPLE_OWNER_SPACES')
     return errorResponse('작업 공간이 여러 개라 승인할 수 없습니다(MULTIPLE_OWNER_SPACES)', 409)
+  if (applied === 'PURGE_RUNNING') return errorResponse(PURGE_RUNNING_MESSAGE, 409)
   if (!applied) return errorResponse('이미 처리되었거나 상태가 바뀌었습니다', 409)
   return NextResponse.json({ ok: true })
 }

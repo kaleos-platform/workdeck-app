@@ -1001,3 +1001,8 @@ export type InquirySlackTombstone = Prisma.InquirySlackTombstoneModel
  * 
  */
 export type TrialNoticeLog = Prisma.TrialNoticeLogModel
+/**
+ * Model DeckDataPurge
+ * 
+ */
+export type DeckDataPurge = Prisma.DeckDataPurgeModel

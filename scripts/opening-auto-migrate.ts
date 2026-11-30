@@ -33,6 +33,7 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import { Client } from 'pg'
 import { Prisma, PrismaClient } from '@/generated/prisma/client'
 import { encryptField } from '@/lib/crypto/field-crypto'
+import { isPurgeRunning } from '@/lib/billing/purge-lock'
 import {
   canTransition,
   emailHashVariants,
@@ -368,17 +369,21 @@ async function planJob(db: PrismaClient, job: QueueJob, target: TargetChoice) {
       snapshot: result.snapshot,
     }
     // 조건부 update: 그 사이 상태나 차단 사유가 바뀌었으면 반영하지 않는다.
-    const updated = await db.openingMigrationJob.updateMany({
-      where: { id: job.id, status: job.status, blockReasons: { equals: before.blockReasons } },
-      data: {
-        status: next,
-        targetSpaceId,
-        summary: summary as unknown as Prisma.InputJsonValue,
-        blockReasons: result.blockReasons,
-        contactHitsEnc: sealed?.encrypted ?? null,
-        contactHitsIv: sealed?.iv ?? null,
-        error: null,
-      },
+    // 데이터 파기가 진행 중인 공간은 이전 대상으로 묶지 않는다(같은 잠금 안에서 확인 후 갱신).
+    const updated = await db.$transaction(async (tx) => {
+      if (targetSpaceId && (await isPurgeRunning(tx, targetSpaceId))) throw Error('PURGE_RUNNING')
+      return tx.openingMigrationJob.updateMany({
+        where: { id: job.id, status: job.status, blockReasons: { equals: before.blockReasons } },
+        data: {
+          status: next,
+          targetSpaceId,
+          summary: summary as unknown as Prisma.InputJsonValue,
+          blockReasons: result.blockReasons,
+          contactHitsEnc: sealed?.encrypted ?? null,
+          contactHitsIv: sealed?.iv ?? null,
+          error: null,
+        },
+      })
     })
     if (updated.count !== 1) throw Error('JOB_STATE_CHANGED')
     const counts = result.prepared.summary as unknown as {

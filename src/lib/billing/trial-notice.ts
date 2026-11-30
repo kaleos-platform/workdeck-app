@@ -222,13 +222,13 @@ async function decide(spaceId: string, deckAppId: string, now: Date): Promise<De
   }
 }
 
-function isUniqueViolation(error: unknown) {
+export function isUniqueViolation(error: unknown) {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002'
 }
 
 // Resend 가 4xx 로 거절한 경우만 확정 실패다(409=같은 키 처리 중 제외). 5xx·타임아웃·네트워크 오류는
 // 접수됐을 수 있어 불확실로 본다.
-const isDefiniteRejection = (error: unknown) =>
+export const isDefiniteRejection = (error: unknown) =>
   error instanceof Error && /^resend 4\d\d/.test(error.message) && error.message !== 'resend 409'
 
 type Recipient = { spaceId: string; deckAppId: string; userId: string; decision: Decision }

@@ -1006,7 +1006,19 @@ export type InquiryMessageChannel = (typeof InquiryMessageChannel)[keyof typeof 
 
 export const TrialNoticeKind = {
   ENDING_SOON: 'ENDING_SOON',
-  ENDED: 'ENDED'
+  ENDED: 'ENDED',
+  PURGE_SOON: 'PURGE_SOON'
 } as const
 
 export type TrialNoticeKind = (typeof TrialNoticeKind)[keyof typeof TrialNoticeKind]
+
+
+export const DeckDataPurgeStatus = {
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  APPROVED: 'APPROVED',
+  RUNNING: 'RUNNING',
+  DONE: 'DONE',
+  SKIPPED: 'SKIPPED'
+} as const
+
+export type DeckDataPurgeStatus = (typeof DeckDataPurgeStatus)[keyof typeof DeckDataPurgeStatus]
