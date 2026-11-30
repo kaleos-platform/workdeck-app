@@ -83,7 +83,7 @@ export async function alertAnalysisProblem(params: {
   const key = `${params.workspaceId ?? '-'}:failed`
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' })
   if (lastFailureAlert.get(key) === today) {
-    console.log(`[analysis-poller] 같은 실패 알림 오늘 이미 발송 — 생략 `)
+    console.log(`[analysis-poller] 같은 실패 알림 오늘 이미 발송 — 생략`)
     return
   }
   try {
