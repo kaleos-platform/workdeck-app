@@ -35,6 +35,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { SLACK_ALREADY_APPROVED } from '@/lib/inquiry/slack-approved'
 import { SPAM_REASON_LABELS, type InquiryStatus } from './inquiry-status'
 
 export type DraftInfo = {
@@ -190,10 +191,12 @@ export function InquiryDraftPanel({
         text: data?.message ?? '발송 채널이 아직 연결되지 않았습니다.',
       })
     } else if (res?.status === 409) {
+      // 409 는 Slack 승인 외에도 발송 중·상태 변경 등이 있다 — 서버 메시지가 Slack 승인 상수일 때만 그 제목
+      const slackApprovedMsg = data?.message === SLACK_ALREADY_APPROVED
       setNotice({
         tone: 'error',
-        title: 'Slack에서 이미 승인됨',
-        text: data?.message ?? 'Slack에서 이미 승인되었거나 처리 중이라 수정 발송할 수 없습니다.',
+        title: slackApprovedMsg ? 'Slack에서 이미 승인됨' : '처리할 수 없는 상태입니다',
+        text: data?.message ?? '잠시 후 다시 시도해 주세요.',
       })
     } else {
       setNotice({
@@ -267,7 +270,8 @@ export function InquiryDraftPanel({
   const expired = draft?.action?.status === 'EXPIRED'
   const slackApproved = draft?.action?.status === 'APPROVED' || draft?.action?.status === 'EXECUTED'
   const sending = c.sendState === 'SENDING' || c.sendState === 'UNKNOWN'
-  const locked = expired || slackApproved || sending
+  // 만료는 잠그지 않는다 — 고쳐서 발송하면 서버가 새 초안·승인 요청을 만든다
+  const locked = slackApproved || sending
   const warnings = draft?.missingInfo ?? []
   const needsWarning = warnings.length > 0 || c.requiresWebReview
   const categoryValue = c.activeCategories.some((k) => k.key === c.category)
@@ -331,7 +335,8 @@ export function InquiryDraftPanel({
             <AlertTriangle aria-hidden />
             <AlertTitle>초안이 만료되었습니다</AlertTitle>
             <AlertDescription>
-              초안을 만든 지 72시간이 지났습니다. [초안 다시 만들기]를 눌러 새로 받아 주세요.
+              초안을 만든 지 72시간이 지났습니다. 내용을 확인해 그대로 발송하면 새 승인 요청이
+              만들어집니다. [초안 다시 만들기]로 AI 초안을 새로 받을 수도 있습니다.
             </AlertDescription>
           </Alert>
         )}
