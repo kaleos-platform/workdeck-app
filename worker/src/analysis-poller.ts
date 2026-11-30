@@ -143,6 +143,7 @@ async function maybeNotifyAnalysisDone(
     suggestionCount: number
     campaignCount: number
     workspaceId?: string
+    activeRuleCount?: number
     topSuggestions?: Array<{ type: string; priority: string; target: string; reason: string }>
     negativeKeywordSummary?: NegativeKeywordSummary
   }
@@ -277,6 +278,7 @@ export function startAnalysisPoller(): void {
             suggestionCount: suggestions.length,
             campaignCount: campaigns.length,
             workspaceId,
+            activeRuleCount: activeRules.length,
             topSuggestions: suggestions.map((s) => ({
               type: s.type,
               priority: s.priority,
