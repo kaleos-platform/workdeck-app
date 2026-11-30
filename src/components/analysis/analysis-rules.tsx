@@ -118,6 +118,9 @@ export function AnalysisRules({ onRulesCountChange, embedded }: Props = {}) {
 
   const content = (
       <div className="space-y-4">
+        <p className="text-xs text-muted-foreground">
+          분석은 규칙 문장을 해석하지 않습니다(참고용 메모)
+        </p>
         {/* 규칙 추가 */}
         <div className="flex items-center gap-2">
           <Input

@@ -55,3 +55,10 @@ test('요약 없음 또는 0건이면 줄 생략', async () => {
   })
   expect(sent).not.toContain('제외 후보')
 })
+
+test('활성 규칙이 있으면 규칙 미반영 줄, 없으면 생략', async () => {
+  await notifyAnalysisDone({ ...base, activeRuleCount: 2 })
+  expect(sent).toContain('규칙 2개는 이번 분석에 반영되지 않음')
+  await notifyAnalysisDone({ ...base, activeRuleCount: 0 })
+  expect(sent).not.toContain('반영되지 않음')
+})
