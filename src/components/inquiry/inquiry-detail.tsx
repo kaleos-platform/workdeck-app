@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { INQUIRY_BASE_PATH, getInquiryConversationPath } from '@/lib/deck-routes'
+import { InquiryDeleteButton } from './inquiry-delete-button'
 import { InquiryDraftPanel, type DraftConversation } from './inquiry-draft-panel'
 import { InquiryStatusBadge, formatInquiryDateTime, type InquiryStatus } from './inquiry-status'
 
@@ -97,6 +98,9 @@ export function InquiryDetail({ id }: { id: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-xl font-semibold">{contact.name ?? '(보관 기간 만료)'}</h1>
           <InquiryStatusBadge status={c.status} />
+          <div className="ml-auto">
+            <InquiryDeleteButton id={c.id} />
+          </div>
         </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-4">
           <Meta label="회사·기관">{company}</Meta>

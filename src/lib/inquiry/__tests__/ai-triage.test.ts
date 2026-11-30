@@ -253,10 +253,36 @@ describe('triageConversation 링크 경고', () => {
 })
 
 describe('triageConversation', () => {
+  it('원문이 파기된 문의는 분석·초안·알림 없이 끝낸다', async () => {
+    setup()
+    p.inquiryConversation.findUnique.mockImplementation(async () => ({
+      triageState: 'PENDING',
+      triageAttempts: 0,
+      rawPurgedAt: new Date(),
+    }))
+    await triageConversation('c1')
+    expect(generate).not.toHaveBeenCalled()
+    expect(p.inquiryConversation.updateMany).not.toHaveBeenCalled()
+    expect(propose).not.toHaveBeenCalled()
+  })
+
   it('두 번 호출해도 AI 는 1회(시도권)', async () => {
     setup()
     await Promise.all([triageConversation('c1'), triageConversation('c1')])
     expect(generate).toHaveBeenCalledTimes(1)
+  })
+
+  it('분석 중 파기되면 초안·승인 요청을 저장하지 않는다', async () => {
+    setup()
+    const base = p.inquiryConversation.updateMany.getMockImplementation()!
+    p.inquiryConversation.updateMany.mockImplementation(async (args: { where: object }) =>
+      'rawPurgedAt' in args.where ? { count: 0 } : base(args)
+    )
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    await triageConversation('c1')
+    spy.mockRestore()
+    expect(p.inquiryMessage.create).not.toHaveBeenCalled()
+    expect(propose).not.toHaveBeenCalled()
   })
 
   it('성공: 초안 메시지·action 제안, INBOUND aiMeta 미변경, 수치 경고 병합', async () => {
@@ -286,7 +312,7 @@ describe('triageConversation', () => {
       triageAttempts: 1,
       triageClaimedAt: expect.any(Date),
     })
-    expect(p.inquiryConversation.update.mock.calls[0][0].data.category).toBe('other')
+    expect(p.inquiryConversation.updateMany.mock.calls[1][0].data.category).toBe('other')
     expect(propose.mock.calls[0][0]).toMatchObject({ source: 'SYSTEM', actor: { type: 'system' } })
     expect(state).toBe('DONE')
     expect(noDraft).not.toHaveBeenCalled()

@@ -237,7 +237,8 @@ export const ModelName = {
   InquiryFollowupLog: 'InquiryFollowupLog',
   InquiryMailbox: 'InquiryMailbox',
   InquiryConversation: 'InquiryConversation',
-  InquiryMessage: 'InquiryMessage'
+  InquiryMessage: 'InquiryMessage',
+  InquirySlackTombstone: 'InquirySlackTombstone'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3481,6 +3482,19 @@ export const InquiryMessageScalarFieldEnum = {
 } as const
 
 export type InquiryMessageScalarFieldEnum = (typeof InquiryMessageScalarFieldEnum)[keyof typeof InquiryMessageScalarFieldEnum]
+
+
+export const InquirySlackTombstoneScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  channelId: 'channelId',
+  ts: 'ts',
+  attempts: 'attempts',
+  lastError: 'lastError',
+  createdAt: 'createdAt'
+} as const
+
+export type InquirySlackTombstoneScalarFieldEnum = (typeof InquirySlackTombstoneScalarFieldEnum)[keyof typeof InquirySlackTombstoneScalarFieldEnum]
 
 
 export const SortOrder = {

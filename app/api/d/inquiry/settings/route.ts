@@ -25,8 +25,22 @@ export async function GET() {
     }),
   ])
   const pick = (kind: string) => channels.find((c) => c.kind === kind) ?? null
+  // Slack 에서 아직 지우지 못한 문의 메시지 위치(ADMIN 만, 개인정보 없음)
+  const slackTombstones =
+    assertRole(resolved.role, 'ADMIN') === null
+      ? {
+          count: await prisma.inquirySlackTombstone.count({ where: { spaceId } }),
+          items: await prisma.inquirySlackTombstone.findMany({
+            where: { spaceId },
+            orderBy: { createdAt: 'asc' },
+            take: 20,
+            select: { channelId: true, ts: true, attempts: true, lastError: true },
+          }),
+        }
+      : undefined
   return NextResponse.json({
     ...settings,
+    ...(slackTombstones ? { slackTombstones } : {}),
     slackInstalled: installation !== null,
     inquiryChannel: pick('inquiry'),
     approvalsChannel: pick('approvals'),
