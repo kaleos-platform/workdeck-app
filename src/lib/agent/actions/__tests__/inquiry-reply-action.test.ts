@@ -22,8 +22,8 @@ const state: {
   latestDraftId: 'm1',
 }
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
+jest.mock('@/lib/prisma', () => {
+  const prisma: Record<string, unknown> = {
     inquiryMessage: {
       findFirst: jest.fn(async (args: { orderBy?: unknown }) =>
         // orderBy 가 있는 조회 = 최신 초안 확인
@@ -39,7 +39,12 @@ jest.mock('@/lib/prisma', () => ({
             }
       ),
       update: jest.fn(async () => ({})),
+      findUnique: jest.fn(async () => ({ aiMeta: state.msg.aiMeta })),
     },
+    inquiryBrandSetting: {
+      findMany: jest.fn(async () => [{ brandId: null, mailboxId: 'mb1' }]),
+    },
+    inquiryMailbox: { findFirst: jest.fn(async () => null) },
     inquiryConversation: {
       updateMany: jest.fn(
         async ({ where, data }: { where: Record<string, unknown>; data: Partial<Conv> }) => {
@@ -54,12 +59,17 @@ jest.mock('@/lib/prisma', () => ({
         }
       ),
     },
-    $transaction: jest.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
+    $transaction: jest.fn(async (arg: unknown) =>
+      typeof arg === 'function'
+        ? (arg as (tx: unknown) => Promise<unknown>)(prisma)
+        : Promise.all(arg as Promise<unknown>[])
+    ),
     agentPendingAction: { findUnique: jest.fn() },
     spaceMember: { findUnique: jest.fn(async () => ({ role: 'MEMBER' })) },
     space: { findUnique: jest.fn(async () => ({ approvalLimitKrw: 0 })) },
-  },
-}))
+  }
+  return { prisma }
+})
 jest.mock('@/lib/billing/entitlement', () => ({
   assertDeckWritable: jest.fn().mockResolvedValue(null),
 }))
@@ -86,6 +96,7 @@ const baseParams = {
   bodySha256: sha(BODY),
   recipientHash: 'h-recipient',
   requiresWebReview: false,
+  mailboxId: 'mb1',
 }
 const ctx = (actionId: string): ActionExecContext => ({
   spaceId: 'sp1',
@@ -231,12 +242,67 @@ describe('발송 결과 처리', () => {
   })
 })
 
+describe('발신 메일함·늦은 성공', () => {
+  it('params.mailboxId 를 그대로 발송에 넘긴다(대체 없음)', async () => {
+    await run()
+    expect(sendMock).toHaveBeenCalledWith(expect.objectContaining({ mailboxId: 'mb1' }))
+  })
+
+  it('mailboxId null 이면 null 그대로 넘긴다 — 발송 코어가 요청 전 실패 처리', async () => {
+    await run({ ...baseParams, mailboxId: null })
+    expect(sendMock).toHaveBeenCalledWith(expect.objectContaining({ mailboxId: null }))
+  })
+
+  it('sweep 이 UNKNOWN 으로 바꾼 뒤 늦게 성공해도 SENT·메시지 OUTBOUND_SENT', async () => {
+    sendMock.mockImplementationOnce(async () => {
+      state.conv.sendState = 'UNKNOWN'
+      return { sentMessageId: 'g-late' }
+    })
+    await run()
+    expect(state.conv).toMatchObject({ sendState: 'SENT', status: 'REPLIED' })
+    expect(prisma.inquiryMessage.update).toHaveBeenCalledWith({
+      where: { id: 'm1' },
+      data: { direction: 'OUTBOUND_SENT', sentMessageId: 'g-late' },
+    })
+  })
+
+  it.each([
+    ['RELEASE 가 먼저(IDLE·락 해제)', { sendState: 'IDLE', sendLockActionId: null }],
+    ['MARK_SENT 가 먼저(SENT)', { sendState: 'SENT', status: 'REPLIED' }],
+  ])(
+    '늦은 성공 vs %s → 대화·메시지 방향은 건드리지 않고 aiMeta 에 접수 id 만',
+    async (_n, change) => {
+      sendMock.mockImplementationOnce(async () => {
+        Object.assign(state.conv, change)
+        return { sentMessageId: 'g-late' }
+      })
+      await run()
+      expect(state.conv.sendState).toBe((change as { sendState: string }).sendState)
+      expect(prisma.inquiryMessage.update).toHaveBeenCalledTimes(1)
+      expect(prisma.inquiryMessage.update).toHaveBeenCalledWith({
+        where: { id: 'm1' },
+        data: { aiMeta: { missingInfo: [], lateSentMessageId: 'g-late' } },
+      })
+    }
+  )
+
+  it('발송 후 DB 기록 실패 → UNKNOWN·락 유지', async () => {
+    ;(prisma.inquiryMessage.update as jest.Mock).mockRejectedValueOnce(new Error('db down'))
+    await expect(run()).rejects.toThrow('db down')
+    expect(state.conv).toMatchObject({ sendState: 'UNKNOWN', sendLockActionId: 'a1' })
+  })
+})
+
 describe('validateCreate', () => {
   const create = (params: Record<string, unknown> = baseParams) =>
     def.validateCreate!(ctx('a1'), def.paramsSchema.parse(params))
   it('정상이면 통과 — 생성 시점엔 아직 action 연결 전이라 연결 검사를 하지 않는다', async () => {
     state.msg.pendingActionId = null
     await expect(create()).resolves.toBeUndefined()
+  })
+  it('서버가 결정한 발신 메일함과 다르면 생성 거부(브랜드 → 공통)', async () => {
+    await expect(create({ ...baseParams, mailboxId: 'mb-other' })).rejects.toThrow('발신 메일함')
+    await expect(create({ ...baseParams, mailboxId: null })).rejects.toThrow('발신 메일함')
   })
   it('최신 초안이 아니면 생성 거부', async () => {
     state.latestDraftId = 'm2'
@@ -291,5 +357,20 @@ describe('승인 정책', () => {
         'approve'
       )
     ).resolves.toBe('MEMBER')
+  })
+})
+
+describe('이전 형식 승인 요청 호환', () => {
+  it('mailboxId 없는 단계 2 payload 도 스키마를 통과한다(실행은 메일함 미연결로 실패)', () => {
+    const { inquiryReplyParams } = jest.requireActual('../inquiry') as typeof import('../inquiry')
+    const r = inquiryReplyParams.safeParse({
+      conversationId: 'c1',
+      messageId: 'm1',
+      replyCycle: 0,
+      bodySha256: 'a'.repeat(64),
+      recipientHash: 'h',
+      requiresWebReview: false,
+    })
+    expect(r.success).toBe(true)
   })
 })

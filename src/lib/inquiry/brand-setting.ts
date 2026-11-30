@@ -42,3 +42,17 @@ export async function loadRequiredInfo(
   const row = await loadBrandSetting(spaceId, brandId)
   return row ? parseRequiredInfo(row.requiredInfo) : []
 }
+
+/** 발신 메일함 결정 — 브랜드 응대 설정 → 없으면 공통 설정 순. 승인 요청 생성 시 params 에 묶는다. */
+export async function resolveReplyMailboxId(
+  spaceId: string,
+  brandId: string | null
+): Promise<string | null> {
+  const rows = await prisma.inquiryBrandSetting.findMany({
+    where: { spaceId, OR: brandId ? [{ brandId }, { brandId: null }] : [{ brandId: null }] },
+    select: { brandId: true, mailboxId: true },
+  })
+  const own = brandId ? rows.find((r) => r.brandId === brandId) : undefined
+  const common = rows.find((r) => r.brandId === null)
+  return own?.mailboxId ?? common?.mailboxId ?? null
+}

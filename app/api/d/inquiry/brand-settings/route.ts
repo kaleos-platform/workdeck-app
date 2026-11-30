@@ -4,6 +4,7 @@ import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { parseRequiredInfo, type RequiredInfoItem } from '@/lib/inquiry/brand-setting'
+import { mailboxLockKey } from '@/lib/inquiry/gmail-config'
 import { isSpaceBrand } from '@/lib/sc/brand-profile'
 import { updateBrandSettingSchema } from '@/lib/validations/inquiry'
 
@@ -53,36 +54,56 @@ export async function PUT(req: NextRequest) {
   if (!parsed.success) {
     return errorResponse('invalid input', 400, { errors: parsed.error.flatten() })
   }
-  const { brandId, requiredInfo: inputInfo, ...texts } = parsed.data
+  const { brandId, requiredInfo: inputInfo, mailboxId, ...texts } = parsed.data
   if (brandId && !(await isSpaceBrand(spaceId, brandId))) {
     return errorResponse('브랜드를 찾을 수 없습니다', 404)
   }
 
-  const saved = await prisma.$transaction(async (tx) => {
-    // 공통(null) 1개 제약 — Postgres 가 NULL 을 서로 다른 값으로 봐 unique 가 안 걸리므로 advisory lock
-    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${`inquiry-brand-setting:${spaceId}`}))`
-    const current = await tx.inquiryBrandSetting.findFirst({
-      where: { spaceId, brandId },
-      select: { id: true, requiredInfo: true },
-    })
-
-    let requiredInfo: RequiredInfoItem[] | undefined
-    if (inputInfo) {
-      const known = new Set(parseRequiredInfo(current?.requiredInfo).map((i) => i.id))
-      const used = new Set<string>()
-      requiredInfo = inputInfo.map((i) => {
-        // 모르는 id·중복 id 는 믿지 않고 새로 만든다
-        const id =
-          i.id && known.has(i.id) && !used.has(i.id) ? i.id : `ri_${randomBytes(5).toString('hex')}`
-        used.add(id)
-        return { id, kind: i.kind, label: i.label, publicQuestion: i.publicQuestion }
+  const saved = await prisma.$transaction(
+    async (tx) => {
+      // 공통(null) 1개 제약 — Postgres 가 NULL 을 서로 다른 값으로 봐 unique 가 안 걸리므로 advisory lock
+      await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${`inquiry-brand-setting:${spaceId}`}))`
+      if (mailboxId) {
+        // 메일함 삭제(exclusive)와 직렬화 — 이 Space 의 메일함인지 확인한 뒤 묶는다
+        await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock_shared(hashtext(${mailboxLockKey(mailboxId)}))`
+        const owned = await tx.inquiryMailbox.findFirst({
+          where: { id: mailboxId, spaceId },
+          select: { id: true },
+        })
+        if (!owned) return null
+      }
+      const current = await tx.inquiryBrandSetting.findFirst({
+        where: { spaceId, brandId },
+        select: { id: true, requiredInfo: true },
       })
-    }
-    const data = { ...texts, ...(requiredInfo ? { requiredInfo } : {}) }
-    return current
-      ? tx.inquiryBrandSetting.update({ where: { id: current.id }, data, select })
-      : tx.inquiryBrandSetting.create({ data: { spaceId, brandId, ...data }, select })
-  })
+
+      let requiredInfo: RequiredInfoItem[] | undefined
+      if (inputInfo) {
+        const known = new Set(parseRequiredInfo(current?.requiredInfo).map((i) => i.id))
+        const used = new Set<string>()
+        requiredInfo = inputInfo.map((i) => {
+          // 모르는 id·중복 id 는 믿지 않고 새로 만든다
+          const id =
+            i.id && known.has(i.id) && !used.has(i.id)
+              ? i.id
+              : `ri_${randomBytes(5).toString('hex')}`
+          used.add(id)
+          return { id, kind: i.kind, label: i.label, publicQuestion: i.publicQuestion }
+        })
+      }
+      const data = {
+        ...texts,
+        ...(requiredInfo ? { requiredInfo } : {}),
+        ...(mailboxId !== undefined ? { mailboxId } : {}),
+      }
+      return current
+        ? tx.inquiryBrandSetting.update({ where: { id: current.id }, data, select })
+        : tx.inquiryBrandSetting.create({ data: { spaceId, brandId, ...data }, select })
+      // 발송 트랜잭션(메일함 shared 락, 최대 30초)이 끝날 때까지 기다릴 수 있게 기본 5초보다 길게
+    },
+    { timeout: 45_000, maxWait: 10_000 }
+  )
+  if (!saved) return errorResponse('메일함을 찾을 수 없습니다', 404)
   return NextResponse.json({
     setting: { ...saved, requiredInfo: parseRequiredInfo(saved.requiredInfo) },
   })

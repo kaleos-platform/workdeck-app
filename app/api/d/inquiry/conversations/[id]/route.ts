@@ -3,7 +3,7 @@ import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
-import { loadBrandSetting } from '@/lib/inquiry/brand-setting'
+import { loadBrandSetting, resolveReplyMailboxId } from '@/lib/inquiry/brand-setting'
 import { maskEmail } from '@/lib/inquiry/notify'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import { setCategory } from '@/lib/inquiry/conversation-ops'
@@ -46,6 +46,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
       rawPurgedAt: true,
       triageState: true,
       sendState: true,
+      sendAttemptAt: true,
+      sendLockActionId: true,
       createdAt: true,
       repliedAt: true,
       form: { select: { id: true, name: true } },
@@ -98,7 +100,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const action = draft?.pendingActionId
     ? await prisma.agentPendingAction.findUnique({
         where: { id: draft.pendingActionId },
-        select: { status: true, error: true, expiresAt: true },
+        select: { status: true, error: true, expiresAt: true, payload: true },
       })
     : null
   const missingInfo = draft ? missingInfoOf(draft.aiMeta) : []
@@ -122,6 +124,20 @@ export async function GET(_req: NextRequest, { params }: Params) {
           : null,
       }
     : null
+  // 발신 메일함 — 승인 요청에 묶인 값, 없으면(초안만 있거나 요청 전) 지금 응대 설정으로 결정되는 값
+  const boundMailboxId = (action?.payload as { mailboxId?: unknown } | null)?.mailboxId
+  // 승인 요청이 있으면 실행과 같은 규칙(키 없음 = null = 미연결)으로 표시한다
+  const mailboxId = action
+    ? typeof boundMailboxId === 'string'
+      ? boundMailboxId
+      : null
+    : await resolveReplyMailboxId(resolved.space.id, row.brandId)
+  const senderMailbox = mailboxId
+    ? await prisma.inquiryMailbox.findFirst({
+        where: { id: mailboxId, spaceId: resolved.space.id },
+        select: { emailAddress: true, status: true },
+      })
+    : null
   const { categories } = await getInquirySettings(resolved.space.id)
   // AI 초안이 없을 때 시작 문구 — 응대 지식(knowledgeMd)은 내보내지 않는다
   const brandSetting = await loadBrandSetting(resolved.space.id, row.brandId)
@@ -139,6 +155,10 @@ export async function GET(_req: NextRequest, { params }: Params) {
     rawPurgedAt: row.rawPurgedAt,
     triageState: row.triageState,
     sendState: row.sendState,
+    // 결과 불명 복구 화면용 — 화면이 이 actionId 를 그대로 되돌려 보낸다
+    sendAttemptAt: row.sendAttemptAt,
+    sendLockActionId: row.sendLockActionId,
+    senderMailbox,
     createdAt: row.createdAt,
     repliedAt: row.repliedAt,
     form: row.form,

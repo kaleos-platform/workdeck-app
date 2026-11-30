@@ -200,3 +200,76 @@ export async function sendWebReply(
   }
   return fail(res.status, 'message' in out ? out.message : '승인하지 못했습니다')
 }
+
+/** RELEASE("보낸편지함 확인했고 안 갔음")는 발송 시도 뒤 이 시간이 지나야 허용 — 늦게 끝나는 기존 실행과 겹치지 않게 */
+export const SEND_RELEASE_WAIT_MS = 30 * 60 * 1000
+
+/**
+ * 결과 불명(UNKNOWN) 수동 복구 — 화면이 본 잠금 actionId·replyCycle 일치를 조건부 updateMany 로 확인한다(0건이면 거부).
+ * MARK_SENT: 잠긴 action 의 초안을 OUTBOUND_SENT·대화 SENT/REPLIED. RELEASE: IDLE·락 해제(상태 유지, 새 초안으로 다시 보냄).
+ */
+export async function recoverUnknownSend(
+  spaceId: string,
+  id: string,
+  userId: string,
+  input: { resolution: 'MARK_SENT' | 'RELEASE'; actionId: string }
+): Promise<OpResult> {
+  const now = new Date()
+  return prisma.$transaction(async (tx): Promise<OpResult> => {
+    const conv = await tx.inquiryConversation.findFirst({
+      where: { id, spaceId },
+      select: { replyCycle: true, sendState: true, sendLockActionId: true, sendAttemptAt: true },
+    })
+    if (!conv) return fail(404, '문의를 찾을 수 없습니다')
+    if (conv.sendState !== 'UNKNOWN' || conv.sendLockActionId !== input.actionId) {
+      return fail(409, '발송 상태가 바뀌었습니다. 새로고침해 주세요')
+    }
+    if (input.resolution === 'RELEASE') {
+      const waitMs =
+        (conv.sendAttemptAt?.getTime() ?? now.getTime()) + SEND_RELEASE_WAIT_MS - now.getTime()
+      if (waitMs > 0) {
+        return fail(
+          409,
+          `발송 시도 후 30분이 지나야 다시 보낼 수 있습니다(${Math.ceil(waitMs / 60000)}분 남음)`
+        )
+      }
+    }
+    const gate = await tx.inquiryConversation.updateMany({
+      where: {
+        id,
+        spaceId,
+        sendState: 'UNKNOWN',
+        sendLockActionId: input.actionId,
+        replyCycle: conv.replyCycle,
+      },
+      data:
+        input.resolution === 'RELEASE'
+          ? { sendState: 'IDLE', sendLockActionId: null }
+          : { sendState: 'SENT', status: 'REPLIED', repliedAt: now, lastHandledAt: now },
+    })
+    if (gate.count !== 1) return fail(409, '발송 상태가 바뀌었습니다. 새로고침해 주세요')
+
+    // 잠긴 action 의 초안 — 복구 기록(by·at·resolution)을 aiMeta 에 병합
+    const draft = await tx.inquiryMessage.findFirst({
+      where: { conversationId: id, pendingActionId: input.actionId },
+      select: { id: true, aiMeta: true },
+    })
+    if (draft) {
+      const meta = (draft.aiMeta as Record<string, unknown> | null) ?? {}
+      const late = typeof meta.lateSentMessageId === 'string' ? meta.lateSentMessageId : null
+      await tx.inquiryMessage.update({
+        where: { id: draft.id },
+        data: {
+          aiMeta: {
+            ...meta,
+            recovery: { by: userId, at: now.toISOString(), resolution: input.resolution },
+          },
+          ...(input.resolution === 'MARK_SENT'
+            ? { direction: 'OUTBOUND_SENT' as const, sentMessageId: late }
+            : {}),
+        },
+      })
+    }
+    return { ok: true }
+  })
+}
