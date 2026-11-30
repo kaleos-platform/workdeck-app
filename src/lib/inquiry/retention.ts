@@ -231,13 +231,45 @@ const errCode = (e: unknown) => (e instanceof Error ? e.name : typeof e)
  * tombstone 의 Slack 메시지를 "삭제했습니다" 한 줄로 바꾼다.
  * 성공·이미 없음이면 행 삭제, 그 밖(설치 해제·권한·네트워크)은 attempts+1 로 남겨 계속 재시도.
  */
+/**
+ * 파기 뒤에 게시가 끝나 좌표가 저장된 답장 승인 알림을 지울 목록으로 옮긴다.
+ * (파기는 그 시점의 좌표만 모으므로, 진행 중이던 notifyPendingAction 이 나중에 action 행에 좌표를 쓰면 놓친다.)
+ */
+async function adoptLatePostedActionCoords() {
+  const late = await prisma.agentPendingAction.findMany({
+    where: {
+      actionType: 'inquiry.reply.send',
+      payload: { path: ['purged'], equals: true },
+      slackMessageTs: { not: null },
+    },
+    select: { id: true, spaceId: true, slackChannelId: true, slackMessageTs: true },
+    take: TOMBSTONE_BATCH,
+  })
+  for (const a of late) {
+    if (!a.slackChannelId || !a.slackMessageTs) continue
+    await prisma.$transaction([
+      prisma.inquirySlackTombstone.upsert({
+        where: { channelId_ts: { channelId: a.slackChannelId, ts: a.slackMessageTs } },
+        create: { spaceId: a.spaceId, channelId: a.slackChannelId, ts: a.slackMessageTs },
+        update: {},
+      }),
+      prisma.agentPendingAction.update({
+        where: { id: a.id },
+        data: { slackChannelId: null, slackMessageTs: null },
+      }),
+    ])
+  }
+}
+
 export async function processTombstones(opts: { coords?: SlackCoord[]; limit?: number } = {}) {
   if (opts.coords && opts.coords.length === 0) return { cleared: 0, remaining: 0 }
+  if (!opts.coords) await adoptLatePostedActionCoords()
   const rows = await prisma.inquirySlackTombstone.findMany({
     where: opts.coords
       ? { OR: opts.coords.map((c) => ({ channelId: c.channelId, ts: c.ts })) }
       : {},
-    orderBy: { createdAt: 'asc' },
+    // 계속 실패하는 행이 앞자리를 막지 않게 시도 횟수 적은 것부터
+    orderBy: [{ attempts: 'asc' }, { createdAt: 'asc' }],
     take: opts.limit ?? TOMBSTONE_BATCH,
   })
   const tokens = new Map<string, string | null>()

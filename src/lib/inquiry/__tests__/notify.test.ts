@@ -6,6 +6,7 @@ const p = {
   slackInstallation: { findUnique: jest.fn() },
   spaceSlackChannel: { findFirst: jest.fn() },
   inquirySettings: { findUnique: jest.fn() },
+  inquirySlackTombstone: { upsert: jest.fn() },
 }
 jest.mock('@/lib/prisma', () => ({
   get prisma() {
@@ -71,8 +72,22 @@ describe('postInquiryNoDraft', () => {
     expect(body).toContain('k***@gmail.com')
     expect(body).not.toContain('kim@gmail.com')
     expect(body).toContain('/d/inquiry/c/c1')
-    expect(p.inquiryConversation.update.mock.calls[0][0].data).toMatchObject({
-      slackMessageTs: '1.2',
+    // 좌표 저장은 파기되지 않은 행에만(조건부)
+    const save = p.inquiryConversation.updateMany.mock.calls[1][0]
+    expect(save.where).toEqual({ id: 'c1', rawPurgedAt: null })
+    expect(save.data).toMatchObject({ slackMessageTs: '1.2' })
+    expect(p.inquirySlackTombstone.upsert).not.toHaveBeenCalled()
+  })
+  it('게시하는 사이 파기됐으면 좌표를 tombstone 에 넣고 purged 로 끝낸다', async () => {
+    p.inquiryConversation.findUnique.mockResolvedValue(conv())
+    p.inquiryConversation.updateMany
+      .mockResolvedValueOnce({ count: 1 }) // 시도권
+      .mockResolvedValueOnce({ count: 0 }) // 좌표 저장 — 이미 파기됨
+    expect(await postInquiryNoDraft('c1')).toEqual({ ok: false, reason: 'purged' })
+    expect(p.inquirySlackTombstone.upsert).toHaveBeenCalledWith({
+      where: { channelId_ts: { channelId: 'C1', ts: '1.2' } },
+      create: { spaceId: 's1', channelId: 'C1', ts: '1.2' },
+      update: {},
     })
   })
   it('분류는 key 가 아니라 label, 없으면 미분류', async () => {

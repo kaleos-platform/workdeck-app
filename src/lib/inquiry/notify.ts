@@ -158,10 +158,19 @@ export async function postInquiryNoDraft(conversationId: string): Promise<NoDraf
       blocks,
     })
     if (res.ok && typeof res.ts === 'string' && typeof res.channel === 'string') {
-      await prisma.inquiryConversation.update({
-        where: { id: conv.id },
+      // 게시 사이에 파기·삭제됐으면 좌표를 대화에 둘 수 없다 — 지울 목록(tombstone)에 바로 넣는다
+      const saved = await prisma.inquiryConversation.updateMany({
+        where: { id: conv.id, rawPurgedAt: null },
         data: { slackChannelId: res.channel, slackMessageTs: res.ts, notifiedAt: new Date() },
       })
+      if (saved.count === 0) {
+        await prisma.inquirySlackTombstone.upsert({
+          where: { channelId_ts: { channelId: res.channel, ts: res.ts } },
+          create: { spaceId: conv.spaceId, channelId: res.channel, ts: res.ts },
+          update: {},
+        })
+        return { ok: false, reason: 'purged' }
+      }
       return { ok: true }
     }
     return { ok: false, reason: 'post_failed' }

@@ -368,14 +368,16 @@ async function saveDraftAndPropose(
   opts: { finishTriage: boolean; userId?: string }
 ) {
   const message = await prisma.$transaction(async (tx) => {
-    await tx.inquiryConversation.update({
-      where: { id: ctx.id },
+    // 분석 중 파기됐으면 결과를 저장하지 않는다 — 조건부 갱신이 행 잠금도 잡아 파기(FOR UPDATE)와 직렬화된다
+    const live = await tx.inquiryConversation.updateMany({
+      where: { id: ctx.id, rawPurgedAt: null },
       data: {
         category: draft.category,
         summary: draft.summary,
         ...(opts.finishTriage ? { triageState: 'DONE' as const } : {}),
       },
     })
+    if (live.count !== 1) throw new TriageAiError('purged')
     await tx.inquiryConversation.updateMany({
       where: { id: ctx.id, status: 'NEEDS_REPLY' },
       data: { status: 'DRAFT_READY' },

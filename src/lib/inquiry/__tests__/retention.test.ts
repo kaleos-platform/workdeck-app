@@ -20,7 +20,7 @@ const p = {
   },
   inquiryMessage: { deleteMany: jest.fn() },
   inquirySettings: { findUnique: jest.fn(), findMany: jest.fn() },
-  agentPendingAction: { findMany: jest.fn(), updateMany: jest.fn() },
+  agentPendingAction: { findMany: jest.fn(), updateMany: jest.fn(), update: jest.fn() },
   inquirySlackTombstone: {
     upsert: jest.fn(),
     findMany: jest.fn(),
@@ -61,18 +61,27 @@ const row = (over = {}) => ({
   ...over,
 })
 
+const late = { value: [] as unknown[] }
+
 beforeEach(() => {
   jest.resetAllMocks()
-  p.$transaction.mockImplementation(async (cb: (tx: typeof p) => unknown) => cb(p))
+  p.$transaction.mockImplementation(async (arg: unknown) =>
+    Array.isArray(arg) ? Promise.all(arg) : (arg as (tx: typeof p) => unknown)(p)
+  )
   p.$queryRaw.mockResolvedValue([])
   p.inquirySettings.findUnique.mockResolvedValue(null) // 기본 12개월
   p.inquirySettings.findMany.mockResolvedValue([])
   p.inquiryConversation.findFirst.mockResolvedValue(row())
   p.inquiryConversation.findUnique.mockResolvedValue(row())
   p.inquiryConversation.findMany.mockResolvedValue([])
-  p.agentPendingAction.findMany.mockResolvedValue([
-    { id: 'a1', slackChannelId: 'C1', slackMessageTs: '2.2' },
-  ])
+  late.value = []
+  // 파기 뒤 게시된 action(adopt 조회)과 대화의 답장 action 조회를 where 로 구분한다
+  p.agentPendingAction.findMany.mockImplementation(
+    async ({ where }: { where: { payload: { path: string[] } } }) =>
+      where.payload.path[0] === 'purged'
+        ? late.value
+        : [{ id: 'a1', slackChannelId: 'C1', slackMessageTs: '2.2' }]
+  )
   p.inquirySlackTombstone.findMany.mockResolvedValue([])
 })
 
@@ -282,6 +291,32 @@ describe('processTombstones', () => {
     chatUpdate.mockRejectedValue(new Error('boom'))
     expect(await processTombstones()).toEqual({ cleared: 0, remaining: 1 })
     expect(p.inquirySlackTombstone.deleteMany).not.toHaveBeenCalled()
+  })
+
+  test('실패가 쌓여도 시도 횟수 적은 행부터 처리한다(정렬 지정)', async () => {
+    await processTombstones()
+    expect(p.inquirySlackTombstone.findMany.mock.calls[0]![0].orderBy).toEqual([
+      { attempts: 'asc' },
+      { createdAt: 'asc' },
+    ])
+  })
+
+  test('파기 뒤 게시가 끝나 action 에 저장된 좌표는 tombstone 으로 옮기고 action 좌표는 비운다', async () => {
+    late.value = [{ id: 'a9', spaceId: 's1', slackChannelId: 'C9', slackMessageTs: '9.9' }]
+    await processTombstones()
+    expect(p.inquirySlackTombstone.upsert).toHaveBeenCalledWith({
+      where: { channelId_ts: { channelId: 'C9', ts: '9.9' } },
+      create: { spaceId: 's1', channelId: 'C9', ts: '9.9' },
+      update: {},
+    })
+    expect(p.agentPendingAction.update).toHaveBeenCalledWith({
+      where: { id: 'a9' },
+      data: { slackChannelId: null, slackMessageTs: null },
+    })
+    // 좌표를 지정한 호출(고객 삭제 직후 처리)은 이 정리를 하지 않는다
+    p.inquirySlackTombstone.upsert.mockClear()
+    await processTombstones({ coords: [{ channelId: 'C1', ts: '1.1' }] })
+    expect(p.inquirySlackTombstone.upsert).not.toHaveBeenCalled()
   })
 
   test('deleteConversationNow — 남은 Slack 메시지 수를 돌려준다', async () => {
