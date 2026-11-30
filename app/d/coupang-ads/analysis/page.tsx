@@ -27,7 +27,6 @@ import {
 import { TriggerAnalysisButton } from '@/components/analysis/trigger-analysis-button'
 import { AnalysisRules } from '@/components/analysis/analysis-rules'
 import { CampaignSuggestions } from '@/components/analysis/campaign-suggestions'
-import { SuggestionList } from '@/components/analysis/suggestion-list'
 import { AnalysisSchedule } from '@/components/analysis/analysis-schedule'
 import { cn } from '@/lib/utils'
 import { COUPANG_ADS_NEGATIVE_KEYWORDS_PATH } from '@/lib/deck-routes'
@@ -392,6 +391,13 @@ export default function AnalysisPage() {
                         {new Date(selectedReport.periodStart).toLocaleDateString('ko-KR')} ~{' '}
                         {new Date(selectedReport.periodEnd).toLocaleDateString('ko-KR')}
                       </p>
+                      {selectedReport.metadata?.rulesApplied === false &&
+                        Number(selectedReport.metadata.activeRuleCount) > 0 && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            규칙 {Number(selectedReport.metadata.activeRuleCount)}개는 이번 분석에
+                            반영되지 않음
+                          </p>
+                        )}
                     </CardContent>
                   </Card>
                 )}
@@ -414,11 +420,6 @@ export default function AnalysisPage() {
                     </Link>
                     에서 확인하세요.
                   </p>
-                )}
-
-                {/* 개선 규칙 제안 */}
-                {(selectedReport.improvementSuggestions?.length ?? 0) > 0 && (
-                  <SuggestionList improvementSuggestions={selectedReport.improvementSuggestions!} />
                 )}
 
                 {/* 실패 상태 */}

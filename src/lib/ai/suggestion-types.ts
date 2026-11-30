@@ -65,16 +65,3 @@ export interface DeterministicSignal {
   appliedRule: string // 임계 출처 (예: '목표 ROAS', '기본 기준')
   reason: string // 한국어 근거 설명
 }
-
-// 모델이 제안하는 개선 규칙
-export interface ImprovementSuggestion {
-  rule: string
-  reason: string
-}
-
-// AI 분석 최종 결과
-export interface AnalysisResult {
-  suggestions: Suggestion[]
-  improvementSuggestions: ImprovementSuggestion[]
-  modelUsed: string
-}
