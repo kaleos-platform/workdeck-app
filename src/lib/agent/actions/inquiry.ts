@@ -26,7 +26,8 @@ export const inquiryReplyParams = z
     recipientHash: z.string().min(1),
     requiresWebReview: z.boolean(),
     // 발신 메일함 — 생성 시 서버가 결정해 묶는다(없으면 null → 실행 시 요청 전 실패)
-    mailboxId: z.string().min(1).nullable(),
+    // 단계 2 에서 만든 승인 요청엔 없다 — 없으면 null 로 보고 실행은 "발신 메일함 미연결"로 안전하게 실패한다
+    mailboxId: z.string().min(1).nullable().optional(),
   })
   .strict()
 export type InquiryReplyParams = z.infer<typeof inquiryReplyParams>
@@ -93,7 +94,7 @@ async function assertDraftMatches(
   // 메일함이 없어졌으면 발송 단계에서 요청 전 실패로 처리된다.
   if (!opts.actionId) {
     const resolved = await resolveReplyMailboxId(spaceId, conv.brandId)
-    if (resolved !== params.mailboxId)
+    if (resolved !== (params.mailboxId ?? null))
       throw new ToolUserError('발신 메일함이 응대 설정과 일치하지 않습니다')
   }
 }
@@ -233,7 +234,7 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
       conversationId: params.conversationId,
       messageId: params.messageId,
       actionId,
-      mailboxId: params.mailboxId,
+      mailboxId: params.mailboxId ?? null,
     })
     // 성공 기록 — 한 트랜잭션에서 대화 조건부 갱신이 1건일 때만 메시지를 OUTBOUND_SENT 로 바꾼다.
     // 0건이면(sweep 이 UNKNOWN 으로 바꾼 뒤 이미 복구 처리됨) 메시지는 건드리지 않고 접수 id 만 aiMeta 에 남긴다.

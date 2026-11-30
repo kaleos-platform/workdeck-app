@@ -17,6 +17,7 @@ const tx = {
       order.push('delete')
       return { count: 1 }
     }),
+    count: jest.fn(async () => 0),
   },
 }
 const p = {
@@ -74,6 +75,12 @@ it('삭제 — exclusive 락 안에서 삭제하고, Google 폐기는 삭제 뒤
   expect(res!.status).toBe(200)
   expect(order).toEqual(['lock:inquiry-mailbox:mb1', 'delete', 'revoke'])
   expect(tx.inquiryMailbox.deleteMany).toHaveBeenCalledWith({ where: { id: 'mb1', spaceId: 's1' } })
+})
+
+it('같은 주소를 다른 Space 가 연결 중이면 Google 폐기를 하지 않는다', async () => {
+  tx.inquiryMailbox.count.mockResolvedValueOnce(1)
+  expect((await del())!.status).toBe(200)
+  expect(revoke).not.toHaveBeenCalled()
 })
 
 it('폐기가 실패해도 삭제는 성공', async () => {

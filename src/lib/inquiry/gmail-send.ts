@@ -377,11 +377,14 @@ export async function sendInquiryReply(
 
   if (result.mailbox) {
     if (result.reauth) {
-      // 인증 문제가 확인될 때만, 조건부 1회 전환 — 전환에 성공한 쪽만 Slack 에 알린다
-      const flipped = await prisma.inquiryMailbox.updateMany({
-        where: { id: result.mailbox.id, status: 'ACTIVE', updatedAt: result.mailbox.updatedAt },
-        data: { status: 'REAUTH_REQUIRED', lastError: result.reason },
-      })
+      // 인증 문제가 확인될 때만, 조건부 1회 전환 — 전환에 성공한 쪽만 Slack 에 알린다.
+      // 기록 실패(DB 오류)여도 발송 안 됨은 확정이므로 아래 PreRequest 를 그대로 던진다(UNKNOWN 으로 잠그지 않음).
+      const flipped = await prisma.inquiryMailbox
+        .updateMany({
+          where: { id: result.mailbox.id, status: 'ACTIVE', updatedAt: result.mailbox.updatedAt },
+          data: { status: 'REAUTH_REQUIRED', lastError: result.reason },
+        })
+        .catch(() => ({ count: 0 }))
       if (flipped.count === 1) {
         await postInquiryChannelNote(
           input.spaceId,

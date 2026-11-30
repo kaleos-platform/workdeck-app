@@ -359,3 +359,18 @@ describe('승인 정책', () => {
     ).resolves.toBe('MEMBER')
   })
 })
+
+describe('이전 형식 승인 요청 호환', () => {
+  it('mailboxId 없는 단계 2 payload 도 스키마를 통과한다(실행은 메일함 미연결로 실패)', () => {
+    const { inquiryReplyParams } = jest.requireActual('../inquiry') as typeof import('../inquiry')
+    const r = inquiryReplyParams.safeParse({
+      conversationId: 'c1',
+      messageId: 'm1',
+      replyCycle: 0,
+      bodySha256: 'a'.repeat(64),
+      recipientHash: 'h',
+      requiresWebReview: false,
+    })
+    expect(r.success).toBe(true)
+  })
+})

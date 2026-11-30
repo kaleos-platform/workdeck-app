@@ -22,13 +22,17 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${mailboxLockKey(id)}))`
     const row = await tx.inquiryMailbox.findFirst({
       where: { id, spaceId },
-      select: { refreshTokenEnc: true, refreshTokenIv: true },
+      select: { emailAddress: true, refreshTokenEnc: true, refreshTokenIv: true },
     })
     if (!row) return null
     await tx.inquiryMailbox.deleteMany({ where: { id, spaceId } })
-    return row
+    // 같은 Google 계정을 다른 Space 에서도 연결했으면 폐기하지 않는다 —
+    // 같은 OAuth 클라이언트의 토큰 폐기는 그 계정의 다른 연결까지 끊을 수 있다.
+    const shared = await tx.inquiryMailbox.count({ where: { emailAddress: row.emailAddress } })
+    return { ...row, shared: shared > 0 }
   })
   if (!removed) return errorResponse('메일함을 찾을 수 없습니다', 404)
+  if (removed.shared) return NextResponse.json({ ok: true })
 
   // 삭제 뒤 Google 폐기는 시도만 — 실패해도 이미 삭제됐다
   try {

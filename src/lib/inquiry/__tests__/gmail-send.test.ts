@@ -334,6 +334,13 @@ describe('sendInquiryReply', () => {
     expect(noteMock).toHaveBeenCalledWith('sp1', 'Gmail 다시 연결 필요 — cs@meaninglab.kr')
   })
 
+  it('401 뒤 상태 기록이 DB 오류여도 UNKNOWN 이 아니라 PreRequest(발송 안 됨 확정)', async () => {
+    fetchMock.mockResolvedValue(jsonRes(401, null))
+    db.inquiryMailbox.updateMany.mockRejectedValueOnce(new Error('db down'))
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(noteMock).not.toHaveBeenCalled()
+  })
+
   it('동시에 두 번 401 이어도 전환에 진 쪽(count 0)은 Slack 을 보내지 않는다', async () => {
     fetchMock.mockResolvedValue(jsonRes(401, null))
     db.inquiryMailbox.updateMany
