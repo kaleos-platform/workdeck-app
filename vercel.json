@@ -69,6 +69,7 @@
     }
   },
   "crons": [
+    { "path": "/api/cron/trial-notices", "schedule": "30 0 * * *" },
     { "path": "/api/cron/inquiry-triage", "schedule": "*/5 * * * *" },
     { "path": "/api/cron/inquiry-retention", "schedule": "0 18 * * *" },
     { "path": "/api/cron/hiring-upload-cleanup", "schedule": "*/5 * * * *" },

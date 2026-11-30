@@ -237,6 +237,7 @@ export type SpaceWhereInput = {
   deckInstances?: Prisma.DeckInstanceListRelationFilter
   pipelineOperations?: Prisma.PipelineOperationListRelationFilter
   feedbacks?: Prisma.UserFeedbackListRelationFilter
+  trialNoticeLogs?: Prisma.TrialNoticeLogListRelationFilter
   inquiryForms?: Prisma.InquiryFormListRelationFilter
   inquirySettings?: Prisma.XOR<Prisma.InquirySettingsNullableScalarRelationFilter, Prisma.InquirySettingsWhereInput> | null
   inquiryBrandSettings?: Prisma.InquiryBrandSettingListRelationFilter
@@ -362,6 +363,7 @@ export type SpaceOrderByWithRelationInput = {
   deckInstances?: Prisma.DeckInstanceOrderByRelationAggregateInput
   pipelineOperations?: Prisma.PipelineOperationOrderByRelationAggregateInput
   feedbacks?: Prisma.UserFeedbackOrderByRelationAggregateInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogOrderByRelationAggregateInput
   inquiryForms?: Prisma.InquiryFormOrderByRelationAggregateInput
   inquirySettings?: Prisma.InquirySettingsOrderByWithRelationInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingOrderByRelationAggregateInput
@@ -490,6 +492,7 @@ export type SpaceWhereUniqueInput = Prisma.AtLeast<{
   deckInstances?: Prisma.DeckInstanceListRelationFilter
   pipelineOperations?: Prisma.PipelineOperationListRelationFilter
   feedbacks?: Prisma.UserFeedbackListRelationFilter
+  trialNoticeLogs?: Prisma.TrialNoticeLogListRelationFilter
   inquiryForms?: Prisma.InquiryFormListRelationFilter
   inquirySettings?: Prisma.XOR<Prisma.InquirySettingsNullableScalarRelationFilter, Prisma.InquirySettingsWhereInput> | null
   inquiryBrandSettings?: Prisma.InquiryBrandSettingListRelationFilter
@@ -643,6 +646,7 @@ export type SpaceCreateInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -768,6 +772,7 @@ export type SpaceUncheckedCreateInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -893,6 +898,7 @@ export type SpaceUpdateInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -1018,6 +1024,7 @@ export type SpaceUncheckedUpdateInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -2832,6 +2839,20 @@ export type SpaceUpdateOneRequiredWithoutInquirySlackTombstonesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutInquirySlackTombstonesInput, Prisma.SpaceUpdateWithoutInquirySlackTombstonesInput>, Prisma.SpaceUncheckedUpdateWithoutInquirySlackTombstonesInput>
 }
 
+export type SpaceCreateNestedOneWithoutTrialNoticeLogsInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutTrialNoticeLogsInput, Prisma.SpaceUncheckedCreateWithoutTrialNoticeLogsInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutTrialNoticeLogsInput
+  connect?: Prisma.SpaceWhereUniqueInput
+}
+
+export type SpaceUpdateOneRequiredWithoutTrialNoticeLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutTrialNoticeLogsInput, Prisma.SpaceUncheckedCreateWithoutTrialNoticeLogsInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutTrialNoticeLogsInput
+  upsert?: Prisma.SpaceUpsertWithoutTrialNoticeLogsInput
+  connect?: Prisma.SpaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutTrialNoticeLogsInput, Prisma.SpaceUpdateWithoutTrialNoticeLogsInput>, Prisma.SpaceUncheckedUpdateWithoutTrialNoticeLogsInput>
+}
+
 export type SpaceCreateWithoutWorkspaceInput = {
   id?: string
   name: string
@@ -2845,6 +2866,7 @@ export type SpaceCreateWithoutWorkspaceInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -2969,6 +2991,7 @@ export type SpaceUncheckedCreateWithoutWorkspaceInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -3109,6 +3132,7 @@ export type SpaceUpdateWithoutWorkspaceInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -3233,6 +3257,7 @@ export type SpaceUncheckedUpdateWithoutWorkspaceInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -3356,6 +3381,7 @@ export type SpaceCreateWithoutMembersInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -3480,6 +3506,7 @@ export type SpaceUncheckedCreateWithoutMembersInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -3620,6 +3647,7 @@ export type SpaceUpdateWithoutMembersInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -3744,6 +3772,7 @@ export type SpaceUncheckedUpdateWithoutMembersInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -3868,6 +3897,7 @@ export type SpaceCreateWithoutInvitationsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -3992,6 +4022,7 @@ export type SpaceUncheckedCreateWithoutInvitationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -4132,6 +4163,7 @@ export type SpaceUpdateWithoutInvitationsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -4256,6 +4288,7 @@ export type SpaceUncheckedUpdateWithoutInvitationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -4381,6 +4414,7 @@ export type SpaceCreateWithoutAgentPendingActionsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -4505,6 +4539,7 @@ export type SpaceUncheckedCreateWithoutAgentPendingActionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -4645,6 +4680,7 @@ export type SpaceUpdateWithoutAgentPendingActionsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -4769,6 +4805,7 @@ export type SpaceUncheckedUpdateWithoutAgentPendingActionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -4893,6 +4930,7 @@ export type SpaceCreateWithoutBrowserWriteJobsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -5017,6 +5055,7 @@ export type SpaceUncheckedCreateWithoutBrowserWriteJobsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -5157,6 +5196,7 @@ export type SpaceUpdateWithoutBrowserWriteJobsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -5281,6 +5321,7 @@ export type SpaceUncheckedUpdateWithoutBrowserWriteJobsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -5405,6 +5446,7 @@ export type SpaceCreateWithoutAgentToggleInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -5529,6 +5571,7 @@ export type SpaceUncheckedCreateWithoutAgentToggleInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -5669,6 +5712,7 @@ export type SpaceUpdateWithoutAgentToggleInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -5793,6 +5837,7 @@ export type SpaceUncheckedUpdateWithoutAgentToggleInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -5917,6 +5962,7 @@ export type SpaceCreateWithoutAgentsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -6041,6 +6087,7 @@ export type SpaceUncheckedCreateWithoutAgentsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -6181,6 +6228,7 @@ export type SpaceUpdateWithoutAgentsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -6305,6 +6353,7 @@ export type SpaceUncheckedUpdateWithoutAgentsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -6429,6 +6478,7 @@ export type SpaceCreateWithoutToolAuditLogsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -6553,6 +6603,7 @@ export type SpaceUncheckedCreateWithoutToolAuditLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -6693,6 +6744,7 @@ export type SpaceUpdateWithoutToolAuditLogsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -6817,6 +6869,7 @@ export type SpaceUncheckedUpdateWithoutToolAuditLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -6941,6 +6994,7 @@ export type SpaceCreateWithoutUsageEventsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -7065,6 +7119,7 @@ export type SpaceUncheckedCreateWithoutUsageEventsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -7205,6 +7260,7 @@ export type SpaceUpdateWithoutUsageEventsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -7329,6 +7385,7 @@ export type SpaceUncheckedUpdateWithoutUsageEventsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -7453,6 +7510,7 @@ export type SpaceCreateWithoutSpaceCredentialsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -7577,6 +7635,7 @@ export type SpaceUncheckedCreateWithoutSpaceCredentialsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -7717,6 +7776,7 @@ export type SpaceUpdateWithoutSpaceCredentialsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -7841,6 +7901,7 @@ export type SpaceUncheckedUpdateWithoutSpaceCredentialsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -7965,6 +8026,7 @@ export type SpaceCreateWithoutSpaceSecretsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -8089,6 +8151,7 @@ export type SpaceUncheckedCreateWithoutSpaceSecretsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -8229,6 +8292,7 @@ export type SpaceUpdateWithoutSpaceSecretsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -8353,6 +8417,7 @@ export type SpaceUncheckedUpdateWithoutSpaceSecretsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -8477,6 +8542,7 @@ export type SpaceCreateWithoutAgentLlmUsagesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -8601,6 +8667,7 @@ export type SpaceUncheckedCreateWithoutAgentLlmUsagesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -8741,6 +8808,7 @@ export type SpaceUpdateWithoutAgentLlmUsagesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -8865,6 +8933,7 @@ export type SpaceUncheckedUpdateWithoutAgentLlmUsagesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -8989,6 +9058,7 @@ export type SpaceCreateWithoutSlackInstallationInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -9113,6 +9183,7 @@ export type SpaceUncheckedCreateWithoutSlackInstallationInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -9253,6 +9324,7 @@ export type SpaceUpdateWithoutSlackInstallationInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -9377,6 +9449,7 @@ export type SpaceUncheckedUpdateWithoutSlackInstallationInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -9500,6 +9573,7 @@ export type SpaceCreateWithoutDeckInstancesInput = {
   invitations?: Prisma.SpaceInvitationCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -9624,6 +9698,7 @@ export type SpaceUncheckedCreateWithoutDeckInstancesInput = {
   invitations?: Prisma.SpaceInvitationUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -9764,6 +9839,7 @@ export type SpaceUpdateWithoutDeckInstancesInput = {
   invitations?: Prisma.SpaceInvitationUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -9888,6 +9964,7 @@ export type SpaceUncheckedUpdateWithoutDeckInstancesInput = {
   invitations?: Prisma.SpaceInvitationUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -10013,6 +10090,7 @@ export type SpaceCreateWithoutCoupangProductItemsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -10137,6 +10215,7 @@ export type SpaceUncheckedCreateWithoutCoupangProductItemsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -10277,6 +10356,7 @@ export type SpaceUpdateWithoutCoupangProductItemsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -10401,6 +10481,7 @@ export type SpaceUncheckedUpdateWithoutCoupangProductItemsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -10525,6 +10606,7 @@ export type SpaceCreateWithoutCoupangWriteJobsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -10649,6 +10731,7 @@ export type SpaceUncheckedCreateWithoutCoupangWriteJobsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -10789,6 +10872,7 @@ export type SpaceUpdateWithoutCoupangWriteJobsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -10913,6 +10997,7 @@ export type SpaceUncheckedUpdateWithoutCoupangWriteJobsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -11037,6 +11122,7 @@ export type SpaceCreateWithoutInvProductGroupsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -11161,6 +11247,7 @@ export type SpaceUncheckedCreateWithoutInvProductGroupsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -11301,6 +11388,7 @@ export type SpaceUpdateWithoutInvProductGroupsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -11425,6 +11513,7 @@ export type SpaceUncheckedUpdateWithoutInvProductGroupsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -11549,6 +11638,7 @@ export type SpaceCreateWithoutInvProductsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -11673,6 +11763,7 @@ export type SpaceUncheckedCreateWithoutInvProductsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -11813,6 +11904,7 @@ export type SpaceUpdateWithoutInvProductsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -11937,6 +12029,7 @@ export type SpaceUncheckedUpdateWithoutInvProductsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -12061,6 +12154,7 @@ export type SpaceCreateWithoutAdCampaignProductMapsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -12185,6 +12279,7 @@ export type SpaceUncheckedCreateWithoutAdCampaignProductMapsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -12325,6 +12420,7 @@ export type SpaceUpdateWithoutAdCampaignProductMapsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -12449,6 +12545,7 @@ export type SpaceUncheckedUpdateWithoutAdCampaignProductMapsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -12573,6 +12670,7 @@ export type SpaceCreateWithoutProductExtractionJobsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -12697,6 +12795,7 @@ export type SpaceUncheckedCreateWithoutProductExtractionJobsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -12837,6 +12936,7 @@ export type SpaceUpdateWithoutProductExtractionJobsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -12961,6 +13061,7 @@ export type SpaceUncheckedUpdateWithoutProductExtractionJobsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -13085,6 +13186,7 @@ export type SpaceCreateWithoutInvLocationsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -13209,6 +13311,7 @@ export type SpaceUncheckedCreateWithoutInvLocationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -13349,6 +13452,7 @@ export type SpaceUpdateWithoutInvLocationsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -13473,6 +13577,7 @@ export type SpaceUncheckedUpdateWithoutInvLocationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -13597,6 +13702,7 @@ export type SpaceCreateWithoutInvMovementsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -13721,6 +13827,7 @@ export type SpaceUncheckedCreateWithoutInvMovementsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -13861,6 +13968,7 @@ export type SpaceUpdateWithoutInvMovementsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -13985,6 +14093,7 @@ export type SpaceUncheckedUpdateWithoutInvMovementsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -14109,6 +14218,7 @@ export type SpaceCreateWithoutInvStockLevelsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -14233,6 +14343,7 @@ export type SpaceUncheckedCreateWithoutInvStockLevelsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -14373,6 +14484,7 @@ export type SpaceUpdateWithoutInvStockLevelsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -14497,6 +14609,7 @@ export type SpaceUncheckedUpdateWithoutInvStockLevelsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -14621,6 +14734,7 @@ export type SpaceCreateWithoutInvImportHistoriesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -14745,6 +14859,7 @@ export type SpaceUncheckedCreateWithoutInvImportHistoriesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -14885,6 +15000,7 @@ export type SpaceUpdateWithoutInvImportHistoriesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -15009,6 +15125,7 @@ export type SpaceUncheckedUpdateWithoutInvImportHistoriesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -15133,6 +15250,7 @@ export type SpaceCreateWithoutInvReconciliationsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -15257,6 +15375,7 @@ export type SpaceUncheckedCreateWithoutInvReconciliationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -15397,6 +15516,7 @@ export type SpaceUpdateWithoutInvReconciliationsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -15521,6 +15641,7 @@ export type SpaceUncheckedUpdateWithoutInvReconciliationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -15645,6 +15766,7 @@ export type SpaceCreateWithoutInvLocationMappingsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -15769,6 +15891,7 @@ export type SpaceUncheckedCreateWithoutInvLocationMappingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -15909,6 +16032,7 @@ export type SpaceUpdateWithoutInvLocationMappingsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -16033,6 +16157,7 @@ export type SpaceUncheckedUpdateWithoutInvLocationMappingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -16157,6 +16282,7 @@ export type SpaceCreateWithoutInvReconExcludedCodesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -16281,6 +16407,7 @@ export type SpaceUncheckedCreateWithoutInvReconExcludedCodesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -16421,6 +16548,7 @@ export type SpaceUpdateWithoutInvReconExcludedCodesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -16545,6 +16673,7 @@ export type SpaceUncheckedUpdateWithoutInvReconExcludedCodesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -16669,6 +16798,7 @@ export type SpaceCreateWithoutInvSettingsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -16793,6 +16923,7 @@ export type SpaceUncheckedCreateWithoutInvSettingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -16933,6 +17064,7 @@ export type SpaceUpdateWithoutInvSettingsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -17057,6 +17189,7 @@ export type SpaceUncheckedUpdateWithoutInvSettingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -17181,6 +17314,7 @@ export type SpaceCreateWithoutDelShippingMethodsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -17305,6 +17439,7 @@ export type SpaceUncheckedCreateWithoutDelShippingMethodsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -17445,6 +17580,7 @@ export type SpaceUpdateWithoutDelShippingMethodsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -17569,6 +17705,7 @@ export type SpaceUncheckedUpdateWithoutDelShippingMethodsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -17693,6 +17830,7 @@ export type SpaceCreateWithoutDelShippingMethodLabelsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -17817,6 +17955,7 @@ export type SpaceUncheckedCreateWithoutDelShippingMethodLabelsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -17957,6 +18096,7 @@ export type SpaceUpdateWithoutDelShippingMethodLabelsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -18081,6 +18221,7 @@ export type SpaceUncheckedUpdateWithoutDelShippingMethodLabelsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -18205,6 +18346,7 @@ export type SpaceCreateWithoutDelBatchesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -18329,6 +18471,7 @@ export type SpaceUncheckedCreateWithoutDelBatchesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -18469,6 +18612,7 @@ export type SpaceUpdateWithoutDelBatchesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -18593,6 +18737,7 @@ export type SpaceUncheckedUpdateWithoutDelBatchesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -18717,6 +18862,7 @@ export type SpaceCreateWithoutDelOrdersInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -18841,6 +18987,7 @@ export type SpaceUncheckedCreateWithoutDelOrdersInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -18981,6 +19128,7 @@ export type SpaceUpdateWithoutDelOrdersInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -19105,6 +19253,7 @@ export type SpaceUncheckedUpdateWithoutDelOrdersInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -19229,6 +19378,7 @@ export type SpaceCreateWithoutChannelProductAliasesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -19353,6 +19503,7 @@ export type SpaceUncheckedCreateWithoutChannelProductAliasesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -19493,6 +19644,7 @@ export type SpaceUpdateWithoutChannelProductAliasesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -19617,6 +19769,7 @@ export type SpaceUncheckedUpdateWithoutChannelProductAliasesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -19741,6 +19894,7 @@ export type SpaceCreateWithoutDelColumnMappingPresetsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -19865,6 +20019,7 @@ export type SpaceUncheckedCreateWithoutDelColumnMappingPresetsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -20005,6 +20160,7 @@ export type SpaceUpdateWithoutDelColumnMappingPresetsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -20129,6 +20285,7 @@ export type SpaceUncheckedUpdateWithoutDelColumnMappingPresetsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -20253,6 +20410,7 @@ export type SpaceCreateWithoutDelIntegrationHistoriesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -20377,6 +20535,7 @@ export type SpaceUncheckedCreateWithoutDelIntegrationHistoriesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -20517,6 +20676,7 @@ export type SpaceUpdateWithoutDelIntegrationHistoriesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -20641,6 +20801,7 @@ export type SpaceUncheckedUpdateWithoutDelIntegrationHistoriesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -20765,6 +20926,7 @@ export type SpaceCreateWithoutBrandsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -20889,6 +21051,7 @@ export type SpaceUncheckedCreateWithoutBrandsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -21029,6 +21192,7 @@ export type SpaceUpdateWithoutBrandsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -21153,6 +21317,7 @@ export type SpaceUncheckedUpdateWithoutBrandsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -21277,6 +21442,7 @@ export type SpaceCreateWithoutChannelTypeDefsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -21401,6 +21567,7 @@ export type SpaceUncheckedCreateWithoutChannelTypeDefsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -21541,6 +21708,7 @@ export type SpaceUpdateWithoutChannelTypeDefsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -21665,6 +21833,7 @@ export type SpaceUncheckedUpdateWithoutChannelTypeDefsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -21789,6 +21958,7 @@ export type SpaceCreateWithoutChannelsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -21913,6 +22083,7 @@ export type SpaceUncheckedCreateWithoutChannelsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -22053,6 +22224,7 @@ export type SpaceUpdateWithoutChannelsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -22177,6 +22349,7 @@ export type SpaceUncheckedUpdateWithoutChannelsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -22301,6 +22474,7 @@ export type SpaceCreateWithoutProductionRunsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -22425,6 +22599,7 @@ export type SpaceUncheckedCreateWithoutProductionRunsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -22565,6 +22740,7 @@ export type SpaceUpdateWithoutProductionRunsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -22689,6 +22865,7 @@ export type SpaceUncheckedUpdateWithoutProductionRunsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -22813,6 +22990,7 @@ export type SpaceCreateWithoutPricingScenariosInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -22937,6 +23115,7 @@ export type SpaceUncheckedCreateWithoutPricingScenariosInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -23077,6 +23256,7 @@ export type SpaceUpdateWithoutPricingScenariosInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -23201,6 +23381,7 @@ export type SpaceUncheckedUpdateWithoutPricingScenariosInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -23325,6 +23506,7 @@ export type SpaceCreateWithoutProductPricingSettingsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -23449,6 +23631,7 @@ export type SpaceUncheckedCreateWithoutProductPricingSettingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -23589,6 +23772,7 @@ export type SpaceUpdateWithoutProductPricingSettingsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -23713,6 +23897,7 @@ export type SpaceUncheckedUpdateWithoutProductPricingSettingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -23837,6 +24022,7 @@ export type SpaceCreateWithoutOptionCodeAliasesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -23961,6 +24147,7 @@ export type SpaceUncheckedCreateWithoutOptionCodeAliasesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -24101,6 +24288,7 @@ export type SpaceUpdateWithoutOptionCodeAliasesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -24225,6 +24413,7 @@ export type SpaceUncheckedUpdateWithoutOptionCodeAliasesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -24349,6 +24538,7 @@ export type SpaceCreateWithoutAtomicWordsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -24473,6 +24663,7 @@ export type SpaceUncheckedCreateWithoutAtomicWordsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -24613,6 +24804,7 @@ export type SpaceUpdateWithoutAtomicWordsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -24737,6 +24929,7 @@ export type SpaceUncheckedUpdateWithoutAtomicWordsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -24861,6 +25054,7 @@ export type SpaceCreateWithoutProductListingsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -24985,6 +25179,7 @@ export type SpaceUncheckedCreateWithoutProductListingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -25125,6 +25320,7 @@ export type SpaceUpdateWithoutProductListingsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -25249,6 +25445,7 @@ export type SpaceUncheckedUpdateWithoutProductListingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -25373,6 +25570,7 @@ export type SpaceCreateWithoutChannelStockMovementsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -25497,6 +25695,7 @@ export type SpaceUncheckedCreateWithoutChannelStockMovementsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -25637,6 +25836,7 @@ export type SpaceUpdateWithoutChannelStockMovementsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -25761,6 +25961,7 @@ export type SpaceUncheckedUpdateWithoutChannelStockMovementsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -25885,6 +26086,7 @@ export type SpaceCreateWithoutChannelProductsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -26009,6 +26211,7 @@ export type SpaceUncheckedCreateWithoutChannelProductsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -26149,6 +26352,7 @@ export type SpaceUpdateWithoutChannelProductsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -26273,6 +26477,7 @@ export type SpaceUncheckedUpdateWithoutChannelProductsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -26397,6 +26602,7 @@ export type SpaceCreateWithoutKeywordMastersInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -26521,6 +26727,7 @@ export type SpaceUncheckedCreateWithoutKeywordMastersInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -26661,6 +26868,7 @@ export type SpaceUpdateWithoutKeywordMastersInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -26785,6 +26993,7 @@ export type SpaceUncheckedUpdateWithoutKeywordMastersInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -26909,6 +27118,7 @@ export type SpaceCreateWithoutChannelKeywordRulesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -27033,6 +27243,7 @@ export type SpaceUncheckedCreateWithoutChannelKeywordRulesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -27173,6 +27384,7 @@ export type SpaceUpdateWithoutChannelKeywordRulesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -27297,6 +27509,7 @@ export type SpaceUncheckedUpdateWithoutChannelKeywordRulesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -27421,6 +27634,7 @@ export type SpaceCreateWithoutKeywordChangeLogsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -27545,6 +27759,7 @@ export type SpaceUncheckedCreateWithoutKeywordChangeLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -27685,6 +27900,7 @@ export type SpaceUpdateWithoutKeywordChangeLogsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -27809,6 +28025,7 @@ export type SpaceUncheckedUpdateWithoutKeywordChangeLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -27933,6 +28150,7 @@ export type SpaceCreateWithoutProductsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -28057,6 +28275,7 @@ export type SpaceUncheckedCreateWithoutProductsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -28197,6 +28416,7 @@ export type SpaceUpdateWithoutProductsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -28321,6 +28541,7 @@ export type SpaceUncheckedUpdateWithoutProductsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -28445,6 +28666,7 @@ export type SpaceCreateWithoutPersonasInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -28569,6 +28791,7 @@ export type SpaceUncheckedCreateWithoutPersonasInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -28709,6 +28932,7 @@ export type SpaceUpdateWithoutPersonasInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -28833,6 +29057,7 @@ export type SpaceUncheckedUpdateWithoutPersonasInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -28957,6 +29182,7 @@ export type SpaceCreateWithoutBrandProfilesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -29081,6 +29307,7 @@ export type SpaceUncheckedCreateWithoutBrandProfilesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -29221,6 +29448,7 @@ export type SpaceUpdateWithoutBrandProfilesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -29345,6 +29573,7 @@ export type SpaceUncheckedUpdateWithoutBrandProfilesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -29469,6 +29698,7 @@ export type SpaceCreateWithoutSalesContentOnboardingInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -29593,6 +29823,7 @@ export type SpaceUncheckedCreateWithoutSalesContentOnboardingInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -29733,6 +29964,7 @@ export type SpaceUpdateWithoutSalesContentOnboardingInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -29857,6 +30089,7 @@ export type SpaceUncheckedUpdateWithoutSalesContentOnboardingInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -29981,6 +30214,7 @@ export type SpaceCreateWithoutScOnboardingResourcesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -30105,6 +30339,7 @@ export type SpaceUncheckedCreateWithoutScOnboardingResourcesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -30245,6 +30480,7 @@ export type SpaceUpdateWithoutScOnboardingResourcesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -30369,6 +30605,7 @@ export type SpaceUncheckedUpdateWithoutScOnboardingResourcesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -30493,6 +30730,7 @@ export type SpaceCreateWithoutAiSettingInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -30617,6 +30855,7 @@ export type SpaceUncheckedCreateWithoutAiSettingInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -30757,6 +30996,7 @@ export type SpaceUpdateWithoutAiSettingInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -30881,6 +31121,7 @@ export type SpaceUncheckedUpdateWithoutAiSettingInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -31005,6 +31246,7 @@ export type SpaceCreateWithoutWorkspaceAiCreditsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -31129,6 +31371,7 @@ export type SpaceUncheckedCreateWithoutWorkspaceAiCreditsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -31269,6 +31512,7 @@ export type SpaceUpdateWithoutWorkspaceAiCreditsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -31393,6 +31637,7 @@ export type SpaceUncheckedUpdateWithoutWorkspaceAiCreditsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -31517,6 +31762,7 @@ export type SpaceCreateWithoutImageGenerationLogsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -31641,6 +31887,7 @@ export type SpaceUncheckedCreateWithoutImageGenerationLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -31781,6 +32028,7 @@ export type SpaceUpdateWithoutImageGenerationLogsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -31905,6 +32153,7 @@ export type SpaceUncheckedUpdateWithoutImageGenerationLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -32029,6 +32278,7 @@ export type SpaceCreateWithoutTextGenerationLogsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -32153,6 +32403,7 @@ export type SpaceUncheckedCreateWithoutTextGenerationLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -32293,6 +32544,7 @@ export type SpaceUpdateWithoutTextGenerationLogsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -32417,6 +32669,7 @@ export type SpaceUncheckedUpdateWithoutTextGenerationLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -32541,6 +32794,7 @@ export type SpaceCreateWithoutTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -32665,6 +32919,7 @@ export type SpaceUncheckedCreateWithoutTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -32805,6 +33060,7 @@ export type SpaceUpdateWithoutTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -32929,6 +33185,7 @@ export type SpaceUncheckedUpdateWithoutTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -33053,6 +33310,7 @@ export type SpaceCreateWithoutSalesContentChannelsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -33177,6 +33435,7 @@ export type SpaceUncheckedCreateWithoutSalesContentChannelsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -33317,6 +33576,7 @@ export type SpaceUpdateWithoutSalesContentChannelsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -33441,6 +33701,7 @@ export type SpaceUncheckedUpdateWithoutSalesContentChannelsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -33565,6 +33826,7 @@ export type SpaceCreateWithoutContentsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -33689,6 +33951,7 @@ export type SpaceUncheckedCreateWithoutContentsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -33829,6 +34092,7 @@ export type SpaceUpdateWithoutContentsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -33953,6 +34217,7 @@ export type SpaceUncheckedUpdateWithoutContentsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -34077,6 +34342,7 @@ export type SpaceCreateWithoutContentDeploymentsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -34201,6 +34467,7 @@ export type SpaceUncheckedCreateWithoutContentDeploymentsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -34341,6 +34608,7 @@ export type SpaceUpdateWithoutContentDeploymentsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -34465,6 +34733,7 @@ export type SpaceUncheckedUpdateWithoutContentDeploymentsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -34589,6 +34858,7 @@ export type SpaceCreateWithoutContentClickEventsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -34713,6 +34983,7 @@ export type SpaceUncheckedCreateWithoutContentClickEventsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -34853,6 +35124,7 @@ export type SpaceUpdateWithoutContentClickEventsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -34977,6 +35249,7 @@ export type SpaceUncheckedUpdateWithoutContentClickEventsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -35101,6 +35374,7 @@ export type SpaceCreateWithoutChannelCredentialsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -35225,6 +35499,7 @@ export type SpaceUncheckedCreateWithoutChannelCredentialsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -35365,6 +35640,7 @@ export type SpaceUpdateWithoutChannelCredentialsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -35489,6 +35765,7 @@ export type SpaceUncheckedUpdateWithoutChannelCredentialsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -35613,6 +35890,7 @@ export type SpaceCreateWithoutDeploymentMetricsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -35737,6 +36015,7 @@ export type SpaceUncheckedCreateWithoutDeploymentMetricsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -35877,6 +36156,7 @@ export type SpaceUpdateWithoutDeploymentMetricsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -36001,6 +36281,7 @@ export type SpaceUncheckedUpdateWithoutDeploymentMetricsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -36125,6 +36406,7 @@ export type SpaceCreateWithoutSalesContentJobsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -36249,6 +36531,7 @@ export type SpaceUncheckedCreateWithoutSalesContentJobsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -36389,6 +36672,7 @@ export type SpaceUpdateWithoutSalesContentJobsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -36513,6 +36797,7 @@ export type SpaceUncheckedUpdateWithoutSalesContentJobsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -36637,6 +36922,7 @@ export type SpaceCreateWithoutContentVersionsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -36761,6 +37047,7 @@ export type SpaceUncheckedCreateWithoutContentVersionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -36901,6 +37188,7 @@ export type SpaceUpdateWithoutContentVersionsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -37025,6 +37313,7 @@ export type SpaceUncheckedUpdateWithoutContentVersionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -37149,6 +37438,7 @@ export type SpaceCreateWithoutContentAssetsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -37273,6 +37563,7 @@ export type SpaceUncheckedCreateWithoutContentAssetsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -37413,6 +37704,7 @@ export type SpaceUpdateWithoutContentAssetsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -37537,6 +37829,7 @@ export type SpaceUncheckedUpdateWithoutContentAssetsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -37661,6 +37954,7 @@ export type SpaceCreateWithoutIdeationsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -37785,6 +38079,7 @@ export type SpaceUncheckedCreateWithoutIdeationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -37925,6 +38220,7 @@ export type SpaceUpdateWithoutIdeationsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -38049,6 +38345,7 @@ export type SpaceUncheckedUpdateWithoutIdeationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -38173,6 +38470,7 @@ export type SpaceCreateWithoutImprovementRulesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -38297,6 +38595,7 @@ export type SpaceUncheckedCreateWithoutImprovementRulesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -38437,6 +38736,7 @@ export type SpaceUpdateWithoutImprovementRulesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -38561,6 +38861,7 @@ export type SpaceUncheckedUpdateWithoutImprovementRulesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -38685,6 +38986,7 @@ export type SpaceCreateWithoutReorderPlansInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -38809,6 +39111,7 @@ export type SpaceUncheckedCreateWithoutReorderPlansInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -38949,6 +39252,7 @@ export type SpaceUpdateWithoutReorderPlansInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -39073,6 +39377,7 @@ export type SpaceUncheckedUpdateWithoutReorderPlansInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -39197,6 +39502,7 @@ export type SpaceCreateWithoutFinAccountsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -39321,6 +39627,7 @@ export type SpaceUncheckedCreateWithoutFinAccountsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -39461,6 +39768,7 @@ export type SpaceUpdateWithoutFinAccountsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -39585,6 +39893,7 @@ export type SpaceUncheckedUpdateWithoutFinAccountsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -39709,6 +40018,7 @@ export type SpaceCreateWithoutFinLiabilitiesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -39833,6 +40143,7 @@ export type SpaceUncheckedCreateWithoutFinLiabilitiesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -39973,6 +40284,7 @@ export type SpaceUpdateWithoutFinLiabilitiesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -40097,6 +40409,7 @@ export type SpaceUncheckedUpdateWithoutFinLiabilitiesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -40221,6 +40534,7 @@ export type SpaceCreateWithoutFinCategoriesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -40345,6 +40659,7 @@ export type SpaceUncheckedCreateWithoutFinCategoriesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -40485,6 +40800,7 @@ export type SpaceUpdateWithoutFinCategoriesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -40609,6 +40925,7 @@ export type SpaceUncheckedUpdateWithoutFinCategoriesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -40733,6 +41050,7 @@ export type SpaceCreateWithoutFinClassRulesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -40857,6 +41175,7 @@ export type SpaceUncheckedCreateWithoutFinClassRulesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -40997,6 +41316,7 @@ export type SpaceUpdateWithoutFinClassRulesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -41121,6 +41441,7 @@ export type SpaceUncheckedUpdateWithoutFinClassRulesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -41245,6 +41566,7 @@ export type SpaceCreateWithoutFinMappingPresetsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -41369,6 +41691,7 @@ export type SpaceUncheckedCreateWithoutFinMappingPresetsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -41509,6 +41832,7 @@ export type SpaceUpdateWithoutFinMappingPresetsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -41633,6 +41957,7 @@ export type SpaceUncheckedUpdateWithoutFinMappingPresetsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -41757,6 +42082,7 @@ export type SpaceCreateWithoutFinImportsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -41881,6 +42207,7 @@ export type SpaceUncheckedCreateWithoutFinImportsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -42021,6 +42348,7 @@ export type SpaceUpdateWithoutFinImportsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -42145,6 +42473,7 @@ export type SpaceUncheckedUpdateWithoutFinImportsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -42269,6 +42598,7 @@ export type SpaceCreateWithoutFinStagedRowsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -42393,6 +42723,7 @@ export type SpaceUncheckedCreateWithoutFinStagedRowsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -42533,6 +42864,7 @@ export type SpaceUpdateWithoutFinStagedRowsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -42657,6 +42989,7 @@ export type SpaceUncheckedUpdateWithoutFinStagedRowsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -42781,6 +43114,7 @@ export type SpaceCreateWithoutFinTransactionsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -42905,6 +43239,7 @@ export type SpaceUncheckedCreateWithoutFinTransactionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -43045,6 +43380,7 @@ export type SpaceUpdateWithoutFinTransactionsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -43169,6 +43505,7 @@ export type SpaceUncheckedUpdateWithoutFinTransactionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -43293,6 +43630,7 @@ export type SpaceCreateWithoutFinBalanceSnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -43417,6 +43755,7 @@ export type SpaceUncheckedCreateWithoutFinBalanceSnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -43557,6 +43896,7 @@ export type SpaceUpdateWithoutFinBalanceSnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -43681,6 +44021,7 @@ export type SpaceUncheckedUpdateWithoutFinBalanceSnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -43805,6 +44146,7 @@ export type SpaceCreateWithoutFinLiabilitySnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -43929,6 +44271,7 @@ export type SpaceUncheckedCreateWithoutFinLiabilitySnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -44069,6 +44412,7 @@ export type SpaceUpdateWithoutFinLiabilitySnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -44193,6 +44537,7 @@ export type SpaceUncheckedUpdateWithoutFinLiabilitySnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -44317,6 +44662,7 @@ export type SpaceCreateWithoutHiringStoresInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -44441,6 +44787,7 @@ export type SpaceUncheckedCreateWithoutHiringStoresInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -44581,6 +44928,7 @@ export type SpaceUpdateWithoutHiringStoresInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -44705,6 +45053,7 @@ export type SpaceUncheckedUpdateWithoutHiringStoresInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -44829,6 +45178,7 @@ export type SpaceCreateWithoutHiringPositionsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -44953,6 +45303,7 @@ export type SpaceUncheckedCreateWithoutHiringPositionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -45093,6 +45444,7 @@ export type SpaceUpdateWithoutHiringPositionsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -45217,6 +45569,7 @@ export type SpaceUncheckedUpdateWithoutHiringPositionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -45341,6 +45694,7 @@ export type SpaceCreateWithoutHiringPostingsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -45465,6 +45819,7 @@ export type SpaceUncheckedCreateWithoutHiringPostingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -45605,6 +45960,7 @@ export type SpaceUpdateWithoutHiringPostingsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -45729,6 +46085,7 @@ export type SpaceUncheckedUpdateWithoutHiringPostingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -45853,6 +46210,7 @@ export type SpaceCreateWithoutHiringPostingPositionsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -45977,6 +46335,7 @@ export type SpaceUncheckedCreateWithoutHiringPostingPositionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -46117,6 +46476,7 @@ export type SpaceUpdateWithoutHiringPostingPositionsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -46241,6 +46601,7 @@ export type SpaceUncheckedUpdateWithoutHiringPostingPositionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -46365,6 +46726,7 @@ export type SpaceCreateWithoutHiringContentsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -46489,6 +46851,7 @@ export type SpaceUncheckedCreateWithoutHiringContentsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -46629,6 +46992,7 @@ export type SpaceUpdateWithoutHiringContentsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -46753,6 +47117,7 @@ export type SpaceUncheckedUpdateWithoutHiringContentsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -46877,6 +47242,7 @@ export type SpaceCreateWithoutHiringDetailTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -47001,6 +47367,7 @@ export type SpaceUncheckedCreateWithoutHiringDetailTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -47141,6 +47508,7 @@ export type SpaceUpdateWithoutHiringDetailTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -47265,6 +47633,7 @@ export type SpaceUncheckedUpdateWithoutHiringDetailTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -47389,6 +47758,7 @@ export type SpaceCreateWithoutHiringApplicationsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -47513,6 +47883,7 @@ export type SpaceUncheckedCreateWithoutHiringApplicationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -47653,6 +48024,7 @@ export type SpaceUpdateWithoutHiringApplicationsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -47777,6 +48149,7 @@ export type SpaceUncheckedUpdateWithoutHiringApplicationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -47901,6 +48274,7 @@ export type SpaceCreateWithoutHiringUploadSessionsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -48025,6 +48399,7 @@ export type SpaceUncheckedCreateWithoutHiringUploadSessionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -48165,6 +48540,7 @@ export type SpaceUpdateWithoutHiringUploadSessionsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -48289,6 +48665,7 @@ export type SpaceUncheckedUpdateWithoutHiringUploadSessionsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -48413,6 +48790,7 @@ export type SpaceCreateWithoutHiringMigrationRecordsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -48537,6 +48915,7 @@ export type SpaceUncheckedCreateWithoutHiringMigrationRecordsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -48677,6 +49056,7 @@ export type SpaceUpdateWithoutHiringMigrationRecordsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -48801,6 +49181,7 @@ export type SpaceUncheckedUpdateWithoutHiringMigrationRecordsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -48925,6 +49306,7 @@ export type SpaceCreateWithoutHiringBlacklistsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -49049,6 +49431,7 @@ export type SpaceUncheckedCreateWithoutHiringBlacklistsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -49189,6 +49572,7 @@ export type SpaceUpdateWithoutHiringBlacklistsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -49313,6 +49697,7 @@ export type SpaceUncheckedUpdateWithoutHiringBlacklistsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -49437,6 +49822,7 @@ export type SpaceCreateWithoutHiringMessageTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -49561,6 +49947,7 @@ export type SpaceUncheckedCreateWithoutHiringMessageTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -49701,6 +50088,7 @@ export type SpaceUpdateWithoutHiringMessageTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -49825,6 +50213,7 @@ export type SpaceUncheckedUpdateWithoutHiringMessageTemplatesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -49949,6 +50338,7 @@ export type SpaceCreateWithoutHiringMessageSeedInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -50073,6 +50463,7 @@ export type SpaceUncheckedCreateWithoutHiringMessageSeedInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -50213,6 +50604,7 @@ export type SpaceUpdateWithoutHiringMessageSeedInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -50337,6 +50729,7 @@ export type SpaceUncheckedUpdateWithoutHiringMessageSeedInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -50461,6 +50854,7 @@ export type SpaceCreateWithoutDeckAccessPoliciesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -50585,6 +50979,7 @@ export type SpaceUncheckedCreateWithoutDeckAccessPoliciesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -50725,6 +51120,7 @@ export type SpaceUpdateWithoutDeckAccessPoliciesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -50849,6 +51245,7 @@ export type SpaceUncheckedUpdateWithoutDeckAccessPoliciesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -50973,6 +51370,7 @@ export type SpaceCreateWithoutSubscriptionInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -51097,6 +51495,7 @@ export type SpaceUncheckedCreateWithoutSubscriptionInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -51237,6 +51636,7 @@ export type SpaceUpdateWithoutSubscriptionInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -51361,6 +51761,7 @@ export type SpaceUncheckedUpdateWithoutSubscriptionInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -51485,6 +51886,7 @@ export type SpaceCreateWithoutBillingMethodsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -51609,6 +52011,7 @@ export type SpaceUncheckedCreateWithoutBillingMethodsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -51749,6 +52152,7 @@ export type SpaceUpdateWithoutBillingMethodsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -51873,6 +52277,7 @@ export type SpaceUncheckedUpdateWithoutBillingMethodsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -51997,6 +52402,7 @@ export type SpaceCreateWithoutBillingChargesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -52121,6 +52527,7 @@ export type SpaceUncheckedCreateWithoutBillingChargesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -52261,6 +52668,7 @@ export type SpaceUpdateWithoutBillingChargesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -52385,6 +52793,7 @@ export type SpaceUncheckedUpdateWithoutBillingChargesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -52509,6 +52918,7 @@ export type SpaceCreateWithoutWorkerTokensInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -52633,6 +53043,7 @@ export type SpaceUncheckedCreateWithoutWorkerTokensInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -52773,6 +53184,7 @@ export type SpaceUpdateWithoutWorkerTokensInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -52897,6 +53309,7 @@ export type SpaceUncheckedUpdateWithoutWorkerTokensInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -53021,6 +53434,7 @@ export type SpaceCreateWithoutKeywordRankSnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -53145,6 +53559,7 @@ export type SpaceUncheckedCreateWithoutKeywordRankSnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -53285,6 +53700,7 @@ export type SpaceUpdateWithoutKeywordRankSnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -53409,6 +53825,7 @@ export type SpaceUncheckedUpdateWithoutKeywordRankSnapshotsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -53533,6 +53950,7 @@ export type SpaceCreateWithoutScNotionConnectionInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -53657,6 +54075,7 @@ export type SpaceUncheckedCreateWithoutScNotionConnectionInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -53797,6 +54216,7 @@ export type SpaceUpdateWithoutScNotionConnectionInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -53921,6 +54341,7 @@ export type SpaceUncheckedUpdateWithoutScNotionConnectionInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -54045,6 +54466,7 @@ export type SpaceCreateWithoutScDriveConnectionInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -54169,6 +54591,7 @@ export type SpaceUncheckedCreateWithoutScDriveConnectionInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -54309,6 +54732,7 @@ export type SpaceUpdateWithoutScDriveConnectionInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -54433,6 +54857,7 @@ export type SpaceUncheckedUpdateWithoutScDriveConnectionInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -54557,6 +54982,7 @@ export type SpaceCreateWithoutScSourcesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -54681,6 +55107,7 @@ export type SpaceUncheckedCreateWithoutScSourcesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -54821,6 +55248,7 @@ export type SpaceUpdateWithoutScSourcesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -54945,6 +55373,7 @@ export type SpaceUncheckedUpdateWithoutScSourcesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -55069,6 +55498,7 @@ export type SpaceCreateWithoutScMediaInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -55193,6 +55623,7 @@ export type SpaceUncheckedCreateWithoutScMediaInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -55333,6 +55764,7 @@ export type SpaceUpdateWithoutScMediaInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -55457,6 +55889,7 @@ export type SpaceUncheckedUpdateWithoutScMediaInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -55581,6 +56014,7 @@ export type SpaceCreateWithoutScPublishRequestsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -55705,6 +56139,7 @@ export type SpaceUncheckedCreateWithoutScPublishRequestsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -55845,6 +56280,7 @@ export type SpaceUpdateWithoutScPublishRequestsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -55969,6 +56405,7 @@ export type SpaceUncheckedUpdateWithoutScPublishRequestsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -56093,6 +56530,7 @@ export type SpaceCreateWithoutScMediaCopiesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -56217,6 +56655,7 @@ export type SpaceUncheckedCreateWithoutScMediaCopiesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -56357,6 +56796,7 @@ export type SpaceUpdateWithoutScMediaCopiesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -56481,6 +56921,7 @@ export type SpaceUncheckedUpdateWithoutScMediaCopiesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -56604,6 +57045,7 @@ export type SpaceCreateWithoutPipelineOperationsInput = {
   invitations?: Prisma.SpaceInvitationCreateNestedManyWithoutSpaceInput
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -56728,6 +57170,7 @@ export type SpaceUncheckedCreateWithoutPipelineOperationsInput = {
   invitations?: Prisma.SpaceInvitationUncheckedCreateNestedManyWithoutSpaceInput
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -56868,6 +57311,7 @@ export type SpaceUpdateWithoutPipelineOperationsInput = {
   invitations?: Prisma.SpaceInvitationUpdateManyWithoutSpaceNestedInput
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -56992,6 +57436,7 @@ export type SpaceUncheckedUpdateWithoutPipelineOperationsInput = {
   invitations?: Prisma.SpaceInvitationUncheckedUpdateManyWithoutSpaceNestedInput
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -57117,6 +57562,7 @@ export type SpaceCreateWithoutHiringCompanyProfileInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -57241,6 +57687,7 @@ export type SpaceUncheckedCreateWithoutHiringCompanyProfileInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -57381,6 +57828,7 @@ export type SpaceUpdateWithoutHiringCompanyProfileInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -57505,6 +57953,7 @@ export type SpaceUncheckedUpdateWithoutHiringCompanyProfileInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -57628,6 +58077,7 @@ export type SpaceCreateWithoutFeedbacksInput = {
   invitations?: Prisma.SpaceInvitationCreateNestedManyWithoutSpaceInput
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -57752,6 +58202,7 @@ export type SpaceUncheckedCreateWithoutFeedbacksInput = {
   invitations?: Prisma.SpaceInvitationUncheckedCreateNestedManyWithoutSpaceInput
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -57892,6 +58343,7 @@ export type SpaceUpdateWithoutFeedbacksInput = {
   invitations?: Prisma.SpaceInvitationUpdateManyWithoutSpaceNestedInput
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -58016,6 +58468,7 @@ export type SpaceUncheckedUpdateWithoutFeedbacksInput = {
   invitations?: Prisma.SpaceInvitationUncheckedUpdateManyWithoutSpaceNestedInput
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -58141,6 +58594,7 @@ export type SpaceCreateWithoutInquiryFormsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
@@ -58265,6 +58719,7 @@ export type SpaceUncheckedCreateWithoutInquiryFormsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
@@ -58405,6 +58860,7 @@ export type SpaceUpdateWithoutInquiryFormsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
@@ -58529,6 +58985,7 @@ export type SpaceUncheckedUpdateWithoutInquiryFormsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
@@ -58653,6 +59110,7 @@ export type SpaceCreateWithoutInquirySettingsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
@@ -58777,6 +59235,7 @@ export type SpaceUncheckedCreateWithoutInquirySettingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
@@ -58917,6 +59376,7 @@ export type SpaceUpdateWithoutInquirySettingsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
@@ -59041,6 +59501,7 @@ export type SpaceUncheckedUpdateWithoutInquirySettingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
@@ -59165,6 +59626,7 @@ export type SpaceCreateWithoutInquiryBrandSettingsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
@@ -59289,6 +59751,7 @@ export type SpaceUncheckedCreateWithoutInquiryBrandSettingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
@@ -59429,6 +59892,7 @@ export type SpaceUpdateWithoutInquiryBrandSettingsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
@@ -59553,6 +60017,7 @@ export type SpaceUncheckedUpdateWithoutInquiryBrandSettingsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
@@ -59677,6 +60142,7 @@ export type SpaceCreateWithoutInquiryFollowupLogsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -59801,6 +60267,7 @@ export type SpaceUncheckedCreateWithoutInquiryFollowupLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -59941,6 +60408,7 @@ export type SpaceUpdateWithoutInquiryFollowupLogsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -60065,6 +60533,7 @@ export type SpaceUncheckedUpdateWithoutInquiryFollowupLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -60189,6 +60658,7 @@ export type SpaceCreateWithoutInquiryMailboxesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -60313,6 +60783,7 @@ export type SpaceUncheckedCreateWithoutInquiryMailboxesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -60453,6 +60924,7 @@ export type SpaceUpdateWithoutInquiryMailboxesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -60577,6 +61049,7 @@ export type SpaceUncheckedUpdateWithoutInquiryMailboxesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -60701,6 +61174,7 @@ export type SpaceCreateWithoutInquiryConversationsInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -60825,6 +61299,7 @@ export type SpaceUncheckedCreateWithoutInquiryConversationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -60965,6 +61440,7 @@ export type SpaceUpdateWithoutInquiryConversationsInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -61089,6 +61565,7 @@ export type SpaceUncheckedUpdateWithoutInquiryConversationsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -61213,6 +61690,7 @@ export type SpaceCreateWithoutInquirySlackTombstonesInput = {
   deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
@@ -61337,6 +61815,7 @@ export type SpaceUncheckedCreateWithoutInquirySlackTombstonesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
@@ -61477,6 +61956,7 @@ export type SpaceUpdateWithoutInquirySlackTombstonesInput = {
   deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
@@ -61601,12 +62081,529 @@ export type SpaceUncheckedUpdateWithoutInquirySlackTombstonesInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUncheckedUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUncheckedUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUncheckedUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUncheckedUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUncheckedUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUncheckedUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUncheckedUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUncheckedUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUncheckedUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUncheckedUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUncheckedUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUncheckedUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUncheckedUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
+  hiringCompanyProfile?: Prisma.HiringCompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUncheckedUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceCreateWithoutTrialNoticeLogsInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
+  hiringCompanyProfile?: Prisma.HiringCompanyProfileCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceUncheckedCreateWithoutTrialNoticeLogsInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationUncheckedCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchUncheckedCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderUncheckedCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingUncheckedCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductUncheckedCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventUncheckedCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaUncheckedCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationUncheckedCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentUncheckedCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetUncheckedCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceUncheckedCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaUncheckedCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionUncheckedCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryUncheckedCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleUncheckedCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportUncheckedCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionUncheckedCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentUncheckedCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
+  hiringCompanyProfile?: Prisma.HiringCompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeUncheckedCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceCreateOrConnectWithoutTrialNoticeLogsInput = {
+  where: Prisma.SpaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutTrialNoticeLogsInput, Prisma.SpaceUncheckedCreateWithoutTrialNoticeLogsInput>
+}
+
+export type SpaceUpsertWithoutTrialNoticeLogsInput = {
+  update: Prisma.XOR<Prisma.SpaceUpdateWithoutTrialNoticeLogsInput, Prisma.SpaceUncheckedUpdateWithoutTrialNoticeLogsInput>
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutTrialNoticeLogsInput, Prisma.SpaceUncheckedCreateWithoutTrialNoticeLogsInput>
+  where?: Prisma.SpaceWhereInput
+}
+
+export type SpaceUpdateToOneWithWhereWithoutTrialNoticeLogsInput = {
+  where?: Prisma.SpaceWhereInput
+  data: Prisma.XOR<Prisma.SpaceUpdateWithoutTrialNoticeLogsInput, Prisma.SpaceUncheckedUpdateWithoutTrialNoticeLogsInput>
+}
+
+export type SpaceUpdateWithoutTrialNoticeLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
+  hiringCompanyProfile?: Prisma.HiringCompanyProfileUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceUncheckedUpdateWithoutTrialNoticeLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUncheckedUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUncheckedUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -61723,6 +62720,7 @@ export type SpaceCountOutputType = {
   deckInstances: number
   pipelineOperations: number
   feedbacks: number
+  trialNoticeLogs: number
   inquiryForms: number
   inquiryBrandSettings: number
   inquiryFollowupLogs: number
@@ -61828,6 +62826,7 @@ export type SpaceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   deckInstances?: boolean | SpaceCountOutputTypeCountDeckInstancesArgs
   pipelineOperations?: boolean | SpaceCountOutputTypeCountPipelineOperationsArgs
   feedbacks?: boolean | SpaceCountOutputTypeCountFeedbacksArgs
+  trialNoticeLogs?: boolean | SpaceCountOutputTypeCountTrialNoticeLogsArgs
   inquiryForms?: boolean | SpaceCountOutputTypeCountInquiryFormsArgs
   inquiryBrandSettings?: boolean | SpaceCountOutputTypeCountInquiryBrandSettingsArgs
   inquiryFollowupLogs?: boolean | SpaceCountOutputTypeCountInquiryFollowupLogsArgs
@@ -61970,6 +62969,13 @@ export type SpaceCountOutputTypeCountPipelineOperationsArgs<ExtArgs extends runt
  */
 export type SpaceCountOutputTypeCountFeedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserFeedbackWhereInput
+}
+
+/**
+ * SpaceCountOutputType without action
+ */
+export type SpaceCountOutputTypeCountTrialNoticeLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TrialNoticeLogWhereInput
 }
 
 /**
@@ -62665,6 +63671,7 @@ export type SpaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   deckInstances?: boolean | Prisma.Space$deckInstancesArgs<ExtArgs>
   pipelineOperations?: boolean | Prisma.Space$pipelineOperationsArgs<ExtArgs>
   feedbacks?: boolean | Prisma.Space$feedbacksArgs<ExtArgs>
+  trialNoticeLogs?: boolean | Prisma.Space$trialNoticeLogsArgs<ExtArgs>
   inquiryForms?: boolean | Prisma.Space$inquiryFormsArgs<ExtArgs>
   inquirySettings?: boolean | Prisma.Space$inquirySettingsArgs<ExtArgs>
   inquiryBrandSettings?: boolean | Prisma.Space$inquiryBrandSettingsArgs<ExtArgs>
@@ -62815,6 +63822,7 @@ export type SpaceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   deckInstances?: boolean | Prisma.Space$deckInstancesArgs<ExtArgs>
   pipelineOperations?: boolean | Prisma.Space$pipelineOperationsArgs<ExtArgs>
   feedbacks?: boolean | Prisma.Space$feedbacksArgs<ExtArgs>
+  trialNoticeLogs?: boolean | Prisma.Space$trialNoticeLogsArgs<ExtArgs>
   inquiryForms?: boolean | Prisma.Space$inquiryFormsArgs<ExtArgs>
   inquirySettings?: boolean | Prisma.Space$inquirySettingsArgs<ExtArgs>
   inquiryBrandSettings?: boolean | Prisma.Space$inquiryBrandSettingsArgs<ExtArgs>
@@ -62938,6 +63946,7 @@ export type $SpacePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     deckInstances: Prisma.$DeckInstancePayload<ExtArgs>[]
     pipelineOperations: Prisma.$PipelineOperationPayload<ExtArgs>[]
     feedbacks: Prisma.$UserFeedbackPayload<ExtArgs>[]
+    trialNoticeLogs: Prisma.$TrialNoticeLogPayload<ExtArgs>[]
     inquiryForms: Prisma.$InquiryFormPayload<ExtArgs>[]
     inquirySettings: Prisma.$InquirySettingsPayload<ExtArgs> | null
     inquiryBrandSettings: Prisma.$InquiryBrandSettingPayload<ExtArgs>[]
@@ -63456,6 +64465,7 @@ export interface Prisma__SpaceClient<T, Null = never, ExtArgs extends runtime.Ty
   deckInstances<T extends Prisma.Space$deckInstancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$deckInstancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeckInstancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pipelineOperations<T extends Prisma.Space$pipelineOperationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$pipelineOperationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PipelineOperationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   feedbacks<T extends Prisma.Space$feedbacksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$feedbacksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserFeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  trialNoticeLogs<T extends Prisma.Space$trialNoticeLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$trialNoticeLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrialNoticeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inquiryForms<T extends Prisma.Space$inquiryFormsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquiryFormsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryFormPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inquirySettings<T extends Prisma.Space$inquirySettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquirySettingsArgs<ExtArgs>>): Prisma.Prisma__InquirySettingsClient<runtime.Types.Result.GetResult<Prisma.$InquirySettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   inquiryBrandSettings<T extends Prisma.Space$inquiryBrandSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquiryBrandSettingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryBrandSettingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -64107,6 +65117,30 @@ export type Space$feedbacksArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.UserFeedbackScalarFieldEnum | Prisma.UserFeedbackScalarFieldEnum[]
+}
+
+/**
+ * Space.trialNoticeLogs
+ */
+export type Space$trialNoticeLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrialNoticeLog
+   */
+  select?: Prisma.TrialNoticeLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrialNoticeLog
+   */
+  omit?: Prisma.TrialNoticeLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialNoticeLogInclude<ExtArgs> | null
+  where?: Prisma.TrialNoticeLogWhereInput
+  orderBy?: Prisma.TrialNoticeLogOrderByWithRelationInput | Prisma.TrialNoticeLogOrderByWithRelationInput[]
+  cursor?: Prisma.TrialNoticeLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TrialNoticeLogScalarFieldEnum | Prisma.TrialNoticeLogScalarFieldEnum[]
 }
 
 /**
