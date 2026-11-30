@@ -12,6 +12,7 @@ import {
 import { maskEmail } from '@/lib/inquiry/notify'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
 import { getInquirySettings } from '@/lib/inquiry/categories'
+import { resolveReplyMailboxId } from '@/lib/inquiry/brand-setting'
 import { escapeMrkdwn } from '@/lib/slack/mrkdwn'
 
 // 문의 답장 발송 — 항상 사람 승인(external), 본문·연락처는 params 에 넣지 않고 해시로만 묶는다.
@@ -24,6 +25,9 @@ export const inquiryReplyParams = z
     bodySha256: z.string().regex(/^[0-9a-f]{64}$/),
     recipientHash: z.string().min(1),
     requiresWebReview: z.boolean(),
+    // 발신 메일함 — 생성 시 서버가 결정해 묶는다(없으면 null → 실행 시 요청 전 실패)
+    // 단계 2 에서 만든 승인 요청엔 없다 — 없으면 null 로 보고 실행은 "발신 메일함 미연결"로 안전하게 실패한다
+    mailboxId: z.string().min(1).nullable().optional(),
   })
   .strict()
 export type InquiryReplyParams = z.infer<typeof inquiryReplyParams>
@@ -52,7 +56,13 @@ async function assertDraftMatches(
       aiMeta: true,
       pendingActionId: true,
       conversation: {
-        select: { status: true, rawPurgedAt: true, replyCycle: true, contactEmailHash: true },
+        select: {
+          status: true,
+          rawPurgedAt: true,
+          replyCycle: true,
+          contactEmailHash: true,
+          brandId: true,
+        },
       },
     },
   })
@@ -80,6 +90,13 @@ async function assertDraftMatches(
     computeRequiresWebReview(msg.bodyText, missingInfoOf(msg.aiMeta)) !== params.requiresWebReview
   )
     throw new ToolUserError('웹 확인 판정이 일치하지 않습니다')
+  // 생성 시점에만 — 서버가 결정한 발신 메일함과 같아야 한다. 실행 시점은 params 값만 쓰며(대체 없음),
+  // 메일함이 없어졌으면 발송 단계에서 요청 전 실패로 처리된다.
+  if (!opts.actionId) {
+    const resolved = await resolveReplyMailboxId(spaceId, conv.brandId)
+    if (resolved !== (params.mailboxId ?? null))
+      throw new ToolUserError('발신 메일함이 응대 설정과 일치하지 않습니다')
+  }
 }
 
 // ── Slack 승인 알림 본문 ─────────────────────────────────────────────
@@ -112,6 +129,7 @@ async function inquirySlackDetail(
       aiMeta: true,
       conversation: {
         select: {
+          rawPurgedAt: true,
           source: true,
           category: true,
           summary: true,
@@ -129,6 +147,7 @@ async function inquirySlackDetail(
   })
   if (!msg) return null
   const conv = msg.conversation
+  if (conv.rawPurgedAt) return null // 파기된 문의는 상세 블록을 다시 만들지 않는다
   const { categories } = await getInquirySettings(ctx.spaceId)
   const categoryLabel = categories.find((c) => c.key === conv.category)?.label ?? '미분류'
   const brandName = conv.brand?.name ?? '공통'
@@ -150,9 +169,19 @@ async function inquirySlackDetail(
   ]
   if (conv.summary) blocks.push(section(`*요약*\n${escapeMrkdwn(cut(conv.summary, SUMMARY_MAX))}`))
   const email = decryptInquiryContact(conv).email
+  // 발신 메일함 — params 에 묶인 값 그대로(없거나 삭제됐으면 미연결)
+  const mailbox = params.mailboxId
+    ? await prisma.inquiryMailbox.findFirst({
+        where: { id: params.mailboxId, spaceId: ctx.spaceId },
+        select: { emailAddress: true },
+      })
+    : null
+  const senderLine = mailbox
+    ? `${escapeMrkdwn(mailbox.emailAddress)} 에서 발송`
+    : '발신 메일함 미연결'
   blocks.push(
     section(
-      `*${escapeMrkdwn(brandName)} · ${escapeMrkdwn(maskEmail(email))} 에게 발송*` +
+      `*${escapeMrkdwn(brandName)} · ${escapeMrkdwn(maskEmail(email))} 에게 발송*\n${senderLine}` +
         (priorCount > 0 ? `\n이전 문의 ${priorCount}건 참고` : '')
     )
   )
@@ -191,6 +220,7 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
       id: params.conversationId,
       spaceId: ctx.spaceId,
       replyCycle: params.replyCycle,
+      rawPurgedAt: null,
       // 완료 처리(resolve)와 상호 배제 — resolve 는 sendState IDLE 조건, 여기는 답장 가능 상태 조건
       status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] },
       sendState: 'IDLE',
@@ -201,30 +231,49 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
   if (gate.count !== 1) throw new Error('이미 발송 중이거나 응대 주기가 바뀌었습니다')
 
   try {
-    // ③ 발송 — 단계 2는 스텁(항상 요청 전 실패)
+    // ③ 발송 — 메일함은 params 에 묶인 값만 쓴다(대체 없음)
     const sent = await sendInquiryReply({
       spaceId: ctx.spaceId,
       conversationId: params.conversationId,
       messageId: params.messageId,
       actionId,
+      mailboxId: params.mailboxId ?? null,
     })
-    // 성공 경로 — 한 트랜잭션으로 전환
+    // 성공 기록 — 한 트랜잭션에서 대화 조건부 갱신이 1건일 때만 메시지를 OUTBOUND_SENT 로 바꾼다.
+    // 0건이면(sweep 이 UNKNOWN 으로 바꾼 뒤 이미 복구 처리됨) 메시지는 건드리지 않고 접수 id 만 aiMeta 에 남긴다.
     const done = new Date()
-    await prisma.$transaction([
-      prisma.inquiryMessage.update({
-        where: { id: params.messageId },
-        data: { direction: 'OUTBOUND_SENT', sentMessageId: sent.sentMessageId },
-      }),
-      prisma.inquiryConversation.updateMany({
-        where: { id: params.conversationId, spaceId: ctx.spaceId, sendLockActionId: actionId },
-        data: {
-          sendState: 'SENT',
-          status: 'REPLIED',
-          repliedAt: done,
-          lastHandledAt: done,
+    await prisma.$transaction(async (tx) => {
+      const gateRow = await tx.inquiryConversation.updateMany({
+        where: {
+          id: params.conversationId,
+          spaceId: ctx.spaceId,
+          sendLockActionId: actionId,
+          replyCycle: params.replyCycle,
+          sendState: { in: ['SENDING', 'UNKNOWN'] },
         },
-      }),
-    ])
+        data: { sendState: 'SENT', status: 'REPLIED', repliedAt: done, lastHandledAt: done },
+      })
+      if (gateRow.count === 1) {
+        await tx.inquiryMessage.update({
+          where: { id: params.messageId },
+          data: { direction: 'OUTBOUND_SENT', sentMessageId: sent.sentMessageId },
+        })
+        return
+      }
+      const cur = await tx.inquiryMessage.findUnique({
+        where: { id: params.messageId },
+        select: { aiMeta: true },
+      })
+      await tx.inquiryMessage.update({
+        where: { id: params.messageId },
+        data: {
+          aiMeta: {
+            ...((cur?.aiMeta as Record<string, unknown> | null) ?? {}),
+            lateSentMessageId: sent.sentMessageId,
+          },
+        },
+      })
+    })
     return { conversationId: params.conversationId, messageId: params.messageId }
   } catch (err) {
     if (err instanceof InquirySendPreRequestError) {

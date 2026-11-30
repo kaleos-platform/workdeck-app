@@ -91,6 +91,7 @@ export async function reopenConversation(
       id,
       spaceId,
       status: { in: ['REPLIED', 'RESOLVED_NO_REPLY'] },
+      rawPurgedAt: null, // 파기된 문의는 다시 열지 않는다
       // SENDING·UNKNOWN 은 결과 확인(복구)이 먼저다
       sendState: { in: ['IDLE', 'SENT'] },
     },
@@ -99,9 +100,17 @@ export async function reopenConversation(
       sendState: 'IDLE',
       sendLockActionId: null,
       status: 'NEEDS_REPLY',
+      lastHandledAt: new Date(), // 다시 연 시점이 새 보관 기준일
     },
   })
-  if (r.count !== 1) return fail(409, '다시 열 수 없는 상태입니다')
+  if (r.count !== 1) {
+    const cur = await prisma.inquiryConversation.findFirst({
+      where: { id, spaceId },
+      select: { rawPurgedAt: true },
+    })
+    if (cur?.rawPurgedAt) return fail(409, '원문이 파기된 문의는 다시 열 수 없습니다')
+    return fail(409, '다시 열 수 없는 상태입니다')
+  }
   // 이전 주기 action 이 거절되지 않아도 replyCycle 불일치로 실행이 막힌다(assertDraftMatches·게이트)
   await rejectPendingReplies(id, userId)
   return { ok: true }
@@ -113,6 +122,8 @@ export async function reopenConversation(
  * 한 트랜잭션으로 묶을 수 없다. ①이 실패하면 ②부터 하지 않는 것만 보장하며, ②~③ 사이 실패 시 초안만 남고
  * action 이 없는 상태가 될 수 있다(문의함의 "초안 다시 만들기"·다시 보내기로 복구, 중복 발송은 대화 게이트가 막는다).
  */
+class PurgedDuringReply extends Error {}
+
 export async function sendWebReply(
   spaceId: string,
   id: string,
@@ -153,24 +164,36 @@ export async function sendWebReply(
     ...findUnsupportedFigures(body, knowledge, customerText),
     ...findUnsupportedLinks(body, linkKnowledgeOf(brand)),
   ]
-  const message = await prisma.$transaction(async (tx) => {
-    await tx.inquiryConversation.updateMany({
-      where: { id, status: 'NEEDS_REPLY' },
-      data: { status: 'DRAFT_READY' },
+  const message = await prisma
+    .$transaction(async (tx) => {
+      // 파기와 직렬화 — 조건부 갱신이 행 잠금을 잡고, 파기됐으면 초안을 저장하지 않는다
+      const live = await tx.inquiryConversation.updateMany({
+        where: { id, spaceId, rawPurgedAt: null },
+        data: { replyCycle: { increment: 0 } },
+      })
+      if (live.count !== 1) throw new PurgedDuringReply()
+      await tx.inquiryConversation.updateMany({
+        where: { id, status: 'NEEDS_REPLY' },
+        data: { status: 'DRAFT_READY' },
+      })
+      return tx.inquiryMessage.create({
+        data: {
+          conversationId: id,
+          direction: 'OUTBOUND_DRAFT',
+          channel: 'EMAIL',
+          bodyText: body,
+          bodySha256: sha256Hex(body),
+          aiMeta: { source: 'web', missingInfo: warnings },
+          createdBy: userId,
+        },
+        select: { id: true },
+      })
     })
-    return tx.inquiryMessage.create({
-      data: {
-        conversationId: id,
-        direction: 'OUTBOUND_DRAFT',
-        channel: 'EMAIL',
-        bodyText: body,
-        bodySha256: sha256Hex(body),
-        aiMeta: { source: 'web', missingInfo: warnings },
-        createdBy: userId,
-      },
-      select: { id: true },
+    .catch((err) => {
+      if (err instanceof PurgedDuringReply) return null
+      throw err
     })
-  })
+  if (!message) return fail(409, '원문이 파기된 문의입니다')
 
   // ③ 새 승인 action
   let actionId: string
@@ -199,4 +222,77 @@ export async function sendWebReply(
     return { ok: true, outcome: 'FAILED', message: out.error, actionId }
   }
   return fail(res.status, 'message' in out ? out.message : '승인하지 못했습니다')
+}
+
+/** RELEASE("보낸편지함 확인했고 안 갔음")는 발송 시도 뒤 이 시간이 지나야 허용 — 늦게 끝나는 기존 실행과 겹치지 않게 */
+export const SEND_RELEASE_WAIT_MS = 30 * 60 * 1000
+
+/**
+ * 결과 불명(UNKNOWN) 수동 복구 — 화면이 본 잠금 actionId·replyCycle 일치를 조건부 updateMany 로 확인한다(0건이면 거부).
+ * MARK_SENT: 잠긴 action 의 초안을 OUTBOUND_SENT·대화 SENT/REPLIED. RELEASE: IDLE·락 해제(상태 유지, 새 초안으로 다시 보냄).
+ */
+export async function recoverUnknownSend(
+  spaceId: string,
+  id: string,
+  userId: string,
+  input: { resolution: 'MARK_SENT' | 'RELEASE'; actionId: string }
+): Promise<OpResult> {
+  const now = new Date()
+  return prisma.$transaction(async (tx): Promise<OpResult> => {
+    const conv = await tx.inquiryConversation.findFirst({
+      where: { id, spaceId },
+      select: { replyCycle: true, sendState: true, sendLockActionId: true, sendAttemptAt: true },
+    })
+    if (!conv) return fail(404, '문의를 찾을 수 없습니다')
+    if (conv.sendState !== 'UNKNOWN' || conv.sendLockActionId !== input.actionId) {
+      return fail(409, '발송 상태가 바뀌었습니다. 새로고침해 주세요')
+    }
+    if (input.resolution === 'RELEASE') {
+      const waitMs =
+        (conv.sendAttemptAt?.getTime() ?? now.getTime()) + SEND_RELEASE_WAIT_MS - now.getTime()
+      if (waitMs > 0) {
+        return fail(
+          409,
+          `발송 시도 후 30분이 지나야 다시 보낼 수 있습니다(${Math.ceil(waitMs / 60000)}분 남음)`
+        )
+      }
+    }
+    const gate = await tx.inquiryConversation.updateMany({
+      where: {
+        id,
+        spaceId,
+        sendState: 'UNKNOWN',
+        sendLockActionId: input.actionId,
+        replyCycle: conv.replyCycle,
+      },
+      data:
+        input.resolution === 'RELEASE'
+          ? { sendState: 'IDLE', sendLockActionId: null }
+          : { sendState: 'SENT', status: 'REPLIED', repliedAt: now, lastHandledAt: now },
+    })
+    if (gate.count !== 1) return fail(409, '발송 상태가 바뀌었습니다. 새로고침해 주세요')
+
+    // 잠긴 action 의 초안 — 복구 기록(by·at·resolution)을 aiMeta 에 병합
+    const draft = await tx.inquiryMessage.findFirst({
+      where: { conversationId: id, pendingActionId: input.actionId },
+      select: { id: true, aiMeta: true },
+    })
+    if (draft) {
+      const meta = (draft.aiMeta as Record<string, unknown> | null) ?? {}
+      const late = typeof meta.lateSentMessageId === 'string' ? meta.lateSentMessageId : null
+      await tx.inquiryMessage.update({
+        where: { id: draft.id },
+        data: {
+          aiMeta: {
+            ...meta,
+            recovery: { by: userId, at: now.toISOString(), resolution: input.resolution },
+          },
+          ...(input.resolution === 'MARK_SENT'
+            ? { direction: 'OUTBOUND_SENT' as const, sentMessageId: late }
+            : {}),
+        },
+      })
+    }
+    return { ok: true }
+  })
 }

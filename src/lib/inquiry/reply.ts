@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { ToolUserError } from '@/lib/agent/tools/errors'
 import { createPendingAction } from '@/lib/agent/actions/create'
 import type { PendingActionDraft, PendingActionResult } from '@/lib/agent/actions/types'
+import { resolveReplyMailboxId } from '@/lib/inquiry/brand-setting'
 import {
   REPLY_SUMMARY,
   computeRequiresWebReview,
@@ -34,13 +35,23 @@ export async function proposeInquiryReply(input: {
       bodyText: true,
       aiMeta: true,
       conversation: {
-        select: { replyCycle: true, contactEmailHash: true, brand: { select: { name: true } } },
+        select: {
+          replyCycle: true,
+          rawPurgedAt: true,
+          contactEmailHash: true,
+          brandId: true,
+          brand: { select: { name: true } },
+        },
       },
     },
   })
   if (!msg) throw new ToolUserError('답장 초안을 찾을 수 없습니다')
   const conv = msg.conversation
+  if (conv.rawPurgedAt) throw new ToolUserError('원문이 파기된 문의입니다')
   if (!conv.contactEmailHash) throw new ToolUserError('수신자 정보가 없습니다')
+
+  // 발신 메일함은 생성 시 서버가 결정해 params 에 묶는다(브랜드 → 공통). 실행은 이 값만 쓴다.
+  const mailboxId = await resolveReplyMailboxId(input.spaceId, conv.brandId)
 
   const result = await createPendingAction({
     spaceId: input.spaceId,
@@ -52,6 +63,7 @@ export async function proposeInquiryReply(input: {
       bodySha256: sha256Hex(msg.bodyText),
       recipientHash: conv.contactEmailHash,
       requiresWebReview: computeRequiresWebReview(msg.bodyText, missingInfoOf(msg.aiMeta)),
+      mailboxId,
     },
     summary: REPLY_SUMMARY(conv.brand?.name ?? null),
     source: input.source,

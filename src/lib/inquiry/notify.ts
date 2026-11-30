@@ -31,6 +31,38 @@ export function maskEmail(email: string | null): string {
 
 export type NoDraftResult = { ok: true } | { ok: false; reason: string }
 
+/** 문의 Slack 채널 — kind inquiry → approvals 순 */
+async function findInquiryChannel(spaceId: string) {
+  const find = (kind: string) =>
+    prisma.spaceSlackChannel.findFirst({
+      where: { spaceId, kind },
+      orderBy: { createdAt: 'desc' },
+      select: { channelId: true },
+    })
+  return (await find('inquiry')) ?? (await find('approvals'))
+}
+
+/** 문의 채널에 한 줄 운영 알림(예: Gmail 다시 연결 필요). 실패해도 던지지 않고 사유만 돌려준다. */
+export async function postInquiryChannelNote(
+  spaceId: string,
+  text: string
+): Promise<NoDraftResult> {
+  try {
+    const installation = await prisma.slackInstallation.findUnique({
+      where: { spaceId },
+      select: { botToken: true, botTokenIv: true },
+    })
+    if (!installation) return { ok: false, reason: 'no_installation' }
+    const channel = await findInquiryChannel(spaceId)
+    if (!channel) return { ok: false, reason: 'no_channel' }
+    const token = decryptBotToken(installation.botToken, installation.botTokenIv)
+    const res = await postMessage(token, { channel: channel.channelId, text: escapeMrkdwn(text) })
+    return res.ok ? { ok: true } : { ok: false, reason: 'post_failed' }
+  } catch {
+    return { ok: false, reason: 'error' }
+  }
+}
+
 export async function postInquiryNoDraft(conversationId: string): Promise<NoDraftResult> {
   try {
     const conv = await prisma.inquiryConversation.findUnique({
@@ -44,6 +76,7 @@ export async function postInquiryNoDraft(conversationId: string): Promise<NoDraf
         notifyAttempts: true,
         notifiedAt: true,
         slackMessageTs: true,
+        rawPurgedAt: true,
         contactNameEnc: true,
         contactNameIv: true,
         contactEmailEnc: true,
@@ -61,6 +94,7 @@ export async function postInquiryNoDraft(conversationId: string): Promise<NoDraf
       },
     })
     if (!conv) return { ok: false, reason: 'not_found' }
+    if (conv.rawPurgedAt) return { ok: false, reason: 'purged' }
     const inbound = conv.messages[0]
     if (!isNotifyEligible(conv, inbound?.aiMeta)) return { ok: false, reason: 'not_eligible' }
     if (conv.notifiedAt || conv.slackMessageTs) return { ok: false, reason: 'already_notified' }
@@ -83,13 +117,7 @@ export async function postInquiryNoDraft(conversationId: string): Promise<NoDraf
       select: { botToken: true, botTokenIv: true },
     })
     if (!installation) return { ok: false, reason: 'no_installation' }
-    const findChannel = (kind: string) =>
-      prisma.spaceSlackChannel.findFirst({
-        where: { spaceId: conv.spaceId, kind },
-        orderBy: { createdAt: 'desc' },
-        select: { channelId: true },
-      })
-    const channel = (await findChannel('inquiry')) ?? (await findChannel('approvals'))
+    const channel = await findInquiryChannel(conv.spaceId)
     if (!channel) return { ok: false, reason: 'no_channel' }
 
     const { email } = decryptInquiryContact(conv)
@@ -130,10 +158,19 @@ export async function postInquiryNoDraft(conversationId: string): Promise<NoDraf
       blocks,
     })
     if (res.ok && typeof res.ts === 'string' && typeof res.channel === 'string') {
-      await prisma.inquiryConversation.update({
-        where: { id: conv.id },
+      // 게시 사이에 파기·삭제됐으면 좌표를 대화에 둘 수 없다 — 지울 목록(tombstone)에 바로 넣는다
+      const saved = await prisma.inquiryConversation.updateMany({
+        where: { id: conv.id, rawPurgedAt: null },
         data: { slackChannelId: res.channel, slackMessageTs: res.ts, notifiedAt: new Date() },
       })
+      if (saved.count === 0) {
+        await prisma.inquirySlackTombstone.upsert({
+          where: { channelId_ts: { channelId: res.channel, ts: res.ts } },
+          create: { spaceId: conv.spaceId, channelId: res.channel, ts: res.ts },
+          update: {},
+        })
+        return { ok: false, reason: 'purged' }
+      }
       return { ok: true }
     }
     return { ok: false, reason: 'post_failed' }

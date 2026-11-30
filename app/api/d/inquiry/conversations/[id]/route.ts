@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
+import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
-import { loadBrandSetting } from '@/lib/inquiry/brand-setting'
+import { loadBrandSetting, resolveReplyMailboxId } from '@/lib/inquiry/brand-setting'
 import { maskEmail } from '@/lib/inquiry/notify'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import { setCategory } from '@/lib/inquiry/conversation-ops'
+import { deleteConversationNow } from '@/lib/inquiry/retention'
 import { computeRequiresWebReview, missingInfoOf } from '@/lib/inquiry/reply-rules'
 import { updateConversationCategorySchema } from '@/lib/validations/inquiry'
 
@@ -22,6 +23,23 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   const r = await setCategory(resolved.space.id, id, parsed.data.category)
   if (!r.ok) return errorResponse(r.message, r.status)
   return NextResponse.json({ ok: true })
+}
+
+// 고객 삭제 요청 — ADMIN 이상. 구독 쓰기 게이트(write 옵션)는 일부러 걸지 않는다(만료 Space 도 삭제 가능).
+export async function DELETE(_req: NextRequest, { params }: Params) {
+  const resolved = await resolveDeckContext(INQUIRY_DECK_ID)
+  if ('error' in resolved) return resolved.error
+  const denied = assertRole(resolved.role, 'ADMIN')
+  if (denied) return denied
+  const { id } = await params
+  const r = await deleteConversationNow(resolved.space.id, id)
+  if (!r.ok) {
+    if (r.reason === 'not_found') return errorResponse('문의를 찾을 수 없습니다', 404)
+    if (r.reason === 'sending')
+      return errorResponse('발송 중입니다. 잠시 뒤 다시 시도해 주세요', 409)
+    return errorResponse('문의 상태가 바뀌었습니다. 다시 시도해 주세요', 409)
+  }
+  return NextResponse.json({ ok: true, slackRemaining: r.slackRemaining })
 }
 
 // 문의 상세 — MEMBER 이상. 연락처는 서버에서만 복호화하고 해시·암호문은 응답에서 뺀다.
@@ -46,6 +64,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
       rawPurgedAt: true,
       triageState: true,
       sendState: true,
+      sendAttemptAt: true,
+      sendLockActionId: true,
       createdAt: true,
       repliedAt: true,
       form: { select: { id: true, name: true } },
@@ -98,7 +118,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const action = draft?.pendingActionId
     ? await prisma.agentPendingAction.findUnique({
         where: { id: draft.pendingActionId },
-        select: { status: true, error: true, expiresAt: true },
+        select: { status: true, error: true, expiresAt: true, payload: true },
       })
     : null
   const missingInfo = draft ? missingInfoOf(draft.aiMeta) : []
@@ -122,6 +142,20 @@ export async function GET(_req: NextRequest, { params }: Params) {
           : null,
       }
     : null
+  // 발신 메일함 — 승인 요청에 묶인 값, 없으면(초안만 있거나 요청 전) 지금 응대 설정으로 결정되는 값
+  const boundMailboxId = (action?.payload as { mailboxId?: unknown } | null)?.mailboxId
+  // 승인 요청이 있으면 실행과 같은 규칙(키 없음 = null = 미연결)으로 표시한다
+  const mailboxId = action
+    ? typeof boundMailboxId === 'string'
+      ? boundMailboxId
+      : null
+    : await resolveReplyMailboxId(resolved.space.id, row.brandId)
+  const senderMailbox = mailboxId
+    ? await prisma.inquiryMailbox.findFirst({
+        where: { id: mailboxId, spaceId: resolved.space.id },
+        select: { emailAddress: true, status: true },
+      })
+    : null
   const { categories } = await getInquirySettings(resolved.space.id)
   // AI 초안이 없을 때 시작 문구 — 응대 지식(knowledgeMd)은 내보내지 않는다
   const brandSetting = await loadBrandSetting(resolved.space.id, row.brandId)
@@ -139,6 +173,10 @@ export async function GET(_req: NextRequest, { params }: Params) {
     rawPurgedAt: row.rawPurgedAt,
     triageState: row.triageState,
     sendState: row.sendState,
+    // 결과 불명 복구 화면용 — 화면이 이 actionId 를 그대로 되돌려 보낸다
+    sendAttemptAt: row.sendAttemptAt,
+    sendLockActionId: row.sendLockActionId,
+    senderMailbox,
     createdAt: row.createdAt,
     repliedAt: row.repliedAt,
     form: row.form,

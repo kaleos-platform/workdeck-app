@@ -1,10 +1,12 @@
 /** @jest-environment node */
 // inquiry.reply.send 의 Slack 승인 알림 상세 블록 — 초안 전문·수신자 마스킹·경고·3000자 한도.
 const row = { current: null as Record<string, unknown> | null }
+const mailbox = { current: null as { emailAddress: string } | null }
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     inquiryMessage: { findFirst: jest.fn(async () => row.current) },
     inquirySettings: { findUnique: jest.fn(async () => null) },
+    inquiryMailbox: { findFirst: jest.fn(async () => mailbox.current) },
   },
 }))
 jest.mock('@/lib/inquiry/pii', () => ({
@@ -25,6 +27,7 @@ const params = {
   bodySha256: 'a'.repeat(64),
   recipientHash: 'h',
   requiresWebReview: false,
+  mailboxId: 'mb1',
 }
 const action = (over: Record<string, unknown> = {}) => ({
   spaceId: 'sp1',
@@ -106,4 +109,20 @@ it('정의에 slackDetailBlocks 가 있고, 다른 액션은 영향 없다', asy
       payload: {},
     })
   ).resolves.toBeNull()
+})
+
+it('발신 메일함 주소를 보여 주고, 미연결이면 안내한다', async () => {
+  row.current = message('본문')
+  mailbox.current = { emailAddress: 'cs@meaninglab.kr' }
+  expect(textsOf((await slackDetailBlocksOf(action()))!).join('\n')).toContain(
+    'cs@meaninglab.kr 에서 발송'
+  )
+  mailbox.current = null
+  expect(textsOf((await slackDetailBlocksOf(action()))!).join('\n')).toContain('발신 메일함 미연결')
+})
+
+it('원문이 파기된 문의는 상세 블록을 다시 만들지 않는다(기본 블록으로 폴백)', async () => {
+  const m = message('초안')
+  row.current = { ...m, conversation: { ...m.conversation, rawPurgedAt: new Date() } }
+  expect(await slackDetailBlocksOf(action())).toBeNull()
 })

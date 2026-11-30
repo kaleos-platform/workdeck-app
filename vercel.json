@@ -27,6 +27,9 @@
     "app/api/cron/wekeep-weekly-reconcile/route.ts": {
       "maxDuration": 60
     },
+    "app/api/cron/inquiry-retention/route.ts": {
+      "maxDuration": 300
+    },
     "app/api/cron/billing-charge/route.ts": {
       "maxDuration": 300
     },
@@ -63,6 +66,7 @@
   },
   "crons": [
     { "path": "/api/cron/inquiry-triage", "schedule": "*/5 * * * *" },
+    { "path": "/api/cron/inquiry-retention", "schedule": "0 18 * * *" },
     { "path": "/api/cron/hiring-upload-cleanup", "schedule": "*/5 * * * *" },
     {
       "path": "/api/cron/wekeep-weekly-reconcile",

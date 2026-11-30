@@ -22,15 +22,18 @@ type BrandSetting = {
   replyTemplateMd: string
   signatureMd: string
   requiredInfo: InfoRow[]
+  mailboxId: string | null
 }
 
 const COMMON = '__common__'
+const NO_MAILBOX = '__none__'
 const MAX_ROWS = 15
 
 /** 브랜드별 응대 설정 — 공통(brandId null) + Space 브랜드. 브랜드 설정이 없으면 공통을 쓴다. */
 export function InquiryBrandSettings() {
   const [brands, setBrands] = useState<{ id: string; name: string }[]>([])
   const [settings, setSettings] = useState<BrandSetting[] | null>(null)
+  const [mailboxes, setMailboxes] = useState<{ id: string; emailAddress: string }[]>([])
   const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState(COMMON)
 
@@ -43,6 +46,9 @@ export function InquiryBrandSettings() {
       if (!b.ok || !s.ok) throw new Error()
       setBrands(((await b.json()) as { brands: { id: string; name: string }[] }).brands)
       setSettings(((await s.json()) as { settings: BrandSetting[] }).settings)
+      // 메일함 목록은 없어도 나머지 설정은 쓸 수 있다
+      const m = await fetch('/api/d/inquiry/mailboxes').catch(() => null)
+      if (m?.ok) setMailboxes(((await m.json()) as { mailboxes: typeof mailboxes }).mailboxes)
     } catch {
       setFailed(true)
     }
@@ -82,6 +88,7 @@ export function InquiryBrandSettings() {
         key={selected}
         brandId={brandId}
         initial={current}
+        mailboxes={mailboxes}
         onSaved={(saved) =>
           setSettings((prev) => [...(prev ?? []).filter((s) => s.brandId !== saved.brandId), saved])
         }
@@ -93,16 +100,19 @@ export function InquiryBrandSettings() {
 function BrandForm({
   brandId,
   initial,
+  mailboxes,
   onSaved,
 }: {
   brandId: string | null
   initial: BrandSetting | null
+  mailboxes: { id: string; emailAddress: string }[]
   onSaved: (s: BrandSetting) => void
 }) {
   const [knowledge, setKnowledge] = useState(initial?.knowledgeMd ?? '')
   const [template, setTemplate] = useState(initial?.replyTemplateMd ?? '')
   const [signature, setSignature] = useState(initial?.signatureMd ?? '')
   const [rows, setRows] = useState<InfoRow[]>(initial?.requiredInfo ?? [])
+  const [mailboxId, setMailboxId] = useState(initial?.mailboxId ?? NO_MAILBOX)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -125,6 +135,7 @@ function BrandForm({
           replyTemplateMd: template,
           signatureMd: signature,
           requiredInfo: rows,
+          mailboxId: mailboxId === NO_MAILBOX ? null : mailboxId,
         }),
       })
       const data = (await res.json().catch(() => null)) as {
@@ -221,6 +232,28 @@ function BrandForm({
         />
         <p className="text-xs text-muted-foreground">
           AI를 쓰지 않거나 분석에 실패했을 때 시작 문구입니다.
+        </p>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="inq-mailbox">발신 메일함</Label>
+        <Select value={mailboxId} onValueChange={setMailboxId}>
+          <SelectTrigger id="inq-mailbox" className="w-full sm:w-80">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NO_MAILBOX}>
+              {brandId === null ? '선택 안 함' : '선택 안 함(공통 설정 사용)'}
+            </SelectItem>
+            {mailboxes.map((m) => (
+              <SelectItem key={m.id} value={m.id}>
+                {m.emailAddress}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">
+          이 브랜드 문의에 답장할 때 쓰는 Gmail입니다. 메일함 연결은 [공통] 탭에서 합니다.
         </p>
       </div>
 

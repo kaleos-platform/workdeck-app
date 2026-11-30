@@ -1,0 +1,60 @@
+/** @jest-environment node */
+import { NextRequest } from 'next/server'
+import { PUT } from '../route'
+
+jest.mock('@/lib/api-helpers', () => ({
+  ...jest.requireActual('@/lib/api-helpers'),
+  resolveDeckContext: async () => ({ user: { id: 'u1' }, space: { id: 's1' }, role: 'ADMIN' }),
+}))
+jest.mock('@/lib/sc/brand-profile', () => ({ isSpaceBrand: async () => true }))
+const tx = {
+  $queryRaw: jest.fn(),
+  inquiryMailbox: { findFirst: jest.fn() },
+  inquiryBrandSetting: { findFirst: jest.fn(), update: jest.fn(), create: jest.fn() },
+}
+const p = { $transaction: jest.fn(async (fn: (t: unknown) => unknown) => fn(tx)) }
+jest.mock('@/lib/prisma', () => ({
+  get prisma() {
+    return p
+  },
+}))
+
+const put = (body: unknown) =>
+  PUT(new NextRequest('http://localhost/x', { method: 'PUT', body: JSON.stringify(body) }))
+const saved = { id: 'bs1', brandId: null, mailboxId: 'mb1', requiredInfo: [] }
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  tx.inquiryBrandSetting.findFirst.mockResolvedValue({ id: 'bs1', requiredInfo: [] })
+  tx.inquiryBrandSetting.update.mockResolvedValue(saved)
+})
+
+it('이 Space 메일함이면 shared 락 안에서 확인하고 mailboxId 를 저장', async () => {
+  tx.inquiryMailbox.findFirst.mockResolvedValue({ id: 'mb1' })
+  const res = await put({ brandId: null, mailboxId: 'mb1' })
+  expect(res!.status).toBe(200)
+  expect(tx.inquiryMailbox.findFirst).toHaveBeenCalledWith({
+    where: { id: 'mb1', spaceId: 's1' },
+    select: { id: true },
+  })
+  const sql = (tx.$queryRaw.mock.calls.map((c) => (c[0] as string[]).join('?')) as string[]).join()
+  expect(sql).toContain('pg_advisory_xact_lock_shared')
+  expect(tx.inquiryBrandSetting.update.mock.calls[0][0].data).toMatchObject({ mailboxId: 'mb1' })
+})
+
+it('다른 Space 의 메일함은 404·저장 없음', async () => {
+  tx.inquiryMailbox.findFirst.mockResolvedValue(null)
+  const res = await put({ brandId: null, mailboxId: 'mb-other' })
+  expect(res!.status).toBe(404)
+  expect(tx.inquiryBrandSetting.update).not.toHaveBeenCalled()
+  expect(tx.inquiryBrandSetting.create).not.toHaveBeenCalled()
+})
+
+it('null 은 해제, 생략하면 변경 없음', async () => {
+  await put({ brandId: null, mailboxId: null })
+  expect(tx.inquiryBrandSetting.update.mock.calls[0][0].data).toMatchObject({ mailboxId: null })
+  expect(tx.inquiryMailbox.findFirst).not.toHaveBeenCalled()
+  tx.inquiryBrandSetting.update.mockClear()
+  await put({ brandId: null, signatureMd: 'x' })
+  expect(tx.inquiryBrandSetting.update.mock.calls[0][0].data).not.toHaveProperty('mailboxId')
+})
