@@ -112,12 +112,12 @@ describe('buildTrialNoticeEmail', () => {
     expect(text).toContain('subscribe=finance')
   })
 
-  test('종료 예정: 00:00 종료는 까지, 첫 결제·잠김·파기 문구, 문의 처, 가격 없음', () => {
+  test('종료 예정: 00:00 종료는 까지, 첫 결제·이용 중단·파기 문구, 문의 처, 가격 없음', () => {
     const { subject, html, text } = buildTrialNoticeEmail({ kind: 'ENDING_SOON', ...base })
     expect(subject).toContain('12월 3일까지')
     expect(text).toContain('12월 3일까지 이용할 수 있습니다')
     expect(text).toContain('첫 결제는 12월 4일에 진행됩니다')
-    expect(text).toContain('12월 4일부터 이 업무는 잠기고')
+    expect(text).toContain('구독하지 않으면 12월 4일부터 이 업무를 이용할 수 없고, 입력한 데이터는')
     expect(text).toContain('1월 3일까지 30일간 보관한 뒤 삭제합니다')
     expect(html).toContain('cs@workdeck.work')
     expect(text).not.toMatch(/원|₩/)
@@ -130,14 +130,26 @@ describe('buildTrialNoticeEmail', () => {
     expect(text).toContain('첫 결제는 12월 5일에')
   })
 
-  test('잠김 메일: 파기 예정일 문구, 문의 처, now 와 무관한 고정 본문', () => {
+  test('종료 메일: 마지막 이용일·파기 예정일 문구, 문의 처, now 와 무관한 고정 본문', () => {
     const a = buildTrialNoticeEmail({ kind: 'ENDED', ...base })
+    expect(a.subject).toBe('[워크덱] 재무 <관리> 무료 체험이 종료되었습니다')
     expect(a.text).toContain(
-      '1월 3일까지 보관한 뒤 삭제합니다. 그 전에 구독하면 바로 다시 쓸 수 있습니다.'
+      '재무 <관리> 무료 체험이 12월 3일에 종료되어, 지금은 이용할 수 없습니다.'
+    )
+    expect(a.text).toContain(
+      '1월 3일까지 보관한 뒤 삭제합니다. 그 전에 구독하면 바로 이어서 쓸 수 있습니다.'
+    )
+    expect(a.text).toContain('체험 종료일: 12월 3일\n')
+    expect(a.text).toContain('구독하고 계속 쓰기')
+    expect(a.html).toContain(
+      '입력한 데이터는 1월 3일까지 보관합니다. 구독하면 바로 이어서 쓸 수 있습니다.'
     )
     expect(a.html).toContain('cs@workdeck.work')
-    expect(a.subject).toBe('[워크덱] 재무 <관리> 이용이 잠겼습니다')
     expect(buildTrialNoticeEmail({ kind: 'ENDED', ...base })).toEqual(a)
+    for (const kind of ['ENDING_SOON', 'ENDED'] as const) {
+      const m = buildTrialNoticeEmail({ kind, ...base })
+      expect(m.subject + m.text + m.html).not.toMatch(/잠김|잠겼|잠기|잠겨/)
+    }
   })
 })
 
