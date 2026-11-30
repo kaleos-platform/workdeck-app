@@ -5426,13 +5426,17 @@ model InquiryForm {
 }
 
 model InquirySettings {
-  id                 String   @id @default(cuid())
-  spaceId            String   @unique
-  categories         Json     @default("[]") // [{key,label,active}]
-  rawRetentionMonths Int      @default(12) // 원문 보관 3·6·12
-  aiEnabled          Boolean  @default(true) // false 면 AI 분석·초안 없이 알림만
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id                   String   @id @default(cuid())
+  spaceId              String   @unique
+  categories           Json     @default("[]") // [{key,label,active}]
+  rawRetentionMonths   Int      @default(12) // 원문 보관 3·6·12
+  aiEnabled            Boolean  @default(true) // false 면 AI 분석·초안 없이 알림만
+  // Gmail 연결용 고객 Google OAuth 클라이언트 — secret 은 encryptField('space-secret') 암호문
+  gmailClientId        String?
+  gmailClientSecretEnc String?
+  gmailClientSecretIv  String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
 }
@@ -5480,6 +5484,7 @@ model InquiryMailbox {
   emailAddress      String
   refreshTokenEnc   String
   refreshTokenIv    String
+  issuedClientId    String? // 이 토큰을 발급한 OAuth 클라이언트 ID — Space 현재 클라이언트와 다르면 발송 차단
   connectedByUserId String
   status            InquiryMailboxStatus @default(ACTIVE)
   lastError         String?

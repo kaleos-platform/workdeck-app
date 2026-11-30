@@ -3420,6 +3420,9 @@ export const InquirySettingsScalarFieldEnum = {
   categories: 'categories',
   rawRetentionMonths: 'rawRetentionMonths',
   aiEnabled: 'aiEnabled',
+  gmailClientId: 'gmailClientId',
+  gmailClientSecretEnc: 'gmailClientSecretEnc',
+  gmailClientSecretIv: 'gmailClientSecretIv',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3461,6 +3464,7 @@ export const InquiryMailboxScalarFieldEnum = {
   emailAddress: 'emailAddress',
   refreshTokenEnc: 'refreshTokenEnc',
   refreshTokenIv: 'refreshTokenIv',
+  issuedClientId: 'issuedClientId',
   connectedByUserId: 'connectedByUserId',
   status: 'status',
   lastError: 'lastError',
