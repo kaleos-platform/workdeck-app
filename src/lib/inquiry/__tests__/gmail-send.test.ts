@@ -1,0 +1,374 @@
+/** @jest-environment node */
+// Gmail 발송 — MIME 조립(헤더 주입·인코딩 왕복), 오류 분류표, 발송 흐름(락·REAUTH 1회·UNKNOWN 구분).
+const db = {
+  inquiryMessage: { findFirst: jest.fn() },
+  inquiryMailbox: { findFirst: jest.fn(), updateMany: jest.fn() },
+  $queryRaw: jest.fn(),
+  $transaction: jest.fn(),
+}
+jest.mock('@/lib/prisma', () => ({
+  get prisma() {
+    return db
+  },
+}))
+jest.mock('@/lib/del/encryption', () => ({ decryptPii: () => 'refresh-token' }))
+jest.mock('@/lib/inquiry/pii', () => ({
+  decryptInquiryContact: () => ({ name: '홍길동', email: contactEmail.value, phone: null }),
+}))
+const noteMock = jest.fn().mockResolvedValue({ ok: true })
+jest.mock('@/lib/inquiry/notify', () => ({
+  postInquiryChannelNote: (...a: unknown[]) => noteMock(...a),
+}))
+const refreshMock = jest.fn()
+jest.mock('@/lib/agent/integrations/google-marketing', () => {
+  class GoogleOAuthError extends Error {
+    constructor(
+      readonly stage: string,
+      readonly code: string
+    ) {
+      super(`${stage}:${code}`)
+    }
+  }
+  return { GoogleOAuthError, refreshGoogleAccessToken: (...a: unknown[]) => refreshMock(...a) }
+})
+
+const contactEmail = { value: 'customer@example.com' as string | null }
+
+import {
+  InquirySendPreRequestError,
+  buildGmailRaw,
+  classifyGmailSendError,
+  encodeWords,
+  sendInquiryReply,
+} from '../gmail-send'
+import { GoogleOAuthError } from '@/lib/agent/integrations/google-marketing'
+
+// ── MIME ─────────────────────────────────────────────────────────────
+
+const decodeRaw = (raw: string) => Buffer.from(raw, 'base64url').toString('utf8')
+const headerBlock = (msg: string) => msg.split('\r\n\r\n')[0]
+const unfold = (h: string) => h.replace(/\r\n /g, ' ')
+// encoded-word 들을 평문으로 되돌린다(왕복 검사용)
+const decodeWords = (v: string) =>
+  v
+    .split(/\s+/)
+    .map((w) => Buffer.from(w.replace(/^=\?UTF-8\?B\?/, '').replace(/\?=$/, ''), 'base64'))
+    .map((b) => b.toString('utf8'))
+    .join('')
+
+const build = (over: Partial<Parameters<typeof buildGmailRaw>[0]> = {}) =>
+  decodeRaw(
+    buildGmailRaw({
+      fromName: '미닝랩',
+      fromAddress: 'cs@meaninglab.kr',
+      to: 'customer@example.com',
+      subject: '[미닝랩] 문의하신 내용에 답변드립니다',
+      bodyText: '안녕하세요.\n답변드립니다.',
+      ...over,
+    })
+  )
+
+describe('MIME 조립', () => {
+  it('표시 이름·제목은 encoded-word 로, 본문은 base64 76자 줄바꿈', () => {
+    const msg = build({ bodyText: '가'.repeat(500) })
+    const [headers, body] = msg.split('\r\n\r\n')
+    const h = unfold(headers)
+    expect(h).toMatch(/^From: =\?UTF-8\?B\?[A-Za-z0-9+/=?]+ <cs@meaninglab\.kr>/m)
+    expect(h).toContain('To: customer@example.com')
+    expect(h).toContain('MIME-Version: 1.0')
+    expect(h).toContain('Content-Type: text/plain; charset=UTF-8')
+    expect(h).toContain('Content-Transfer-Encoding: base64')
+    const lines = body.trimEnd().split('\r\n')
+    expect(lines.every((l) => l.length <= 76)).toBe(true)
+    expect(lines.length).toBeGreaterThan(1)
+  })
+
+  it('왕복 — 이름·제목·본문이 그대로 복원된다(한글·이모지·긴 이름)', () => {
+    const name = '미닝랩 고객지원팀 😀 아주 긴 이름 '.repeat(5).trim()
+    const subject = `[${name}] 문의하신 내용에 답변드립니다`
+    const msg = build({ fromName: name, subject, bodyText: '줄1\n줄2\r\n줄3' })
+    const h = unfold(headerBlock(msg))
+    const from = h.match(/^From: (.*) <cs@meaninglab\.kr>$/m)![1]
+    expect(decodeWords(from)).toBe(name)
+    expect(decodeWords(h.match(/^Subject: (.*)$/m)![1])).toBe(subject)
+    const body = Buffer.from(msg.split('\r\n\r\n')[1].replace(/\r\n/g, ''), 'base64').toString()
+    expect(body).toBe('줄1\r\n줄2\r\n줄3')
+  })
+
+  it('encoded-word 한 단어는 75자 이내이고 문자 중간을 자르지 않는다', () => {
+    const enc = encodeWords('😀'.repeat(60) + '가나다라마바사')
+    for (const w of enc.split('\r\n ')) expect(w.length).toBeLessThanOrEqual(75)
+    expect(decodeWords(enc.replace(/\r\n /g, ' '))).toBe('😀'.repeat(60) + '가나다라마바사')
+  })
+
+  const hostile = [
+    '"Evil" <evil@x.com>, other@x.com',
+    'a\\b"c,d;e',
+    '홍길동\r\nBcc: attacker@x.com',
+    'x\nSubject: injected',
+    '\u0000\u001f이름\u007f',
+    'name <a@b.com>',
+  ]
+  it.each(hostile)('표시 이름 %j — 헤더가 늘지 않고 From 주소는 하나', (name) => {
+    const msg = build({ fromName: name })
+    const hdr = headerBlock(msg)
+    // 접힘(CRLF+공백)을 풀면 정확히 6개 헤더만 있어야 한다
+    const unfolded = unfold(hdr).split('\r\n')
+    expect(unfolded.map((l) => l.split(':')[0])).toEqual([
+      'From',
+      'To',
+      'Subject',
+      'MIME-Version',
+      'Content-Type',
+      'Content-Transfer-Encoding',
+    ])
+    const from = unfolded[0]
+    expect(from.match(/<[^>]*>/g)).toEqual(['<cs@meaninglab.kr>'])
+    // 이름 부분은 encoded-word 만 — 따옴표·쉼표 같은 원문이 그대로 나오지 않는다
+    expect(from.replace(/^From: /, '').replace(/ <cs@meaninglab\.kr>$/, '')).toMatch(
+      /^(=\?UTF-8\?B\?[A-Za-z0-9+/=]+\?= ?)+$/
+    )
+  })
+
+  it('제목의 CR·LF·제어문자도 헤더를 늘리지 못한다', () => {
+    const msg = build({ subject: '제목\r\nBcc: attacker@x.com' })
+    expect(unfold(headerBlock(msg)).split('\r\n')).toHaveLength(6)
+    expect(headerBlock(msg)).not.toContain('Bcc')
+  })
+
+  it.each([
+    'a@b.com, c@d.com',
+    '"x y"@b.com',
+    'a@b.com\r\nBcc: x@y.com',
+    'name <a@b.com>',
+    'a b@c.com',
+    'no-at-sign',
+    '',
+  ])('수신자 %j 는 PreRequest', (to) => {
+    expect(() =>
+      buildGmailRaw({
+        fromName: null,
+        fromAddress: 'cs@meaninglab.kr',
+        to,
+        subject: 's',
+        bodyText: 'b',
+      })
+    ).toThrow(InquirySendPreRequestError)
+  })
+
+  it('표시 이름이 없으면 주소만', () => {
+    expect(unfold(headerBlock(build({ fromName: null }))).split('\r\n')[0]).toBe(
+      'From: <cs@meaninglab.kr>'
+    )
+  })
+})
+
+// ── 오류 분류 ────────────────────────────────────────────────────────
+
+const err403 = (reason: string) => ({ error: { errors: [{ reason }] } })
+
+describe('classifyGmailSendError', () => {
+  const cases: [string, number | null, unknown, string, boolean][] = [
+    ['2xx 접수', 200, { id: 'x' }, 'ACCEPTED', false],
+    ['400', 400, { error: { message: 'bad' } }, 'PRE_REQUEST', false],
+    ['401 → 재인증', 401, null, 'PRE_REQUEST', true],
+    ['403 authError → 재인증', 403, err403('authError'), 'PRE_REQUEST', true],
+    [
+      '403 insufficientPermissions → 재인증',
+      403,
+      err403('insufficientPermissions'),
+      'PRE_REQUEST',
+      true,
+    ],
+    [
+      '403 ACCESS_TOKEN_SCOPE_INSUFFICIENT(details) → 재인증',
+      403,
+      { error: { details: [{ reason: 'ACCESS_TOKEN_SCOPE_INSUFFICIENT' }] } },
+      'PRE_REQUEST',
+      true,
+    ],
+    ['403 rateLimitExceeded → 상태 유지', 403, err403('rateLimitExceeded'), 'PRE_REQUEST', false],
+    ['403 userRateLimitExceeded', 403, err403('userRateLimitExceeded'), 'PRE_REQUEST', false],
+    ['403 dailyLimitExceeded', 403, err403('dailyLimitExceeded'), 'PRE_REQUEST', false],
+    ['403 domainPolicy', 403, err403('domainPolicy'), 'PRE_REQUEST', false],
+    ['429', 429, null, 'PRE_REQUEST', false],
+    ['500', 500, null, 'UNKNOWN', false],
+    ['503', 503, null, 'UNKNOWN', false],
+    ['타임아웃·네트워크', null, null, 'UNKNOWN', false],
+  ]
+  it.each(cases)('%s', (_n, status, body, outcome, reauth) => {
+    expect(classifyGmailSendError(status, body)).toMatchObject({ outcome, reauth })
+  })
+
+  it('lastError 사유는 코드 문자열만 — 임의 문구는 unknown 계열로 낮춘다', () => {
+    const r = classifyGmailSendError(403, err403('개인정보가 든 긴 문구 kim@x.com'))
+    expect(r.reason).toBe('forbidden')
+    expect(classifyGmailSendError(403, err403('domainPolicy')).reason).toBe('domainPolicy')
+  })
+})
+
+// ── 발송 흐름 ────────────────────────────────────────────────────────
+
+const mailboxRow = (over: Record<string, unknown> = {}) => ({
+  id: 'mb1',
+  emailAddress: 'cs@meaninglab.kr',
+  status: 'ACTIVE',
+  lastError: null,
+  updatedAt: new Date('2026-11-30T00:00:00Z'),
+  refreshTokenEnc: 'e',
+  refreshTokenIv: 'i',
+  ...over,
+})
+const input = {
+  spaceId: 'sp1',
+  conversationId: 'c1',
+  messageId: 'm1',
+  actionId: 'a1',
+  mailboxId: 'mb1' as string | null,
+}
+const fetchMock = jest.fn()
+const jsonRes = (status: number, body: unknown) =>
+  ({ status, ok: status < 300, json: async () => body }) as unknown as Response
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  process.env.GOOGLE_GMAIL_CLIENT_ID = 'cid'
+  process.env.GOOGLE_GMAIL_CLIENT_SECRET = 'csecret'
+  contactEmail.value = 'customer@example.com'
+  db.inquiryMessage.findFirst.mockResolvedValue({
+    bodyText: '답변 본문',
+    conversation: { rawPurgedAt: null, brand: { name: '미닝랩' } },
+  })
+  db.inquiryMailbox.findFirst.mockResolvedValue(mailboxRow())
+  db.inquiryMailbox.updateMany.mockResolvedValue({ count: 1 })
+  db.$queryRaw.mockResolvedValue([{}])
+  db.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => fn(db))
+  refreshMock.mockResolvedValue('access-token')
+  fetchMock.mockResolvedValue(jsonRes(200, { id: 'gmail-1' }))
+  global.fetch = fetchMock as unknown as typeof fetch
+})
+
+describe('sendInquiryReply', () => {
+  it('성공 — shared 락 안에서 메일함을 다시 읽고 토큰 갱신 → 발송, 접수 id 반환', async () => {
+    await expect(sendInquiryReply(input)).resolves.toEqual({ sentMessageId: 'gmail-1' })
+    expect(db.$transaction).toHaveBeenCalledWith(expect.any(Function), {
+      timeout: 30_000,
+      maxWait: 10_000,
+    })
+    const sql = (db.$queryRaw.mock.calls[0][0] as string[]).join('?')
+    expect(sql).toContain('pg_advisory_xact_lock_shared')
+    expect(db.$queryRaw.mock.calls[0][1]).toBe('inquiry-mailbox:mb1')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [, init] = fetchMock.mock.calls[0]
+    expect(init.headers.Authorization).toBe('Bearer access-token')
+    expect(JSON.parse(init.body).raw).toEqual(expect.any(String))
+  })
+
+  it('메일함 없음(삭제됨) → PreRequest, 대체 메일함 조회 없음·발송 없음', async () => {
+    db.inquiryMailbox.findFirst.mockResolvedValue(null)
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(db.inquiryMailbox.findFirst).toHaveBeenCalledTimes(1)
+    expect(db.inquiryMailbox.findFirst.mock.calls[0][0].where).toEqual({
+      id: 'mb1',
+      spaceId: 'sp1',
+    })
+  })
+
+  it('mailboxId null·REAUTH_REQUIRED·env 없음·수신자 없음 → PreRequest', async () => {
+    await expect(sendInquiryReply({ ...input, mailboxId: null })).rejects.toBeInstanceOf(
+      InquirySendPreRequestError
+    )
+    db.inquiryMailbox.findFirst.mockResolvedValue(mailboxRow({ status: 'REAUTH_REQUIRED' }))
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    contactEmail.value = null
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    contactEmail.value = 'customer@example.com'
+    delete process.env.GOOGLE_GMAIL_CLIENT_SECRET
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['5xx', () => fetchMock.mockResolvedValue(jsonRes(503, null))],
+    ['타임아웃', () => fetchMock.mockRejectedValue(new DOMException('t', 'TimeoutError'))],
+    ['네트워크', () => fetchMock.mockRejectedValue(new TypeError('fetch failed'))],
+    ['응답 해석 실패(2xx 인데 id 없음)', () => fetchMock.mockResolvedValue(jsonRes(200, {}))],
+  ])('%s → 일반 Error(UNKNOWN), PreRequest 아님·메일함 상태 불변', async (_n, arrange) => {
+    arrange()
+    const e = await sendInquiryReply(input).catch((x) => x)
+    expect(e).toBeInstanceOf(Error)
+    expect(e).not.toBeInstanceOf(InquirySendPreRequestError)
+    expect(db.inquiryMailbox.updateMany).not.toHaveBeenCalled()
+  })
+
+  it('Gmail 요청 시작 전 DB 오류는 PreRequest, 시작 뒤 오류는 그대로(UNKNOWN)', async () => {
+    db.$transaction.mockRejectedValueOnce(new Error('max clients'))
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    db.$transaction.mockImplementationOnce(async (fn: (tx: unknown) => unknown) => {
+      await fn(db)
+      throw new Error('commit failed')
+    })
+    const e = await sendInquiryReply(input).catch((x) => x)
+    expect(e).not.toBeInstanceOf(InquirySendPreRequestError)
+  })
+
+  it('4xx → PreRequest(사람 문구), 한도류 403 은 상태 유지 + lastError 사유 코드만', async () => {
+    fetchMock.mockResolvedValue(jsonRes(403, err403('rateLimitExceeded')))
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(db.inquiryMailbox.updateMany).toHaveBeenCalledWith({
+      where: { id: 'mb1' },
+      data: { lastError: 'rateLimitExceeded' },
+    })
+    expect(noteMock).not.toHaveBeenCalled()
+  })
+
+  it('401 → REAUTH 조건부 전환 1회(status ACTIVE·updatedAt 일치)·Slack 1회', async () => {
+    fetchMock.mockResolvedValue(jsonRes(401, null))
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(db.inquiryMailbox.updateMany).toHaveBeenCalledWith({
+      where: { id: 'mb1', status: 'ACTIVE', updatedAt: new Date('2026-11-30T00:00:00Z') },
+      data: { status: 'REAUTH_REQUIRED', lastError: 'unauthorized' },
+    })
+    expect(noteMock).toHaveBeenCalledTimes(1)
+    expect(noteMock).toHaveBeenCalledWith('sp1', 'Gmail 다시 연결 필요 — cs@meaninglab.kr')
+  })
+
+  it('동시에 두 번 401 이어도 전환에 진 쪽(count 0)은 Slack 을 보내지 않는다', async () => {
+    fetchMock.mockResolvedValue(jsonRes(401, null))
+    db.inquiryMailbox.updateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 })
+    await sendInquiryReply(input).catch(() => undefined)
+    await sendInquiryReply(input).catch(() => undefined)
+    expect(noteMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('토큰 갱신 invalid_grant → REAUTH 전환, 그 밖의 갱신 실패는 PreRequest 만(상태 유지·사유만)', async () => {
+    refreshMock.mockRejectedValueOnce(new GoogleOAuthError('토큰 갱신', 'invalid_grant'))
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(db.inquiryMailbox.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { status: 'REAUTH_REQUIRED', lastError: 'invalid_grant' } })
+    )
+    expect(noteMock).toHaveBeenCalledTimes(1)
+
+    db.inquiryMailbox.updateMany.mockClear()
+    refreshMock.mockRejectedValueOnce(new GoogleOAuthError('토큰 갱신', 'network'))
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(db.inquiryMailbox.updateMany).toHaveBeenCalledWith({
+      where: { id: 'mb1' },
+      data: { lastError: 'network' },
+    })
+    expect(noteMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('성공 시 남아 있던 lastError 를 지운다', async () => {
+    db.inquiryMailbox.findFirst.mockResolvedValue(mailboxRow({ lastError: 'rateLimitExceeded' }))
+    await sendInquiryReply(input)
+    expect(db.inquiryMailbox.updateMany).toHaveBeenCalledWith({
+      where: { id: 'mb1', status: 'ACTIVE' },
+      data: { lastError: null },
+    })
+  })
+})
