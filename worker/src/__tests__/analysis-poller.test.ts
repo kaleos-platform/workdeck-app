@@ -1,63 +1,27 @@
 /** @jest-environment node */
 import {
   alertAnalysisProblem,
-  callAnalysisAI,
+  buildSuggestions,
   handleAnalysisFailure,
-  isGeminiKeyError,
   fetchNegativeKeywordSummary,
-  readOllamaStream,
 } from '../analysis-poller.js'
 import { notifyAnalysisFailed } from '../slack-notifier.js'
 
 jest.mock('../slack-notifier.js')
 const notify = notifyAnalysisFailed as jest.MockedFunction<typeof notifyAnalysisFailed>
 
-const OK_JSON = JSON.stringify({ suggestions: [{ type: 'BID', priority: 'HIGH' }] })
 let calls: string[]
 
-/** URL 별 응답을 정해 fetch 를 흉내낸다. 호출된 대상(flash/pro/ollama/complete)을 calls 에 남긴다. */
-function mockFetch(responses: Partial<Record<'flash' | 'pro' | 'ollama' | 'complete', number>>) {
-  global.fetch = jest.fn(async (input: string | URL | Request) => {
-    const url = String(input)
-    const target = url.includes('gemini-2.5-flash')
-      ? 'flash'
-      : url.includes('gemini-2.5-pro')
-        ? 'pro'
-        : url.includes('/api/chat')
-          ? 'ollama'
-          : 'complete'
-    calls.push(target)
-    const status = responses[target] ?? 200
-    if (status !== 200) return new Response('{"error":"x"}', { status })
-    if (target === 'ollama') {
-      // 실제 Ollama 처럼 NDJSON 조각으로, 전송 경계가 줄 중간에 걸리게 보낸다.
-      const half = Math.floor(OK_JSON.length / 2)
-      const ndjson = [
-        { message: { content: OK_JSON.slice(0, half) }, done: false },
-        { message: { content: OK_JSON.slice(half) }, done: false },
-        { message: { content: '' }, done: true },
-      ]
-        .map((l) => JSON.stringify(l))
-        .join('\n')
-      const enc = new TextEncoder()
-      const cut = Math.floor(ndjson.length / 3)
-      return new Response(
-        new ReadableStream({
-          start(c) {
-            c.enqueue(enc.encode(ndjson.slice(0, cut)))
-            c.enqueue(enc.encode(ndjson.slice(cut)))
-            c.close()
-          },
-        })
-      )
-    }
-    if (target === 'complete') return Response.json({ status: 'FAILED' })
-    return Response.json({ candidates: [{ content: { parts: [{ text: OK_JSON }] } }] })
+function mockFetch(completeStatus = 200) {
+  global.fetch = jest.fn(async () => {
+    calls.push('complete')
+    return completeStatus === 200
+      ? Response.json({ status: 'FAILED' })
+      : new Response('{"error":"x"}', { status: completeStatus })
   }) as typeof fetch
 }
 
 beforeEach(() => {
-  process.env.GEMINI_API_KEY = 'test-key'
   process.env.WORKDECK_API_URL = 'http://app.test'
   process.env.WORKER_API_KEY = 'worker-key'
   calls = []
@@ -65,57 +29,77 @@ beforeEach(() => {
   notify.mockResolvedValue(true)
 })
 
-test('isGeminiKeyError: 401·402·403·키 미설정만 키 오류', () => {
-  expect(isGeminiKeyError('Gemini [402]: credits')).toBe(true)
-  expect(isGeminiKeyError('gemini-2.5-flash: Gemini [403]: x / qwen3:14b: Ollama [500]: y')).toBe(
-    true
-  )
-  expect(isGeminiKeyError('GEMINI_API_KEY 환경변수가 설정되지 않았습니다')).toBe(true)
-  expect(
-    isGeminiKeyError(
-      'Gemini [400]: {"error":{"code":400,"message":"API key not valid. Please pass a valid API key."'
-    )
-  ).toBe(true)
-  expect(isGeminiKeyError('Gemini [400]: {"error":{"message":"Invalid JSON payload"}}')).toBe(false)
-  expect(isGeminiKeyError('Gemini [429]: quota')).toBe(false)
-  expect(isGeminiKeyError('Gemini [500]: 5xx')).toBe(false)
+const signal = (over: Record<string, unknown>) => ({
+  type: 'ADJUST_BUDGET',
+  priority: 'MEDIUM',
+  campaignId: 'c1',
+  campaignName: 'camp',
+  target: 'camp',
+  metric: 'roas',
+  currentValue: 80,
+  thresholdValue: 100,
+  appliedRule: '목표 ROAS',
+  reason: '근거',
+  ...over,
 })
 
-test('402 → pro 건너뛰고 Ollama, 결과에 geminiError', async () => {
-  mockFetch({ flash: 402 })
-  const r = await callAnalysisAI('sys', 'user')
-  expect(calls).toEqual(['flash', 'ollama'])
-  expect(r.modelUsed).toBe('qwen3:14b')
-  expect(r.geminiError).toContain('Gemini [402]')
+describe('buildSuggestions', () => {
+  test('신호를 type·priority·campaignId·target·reason·appliedRule·currentValue 로 그대로 옮긴다', () => {
+    const out = buildSuggestions({ deterministicSignals: [signal({})] })
+    expect(out).toEqual([
+      {
+        type: 'ADJUST_BUDGET',
+        priority: 'MEDIUM',
+        campaignId: 'c1',
+        target: 'camp',
+        reason: '근거',
+        appliedRule: '목표 ROAS',
+        currentValue: 80,
+      },
+    ])
+  })
+
+  test('currentValue 가 null 이면 키를 생략한다', () => {
+    const [s] = buildSuggestions({ deterministicSignals: [signal({ currentValue: null })] })
+    expect(s).not.toHaveProperty('currentValue')
+  })
+
+  test('이미 제거된 키워드(campaignId+keyword)는 제외하고 다른 캠페인의 같은 키워드는 남긴다', () => {
+    const out = buildSuggestions({
+      deterministicSignals: [
+        signal({ type: 'REMOVE_KEYWORD', campaignId: 'c1', target: 'kw' }),
+        signal({ type: 'REMOVE_KEYWORD', campaignId: 'c2', target: 'kw' }),
+        signal({ type: 'REMOVE_KEYWORD', campaignId: 'c1', target: 'kw2' }),
+      ],
+      removedKeywords: [{ campaignId: 'c1', keyword: 'kw' }],
+    })
+    expect(out.map((s) => `${s.campaignId}:${s.target}`)).toEqual(['c2:kw', 'c1:kw2'])
+  })
+
+  test('HIGH → MEDIUM → LOW 순으로 안정 정렬한다', () => {
+    const out = buildSuggestions({
+      deterministicSignals: [
+        signal({ priority: 'LOW', target: 'a' }),
+        signal({ priority: 'HIGH', target: 'b' }),
+        signal({ priority: 'MEDIUM', target: 'c' }),
+        signal({ priority: 'HIGH', target: 'd' }),
+      ],
+    })
+    expect(out.map((s) => s.target)).toEqual(['b', 'd', 'c', 'a'])
+  })
+
+  test('신호가 없으면 빈 배열', () => {
+    expect(buildSuggestions({})).toEqual([])
+  })
 })
 
-test('429 → pro 로 재시도, geminiError 없음', async () => {
-  mockFetch({ flash: 429 })
-  const r = await callAnalysisAI('sys', 'user')
-  expect(calls).toEqual(['flash', 'pro'])
-  expect(r.modelUsed).toBe('gemini-2.5-pro')
-  expect(r.geminiError).toBeUndefined()
-})
-
-test('flash 5xx + pro 402 → Ollama 성공이어도 geminiError', async () => {
-  mockFetch({ flash: 503, pro: 402 })
-  const r = await callAnalysisAI('sys', 'user')
-  expect(calls).toEqual(['flash', 'pro', 'ollama'])
-  expect(r.geminiError).toContain('Gemini [402]')
-})
-
-test('전부 실패 → 단계별 오류를 합쳐 throw (402 가 남는다)', async () => {
-  mockFetch({ flash: 402, ollama: 500 })
-  await expect(callAnalysisAI('sys', 'user')).rejects.toThrow(/Gemini \[402\].*Ollama \[500\]/)
-})
-
-test('최종 실패 → FAILED 저장 + 키 오류 알림, 같은 날 두 번째는 억제', async () => {
-  mockFetch({})
-  const err = new Error('gemini-2.5-flash: Gemini [402]: x / qwen3:14b: Ollama [500]: y')
+test('최종 실패 → FAILED 저장 + 실패 알림, 같은 날 두 번째는 억제', async () => {
+  mockFetch()
+  const err = new Error('컨텍스트 빌드 실패 [500]')
   await handleAnalysisFailure('r1', 'ws-fail', err)
   expect(calls).toEqual(['complete'])
   expect(notify).toHaveBeenCalledWith(
-    expect.objectContaining({ workspaceId: 'ws-fail', geminiKeyError: true })
+    expect.objectContaining({ workspaceId: 'ws-fail', error: '컨텍스트 빌드 실패 [500]' })
   )
 
   await handleAnalysisFailure('r2', 'ws-fail', err)
@@ -123,21 +107,10 @@ test('최종 실패 → FAILED 저장 + 키 오류 알림, 같은 날 두 번째
   expect(notify).toHaveBeenCalledTimes(1) // 알림은 하루 1회
 })
 
-test('실제 합친 오류(flash 503 → pro 402 → Ollama 실패)도 키 오류 알림', async () => {
-  mockFetch({ flash: 503, pro: 402, ollama: 500 })
-  const err = await callAnalysisAI('sys', 'user').catch((e: unknown) => e)
-  await handleAnalysisFailure('r4', 'ws-mixed', err)
-  expect(notify).toHaveBeenCalledWith(
-    expect.objectContaining({ workspaceId: 'ws-mixed', geminiKeyError: true })
-  )
-})
-
 test('FAILED 저장이 실패해도 알림은 보낸다', async () => {
-  mockFetch({ complete: 500 })
-  await handleAnalysisFailure('r3', 'ws-save-fail', new Error('Gemini [500]: down'))
-  expect(notify).toHaveBeenCalledWith(
-    expect.objectContaining({ workspaceId: 'ws-save-fail', geminiKeyError: false })
-  )
+  mockFetch(500)
+  await handleAnalysisFailure('r3', 'ws-save-fail', new Error('down'))
+  expect(notify).toHaveBeenCalledWith(expect.objectContaining({ workspaceId: 'ws-save-fail' }))
 })
 
 test('알림 미발송(false)이면 억제 기록을 남기지 않아 다음에 다시 시도', async () => {
@@ -145,11 +118,6 @@ test('알림 미발송(false)이면 억제 기록을 남기지 않아 다음에 
   await alertAnalysisProblem({ error: 'x', workspaceId: 'ws-retry' })
   await alertAnalysisProblem({ error: 'x', workspaceId: 'ws-retry' })
   expect(notify).toHaveBeenCalledTimes(2)
-})
-
-test('Ollama 스트림 오류 줄은 throw', async () => {
-  const body = new Response('{"error":"model not found"}\n').body!
-  await expect(readOllamaStream(body)).rejects.toThrow('model not found')
 })
 
 describe('fetchNegativeKeywordSummary', () => {
