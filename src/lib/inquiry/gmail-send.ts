@@ -6,9 +6,10 @@
  * 그 밖(5xx·타임아웃·네트워크·응답 해석 실패)은 일반 Error → 호출부가 UNKNOWN 으로 두고 자동 재발송하지 않는다.
  */
 import { prisma } from '@/lib/prisma'
-import { decryptPii } from '@/lib/del/encryption'
+import { decryptField } from '@/lib/crypto/field-crypto'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
-import { gmailClientFromEnv, mailboxLockKey } from '@/lib/inquiry/gmail-config'
+import { mailboxLockKey } from '@/lib/inquiry/gmail-config'
+import { gmailClientForSpace } from '@/lib/inquiry/gmail-client'
 import { postInquiryChannelNote } from '@/lib/inquiry/notify'
 import {
   GoogleOAuthError,
@@ -244,8 +245,6 @@ export async function sendInquiryReply(
 ): Promise<{ sentMessageId: string }> {
   if (!input.mailboxId) throw new InquirySendPreRequestError('발신 메일함이 연결되지 않았습니다')
   const mailboxId = input.mailboxId
-  const client = gmailClientFromEnv()
-  if (!client) throw new InquirySendPreRequestError('Gmail 연동이 설정되지 않았습니다')
 
   const msg = await prisma.inquiryMessage.findFirst({
     where: {
@@ -295,6 +294,7 @@ export async function sendInquiryReply(
             updatedAt: true,
             refreshTokenEnc: true,
             refreshTokenIv: true,
+            issuedClientId: true,
           },
         })
         if (!mailbox) return failEarly('발신 메일함이 삭제되었습니다')
@@ -305,22 +305,43 @@ export async function sendInquiryReply(
           updatedAt: mailbox.updatedAt,
         }
 
+        // 현재 Space 클라이언트 — 없으면 발송 불가. 토큰을 발급한 클라이언트와 다르면 그 토큰으로는 갱신할 수 없다.
+        const client = await gmailClientForSpace(input.spaceId, tx)
+        if (!client) return failEarly('Google 연동 정보(Client ID·Secret)가 설정되지 않았습니다')
+        if (mailbox.issuedClientId !== client.clientId) {
+          return {
+            kind: 'fail',
+            message: 'Google 연동 정보가 바뀌었습니다. 메일함을 다시 연결해 주세요',
+            reason: 'client_changed',
+            reauth: true,
+            mailbox: mb,
+          }
+        }
+
         let accessToken: string
         try {
           accessToken = await refreshGoogleAccessToken({
             clientId: client.clientId,
             clientSecret: client.clientSecret,
-            refreshToken: decryptPii(mailbox.refreshTokenEnc, mailbox.refreshTokenIv),
+            refreshToken: decryptField(
+              'space-secret',
+              mailbox.refreshTokenEnc,
+              mailbox.refreshTokenIv
+            ),
           })
         } catch (err) {
           const code = err instanceof GoogleOAuthError ? err.code : 'refresh_failed'
           const reauth = code === 'invalid_grant'
+          // 클라이언트 정보(ID·Secret) 문제 — 메일함 상태는 유지하고 설정 확인을 안내한다
+          const badClient = code === 'invalid_client' || code === 'unauthorized_client'
           return {
             kind: 'fail',
             message: reauth
               ? 'Gmail 인증이 만료되었습니다. 메일함을 다시 연결해 주세요'
-              : 'Gmail 인증 갱신에 실패해 발송하지 않았습니다',
-            reason: safeReason(code, 'refresh_failed'),
+              : badClient
+                ? 'Google 연동 정보(Client ID·Secret)를 확인해 주세요'
+                : 'Gmail 인증 갱신에 실패해 발송하지 않았습니다',
+            reason: badClient ? 'invalid_client' : safeReason(code, 'refresh_failed'),
             reauth,
             mailbox: mb,
           }

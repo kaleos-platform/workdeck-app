@@ -7,7 +7,7 @@ import { getUser } from '@/hooks/use-user'
 import { prisma } from '@/lib/prisma'
 import { requireAal2 } from '@/lib/auth/mfa'
 import { requireSpaceAdmin } from '@/lib/agent/identity/space-admin'
-import { encryptPii } from '@/lib/del/encryption'
+import { encryptField } from '@/lib/crypto/field-crypto'
 import {
   exchangeGoogleCode,
   googleAuthorizeUrl,
@@ -15,7 +15,8 @@ import {
 } from '@/lib/agent/integrations/google-marketing'
 import { oauthNonceMatches, verifyOAuthState } from '@/lib/integrations/oauth-state'
 import { buildAppUrl } from '@/lib/domain'
-import { gmailClientFromEnv } from '@/lib/inquiry/gmail-config'
+import { gmailClientLockKey } from '@/lib/inquiry/gmail-config'
+import { gmailClientForSpace } from '@/lib/inquiry/gmail-client'
 
 export const GMAIL_STATE_PURPOSE = 'inquiry-gmail'
 export const GMAIL_NONCE_COOKIE = 'inquiry_gmail_nonce'
@@ -24,7 +25,6 @@ export const GMAIL_CALLBACK_PATH = '/api/d/inquiry/gmail/callback'
 export const GMAIL_SEND_SCOPE = 'https://www.googleapis.com/auth/gmail.send'
 const GMAIL_SCOPES = ['openid', 'email', GMAIL_SEND_SCOPE]
 const USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo'
-export const GMAIL_REVOKE_URL = 'https://oauth2.googleapis.com/revoke'
 
 export type GmailOutcome =
   | 'connected'
@@ -80,9 +80,10 @@ export async function completeGmailConnect(input: {
   if (input.errorParam) return fail('denied')
   if (!input.code) return fail('error')
 
-  // 승인 도중 env 클라이언트가 바뀌었으면 거부
-  const client = gmailClientFromEnv()
-  if (!client || client.clientId !== state.clientId) return fail('error')
+  // 승인 도중 Space 클라이언트가 바뀌었으면 거부(저장 직전에 락 안에서 한 번 더 확인한다)
+  const client = await gmailClientForSpace(state.spaceId)
+  if (!client) return fail('error')
+  if (client.clientId !== state.clientId) return fail('expired')
 
   let tokens
   try {
@@ -105,38 +106,37 @@ export async function completeGmailConnect(input: {
     return fail('error')
   }
   if (!email) return fail('error')
+  const address = email // 클로저 안에서도 좁혀진 타입 유지
 
-  const enc = encryptPii(tokens.refreshToken)
+  const enc = encryptField('space-secret', tokens.refreshToken)
+  // 외부 요청이 끝난 뒤 Space 락 안에서 클라이언트를 다시 확인하고 저장한다 —
+  // 그 사이 클라이언트가 교체됐으면 옛 클라이언트의 토큰을 저장하지 않는다.
   // 재연결은 같은 행 갱신 — 상태 ACTIVE·lastError 초기화
-  await prisma.inquiryMailbox.upsert({
-    where: { spaceId_emailAddress: { spaceId: state.spaceId, emailAddress: email } },
-    create: {
-      spaceId: state.spaceId,
-      emailAddress: email,
-      refreshTokenEnc: enc.encrypted,
-      refreshTokenIv: enc.iv,
-      connectedByUserId: auth.userId,
-    },
-    update: {
-      refreshTokenEnc: enc.encrypted,
-      refreshTokenIv: enc.iv,
-      connectedByUserId: auth.userId,
-      status: 'ACTIVE',
-      lastError: null,
-    },
-  })
-  return fail('connected')
-}
-
-/** 삭제 뒤 Google 토큰 폐기 — 시도만 하고 실패해도 무시한다 */
-export async function revokeGoogleToken(refreshToken: string): Promise<void> {
-  try {
-    await oauthHttp('토큰 폐기', GMAIL_REVOKE_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ token: refreshToken }),
+  const saved = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${gmailClientLockKey(state.spaceId)}))`
+    const current = await gmailClientForSpace(state.spaceId, tx)
+    if (!current || current.clientId !== state.clientId) return false
+    await tx.inquiryMailbox.upsert({
+      where: { spaceId_emailAddress: { spaceId: state.spaceId, emailAddress: address } },
+      create: {
+        spaceId: state.spaceId,
+        emailAddress: address,
+        refreshTokenEnc: enc.encrypted,
+        refreshTokenIv: enc.iv,
+        issuedClientId: state.clientId,
+        connectedByUserId: auth.userId,
+      },
+      update: {
+        refreshTokenEnc: enc.encrypted,
+        refreshTokenIv: enc.iv,
+        issuedClientId: state.clientId,
+        connectedByUserId: auth.userId,
+        status: 'ACTIVE',
+        lastError: null,
+      },
     })
-  } catch {
-    // 시도만
-  }
+    return true
+  })
+  if (!saved) return fail('expired')
+  return fail('connected')
 }
