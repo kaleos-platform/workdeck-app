@@ -246,7 +246,16 @@ export function buildStockStatusProducts(
     }
   }
 
-  return Array.from(productMap.values()).sort((a, b) => compareProductCards(a, b, 'urgent'))
+  let cards = Array.from(productMap.values())
+  // 위치 선택 시 그 위치 옵션 재고 합이 0 이하인 상품은 목록에서 뺀다(음수는 다른 옵션과 상쇄).
+  if (locationId) {
+    const locationQty = new Map<string, number>()
+    for (const row of scoped) {
+      locationQty.set(row.productId, (locationQty.get(row.productId) ?? 0) + row.displayQty)
+    }
+    cards = cards.filter((card) => (locationQty.get(card.productId) ?? 0) > 0)
+  }
+  return cards.sort((a, b) => compareProductCards(a, b, 'urgent'))
 }
 
 export function filterStockStatusProducts(
