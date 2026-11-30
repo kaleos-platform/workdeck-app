@@ -253,17 +253,23 @@ describe('triageConversation', () => {
     attempts = 2
     await triageConversation('c1')
     expect(state).toBe('FAILED')
+    expect(noDraft).toHaveBeenCalledWith('c1')
     spy.mockRestore()
   })
 })
 
 describe('regenerateDraft', () => {
+  it('다른 Space 의 대화면 not found', async () => {
+    setup()
+    await expect(regenerateDraft('other-space', 'c1', 'u1')).rejects.toThrow('찾을 수 없')
+    expect(generate).not.toHaveBeenCalled()
+  })
   it('이전 PENDING action 거절 실패면 중단', async () => {
     setup()
     p.inquiryMessage.findMany.mockResolvedValue([{ pendingActionId: 'a0' }])
     p.agentPendingAction.findMany.mockResolvedValue([{ id: 'a0' }])
     reject.mockResolvedValue({ ok: false, status: 'CONFLICT' })
-    await expect(regenerateDraft('c1', 'u1')).rejects.toThrow()
+    await expect(regenerateDraft('s1', 'c1', 'u1')).rejects.toThrow()
     expect(generate).not.toHaveBeenCalled()
   })
   it('거절 후 새 초안·새 action', async () => {
@@ -271,7 +277,7 @@ describe('regenerateDraft', () => {
     p.inquiryMessage.findMany.mockResolvedValue([{ pendingActionId: 'a0' }])
     p.agentPendingAction.findMany.mockResolvedValue([{ id: 'a0' }])
     reject.mockResolvedValue({ ok: false, status: 'REJECTED' })
-    await regenerateDraft('c1', 'u1')
+    await regenerateDraft('s1', 'c1', 'u1')
     expect(reject).toHaveBeenCalledWith('a0', 'u1')
     expect(propose.mock.calls[0][0]).toMatchObject({
       source: 'WEB',
@@ -280,6 +286,6 @@ describe('regenerateDraft', () => {
   })
   it('AI 꺼짐이면 오류', async () => {
     setup({ aiEnabled: false })
-    await expect(regenerateDraft('c1', 'u1')).rejects.toThrow()
+    await expect(regenerateDraft('s1', 'c1', 'u1')).rejects.toThrow()
   })
 })

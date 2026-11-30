@@ -9,6 +9,7 @@ import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { postMessage } from '@/lib/slack/client'
 import { escapeMrkdwn } from '@/lib/slack/mrkdwn'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
+import { getInquirySettings } from '@/lib/inquiry/categories'
 
 export const NOTIFY_MAX_ATTEMPTS = 3
 const BODY_PREVIEW_CHARS = 300
@@ -92,6 +93,8 @@ export async function postInquiryNoDraft(conversationId: string): Promise<NoDraf
     if (!channel) return { ok: false, reason: 'no_channel' }
 
     const { email } = decryptInquiryContact(conv)
+    const { categories } = await getInquirySettings(conv.spaceId)
+    const categoryLabel = categories.find((c) => c.key === conv.category)?.label ?? '미분류'
     const body = Array.from(inbound?.bodyText ?? '')
     const preview =
       body.slice(0, BODY_PREVIEW_CHARS).join('') + (body.length > BODY_PREVIEW_CHARS ? '…' : '')
@@ -103,7 +106,7 @@ export async function postInquiryNoDraft(conversationId: string): Promise<NoDraf
           { type: 'mrkdwn', text: `*폼*\n${escapeMrkdwn(conv.form.name)}` },
           { type: 'mrkdwn', text: `*브랜드*\n${escapeMrkdwn(conv.brand?.name ?? '공통')}` },
           { type: 'mrkdwn', text: `*출처*\n${escapeMrkdwn(conv.source ?? '-')}` },
-          { type: 'mrkdwn', text: `*분류*\n${escapeMrkdwn(conv.category ?? '미분류')}` },
+          { type: 'mrkdwn', text: `*분류*\n${escapeMrkdwn(categoryLabel)}` },
           { type: 'mrkdwn', text: `*수신자*\n${escapeMrkdwn(maskEmail(email))}` },
         ],
       },

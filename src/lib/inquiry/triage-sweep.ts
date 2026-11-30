@@ -48,7 +48,8 @@ export async function runInquiryTriageSweep(now = new Date()) {
   // 4) Slack 재시도 — 분석 직후 진행 중인 게시와 겹치지 않게 5분 지난 건만
   const toNotify = await prisma.inquiryConversation.findMany({
     where: {
-      triageState: 'DONE',
+      // FAILED 도 포함 — 분석에 실패해도 문의가 조용히 묻히면 안 된다(초안이 없으니 초안 없는 알림)
+      triageState: { in: ['DONE', 'FAILED'] },
       notifiedAt: null,
       notifyAttempts: { lt: NOTIFY_MAX_ATTEMPTS },
       status: { not: 'SPAM_SUSPECTED' },

@@ -396,6 +396,8 @@ export async function triageConversation(conversationId: string): Promise<void> 
           data: { triageState: 'FAILED' },
         })
         .catch(() => {})
+      // 묻히지 않게 즉시 초안 없는 알림(실패해도 cron 이 FAILED 건을 다시 시도)
+      await postInquiryNoDraft(conversationId).catch(() => {})
     }
   }
 }
@@ -410,12 +412,16 @@ export async function runTriageAfterSubmit(conversationId: string): Promise<void
 }
 
 /** 웹 "초안 다시 만들기" — 이전 PENDING 초안 action 을 거절한 뒤 새 초안·새 action */
-export async function regenerateDraft(conversationId: string, userId: string): Promise<void> {
+export async function regenerateDraft(
+  spaceId: string,
+  conversationId: string,
+  userId: string
+): Promise<void> {
   const conv = await prisma.inquiryConversation.findUnique({
     where: { id: conversationId },
-    select: { status: true, sendState: true },
+    select: { spaceId: true, status: true, sendState: true },
   })
-  if (!conv) throw new ToolUserError('문의를 찾을 수 없습니다')
+  if (!conv || conv.spaceId !== spaceId) throw new ToolUserError('문의를 찾을 수 없습니다')
   if (!['NEEDS_REPLY', 'DRAFT_READY'].includes(conv.status) || conv.sendState !== 'IDLE') {
     throw new ToolUserError('지금은 초안을 다시 만들 수 없습니다')
   }

@@ -5,6 +5,7 @@ const p = {
   inquiryConversation: { findUnique: jest.fn(), updateMany: jest.fn(), update: jest.fn() },
   slackInstallation: { findUnique: jest.fn() },
   spaceSlackChannel: { findFirst: jest.fn() },
+  inquirySettings: { findUnique: jest.fn() },
 }
 jest.mock('@/lib/prisma', () => ({
   get prisma() {
@@ -39,6 +40,7 @@ beforeEach(() => {
   p.slackInstallation.findUnique.mockResolvedValue({ botToken: 'x', botTokenIv: 'y' })
   p.spaceSlackChannel.findFirst.mockResolvedValue({ channelId: 'C1' })
   post.mockResolvedValue({ ok: true, ts: '1.2', channel: 'C1' })
+  p.inquirySettings.findUnique.mockResolvedValue(null)
 })
 
 describe('적격성', () => {
@@ -65,6 +67,14 @@ describe('postInquiryNoDraft', () => {
     expect(p.inquiryConversation.update.mock.calls[0][0].data).toMatchObject({
       slackMessageTs: '1.2',
     })
+  })
+  it('분류는 key 가 아니라 label, 없으면 미분류', async () => {
+    p.inquiryConversation.findUnique.mockResolvedValue(conv({ category: 'sample' }))
+    await postInquiryNoDraft('c1')
+    expect(JSON.stringify(post.mock.calls[0][1].blocks)).toContain('샘플')
+    p.inquiryConversation.findUnique.mockResolvedValue(conv({ category: null }))
+    await postInquiryNoDraft('c1')
+    expect(JSON.stringify(post.mock.calls[1][1].blocks)).toContain('미분류')
   })
   it('스팸은 게시 안 함', async () => {
     p.inquiryConversation.findUnique.mockResolvedValue(conv({ status: 'SPAM_SUSPECTED' }))

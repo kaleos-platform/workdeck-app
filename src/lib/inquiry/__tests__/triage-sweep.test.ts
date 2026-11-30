@@ -70,7 +70,7 @@ it('Slack 재시도 쿼리는 스팸·시도 3회 이상을 거르고, form_hour
   await runInquiryTriageSweep()
   const where = p.inquiryConversation.findMany.mock.calls[1][0].where
   expect(where).toMatchObject({
-    triageState: 'DONE',
+    triageState: { in: ['DONE', 'FAILED'] },
     notifiedAt: null,
     notifyAttempts: { lt: 3 },
     status: { not: 'SPAM_SUSPECTED' },
