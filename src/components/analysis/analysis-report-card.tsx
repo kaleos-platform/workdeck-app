@@ -9,7 +9,6 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { cn } from '@/lib/utils'
-import { SuggestionList } from '@/components/analysis/suggestion-list'
 import type { AnalysisReport, AnalysisStatus, AnalysisType } from '@/types/analysis'
 
 const STATUS_CONFIG: Record<
@@ -108,6 +107,12 @@ export function AnalysisReportCard({ report }: AnalysisReportCardProps) {
                     <p className="text-sm whitespace-pre-wrap">
                       {report.summary}
                     </p>
+                    {report.metadata?.rulesApplied === false &&
+                      Number(report.metadata.activeRuleCount) > 0 && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          규칙 {Number(report.metadata.activeRuleCount)}개는 이번 분석에 반영되지 않음
+                        </p>
+                      )}
                   </div>
                 )}
 
@@ -127,10 +132,6 @@ export function AnalysisReportCard({ report }: AnalysisReportCardProps) {
                       ))}
                     </ul>
                   </div>
-                )}
-
-                {report.improvementSuggestions && report.improvementSuggestions.length > 0 && (
-                  <SuggestionList improvementSuggestions={report.improvementSuggestions} />
                 )}
               </div>
             </CardContent>
