@@ -65,7 +65,13 @@ export function formatKstMonthDay(ms: number): string {
   return `${month}월 ${day}일`
 }
 
-/** 데이터 파기 예정일 — 종료일(KST 날짜) + 30일 */
+/** 보관이 끝나 파기할 수 있게 되는 시각 = (체험 종료 KST 날짜 + 30일) 다음 날 00:00 KST */
+export function purgeEligibleAt(end: Date): Date {
+  const day = kstDay(end.getTime()) + 31
+  return new Date(day * DAY_MS - KST_OFFSET_MS)
+}
+
+/** 마지막 보관일 「M월 D일」 — purgeEligibleAt 하루 전. 메일·화면 표기. */
 export function retentionUntil(end: Date): string {
-  return formatKstMonthDay(end.getTime() + 30 * DAY_MS)
+  return formatKstMonthDay(purgeEligibleAt(end).getTime() - 1)
 }

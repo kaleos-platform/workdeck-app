@@ -21,6 +21,9 @@ const oldTrial = new Date('2026-11-10T15:00:00Z')
 function database() {
   return {
     $queryRaw: jest.fn().mockResolvedValue([]),
+    // 데이터 파기 잠금(purge-lock) — advisory lock + RUNNING 원장 없음
+    $executeRaw: jest.fn().mockResolvedValue(0),
+    deckDataPurge: { findFirst: jest.fn().mockResolvedValue(null) },
     space: { findUnique: jest.fn().mockResolvedValue({ id: 's' }) },
     billingDeckProduct: {
       findUnique: jest.fn().mockResolvedValue({ id: 'inv', pricingMode: 'SUBSCRIPTION' }),

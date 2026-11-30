@@ -575,7 +575,8 @@ export const ModelName = {
   InquiryConversation: 'InquiryConversation',
   InquiryMessage: 'InquiryMessage',
   InquirySlackTombstone: 'InquirySlackTombstone',
-  TrialNoticeLog: 'TrialNoticeLog'
+  TrialNoticeLog: 'TrialNoticeLog',
+  DeckDataPurge: 'DeckDataPurge'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -591,7 +592,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "workspace" | "reportUpload" | "adRecord" | "campaignMeta" | "keywordStatus" | "campaignTarget" | "productStatus" | "dailyMemo" | "space" | "spaceMember" | "spaceInvitation" | "agentPendingAction" | "browserWriteJob" | "spaceAgentSetting" | "spaceAgent" | "toolAuditLog" | "usageEvent" | "platformCredential" | "spaceCredential" | "spaceSecret" | "agentToken" | "agentLlmUsage" | "agentConversation" | "slackInstallation" | "spaceSlackChannel" | "deckApp" | "deckInstance" | "coupangCredential" | "coupangApiCredential" | "coupangSourceSetting" | "coupangProductItem" | "coupangWriteJob" | "collectionSchedule" | "coupangBackfillJob" | "collectionRun" | "analysisReport" | "executionTask" | "safetyLimits" | "analysisRule" | "analysisSchedule" | "businessAgent" | "agentLog" | "workerHeartbeat" | "cronRun" | "inventoryUpload" | "inventoryRecord" | "inventoryExcludedProduct" | "inventoryAnalysis" | "invProductGroup" | "invProduct" | "adCampaignProductMap" | "productExtractionJob" | "productExtractionSource" | "invProductOption" | "invStorageLocation" | "invMovement" | "invStockLevel" | "invReorderConfig" | "invImportHistory" | "invReconciliation" | "invLocationProductMap" | "invReconExcludedCode" | "invLocationProductMapItem" | "invSettings" | "delShippingMethod" | "delShippingMethodLabel" | "delBatch" | "delOrder" | "delOrderItem" | "channelProductAlias" | "channelProductAliasFulfillment" | "delColumnMappingPreset" | "delIntegrationHistory" | "brand" | "channelTypeDef" | "channel" | "channelFeeRate" | "productionRun" | "productionRunItem" | "productionRunSet" | "productionRunCost" | "pricingScenario" | "pricingScenarioChannel" | "pricingScenarioItem" | "productPricingSettings" | "spaceOptionCodeAlias" | "spaceAtomicWord" | "productListing" | "productListingItem" | "channelStockMovement" | "delOrderItemFulfillment" | "channelProduct" | "keywordMaster" | "keywordMasterLink" | "channelKeywordRule" | "keywordChangeLog" | "product" | "productPersona" | "persona" | "brandProfile" | "salesContentOnboarding" | "scOnboardingResource" | "spaceAiSetting" | "workspaceAiCredit" | "imageGenerationLog" | "textGenerationLog" | "template" | "salesContentChannel" | "content" | "contentDeployment" | "contentClickEvent" | "channelCredential" | "deploymentMetric" | "salesContentJob" | "contentVersion" | "contentAsset" | "ideation" | "ideationProduct" | "improvementRule" | "reorderPlan" | "reorderPlanSet" | "reorderPlanItem" | "reorderPlanAccuracy" | "finAccount" | "finLiability" | "finCategory" | "finClassRule" | "finMappingPreset" | "finImport" | "finStagedRow" | "finTransaction" | "finBalanceSnapshot" | "finLiabilitySnapshot" | "hiringStore" | "hiringPosition" | "hiringPosting" | "hiringPostingMailSetting" | "hiringDailyDigestLog" | "hiringPostingPosition" | "hiringPostingStore" | "hiringPostingManager" | "hiringContent" | "hiringDetailTemplate" | "hiringApplication" | "hiringApplicationStore" | "hiringUploadSession" | "hiringUploadCleanup" | "hiringCleanupCursor" | "hiringMigrationRecord" | "hiringApplicationFile" | "hiringComment" | "hiringApplicationNotification" | "hiringBlacklist" | "hiringMessageTemplate" | "hiringMessageSeed" | "billingDeckProduct" | "spaceDeckAccess" | "spaceSubscription" | "subscriptionItem" | "billingMethod" | "billingCharge" | "adminAuditLog" | "workerToken" | "keywordRankSnapshot" | "marketingLead" | "scNotionConnection" | "scDriveConnection" | "scSource" | "scSourceVersion" | "scMedia" | "scPublishRequest" | "scMediaCopy" | "openingMigrationJob" | "channelFulfillmentSetting" | "channelOrderLine" | "channelOrderScanLine" | "pipelineOperation" | "hiringFileDeletion" | "hiringCompanyProfile" | "userFeedback" | "userFeedbackAttachment" | "feedbackFileDeletion" | "inquiryForm" | "inquirySettings" | "inquiryBrandSetting" | "inquiryFollowupLog" | "inquiryMailbox" | "inquiryConversation" | "inquiryMessage" | "inquirySlackTombstone" | "trialNoticeLog"
+    modelProps: "user" | "workspace" | "reportUpload" | "adRecord" | "campaignMeta" | "keywordStatus" | "campaignTarget" | "productStatus" | "dailyMemo" | "space" | "spaceMember" | "spaceInvitation" | "agentPendingAction" | "browserWriteJob" | "spaceAgentSetting" | "spaceAgent" | "toolAuditLog" | "usageEvent" | "platformCredential" | "spaceCredential" | "spaceSecret" | "agentToken" | "agentLlmUsage" | "agentConversation" | "slackInstallation" | "spaceSlackChannel" | "deckApp" | "deckInstance" | "coupangCredential" | "coupangApiCredential" | "coupangSourceSetting" | "coupangProductItem" | "coupangWriteJob" | "collectionSchedule" | "coupangBackfillJob" | "collectionRun" | "analysisReport" | "executionTask" | "safetyLimits" | "analysisRule" | "analysisSchedule" | "businessAgent" | "agentLog" | "workerHeartbeat" | "cronRun" | "inventoryUpload" | "inventoryRecord" | "inventoryExcludedProduct" | "inventoryAnalysis" | "invProductGroup" | "invProduct" | "adCampaignProductMap" | "productExtractionJob" | "productExtractionSource" | "invProductOption" | "invStorageLocation" | "invMovement" | "invStockLevel" | "invReorderConfig" | "invImportHistory" | "invReconciliation" | "invLocationProductMap" | "invReconExcludedCode" | "invLocationProductMapItem" | "invSettings" | "delShippingMethod" | "delShippingMethodLabel" | "delBatch" | "delOrder" | "delOrderItem" | "channelProductAlias" | "channelProductAliasFulfillment" | "delColumnMappingPreset" | "delIntegrationHistory" | "brand" | "channelTypeDef" | "channel" | "channelFeeRate" | "productionRun" | "productionRunItem" | "productionRunSet" | "productionRunCost" | "pricingScenario" | "pricingScenarioChannel" | "pricingScenarioItem" | "productPricingSettings" | "spaceOptionCodeAlias" | "spaceAtomicWord" | "productListing" | "productListingItem" | "channelStockMovement" | "delOrderItemFulfillment" | "channelProduct" | "keywordMaster" | "keywordMasterLink" | "channelKeywordRule" | "keywordChangeLog" | "product" | "productPersona" | "persona" | "brandProfile" | "salesContentOnboarding" | "scOnboardingResource" | "spaceAiSetting" | "workspaceAiCredit" | "imageGenerationLog" | "textGenerationLog" | "template" | "salesContentChannel" | "content" | "contentDeployment" | "contentClickEvent" | "channelCredential" | "deploymentMetric" | "salesContentJob" | "contentVersion" | "contentAsset" | "ideation" | "ideationProduct" | "improvementRule" | "reorderPlan" | "reorderPlanSet" | "reorderPlanItem" | "reorderPlanAccuracy" | "finAccount" | "finLiability" | "finCategory" | "finClassRule" | "finMappingPreset" | "finImport" | "finStagedRow" | "finTransaction" | "finBalanceSnapshot" | "finLiabilitySnapshot" | "hiringStore" | "hiringPosition" | "hiringPosting" | "hiringPostingMailSetting" | "hiringDailyDigestLog" | "hiringPostingPosition" | "hiringPostingStore" | "hiringPostingManager" | "hiringContent" | "hiringDetailTemplate" | "hiringApplication" | "hiringApplicationStore" | "hiringUploadSession" | "hiringUploadCleanup" | "hiringCleanupCursor" | "hiringMigrationRecord" | "hiringApplicationFile" | "hiringComment" | "hiringApplicationNotification" | "hiringBlacklist" | "hiringMessageTemplate" | "hiringMessageSeed" | "billingDeckProduct" | "spaceDeckAccess" | "spaceSubscription" | "subscriptionItem" | "billingMethod" | "billingCharge" | "adminAuditLog" | "workerToken" | "keywordRankSnapshot" | "marketingLead" | "scNotionConnection" | "scDriveConnection" | "scSource" | "scSourceVersion" | "scMedia" | "scPublishRequest" | "scMediaCopy" | "openingMigrationJob" | "channelFulfillmentSetting" | "channelOrderLine" | "channelOrderScanLine" | "pipelineOperation" | "hiringFileDeletion" | "hiringCompanyProfile" | "userFeedback" | "userFeedbackAttachment" | "feedbackFileDeletion" | "inquiryForm" | "inquirySettings" | "inquiryBrandSetting" | "inquiryFollowupLog" | "inquiryMailbox" | "inquiryConversation" | "inquiryMessage" | "inquirySlackTombstone" | "trialNoticeLog" | "deckDataPurge"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -14803,6 +14804,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DeckDataPurge: {
+      payload: Prisma.$DeckDataPurgePayload<ExtArgs>
+      fields: Prisma.DeckDataPurgeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DeckDataPurgeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DeckDataPurgeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload>
+        }
+        findFirst: {
+          args: Prisma.DeckDataPurgeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DeckDataPurgeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload>
+        }
+        findMany: {
+          args: Prisma.DeckDataPurgeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload>[]
+        }
+        create: {
+          args: Prisma.DeckDataPurgeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload>
+        }
+        createMany: {
+          args: Prisma.DeckDataPurgeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DeckDataPurgeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload>[]
+        }
+        delete: {
+          args: Prisma.DeckDataPurgeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload>
+        }
+        update: {
+          args: Prisma.DeckDataPurgeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload>
+        }
+        deleteMany: {
+          args: Prisma.DeckDataPurgeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DeckDataPurgeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DeckDataPurgeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload>[]
+        }
+        upsert: {
+          args: Prisma.DeckDataPurgeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeckDataPurgePayload>
+        }
+        aggregate: {
+          args: Prisma.DeckDataPurgeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDeckDataPurge>
+        }
+        groupBy: {
+          args: Prisma.DeckDataPurgeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeckDataPurgeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DeckDataPurgeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeckDataPurgeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -17914,6 +17989,7 @@ export const HiringFileDeletionScalarFieldEnum = {
   id: 'id',
   spaceId: 'spaceId',
   paths: 'paths',
+  bucket: 'bucket',
   attempts: 'attempts',
   lastError: 'lastError',
   createdAt: 'createdAt'
@@ -18141,6 +18217,28 @@ export const TrialNoticeLogScalarFieldEnum = {
 } as const
 
 export type TrialNoticeLogScalarFieldEnum = (typeof TrialNoticeLogScalarFieldEnum)[keyof typeof TrialNoticeLogScalarFieldEnum]
+
+
+export const DeckDataPurgeScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  deckAppId: 'deckAppId',
+  trialEndsAt: 'trialEndsAt',
+  eligibleAt: 'eligibleAt',
+  status: 'status',
+  plannedCounts: 'plannedCounts',
+  deletedCounts: 'deletedCounts',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  skipReason: 'skipReason',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DeckDataPurgeScalarFieldEnum = (typeof DeckDataPurgeScalarFieldEnum)[keyof typeof DeckDataPurgeScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -19701,6 +19799,20 @@ export type EnumTrialNoticeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$
 export type ListEnumTrialNoticeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrialNoticeKind[]'>
     
 
+
+/**
+ * Reference to a field of type 'DeckDataPurgeStatus'
+ */
+export type EnumDeckDataPurgeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeckDataPurgeStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DeckDataPurgeStatus[]'
+ */
+export type ListEnumDeckDataPurgeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeckDataPurgeStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -19988,6 +20100,7 @@ export type GlobalOmitConfig = {
   inquiryMessage?: Prisma.InquiryMessageOmit
   inquirySlackTombstone?: Prisma.InquirySlackTombstoneOmit
   trialNoticeLog?: Prisma.TrialNoticeLogOmit
+  deckDataPurge?: Prisma.DeckDataPurgeOmit
 }
 
 /* Types for Logging */

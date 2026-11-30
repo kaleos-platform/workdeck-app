@@ -30,6 +30,11 @@ const env = {
 }
 const run = (...args) =>
   execFileSync(process.execPath, ['scripts/billing-admin.mjs', ...args], { env, encoding: 'utf8' })
+const runActor = (actor, ...args) =>
+  execFileSync(process.execPath, ['scripts/billing-admin.mjs', ...args], {
+    env: { ...env, ADMIN_ACTOR: actor },
+    encoding: 'utf8',
+  })
 const reject = (...args) =>
   assert.notEqual(
     spawnSync(process.execPath, ['scripts/billing-admin.mjs', ...args], { env, encoding: 'utf8' })
@@ -139,6 +144,21 @@ test('billing-admin 덱별 체험 CLI 회귀', async (t) => {
   const recruiting = await client.query(
     `SELECT "pricingMode", "isActive" FROM "BillingDeckProduct" WHERE id = 'recruiting'`
   )
+  // 전용 로컬 DB 는 최소 스키마라 파기 원장이 없을 수 있다 — 없으면 만들고 끝나면 지운다.
+  const hadPurgeTable =
+    (await client.query(`SELECT to_regclass('"DeckDataPurge"') AS t`)).rows[0].t !== null
+  if (!hadPurgeTable) {
+    await client.query(`DO $$ BEGIN
+      CREATE TYPE "DeckDataPurgeStatus" AS ENUM ('PENDING_APPROVAL', 'APPROVED', 'RUNNING', 'DONE', 'SKIPPED');
+    EXCEPTION WHEN duplicate_object THEN NULL; END $$`)
+    await client.query(`CREATE TABLE "DeckDataPurge" (
+      id TEXT PRIMARY KEY, "spaceId" TEXT NOT NULL, "deckAppId" TEXT NOT NULL,
+      "trialEndsAt" TIMESTAMP(3) NOT NULL, "eligibleAt" TIMESTAMP(3) NOT NULL,
+      status "DeckDataPurgeStatus" NOT NULL DEFAULT 'PENDING_APPROVAL',
+      "plannedCounts" JSONB NOT NULL, "deletedCounts" JSONB, "approvedBy" TEXT, "approvedAt" TIMESTAMP(3),
+      "startedAt" TIMESTAMP(3), "finishedAt" TIMESTAMP(3), "skipReason" TEXT, "lastError" TEXT,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL)`)
+  }
   try {
     // 기존 제품 설정을 보존하고 테스트에 필요한 유료 업무 상태만 임시 적용한다.
     await client.query(
@@ -212,6 +232,86 @@ test('billing-admin 덱별 체험 CLI 회귀', async (t) => {
       }
     )
     await t.test(
+      'purge-approve는 PENDING_APPROVAL 만 APPROVED 로 바꾸고 purge-list 가 원장을 보여 준다',
+      async () => {
+        const id = await space('purge')
+        const ids = {}
+        for (const status of ['PENDING_APPROVAL', 'RUNNING', 'DONE', 'SKIPPED', 'APPROVED']) {
+          ids[status] = `${prefix}-purge-${status}`
+          await client.query(
+            `INSERT INTO "DeckDataPurge" (id, "spaceId", "deckAppId", "trialEndsAt", "eligibleAt", status, "plannedCounts", "updatedAt")
+           VALUES ($1, $2, $3, $4, now(), $5::"DeckDataPurgeStatus", '{"postings":2}', now())`,
+            [ids[status], id, `${deck}-${status}`, '2020-01-01', status]
+          )
+        }
+        const list = run('purge-list')
+        for (const rowId of Object.values(ids)) assert.ok(list.includes(rowId))
+        // ADMIN_ACTOR 없으면 거절, --yes 없으면 미리보기만(상태 불변).
+        reject('purge-approve', ids.PENDING_APPROVAL, '--yes')
+        const status0 = () =>
+          client.query('SELECT status FROM "DeckDataPurge" WHERE id = $1', [ids.PENDING_APPROVAL])
+        assert.equal((await status0()).rows[0].status, 'PENDING_APPROVAL')
+        const preview = runActor('qa-actor', 'purge-approve', ids.PENDING_APPROVAL)
+        assert.ok(preview.includes('postings') && preview.includes('현재 건수'))
+        assert.equal((await status0()).rows[0].status, 'PENDING_APPROVAL')
+        const out = runActor('qa-actor', 'purge-approve', ids.PENDING_APPROVAL, '--yes')
+        assert.ok(out.includes('postings'))
+        const row = await client.query(
+          'SELECT status, "approvedBy", "approvedAt" FROM "DeckDataPurge" WHERE id = $1',
+          [ids.PENDING_APPROVAL]
+        )
+        assert.equal(row.rows[0].status, 'APPROVED')
+        assert.equal(row.rows[0].approvedBy, 'qa-actor')
+        assert.ok(row.rows[0].approvedAt)
+        // 이미 승인된 건과 다른 상태는 거절하고 상태를 바꾸지 않는다.
+        for (const status of ['RUNNING', 'DONE', 'SKIPPED', 'APPROVED']) {
+          assert.notEqual(
+            spawnSync(
+              process.execPath,
+              ['scripts/billing-admin.mjs', 'purge-approve', ids[status], '--yes'],
+              {
+                env: { ...env, ADMIN_ACTOR: 'qa-actor' },
+                encoding: 'utf8',
+              }
+            ).status,
+            0
+          )
+          const after = await client.query('SELECT status FROM "DeckDataPurge" WHERE id = $1', [
+            ids[status],
+          ])
+          assert.equal(after.rows[0].status, status)
+        }
+        assert.notEqual(
+          spawnSync(
+            process.execPath,
+            ['scripts/billing-admin.mjs', 'purge-approve', `${prefix}-no-such-purge`, '--yes'],
+            {
+              env: { ...env, ADMIN_ACTOR: 'qa-actor' },
+              encoding: 'utf8',
+            }
+          ).status,
+          0
+        )
+        reject('purge-approve')
+      }
+    )
+    await t.test('set-trial 은 데이터 파기가 RUNNING 인 공간의 체험 연장을 거절한다', async () => {
+      const id = await space('set-purging', 'ACTIVE')
+      await policy(id, 'recruiting')
+      await item(id, 'recruiting', 'ENDED', 12345)
+      const rowId = `${prefix}-purge-running`
+      await client.query(
+        `INSERT INTO "DeckDataPurge" (id, "spaceId", "deckAppId", "trialEndsAt", "eligibleAt", status, "plannedCounts", "updatedAt")
+         VALUES ($1, $2, 'recruiting', '2020-01-01', now(), 'RUNNING', '{}', now())`,
+        [rowId, id]
+      )
+      reject('set-trial', id, until)
+      assert.equal(await trial(id, 'recruiting'), '2020-01-01T00:00:00.000Z')
+      await client.query(`UPDATE "DeckDataPurge" SET status = 'DONE' WHERE id = $1`, [rowId])
+      run('set-trial', id, until)
+      assert.equal(await trial(id, 'recruiting'), end)
+    })
+    await t.test(
       'migrate-grant의 유료 아이템 거절은 체험·보장가 변경을 모두 롤백한다',
       async () => {
         const id = await space('migrate-paid', 'ACTIVE')
@@ -225,6 +325,24 @@ test('billing-admin 덱별 체험 CLI 회귀', async (t) => {
         assert.equal(result.rows[0].lockedPrice, 99)
       }
     )
+    await t.test('exempt/unexempt 는 데이터 파기가 RUNNING 인 공간에서 거절한다', async () => {
+      const id = await space('exempt-purging', 'ACTIVE')
+      const rowId = `${prefix}-purge-exempt`
+      await client.query(
+        `INSERT INTO "DeckDataPurge" (id, "spaceId", "deckAppId", "trialEndsAt", "eligibleAt", status, "plannedCounts", "updatedAt")
+         VALUES ($1, $2, 'recruiting', '2020-01-01', now(), 'RUNNING', '{}', now())`,
+        [rowId, id]
+      )
+      reject('exempt', id, '파기 중')
+      reject('unexempt', id)
+      const flag = await client.query(
+        'SELECT "exemptFlag" FROM "SpaceSubscription" WHERE "spaceId" = $1',
+        [id]
+      )
+      assert.equal(flag.rows[0].exemptFlag, false)
+      await client.query(`UPDATE "DeckDataPurge" SET status = 'DONE' WHERE id = $1`, [rowId])
+      run('exempt', id, '파기 끝')
+    })
     await t.test('기존 전체 면제 명령은 업무별 정책을 바꾸지 않는다', async () => {
       const id = await space('exempt')
       await policy(id, deck, '2020-01-01', true)
@@ -499,6 +617,7 @@ test('billing-admin 덱별 체험 CLI 회귀', async (t) => {
     )
   } finally {
     await client.query('DELETE FROM "AdminAuditLog" WHERE "targetId" LIKE $1', [`${prefix}%`])
+    await client.query('DELETE FROM "DeckDataPurge" WHERE id LIKE $1', [`${prefix}%`])
     await client.query('DELETE FROM "OpeningMigrationJob" WHERE id = ANY($1::text[])', [
       jobs.map((j) => j.id),
     ])
@@ -506,6 +625,10 @@ test('billing-admin 덱별 체험 CLI 회귀', async (t) => {
       jobs.map((j) => j.brand),
     ])
     if (!hadPayTable) await client.query('DROP TABLE IF EXISTS pay_subscription')
+    if (!hadPurgeTable) {
+      await client.query('DROP TABLE IF EXISTS "DeckDataPurge"')
+      await client.query('DROP TYPE IF EXISTS "DeckDataPurgeStatus"')
+    }
     await client.query('DELETE FROM "Space" WHERE id = ANY($1::text[])', [spaces])
     await client.query('DELETE FROM "BillingDeckProduct" WHERE id = ANY($1::text[])', [
       [deck, freeDeck],

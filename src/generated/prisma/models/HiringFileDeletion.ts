@@ -37,6 +37,7 @@ export type HiringFileDeletionSumAggregateOutputType = {
 export type HiringFileDeletionMinAggregateOutputType = {
   id: string | null
   spaceId: string | null
+  bucket: string | null
   attempts: number | null
   lastError: string | null
   createdAt: Date | null
@@ -45,6 +46,7 @@ export type HiringFileDeletionMinAggregateOutputType = {
 export type HiringFileDeletionMaxAggregateOutputType = {
   id: string | null
   spaceId: string | null
+  bucket: string | null
   attempts: number | null
   lastError: string | null
   createdAt: Date | null
@@ -54,6 +56,7 @@ export type HiringFileDeletionCountAggregateOutputType = {
   id: number
   spaceId: number
   paths: number
+  bucket: number
   attempts: number
   lastError: number
   createdAt: number
@@ -72,6 +75,7 @@ export type HiringFileDeletionSumAggregateInputType = {
 export type HiringFileDeletionMinAggregateInputType = {
   id?: true
   spaceId?: true
+  bucket?: true
   attempts?: true
   lastError?: true
   createdAt?: true
@@ -80,6 +84,7 @@ export type HiringFileDeletionMinAggregateInputType = {
 export type HiringFileDeletionMaxAggregateInputType = {
   id?: true
   spaceId?: true
+  bucket?: true
   attempts?: true
   lastError?: true
   createdAt?: true
@@ -89,6 +94,7 @@ export type HiringFileDeletionCountAggregateInputType = {
   id?: true
   spaceId?: true
   paths?: true
+  bucket?: true
   attempts?: true
   lastError?: true
   createdAt?: true
@@ -185,6 +191,7 @@ export type HiringFileDeletionGroupByOutputType = {
   id: string
   spaceId: string
   paths: runtime.JsonValue
+  bucket: string
   attempts: number
   lastError: string | null
   createdAt: Date
@@ -217,6 +224,7 @@ export type HiringFileDeletionWhereInput = {
   id?: Prisma.StringFilter<"HiringFileDeletion"> | string
   spaceId?: Prisma.StringFilter<"HiringFileDeletion"> | string
   paths?: Prisma.JsonFilter<"HiringFileDeletion">
+  bucket?: Prisma.StringFilter<"HiringFileDeletion"> | string
   attempts?: Prisma.IntFilter<"HiringFileDeletion"> | number
   lastError?: Prisma.StringNullableFilter<"HiringFileDeletion"> | string | null
   createdAt?: Prisma.DateTimeFilter<"HiringFileDeletion"> | Date | string
@@ -226,6 +234,7 @@ export type HiringFileDeletionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   spaceId?: Prisma.SortOrder
   paths?: Prisma.SortOrder
+  bucket?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -238,6 +247,7 @@ export type HiringFileDeletionWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.HiringFileDeletionWhereInput | Prisma.HiringFileDeletionWhereInput[]
   spaceId?: Prisma.StringFilter<"HiringFileDeletion"> | string
   paths?: Prisma.JsonFilter<"HiringFileDeletion">
+  bucket?: Prisma.StringFilter<"HiringFileDeletion"> | string
   attempts?: Prisma.IntFilter<"HiringFileDeletion"> | number
   lastError?: Prisma.StringNullableFilter<"HiringFileDeletion"> | string | null
   createdAt?: Prisma.DateTimeFilter<"HiringFileDeletion"> | Date | string
@@ -247,6 +257,7 @@ export type HiringFileDeletionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   spaceId?: Prisma.SortOrder
   paths?: Prisma.SortOrder
+  bucket?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -264,6 +275,7 @@ export type HiringFileDeletionScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"HiringFileDeletion"> | string
   spaceId?: Prisma.StringWithAggregatesFilter<"HiringFileDeletion"> | string
   paths?: Prisma.JsonWithAggregatesFilter<"HiringFileDeletion">
+  bucket?: Prisma.StringWithAggregatesFilter<"HiringFileDeletion"> | string
   attempts?: Prisma.IntWithAggregatesFilter<"HiringFileDeletion"> | number
   lastError?: Prisma.StringNullableWithAggregatesFilter<"HiringFileDeletion"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"HiringFileDeletion"> | Date | string
@@ -273,6 +285,7 @@ export type HiringFileDeletionCreateInput = {
   id?: string
   spaceId: string
   paths: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  bucket?: string
   attempts?: number
   lastError?: string | null
   createdAt?: Date | string
@@ -282,6 +295,7 @@ export type HiringFileDeletionUncheckedCreateInput = {
   id?: string
   spaceId: string
   paths: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  bucket?: string
   attempts?: number
   lastError?: string | null
   createdAt?: Date | string
@@ -291,6 +305,7 @@ export type HiringFileDeletionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   paths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  bucket?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -300,6 +315,7 @@ export type HiringFileDeletionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   paths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  bucket?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -309,6 +325,7 @@ export type HiringFileDeletionCreateManyInput = {
   id?: string
   spaceId: string
   paths: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  bucket?: string
   attempts?: number
   lastError?: string | null
   createdAt?: Date | string
@@ -318,6 +335,7 @@ export type HiringFileDeletionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   paths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  bucket?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -327,6 +345,7 @@ export type HiringFileDeletionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   paths?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  bucket?: Prisma.StringFieldUpdateOperationsInput | string
   attempts?: Prisma.IntFieldUpdateOperationsInput | number
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -336,6 +355,7 @@ export type HiringFileDeletionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   spaceId?: Prisma.SortOrder
   paths?: Prisma.SortOrder
+  bucket?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -348,6 +368,7 @@ export type HiringFileDeletionAvgOrderByAggregateInput = {
 export type HiringFileDeletionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   spaceId?: Prisma.SortOrder
+  bucket?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -356,6 +377,7 @@ export type HiringFileDeletionMaxOrderByAggregateInput = {
 export type HiringFileDeletionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   spaceId?: Prisma.SortOrder
+  bucket?: Prisma.SortOrder
   attempts?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -371,6 +393,7 @@ export type HiringFileDeletionSelect<ExtArgs extends runtime.Types.Extensions.In
   id?: boolean
   spaceId?: boolean
   paths?: boolean
+  bucket?: boolean
   attempts?: boolean
   lastError?: boolean
   createdAt?: boolean
@@ -380,6 +403,7 @@ export type HiringFileDeletionSelectCreateManyAndReturn<ExtArgs extends runtime.
   id?: boolean
   spaceId?: boolean
   paths?: boolean
+  bucket?: boolean
   attempts?: boolean
   lastError?: boolean
   createdAt?: boolean
@@ -389,6 +413,7 @@ export type HiringFileDeletionSelectUpdateManyAndReturn<ExtArgs extends runtime.
   id?: boolean
   spaceId?: boolean
   paths?: boolean
+  bucket?: boolean
   attempts?: boolean
   lastError?: boolean
   createdAt?: boolean
@@ -398,12 +423,13 @@ export type HiringFileDeletionSelectScalar = {
   id?: boolean
   spaceId?: boolean
   paths?: boolean
+  bucket?: boolean
   attempts?: boolean
   lastError?: boolean
   createdAt?: boolean
 }
 
-export type HiringFileDeletionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "paths" | "attempts" | "lastError" | "createdAt", ExtArgs["result"]["hiringFileDeletion"]>
+export type HiringFileDeletionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "paths" | "bucket" | "attempts" | "lastError" | "createdAt", ExtArgs["result"]["hiringFileDeletion"]>
 
 export type $HiringFileDeletionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "HiringFileDeletion"
@@ -412,6 +438,7 @@ export type $HiringFileDeletionPayload<ExtArgs extends runtime.Types.Extensions.
     id: string
     spaceId: string
     paths: runtime.JsonValue
+    bucket: string
     attempts: number
     lastError: string | null
     createdAt: Date
@@ -841,6 +868,7 @@ export interface HiringFileDeletionFieldRefs {
   readonly id: Prisma.FieldRef<"HiringFileDeletion", 'String'>
   readonly spaceId: Prisma.FieldRef<"HiringFileDeletion", 'String'>
   readonly paths: Prisma.FieldRef<"HiringFileDeletion", 'Json'>
+  readonly bucket: Prisma.FieldRef<"HiringFileDeletion", 'String'>
   readonly attempts: Prisma.FieldRef<"HiringFileDeletion", 'Int'>
   readonly lastError: Prisma.FieldRef<"HiringFileDeletion", 'String'>
   readonly createdAt: Prisma.FieldRef<"HiringFileDeletion", 'DateTime'>
