@@ -187,6 +187,18 @@ origin: .omc/handoffs/2026-11-29-inquiry-deck-brief.md (미닝랩 세션 grill-m
 11. **Codex 검토(2026-11-30, 메모 대상 1회, needs-attention)**: 지적 6건(high 5·medium 1) — 반영 5, 에디 결정 1(Slack 전문 유지 → 9번 알려진 한계).
 12. **구현 후 리뷰 반영(2026-11-30)**: Codex 브랜치 리뷰 P1 3(파기 중 알림 게시 → tombstone, 분석 저장 조건부, tombstone 시도 횟수 순) + 늦은 승인 알림 좌표 흡수 + 행 잠금 3초 제한 + RLS, dev DB 통합 검증(시나리오 9·멱등·FOR UPDATE 경합) 통과, opus 보안 리뷰 P2 3·P3 3 반영(감사 기록 해시, 다시 열기 기준일·파기 문의 재오픈 금지, channel_not_found 재시도, 웹 발송 저장 조건부, 개월 수 재검증). 보류: 파기와 동시에 생성된 승인 요청 payload 해시 잔존(드문 경합, 원문 없음), 덱을 끈 Space 의 고객 삭제 요청은 덱을 다시 켜고 처리.
 
+#### Gmail 클라이언트 고객 입력 메모 (2026-11-30, 에디 결정: 워크덱 공용 env 대신 고객이 설정 화면에서 자기 Google OAuth 클라이언트를 넣어 관리. Codex 검토 반영본)
+
+1. **저장**: `InquirySettings`에 `gmailClientId String?`·`gmailClientSecretEnc String?`·`gmailClientSecretIv String?`, `InquiryMailbox`에 `issuedClientId String?`(토큰을 발급한 클라이언트) — 마이그레이션 1개. 암호화는 `encryptField('space-secret', …)`(운영에서도 v1 AES-GCM 강제 용도). **메일함 refresh token 도 `encryptPii`(운영 v0 CBC) 대신 `space-secret`으로 바꾼다**(단계 3 운영 미릴리스라 기존 행 없음 — dev 행은 재연결). 공용 `SpaceCredential`은 쓰지 않는다. 단계 3 env `GOOGLE_GMAIL_CLIENT_ID/SECRET` 경로는 제거.
+2. **API** `PUT /api/d/inquiry/gmail/client`(Origin = 앱 도메인, ADMIN, `requireAal2`, `assertDeckWritable`): `{clientId, clientSecret?}`. clientId `^[0-9a-z-]+\.apps\.googleusercontent\.com$`, secret 10~200자, secret 생략은 clientId 동일할 때만. 한 트랜잭션·Space advisory lock(`inquiry-gmail-client:<spaceId>`) 안에서 저장, **clientId 가 바뀌면** 이 Space 메일함 중 `issuedClientId ≠ 새 clientId`인 ACTIVE 행을 `REAUTH_REQUIRED`(lastError `client_changed`). secret 만 바뀌면 유지. 응답·로그에 secret 없음.
+3. **조회**: 기존 설정 GET 은 MEMBER 이상 그대로, **ADMIN 일 때만** `gmailClient: {clientId, hasSecret} | null`·`gmailRedirectUri`(= `buildAppUrl('/api/d/inquiry/gmail/callback')`) 추가. secret 값·암호문 미노출. 역할별 응답 테스트.
+4. **사용처 교체·경합**: install 은 Space 클라이언트로 state(clientId 포함) 생성. callback 은 외부 요청(토큰 교환·userinfo) 뒤 **같은 Space lock 트랜잭션 안에서** 현재 Space clientId = state.clientId 를 다시 확인하고 메일함 upsert(`issuedClientId` 함께) — 그 사이 바뀌었으면 저장 거부(`expired`). 발송은 메일함 lock 안에서 `mailbox.issuedClientId === 현재 Space clientId` 확인(다르면 PreRequest + REAUTH 조건부 전환), 토큰 갱신은 현재 Space 클라이언트로. 이미 진행 중이던 발송이 교체 직전 자격증명으로 끝나는 것은 허용(교체 전 승인·유효 자격증명).
+5. **연결 해제**: **Google 토큰 자동 철회(revoke)를 하지 않는다** — Google 은 revoke 시 그 사용자가 해당 프로젝트에 준 권한 전체를 지워 같은 프로젝트의 다른 연결까지 끊을 수 있고, 공유 여부를 신뢰성 있게 알 수 없다. 행만 삭제하고 화면에 "Google 계정 → 보안 → 서드파티 앱에서 접근 권한을 직접 철회하세요" 안내. 기존 revoke·공유 판정 코드는 제거.
+6. **오류 구분**: 토큰 갱신 `invalid_client`·`unauthorized_client` = 클라이언트 정보 문제 → PreRequest, 메일함 상태 유지·lastError `invalid_client`(화면 "Google 연동 정보(Client ID·Secret)를 확인해 주세요"). `invalid_grant` 는 기존대로 REAUTH.
+7. **화면**(응대 설정 공통 탭 발송 메일함 카드 — 기존 카드 안 필드 추가): 「Google 연동 정보」 Client ID, Client secret(password, 저장돼 있으면 placeholder "저장됨 — 바꿀 때만 입력"), 승인된 리디렉션 URI 읽기 전용 + [복사], 접이식 안내(Google Cloud 콘솔 → Gmail API 사용 → OAuth 동의 화면: Google Workspace 면 **내부(Internal)** 권장(앱 검증·7일 토큰 만료 없음), 외부면 게시 상태 "프로덕션" → OAuth 클라이언트 ID(웹 애플리케이션)에 위 URI 등록 → ID·Secret 붙여넣기), [저장](fetchWithMfa). 정보가 없으면 [Gmail 연결] 비활성 + 안내. clientId 변경 시 확인창("연결된 메일함은 다시 연결해야 합니다"). 연결 해제 확인창에 직접 철회 안내.
+8. **테스트**: 2~7 각 규칙 + callback 외부 요청 뒤 clientId 교체 경합(저장 거부), 발송 시 issuedClientId 불일치 차단, secret 암호문이 v1 형식(운영 env 흉내)·변조 시 복호화 실패, revoke 미호출.
+9. **Codex 검토(2026-11-30, 메모 대상, needs-attention)**: 지적 5건(high 4·medium 1) — 반영 5(1·3·4·5번 수정).
+
 ### 단계 4 — AML 시범 10건·전환
 
 - **선행 조건(Codex 리뷰 2026-11-30 P1)**: 보관 만료 파기 cron(`app/api/cron/inquiry-retention`)이 배포되기 전에는 실제 고객 폼 공개·AML 시범을 시작하지 않는다. 단계 1~3은 `released:false` 뒤에서 내부 테스트만 한다.
