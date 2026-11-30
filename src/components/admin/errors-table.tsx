@@ -37,6 +37,7 @@ import {
   isApprovable,
   isUntilPassed,
   STAGE_LABELS,
+  UNFIXABLE_REASONS,
   triageReason,
   type AutofixKind,
   type AutofixState,
@@ -64,6 +65,7 @@ export type Summary = {
   total: number
   approval: number
   confirm: number
+  unfixable?: number
   ignore: number
   p1: number
 }
@@ -193,6 +195,9 @@ function actionsFor(r: ErrorRow, inSheet = false): { action: Action; label: stri
   switch (r.stage) {
     case 'confirm':
       return inSheet ? [analyze, request, skip] : [analyze, skip]
+    // 분석도 같은 이유(스택 없음)로 실패하므로 분석 요청은 두지 않는다. 수정 요청은 재시도 억제를 무시하고 다시 시도
+    case 'unfixable':
+      return [request, skip]
     case 'analyze-requested':
       return [skip]
     case 'analyzing':
@@ -378,6 +383,13 @@ export function ErrorsTable({
       onClick: () => go({ stage: 'confirm', priority: null }),
     },
     {
+      label: '자동 수정 불가',
+      attention: true,
+      n: summary.unfixable ?? 0,
+      active: stage === 'unfixable',
+      onClick: () => go({ stage: 'unfixable', priority: null }),
+    },
+    {
       label: '제외 제안',
       n: summary.ignore,
       active: stage === 'ignore-suggested',
@@ -540,7 +552,9 @@ export function ErrorsTable({
                       <Badge
                         variant={r.stage === 'failed' ? 'destructive' : 'secondary'}
                         className={
-                          r.stage === 'approval' || r.stage === 'confirm' ? ATTENTION : undefined
+                          r.stage === 'approval' || r.stage === 'confirm' || r.stage === 'unfixable'
+                            ? ATTENTION
+                            : undefined
                         }
                       >
                         {stale
@@ -549,7 +563,9 @@ export function ErrorsTable({
                             : '진행 중(만료)'
                           : r.stage === 'approval' && !isApprovable(r.autofix)
                             ? '검증 실패'
-                            : STAGE_LABELS[r.stage]}
+                            : r.stage === 'unfixable'
+                              ? `${STAGE_LABELS.unfixable} · ${UNFIXABLE_REASONS[r.autofix.reason!].short}`
+                              : STAGE_LABELS[r.stage]}
                       </Badge>
                     )}
                   </TableCell>
@@ -619,6 +635,28 @@ export function ErrorsTable({
                       <dd className="font-mono text-xs break-all">{fix.autofix.id}</dd>
                     </dl>
                     <p className="text-xs text-muted-foreground">코드는 PR에서 검토합니다</p>
+                  </section>
+                )}
+                {open.stage === 'unfixable' && (
+                  <section className="flex flex-col gap-2">
+                    <h3 className="font-semibold">자동 수정 불가</h3>
+                    <dl className="grid grid-cols-[4rem_1fr] gap-y-1.5">
+                      <dt className="text-muted-foreground">사유</dt>
+                      <dd>{UNFIXABLE_REASONS[open.autofix.reason!].text}</dd>
+                      {open.autofix.loc && (
+                        <>
+                          <dt className="text-muted-foreground">위치</dt>
+                          <dd className="font-mono text-xs break-all">{open.autofix.loc}</dd>
+                        </>
+                      )}
+                      <dt className="text-muted-foreground">시각</dt>
+                      <dd suppressHydrationWarning>
+                        {open.autofix.at ? relativeTime(open.autofix.at) : '—'}
+                      </dd>
+                    </dl>
+                    <p className="text-xs text-muted-foreground">
+                      새 이벤트가 오면 다음 실행에서 다시 시도합니다
+                    </p>
                   </section>
                 )}
                 {open.autofix.kind === 'analyzed' && open.autofix.issueNumber && (
