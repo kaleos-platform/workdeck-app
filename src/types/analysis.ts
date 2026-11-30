@@ -17,12 +17,6 @@ export interface Suggestion {
   estimatedImpact?: string
 }
 
-// 분석 개선 제안 (모델이 스스로 제안하는 규칙)
-export interface ImprovementSuggestion {
-  rule: string
-  reason: string
-}
-
 // 분석 규칙 (사용자/모델이 설정한 분석 기준)
 export interface AnalysisRule {
   id: string
@@ -42,7 +36,6 @@ export interface AnalysisReport {
   reportType: AnalysisType
   summary: string
   suggestions: Suggestion[]
-  improvementSuggestions?: ImprovementSuggestion[]
   metadata?: Record<string, unknown>
   status: AnalysisStatus
   triggeredBy?: string
