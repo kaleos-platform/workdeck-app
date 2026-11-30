@@ -67,6 +67,8 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
       id: params.conversationId,
       spaceId: ctx.spaceId,
       replyCycle: params.replyCycle,
+      // 완료 처리(resolve)와 상호 배제 — resolve 는 sendState IDLE 조건, 여기는 답장 가능 상태 조건
+      status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] },
       sendState: 'IDLE',
       sendLockActionId: null,
     },

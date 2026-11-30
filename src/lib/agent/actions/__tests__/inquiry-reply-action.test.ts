@@ -29,9 +29,13 @@ jest.mock('@/lib/prisma', () => ({
     },
     inquiryConversation: {
       updateMany: jest.fn(
-        async ({ where, data }: { where: Partial<Conv>; data: Partial<Conv> }) => {
+        async ({ where, data }: { where: Record<string, unknown>; data: Partial<Conv> }) => {
           const c = state.conv
-          const hit = (Object.keys(where) as (keyof Conv)[]).every((k) => c[k] === where[k])
+          const hit = Object.entries(where).every(([k, v]) => {
+            const cur = c[k as keyof Conv]
+            const inList = (v as { in?: unknown[] } | null)?.in
+            return Array.isArray(inList) ? inList.includes(cur) : cur === v
+          })
           if (hit) Object.assign(c, data)
           return { count: hit ? 1 : 0 }
         }
