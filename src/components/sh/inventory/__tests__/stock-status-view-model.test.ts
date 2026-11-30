@@ -80,6 +80,30 @@ describe('stock status view model', () => {
     expect(scoped[0].daysOfCover).toBeNull()
   })
 
+  it('위치 선택 시 그 위치 재고 합이 0보다 큰 상품만 목록에 남긴다', () => {
+    const zeroAtLoc1: StockMatrixRow = {
+      ...rows[1],
+      optionId: 'opt-c',
+      productId: 'prod-c',
+      byLocation: { 'loc-1': 0, 'loc-2': 5 },
+    }
+    // 한 옵션 +2, 다른 옵션 -3 → 합 -1 이라 제외
+    const negativeSum: StockMatrixRow[] = [
+      { ...rows[1], optionId: 'opt-d1', productId: 'prod-d', byLocation: { 'loc-1': 2 } },
+      { ...rows[1], optionId: 'opt-d2', productId: 'prod-d', byLocation: { 'loc-1': -3 } },
+    ]
+    const all = [...rows, zeroAtLoc1, ...negativeSum]
+
+    expect(buildStockStatusProducts(all, 'loc-1').map((p) => p.productId)).toEqual(['prod-a'])
+    expect(
+      buildStockStatusProducts(all, 'loc-2')
+        .map((p) => p.productId)
+        .sort()
+    ).toEqual(['prod-a', 'prod-b', 'prod-c'])
+    // 전체 위치는 재고와 무관하게 모두 보인다
+    expect(buildStockStatusProducts(all, null)).toHaveLength(4)
+  })
+
   it('전체 위치에서는 계획재고 기준으로 등급·커버 일수를 매긴다', () => {
     const scoped = scopeStockStatusRows(rows, null)
 

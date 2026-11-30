@@ -251,8 +251,10 @@ export function StockStatusBoard() {
 
   const visibleRows = useMemo(() => {
     const optionQuery = q.trim().toLowerCase()
+    // 목록이 비면(위치에 재고 있는 상품 없음 등) 표도 비운다 — 아니면 전 상품 행이 쏟아진다.
+    if (!effectiveProductId) return []
     return scopedRows.filter((row) => {
-      if (effectiveProductId && row.productId !== effectiveProductId) return false
+      if (row.productId !== effectiveProductId) return false
       if (onlyLow && row.grade !== 'NO_STOCK' && row.grade !== 'RISK') return false
       if (!optionQuery) return true
       return [
@@ -308,6 +310,12 @@ export function StockStatusBoard() {
           products={visibleProducts}
           brands={data?.brands ?? []}
           loading={loading && !data}
+          emptyMessage={
+            // 브랜드·검색으로 빈 경우와 구분 — 위치 자체에 재고 상품이 없을 때만 이 문구.
+            locationId && products.length === 0
+              ? '이 위치에 재고가 있는 상품이 없습니다'
+              : undefined
+          }
           selectedProductId={effectiveProductId}
           selectedBrandId={brandId}
           selectedGroupId={groupId}
