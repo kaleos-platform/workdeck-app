@@ -126,10 +126,12 @@ export async function GET(_req: NextRequest, { params }: Params) {
     : null
   // 발신 메일함 — 승인 요청에 묶인 값, 없으면(초안만 있거나 요청 전) 지금 응대 설정으로 결정되는 값
   const boundMailboxId = (action?.payload as { mailboxId?: unknown } | null)?.mailboxId
-  const mailboxId =
-    action && (typeof boundMailboxId === 'string' || boundMailboxId === null)
+  // 승인 요청이 있으면 실행과 같은 규칙(키 없음 = null = 미연결)으로 표시한다
+  const mailboxId = action
+    ? typeof boundMailboxId === 'string'
       ? boundMailboxId
-      : await resolveReplyMailboxId(resolved.space.id, row.brandId)
+      : null
+    : await resolveReplyMailboxId(resolved.space.id, row.brandId)
   const senderMailbox = mailboxId
     ? await prisma.inquiryMailbox.findFirst({
         where: { id: mailboxId, spaceId: resolved.space.id },

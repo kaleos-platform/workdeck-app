@@ -35,6 +35,7 @@ export interface InquirySendInput {
 export const GMAIL_SEND_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send'
 const SEND_TIMEOUT_MS = 15_000
 const TX_TIMEOUT_MS = 30_000
+const SEND_DEADLINE_MARGIN_MS = 3_000
 
 // ── MIME 조립(순수 함수) ─────────────────────────────────────────────
 
@@ -201,11 +202,20 @@ export function classifyGmailSendError(status: number | null, body: unknown): Gm
       message: 'Gmail 발송 한도에 도달했습니다. 잠시 뒤 다시 시도해 주세요',
     }
   }
+  if (status === 400) {
+    return {
+      outcome: 'PRE_REQUEST',
+      reauth: false,
+      reason: 'bad_request',
+      message: 'Gmail이 요청을 거부해 발송되지 않았습니다',
+    }
+  }
+  // 그 밖의 4xx(408·409·499 등)는 접수 여부를 알 수 없다 — 이중 발송보다 결과 불명 쪽이 안전하다
   return {
-    outcome: 'PRE_REQUEST',
+    outcome: 'UNKNOWN',
     reauth: false,
-    reason: status === 400 ? 'bad_request' : `http_${status}`,
-    message: 'Gmail이 요청을 거부해 발송되지 않았습니다',
+    reason: `http_${status}`,
+    message: 'Gmail 응답으로 발송 결과를 확인하지 못했습니다',
   }
 }
 
@@ -272,6 +282,7 @@ export async function sendInquiryReply(
   try {
     result = await prisma.$transaction(
       async (tx): Promise<TxResult> => {
+        const txStart = Date.now()
         // 삭제(exclusive)와 직렬화 — 발송 중엔 삭제가 기다리고, 삭제 뒤엔 행이 없어 실패한다
         await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock_shared(hashtext(${mailboxLockKey(mailboxId)}))`
         const mailbox = await tx.inquiryMailbox.findFirst({
@@ -325,6 +336,12 @@ export async function sendInquiryReply(
           bodyText: msg.bodyText,
         })
 
+        // 트랜잭션 시간 초과 뒤에도 콜백은 계속 돈다 — 발송 요청 전에
+        // ① 남은 시간이 발송 타임아웃보다 넉넉한지 ② 트랜잭션이 아직 살아 있는지 확인한다(닫혔으면 여기서 throw → 요청 전 실패).
+        if (Date.now() - txStart > TX_TIMEOUT_MS - SEND_TIMEOUT_MS - SEND_DEADLINE_MARGIN_MS) {
+          return failEarly('발송 준비가 오래 걸려 중단했습니다. 잠시 뒤 다시 시도해 주세요')
+        }
+        await tx.$queryRaw`SELECT 1`
         attempted = true
         let status: number | null = null
         let body: unknown = null

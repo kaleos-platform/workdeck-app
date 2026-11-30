@@ -204,6 +204,9 @@ describe('classifyGmailSendError', () => {
     const r = classifyGmailSendError(403, err403('개인정보가 든 긴 문구 kim@x.com'))
     expect(r.reason).toBe('forbidden')
     expect(classifyGmailSendError(403, err403('domainPolicy')).reason).toBe('domainPolicy')
+    // 400·401·403·429 밖의 4xx 는 접수 여부를 알 수 없어 결과 불명
+    expect(classifyGmailSendError(408, null).outcome).toBe('UNKNOWN')
+    expect(classifyGmailSendError(409, null).outcome).toBe('UNKNOWN')
   })
 })
 
@@ -311,6 +314,27 @@ describe('sendInquiryReply', () => {
     })
     const e = await sendInquiryReply(input).catch((x) => x)
     expect(e).not.toBeInstanceOf(InquirySendPreRequestError)
+  })
+
+  it('준비(락·토큰 갱신)가 오래 걸려 남은 시간이 부족하면 Gmail 요청 없이 PreRequest', async () => {
+    const now = jest.spyOn(Date, 'now')
+    let t = 1_000_000
+    now.mockImplementation(() => t)
+    refreshMock.mockImplementationOnce(async () => {
+      t += 20_000 // 토큰 갱신이 20초 걸림
+      return 'access-token'
+    })
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(fetchMock).not.toHaveBeenCalled()
+    now.mockRestore()
+  })
+
+  it('트랜잭션이 이미 닫혔으면(생존 확인 쿼리 실패) Gmail 요청 없이 PreRequest', async () => {
+    db.$queryRaw
+      .mockResolvedValueOnce([{}]) // 메일함 락
+      .mockRejectedValueOnce(new Error('Transaction already closed'))
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('4xx → PreRequest(사람 문구), 한도류 403 은 상태 유지 + lastError 사유 코드만', async () => {

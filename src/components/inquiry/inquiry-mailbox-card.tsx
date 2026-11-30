@@ -99,6 +99,9 @@ export function InquiryMailboxCard() {
       if (res.status === 503) return void toast.error('Gmail 연동이 아직 설정되지 않았습니다')
       if (!res.ok || !body?.url)
         return void toast.error(body?.message ?? '연결을 시작하지 못했습니다')
+      // 심층 방어 — Google 동의 화면 주소로만 이동한다
+      if (new URL(body.url).origin !== 'https://accounts.google.com')
+        return void toast.error('연결을 시작하지 못했습니다')
       gmailNav.go(body.url)
     } catch {
       toast.error('네트워크 연결을 확인한 뒤 다시 시도해 주세요.')
