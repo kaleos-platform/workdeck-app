@@ -88,8 +88,12 @@ export type StockStatusProductCard = {
   brandName: string | null
   groupId: string
   groupName: string
-  /** 상품 내 옵션 합계 — 정렬 기준 (currentQty = 입고예정 제외 현재고) */
+  /** 상품 내 옵션 합계 — 정렬 기준 */
   out30d: number
+  /**
+   * 카드 표시 총 재고 — 선택 위치를 따른다.
+   * 전체 위치 = 옵션 현재고(currentQty, 입고예정 제외) 합, 위치 선택 시 = 그 위치 재고 합.
+   */
   currentQty: number
   /** 가장 급한 옵션 기준 등급 — 위치 선택 시 null */
   grade: StockGrade | null
@@ -123,9 +127,12 @@ function compareByOutbound(a: StockStatusProductCard, b: StockStatusProductCard)
   return stockStatusDisplayName(a).localeCompare(stockStatusDisplayName(b), 'ko')
 }
 
-/** 등급 → 커버 일수 asc → 출고량 정렬. 위치 선택 시(grade null) 출고량 정렬로 떨어진다. */
+/** 등급 → 커버 일수 asc → 출고량 정렬. 위치 선택 시(grade null) 그 위치 총 재고 많은 순. */
 function compareByUrgency(a: StockStatusProductCard, b: StockStatusProductCard): number {
-  if (a.grade === null || b.grade === null) return compareByOutbound(a, b)
+  if (a.grade === null || b.grade === null) {
+    if (a.currentQty !== b.currentQty) return b.currentQty - a.currentQty
+    return compareByOutbound(a, b)
+  }
   const orderDiff = GRADE_ORDER[a.grade] - GRADE_ORDER[b.grade]
   if (orderDiff !== 0) return orderDiff
   const aDays = a.daysOfCover ?? Number.POSITIVE_INFINITY
@@ -205,6 +212,8 @@ export function buildStockStatusProducts(
   const productMap = new Map<string, StockStatusProductCard>()
 
   for (const row of scoped) {
+    // 위치 선택 시 displayQty = 그 위치 재고. 전체 위치의 displayQty 는 계획재고라 현재고를 쓴다.
+    const qty = locationId ? row.displayQty : row.currentQty
     const existing = productMap.get(row.productId)
     if (!existing) {
       productMap.set(row.productId, {
@@ -216,7 +225,7 @@ export function buildStockStatusProducts(
         groupId: row.groupId,
         groupName: row.groupName,
         out30d: row.out30d,
-        currentQty: row.currentQty,
+        currentQty: qty,
         grade: row.grade,
         daysOfCover: row.daysOfCover,
         noStockOptionCount: row.grade === 'NO_STOCK' ? 1 : 0,
@@ -228,7 +237,7 @@ export function buildStockStatusProducts(
 
     existing.optionCount += 1
     existing.out30d += row.out30d
-    existing.currentQty += row.currentQty
+    existing.currentQty += qty
     if (row.grade === 'NO_STOCK') existing.noStockOptionCount += 1
     if (row.grade === 'RISK') existing.riskOptionCount += 1
     // 상품 대표값 = 가장 급한 옵션 (먼저 품절될 옵션이 발주 판단을 지배한다)
@@ -248,13 +257,7 @@ export function buildStockStatusProducts(
 
   let cards = Array.from(productMap.values())
   // 위치 선택 시 그 위치 옵션 재고 합이 0 이하인 상품은 목록에서 뺀다(음수는 다른 옵션과 상쇄).
-  if (locationId) {
-    const locationQty = new Map<string, number>()
-    for (const row of scoped) {
-      locationQty.set(row.productId, (locationQty.get(row.productId) ?? 0) + row.displayQty)
-    }
-    cards = cards.filter((card) => (locationQty.get(card.productId) ?? 0) > 0)
-  }
+  if (locationId) cards = cards.filter((card) => card.currentQty > 0)
   return cards.sort((a, b) => compareProductCards(a, b, 'urgent'))
 }
 

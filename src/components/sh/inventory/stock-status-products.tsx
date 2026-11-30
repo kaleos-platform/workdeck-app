@@ -46,6 +46,7 @@ type Props = {
   onSortChange: (sort: StockStatusSortMode) => void
 }
 
+const QTY = new Intl.NumberFormat('ko-KR')
 const PINNED_LABEL = '고정 상품'
 
 export function StockStatusProducts({
@@ -326,7 +327,8 @@ function ProductButton({
           <div className="space-y-0.5">
             <div className="truncate text-sm font-medium">{stockStatusDisplayName(product)}</div>
             <div className="truncate text-[11px] text-muted-foreground">
-              {product.brandName ?? '브랜드 없음'} · {product.groupName}
+              {product.brandName ?? '브랜드 없음'} · {product.groupName} · 옵션{' '}
+              {product.optionCount}
             </div>
           </div>
 
@@ -342,8 +344,15 @@ function ProductButton({
         </button>
 
         <div className="flex items-start gap-1.5">
-          <Badge variant="outline" className="rounded-full text-[11px] font-medium tabular-nums">
-            {product.optionCount}개
+          {/* 총 재고 — 전체 위치면 현재고 합, 위치 선택 시 그 위치 재고 합(view-model currentQty) */}
+          <Badge
+            variant="outline"
+            className={cn(
+              'rounded-full text-xs font-semibold tabular-nums',
+              product.currentQty < 0 && 'text-destructive'
+            )}
+          >
+            {QTY.format(product.currentQty)}개
           </Badge>
           <Button
             type="button"
