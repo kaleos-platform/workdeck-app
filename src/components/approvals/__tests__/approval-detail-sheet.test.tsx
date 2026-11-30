@@ -96,3 +96,21 @@ it('지출이 아닌 OWNER 액션(비밀값)은 덱 이름과 일반 OWNER 안�
   ).toBeInTheDocument()
   expect(screen.queryByText(/지출 한도/)).not.toBeInTheDocument()
 })
+
+it('전문 확인이 필요한 액션은 승인 버튼 대신 확인 화면 링크를 보여 준다(거부는 유지)', async () => {
+  mockCurrent(null, false)
+  render(
+    <ApprovalDetailSheet
+      action={{ ...action, reviewOnlyPath: '/d/inquiry/c/c1' } as AgentPendingActionDTO}
+      open
+      onOpenChange={() => {}}
+      canDecide
+      viewerRole="OWNER"
+      onDecided={() => {}}
+    />
+  )
+  const link = await screen.findByRole('link', { name: '문의 화면에서 전문 확인 후 발송' })
+  expect(link.getAttribute('href')).toBe('/d/inquiry/c/c1')
+  expect(screen.queryByRole('button', { name: '승인' })).toBeNull()
+  expect(screen.getByRole('button', { name: '거부' })).toBeInTheDocument()
+})

@@ -43,6 +43,7 @@ const EXTERNAL = [
   'coupang-ads.execution.approve',
   'sales-content.post.publish',
   'secret.http.request',
+  'inquiry.reply.send',
 ]
 it.each(EXTERNAL)('%s 는 외부(승인 필수)', (type) => {
   expect(isExternalParams(getActionDefinition(type)!, {})).toBe(true)

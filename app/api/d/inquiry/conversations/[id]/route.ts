@@ -3,10 +3,28 @@ import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
+import { loadBrandSetting } from '@/lib/inquiry/brand-setting'
+import { maskEmail } from '@/lib/inquiry/notify'
+import { getInquirySettings } from '@/lib/inquiry/categories'
+import { setCategory } from '@/lib/inquiry/conversation-ops'
+import { computeRequiresWebReview, missingInfoOf } from '@/lib/inquiry/reply-rules'
+import { updateConversationCategorySchema } from '@/lib/validations/inquiry'
 
 type Params = { params: Promise<{ id: string }> }
 
-// 문의 상세(읽기 전용) — MEMBER 이상. 연락처는 서버에서만 복호화하고 해시·암호문은 응답에서 뺀다.
+// 분류 변경 — MEMBER 이상, 활성 분류만
+export async function PATCH(req: NextRequest, { params }: Params) {
+  const resolved = await resolveDeckContext(INQUIRY_DECK_ID, { write: true })
+  if ('error' in resolved) return resolved.error
+  const { id } = await params
+  const parsed = updateConversationCategorySchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return errorResponse('분류를 선택해 주세요', 400)
+  const r = await setCategory(resolved.space.id, id, parsed.data.category)
+  if (!r.ok) return errorResponse(r.message, r.status)
+  return NextResponse.json({ ok: true })
+}
+
+// 문의 상세 — MEMBER 이상. 연락처는 서버에서만 복호화하고 해시·암호문은 응답에서 뺀다.
 export async function GET(_req: NextRequest, { params }: Params) {
   const resolved = await resolveDeckContext(INQUIRY_DECK_ID)
   if ('error' in resolved) return resolved.error
@@ -40,6 +58,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
           channel: true,
           bodyText: true,
           aiMeta: true,
+          pendingActionId: true,
           createdAt: true,
         },
       },
@@ -74,6 +93,39 @@ export async function GET(_req: NextRequest, { params }: Params) {
       })
     : []
 
+  // 최신 답장 초안과 그 승인 action 상태(만료는 lazy expire 전이라도 expiresAt 으로 판정)
+  const draft = [...row.messages].reverse().find((m) => m.direction === 'OUTBOUND_DRAFT')
+  const action = draft?.pendingActionId
+    ? await prisma.agentPendingAction.findUnique({
+        where: { id: draft.pendingActionId },
+        select: { status: true, error: true, expiresAt: true },
+      })
+    : null
+  const missingInfo = draft ? missingInfoOf(draft.aiMeta) : []
+  const draftMeta = (draft?.aiMeta ?? {}) as { confidence?: unknown; priorRefs?: unknown }
+  const latestDraft = draft
+    ? {
+        id: draft.id,
+        bodyText: draft.bodyText,
+        missingInfo,
+        confidence: typeof draftMeta.confidence === 'number' ? draftMeta.confidence : null,
+        priorRefsCount: Array.isArray(draftMeta.priorRefs) ? draftMeta.priorRefs.length : 0,
+        createdAt: draft.createdAt,
+        action: action
+          ? {
+              status:
+                action.status === 'PENDING' && action.expiresAt < new Date()
+                  ? 'EXPIRED'
+                  : action.status,
+              error: action.error,
+            }
+          : null,
+      }
+    : null
+  const { categories } = await getInquirySettings(resolved.space.id)
+  // AI 초안이 없을 때 시작 문구 — 응대 지식(knowledgeMd)은 내보내지 않는다
+  const brandSetting = await loadBrandSetting(resolved.space.id, row.brandId)
+
   const conversation = {
     id: row.id,
     status: row.status,
@@ -91,7 +143,15 @@ export async function GET(_req: NextRequest, { params }: Params) {
     repliedAt: row.repliedAt,
     form: row.form,
     brand: row.brand,
-    messages: row.messages,
+    messages: row.messages.map(({ pendingActionId: _omit, ...m }) => m),
+    latestDraft,
+    requiresWebReview: draft ? computeRequiresWebReview(draft.bodyText, missingInfo) : false,
+    activeCategories: categories.filter((c) => c.active),
+    replyTemplate: {
+      templateMd: brandSetting?.replyTemplateMd ?? '',
+      signatureMd: brandSetting?.signatureMd ?? '',
+    },
+    recipientMasked: maskEmail(contact.email),
   }
   return NextResponse.json({ conversation, contact, previous })
 }

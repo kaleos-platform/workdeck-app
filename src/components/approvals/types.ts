@@ -24,6 +24,7 @@ export type AgentPendingActionDTO = {
   requesterUserId: string | null
   actorLabel: string // 사람이 읽는 "행위자 · 요청자" (서버 describeActors)
   spendKrw?: number | null // 지출 액션의 금액(원) — 지출이 아니면 null
+  reviewOnlyPath?: string | null // 전문 확인이 필요하고 전용 화면이 있는 액션 — 승인 버튼 대신 이 경로 링크
   requiredRole?: 'OWNER' | 'ADMIN' | 'MEMBER' | null // 승인에 필요한 역할(대기중일 때만)
   status: AgentActionStatusValue
   expiresAt: string
@@ -47,6 +48,7 @@ export const DECK_LABELS: Record<string, string> = {
   'sales-content': '세일즈 콘텐츠',
   secrets: '비밀값',
   recruiting: '모집 관리',
+  inquiry: '문의 관리',
 }
 
 export const SOURCE_LABELS: Record<AgentActionSourceValue, string> = {

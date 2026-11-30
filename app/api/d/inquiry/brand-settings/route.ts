@@ -1,0 +1,89 @@
+import { randomBytes } from 'node:crypto'
+import { NextRequest, NextResponse } from 'next/server'
+import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers'
+import { prisma } from '@/lib/prisma'
+import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
+import { parseRequiredInfo, type RequiredInfoItem } from '@/lib/inquiry/brand-setting'
+import { isSpaceBrand } from '@/lib/sc/brand-profile'
+import { updateBrandSettingSchema } from '@/lib/validations/inquiry'
+
+const select = {
+  id: true,
+  brandId: true,
+  knowledgeMd: true,
+  replyTemplateMd: true,
+  signatureMd: true,
+  requiredInfo: true,
+  mailboxId: true,
+  updatedAt: true,
+} as const
+
+// 브랜드별 응대 설정 목록(공통 brandId=null 포함) — ADMIN 이상(응대 지식은 내부 자료)
+export async function GET() {
+  const resolved = await resolveDeckContext(INQUIRY_DECK_ID)
+  if ('error' in resolved) return resolved.error
+  const denied = assertRole(resolved.role, 'ADMIN')
+  if (denied) return denied
+
+  const rows = await prisma.inquiryBrandSetting.findMany({
+    where: { spaceId: resolved.space.id },
+    orderBy: { createdAt: 'asc' },
+    select,
+  })
+  return NextResponse.json({
+    settings: rows.map((r) => ({ ...r, requiredInfo: parseRequiredInfo(r.requiredInfo) })),
+  })
+}
+
+// brandId(또는 null=공통)별 upsert — ADMIN 이상. 보낸 필드만 바꾼다.
+export async function PUT(req: NextRequest) {
+  const resolved = await resolveDeckContext(INQUIRY_DECK_ID, { write: true })
+  if ('error' in resolved) return resolved.error
+  const denied = assertRole(resolved.role, 'ADMIN')
+  if (denied) return denied
+  const spaceId = resolved.space.id
+
+  let body: unknown
+  try {
+    body = await req.json()
+  } catch {
+    return errorResponse('잘못된 요청 형식입니다', 400)
+  }
+  const parsed = updateBrandSettingSchema.safeParse(body)
+  if (!parsed.success) {
+    return errorResponse('invalid input', 400, { errors: parsed.error.flatten() })
+  }
+  const { brandId, requiredInfo: inputInfo, ...texts } = parsed.data
+  if (brandId && !(await isSpaceBrand(spaceId, brandId))) {
+    return errorResponse('브랜드를 찾을 수 없습니다', 404)
+  }
+
+  const saved = await prisma.$transaction(async (tx) => {
+    // 공통(null) 1개 제약 — Postgres 가 NULL 을 서로 다른 값으로 봐 unique 가 안 걸리므로 advisory lock
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${`inquiry-brand-setting:${spaceId}`}))`
+    const current = await tx.inquiryBrandSetting.findFirst({
+      where: { spaceId, brandId },
+      select: { id: true, requiredInfo: true },
+    })
+
+    let requiredInfo: RequiredInfoItem[] | undefined
+    if (inputInfo) {
+      const known = new Set(parseRequiredInfo(current?.requiredInfo).map((i) => i.id))
+      const used = new Set<string>()
+      requiredInfo = inputInfo.map((i) => {
+        // 모르는 id·중복 id 는 믿지 않고 새로 만든다
+        const id =
+          i.id && known.has(i.id) && !used.has(i.id) ? i.id : `ri_${randomBytes(5).toString('hex')}`
+        used.add(id)
+        return { id, kind: i.kind, label: i.label, publicQuestion: i.publicQuestion }
+      })
+    }
+    const data = { ...texts, ...(requiredInfo ? { requiredInfo } : {}) }
+    return current
+      ? tx.inquiryBrandSetting.update({ where: { id: current.id }, data, select })
+      : tx.inquiryBrandSetting.create({ data: { spaceId, brandId, ...data }, select })
+  })
+  return NextResponse.json({
+    setting: { ...saved, requiredInfo: parseRequiredInfo(saved.requiredInfo) },
+  })
+}

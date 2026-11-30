@@ -1,33 +1,25 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { INQUIRY_BASE_PATH, getInquiryConversationPath } from '@/lib/deck-routes'
-import {
-  InquiryStatusBadge,
-  SPAM_REASON_LABELS,
-  formatInquiryDateTime,
-  type InquiryStatus,
-} from './inquiry-status'
+import { InquiryDraftPanel, type DraftConversation } from './inquiry-draft-panel'
+import { InquiryStatusBadge, formatInquiryDateTime, type InquiryStatus } from './inquiry-status'
 
 type Answer = { id: string; label: string; value: string | number | boolean }
 
 type Detail = {
-  conversation: {
-    id: string
-    status: InquiryStatus
-    category: string | null
+  conversation: Omit<DraftConversation, 'messages'> & {
     source: string | null
     spamReason: string | null
     rawPurgedAt: string | null
     createdAt: string
     form: { id: string; name: string }
-    brand: { id: string; name: string } | null
     messages: {
       id: string
-      direction: 'INBOUND' | 'OUTBOUND'
+      direction: 'INBOUND' | 'OUTBOUND_DRAFT' | 'OUTBOUND_SENT'
       bodyText: string
       aiMeta: { company?: string | null; answers?: Answer[] } | null
       createdAt: string
@@ -50,21 +42,22 @@ export function InquiryDetail({ id }: { id: string }) {
   const [data, setData] = useState<Detail | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'notfound' | 'error'>('loading')
 
-  useEffect(() => {
-    let alive = true
-    fetch(`/api/d/inquiry/conversations/${id}`)
-      .then(async (r) => {
-        if (!alive) return
-        if (r.status === 404) return setState('notfound')
-        if (!r.ok) return setState('error')
-        setData((await r.json()) as Detail)
-        setState('ready')
-      })
-      .catch(() => alive && setState('error'))
-    return () => {
-      alive = false
+  // 처음 불러오기와 발송·분류 변경 뒤 다시 불러오기에 같이 쓴다(다시 불러올 때는 화면을 비우지 않는다)
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/d/inquiry/conversations/${id}`)
+      if (r.status === 404) return setState('notfound')
+      if (!r.ok) return setState('error')
+      setData((await r.json()) as Detail)
+      setState('ready')
+    } catch {
+      setState('error')
     }
   }, [id])
+
+  useEffect(() => {
+    void Promise.resolve().then(load)
+  }, [load])
 
   const back = (
     <Button variant="ghost" size="sm" asChild className="-ml-2 w-fit">
@@ -93,6 +86,8 @@ export function InquiryDetail({ id }: { id: string }) {
   const inbound = c.messages.find((m) => m.direction === 'INBOUND')
   const answers = inbound?.aiMeta?.answers ?? []
   const company = inbound?.aiMeta?.company ?? null
+  const categoryLabel =
+    c.activeCategories.find((k) => k.key === c.category)?.label ?? c.category ?? '미분류'
 
   return (
     <div className="space-y-4">
@@ -108,7 +103,7 @@ export function InquiryDetail({ id }: { id: string }) {
           <Meta label="이메일">{contact.email}</Meta>
           <Meta label="연락처">{contact.phone}</Meta>
           <Meta label="브랜드">{c.brand?.name}</Meta>
-          <Meta label="분류">{c.category ?? '미분류'}</Meta>
+          <Meta label="분류">{categoryLabel}</Meta>
           <Meta label="접수 시각">{formatInquiryDateTime(c.createdAt)}</Meta>
           <Meta label="폼">{c.form.name}</Meta>
           <Meta label="출처">{c.source}</Meta>
@@ -138,15 +133,10 @@ export function InquiryDetail({ id }: { id: string }) {
               </dl>
             </div>
           )}
+          <InquiryDraftPanel c={c} onChanged={load} />
         </section>
 
         <aside className="space-y-4" aria-label="관련 정보">
-          {c.status === 'SPAM_SUSPECTED' && (
-            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400">
-              <p className="font-medium">스팸 의심</p>
-              <p>{SPAM_REASON_LABELS[c.spamReason ?? ''] ?? c.spamReason ?? '이유 없음'}</p>
-            </div>
-          )}
           <div>
             <h2 className="mb-1.5 text-sm font-semibold">같은 이메일의 이전 문의</h2>
             {previous.length === 0 ? (

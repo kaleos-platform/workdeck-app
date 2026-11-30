@@ -1,0 +1,449 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": -30,
+      "text": "응대 설정 /d/inquiry/settings (ADMIN) — 안 A 탭 3개 (추천) vs 안 B 한 페이지 섹션",
+      "fontSize": 16,
+      "id": "e1"
+    },
+    {
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "text": "안 A-1  ?tab=general (기본)",
+      "fontSize": 13,
+      "id": "e2"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 24,
+      "width": 900,
+      "height": 300,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e3"
+    },
+    {
+      "type": "rectangle",
+      "x": 12,
+      "y": 36,
+      "width": 136,
+      "height": 276,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "id": "e4",
+      "label": {
+        "text": "사이드바\n\n문의 관리\n  문의함\n  폼 관리\n ▸ 응대 설정",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "text",
+      "x": 160,
+      "y": 26,
+      "text": "응대 설정",
+      "fontSize": 18,
+      "id": "e5"
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 48,
+      "width": 720,
+      "height": 32,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "id": "e6",
+      "label": {
+        "text": "Tabs ?tab=   [공통]  문의 분류  브랜드별 응대",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 98,
+      "width": 728,
+      "height": 48,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e7",
+      "label": {
+        "text": "① AI 사용 — Switch ON\nAI 초안·요약·보충 질문. 끄면 알림만 오고 답장은 템플릿으로 작성해요",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 154,
+      "width": 728,
+      "height": 40,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e8",
+      "label": {
+        "text": "② 원문 보관 기간 — Select [3개월 · 6개월 · 12개월 ▾]  (지나면 본문·연락처 자동 삭제)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 202,
+      "width": 728,
+      "height": 40,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e9",
+      "label": {
+        "text": "③ 문의 알림 Slack 채널 — Select [#문의-알림 ▾]  (미지정 시 승인 채널로 대신)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 250,
+      "width": 500,
+      "height": 50,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e10",
+      "label": {
+        "text": "④ Alert 주의: Slack이 설치되지 않았어요. 알림 없이 문의함에서만 확인돼요. [설정 > 연동으로 이동]",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 780,
+      "y": 260,
+      "width": 108,
+      "height": 32,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e11",
+      "label": {
+        "text": "[저장] Button",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "text",
+      "x": 0,
+      "y": 360,
+      "text": "안 A-2  ?tab=categories",
+      "fontSize": 13,
+      "id": "e12"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 384,
+      "width": 900,
+      "height": 290,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e13"
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 408,
+      "width": 720,
+      "height": 32,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "id": "e14",
+      "label": {
+        "text": "Tabs ?tab=   공통  [문의 분류]  브랜드별 응대",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 458,
+      "width": 728,
+      "height": 40,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e15",
+      "label": {
+        "text": "⑤ 견적·제작 — Input     사용 Switch ON",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 504,
+      "width": 728,
+      "height": 40,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e16",
+      "label": {
+        "text": "    샘플 — Input     사용 Switch ON",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 550,
+      "width": 728,
+      "height": 40,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e17",
+      "label": {
+        "text": "    주문·결제 · 배송 · 교환·환불 · 기타 … (같은 행 반복)     기타 Switch 항상 ON",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 596,
+      "width": 200,
+      "height": 34,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "id": "e18",
+      "label": {
+        "text": "⑥ [+ 분류 추가] Button outline",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 380,
+      "y": 596,
+      "width": 508,
+      "height": 50,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e19",
+      "label": {
+        "text": "삭제 없음 — 끄면 새 문의에서만 빠지고 이미 붙은 분류는 유지 · '기타'는 끌 수 없음 · AI 꺼짐 시 담당자가 직접 선택",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "text",
+      "x": 0,
+      "y": 700,
+      "text": "안 A-3  ?tab=brand",
+      "fontSize": 13,
+      "id": "e20"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 724,
+      "width": 900,
+      "height": 500,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e21"
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 748,
+      "width": 720,
+      "height": 32,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "id": "e22",
+      "label": {
+        "text": "Tabs ?tab=   공통  문의 분류  [브랜드별 응대]",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 798,
+      "width": 300,
+      "height": 36,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e23",
+      "label": {
+        "text": "⑦ 브랜드 — Select [미닝랩 ▾]  (공통 · 미닝랩 · 크림드 · 에이엠엘)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 470,
+      "y": 798,
+      "width": 418,
+      "height": 36,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e24",
+      "label": {
+        "text": "브랜드 설정이 없으면 '공통' 설정 사용 · [+ 브랜드 추가]",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 844,
+      "width": 728,
+      "height": 120,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e25",
+      "label": {
+        "text": "⑧ 응대 지식 — Textarea (마크다운)\n## 견적\n- 최소 수량 100개, 로고 인쇄는 1색 기준 …\n## 납기\n- 주문 확정 후 영업일 기준 …",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 972,
+      "width": 728,
+      "height": 150,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e26",
+      "label": {
+        "text": "⑨ 필요 정보 목록 — 고객에게 보충 질문으로 보여요 (최대 3개만 골라서 물어봐요)\n종류 Input | 항목 이름 Input | 고객에게 보일 질문 문구 Input | ✕\n납기 | 희망 납기 | 희망 납기일이 언제인가요?\n수량 | 희망 수량 | 필요한 수량을 알려 주세요\n[+ 항목 추가] Button outline",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 160,
+      "y": 1130,
+      "width": 358,
+      "height": 52,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e27",
+      "label": {
+        "text": "⑩ 답장 템플릿 — Textarea (마크다운)\n안녕하세요, 미닝랩입니다…",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 530,
+      "y": 1130,
+      "width": 250,
+      "height": 52,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e28",
+      "label": {
+        "text": "⑪ 서명 — Textarea\n미닝랩 드림",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 790,
+      "y": 1140,
+      "width": 98,
+      "height": 32,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e29",
+      "label": {
+        "text": "[저장]",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "text",
+      "x": 960,
+      "y": 0,
+      "text": "안 B  한 페이지 섹션 (버린 후보)",
+      "fontSize": 13,
+      "id": "e30"
+    },
+    {
+      "type": "rectangle",
+      "x": 960,
+      "y": 24,
+      "width": 520,
+      "height": 640,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e31"
+    },
+    {
+      "type": "rectangle",
+      "x": 972,
+      "y": 36,
+      "width": 496,
+      "height": 56,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e32",
+      "label": {
+        "text": "공통 설정 — AI Switch · 원문 보관 Select · Slack 채널 Select · Alert",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 972,
+      "y": 100,
+      "width": 496,
+      "height": 80,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e33",
+      "label": {
+        "text": "문의 분류 — 이름 Input · 사용 Switch 행 6개 · [+ 추가]",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 972,
+      "y": 188,
+      "width": 496,
+      "height": 420,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e34",
+      "label": {
+        "text": "브랜드별 응대 — Select · 응대 지식 Textarea · 필요 정보 행 · 템플릿 · 서명 (세로로 길어짐, 저장 버튼 1개가 화면 밖)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 972,
+      "y": 616,
+      "width": 496,
+      "height": 36,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e35",
+      "label": {
+        "text": "단점: 스크롤이 길고, 브랜드를 바꾸면 위 공통 설정까지 한 저장 단위로 섞임",
+        "fontSize": 10
+      }
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

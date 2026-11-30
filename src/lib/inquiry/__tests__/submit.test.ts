@@ -55,6 +55,17 @@ jest.mock('@/lib/prisma', () => {
   return {
     prisma: {
       inquiryForm: { findUnique: async () => mockState.form },
+      inquiryBrandSetting: {
+        findMany: async () => [
+          {
+            brandId: 'brand-1',
+            knowledgeMd: '',
+            requiredInfo: [
+              { id: 'ri_a', kind: 'quantity', label: '수량', publicQuestion: '수량은요?' },
+            ],
+          },
+        ],
+      },
       deckInstance: { findUnique: async () => ({ isActive: mockState.deckActive }) },
       $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
     },
@@ -132,6 +143,24 @@ describe('저장 결정', () => {
       direction: 'INBOUND',
       bodyText: '견적 문의드립니다.',
     })
+  })
+
+  it('보충 질문 답 — 알 수 없는 id·중복·빈 답은 버리고 aiMeta.followup 에 저장', async () => {
+    await submit({
+      followup: [
+        { id: 'ri_a', answer: '500개' },
+        { id: 'ri_a', answer: '중복' },
+        { id: 'evil', answer: 'x' },
+      ],
+    })
+    expect((mockState.messages[0]!.aiMeta as { followup?: unknown }).followup).toEqual([
+      { id: 'ri_a', label: '수량', question: '수량은요?', answer: '500개' },
+    ])
+  })
+
+  it('스팸 의심 건은 보충 질문 답을 저장하지 않는다', async () => {
+    await submit({ website: 'x', followup: [{ id: 'ri_a', answer: '500개' }] })
+    expect(mockState.messages[0]!.aiMeta).toEqual({})
   })
 
   it('클라이언트가 보낸 spaceId·brandId 는 무시한다', async () => {

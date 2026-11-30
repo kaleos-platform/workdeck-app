@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Search } from 'lucide-react'
+import { AlertTriangle, Search } from 'lucide-react'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -22,7 +24,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { getInquiryConversationPath } from '@/lib/deck-routes'
+import {
+  INQUIRY_SETTINGS_PATH,
+  SETTINGS_INTEGRATIONS_PATH,
+  getInquiryConversationPath,
+} from '@/lib/deck-routes'
 import {
   INQUIRY_STATUS_TABS,
   InquiryStatusBadge,
@@ -42,6 +48,16 @@ type Row = {
   preview: string | null
   name: string | null
   company: string | null
+  triageState?: 'PENDING' | 'DONE' | 'FAILED'
+  draftExpired?: boolean
+}
+
+type SettingsInfo = {
+  aiEnabled: boolean
+  slackInstalled: boolean
+  inquiryChannel: { channelId: string } | null
+  approvalsChannel: { channelId: string } | null
+  categories?: { key: string; label: string }[]
 }
 
 type ListResponse = {
@@ -72,6 +88,7 @@ export function InquiryInbox() {
   const [search, setSearch] = useState(q)
   const [result, setResult] = useState<{ key: string; data: ListResponse | null } | null>(null)
   const [brands, setBrands] = useState<{ id: string; name: string }[]>([])
+  const [info, setInfo] = useState<SettingsInfo | null>(null)
 
   const setParam = useCallback(
     (patch: Record<string, string | null>) => {
@@ -101,11 +118,20 @@ export function InquiryInbox() {
       .catch(() => setBrands([]))
   }, [])
 
+  useEffect(() => {
+    fetch('/api/d/inquiry/settings')
+      .then((r) => (r.ok ? (r.json() as Promise<SettingsInfo>) : null))
+      .then(setInfo)
+      .catch(() => setInfo(null))
+  }, [])
+
   const query = new URLSearchParams({ status, page: String(page), pageSize: String(PAGE_SIZE) })
   if (brandId !== ALL) query.set('brandId', brandId)
   if (category !== ALL) query.set('category', category)
   if (q) query.set('q', q)
   const queryString = query.toString()
+  // 분류는 key 로 저장된다 — 표시는 설정의 이름으로(비활성 분류도 이름 유지)
+  const categoryLabel = (key: string) => info?.categories?.find((c) => c.key === key)?.label ?? key
 
   useEffect(() => {
     let alive = true
@@ -125,8 +151,42 @@ export function InquiryInbox() {
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1
   const isSpamTab = status === 'SPAM_SUSPECTED'
 
+  const slackProblem = info
+    ? !info.slackInstalled
+      ? 'Slack이 연결되어 있지 않아 새 문의 알림이 오지 않습니다.'
+      : !info.inquiryChannel && !info.approvalsChannel
+        ? 'Slack 알림 채널이 정해지지 않아 새 문의 알림이 오지 않습니다.'
+        : null
+    : null
+
   return (
     <div className="space-y-3">
+      {slackProblem && (
+        <Alert>
+          <AlertTriangle aria-hidden />
+          <AlertDescription>
+            <span>
+              {slackProblem}{' '}
+              <Link href={INQUIRY_SETTINGS_PATH} className="underline underline-offset-2">
+                응대 설정
+              </Link>
+              {!info?.slackInstalled && (
+                <>
+                  {' · '}
+                  <Link href={SETTINGS_INTEGRATIONS_PATH} className="underline underline-offset-2">
+                    Slack 연결하기
+                  </Link>
+                </>
+              )}
+            </span>
+          </AlertDescription>
+        </Alert>
+      )}
+      {info && !info.aiEnabled && (
+        <p className="text-sm text-muted-foreground">
+          AI 사용이 꺼져 있어 답장 초안은 직접 작성합니다.
+        </p>
+      )}
       <Tabs value={status} onValueChange={(v) => setParam({ status: v })}>
         <TabsList className="w-full max-w-full justify-start overflow-x-auto">
           {INQUIRY_STATUS_TABS.map((t) => (
@@ -163,7 +223,7 @@ export function InquiryInbox() {
             <SelectItem value={NONE}>미분류</SelectItem>
             {(data?.categories ?? []).map((c) => (
               <SelectItem key={c} value={c}>
-                {c}
+                {categoryLabel(c)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -192,7 +252,7 @@ export function InquiryInbox() {
               <TableHead className="w-28">분류</TableHead>
               <TableHead className="w-44">이름 · 회사</TableHead>
               <TableHead>{isSpamTab ? '걸린 이유' : '요약'}</TableHead>
-              <TableHead className="w-28">상태</TableHead>
+              <TableHead className="w-40">상태</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -229,7 +289,7 @@ export function InquiryInbox() {
                   </TableCell>
                   <TableCell className="truncate">{row.brand?.name ?? '-'}</TableCell>
                   <TableCell className="truncate text-muted-foreground">
-                    {row.category ?? '미분류'}
+                    {row.category ? categoryLabel(row.category) : '미분류'}
                   </TableCell>
                   <TableCell className="truncate">
                     {row.name ?? '-'}
@@ -246,7 +306,18 @@ export function InquiryInbox() {
                     </Link>
                   </TableCell>
                   <TableCell>
-                    <InquiryStatusBadge status={row.status} />
+                    <div className="flex flex-wrap gap-1">
+                      <InquiryStatusBadge status={row.status} />
+                      {row.triageState === 'FAILED' && (
+                        <Badge
+                          variant="outline"
+                          className="border-red-200 text-red-700 dark:text-red-400"
+                        >
+                          분석 실패
+                        </Badge>
+                      )}
+                      {row.draftExpired && <Badge variant="secondary">초안 만료</Badge>}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
