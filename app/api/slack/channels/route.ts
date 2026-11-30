@@ -2,9 +2,9 @@
  * /api/slack/channels — Space의 Slack 설치·용도별 채널 현황 관리(전부 ADMIN).
  *   GET    — 설치 여부 + 등록된 채널 목록(전체 kind, 필터 없음).
  *   POST   — { channelId, channelName?, kind? } 용도 채널 등록. kind는
- *            "approvals"(기본)|"notifications"(Space당 1개, 교체)|"agent"(여러 개, 추가). 설치 없으면 404.
+ *            "approvals"(기본)|"notifications"|"inquiry"(문의 관리 알림, Space당 1개, 교체)|"agent"(여러 개, 추가). 설치 없으면 404.
  *            같은 Slack team의 다른 Space가 등록한 채널이면 409(registerSpaceChannel).
- *   DELETE — ?kind=approvals|notifications 채널 제거(기본 approvals).
+ *   DELETE — ?kind=approvals|notifications|inquiry 채널 제거(기본 approvals).
  *            ?kind=agent&channelId=C… 에이전트 채널 하나 제거(없으면 404).
  */
 import { NextRequest, NextResponse } from 'next/server'
@@ -15,9 +15,9 @@ import { AGENT_CHANNEL_KIND, registerSpaceChannel } from '@/lib/slack/tenant'
 
 export const runtime = 'nodejs'
 
-type ChannelKind = 'approvals' | 'notifications' | typeof AGENT_CHANNEL_KIND
-const VALID_KINDS: ChannelKind[] = ['approvals', 'notifications', AGENT_CHANNEL_KIND]
-const KIND_ERROR = 'kind는 approvals, notifications, agent만 허용됩니다'
+type ChannelKind = 'approvals' | 'notifications' | 'inquiry' | typeof AGENT_CHANNEL_KIND
+const VALID_KINDS: ChannelKind[] = ['approvals', 'notifications', 'inquiry', AGENT_CHANNEL_KIND]
+const KIND_ERROR = 'kind는 approvals, notifications, inquiry, agent만 허용됩니다'
 
 function parseKind(raw: string | null): ChannelKind | null {
   if (!raw) return 'approvals'

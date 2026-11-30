@@ -1,0 +1,182 @@
+/** @jest-environment node */
+import {
+  reopenConversation,
+  resolveWithoutReply,
+  sendWebReply,
+  SLACK_ALREADY_APPROVED,
+} from '../conversation-ops'
+
+const p = {
+  inquiryConversation: { findFirst: jest.fn(), updateMany: jest.fn() },
+  inquiryMessage: { findMany: jest.fn(), create: jest.fn(), findFirst: jest.fn(async () => null) },
+  agentPendingAction: { findMany: jest.fn() },
+  $transaction: jest.fn(),
+}
+jest.mock('@/lib/prisma', () => ({
+  get prisma() {
+    return p
+  },
+}))
+const decide = jest.fn()
+jest.mock('@/lib/agent/actions/decide', () => ({
+  decideAction: (...a: unknown[]) => decide(...a),
+}))
+const propose = jest.fn()
+jest.mock('../reply', () => ({ proposeInquiryReply: (...a: unknown[]) => propose(...a) }))
+jest.mock('../brand-setting', () => ({
+  loadBrandSetting: async () => ({ knowledgeMd: '단가 1,000원', requiredInfo: [] }),
+}))
+jest.mock('../ai-triage', () => ({
+  findUnsupportedFigures: jest.requireActual('../ai-triage').findUnsupportedFigures,
+  findUnsupportedLinks: jest.requireActual('../ai-triage').findUnsupportedLinks,
+  linkKnowledgeOf: jest.requireActual('../ai-triage').linkKnowledgeOf,
+}))
+
+const rejected = { status: 200, outcome: { ok: false, status: 'REJECTED' } }
+const conflict = { status: 409, outcome: { ok: false, status: 'CONFLICT', message: 'x' } }
+
+function setConv(over = {}) {
+  p.inquiryConversation.findFirst.mockResolvedValue({
+    status: 'DRAFT_READY',
+    sendState: 'IDLE',
+    brandId: 'b1',
+    rawPurgedAt: null,
+    ...over,
+  })
+}
+function setPending(ids: string[]) {
+  p.inquiryMessage.findMany.mockResolvedValue(ids.map((id) => ({ pendingActionId: id })))
+  p.agentPendingAction.findMany.mockResolvedValue(ids.map((id) => ({ id })))
+}
+
+beforeEach(() => {
+  jest.resetAllMocks()
+  p.inquiryConversation.updateMany.mockResolvedValue({ count: 1 })
+  p.$transaction.mockImplementation(async (fn: (t: typeof p) => unknown) => fn(p))
+  p.inquiryMessage.create.mockResolvedValue({ id: 'm-new' })
+  setConv()
+  setPending([])
+})
+
+describe('웹 수정 발송 — 링크 경고', () => {
+  test('근거 없는 URL 은 missingInfo 에 담기지만 웹 발송(webReviewed 승인)은 막히지 않는다', async () => {
+    propose.mockResolvedValue({ actionId: 'a-new' })
+    decide.mockResolvedValueOnce({ status: 200, outcome: { ok: true, status: 'EXECUTED' } })
+    const r = await sendWebReply('s1', 'c1', 'u1', '자세한 내용은 https://evil.example 참고')
+    const data = p.inquiryMessage.create.mock.calls[0]![0].data
+    expect(data.aiMeta.missingInfo).toEqual(['근거 없는 링크: https://evil.example'])
+    expect(decide).toHaveBeenCalledWith('u1', 'a-new', 'approve', { webReviewed: true })
+    expect(r).toMatchObject({ ok: true, outcome: 'SENT' })
+  })
+})
+
+describe('웹 수정 발송(supersede)', () => {
+  test('기존 action 거절 실패 → 409, 새 메시지·action 없음', async () => {
+    setPending(['a-old'])
+    decide.mockResolvedValue(conflict)
+    const r = await sendWebReply('s1', 'c1', 'u1', '답장 본문')
+    expect(r).toEqual({ ok: false, status: 409, message: SLACK_ALREADY_APPROVED })
+    expect(p.inquiryMessage.create).not.toHaveBeenCalled()
+    expect(propose).not.toHaveBeenCalled()
+    expect(decide).toHaveBeenCalledTimes(1)
+  })
+
+  test('성공 → 기존 REJECTED 호출·새 메시지(본문 그대로, source web)·새 action·webReviewed 승인', async () => {
+    setPending(['a-old'])
+    decide.mockResolvedValueOnce(rejected)
+    propose.mockResolvedValue({ actionId: 'a-new' })
+    decide.mockResolvedValueOnce({
+      status: 200,
+      outcome: { ok: false, status: 'FAILED', error: '발송 채널 미연결' },
+    })
+    const r = await sendWebReply('s1', 'c1', 'u1', '단가는 2,500원입니다')
+    expect(decide).toHaveBeenNthCalledWith(1, 'u1', 'a-old', 'reject')
+    const data = p.inquiryMessage.create.mock.calls[0]![0].data
+    expect(data.bodyText).toBe('단가는 2,500원입니다')
+    expect(data.direction).toBe('OUTBOUND_DRAFT')
+    expect(data.createdBy).toBe('u1')
+    expect(data.aiMeta.source).toBe('web')
+    expect(data.aiMeta.missingInfo).toEqual(['근거 없는 수치: 2,500원'])
+    expect(propose).toHaveBeenCalledWith(
+      expect.objectContaining({
+        messageId: 'm-new',
+        source: 'WEB',
+        requesterUserId: 'u1',
+        actor: { type: 'user', id: 'u1' },
+        // 곧바로 웹 승인되므로 Slack 승인 카드는 만들지 않는다
+        skipNotify: true,
+      })
+    )
+    expect(decide).toHaveBeenNthCalledWith(2, 'u1', 'a-new', 'approve', { webReviewed: true })
+    expect(r).toEqual({
+      ok: true,
+      outcome: 'FAILED',
+      message: '발송 채널 미연결',
+      actionId: 'a-new',
+    })
+  })
+
+  test.each([
+    ['REPLIED', 'IDLE'],
+    ['RESOLVED_NO_REPLY', 'IDLE'],
+    ['SPAM_SUSPECTED', 'IDLE'],
+    ['NEEDS_REPLY', 'SENDING'],
+    ['NEEDS_REPLY', 'UNKNOWN'],
+  ])('%s/%s 는 거부 — 아무것도 만들지 않음', async (status, sendState) => {
+    setConv({ status, sendState })
+    const r = await sendWebReply('s1', 'c1', 'u1', 'x')
+    expect(r.ok).toBe(false)
+    expect(decide).not.toHaveBeenCalled()
+    expect(p.inquiryMessage.create).not.toHaveBeenCalled()
+  })
+})
+
+describe('다시 열기·완료', () => {
+  test('reopen — replyCycle+1·게이트 초기화·NEEDS_REPLY, 이전 PENDING action 거절', async () => {
+    setPending(['a-prev'])
+    decide.mockResolvedValue(rejected)
+    const r = await reopenConversation('s1', 'c1', 'u1')
+    expect(r).toEqual({ ok: true })
+    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        id: 'c1',
+        spaceId: 's1',
+        status: { in: ['REPLIED', 'RESOLVED_NO_REPLY'] },
+      }),
+      data: {
+        replyCycle: { increment: 1 },
+        sendState: 'IDLE',
+        sendLockActionId: null,
+        status: 'NEEDS_REPLY',
+      },
+    })
+    expect(decide).toHaveBeenCalledWith('u1', 'a-prev', 'reject')
+  })
+
+  test('reopen — 조건 불일치(0건)는 409, 거절 호출 없음', async () => {
+    p.inquiryConversation.updateMany.mockResolvedValue({ count: 0 })
+    const r = await reopenConversation('s1', 'c1', 'u1')
+    expect(r.ok).toBe(false)
+    expect(decide).not.toHaveBeenCalled()
+  })
+
+  test('resolve — SENDING/UNKNOWN 거부, 거절 실패 시 409', async () => {
+    setConv({ sendState: 'UNKNOWN' })
+    expect((await resolveWithoutReply('s1', 'c1', 'u1', '전화로 처리')).ok).toBe(false)
+    setConv()
+    setPending(['a1'])
+    decide.mockResolvedValue(conflict)
+    const r = await resolveWithoutReply('s1', 'c1', 'u1', '전화로 처리')
+    expect(r).toEqual({ ok: false, status: 409, message: SLACK_ALREADY_APPROVED })
+    expect(p.inquiryConversation.updateMany).not.toHaveBeenCalled()
+  })
+
+  test('resolve — 성공 시 RESOLVED_NO_REPLY·메모·lastHandledAt', async () => {
+    const r = await resolveWithoutReply('s1', 'c1', 'u1', '전화로 처리')
+    expect(r).toEqual({ ok: true })
+    const data = p.inquiryConversation.updateMany.mock.calls[0]![0].data
+    expect(data.status).toBe('RESOLVED_NO_REPLY')
+    expect(data.resolvedNote).toBe('전화로 처리')
+    expect(data.lastHandledAt).toBeInstanceOf(Date)
+  })
+})

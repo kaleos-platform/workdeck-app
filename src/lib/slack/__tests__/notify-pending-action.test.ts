@@ -1,6 +1,9 @@
-// @jest-environment node
+/** @jest-environment node */
 import { notifyPendingAction } from '../notify-pending-action'
+import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
+import { __registerActionForTest } from '@/lib/agent/actions/registry'
+import type { ActionDefinition } from '@/lib/agent/actions/types'
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
@@ -49,7 +52,10 @@ describe('notifyPendingAction — 실패 흡수', () => {
     const fetchMock = jest.fn()
     global.fetch = fetchMock as unknown as typeof fetch
 
-    await expect(notifyPendingAction('act-1')).resolves.toBeUndefined()
+    await expect(notifyPendingAction('act-1')).resolves.toEqual({
+      ok: false,
+      reason: 'no_installation',
+    })
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -66,7 +72,7 @@ describe('notifyPendingAction — 실패 흡수', () => {
 
     global.fetch = jest.fn().mockRejectedValue(new Error('network down')) as unknown as typeof fetch
 
-    await expect(notifyPendingAction('act-1')).resolves.toBeUndefined()
+    await expect(notifyPendingAction('act-1')).resolves.toEqual({ ok: false, reason: 'error' })
     expect(mockPrisma.agentPendingAction.update).not.toHaveBeenCalled()
   })
 
@@ -173,8 +179,204 @@ describe('notifyPendingAction — 실패 흡수', () => {
 
   test('액션 없음 → 조용히 반환', async () => {
     mockPrisma.agentPendingAction.findUnique.mockResolvedValue(null)
-    await expect(notifyPendingAction('missing')).resolves.toBeUndefined()
+    await expect(notifyPendingAction('missing')).resolves.toEqual({
+      ok: false,
+      reason: 'not_found',
+    })
     expect(mockPrisma.slackInstallation.findUnique).not.toHaveBeenCalled()
+  })
+})
+
+describe('notifyPendingAction — 반환값·reviewUrl·slackChannelKind', () => {
+  const originalFetch = global.fetch
+  const okFetch = () =>
+    jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true, ts: '1.1', channel: 'C123' }),
+    })
+  const actionsOf = (fetchMock: jest.Mock) => {
+    const blocks = JSON.parse(String(fetchMock.mock.calls[0][1].body)).blocks as Array<{
+      type: string
+      elements?: Array<{ action_id: string; url?: string }>
+    }>
+    return blocks.find((b) => b.type === 'actions')!.elements!
+  }
+  beforeEach(() => {
+    jest.clearAllMocks()
+    process.env.ENCRYPTION_KEY = '0'.repeat(64)
+    mockPrisma.slackInstallation.findUnique.mockResolvedValue({
+      botToken: encryptForTest('xoxb-fake'),
+      botTokenIv: TEST_IV,
+    })
+  })
+  afterAll(() => {
+    global.fetch = originalFetch
+  })
+
+  test('두 필드 없는 기존 액션: 채널은 approvals 한 번만 조회, 버튼은 승인·거부·웹에서 보기뿐', async () => {
+    mockPrisma.agentPendingAction.findUnique.mockResolvedValue(baseAction)
+    mockPrisma.spaceSlackChannel.findFirst.mockResolvedValue({ channelId: 'C123' })
+    const fetchMock = okFetch()
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    const res = await notifyPendingAction('act-1')
+    expect(res).toEqual({ ok: true, channelId: 'C123', ts: '1.1' })
+    expect(mockPrisma.spaceSlackChannel.findFirst).toHaveBeenCalledTimes(1)
+    expect(mockPrisma.spaceSlackChannel.findFirst.mock.calls[0][0].where).toEqual({
+      spaceId: 'space-1',
+      kind: 'approvals',
+    })
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body)).channel).toBe('C123')
+    expect(actionsOf(fetchMock).map((e) => e.action_id)).toEqual([
+      'agent_action_approve',
+      'agent_action_reject',
+      'agent_action_open_web',
+    ])
+  })
+
+  describe('reviewUrl·slackChannelKind 정의', () => {
+    const inquiryAction = {
+      ...baseAction,
+      deckKey: 'inquiry',
+      actionType: 'test.notify.hints',
+      payload: { conversationId: 'c1' },
+    }
+    let unregister: () => void
+    beforeEach(() => {
+      unregister = __registerActionForTest({
+        actionType: 'test.notify.hints',
+        deckKey: 'inquiry',
+        title: 't',
+        paramsSchema: z.object({ conversationId: z.string() }),
+        requiredRole: 'MEMBER',
+        scope: 'inquiry:write',
+        slackChannelKind: 'inquiry',
+        reviewUrl: (p: { conversationId: string }) => `/d/inquiry/c/${p.conversationId}`,
+        execute: async () => null,
+      } as unknown as ActionDefinition)
+      mockPrisma.agentPendingAction.findUnique.mockResolvedValue(inquiryAction)
+    })
+    afterEach(() => unregister())
+
+    test('reviewUrl 값이 나오면 웹 버튼이 그 화면으로 가고(버튼 1개) inquiry 채널로 간다', async () => {
+      mockPrisma.spaceSlackChannel.findFirst.mockImplementation(
+        async ({ where }: { where: { kind: string } }) =>
+          where.kind === 'inquiry' ? { channelId: 'CINQ' } : { channelId: 'CAPP' }
+      )
+      const fetchMock = okFetch()
+      global.fetch = fetchMock as unknown as typeof fetch
+
+      await notifyPendingAction('act-1')
+      expect(JSON.parse(String(fetchMock.mock.calls[0][1].body)).channel).toBe('CINQ')
+      const links = actionsOf(fetchMock).filter((e) => typeof e.url === 'string')
+      expect(links).toHaveLength(1)
+      expect(links[0]!.url).toContain('/d/inquiry/c/c1')
+    })
+
+    test('inquiry 채널이 없으면 approvals 로 폴백', async () => {
+      mockPrisma.spaceSlackChannel.findFirst.mockImplementation(
+        async ({ where }: { where: { kind: string } }) =>
+          where.kind === 'approvals' ? { channelId: 'CAPP' } : null
+      )
+      const fetchMock = okFetch()
+      global.fetch = fetchMock as unknown as typeof fetch
+
+      await notifyPendingAction('act-1')
+      expect(JSON.parse(String(fetchMock.mock.calls[0][1].body)).channel).toBe('CAPP')
+    })
+  })
+
+  test('실패 reason: no_channel · post_failed', async () => {
+    mockPrisma.agentPendingAction.findUnique.mockResolvedValue(baseAction)
+    mockPrisma.spaceSlackChannel.findFirst.mockResolvedValue(null)
+    await expect(notifyPendingAction('act-1')).resolves.toEqual({
+      ok: false,
+      reason: 'no_channel',
+    })
+
+    mockPrisma.spaceSlackChannel.findFirst.mockResolvedValue({ channelId: 'C123' })
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: false, error: 'channel_not_found' }),
+    }) as unknown as typeof fetch
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    await expect(notifyPendingAction('act-1')).resolves.toEqual({
+      ok: false,
+      reason: 'post_failed',
+    })
+  })
+})
+
+describe('notifyPendingAction — slackDetailBlocks', () => {
+  const originalFetch = global.fetch
+  const detail = jest.fn()
+  let unregister: () => void
+  const blocksOf = (fetchMock: jest.Mock) =>
+    JSON.parse(String(fetchMock.mock.calls[0][1].body)).blocks as Array<{
+      type: string
+      text?: { text: string }
+      elements?: Array<{ action_id: string; url?: string }>
+    }>
+  beforeEach(() => {
+    jest.clearAllMocks()
+    process.env.ENCRYPTION_KEY = '0'.repeat(64)
+    mockPrisma.slackInstallation.findUnique.mockResolvedValue({
+      botToken: encryptForTest('xoxb-fake'),
+      botTokenIv: TEST_IV,
+    })
+    mockPrisma.spaceSlackChannel.findFirst.mockResolvedValue({ channelId: 'C123' })
+    mockPrisma.agentPendingAction.findUnique.mockResolvedValue({
+      ...baseAction,
+      actionType: 'test.notify.detail',
+      payload: { conversationId: 'c1' },
+    })
+    unregister = __registerActionForTest({
+      actionType: 'test.notify.detail',
+      deckKey: 'finance',
+      title: 't',
+      paramsSchema: z.object({ conversationId: z.string() }),
+      requiredRole: 'MEMBER',
+      scope: 'inquiry:write',
+      reviewUrl: (p: { conversationId: string }) => `/d/inquiry/c/${p.conversationId}`,
+      slackDetailBlocks: (...a: unknown[]) => detail(...a),
+      execute: async () => null,
+    } as unknown as ActionDefinition)
+  })
+  afterEach(() => unregister())
+  afterAll(() => {
+    global.fetch = originalFetch
+  })
+  const okFetch = () => {
+    const f = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true, ts: '1.1', channel: 'C123' }),
+    })
+    global.fetch = f as unknown as typeof fetch
+    return f
+  }
+
+  test('상세 블록이 있으면 "요청 파라미터" 대신 쓰고, 웹에서 보기는 reviewPath 로 간다', async () => {
+    detail.mockResolvedValue([{ type: 'section', text: { type: 'mrkdwn', text: '초안 전문' } }])
+    const f = okFetch()
+    await notifyPendingAction('act-1')
+    expect(detail).toHaveBeenCalledWith({ conversationId: 'c1' }, { spaceId: 'space-1' })
+    const blocks = blocksOf(f)
+    expect(blocks.some((b) => b.text?.text === '초안 전문')).toBe(true)
+    expect(blocks.some((b) => b.text?.text.includes('요청 파라미터'))).toBe(false)
+    const web = blocks
+      .find((b) => b.type === 'actions')!
+      .elements!.find((e) => e.action_id === 'agent_action_open_web')!
+    expect(web.url).toContain('/d/inquiry/c/c1')
+  })
+
+  test.each([
+    ['null', () => detail.mockResolvedValue(null)],
+    ['예외', () => detail.mockRejectedValue(new Error('x'))],
+  ])('상세 블록이 %s 이면 기존 "요청 파라미터" 블록', async (_n, arrange) => {
+    arrange()
+    const f = okFetch()
+    await notifyPendingAction('act-1')
+    expect(blocksOf(f).some((b) => b.text?.text.includes('요청 파라미터'))).toBe(true)
   })
 })
 

@@ -295,7 +295,7 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
     if (auto.result) return auto.result
     // 신규 생성 경로에서만 Slack 알림(멱등·경합 패자 경로는 제외 — 중복 알림 방지).
     // notify 내부가 전부 try/catch + 타임아웃이라 await해도 액션 생성을 막지 않는다.
-    await notifyPendingAction(action.id)
+    if (!draft.skipNotify) await notifyPendingAction(action.id)
     return {
       ...toResult(action),
       ...(auto.skipped ? { autoExecuteSkipped: auto.skipped } : {}),

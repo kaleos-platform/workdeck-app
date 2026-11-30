@@ -74,6 +74,14 @@ beforeEach(() => {
   target.mockResolvedValue({ botToken: 't', botTokenIv: 'i', channelId: 'C1' })
 })
 
+test('skipNotify 면 Slack 승인 알림을 보내지 않고, 아니면 보낸다', async () => {
+  p.agentPendingAction.create.mockResolvedValue({ id: 'a1', spaceId: 'sp1', expiresAt })
+  await createPendingAction({ ...draft, actionType: 'ext.action', skipNotify: true })
+  expect(notify).not.toHaveBeenCalled()
+  await createPendingAction({ ...draft, actionType: 'ext.action' })
+  expect(notify).toHaveBeenCalledWith('a1')
+})
+
 test('agent: 쓰기 scope+부여자 → 부여자로 승인·실행, executed + resultUrl, 실행 알림만 보낸다', async () => {
   approve.mockResolvedValue({ ok: true, status: 'EXECUTED', result: { planId: 'pl1' } })
   const res = await createPendingAction(draft)

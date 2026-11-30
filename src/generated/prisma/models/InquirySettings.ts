@@ -38,6 +38,7 @@ export type InquirySettingsMinAggregateOutputType = {
   id: string | null
   spaceId: string | null
   rawRetentionMonths: number | null
+  aiEnabled: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -46,6 +47,7 @@ export type InquirySettingsMaxAggregateOutputType = {
   id: string | null
   spaceId: string | null
   rawRetentionMonths: number | null
+  aiEnabled: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -55,6 +57,7 @@ export type InquirySettingsCountAggregateOutputType = {
   spaceId: number
   categories: number
   rawRetentionMonths: number
+  aiEnabled: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -73,6 +76,7 @@ export type InquirySettingsMinAggregateInputType = {
   id?: true
   spaceId?: true
   rawRetentionMonths?: true
+  aiEnabled?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -81,6 +85,7 @@ export type InquirySettingsMaxAggregateInputType = {
   id?: true
   spaceId?: true
   rawRetentionMonths?: true
+  aiEnabled?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -90,6 +95,7 @@ export type InquirySettingsCountAggregateInputType = {
   spaceId?: true
   categories?: true
   rawRetentionMonths?: true
+  aiEnabled?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -186,6 +192,7 @@ export type InquirySettingsGroupByOutputType = {
   spaceId: string
   categories: runtime.JsonValue
   rawRetentionMonths: number
+  aiEnabled: boolean
   createdAt: Date
   updatedAt: Date
   _count: InquirySettingsCountAggregateOutputType | null
@@ -218,6 +225,7 @@ export type InquirySettingsWhereInput = {
   spaceId?: Prisma.StringFilter<"InquirySettings"> | string
   categories?: Prisma.JsonFilter<"InquirySettings">
   rawRetentionMonths?: Prisma.IntFilter<"InquirySettings"> | number
+  aiEnabled?: Prisma.BoolFilter<"InquirySettings"> | boolean
   createdAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -228,6 +236,7 @@ export type InquirySettingsOrderByWithRelationInput = {
   spaceId?: Prisma.SortOrder
   categories?: Prisma.SortOrder
   rawRetentionMonths?: Prisma.SortOrder
+  aiEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
@@ -241,6 +250,7 @@ export type InquirySettingsWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.InquirySettingsWhereInput | Prisma.InquirySettingsWhereInput[]
   categories?: Prisma.JsonFilter<"InquirySettings">
   rawRetentionMonths?: Prisma.IntFilter<"InquirySettings"> | number
+  aiEnabled?: Prisma.BoolFilter<"InquirySettings"> | boolean
   createdAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -251,6 +261,7 @@ export type InquirySettingsOrderByWithAggregationInput = {
   spaceId?: Prisma.SortOrder
   categories?: Prisma.SortOrder
   rawRetentionMonths?: Prisma.SortOrder
+  aiEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.InquirySettingsCountOrderByAggregateInput
@@ -268,6 +279,7 @@ export type InquirySettingsScalarWhereWithAggregatesInput = {
   spaceId?: Prisma.StringWithAggregatesFilter<"InquirySettings"> | string
   categories?: Prisma.JsonWithAggregatesFilter<"InquirySettings">
   rawRetentionMonths?: Prisma.IntWithAggregatesFilter<"InquirySettings"> | number
+  aiEnabled?: Prisma.BoolWithAggregatesFilter<"InquirySettings"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InquirySettings"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"InquirySettings"> | Date | string
 }
@@ -276,6 +288,7 @@ export type InquirySettingsCreateInput = {
   id?: string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: number
+  aiEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquirySettingsInput
@@ -286,6 +299,7 @@ export type InquirySettingsUncheckedCreateInput = {
   spaceId: string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: number
+  aiEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -294,6 +308,7 @@ export type InquirySettingsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquirySettingsNestedInput
@@ -304,6 +319,7 @@ export type InquirySettingsUncheckedUpdateInput = {
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -313,6 +329,7 @@ export type InquirySettingsCreateManyInput = {
   spaceId: string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: number
+  aiEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -321,6 +338,7 @@ export type InquirySettingsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -330,6 +348,7 @@ export type InquirySettingsUncheckedUpdateManyInput = {
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -344,6 +363,7 @@ export type InquirySettingsCountOrderByAggregateInput = {
   spaceId?: Prisma.SortOrder
   categories?: Prisma.SortOrder
   rawRetentionMonths?: Prisma.SortOrder
+  aiEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -356,6 +376,7 @@ export type InquirySettingsMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   spaceId?: Prisma.SortOrder
   rawRetentionMonths?: Prisma.SortOrder
+  aiEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -364,6 +385,7 @@ export type InquirySettingsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   spaceId?: Prisma.SortOrder
   rawRetentionMonths?: Prisma.SortOrder
+  aiEnabled?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -408,6 +430,7 @@ export type InquirySettingsCreateWithoutSpaceInput = {
   id?: string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: number
+  aiEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -416,6 +439,7 @@ export type InquirySettingsUncheckedCreateWithoutSpaceInput = {
   id?: string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: number
+  aiEnabled?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -440,6 +464,7 @@ export type InquirySettingsUpdateWithoutSpaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -448,6 +473,7 @@ export type InquirySettingsUncheckedUpdateWithoutSpaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
+  aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -459,6 +485,7 @@ export type InquirySettingsSelect<ExtArgs extends runtime.Types.Extensions.Inter
   spaceId?: boolean
   categories?: boolean
   rawRetentionMonths?: boolean
+  aiEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -469,6 +496,7 @@ export type InquirySettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   spaceId?: boolean
   categories?: boolean
   rawRetentionMonths?: boolean
+  aiEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -479,6 +507,7 @@ export type InquirySettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   spaceId?: boolean
   categories?: boolean
   rawRetentionMonths?: boolean
+  aiEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -489,11 +518,12 @@ export type InquirySettingsSelectScalar = {
   spaceId?: boolean
   categories?: boolean
   rawRetentionMonths?: boolean
+  aiEnabled?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InquirySettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "categories" | "rawRetentionMonths" | "createdAt" | "updatedAt", ExtArgs["result"]["inquirySettings"]>
+export type InquirySettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "categories" | "rawRetentionMonths" | "aiEnabled" | "createdAt" | "updatedAt", ExtArgs["result"]["inquirySettings"]>
 export type InquirySettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
 }
@@ -514,6 +544,7 @@ export type $InquirySettingsPayload<ExtArgs extends runtime.Types.Extensions.Int
     spaceId: string
     categories: runtime.JsonValue
     rawRetentionMonths: number
+    aiEnabled: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["inquirySettings"]>
@@ -944,6 +975,7 @@ export interface InquirySettingsFieldRefs {
   readonly spaceId: Prisma.FieldRef<"InquirySettings", 'String'>
   readonly categories: Prisma.FieldRef<"InquirySettings", 'Json'>
   readonly rawRetentionMonths: Prisma.FieldRef<"InquirySettings", 'Int'>
+  readonly aiEnabled: Prisma.FieldRef<"InquirySettings", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"InquirySettings", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"InquirySettings", 'DateTime'>
 }

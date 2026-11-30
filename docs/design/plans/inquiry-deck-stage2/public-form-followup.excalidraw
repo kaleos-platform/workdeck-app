@@ -1,0 +1,329 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": -30,
+      "text": "공개 폼 보충 질문 단계 — 데스크톱 iframe 폭 900 / 모바일 390 (단계 2)",
+      "fontSize": 16,
+      "id": "e1"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 640,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e2"
+    },
+    {
+      "type": "text",
+      "x": 24,
+      "y": 16,
+      "text": "미닝랩 문의하기",
+      "fontSize": 20,
+      "id": "e3"
+    },
+    {
+      "type": "rectangle",
+      "x": 560,
+      "y": 16,
+      "width": 316,
+      "height": 26,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "id": "e4",
+      "label": {
+        "text": "Progress  1 작성 ─ ② 2 추가 확인(선택)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 24,
+      "y": 56,
+      "width": 852,
+      "height": 64,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e5",
+      "label": {
+        "text": "작성한 문의 (읽기 전용 요약)\n친환경 키트 300개 견적 문의 — 초등학교 환경교육용으로 300개 견적과 납기를 알고 싶습니다…",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 24,
+      "y": 130,
+      "width": 852,
+      "height": 40,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e6",
+      "label": {
+        "text": "① 담당자가 확인하고 싶은 내용이에요 · 최대 3개 · 답하지 않아도 보낼 수 있어요 (Alert 안내문)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 24,
+      "y": 180,
+      "width": 852,
+      "height": 52,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e7",
+      "label": {
+        "text": "질문 1 (담당자가 미리 적은 공개 문구)\n희망 납기일이 언제인가요? — Input",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 24,
+      "y": 240,
+      "width": 852,
+      "height": 52,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e8",
+      "label": {
+        "text": "질문 2\n로고 인쇄가 필요하신가요? — RadioGroup  ◯ 필요  ◯ 필요 없음",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 24,
+      "y": 300,
+      "width": 852,
+      "height": 52,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e9",
+      "label": {
+        "text": "질문 3\n예산 범위가 있으면 알려 주세요 (선택) — Input",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 24,
+      "y": 364,
+      "width": 120,
+      "height": 40,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "id": "e10",
+      "label": {
+        "text": "④ [이전] Button outline",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 676,
+      "y": 364,
+      "width": 200,
+      "height": 40,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e11",
+      "label": {
+        "text": "③ [보내기] Button primary",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "text",
+      "x": 24,
+      "y": 414,
+      "text": "③ 질문에 하나도 답하지 않아도 [보내기] 가능 · [이전]은 작성 화면으로(입력 유지)",
+      "fontSize": 11,
+      "id": "e12"
+    },
+    {
+      "type": "rectangle",
+      "x": 24,
+      "y": 448,
+      "width": 420,
+      "height": 176,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e13",
+      "label": {
+        "text": "⑤ 로딩 상태 (최대 5초)\n[다음] 누르면 버튼 Loader + Skeleton 3줄\n'확인할 내용을 살펴보고 있어요…'\n5초가 지나면 질문 없이 바로 제출\n[건너뛰고 보내기] 링크 항상 표시",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 456,
+      "y": 448,
+      "width": 420,
+      "height": 176,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e14",
+      "label": {
+        "text": "⑥ 질문 없이 바로 제출되는 경우 (화면 안 거침)\n· 필요 정보가 이미 문의에 있음\n· AI 꺼짐 · 오늘 한도 초과 · 5초 초과\n· 본문 20자 미만 → 안내 문구 후 진행\n· 브랜드에 필요 정보 목록 없음\n[다음] → (제출) → 완료 문구 (같은 iframe)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 960,
+      "y": 0,
+      "width": 390,
+      "height": 640,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e15"
+    },
+    {
+      "type": "text",
+      "x": 976,
+      "y": 12,
+      "text": "미닝랩 문의하기 (모바일 390)",
+      "fontSize": 15,
+      "id": "e16"
+    },
+    {
+      "type": "rectangle",
+      "x": 976,
+      "y": 40,
+      "width": 358,
+      "height": 24,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "id": "e17",
+      "label": {
+        "text": "Progress  ② 2 추가 확인(선택)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 976,
+      "y": 72,
+      "width": 358,
+      "height": 44,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e18",
+      "label": {
+        "text": "작성한 문의 요약 (한 줄 말줄임)\n친환경 키트 300개 견적 문의…",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 976,
+      "y": 124,
+      "width": 358,
+      "height": 52,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e19",
+      "label": {
+        "text": "① 담당자가 확인하고 싶은 내용이에요\n최대 3개 · 답하지 않아도 보낼 수 있어요",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 976,
+      "y": 184,
+      "width": 358,
+      "height": 56,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e20",
+      "label": {
+        "text": "희망 납기일이 언제인가요?\nInput 전체 폭",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 976,
+      "y": 248,
+      "width": 358,
+      "height": 56,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e21",
+      "label": {
+        "text": "로고 인쇄가 필요하신가요?\n◯ 필요  ◯ 필요 없음",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 976,
+      "y": 312,
+      "width": 358,
+      "height": 56,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "id": "e22",
+      "label": {
+        "text": "예산 범위가 있으면 알려 주세요\nInput 전체 폭",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 976,
+      "y": 384,
+      "width": 358,
+      "height": 44,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "id": "e23",
+      "label": {
+        "text": "③ [보내기] 전체 폭",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 976,
+      "y": 436,
+      "width": 358,
+      "height": 36,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "id": "e24",
+      "label": {
+        "text": "④ [이전] 텍스트 버튼(전체 폭 ghost)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "x": 976,
+      "y": 484,
+      "width": 358,
+      "height": 140,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "id": "e25",
+      "label": {
+        "text": "⑤ 로딩: 버튼 Loader + Skeleton\n5초 넘으면 질문 없이 제출\n키보드가 올라와도 [보내기] 가 가려지지 않게\n질문 영역만 스크롤",
+        "fontSize": 11
+      }
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

@@ -102,6 +102,7 @@ import {
   RECRUITING_SETTINGS_PATH,
   INQUIRY_INBOX_PATH,
   INQUIRY_FORMS_PATH,
+  INQUIRY_SETTINGS_PATH,
   APPROVALS_PATH,
   SETTINGS_INTEGRATIONS_PATH,
   SETTINGS_ACCOUNT_PATH,
@@ -743,7 +744,6 @@ export function Sidebar({
               </p>
             )}
             <div className="space-y-0.5">
-              {/* 응대 설정은 단계 2(AI·답장)부터 노출 */}
               <RailLink
                 href={INQUIRY_INBOX_PATH}
                 icon={Inbox}
@@ -751,7 +751,8 @@ export function Sidebar({
                 isActive={
                   pathname === INQUIRY_INBOX_PATH ||
                   (pathname.startsWith(`${INQUIRY_INBOX_PATH}/`) &&
-                    !pathname.startsWith(INQUIRY_FORMS_PATH))
+                    !pathname.startsWith(INQUIRY_FORMS_PATH) &&
+                    !pathname.startsWith(INQUIRY_SETTINGS_PATH))
                 }
                 collapsed={collapsed}
                 size="sm"
@@ -763,6 +764,19 @@ export function Sidebar({
                   label="폼 관리"
                   isActive={
                     pathname === INQUIRY_FORMS_PATH || pathname.startsWith(`${INQUIRY_FORMS_PATH}/`)
+                  }
+                  collapsed={collapsed}
+                  size="sm"
+                />
+              )}
+              {canAdmin && (
+                <RailLink
+                  href={INQUIRY_SETTINGS_PATH}
+                  icon={SlidersHorizontal}
+                  label="응대 설정"
+                  isActive={
+                    pathname === INQUIRY_SETTINGS_PATH ||
+                    pathname.startsWith(`${INQUIRY_SETTINGS_PATH}/`)
                   }
                   collapsed={collapsed}
                   size="sm"

@@ -10,7 +10,11 @@ import { prisma } from '@/lib/prisma'
 import { createPendingAction } from '@/lib/agent/actions/create'
 import { expirePendingActions } from '@/lib/agent/actions/execute'
 import { describeActors } from '@/lib/agent/actions/actor-label'
-import { requiredDecisionRole, spendKrwOf } from '@/lib/agent/actions/decision-policy'
+import {
+  requiredDecisionRole,
+  reviewOnlyPath,
+  spendKrwOf,
+} from '@/lib/agent/actions/decision-policy'
 import { maskParams } from '@/lib/agent/audit'
 import type { Actor } from '@/lib/agent/identity/principal'
 import type { AgentActionStatus } from '@/generated/prisma/enums'
@@ -97,6 +101,8 @@ export async function GET(req: NextRequest) {
         ? `${autoLabel(r, agentNames, deciderNames)}${r.notifyError ? ' · 실행 알림 실패' : ''}`
         : labels[i],
       spendKrw: spendKrwOf(r) ?? null,
+      // 전용 확인 화면에서만 승인할 수 있는 액션이면 그 경로(승인 시트가 승인 버튼 대신 링크를 보여 준다)
+      reviewOnlyPath: r.status === 'PENDING' ? reviewOnlyPath(r) : null,
       requiredRole:
         r.status === 'PENDING'
           ? await requiredDecisionRole(r, 'approve', space?.approvalLimitKrw ?? null)
