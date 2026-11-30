@@ -20,3 +20,6 @@ CREATE UNIQUE INDEX "InquirySlackTombstone_channelId_ts_key" ON "InquirySlackTom
 -- AddForeignKey
 ALTER TABLE "InquirySlackTombstone" ADD CONSTRAINT "InquirySlackTombstone_spaceId_fkey" FOREIGN KEY ("spaceId") REFERENCES "Space"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+
+-- Data API 잠금: 신규 테이블은 RLS 를 켠다(정책 없음 = anon/authenticated 접근 0, 서버는 Prisma 직결)
+ALTER TABLE "InquirySlackTombstone" ENABLE ROW LEVEL SECURITY;
