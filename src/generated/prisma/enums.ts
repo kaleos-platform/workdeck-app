@@ -981,3 +981,11 @@ export const InquiryMessageChannel = {
 } as const
 
 export type InquiryMessageChannel = (typeof InquiryMessageChannel)[keyof typeof InquiryMessageChannel]
+
+
+export const TrialNoticeKind = {
+  ENDING_SOON: 'ENDING_SOON',
+  ENDED: 'ENDED'
+} as const
+
+export type TrialNoticeKind = (typeof TrialNoticeKind)[keyof typeof TrialNoticeKind]
