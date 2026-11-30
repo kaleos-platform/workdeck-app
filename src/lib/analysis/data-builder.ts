@@ -77,11 +77,13 @@ export interface AnalysisContext extends AnalysisInput {
 const ROAS_OVERSHOOT_MULT = 1.2
 // 목표 ROAS 대비 심각 미달(즉시 중지 검토)로 보는 비율 (목표의 N배 미만)
 const ROAS_SEVERE_UNDER_MULT = 0.5
+// 목표 ROAS 가 없는 캠페인에 적용하는 손익분기 ROAS(%)
+const BREAKEVEN_ROAS = 100
 
 /**
  * 코드가 결정론적으로 판정 후보를 산출한다. 임계는 사용자 데이터(CampaignTarget)에서
- * 오며, 목표가 없는 캠페인은 ROAS 판정을 내리지 않는다(침묵 — 프롬프트/AI 경로에 위임).
- * AI는 이 후보를 재계산하지 않고 검토·설명·우선순위화한다.
+ * 오며, 목표가 없는 캠페인은 ROAS 100% 미만일 때만 판정한다.
+ * 이 후보가 그대로 제안으로 저장된다(LLM 없음).
  */
 function evaluateSignals(
   campaigns: CampaignSummary[],
@@ -114,13 +116,31 @@ function evaluateSignals(
     })
   }
 
-  // 2) 캠페인 목표 ROAS 대비 실적 (목표가 설정된 캠페인만 — 없으면 판정 보류)
+  // 2) 캠페인 ROAS 판정 (목표 있으면 목표 대비, 없으면 손익분기 대비)
   for (const c of campaigns) {
-    const target = targetMap.get(c.campaignId)
-    // 목표 미설정 또는 ROAS 산출 불가(광고비 0 등) → 결정론 판정 없음
-    if (!target || target.targetRoas == null || c.roas == null) continue
-    const targetRoas = target.targetRoas
+    const targetRoas = targetMap.get(c.campaignId)?.targetRoas ?? null
+    // ROAS 산출 불가(광고비 0 등) → 결정론 판정 없음
+    if (c.roas == null) continue
     const roas = c.roas
+
+    // 목표 미설정: 손익분기(ROAS 100%) 미만만 신호
+    if (targetRoas == null) {
+      if (roas < BREAKEVEN_ROAS) {
+        signals.push({
+          type: 'ADJUST_BUDGET',
+          priority: 'MEDIUM',
+          campaignId: c.campaignId,
+          campaignName: c.campaignName,
+          target: c.campaignName,
+          metric: 'roas',
+          currentValue: roas,
+          thresholdValue: BREAKEVEN_ROAS,
+          appliedRule: '목표 미설정·30일 ROAS 100% 미만(손익분기 이하)',
+          reason: `목표 ROAS 미설정, ROAS ${roas}% 로 손익분기(100%) 미만 — 예산 감액 검토.`,
+        })
+      }
+      continue
+    }
 
     if (roas < targetRoas * ROAS_SEVERE_UNDER_MULT) {
       signals.push({
@@ -190,7 +210,8 @@ export async function buildAnalysisContext(
       revenue: number | string
     }>
   >`
-    SELECT "campaignId", "campaignName",
+    SELECT "campaignId",
+      (ARRAY_AGG("campaignName" ORDER BY "date" DESC))[1] AS "campaignName",
       SUM("adCost") AS "adCost",
       SUM("impressions") AS "impressions",
       SUM("clicks") AS "clicks",
@@ -200,7 +221,7 @@ export async function buildAnalysisContext(
     WHERE "workspaceId" = ${workspaceId}
       AND "date" >= ${startDate}
       AND "date" <= ${endDate}
-    GROUP BY "campaignId", "campaignName"
+    GROUP BY "campaignId"
     ORDER BY SUM("adCost") DESC
   `
 
@@ -238,7 +259,8 @@ export async function buildAnalysisContext(
       orders: number | bigint
     }>
   >`
-    SELECT "campaignId", "campaignName", "keyword",
+    SELECT "campaignId", "keyword",
+      (ARRAY_AGG("campaignName" ORDER BY "date" DESC))[1] AS "campaignName",
       SUM("adCost") AS "adCost",
       SUM("impressions") AS "impressions",
       SUM("clicks") AS "clicks",
@@ -248,7 +270,7 @@ export async function buildAnalysisContext(
       AND "date" >= ${startDate}
       AND "date" <= ${endDate}
       AND "keyword" IS NOT NULL
-    GROUP BY "campaignId", "campaignName", "keyword"
+    GROUP BY "campaignId", "keyword"
     ORDER BY SUM("adCost") DESC
   `
 
