@@ -23,6 +23,7 @@ export type SubscriptionAccessRow = {
 
 export type SubscriptionAccessOverview = {
   rows: SubscriptionAccessRow[]
+  closedDecks: { id: string; name: string; pricingMode: SubscriptionAccessRow['pricingMode'] }[]
   spaces: {
     id: string
     name: string

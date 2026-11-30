@@ -29,6 +29,7 @@ const payload = {
       canExtendTrial: false,
     },
   ],
+  closedDecks: [{ id: 'inquiry', name: '문의 관리', pricingMode: 'SUBSCRIPTION' }],
   spaces: [
     {
       id: 's1',
@@ -307,4 +308,40 @@ test('구독 예약·결제 연체를 상태 안에서 따로 센다', async () 
   render(<SubscriptionsClient />)
   const summary = await screen.findByLabelText('상태별 업무 수')
   expect(summary.textContent).toBe('구독 중1체험 중1구독 예약1결제 연체1')
+})
+
+test('준비중 업무 시범 켜기 카드는 올바른 본문을 전송하고 결과를 표시한다', async () => {
+  render(<SubscriptionsClient />)
+  fireEvent.click(await screen.findByRole('button', { name: '준비중 업무 시범 켜기' }))
+  const submit = screen.getByRole('button', { name: '켜기' })
+  expect(submit).toBeDisabled()
+  fireEvent.change(screen.getByLabelText('시범 Space'), { target: { value: 's1' } })
+  fireEvent.change(screen.getByLabelText('시범 업무'), { target: { value: 'inquiry' } })
+  fireEvent.change(screen.getByLabelText('시범 사유'), { target: { value: ' 운영 시범 ' } })
+  expect(submit).toBeEnabled()
+  fireEvent.click(submit)
+  await waitFor(() =>
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/admin/subscriptions/pilot-decks',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ spaceId: 's1', deckAppId: 'inquiry', note: '운영 시범' }),
+      })
+    )
+  )
+  expect(await screen.findByText('시범 업무를 켰습니다')).toBeInTheDocument()
+})
+
+test('시범 켜기 실패 시 서버 메시지를 표시한다', async () => {
+  render(<SubscriptionsClient />)
+  fireEvent.click(await screen.findByRole('button', { name: '준비중 업무 시범 켜기' }))
+  fireEvent.change(screen.getByLabelText('시범 Space'), { target: { value: 's1' } })
+  fireEvent.change(screen.getByLabelText('시범 업무'), { target: { value: 'inquiry' } })
+  fireEvent.change(screen.getByLabelText('시범 사유'), { target: { value: '시범' } })
+  jest.mocked(fetch).mockResolvedValueOnce({
+    ok: false,
+    json: async () => ({ message: '이미 켜져 있는 업무입니다' }),
+  } as Response)
+  fireEvent.click(screen.getByRole('button', { name: '켜기' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('이미 켜져 있는 업무입니다')
 })
