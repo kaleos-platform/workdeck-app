@@ -461,12 +461,13 @@ model Space {
   feedbacks          UserFeedback[]
 
   // 문의 관리 (inquiry)
-  inquiryForms         InquiryForm[]
-  inquirySettings      InquirySettings?
-  inquiryBrandSettings InquiryBrandSetting[]
-  inquiryFollowupLogs  InquiryFollowupLog[]
-  inquiryMailboxes     InquiryMailbox[]
-  inquiryConversations InquiryConversation[]
+  inquiryForms           InquiryForm[]
+  inquirySettings        InquirySettings?
+  inquiryBrandSettings   InquiryBrandSetting[]
+  inquiryFollowupLogs    InquiryFollowupLog[]
+  inquiryMailboxes       InquiryMailbox[]
+  inquiryConversations   InquiryConversation[]
+  inquirySlackTombstones InquirySlackTombstone[]
 
   // 연결된 레거시 쿠팡 Workspace (Workspace.spaceId 역방향)
   workspace Workspace?
@@ -5565,4 +5566,21 @@ model InquiryMessage {
   conversation InquiryConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@index([conversationId, createdAt])
+}
+
+// 보관 파기 후 Slack 에서 아직 지우지 못한 메시지 위치 — 개인정보 없음(채널·ts 만).
+// DB 파기가 Slack 장애에 막히지 않게 먼저 파기하고, 대체 성공까지 재시도한다.
+model InquirySlackTombstone {
+  id        String   @id @default(cuid())
+  spaceId   String
+  channelId String
+  ts        String
+  attempts  Int      @default(0)
+  lastError String? // 사유 코드만
+  createdAt DateTime @default(now())
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([channelId, ts])
+  @@index([spaceId, createdAt])
 }

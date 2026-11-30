@@ -120,3 +120,9 @@ it('발신 메일함 주소를 보여 주고, 미연결이면 안내한다', asy
   mailbox.current = null
   expect(textsOf((await slackDetailBlocksOf(action()))!).join('\n')).toContain('발신 메일함 미연결')
 })
+
+it('원문이 파기된 문의는 상세 블록을 다시 만들지 않는다(기본 블록으로 폴백)', async () => {
+  const m = message('초안')
+  row.current = { ...m, conversation: { ...m.conversation, rawPurgedAt: new Date() } }
+  expect(await slackDetailBlocksOf(action())).toBeNull()
+})

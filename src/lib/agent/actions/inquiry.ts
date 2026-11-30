@@ -129,6 +129,7 @@ async function inquirySlackDetail(
       aiMeta: true,
       conversation: {
         select: {
+          rawPurgedAt: true,
           source: true,
           category: true,
           summary: true,
@@ -146,6 +147,7 @@ async function inquirySlackDetail(
   })
   if (!msg) return null
   const conv = msg.conversation
+  if (conv.rawPurgedAt) return null // 파기된 문의는 상세 블록을 다시 만들지 않는다
   const { categories } = await getInquirySettings(ctx.spaceId)
   const categoryLabel = categories.find((c) => c.key === conv.category)?.label ?? '미분류'
   const brandName = conv.brand?.name ?? '공통'
@@ -218,6 +220,7 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
       id: params.conversationId,
       spaceId: ctx.spaceId,
       replyCycle: params.replyCycle,
+      rawPurgedAt: null,
       // 완료 처리(resolve)와 상호 배제 — resolve 는 sendState IDLE 조건, 여기는 답장 가능 상태 조건
       status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] },
       sendState: 'IDLE',

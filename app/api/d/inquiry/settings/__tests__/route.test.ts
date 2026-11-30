@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { NextRequest } from 'next/server'
-import { PUT } from '../route'
+import { GET, PUT } from '../route'
 import { PUT as BRAND_PUT } from '../../brand-settings/route'
 
 const role = { value: 'MEMBER' as 'MEMBER' | 'ADMIN' }
@@ -10,6 +10,9 @@ jest.mock('@/lib/api-helpers', () => ({
 }))
 const p = {
   inquirySettings: { findUnique: jest.fn(), upsert: jest.fn() },
+  slackInstallation: { findUnique: jest.fn() },
+  spaceSlackChannel: { findMany: jest.fn() },
+  inquirySlackTombstone: { count: jest.fn(), findMany: jest.fn() },
 }
 jest.mock('@/lib/prisma', () => ({
   get prisma() {
@@ -84,5 +87,36 @@ describe('역할', () => {
     role.value = 'ADMIN'
     const res = await PUT(put({ categories: [{ key: 'hacked', label: 'x', active: true }] }))
     expect(res!.status).toBe(400)
+  })
+})
+
+describe('GET — Slack 미삭제 tombstone', () => {
+  beforeEach(() => {
+    p.slackInstallation.findUnique.mockResolvedValue(null)
+    p.spaceSlackChannel.findMany.mockResolvedValue([])
+    p.inquirySlackTombstone.count.mockResolvedValue(3)
+    p.inquirySlackTombstone.findMany.mockResolvedValue([
+      { channelId: 'C1', ts: '1.1', attempts: 2, lastError: 'token_revoked' },
+    ])
+  })
+
+  test('ADMIN 에게만 건수와 최대 20건 목록(채널·ts·시도·사유)', async () => {
+    role.value = 'ADMIN'
+    const body = await (await GET())!.json()
+    expect(body.slackTombstones).toEqual({
+      count: 3,
+      items: [{ channelId: 'C1', ts: '1.1', attempts: 2, lastError: 'token_revoked' }],
+    })
+    expect(p.inquirySlackTombstone.findMany.mock.calls[0]![0]).toMatchObject({
+      where: { spaceId: 's1' },
+      take: 20,
+    })
+  })
+
+  test('MEMBER 응답에는 없다', async () => {
+    role.value = 'MEMBER'
+    const body = await (await GET())!.json()
+    expect(body.slackTombstones).toBeUndefined()
+    expect(p.inquirySlackTombstone.count).not.toHaveBeenCalled()
   })
 })

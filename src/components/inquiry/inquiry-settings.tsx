@@ -29,6 +29,11 @@ export type SettingsData = {
   slackInstalled: boolean
   inquiryChannel: { channelId: string; channelName: string | null } | null
   approvalsChannel: { channelId: string; channelName: string | null } | null
+  // ADMIN 에게만 내려온다 — 보관 파기 뒤 Slack 에서 아직 지우지 못한 메시지
+  slackTombstones?: {
+    count: number
+    items: { channelId: string; ts: string; attempts: number; lastError: string | null }[]
+  }
 }
 
 const TABS = [
@@ -161,8 +166,34 @@ function GeneralTab({ data, onSaved }: { data: SettingsData; onSaved: (d: Settin
     if (res?.ok) onSaved((await res.json()) as SettingsData)
   }
 
+  const tombstones = data.slackTombstones
   return (
     <div className="space-y-5 text-sm">
+      {tombstones && tombstones.count > 0 && (
+        <Alert variant="destructive">
+          <AlertTriangle aria-hidden />
+          <AlertDescription>
+            <p>
+              Slack에서 지우지 못한 문의 메시지가 {tombstones.count}건 있습니다. 매일 다시 시도하며,
+              봇이 채널에 있고 Slack 연동이 유지되어야 지워집니다.
+            </p>
+            <details className="mt-1">
+              <summary className="cursor-pointer text-xs">채널·메시지 목록 보기</summary>
+              <ul className="mt-1 space-y-0.5 text-xs">
+                {tombstones.items.map((t) => (
+                  <li key={`${t.channelId}:${t.ts}`} className="break-all">
+                    {t.channelId} · {t.ts} · {t.attempts}회 시도
+                    {t.lastError ? ` · ${t.lastError}` : ''}
+                  </li>
+                ))}
+              </ul>
+              {tombstones.count > tombstones.items.length && (
+                <p className="mt-1 text-xs">외 {tombstones.count - tombstones.items.length}건</p>
+              )}
+            </details>
+          </AlertDescription>
+        </Alert>
+      )}
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-0.5">
           <Label htmlFor="inq-ai">AI 사용</Label>

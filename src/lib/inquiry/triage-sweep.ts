@@ -45,6 +45,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
     where: {
       triageState: 'PENDING',
       triageAttempts: { lt: TRIAGE_MAX_ATTEMPTS },
+      rawPurgedAt: null,
       createdAt: { lt: new Date(t - 2 * MIN) },
       ...leaseExpired,
     },
@@ -66,6 +67,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
     where: {
       status: 'DRAFT_READY',
       sendState: 'IDLE',
+      rawPurgedAt: null,
       notifiedAt: null,
       notifyAttempts: { lt: NOTIFY_MAX_ATTEMPTS },
       createdAt: { lt: new Date(t - 5 * MIN) },
@@ -124,6 +126,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
     where: {
       // FAILED 도 포함 — 분석에 실패해도 문의가 조용히 묻히면 안 된다(초안이 없으니 초안 없는 알림)
       triageState: { in: ['DONE', 'FAILED'] },
+      rawPurgedAt: null,
       notifiedAt: null,
       notifyAttempts: { lt: NOTIFY_MAX_ATTEMPTS },
       // 스팸·이미 처리 끝난 문의는 늦은 알림 대상이 아니다

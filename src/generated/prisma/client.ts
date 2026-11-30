@@ -991,3 +991,8 @@ export type InquiryConversation = Prisma.InquiryConversationModel
  * 
  */
 export type InquiryMessage = Prisma.InquiryMessageModel
+/**
+ * Model InquirySlackTombstone
+ * 
+ */
+export type InquirySlackTombstone = Prisma.InquirySlackTombstoneModel

@@ -71,6 +71,19 @@ describe('웹 수정 발송 — 링크 경고', () => {
 })
 
 describe('웹 수정 발송(supersede)', () => {
+  test('초안 저장 직전 파기됐으면(조건부 갱신 0건) 409, 메시지·action 없음', async () => {
+    p.inquiryConversation.updateMany.mockResolvedValue({ count: 0 })
+    const r = await sendWebReply('s1', 'c1', 'u1', '답장 본문')
+    expect(r).toEqual({ ok: false, status: 409, message: '원문이 파기된 문의입니다' })
+    expect(p.inquiryConversation.updateMany.mock.calls[0]![0].where).toEqual({
+      id: 'c1',
+      spaceId: 's1',
+      rawPurgedAt: null,
+    })
+    expect(p.inquiryMessage.create).not.toHaveBeenCalled()
+    expect(propose).not.toHaveBeenCalled()
+  })
+
   test('기존 action 거절 실패 → 409, 새 메시지·action 없음', async () => {
     setPending(['a-old'])
     decide.mockResolvedValue(conflict)
@@ -142,12 +155,14 @@ describe('다시 열기·완료', () => {
         id: 'c1',
         spaceId: 's1',
         status: { in: ['REPLIED', 'RESOLVED_NO_REPLY'] },
+        rawPurgedAt: null,
       }),
       data: {
         replyCycle: { increment: 1 },
         sendState: 'IDLE',
         sendLockActionId: null,
         status: 'NEEDS_REPLY',
+        lastHandledAt: expect.any(Date), // 다시 연 시점이 새 보관 기준일
       },
     })
     expect(decide).toHaveBeenCalledWith('u1', 'a-prev', 'reject')
@@ -157,6 +172,18 @@ describe('다시 열기·완료', () => {
     p.inquiryConversation.updateMany.mockResolvedValue({ count: 0 })
     const r = await reopenConversation('s1', 'c1', 'u1')
     expect(r.ok).toBe(false)
+    expect(decide).not.toHaveBeenCalled()
+  })
+
+  test('reopen — 파기된 문의는 사람 문구로 거부', async () => {
+    p.inquiryConversation.updateMany.mockResolvedValue({ count: 0 })
+    p.inquiryConversation.findFirst.mockResolvedValue({ rawPurgedAt: new Date() })
+    const r = await reopenConversation('s1', 'c1', 'u1')
+    expect(r).toEqual({
+      ok: false,
+      status: 409,
+      message: '원문이 파기된 문의는 다시 열 수 없습니다',
+    })
     expect(decide).not.toHaveBeenCalled()
   })
 

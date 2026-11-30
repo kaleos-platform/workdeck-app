@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
+import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
@@ -7,6 +7,7 @@ import { loadBrandSetting, resolveReplyMailboxId } from '@/lib/inquiry/brand-set
 import { maskEmail } from '@/lib/inquiry/notify'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import { setCategory } from '@/lib/inquiry/conversation-ops'
+import { deleteConversationNow } from '@/lib/inquiry/retention'
 import { computeRequiresWebReview, missingInfoOf } from '@/lib/inquiry/reply-rules'
 import { updateConversationCategorySchema } from '@/lib/validations/inquiry'
 
@@ -22,6 +23,23 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   const r = await setCategory(resolved.space.id, id, parsed.data.category)
   if (!r.ok) return errorResponse(r.message, r.status)
   return NextResponse.json({ ok: true })
+}
+
+// 고객 삭제 요청 — ADMIN 이상. 구독 쓰기 게이트(write 옵션)는 일부러 걸지 않는다(만료 Space 도 삭제 가능).
+export async function DELETE(_req: NextRequest, { params }: Params) {
+  const resolved = await resolveDeckContext(INQUIRY_DECK_ID)
+  if ('error' in resolved) return resolved.error
+  const denied = assertRole(resolved.role, 'ADMIN')
+  if (denied) return denied
+  const { id } = await params
+  const r = await deleteConversationNow(resolved.space.id, id)
+  if (!r.ok) {
+    if (r.reason === 'not_found') return errorResponse('문의를 찾을 수 없습니다', 404)
+    if (r.reason === 'sending')
+      return errorResponse('발송 중입니다. 잠시 뒤 다시 시도해 주세요', 409)
+    return errorResponse('문의 상태가 바뀌었습니다. 다시 시도해 주세요', 409)
+  }
+  return NextResponse.json({ ok: true, slackRemaining: r.slackRemaining })
 }
 
 // 문의 상세 — MEMBER 이상. 연락처는 서버에서만 복호화하고 해시·암호문은 응답에서 뺀다.
