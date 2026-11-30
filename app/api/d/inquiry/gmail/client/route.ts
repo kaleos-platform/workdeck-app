@@ -15,7 +15,7 @@ export const runtime = 'nodejs'
 
 const bodySchema = z.object({
   clientId: z.string().trim().min(1).max(200),
-  clientSecret: z.string().trim().optional(),
+  clientSecret: z.string().trim().max(200).optional(),
 })
 
 const MESSAGES = {
@@ -44,10 +44,16 @@ export async function PUT(req: NextRequest) {
   const parsed = bodySchema.safeParse(body)
   if (!parsed.success) return errorResponse('Client ID 를 입력해 주세요', 400)
 
-  const result = await saveGmailClient(resolved.space.id, {
-    clientId: parsed.data.clientId,
-    clientSecret: parsed.data.clientSecret || undefined,
-  })
+  let result: Awaited<ReturnType<typeof saveGmailClient>>
+  try {
+    result = await saveGmailClient(resolved.space.id, {
+      clientId: parsed.data.clientId,
+      clientSecret: parsed.data.clientSecret || undefined,
+    })
+  } catch {
+    // 오류 원문(암호문 포함 가능)을 응답·로그에 싣지 않는다
+    return errorResponse('Google 연동 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요', 500)
+  }
   if (!result.ok) return errorResponse(MESSAGES[result.reason], 400)
   return NextResponse.json({
     gmailClient: { clientId: parsed.data.clientId, hasSecret: true },

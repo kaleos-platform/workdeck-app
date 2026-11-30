@@ -30,7 +30,12 @@ export async function gmailClientForSpace(
       clientId: row.gmailClientId,
       clientSecret: decryptField('space-secret', row.gmailClientSecretEnc, row.gmailClientSecretIv),
     }
-  } catch {
+  } catch (err) {
+    // 저장돼 있는데 풀 수 없음(키 교체·설정 실수) — 미설정처럼 보이므로 원인 추적용으로 오류 이름만 남긴다
+    console.warn(
+      '[inquiry-gmail] client secret 복호화 실패',
+      err instanceof Error ? err.name : typeof err
+    )
     return null
   }
 }
