@@ -29,6 +29,7 @@ type Props = {
   products: StockStatusProductCard[]
   brands: StockBrand[]
   loading?: boolean
+  emptyMessage?: string
   selectedProductId: string | null
   selectedBrandId: string | null
   selectedGroupId: string | null
@@ -51,6 +52,7 @@ export function StockStatusProducts({
   products,
   brands,
   loading,
+  emptyMessage,
   selectedProductId,
   selectedBrandId,
   selectedGroupId,
@@ -241,7 +243,9 @@ export function StockStatusProducts({
             ))}
           </div>
         ) : products.length === 0 ? (
-          <p className="p-6 text-center text-sm text-muted-foreground">상품 데이터가 없습니다</p>
+          <p className="p-6 text-center text-sm text-muted-foreground">
+            {emptyMessage ?? '상품 데이터가 없습니다'}
+          </p>
         ) : (
           <div className="space-y-3">
             {pinnedProducts.length > 0 && (
