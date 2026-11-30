@@ -91,6 +91,7 @@ export async function reopenConversation(
       id,
       spaceId,
       status: { in: ['REPLIED', 'RESOLVED_NO_REPLY'] },
+      rawPurgedAt: null, // 파기된 문의는 다시 열지 않는다
       // SENDING·UNKNOWN 은 결과 확인(복구)이 먼저다
       sendState: { in: ['IDLE', 'SENT'] },
     },
@@ -99,9 +100,17 @@ export async function reopenConversation(
       sendState: 'IDLE',
       sendLockActionId: null,
       status: 'NEEDS_REPLY',
+      lastHandledAt: new Date(), // 다시 연 시점이 새 보관 기준일
     },
   })
-  if (r.count !== 1) return fail(409, '다시 열 수 없는 상태입니다')
+  if (r.count !== 1) {
+    const cur = await prisma.inquiryConversation.findFirst({
+      where: { id, spaceId },
+      select: { rawPurgedAt: true },
+    })
+    if (cur?.rawPurgedAt) return fail(409, '원문이 파기된 문의는 다시 열 수 없습니다')
+    return fail(409, '다시 열 수 없는 상태입니다')
+  }
   // 이전 주기 action 이 거절되지 않아도 replyCycle 불일치로 실행이 막힌다(assertDraftMatches·게이트)
   await rejectPendingReplies(id, userId)
   return { ok: true }
@@ -113,6 +122,8 @@ export async function reopenConversation(
  * 한 트랜잭션으로 묶을 수 없다. ①이 실패하면 ②부터 하지 않는 것만 보장하며, ②~③ 사이 실패 시 초안만 남고
  * action 이 없는 상태가 될 수 있다(문의함의 "초안 다시 만들기"·다시 보내기로 복구, 중복 발송은 대화 게이트가 막는다).
  */
+class PurgedDuringReply extends Error {}
+
 export async function sendWebReply(
   spaceId: string,
   id: string,
@@ -153,24 +164,36 @@ export async function sendWebReply(
     ...findUnsupportedFigures(body, knowledge, customerText),
     ...findUnsupportedLinks(body, linkKnowledgeOf(brand)),
   ]
-  const message = await prisma.$transaction(async (tx) => {
-    await tx.inquiryConversation.updateMany({
-      where: { id, status: 'NEEDS_REPLY' },
-      data: { status: 'DRAFT_READY' },
+  const message = await prisma
+    .$transaction(async (tx) => {
+      // 파기와 직렬화 — 조건부 갱신이 행 잠금을 잡고, 파기됐으면 초안을 저장하지 않는다
+      const live = await tx.inquiryConversation.updateMany({
+        where: { id, spaceId, rawPurgedAt: null },
+        data: { replyCycle: { increment: 0 } },
+      })
+      if (live.count !== 1) throw new PurgedDuringReply()
+      await tx.inquiryConversation.updateMany({
+        where: { id, status: 'NEEDS_REPLY' },
+        data: { status: 'DRAFT_READY' },
+      })
+      return tx.inquiryMessage.create({
+        data: {
+          conversationId: id,
+          direction: 'OUTBOUND_DRAFT',
+          channel: 'EMAIL',
+          bodyText: body,
+          bodySha256: sha256Hex(body),
+          aiMeta: { source: 'web', missingInfo: warnings },
+          createdBy: userId,
+        },
+        select: { id: true },
+      })
     })
-    return tx.inquiryMessage.create({
-      data: {
-        conversationId: id,
-        direction: 'OUTBOUND_DRAFT',
-        channel: 'EMAIL',
-        bodyText: body,
-        bodySha256: sha256Hex(body),
-        aiMeta: { source: 'web', missingInfo: warnings },
-        createdBy: userId,
-      },
-      select: { id: true },
+    .catch((err) => {
+      if (err instanceof PurgedDuringReply) return null
+      throw err
     })
-  })
+  if (!message) return fail(409, '원문이 파기된 문의입니다')
 
   // ③ 새 승인 action
   let actionId: string

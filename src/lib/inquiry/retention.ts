@@ -18,8 +18,8 @@ const ANALYSIS_YEARS = 3
 const UNKNOWN_GRACE_MS = DAY
 export const TOMBSTONE_BATCH = 100
 export const PURGED_SLACK_TEXT = '보관 기간이 지나 문의 내용을 삭제했습니다'
-/** Slack 에 이미 없는 메시지·채널 — 지운 것과 같으니 tombstone 을 정리한다 */
-const SLACK_GONE_ERRORS = ['message_not_found', 'channel_not_found']
+/** Slack 에 이미 없는 메시지 — 지운 것과 같으니 tombstone 을 정리한다(channel_not_found·not_in_channel 은 채널·봇 상태 문제라 남겨 재시도·화면 표시) */
+const SLACK_GONE_ERRORS = ['message_not_found']
 
 /** expire: 원문 만료(행 유지) / spam·old·manual: 행 삭제 */
 export type PurgeMode = 'expire' | 'spam' | 'old' | 'manual'
@@ -30,6 +30,11 @@ export type PurgeResult =
   | { ok: false; reason: PurgeFailReason }
 
 export type SlackCoord = { channelId: string; ts: string }
+
+/** 보관 개월 수 재검증 — 허용값(3·6·12) 밖이면 12 */
+export function normalizeRetentionMonths(v: unknown): number {
+  return typeof v === 'number' && [3, 6, 12].includes(v) ? v : DEFAULT_RAW_RETENTION_MONTHS
+}
 
 export function addMonths(d: Date, months: number): Date {
   const r = new Date(d)
@@ -130,7 +135,7 @@ async function monthsOf(db: Db, spaceId: string) {
     where: { spaceId },
     select: { rawRetentionMonths: true },
   })
-  return s?.rawRetentionMonths ?? DEFAULT_RAW_RETENTION_MONTHS
+  return normalizeRetentionMonths(s?.rawRetentionMonths)
 }
 
 /**
@@ -192,6 +197,13 @@ export async function purgeConversation(
           slackChannelId: null,
           slackMessageTs: null,
         },
+      })
+    }
+    // 감사 기록의 인자 요약에도 해시·메시지 id 가 남으므로 같이 덮어쓴다
+    if (fresh.actionIds.length > 0) {
+      await tx.toolAuditLog.updateMany({
+        where: { spaceId: cur.spaceId, actionId: { in: fresh.actionIds } },
+        data: { argsSummary: JSON.stringify({ conversationId, purged: true }) },
       })
     }
     if (mode === 'expire') {
@@ -376,7 +388,8 @@ async function selectTargets(mode: PurgeMode, now: Date, take: number): Promise<
   })
   const byMonths = new Map<number, string[]>()
   for (const s of settings) {
-    byMonths.set(s.rawRetentionMonths, [...(byMonths.get(s.rawRetentionMonths) ?? []), s.spaceId])
+    const m = normalizeRetentionMonths(s.rawRetentionMonths)
+    byMonths.set(m, [...(byMonths.get(m) ?? []), s.spaceId])
   }
   const groups: { months: number; spaceId: Prisma.InquiryConversationWhereInput['spaceId'] }[] = [
     ...[...byMonths].map(([months, ids]) => ({ months, spaceId: { in: ids } })),

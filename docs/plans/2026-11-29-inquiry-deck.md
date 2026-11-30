@@ -185,6 +185,7 @@ origin: .omc/handoffs/2026-11-29-inquiry-deck-brief.md (미닝랩 세션 grill-m
 9. **알려진 한계**: Slack 게시는 성공했지만 좌표 저장이 실패한 메시지는 찾을 수 없어 파기되지 않는다(에디 결정 2026-11-30: Slack 전문 유지). 고객사 Gmail 보낸편지함·DB 공급자 백업은 범위 밖.
 10. **테스트**: 만료 계산(설정별·lastHandledAt 기준·UNKNOWN 1일), 조건부 파기(재오픈·새 action·SENDING 전환 경합 시 중단), 파기 후 연락처·본문·해시·Slack 좌표 잔존 0(tombstone 에만 위치), tombstone 성공·not_found 삭제·실패 재시도, 스팸 30일·3년 행 삭제, 삭제 API(ADMIN·다른 Space·구독 만료 허용·SENDING 409), 파기 뒤 알림·triage 재게시 없음.
 11. **Codex 검토(2026-11-30, 메모 대상 1회, needs-attention)**: 지적 6건(high 5·medium 1) — 반영 5, 에디 결정 1(Slack 전문 유지 → 9번 알려진 한계).
+12. **구현 후 리뷰 반영(2026-11-30)**: Codex 브랜치 리뷰 P1 3(파기 중 알림 게시 → tombstone, 분석 저장 조건부, tombstone 시도 횟수 순) + 늦은 승인 알림 좌표 흡수 + 행 잠금 3초 제한 + RLS, dev DB 통합 검증(시나리오 9·멱등·FOR UPDATE 경합) 통과, opus 보안 리뷰 P2 3·P3 3 반영(감사 기록 해시, 다시 열기 기준일·파기 문의 재오픈 금지, channel_not_found 재시도, 웹 발송 저장 조건부, 개월 수 재검증). 보류: 파기와 동시에 생성된 승인 요청 payload 해시 잔존(드문 경합, 원문 없음), 덱을 끈 Space 의 고객 삭제 요청은 덱을 다시 켜고 처리.
 
 ### 단계 4 — AML 시범 10건·전환
 

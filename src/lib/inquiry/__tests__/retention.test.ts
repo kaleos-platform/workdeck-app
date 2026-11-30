@@ -3,6 +3,7 @@ import {
   PURGED_SLACK_TEXT,
   deleteConversationNow,
   isPurgeEligible,
+  normalizeRetentionMonths,
   processTombstones,
   purgeConversation,
   runInquiryRetentionSweep,
@@ -20,6 +21,7 @@ const p = {
     delete: jest.fn(),
   },
   inquiryMessage: { deleteMany: jest.fn() },
+  toolAuditLog: { updateMany: jest.fn() },
   inquirySettings: { findUnique: jest.fn(), findMany: jest.fn() },
   agentPendingAction: { findMany: jest.fn(), updateMany: jest.fn(), update: jest.fn() },
   inquirySlackTombstone: {
@@ -173,6 +175,24 @@ describe('purgeConversation — 조건부 파기', () => {
     expect(p.inquiryConversation.delete).not.toHaveBeenCalled()
   })
 
+  test.each(['expire', 'spam', 'old', 'manual'] as const)(
+    '%s — 관련 action 의 감사 기록 인자 요약도 덮어쓴다',
+    async (mode) => {
+      p.inquiryConversation.findFirst.mockResolvedValue(
+        row({ status: 'SPAM_SUSPECTED', createdAt: monthsAgo(40) })
+      )
+      p.inquiryConversation.findUnique.mockResolvedValue(
+        row({ status: 'SPAM_SUSPECTED', createdAt: monthsAgo(40) })
+      )
+      const r = await purgeConversation('c1', mode, { now: NOW })
+      expect(r.ok).toBe(true)
+      expect(p.toolAuditLog.updateMany).toHaveBeenCalledWith({
+        where: { spaceId: 's1', actionId: { in: ['a1'] } },
+        data: { argsSummary: JSON.stringify({ conversationId: 'c1', purged: true }) },
+      })
+    }
+  )
+
   test('답장 action 조회는 payload.conversationId 로(메시지 연결과 무관)', async () => {
     await purgeConversation('c1', 'expire', { now: NOW })
     expect(p.agentPendingAction.findMany.mock.calls[0]![0].where).toEqual({
@@ -247,6 +267,22 @@ describe('purgeConversation — 조건부 파기', () => {
   })
 })
 
+describe('normalizeRetentionMonths', () => {
+  test('허용값(3·6·12) 밖은 12', () => {
+    for (const v of [0, -1, null, undefined, 5, 24, '6'])
+      expect(normalizeRetentionMonths(v)).toBe(12)
+    for (const v of [3, 6, 12]) expect(normalizeRetentionMonths(v)).toBe(v)
+  })
+  test('설정 값이 비정상(0)이어도 즉시 파기하지 않는다', async () => {
+    p.inquirySettings.findUnique.mockResolvedValue({ rawRetentionMonths: 0 })
+    p.inquiryConversation.findFirst.mockResolvedValue(row({ createdAt: monthsAgo(2) }))
+    expect(await purgeConversation('c1', 'expire', { now: NOW })).toEqual({
+      ok: false,
+      reason: 'not_eligible',
+    })
+  })
+})
+
 describe('processTombstones', () => {
   const tomb = (id: string, over = {}) => ({
     id,
@@ -281,6 +317,20 @@ describe('processTombstones', () => {
       text: PURGED_SLACK_TEXT,
       blocks: [{ type: 'section', text: { type: 'mrkdwn', text: PURGED_SLACK_TEXT } }],
     })
+  })
+
+  test('channel_not_found·not_in_channel 은 지우지 않고 사유를 남겨 재시도', async () => {
+    p.slackInstallation.findUnique.mockResolvedValue({ botToken: 'x', botTokenIv: 'y' })
+    p.inquirySlackTombstone.findMany.mockResolvedValue([tomb('t1'), tomb('t2')])
+    chatUpdate
+      .mockResolvedValueOnce({ ok: false, error: 'channel_not_found' })
+      .mockResolvedValueOnce({ ok: false, error: 'not_in_channel' })
+    expect(await processTombstones()).toEqual({ cleared: 0, remaining: 2 })
+    expect(p.inquirySlackTombstone.deleteMany).not.toHaveBeenCalled()
+    expect(p.inquirySlackTombstone.update.mock.calls.map((c) => c[0].data.lastError)).toEqual([
+      'channel_not_found',
+      'not_in_channel',
+    ])
   })
 
   test('설치 해제·네트워크 오류도 미완료로 남겨 계속 재시도', async () => {
