@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { fetchWithMfa } from '@/lib/auth/mfa-client'
+import { buildAppUrl } from '@/lib/domain'
 import {
   Table,
   TableBody,
@@ -323,6 +324,20 @@ export function UserDetail({ userId }: { userId: string }) {
               </span>
             </div>
             {user.isOperator && <p className="text-xs text-muted-foreground">운영자는 항상 필수</p>}
+            {(user.isOperator || user.mfaRequired) && user.totpEnrolled === false && (
+              <p className="text-xs text-muted-foreground">
+                그 계정으로{' '}
+                <a
+                  href={buildAppUrl('/auth/mfa')}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2"
+                >
+                  {buildAppUrl('/auth/mfa')}
+                </a>{' '}
+                (또는 계정 설정 → 2단계 인증)에서 인증 앱을 등록해야 적용됩니다
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>
