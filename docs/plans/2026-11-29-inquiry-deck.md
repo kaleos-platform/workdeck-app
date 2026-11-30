@@ -168,6 +168,24 @@ origin: .omc/handoffs/2026-11-29-inquiry-deck-brief.md (미닝랩 세션 grill-m
 8. **Codex 검토(2026-11-30, 단계 3 메모 대상, needs-attention)**: 지적 5건(high 4·medium 1) — 반영 5(3·4·5·6 항목 수정), 보류 0.
 9. **구현 후 리뷰 반영(2026-11-30)**: Codex 브랜치 리뷰 3건(공유 Google 계정 연결 해제 시 토큰 폐기 건너뜀·단계 2 승인 요청 `mailboxId` 없음 호환·인증 상태 기록 실패를 PreRequest 유지), opus 보안 리뷰 P1 1·P2 1·P3 5 중 반영 5(트랜잭션 시간 초과 뒤 Gmail 요청 차단 — 발송 직전 남은 시간·트랜잭션 생존 확인, 삭제·브랜드 저장 트랜잭션 45초, 400·401·403·429 밖 4xx는 UNKNOWN, 상세 발신 메일함 표시를 실행 규칙과 일치, 연결 이동 주소 Google 동의 화면만). 보류 2: 재연결 upsert 락 없음(삭제와 겹치면 다음 발송에서 REAUTH로 자연 회복), REAUTH 전환 `updatedAt` 조건 경합(다음 발송에서 다시 전환).
 
+#### 보관 파기 구현 메모 (2026-11-30, 단계 4 선행 조건 — 결정 표 "개인정보 고지·보관" 구현, Codex 검토 반영본)
+
+1. **일일 cron** `app/api/cron/inquiry-retention/route.ts`(`withCronRun`, `vercel.json` 하루 1회 KST 새벽). 코어 `src/lib/inquiry/retention.ts`.
+2. **마이그레이션 1개** `InquirySlackTombstone`(id, spaceId, channelId, ts, attempts Int, lastError String?, createdAt, `@@unique([channelId, ts])`) — 지워야 할 Slack 메시지 위치만 담는 개인정보 없는 표. Slack 대체에 성공할 때까지 남고 재시도된다.
+3. **원문 만료 대상**: `rawPurgedAt IS NULL`이고 기준일(`lastHandledAt ?? createdAt`) + Space `rawRetentionMonths`(설정 없으면 12)가 지난 대화. `sendState='SENDING'`이면 건너뜀(5분 뒤 sweep이 UNKNOWN으로 바꿈). `UNKNOWN`은 `sendAttemptAt` 1일 지나면 늦은 완료 가능성이 없으므로 파기 대상(결과 미확인 건이 영구 잔존하지 않게). 배치 100건.
+4. **파기 절차(대화별)**:
+   ① 좌표 수집 — 대화 `slackChannelId/Ts` + 이 대화의 모든 답장 action(`actionType='inquiry.reply.send'` 이고 `payload->>'conversationId'` = 대화 id, 메시지 연결과 무관하게) 의 `slackChannelId/Ts`.
+   ② 한 트랜잭션에서 **조건부 DB 파기**: 대화를 `FOR UPDATE`로 잠그고 기준일·`rawPurgedAt IS NULL`·`sendState`(①시점 판정과 같은 조건)·`replyCycle`·`status`를 다시 확인, 그 사이 새 답장 action 이 생겼거나 좌표가 늘었으면 중단(다음 날 재시도). 통과하면: 수집한 좌표를 `InquirySlackTombstone`에 upsert → 대화 `contact*Enc/Iv`·`contactEmailHash`·`summary`·`spamReason`·`resolvedNote`·`userAgent`·`slackChannelId/Ts`·`sendLockActionId` null, `ipHash='purged'`, 메시지 전부 삭제, 관련 action `payload={conversationId, purged:true}`·`slackChannelId/Ts` null, `rawPurgedAt=now`. 남는 것 = 분류·브랜드·폼·출처·상태·날짜·`insights`.
+   ③ 트랜잭션 뒤 tombstone 처리(같은 cron의 별도 단계): Space Slack 토큰으로 `chatUpdate`를 "보관 기간이 지나 문의 내용을 삭제했습니다" 한 줄·버튼 없음으로. 성공·`message_not_found`·`channel_not_found`면 행 삭제, 그 밖(설치 해제·권한·네트워크)은 attempts+1·lastError(코드만), 계속 재시도(설치 해제도 미완료로 남김). 응대 설정 공통 탭에 "Slack에서 지우지 못한 문의 메시지 N건"(ADMIN, 채널 id·ts 목록) 표시.
+   - Slack 먼저가 아니라 **DB 먼저 + tombstone 재시도**: DB 파기가 Slack 장애에 막히지 않고, 좌표는 tombstone에 남아 잃지 않는다.
+5. **파기 뒤 재게시 차단**: triage·알림 재시도·승인 요청 생성·`slackDetailBlocks`·`postInquiryNoDraft`가 `rawPurgedAt IS NULL`을 확인(메시지가 없어 대부분 이미 실패하지만 명시).
+6. **스팸 의심 30일**: `status=SPAM_SUSPECTED`·createdAt 30일 지난 대화 — 4-①② 와 같은 조건부 절차 후 **행 삭제**(좌표가 있으면 tombstone).
+7. **분석 기록 3년**: createdAt 3년 지난 행은 `rawPurgedAt` 여부와 무관하게 4-①② 후 행 삭제.
+8. **고객 삭제 요청**: `DELETE /api/d/inquiry/conversations/[id]`(ADMIN 이상 + 현재 Space 소유 확인, **구독 쓰기 게이트 `assertDeckWritable` 적용 안 함** — 만료 Space도 삭제 가능). `sendState='SENDING'`이면 409("발송 중 — 잠시 뒤"). 그 밖은 4-①② 후 행 삭제, tombstone 즉시 처리 시도 → 응답에 남은 Slack 메시지 수. 상세 화면 [문의 삭제](ADMIN, AlertDialog).
+9. **알려진 한계**: Slack 게시는 성공했지만 좌표 저장이 실패한 메시지는 찾을 수 없어 파기되지 않는다(에디 결정 2026-11-30: Slack 전문 유지). 고객사 Gmail 보낸편지함·DB 공급자 백업은 범위 밖.
+10. **테스트**: 만료 계산(설정별·lastHandledAt 기준·UNKNOWN 1일), 조건부 파기(재오픈·새 action·SENDING 전환 경합 시 중단), 파기 후 연락처·본문·해시·Slack 좌표 잔존 0(tombstone 에만 위치), tombstone 성공·not_found 삭제·실패 재시도, 스팸 30일·3년 행 삭제, 삭제 API(ADMIN·다른 Space·구독 만료 허용·SENDING 409), 파기 뒤 알림·triage 재게시 없음.
+11. **Codex 검토(2026-11-30, 메모 대상 1회, needs-attention)**: 지적 6건(high 5·medium 1) — 반영 5, 에디 결정 1(Slack 전문 유지 → 9번 알려진 한계).
+
 ### 단계 4 — AML 시범 10건·전환
 
 - **선행 조건(Codex 리뷰 2026-11-30 P1)**: 보관 만료 파기 cron(`app/api/cron/inquiry-retention`)이 배포되기 전에는 실제 고객 폼 공개·AML 시범을 시작하지 않는다. 단계 1~3은 `released:false` 뒤에서 내부 테스트만 한다.
