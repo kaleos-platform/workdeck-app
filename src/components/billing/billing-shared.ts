@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { firstChargeAfterTrial, trialDaysLeft } from '@/lib/billing/trial-days'
 
 // 구독 업무 관리(/settings/billing)와 결제 관리(/settings/payments)가 공유하는
 // 타입·포맷터·오버뷰 로딩. 두 화면 모두 GET /api/billing/overview 한 번으로 충분하다.
@@ -144,9 +145,6 @@ export function formatTrialEndDate(value: string): string {
   return formatDate(new Date(new Date(value).getTime() - 1).toISOString())
 }
 
-const KST_OFFSET_MS = 9 * 60 * 60 * 1000
-const kstDay = (ms: number) => Math.floor((ms + KST_OFFSET_MS) / 86400000)
-
 /**
  * 체험 종료까지 남은 날 (KST 날짜 기준). formatTrialEndDate 가 보여주는 마지막 이용일과 같은 날을 D-Day 로 센다.
  * 이미 끝났으면 null. D-3 이하는 강조(urgent).
@@ -157,20 +155,11 @@ export function trialDday(
 ): { label: string; urgent: boolean } | null {
   const end = new Date(trialEndsAt).getTime()
   if (end <= now.getTime()) return null
-  const days = kstDay(end - 1) - kstDay(now.getTime())
+  const days = trialDaysLeft(end, now.getTime())
   return { label: days === 0 ? 'D-Day' : `D-${days}`, urgent: days <= 3 }
 }
 
-/**
- * 체험 종료 후 첫 결제가 실제로 일어나는 날. 정기결제 cron 이 매일 00:00 UTC(09:00 KST)에 돌아
- * 체험 종료 시각 이후 첫 실행에서 결제한다(vercel.json `/api/cron/billing-charge`).
- */
-export function firstChargeAfterTrial(trialEndsAt: string): string {
-  const end = new Date(trialEndsAt)
-  const run = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()))
-  if (run.getTime() < end.getTime()) run.setUTCDate(run.getUTCDate() + 1)
-  return run.toISOString()
-}
+export { firstChargeAfterTrial }
 
 export function loadTossSdk(): Promise<void> {
   if (typeof window === 'undefined') return Promise.reject(new Error('브라우저 환경이 아닙니다'))

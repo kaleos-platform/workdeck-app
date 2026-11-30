@@ -455,6 +455,7 @@ model Space {
   invitations        SpaceInvitation[]
   deckInstances      DeckInstance[]
   pipelineOperations PipelineOperation[]
+  trialNoticeLogs    TrialNoticeLog[]
 
   // 문의 관리 (inquiry)
   inquiryForms           InquiryForm[]
@@ -5519,4 +5520,25 @@ model InquirySlackTombstone {
 
   @@unique([channelId, ts])
   @@index([spaceId, createdAt])
+}
+
+enum TrialNoticeKind {
+  ENDING_SOON
+  ENDED
+}
+
+// 체험 종료 안내 메일 발송 원장 — (공간, 업무, 종류, 종료 시각, 수신자)당 1통. 이메일 주소는 저장하지 않는다.
+model TrialNoticeLog {
+  id          String          @id @default(cuid())
+  spaceId     String
+  deckAppId   String
+  kind        TrialNoticeKind
+  trialEndsAt DateTime
+  userId      String // 수신 OWNER (FK 아님 — 계정 삭제 뒤에도 기록 유지)
+  sentAt      DateTime? // null = 발송 중(선점) — 확정 거절 시 행 삭제
+  createdAt   DateTime        @default(now())
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, deckAppId, kind, trialEndsAt, userId])
 }

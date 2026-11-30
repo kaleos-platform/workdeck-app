@@ -981,3 +981,8 @@ export type InquiryMessage = Prisma.InquiryMessageModel
  * 
  */
 export type InquirySlackTombstone = Prisma.InquirySlackTombstoneModel
+/**
+ * Model TrialNoticeLog
+ * 
+ */
+export type TrialNoticeLog = Prisma.TrialNoticeLogModel
