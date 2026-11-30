@@ -35,6 +35,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { fetchWithMfa } from '@/lib/auth/mfa-client'
+import { buildAppUrl } from '@/lib/domain'
 import { ADMIN_PERMISSIONS, type AdminPermission } from '@/lib/admin/permissions'
 
 export type OperatorRow = {
@@ -305,7 +306,18 @@ export function OperatorsTable({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>운영자 추가</DialogTitle>
-            <DialogDescription>2단계 인증을 등록한 계정만 추가할 수 있습니다</DialogDescription>
+            <DialogDescription>
+              인증 앱을 등록한 계정만 추가할 수 있습니다. 등록은 그 계정으로{' '}
+              <a
+                href={buildAppUrl('/auth/mfa')}
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2"
+              >
+                {buildAppUrl('/auth/mfa')}
+              </a>
+              에서 합니다.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="operator-email">이메일</Label>
