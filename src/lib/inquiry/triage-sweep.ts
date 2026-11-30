@@ -114,7 +114,8 @@ export async function runInquiryTriageSweep(now = new Date()) {
       triageState: { in: ['DONE', 'FAILED'] },
       notifiedAt: null,
       notifyAttempts: { lt: NOTIFY_MAX_ATTEMPTS },
-      status: { not: 'SPAM_SUSPECTED' },
+      // 스팸·이미 처리 끝난 문의는 늦은 알림 대상이 아니다
+      status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] },
       createdAt: { lt: new Date(t - 5 * MIN) },
     },
     orderBy: { createdAt: 'asc' },

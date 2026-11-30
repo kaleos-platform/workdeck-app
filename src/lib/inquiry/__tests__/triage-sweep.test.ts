@@ -96,7 +96,7 @@ it('Slack 재시도 쿼리는 스팸·시도 3회 이상을 거르고, form_hour
     triageState: { in: ['DONE', 'FAILED'] },
     notifiedAt: null,
     notifyAttempts: { lt: 3 },
-    status: { not: 'SPAM_SUSPECTED' },
+    status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] },
   })
   expect(noDraft).not.toHaveBeenCalled()
   expect(notifyAction).not.toHaveBeenCalled()
