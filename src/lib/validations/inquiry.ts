@@ -138,6 +138,8 @@ export const updateBrandSettingSchema = z.object({
   knowledgeMd: z.string().max(20_000).optional(),
   replyTemplateMd: z.string().max(5_000).optional(),
   signatureMd: z.string().max(1_000).optional(),
+  // 발신 메일함 — null 은 해제(공통 설정으로 대체), 생략은 변경 없음. 같은 Space 메일함인지는 라우트가 검증
+  mailboxId: z.string().min(1).max(64).nullable().optional(),
   // id 는 기존 항목만 보낼 수 있고, 없으면 서버가 만든다
   requiredInfo: z
     .array(
@@ -157,3 +159,9 @@ export const updateBrandSettingSchema = z.object({
 export const updateConversationCategorySchema = z.object({ category: z.string().min(1).max(40) })
 export const resolveConversationSchema = z.object({ note: z.string().trim().min(1).max(200) })
 export const webReplySchema = z.object({ body: z.string().trim().min(1).max(10_000) })
+
+// 결과 불명 복구 — actionId 는 화면이 본 잠금 action(서버가 일치를 조건부로 확인)
+export const sendRecoverySchema = z.object({
+  resolution: z.enum(['MARK_SENT', 'RELEASE']),
+  actionId: z.string().min(1).max(64),
+})

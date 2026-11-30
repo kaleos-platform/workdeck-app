@@ -14,6 +14,7 @@ const p = {
   inquirySettings: { findUnique: jest.fn() },
   inquiryBrandSetting: { findMany: jest.fn() },
   agentPendingAction: { findUnique: jest.fn() },
+  inquiryMailbox: { findFirst: jest.fn() },
 }
 jest.mock('@/lib/prisma', () => ({
   get prisma() {
@@ -52,4 +53,44 @@ it('상세 GET — replyTemplate·recipientMasked 포함, knowledgeMd 는 응답
   expect(body.conversation.recipientMasked).toBe('k***@gmail.com')
   expect(text).not.toContain('knowledgeMd')
   expect(text).not.toContain('비밀 단가표')
+})
+
+it('상세 GET — 승인 요청에 묶인 발신 메일함·복구용 sendAttemptAt·잠긴 actionId 포함', async () => {
+  const draftAt = new Date()
+  p.inquiryConversation.findFirst.mockResolvedValue({
+    id: 'c1',
+    status: 'DRAFT_READY',
+    brandId: null,
+    contactEmailHash: null,
+    sendState: 'UNKNOWN',
+    sendAttemptAt: draftAt,
+    sendLockActionId: 'a1',
+    messages: [
+      { id: 'm1', direction: 'OUTBOUND_DRAFT', bodyText: 'x', aiMeta: {}, pendingActionId: 'a1' },
+    ],
+    createdAt: new Date(),
+  })
+  p.inquirySettings.findUnique.mockResolvedValue(null)
+  p.inquiryBrandSetting.findMany.mockResolvedValue([])
+  p.agentPendingAction.findUnique.mockResolvedValue({
+    status: 'EXECUTED',
+    error: null,
+    expiresAt: new Date(Date.now() + 1000),
+    payload: { mailboxId: 'mb1' },
+  })
+  p.inquiryMailbox.findFirst.mockResolvedValue({
+    emailAddress: 'cs@meaninglab.kr',
+    status: 'ACTIVE',
+  })
+  const res = await GET(new NextRequest('http://localhost/x'), {
+    params: Promise.resolve({ id: 'c1' }),
+  })
+  const body = JSON.parse(await res!.text())
+  expect(body.conversation.senderMailbox).toEqual({
+    emailAddress: 'cs@meaninglab.kr',
+    status: 'ACTIVE',
+  })
+  expect(body.conversation.sendLockActionId).toBe('a1')
+  expect(body.conversation.sendAttemptAt).toBe(draftAt.toISOString())
+  expect(p.inquiryMailbox.findFirst.mock.calls[0][0].where).toEqual({ id: 'mb1', spaceId: 's1' })
 })

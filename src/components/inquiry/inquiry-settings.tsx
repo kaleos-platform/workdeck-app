@@ -19,6 +19,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SETTINGS_INTEGRATIONS_PATH } from '@/lib/deck-routes'
+import { InquiryMailboxCard } from './inquiry-mailbox-card'
 import { InquiryBrandSettings } from './inquiry-settings-brand'
 
 export type SettingsData = {
@@ -102,6 +103,9 @@ export function InquirySettings() {
       </TabsList>
       <TabsContent value="general" className="max-w-xl pt-2">
         <GeneralTab data={data} onSaved={setData} />
+        <div className="mt-6">
+          <InquiryMailboxCard />
+        </div>
       </TabsContent>
       <TabsContent value="categories" className="max-w-xl pt-2">
         <CategoriesTab data={data} onSaved={setData} />

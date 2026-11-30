@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { SLACK_ALREADY_APPROVED } from '@/lib/inquiry/slack-approved'
+import { toast } from 'sonner'
 import { InquiryDraftPanel, type DraftConversation } from '../inquiry-draft-panel'
 
 jest.mock('sonner', () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
@@ -19,6 +20,9 @@ const base: DraftConversation = {
   resolvedNote: null,
   triageState: 'DONE',
   sendState: 'IDLE',
+  sendAttemptAt: null,
+  sendLockActionId: null,
+  senderMailbox: { emailAddress: 'sales@meaninglab.kr', status: 'ACTIVE' },
   brand: { id: 'b1', name: '미닝랩' },
   messages: [],
   latestDraft: {
@@ -89,5 +93,79 @@ it('AI 초안이 없으면 템플릿 + 빈 줄 + 서명으로 시작하고 마�
   expect((screen.getByLabelText('답장 내용') as HTMLTextAreaElement).value).toBe(
     '안녕하세요.\n\n미닝랩 드림'
   )
-  expect(screen.getByText('미닝랩 · k***@gmail.com 에게 발송')).toBeTruthy()
+  expect(screen.getByText('미닝랩 · sales@meaninglab.kr에서 k***@gmail.com에게 발송')).toBeTruthy()
+})
+
+it('발송 문구에 브랜드·발신 메일함·마스킹 수신자를 보여 주고, 메일함이 없으면 연결 링크를 준다', () => {
+  const { unmount } = render(<InquiryDraftPanel c={base} onChanged={jest.fn()} />)
+  expect(screen.getByText('미닝랩 · sales@meaninglab.kr에서 k***@gmail.com에게 발송')).toBeTruthy()
+  unmount()
+  render(<InquiryDraftPanel c={{ ...base, senderMailbox: null }} onChanged={jest.fn()} />)
+  expect(screen.getByRole('link', { name: '응대 설정에서 연결' })).toBeTruthy()
+})
+
+it('메일함이 다시 연결 필요 상태면 경고를 보여 준다', () => {
+  render(
+    <InquiryDraftPanel
+      c={{ ...base, senderMailbox: { emailAddress: 'a@b.kr', status: 'REAUTH_REQUIRED' } }}
+      onChanged={jest.fn()}
+    />
+  )
+  expect(screen.getByText('발신 메일함을 다시 연결해야 합니다')).toBeTruthy()
+})
+
+it('발송 성공이면 Gmail 접수 문구와 반송 확인 안내를 보여 준다', async () => {
+  fetchMock.mockResolvedValueOnce(res(200, { outcome: 'SENT' }))
+  render(<InquiryDraftPanel c={base} onChanged={jest.fn()} />)
+  fireEvent.click(screen.getByRole('button', { name: '발송' }))
+  fireEvent.click(await screen.findByRole('button', { name: '보내기' }))
+  await waitFor(() =>
+    expect(toast.success).toHaveBeenCalledWith('답장을 보냈습니다(Gmail 접수)', {
+      description: '반송·전달 여부는 그 Gmail 메일함에서 확인하세요',
+    })
+  )
+})
+
+describe('결과 불명(UNKNOWN) 복구', () => {
+  const unknown = (attemptedMinutesAgo: number): DraftConversation => ({
+    ...base,
+    sendState: 'UNKNOWN',
+    sendLockActionId: 'act1',
+    sendAttemptAt: new Date(Date.now() - attemptedMinutesAgo * 60000).toISOString(),
+  })
+
+  it('30분 전에는 다시 보내기 허용이 비활성이고 남은 시간을 안내한다', () => {
+    render(<InquiryDraftPanel c={unknown(10)} onChanged={jest.fn()} />)
+    expect(screen.getByText(/sales@meaninglab\.kr 보낸편지함을 확인해 주세요/)).toBeTruthy()
+    const release = screen.getByRole('button', { name: '안 갔음, 다시 보낼 수 있게' })
+    expect((release as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByText(/20분 뒤 가능/)).toBeTruthy()
+    expect(
+      (screen.getByRole('button', { name: '보냈음으로 표시' }) as HTMLButtonElement).disabled
+    ).toBe(false)
+  })
+
+  it('30분 뒤 RELEASE 는 확인창을 거쳐 화면이 본 actionId 와 함께 요청한다', async () => {
+    fetchMock.mockResolvedValueOnce(res(200, { ok: true }))
+    const onChanged = jest.fn()
+    render(<InquiryDraftPanel c={unknown(31)} onChanged={onChanged} />)
+    fireEvent.click(screen.getByRole('button', { name: '안 갔음, 다시 보낼 수 있게' }))
+    fireEvent.click(await screen.findByRole('button', { name: '확인' }))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/d/inquiry/conversations/c1/send-recovery')
+    expect(JSON.parse(init.body)).toEqual({ resolution: 'RELEASE', actionId: 'act1' })
+    await waitFor(() => expect(onChanged).toHaveBeenCalled())
+  })
+
+  it('MARK_SENT 는 즉시 가능하고 권한 없음(403) 메시지를 보여 준다', async () => {
+    fetchMock.mockResolvedValueOnce(res(403, { message: '권한이 없습니다' }))
+    render(<InquiryDraftPanel c={unknown(1)} onChanged={jest.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: '보냈음으로 표시' }))
+    fireEvent.click(await screen.findByRole('button', { name: '확인' }))
+    await waitFor(() =>
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body).resolution).toBe('MARK_SENT')
+    )
+    expect(await screen.findByText('권한이 없습니다')).toBeTruthy()
+  })
 })
