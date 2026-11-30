@@ -57,6 +57,7 @@ type SettingsInfo = {
   slackInstalled: boolean
   inquiryChannel: { channelId: string } | null
   approvalsChannel: { channelId: string } | null
+  categories?: { key: string; label: string }[]
 }
 
 type ListResponse = {
@@ -129,6 +130,8 @@ export function InquiryInbox() {
   if (category !== ALL) query.set('category', category)
   if (q) query.set('q', q)
   const queryString = query.toString()
+  // 분류는 key 로 저장된다 — 표시는 설정의 이름으로(비활성 분류도 이름 유지)
+  const categoryLabel = (key: string) => info?.categories?.find((c) => c.key === key)?.label ?? key
 
   useEffect(() => {
     let alive = true
@@ -220,7 +223,7 @@ export function InquiryInbox() {
             <SelectItem value={NONE}>미분류</SelectItem>
             {(data?.categories ?? []).map((c) => (
               <SelectItem key={c} value={c}>
-                {c}
+                {categoryLabel(c)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -286,7 +289,7 @@ export function InquiryInbox() {
                   </TableCell>
                   <TableCell className="truncate">{row.brand?.name ?? '-'}</TableCell>
                   <TableCell className="truncate text-muted-foreground">
-                    {row.category ?? '미분류'}
+                    {row.category ? categoryLabel(row.category) : '미분류'}
                   </TableCell>
                   <TableCell className="truncate">
                     {row.name ?? '-'}
