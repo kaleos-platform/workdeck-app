@@ -65,6 +65,16 @@ beforeEach(() => {
   p.inquiryFollowupLog.deleteMany.mockResolvedValue({ count: 0 })
 })
 
+it('분석 재시도·알림 재시도·초안 복구 조회는 파기된 문의를 제외한다', async () => {
+  await runInquiryTriageSweep()
+  const wheres = p.inquiryConversation.findMany.mock.calls.map((c) => c[0].where)
+  const targeted = wheres.filter(
+    (w: Record<string, unknown>) => w.triageState !== undefined || w.status === 'DRAFT_READY'
+  )
+  expect(targeted).toHaveLength(3)
+  for (const w of targeted) expect(w.rawPurgedAt).toBeNull()
+})
+
 it('3회 시도한 PENDING 은 FAILED, SENDING 5분 초과는 UNKNOWN', async () => {
   await runInquiryTriageSweep()
   const wheres = p.inquiryConversation.updateMany.mock.calls.map((c) => c[0])

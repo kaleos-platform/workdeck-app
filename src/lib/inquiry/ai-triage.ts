@@ -427,9 +427,10 @@ async function saveDraftAndPropose(
 export async function triageConversation(conversationId: string): Promise<void> {
   const head = await prisma.inquiryConversation.findUnique({
     where: { id: conversationId },
-    select: { triageState: true, triageAttempts: true },
+    select: { triageState: true, triageAttempts: true, rawPurgedAt: true },
   })
   if (!head || head.triageState !== 'PENDING') return
+  if (head.rawPurgedAt) return // 원문 파기된 문의는 분석·재게시하지 않는다
   const n = head.triageAttempts
   const claim = await prisma.inquiryConversation.updateMany({
     where: { id: conversationId, triageState: 'PENDING', triageAttempts: n },

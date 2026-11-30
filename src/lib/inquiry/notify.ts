@@ -76,6 +76,7 @@ export async function postInquiryNoDraft(conversationId: string): Promise<NoDraf
         notifyAttempts: true,
         notifiedAt: true,
         slackMessageTs: true,
+        rawPurgedAt: true,
         contactNameEnc: true,
         contactNameIv: true,
         contactEmailEnc: true,
@@ -93,6 +94,7 @@ export async function postInquiryNoDraft(conversationId: string): Promise<NoDraf
       },
     })
     if (!conv) return { ok: false, reason: 'not_found' }
+    if (conv.rawPurgedAt) return { ok: false, reason: 'purged' }
     const inbound = conv.messages[0]
     if (!isNotifyEligible(conv, inbound?.aiMeta)) return { ok: false, reason: 'not_eligible' }
     if (conv.notifiedAt || conv.slackMessageTs) return { ok: false, reason: 'already_notified' }

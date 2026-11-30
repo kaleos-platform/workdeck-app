@@ -56,6 +56,13 @@ describe('적격성', () => {
 })
 
 describe('postInquiryNoDraft', () => {
+  it('원문이 파기된 문의는 게시하지 않는다(재게시 차단)', async () => {
+    p.inquiryConversation.findUnique.mockResolvedValue(conv({ rawPurgedAt: new Date() }))
+    expect(await postInquiryNoDraft('c1')).toEqual({ ok: false, reason: 'purged' })
+    expect(post).not.toHaveBeenCalled()
+    expect(p.inquiryConversation.updateMany).not.toHaveBeenCalled()
+  })
+
   it('본문 300자까지·이메일 마스킹·좌표 저장', async () => {
     p.inquiryConversation.findUnique.mockResolvedValue(conv())
     expect(await postInquiryNoDraft('c1')).toEqual({ ok: true })

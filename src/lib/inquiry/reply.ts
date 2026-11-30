@@ -37,6 +37,7 @@ export async function proposeInquiryReply(input: {
       conversation: {
         select: {
           replyCycle: true,
+          rawPurgedAt: true,
           contactEmailHash: true,
           brandId: true,
           brand: { select: { name: true } },
@@ -46,6 +47,7 @@ export async function proposeInquiryReply(input: {
   })
   if (!msg) throw new ToolUserError('답장 초안을 찾을 수 없습니다')
   const conv = msg.conversation
+  if (conv.rawPurgedAt) throw new ToolUserError('원문이 파기된 문의입니다')
   if (!conv.contactEmailHash) throw new ToolUserError('수신자 정보가 없습니다')
 
   // 발신 메일함은 생성 시 서버가 결정해 params 에 묶는다(브랜드 → 공통). 실행은 이 값만 쓴다.

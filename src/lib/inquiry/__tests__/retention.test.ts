@@ -1,0 +1,340 @@
+/** @jest-environment node */
+import {
+  PURGED_SLACK_TEXT,
+  deleteConversationNow,
+  isPurgeEligible,
+  processTombstones,
+  purgeConversation,
+  runInquiryRetentionSweep,
+} from '../retention'
+
+const p = {
+  $queryRaw: jest.fn(),
+  $transaction: jest.fn(),
+  inquiryConversation: {
+    findFirst: jest.fn(),
+    findUnique: jest.fn(),
+    findMany: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+  },
+  inquiryMessage: { deleteMany: jest.fn() },
+  inquirySettings: { findUnique: jest.fn(), findMany: jest.fn() },
+  agentPendingAction: { findMany: jest.fn(), updateMany: jest.fn() },
+  inquirySlackTombstone: {
+    upsert: jest.fn(),
+    findMany: jest.fn(),
+    deleteMany: jest.fn(),
+    update: jest.fn(),
+  },
+  slackInstallation: { findUnique: jest.fn() },
+}
+jest.mock('@/lib/prisma', () => ({
+  get prisma() {
+    return p
+  },
+}))
+const chatUpdate = jest.fn()
+jest.mock('@/lib/slack/client', () => ({ chatUpdate: (...a: unknown[]) => chatUpdate(...a) }))
+jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'tok' }))
+
+const NOW = new Date('2026-12-01T00:00:00Z')
+const monthsAgo = (m: number, extraDays = 1) => {
+  const d = new Date(NOW)
+  d.setMonth(d.getMonth() - m)
+  d.setDate(d.getDate() - extraDays)
+  return d
+}
+
+const row = (over = {}) => ({
+  id: 'c1',
+  spaceId: 's1',
+  status: 'NEEDS_REPLY',
+  sendState: 'IDLE',
+  sendAttemptAt: null,
+  replyCycle: 0,
+  createdAt: monthsAgo(13),
+  lastHandledAt: null,
+  rawPurgedAt: null,
+  slackChannelId: 'C1',
+  slackMessageTs: '1.1',
+  ...over,
+})
+
+beforeEach(() => {
+  jest.resetAllMocks()
+  p.$transaction.mockImplementation(async (cb: (tx: typeof p) => unknown) => cb(p))
+  p.$queryRaw.mockResolvedValue([])
+  p.inquirySettings.findUnique.mockResolvedValue(null) // 기본 12개월
+  p.inquirySettings.findMany.mockResolvedValue([])
+  p.inquiryConversation.findFirst.mockResolvedValue(row())
+  p.inquiryConversation.findUnique.mockResolvedValue(row())
+  p.inquiryConversation.findMany.mockResolvedValue([])
+  p.agentPendingAction.findMany.mockResolvedValue([
+    { id: 'a1', slackChannelId: 'C1', slackMessageTs: '2.2' },
+  ])
+  p.inquirySlackTombstone.findMany.mockResolvedValue([])
+})
+
+describe('만료 계산 isPurgeEligible', () => {
+  const e = (over = {}, months = 12, mode: 'expire' | 'spam' | 'old' | 'manual' = 'expire') =>
+    isPurgeEligible(row(over), mode, NOW, months).ok
+
+  test('설정 개월 수별 — 6개월이면 7개월 된 건은 대상, 12개월이면 아님', () => {
+    const createdAt = monthsAgo(7)
+    expect(e({ createdAt }, 6)).toBe(true)
+    expect(e({ createdAt }, 12)).toBe(false)
+  })
+  test('기준일은 lastHandledAt 이 우선(처리한 지 얼마 안 되면 대상 아님)', () => {
+    expect(e({ createdAt: monthsAgo(20), lastHandledAt: monthsAgo(2) })).toBe(false)
+    expect(e({ createdAt: monthsAgo(20), lastHandledAt: monthsAgo(13) })).toBe(true)
+  })
+  test('이미 파기됐으면 대상 아님', () => {
+    expect(e({ rawPurgedAt: new Date() })).toBe(false)
+  })
+  test('SENDING 은 건너뜀, UNKNOWN 은 sendAttemptAt 1일 지난 뒤부터', () => {
+    expect(e({ sendState: 'SENDING' })).toBe(false)
+    expect(e({ sendState: 'UNKNOWN', sendAttemptAt: new Date(NOW.getTime() - 3600_000) })).toBe(
+      false
+    )
+    expect(
+      e({ sendState: 'UNKNOWN', sendAttemptAt: new Date(NOW.getTime() - 25 * 3600_000) })
+    ).toBe(true)
+  })
+  test('스팸은 30일, 분석 기록은 3년', () => {
+    const spam = { status: 'SPAM_SUSPECTED' }
+    expect(e({ ...spam, createdAt: new Date(NOW.getTime() - 29 * 86400_000) }, 12, 'spam')).toBe(
+      false
+    )
+    expect(e({ ...spam, createdAt: new Date(NOW.getTime() - 31 * 86400_000) }, 12, 'spam')).toBe(
+      true
+    )
+    expect(e({ createdAt: monthsAgo(35) }, 12, 'old')).toBe(false)
+    expect(e({ createdAt: monthsAgo(37) }, 12, 'old')).toBe(true)
+  })
+})
+
+describe('purgeConversation — 조건부 파기', () => {
+  test('통과하면 tombstone 기록 + 연락처·본문·해시·좌표 제거(잔존 0)', async () => {
+    const r = await purgeConversation('c1', 'expire', { now: NOW })
+    expect(r).toEqual({
+      ok: true,
+      coords: [
+        { channelId: 'C1', ts: '1.1' },
+        { channelId: 'C1', ts: '2.2' },
+      ],
+    })
+    // 대화 행 잠금
+    expect(p.$queryRaw).toHaveBeenCalledTimes(1)
+    // 위치는 tombstone 에만 남는다
+    expect(p.inquirySlackTombstone.upsert.mock.calls.map((c) => c[0].create)).toEqual([
+      { spaceId: 's1', channelId: 'C1', ts: '1.1' },
+      { spaceId: 's1', channelId: 'C1', ts: '2.2' },
+    ])
+    const data = p.inquiryConversation.update.mock.calls[0]![0].data
+    expect(data).toEqual({
+      contactNameEnc: null,
+      contactNameIv: null,
+      contactEmailEnc: null,
+      contactEmailIv: null,
+      contactPhoneEnc: null,
+      contactPhoneIv: null,
+      contactEmailHash: null,
+      summary: null,
+      spamReason: null,
+      resolvedNote: null,
+      userAgent: null,
+      slackChannelId: null,
+      slackMessageTs: null,
+      sendLockActionId: null,
+      ipHash: 'purged',
+      rawPurgedAt: NOW,
+    })
+    expect(p.inquiryMessage.deleteMany).toHaveBeenCalledWith({ where: { conversationId: 'c1' } })
+    expect(p.agentPendingAction.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['a1'] } },
+      data: {
+        payload: { conversationId: 'c1', purged: true },
+        slackChannelId: null,
+        slackMessageTs: null,
+      },
+    })
+    expect(p.inquiryConversation.delete).not.toHaveBeenCalled()
+  })
+
+  test('답장 action 조회는 payload.conversationId 로(메시지 연결과 무관)', async () => {
+    await purgeConversation('c1', 'expire', { now: NOW })
+    expect(p.agentPendingAction.findMany.mock.calls[0]![0].where).toEqual({
+      spaceId: 's1',
+      actionType: 'inquiry.reply.send',
+      payload: { path: ['conversationId'], equals: 'c1' },
+    })
+  })
+
+  test('삭제 모드는 행을 지우고(cascade) action 도 정리, 파기 update 는 없음', async () => {
+    const r = await purgeConversation('c1', 'manual', { spaceId: 's1', now: NOW })
+    expect(r.ok).toBe(true)
+    expect(p.inquiryConversation.delete).toHaveBeenCalledWith({ where: { id: 'c1' } })
+    expect(p.inquiryConversation.update).not.toHaveBeenCalled()
+    expect(p.agentPendingAction.updateMany).toHaveBeenCalled()
+  })
+
+  test('잠금 뒤 재오픈(status 변경) 경합 — 중단, 변경 없음', async () => {
+    p.inquiryConversation.findUnique.mockResolvedValue(
+      row({ status: 'NEEDS_REPLY', replyCycle: 1 })
+    )
+    const r = await purgeConversation('c1', 'expire', { now: NOW })
+    expect(r).toEqual({ ok: false, reason: 'changed' })
+    expect(p.inquirySlackTombstone.upsert).not.toHaveBeenCalled()
+    expect(p.inquiryConversation.update).not.toHaveBeenCalled()
+    expect(p.inquiryMessage.deleteMany).not.toHaveBeenCalled()
+  })
+
+  test('잠금 뒤 새 답장 action 이 생기면 중단', async () => {
+    p.agentPendingAction.findMany
+      .mockResolvedValueOnce([{ id: 'a1', slackChannelId: 'C1', slackMessageTs: '2.2' }])
+      .mockResolvedValueOnce([
+        { id: 'a1', slackChannelId: 'C1', slackMessageTs: '2.2' },
+        { id: 'a2', slackChannelId: null, slackMessageTs: null },
+      ])
+    const r = await purgeConversation('c1', 'expire', { now: NOW })
+    expect(r).toEqual({ ok: false, reason: 'changed' })
+    expect(p.inquiryConversation.update).not.toHaveBeenCalled()
+  })
+
+  test('잠금 뒤 좌표가 늘면 중단', async () => {
+    p.agentPendingAction.findMany
+      .mockResolvedValueOnce([{ id: 'a1', slackChannelId: null, slackMessageTs: null }])
+      .mockResolvedValueOnce([{ id: 'a1', slackChannelId: 'C1', slackMessageTs: '9.9' }])
+    const r = await purgeConversation('c1', 'expire', { now: NOW })
+    expect(r).toEqual({ ok: false, reason: 'changed' })
+    expect(p.inquirySlackTombstone.upsert).not.toHaveBeenCalled()
+  })
+
+  test('잠금 뒤 SENDING 으로 전환되면 중단', async () => {
+    p.inquiryConversation.findUnique.mockResolvedValue(row({ sendState: 'SENDING' }))
+    const r = await purgeConversation('c1', 'expire', { now: NOW })
+    expect(r).toEqual({ ok: false, reason: 'sending' })
+    expect(p.inquiryConversation.update).not.toHaveBeenCalled()
+  })
+
+  test('다른 Space 문의는 not_found, 대상 아니면 not_eligible', async () => {
+    p.inquiryConversation.findFirst.mockResolvedValue(null)
+    expect(await purgeConversation('c1', 'manual', { spaceId: 'other' })).toEqual({
+      ok: false,
+      reason: 'not_found',
+    })
+    expect(p.inquiryConversation.findFirst.mock.calls[0]![0].where).toEqual({
+      id: 'c1',
+      spaceId: 'other',
+    })
+    p.inquiryConversation.findFirst.mockResolvedValue(row({ createdAt: monthsAgo(2) }))
+    expect(await purgeConversation('c1', 'expire', { now: NOW })).toEqual({
+      ok: false,
+      reason: 'not_eligible',
+    })
+  })
+})
+
+describe('processTombstones', () => {
+  const tomb = (id: string, over = {}) => ({
+    id,
+    spaceId: 's1',
+    channelId: 'C1',
+    ts: `${id}.0`,
+    attempts: 0,
+    lastError: null,
+    ...over,
+  })
+
+  test('성공·message_not_found 는 삭제, 그 밖은 attempts+1·사유 코드만 남기고 유지', async () => {
+    p.slackInstallation.findUnique.mockResolvedValue({ botToken: 'x', botTokenIv: 'y' })
+    p.inquirySlackTombstone.findMany.mockResolvedValue([tomb('t1'), tomb('t2'), tomb('t3')])
+    chatUpdate
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({ ok: false, error: 'message_not_found' })
+      .mockResolvedValueOnce({ ok: false, error: 'token_revoked' })
+    const r = await processTombstones()
+    expect(r).toEqual({ cleared: 2, remaining: 1 })
+    expect(p.inquirySlackTombstone.deleteMany.mock.calls.map((c) => c[0].where.id)).toEqual([
+      't1',
+      't2',
+    ])
+    expect(p.inquirySlackTombstone.update).toHaveBeenCalledWith({
+      where: { id: 't3' },
+      data: { attempts: { increment: 1 }, lastError: 'token_revoked' },
+    })
+    // 버튼·원문 없는 한 줄로 대체
+    expect(chatUpdate.mock.calls[0]![1]).toMatchObject({
+      channel: 'C1',
+      text: PURGED_SLACK_TEXT,
+      blocks: [{ type: 'section', text: { type: 'mrkdwn', text: PURGED_SLACK_TEXT } }],
+    })
+  })
+
+  test('설치 해제·네트워크 오류도 미완료로 남겨 계속 재시도', async () => {
+    p.inquirySlackTombstone.findMany.mockResolvedValue([tomb('t1')])
+    p.slackInstallation.findUnique.mockResolvedValue(null)
+    expect(await processTombstones()).toEqual({ cleared: 0, remaining: 1 })
+    expect(p.inquirySlackTombstone.update.mock.calls[0]![0].data.lastError).toBe('no_installation')
+
+    p.slackInstallation.findUnique.mockResolvedValue({ botToken: 'x', botTokenIv: 'y' })
+    chatUpdate.mockRejectedValue(new Error('boom'))
+    expect(await processTombstones()).toEqual({ cleared: 0, remaining: 1 })
+    expect(p.inquirySlackTombstone.deleteMany).not.toHaveBeenCalled()
+  })
+
+  test('deleteConversationNow — 남은 Slack 메시지 수를 돌려준다', async () => {
+    p.slackInstallation.findUnique.mockResolvedValue({ botToken: 'x', botTokenIv: 'y' })
+    p.inquirySlackTombstone.findMany.mockResolvedValue([tomb('t1'), tomb('t2')])
+    chatUpdate.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: false, error: 'x' })
+    const r = await deleteConversationNow('s1', 'c1')
+    expect(r).toEqual({ ok: true, slackRemaining: 1 })
+  })
+})
+
+describe('runInquiryRetentionSweep — 선정', () => {
+  test('만료 대상 조회는 Space 별 개월 수·UNKNOWN 1일 조건을 쓰고, 스팸 30일·3년 행은 삭제', async () => {
+    p.inquirySettings.findMany.mockResolvedValue([{ spaceId: 's1', rawRetentionMonths: 6 }])
+    p.inquiryConversation.findMany.mockImplementation(
+      async ({ where }: { where: Record<string, unknown> }) => {
+        if (where.status === 'SPAM_SUSPECTED') return [{ id: 'spam1' }]
+        if (where.rawPurgedAt === null)
+          return (where.spaceId as { in?: string[] }).in ? [{ id: 'exp1' }] : []
+        return [{ id: 'old1' }]
+      }
+    )
+    p.inquiryConversation.findFirst.mockImplementation(
+      async ({ where }: { where: { id: string } }) =>
+        where.id === 'spam1'
+          ? row({ id: 'spam1', status: 'SPAM_SUSPECTED', createdAt: monthsAgo(2) })
+          : where.id === 'old1'
+            ? row({ id: 'old1', createdAt: monthsAgo(40) })
+            : row({ id: 'exp1', createdAt: monthsAgo(7) })
+    )
+    p.inquiryConversation.findUnique.mockImplementation(
+      async ({ where }: { where: { id: string } }) =>
+        where.id === 'spam1'
+          ? row({ id: 'spam1', status: 'SPAM_SUSPECTED', createdAt: monthsAgo(2) })
+          : where.id === 'old1'
+            ? row({ id: 'old1', createdAt: monthsAgo(40) })
+            : row({ id: 'exp1', createdAt: monthsAgo(7) })
+    )
+    p.inquirySettings.findUnique.mockResolvedValue({ rawRetentionMonths: 6 })
+    p.slackInstallation.findUnique.mockResolvedValue(null)
+    const out = await runInquiryRetentionSweep(NOW)
+    expect(out).toMatchObject({ expired: 1, spamDeleted: 1, oldDeleted: 1, skipped: 0 })
+    // 삭제는 스팸·3년 행만, 원문 만료는 행 유지
+    expect(p.inquiryConversation.delete.mock.calls.map((c) => c[0].where.id)).toEqual([
+      'spam1',
+      'old1',
+    ])
+    expect(p.inquiryConversation.update.mock.calls.map((c) => c[0].where.id)).toEqual(['exp1'])
+    // 6개월 그룹 조회에 s1, 설정 없는 Space 그룹은 notIn
+    const expireWheres = p.inquiryConversation.findMany.mock.calls
+      .map((c) => c[0].where)
+      .filter((w: Record<string, unknown>) => w.rawPurgedAt === null)
+    expect(expireWheres[0].spaceId).toEqual({ in: ['s1'] })
+    expect(expireWheres[1].spaceId).toEqual({ notIn: ['s1'] })
+  })
+})

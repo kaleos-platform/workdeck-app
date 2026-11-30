@@ -253,6 +253,19 @@ describe('triageConversation 링크 경고', () => {
 })
 
 describe('triageConversation', () => {
+  it('원문이 파기된 문의는 분석·초안·알림 없이 끝낸다', async () => {
+    setup()
+    p.inquiryConversation.findUnique.mockImplementation(async () => ({
+      triageState: 'PENDING',
+      triageAttempts: 0,
+      rawPurgedAt: new Date(),
+    }))
+    await triageConversation('c1')
+    expect(generate).not.toHaveBeenCalled()
+    expect(p.inquiryConversation.updateMany).not.toHaveBeenCalled()
+    expect(propose).not.toHaveBeenCalled()
+  })
+
   it('두 번 호출해도 AI 는 1회(시도권)', async () => {
     setup()
     await Promise.all([triageConversation('c1'), triageConversation('c1')])
