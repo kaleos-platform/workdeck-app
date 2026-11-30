@@ -20,6 +20,8 @@ export async function proposeInquiryReply(input: {
   actor: PendingActionDraft['actor']
   source: PendingActionDraft['source']
   requesterUserId?: string | null
+  /** 곧바로 웹 승인하는 경로 — Slack 승인 카드를 만들지 않는다 */
+  skipNotify?: boolean
 }): Promise<PendingActionResult> {
   const msg = await prisma.inquiryMessage.findFirst({
     where: {
@@ -56,6 +58,7 @@ export async function proposeInquiryReply(input: {
     actor: input.actor,
     requesterUserId: input.requesterUserId ?? null,
     idempotencyKey: `inquiry-reply:${input.messageId}`,
+    ...(input.skipNotify ? { skipNotify: true } : {}),
   })
 
   await prisma.inquiryMessage.update({

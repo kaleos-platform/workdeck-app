@@ -12,19 +12,32 @@ type Conv = {
   sendState: string
   sendLockActionId: string | null
 }
-const state: { conv: Conv; msg: { bodyText: string; aiMeta: unknown; direction: string } } = {
+const state: {
+  conv: Conv
+  msg: { bodyText: string; aiMeta: unknown; direction: string; pendingActionId: string | null }
+  latestDraftId: string | null // 대화의 최신 OUTBOUND_DRAFT(createdAt desc 첫 행) id
+} = {
   conv: {} as Conv,
-  msg: { bodyText: '', aiMeta: null, direction: 'OUTBOUND_DRAFT' },
+  msg: { bodyText: '', aiMeta: null, direction: 'OUTBOUND_DRAFT', pendingActionId: null },
+  latestDraftId: 'm1',
 }
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     inquiryMessage: {
-      findFirst: jest.fn(async () => ({
-        bodyText: state.msg.bodyText,
-        aiMeta: state.msg.aiMeta,
-        conversation: { ...state.conv },
-      })),
+      findFirst: jest.fn(async (args: { orderBy?: unknown }) =>
+        // orderBy 가 있는 조회 = 최신 초안 확인
+        args.orderBy
+          ? state.latestDraftId
+            ? { id: state.latestDraftId }
+            : null
+          : {
+              bodyText: state.msg.bodyText,
+              aiMeta: state.msg.aiMeta,
+              pendingActionId: state.msg.pendingActionId,
+              conversation: { ...state.conv },
+            }
+      ),
       update: jest.fn(async () => ({})),
     },
     inquiryConversation: {
@@ -83,8 +96,15 @@ const ctx = (actionId: string): ActionExecContext => ({
   actionId,
   decryptedCredentialIds: [],
 })
-const run = (params: Record<string, unknown> = baseParams, actionId = 'a1') =>
-  def.execute(ctx(actionId), def.paramsSchema.parse(params))
+// linked: 초안에 연결된 action id(기본: 실행하는 action 자신)
+const run = (
+  params: Record<string, unknown> = baseParams,
+  actionId = 'a1',
+  linked: string | null = actionId
+) => {
+  state.msg.pendingActionId = linked
+  return def.execute(ctx(actionId), def.paramsSchema.parse(params))
+}
 const db = prisma as unknown as {
   agentPendingAction: { findUnique: jest.Mock }
 }
@@ -101,7 +121,13 @@ beforeEach(() => {
     sendState: 'IDLE',
     sendLockActionId: null,
   }
-  state.msg = { bodyText: BODY, aiMeta: { missingInfo: [] }, direction: 'OUTBOUND_DRAFT' }
+  state.msg = {
+    bodyText: BODY,
+    aiMeta: { missingInfo: [] },
+    direction: 'OUTBOUND_DRAFT',
+    pendingActionId: null,
+  }
+  state.latestDraftId = 'm1'
   sendMock.mockResolvedValue({ sentMessageId: 'g-1' })
 })
 
@@ -120,6 +146,20 @@ describe('execute 대조 — 어긋나면 발송 없음·게이트 미진입', (
   it.each(cases)('%s', async (_n, mutate) => {
     const override = mutate()
     await expect(run({ ...baseParams, ...(override ?? {}) })).rejects.toThrow()
+    expect(sendMock).not.toHaveBeenCalled()
+    expect(state.conv.sendState).toBe('IDLE')
+  })
+
+  it('더 새로운 초안이 있으면(이 메시지가 최신이 아님) 발송 없음', async () => {
+    state.latestDraftId = 'm2'
+    await expect(run()).rejects.toThrow('더 새로운 답장 초안')
+    expect(sendMock).not.toHaveBeenCalled()
+    expect(state.conv.sendState).toBe('IDLE')
+  })
+
+  it('초안이 다른 action 에 연결돼 있거나 연결 전이면 발송 없음', async () => {
+    await expect(run(baseParams, 'a1', 'a-other')).rejects.toThrow('연결된 승인 요청이 아닙니다')
+    await expect(run(baseParams, 'a1', null)).rejects.toThrow('연결된 승인 요청이 아닙니다')
     expect(sendMock).not.toHaveBeenCalled()
     expect(state.conv.sendState).toBe('IDLE')
   })
@@ -194,8 +234,13 @@ describe('발송 결과 처리', () => {
 describe('validateCreate', () => {
   const create = (params: Record<string, unknown> = baseParams) =>
     def.validateCreate!(ctx('a1'), def.paramsSchema.parse(params))
-  it('정상이면 통과', async () => {
+  it('정상이면 통과 — 생성 시점엔 아직 action 연결 전이라 연결 검사를 하지 않는다', async () => {
+    state.msg.pendingActionId = null
     await expect(create()).resolves.toBeUndefined()
+  })
+  it('최신 초안이 아니면 생성 거부', async () => {
+    state.latestDraftId = 'm2'
+    await expect(create()).rejects.toThrow('더 새로운 답장 초안')
   })
   it.each(['SPAM_SUSPECTED', 'REPLIED', 'RESOLVED_NO_REPLY'])('%s 대화는 거부', async (s) => {
     state.conv.status = s

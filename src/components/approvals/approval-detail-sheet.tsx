@@ -134,6 +134,7 @@ export function ApprovalDetailSheet({
       ? (action.payload as { requestId: string; photos?: { slot: number; copyId: string }[] })
       : null
   const isPending = action.status === 'PENDING'
+  const reviewOnly = isPending ? (action.reviewOnlyPath ?? null) : null
   // 지출 한도 초과 등 OWNER가 필요한 액션 — 거부는 기본 역할로 가능하므로 승인 버튼만 막는다.
   const needsOwner = action.requiredRole === 'OWNER' && viewerRole !== 'OWNER'
 
@@ -229,13 +230,20 @@ export function ApprovalDetailSheet({
       >
         {spaceName ? `「${spaceName}」에서 거부` : '거부'}
       </Button>
-      <Button
-        className="flex-1"
-        disabled={!canDecide || needsOwner || isDeciding || !isPending}
-        onClick={() => decide('approve')}
-      >
-        {spaceName ? `「${spaceName}」에서 승인` : '승인'}
-      </Button>
+      {reviewOnly ? (
+        // 전문 확인이 필요한 액션 — 이 시트는 전문을 다 보여주지 못해 전용 화면에서만 승인(발송)한다
+        <Button asChild className="flex-1">
+          <a href={reviewOnly}>문의 화면에서 전문 확인 후 발송</a>
+        </Button>
+      ) : (
+        <Button
+          className="flex-1"
+          disabled={!canDecide || needsOwner || isDeciding || !isPending}
+          onClick={() => decide('approve')}
+        >
+          {spaceName ? `「${spaceName}」에서 승인` : '승인'}
+        </Button>
+      )}
     </>
   )
 
@@ -245,7 +253,7 @@ export function ApprovalDetailSheet({
         <SheetHeader>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline">{DECK_LABELS[action.deckKey] ?? action.deckKey}</Badge>
-            <Badge variant="secondary" className="max-w-full whitespace-normal break-all">
+            <Badge variant="secondary" className="max-w-full break-all whitespace-normal">
               {action.actionType}
             </Badge>
             <Badge>{STATUS_LABELS[action.status]}</Badge>
@@ -346,7 +354,9 @@ export function ApprovalDetailSheet({
           ) : (
             <Tooltip>
               <TooltipTrigger asChild>
-                <div className="flex flex-1 flex-col-reverse gap-2 sm:flex-row">{decideButtons}</div>
+                <div className="flex flex-1 flex-col-reverse gap-2 sm:flex-row">
+                  {decideButtons}
+                </div>
               </TooltipTrigger>
               <TooltipContent>승인하려면 ADMIN 권한이 필요합니다</TooltipContent>
             </Tooltip>

@@ -72,6 +72,11 @@ export interface ActionDefinition<TParams = Record<string, unknown>> {
   external?: boolean | ((params: TParams) => boolean)
   /** Slack 승인 알림에 [수정] URL 버튼으로 붙일 앱 경로(예 `/d/inquiry/c/<id>`). null 이면 버튼 없음. */
   reviewUrl?: (params: TParams, ctx: { spaceId: string }) => string | null
+  /**
+   * Slack 승인 알림의 "요청 파라미터" 블록을 대신할 Block Kit 블록. 서버가 DB 를 다시 읽어 만든다(params 에 본문을 넣지 않는 액션용).
+   * null 을 반환하거나 throw 하면 기본 "요청 파라미터" 블록을 쓴다. section text 3000자 한도는 구현이 지킨다.
+   */
+  slackDetailBlocks?: (params: TParams, ctx: { spaceId: string }) => Promise<unknown[] | null>
   /** Slack 알림 채널 kind. 해당 kind 채널이 없으면 'approvals' 로 폴백한다. */
   slackChannelKind?: string
   /** 실행 결과에서 확인 링크를 만든다(자동 실행 응답용). */
@@ -101,6 +106,8 @@ export interface PendingActionDraft {
   // MCP principal 이 인증한 구성원(연동 계정 바로 실행의 결정자). Slack 요청자 해석값이 아니다.
   authenticatedUserId?: string | null
   idempotencyKey?: string
+  // true 면 Slack 승인 알림을 보내지 않는다 — 생성 직후 같은 요청자가 웹에서 바로 승인하는 경로용
+  skipNotify?: boolean
 }
 
 // createPendingAction 반환 — MCP write tool이 그대로 노출한다.

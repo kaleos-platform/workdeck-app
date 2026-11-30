@@ -124,3 +124,34 @@ export function slackNotifyHints(action: {
   }
   return { channelKind: def.slackChannelKind ?? null, reviewPath }
 }
+
+/**
+ * 웹의 전용 화면(reviewUrl)에서만 확인·승인해야 하는 액션인지 — 전문 확인이 필요하고(needsWebReview) 확인 화면이 있을 때.
+ * /approvals 승인 상세는 전문을 다 보여주지 못하므로 이런 액션은 승인 버튼 대신 reviewPath 링크를 보여 준다.
+ */
+export function reviewOnlyPath(action: {
+  spaceId: string
+  actionType: string
+  payload: unknown
+}): string | null {
+  if (!needsWebReview(action)) return null
+  return slackNotifyHints(action).reviewPath
+}
+
+/** Slack 알림의 상세 블록(정의의 slackDetailBlocks) — 없거나 null·예외면 null(기본 "요청 파라미터" 블록). */
+export async function slackDetailBlocksOf(action: {
+  spaceId: string
+  actionType: string
+  payload: unknown
+}): Promise<unknown[] | null> {
+  const def = getActionDefinition(action.actionType)
+  if (!def?.slackDetailBlocks) return null
+  try {
+    const parsed = def.paramsSchema.safeParse(action.payload)
+    if (!parsed.success) return null
+    const blocks = await def.slackDetailBlocks(parsed.data, { spaceId: action.spaceId })
+    return blocks && blocks.length > 0 ? blocks : null
+  } catch {
+    return null
+  }
+}

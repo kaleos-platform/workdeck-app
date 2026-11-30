@@ -306,6 +306,79 @@ describe('notifyPendingAction — 반환값·reviewUrl·slackChannelKind', () =>
   })
 })
 
+describe('notifyPendingAction — slackDetailBlocks', () => {
+  const originalFetch = global.fetch
+  const detail = jest.fn()
+  let unregister: () => void
+  const blocksOf = (fetchMock: jest.Mock) =>
+    JSON.parse(String(fetchMock.mock.calls[0][1].body)).blocks as Array<{
+      type: string
+      text?: { text: string }
+      elements?: Array<{ action_id: string; url?: string }>
+    }>
+  beforeEach(() => {
+    jest.clearAllMocks()
+    process.env.ENCRYPTION_KEY = '0'.repeat(64)
+    mockPrisma.slackInstallation.findUnique.mockResolvedValue({
+      botToken: encryptForTest('xoxb-fake'),
+      botTokenIv: TEST_IV,
+    })
+    mockPrisma.spaceSlackChannel.findFirst.mockResolvedValue({ channelId: 'C123' })
+    mockPrisma.agentPendingAction.findUnique.mockResolvedValue({
+      ...baseAction,
+      actionType: 'test.notify.detail',
+      payload: { conversationId: 'c1' },
+    })
+    unregister = __registerActionForTest({
+      actionType: 'test.notify.detail',
+      deckKey: 'finance',
+      title: 't',
+      paramsSchema: z.object({ conversationId: z.string() }),
+      requiredRole: 'MEMBER',
+      scope: 'inquiry:write',
+      reviewUrl: (p: { conversationId: string }) => `/d/inquiry/c/${p.conversationId}`,
+      slackDetailBlocks: (...a: unknown[]) => detail(...a),
+      execute: async () => null,
+    } as unknown as ActionDefinition)
+  })
+  afterEach(() => unregister())
+  afterAll(() => {
+    global.fetch = originalFetch
+  })
+  const okFetch = () => {
+    const f = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true, ts: '1.1', channel: 'C123' }),
+    })
+    global.fetch = f as unknown as typeof fetch
+    return f
+  }
+
+  test('상세 블록이 있으면 "요청 파라미터" 대신 쓰고, 웹에서 보기는 reviewPath 로 간다', async () => {
+    detail.mockResolvedValue([{ type: 'section', text: { type: 'mrkdwn', text: '초안 전문' } }])
+    const f = okFetch()
+    await notifyPendingAction('act-1')
+    expect(detail).toHaveBeenCalledWith({ conversationId: 'c1' }, { spaceId: 'space-1' })
+    const blocks = blocksOf(f)
+    expect(blocks.some((b) => b.text?.text === '초안 전문')).toBe(true)
+    expect(blocks.some((b) => b.text?.text.includes('요청 파라미터'))).toBe(false)
+    const web = blocks
+      .find((b) => b.type === 'actions')!
+      .elements!.find((e) => e.action_id === 'agent_action_open_web')!
+    expect(web.url).toContain('/d/inquiry/c/c1')
+  })
+
+  test.each([
+    ['null', () => detail.mockResolvedValue(null)],
+    ['예외', () => detail.mockRejectedValue(new Error('x'))],
+  ])('상세 블록이 %s 이면 기존 "요청 파라미터" 블록', async (_n, arrange) => {
+    arrange()
+    const f = okFetch()
+    await notifyPendingAction('act-1')
+    expect(blocksOf(f).some((b) => b.text?.text.includes('요청 파라미터'))).toBe(true)
+  })
+})
+
 // ─── 테스트용 실제 AES-256-CBC 암호화 (복호화가 성공하도록) ───
 import crypto from 'node:crypto'
 const TEST_IV = '00000000000000000000000000000000'

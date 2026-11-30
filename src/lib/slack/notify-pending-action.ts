@@ -15,7 +15,11 @@ import { postMessage } from './client'
 import { describeActors } from '@/lib/agent/actions/actor-label'
 import { escapeMrkdwn } from './mrkdwn'
 import { maskParams, maskSecrets } from '@/lib/agent/audit'
-import { needsWebReview, slackNotifyHints } from '@/lib/agent/actions/decision-policy'
+import {
+  needsWebReview,
+  slackDetailBlocksOf,
+  slackNotifyHints,
+} from '@/lib/agent/actions/decision-policy'
 
 // 승인 UI에서도 쓰는 deck 라벨(한국어).
 const DECK_LABELS: Record<string, string> = {
@@ -126,7 +130,9 @@ export async function notifyPendingAction(actionId: string): Promise<NotifyPendi
     const esc = escapeMrkdwn
     const [who] = (await describeActors([action])).map(esc)
     const summary = esc(action.summary)
-    const params = formatParamsForSlack(action.payload)
+    // 정의가 상세 블록을 주면(예: 문의 답장 초안 전문) 파라미터 덤프 대신 쓴다. 없거나 실패하면 기존 동작.
+    const detail = await slackDetailBlocksOf(action)
+    const params = detail ? null : formatParamsForSlack(action.payload)
 
     const blocks = [
       { type: 'header', text: { type: 'plain_text', text: '🔔 에이전트 승인 요청', emoji: true } },
@@ -140,9 +146,10 @@ export async function notifyPendingAction(actionId: string): Promise<NotifyPendi
           { type: 'mrkdwn', text: `*만료*\n${formatKst(action.expiresAt)}` },
         ],
       },
-      ...(params
-        ? [{ type: 'section', text: { type: 'mrkdwn', text: `*요청 파라미터*\n${params}` } }]
-        : []),
+      ...(detail ??
+        (params
+          ? [{ type: 'section', text: { type: 'mrkdwn', text: `*요청 파라미터*\n${params}` } }]
+          : [])),
       {
         type: 'actions',
         block_id: `agent_action_${action.id}`,
@@ -170,7 +177,10 @@ export async function notifyPendingAction(actionId: string): Promise<NotifyPendi
             type: 'button',
             text: { type: 'plain_text', text: '웹에서 보기', emoji: true },
             action_id: 'agent_action_open_web',
-            url: buildAppUrl(`/approvals?spaceId=${action.spaceId}&action=${action.id}`),
+            // 전용 확인 화면이 있는 액션은 그 화면으로(전문 확인·수정이 거기서 된다)
+            url: buildAppUrl(
+              hints.reviewPath ?? `/approvals?spaceId=${action.spaceId}&action=${action.id}`
+            ),
           },
           ...(hints.reviewPath
             ? [
