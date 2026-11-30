@@ -39,6 +39,9 @@ export type InquirySettingsMinAggregateOutputType = {
   spaceId: string | null
   rawRetentionMonths: number | null
   aiEnabled: boolean | null
+  gmailClientId: string | null
+  gmailClientSecretEnc: string | null
+  gmailClientSecretIv: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +51,9 @@ export type InquirySettingsMaxAggregateOutputType = {
   spaceId: string | null
   rawRetentionMonths: number | null
   aiEnabled: boolean | null
+  gmailClientId: string | null
+  gmailClientSecretEnc: string | null
+  gmailClientSecretIv: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +64,9 @@ export type InquirySettingsCountAggregateOutputType = {
   categories: number
   rawRetentionMonths: number
   aiEnabled: number
+  gmailClientId: number
+  gmailClientSecretEnc: number
+  gmailClientSecretIv: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -77,6 +86,9 @@ export type InquirySettingsMinAggregateInputType = {
   spaceId?: true
   rawRetentionMonths?: true
   aiEnabled?: true
+  gmailClientId?: true
+  gmailClientSecretEnc?: true
+  gmailClientSecretIv?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -86,6 +98,9 @@ export type InquirySettingsMaxAggregateInputType = {
   spaceId?: true
   rawRetentionMonths?: true
   aiEnabled?: true
+  gmailClientId?: true
+  gmailClientSecretEnc?: true
+  gmailClientSecretIv?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -96,6 +111,9 @@ export type InquirySettingsCountAggregateInputType = {
   categories?: true
   rawRetentionMonths?: true
   aiEnabled?: true
+  gmailClientId?: true
+  gmailClientSecretEnc?: true
+  gmailClientSecretIv?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -193,6 +211,9 @@ export type InquirySettingsGroupByOutputType = {
   categories: runtime.JsonValue
   rawRetentionMonths: number
   aiEnabled: boolean
+  gmailClientId: string | null
+  gmailClientSecretEnc: string | null
+  gmailClientSecretIv: string | null
   createdAt: Date
   updatedAt: Date
   _count: InquirySettingsCountAggregateOutputType | null
@@ -226,6 +247,9 @@ export type InquirySettingsWhereInput = {
   categories?: Prisma.JsonFilter<"InquirySettings">
   rawRetentionMonths?: Prisma.IntFilter<"InquirySettings"> | number
   aiEnabled?: Prisma.BoolFilter<"InquirySettings"> | boolean
+  gmailClientId?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
+  gmailClientSecretEnc?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
+  gmailClientSecretIv?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -237,6 +261,9 @@ export type InquirySettingsOrderByWithRelationInput = {
   categories?: Prisma.SortOrder
   rawRetentionMonths?: Prisma.SortOrder
   aiEnabled?: Prisma.SortOrder
+  gmailClientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  gmailClientSecretEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  gmailClientSecretIv?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
@@ -251,6 +278,9 @@ export type InquirySettingsWhereUniqueInput = Prisma.AtLeast<{
   categories?: Prisma.JsonFilter<"InquirySettings">
   rawRetentionMonths?: Prisma.IntFilter<"InquirySettings"> | number
   aiEnabled?: Prisma.BoolFilter<"InquirySettings"> | boolean
+  gmailClientId?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
+  gmailClientSecretEnc?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
+  gmailClientSecretIv?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -262,6 +292,9 @@ export type InquirySettingsOrderByWithAggregationInput = {
   categories?: Prisma.SortOrder
   rawRetentionMonths?: Prisma.SortOrder
   aiEnabled?: Prisma.SortOrder
+  gmailClientId?: Prisma.SortOrderInput | Prisma.SortOrder
+  gmailClientSecretEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  gmailClientSecretIv?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.InquirySettingsCountOrderByAggregateInput
@@ -280,6 +313,9 @@ export type InquirySettingsScalarWhereWithAggregatesInput = {
   categories?: Prisma.JsonWithAggregatesFilter<"InquirySettings">
   rawRetentionMonths?: Prisma.IntWithAggregatesFilter<"InquirySettings"> | number
   aiEnabled?: Prisma.BoolWithAggregatesFilter<"InquirySettings"> | boolean
+  gmailClientId?: Prisma.StringNullableWithAggregatesFilter<"InquirySettings"> | string | null
+  gmailClientSecretEnc?: Prisma.StringNullableWithAggregatesFilter<"InquirySettings"> | string | null
+  gmailClientSecretIv?: Prisma.StringNullableWithAggregatesFilter<"InquirySettings"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InquirySettings"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"InquirySettings"> | Date | string
 }
@@ -289,6 +325,9 @@ export type InquirySettingsCreateInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: number
   aiEnabled?: boolean
+  gmailClientId?: string | null
+  gmailClientSecretEnc?: string | null
+  gmailClientSecretIv?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquirySettingsInput
@@ -300,6 +339,9 @@ export type InquirySettingsUncheckedCreateInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: number
   aiEnabled?: boolean
+  gmailClientId?: string | null
+  gmailClientSecretEnc?: string | null
+  gmailClientSecretIv?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -309,6 +351,9 @@ export type InquirySettingsUpdateInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
   aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquirySettingsNestedInput
@@ -320,6 +365,9 @@ export type InquirySettingsUncheckedUpdateInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
   aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -330,6 +378,9 @@ export type InquirySettingsCreateManyInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: number
   aiEnabled?: boolean
+  gmailClientId?: string | null
+  gmailClientSecretEnc?: string | null
+  gmailClientSecretIv?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -339,6 +390,9 @@ export type InquirySettingsUpdateManyMutationInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
   aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -349,6 +403,9 @@ export type InquirySettingsUncheckedUpdateManyInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
   aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -364,6 +421,9 @@ export type InquirySettingsCountOrderByAggregateInput = {
   categories?: Prisma.SortOrder
   rawRetentionMonths?: Prisma.SortOrder
   aiEnabled?: Prisma.SortOrder
+  gmailClientId?: Prisma.SortOrder
+  gmailClientSecretEnc?: Prisma.SortOrder
+  gmailClientSecretIv?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -377,6 +437,9 @@ export type InquirySettingsMaxOrderByAggregateInput = {
   spaceId?: Prisma.SortOrder
   rawRetentionMonths?: Prisma.SortOrder
   aiEnabled?: Prisma.SortOrder
+  gmailClientId?: Prisma.SortOrder
+  gmailClientSecretEnc?: Prisma.SortOrder
+  gmailClientSecretIv?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -386,6 +449,9 @@ export type InquirySettingsMinOrderByAggregateInput = {
   spaceId?: Prisma.SortOrder
   rawRetentionMonths?: Prisma.SortOrder
   aiEnabled?: Prisma.SortOrder
+  gmailClientId?: Prisma.SortOrder
+  gmailClientSecretEnc?: Prisma.SortOrder
+  gmailClientSecretIv?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -431,6 +497,9 @@ export type InquirySettingsCreateWithoutSpaceInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: number
   aiEnabled?: boolean
+  gmailClientId?: string | null
+  gmailClientSecretEnc?: string | null
+  gmailClientSecretIv?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -440,6 +509,9 @@ export type InquirySettingsUncheckedCreateWithoutSpaceInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: number
   aiEnabled?: boolean
+  gmailClientId?: string | null
+  gmailClientSecretEnc?: string | null
+  gmailClientSecretIv?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -465,6 +537,9 @@ export type InquirySettingsUpdateWithoutSpaceInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
   aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -474,6 +549,9 @@ export type InquirySettingsUncheckedUpdateWithoutSpaceInput = {
   categories?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   rawRetentionMonths?: Prisma.IntFieldUpdateOperationsInput | number
   aiEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -486,6 +564,9 @@ export type InquirySettingsSelect<ExtArgs extends runtime.Types.Extensions.Inter
   categories?: boolean
   rawRetentionMonths?: boolean
   aiEnabled?: boolean
+  gmailClientId?: boolean
+  gmailClientSecretEnc?: boolean
+  gmailClientSecretIv?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -497,6 +578,9 @@ export type InquirySettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   categories?: boolean
   rawRetentionMonths?: boolean
   aiEnabled?: boolean
+  gmailClientId?: boolean
+  gmailClientSecretEnc?: boolean
+  gmailClientSecretIv?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -508,6 +592,9 @@ export type InquirySettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   categories?: boolean
   rawRetentionMonths?: boolean
   aiEnabled?: boolean
+  gmailClientId?: boolean
+  gmailClientSecretEnc?: boolean
+  gmailClientSecretIv?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -519,11 +606,14 @@ export type InquirySettingsSelectScalar = {
   categories?: boolean
   rawRetentionMonths?: boolean
   aiEnabled?: boolean
+  gmailClientId?: boolean
+  gmailClientSecretEnc?: boolean
+  gmailClientSecretIv?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InquirySettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "categories" | "rawRetentionMonths" | "aiEnabled" | "createdAt" | "updatedAt", ExtArgs["result"]["inquirySettings"]>
+export type InquirySettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "categories" | "rawRetentionMonths" | "aiEnabled" | "gmailClientId" | "gmailClientSecretEnc" | "gmailClientSecretIv" | "createdAt" | "updatedAt", ExtArgs["result"]["inquirySettings"]>
 export type InquirySettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
 }
@@ -545,6 +635,9 @@ export type $InquirySettingsPayload<ExtArgs extends runtime.Types.Extensions.Int
     categories: runtime.JsonValue
     rawRetentionMonths: number
     aiEnabled: boolean
+    gmailClientId: string | null
+    gmailClientSecretEnc: string | null
+    gmailClientSecretIv: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["inquirySettings"]>
@@ -976,6 +1069,9 @@ export interface InquirySettingsFieldRefs {
   readonly categories: Prisma.FieldRef<"InquirySettings", 'Json'>
   readonly rawRetentionMonths: Prisma.FieldRef<"InquirySettings", 'Int'>
   readonly aiEnabled: Prisma.FieldRef<"InquirySettings", 'Boolean'>
+  readonly gmailClientId: Prisma.FieldRef<"InquirySettings", 'String'>
+  readonly gmailClientSecretEnc: Prisma.FieldRef<"InquirySettings", 'String'>
+  readonly gmailClientSecretIv: Prisma.FieldRef<"InquirySettings", 'String'>
   readonly createdAt: Prisma.FieldRef<"InquirySettings", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"InquirySettings", 'DateTime'>
 }

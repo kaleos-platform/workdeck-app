@@ -7,6 +7,10 @@ jest.mock('@/lib/api-helpers', () => ({
   ...jest.requireActual('@/lib/api-helpers'),
   resolveDeckContext: async () => ({ user: { id: 'u1' }, space: { id: 's1' }, role: ctx.role }),
 }))
+const clientForSpace = jest.fn()
+jest.mock('@/lib/inquiry/gmail-client', () => ({
+  gmailClientForSpace: (...a: unknown[]) => clientForSpace(...a),
+}))
 const aal2 = jest.fn()
 jest.mock('@/lib/auth/mfa', () => ({ requireAal2: () => aal2() }))
 jest.mock('@/lib/domain', () => ({
@@ -24,8 +28,7 @@ beforeEach(() => {
   ctx.role = 'ADMIN'
   aal2.mockResolvedValue(null)
   process.env.SLACK_SIGNING_SECRET = 's'
-  process.env.GOOGLE_GMAIL_CLIENT_ID = 'cid'
-  process.env.GOOGLE_GMAIL_CLIENT_SECRET = 'csecret'
+  clientForSpace.mockResolvedValue({ clientId: 'cid', clientSecret: 'csecret' })
 })
 
 it('정상 — 동의 주소(gmail.send·offline)와 일회용 nonce 쿠키', async () => {
@@ -42,10 +45,11 @@ it('정상 — 동의 주소(gmail.send·offline)와 일회용 nonce 쿠키', as
   expect(cookie).toMatchObject({ httpOnly: true, path: '/api/d/inquiry/gmail' })
 })
 
-it('env 클라이언트 없음 → 503, 다른 Origin → 403, MEMBER → 403, aal2 만료 → 응답 그대로', async () => {
-  delete process.env.GOOGLE_GMAIL_CLIENT_ID
-  expect((await POST(req()))!.status).toBe(503)
-  process.env.GOOGLE_GMAIL_CLIENT_ID = 'cid'
+it('Space 클라이언트 없음 → 409, 다른 Origin → 403, MEMBER → 403, aal2 만료 → 응답 그대로', async () => {
+  clientForSpace.mockResolvedValue(null)
+  expect((await POST(req()))!.status).toBe(409)
+  expect(clientForSpace).toHaveBeenCalledWith('s1')
+  clientForSpace.mockResolvedValue({ clientId: 'cid', clientSecret: 'csecret' })
   expect((await POST(req('https://evil.test')))!.status).toBe(403)
   ctx.role = 'MEMBER'
   expect((await POST(req()))!.status).toBe(403)

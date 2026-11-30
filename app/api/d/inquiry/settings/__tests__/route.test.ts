@@ -120,3 +120,45 @@ describe('GET — Slack 미삭제 tombstone', () => {
     expect(p.inquirySlackTombstone.count).not.toHaveBeenCalled()
   })
 })
+
+describe('GET — Gmail 클라이언트(역할별)', () => {
+  beforeEach(() => {
+    p.slackInstallation.findUnique.mockResolvedValue(null)
+    p.spaceSlackChannel.findMany.mockResolvedValue([])
+    p.inquirySlackTombstone.count.mockResolvedValue(0)
+    p.inquirySlackTombstone.findMany.mockResolvedValue([])
+    p.inquirySettings.findUnique.mockResolvedValue({
+      categories: null,
+      aiEnabled: true,
+      rawRetentionMonths: 12,
+      gmailClientId: '1234-abc.apps.googleusercontent.com',
+      gmailClientSecretEnc: 'v1:k1:secret-ciphertext',
+      gmailClientSecretIv: 'v1',
+    })
+  })
+
+  test('ADMIN — clientId·hasSecret·리디렉션 URI 만, secret·암호문 미노출', async () => {
+    role.value = 'ADMIN'
+    const body = await (await GET())!.json()
+    expect(body.gmailClient).toEqual({
+      clientId: '1234-abc.apps.googleusercontent.com',
+      hasSecret: true,
+    })
+    expect(body.gmailRedirectUri).toMatch(/\/api\/d\/inquiry\/gmail\/callback$/)
+    expect(JSON.stringify(body)).not.toContain('secret-ciphertext')
+  })
+
+  test('MEMBER — gmail 필드 자체가 없다', async () => {
+    role.value = 'MEMBER'
+    const body = await (await GET())!.json()
+    expect(body).not.toHaveProperty('gmailClient')
+    expect(body).not.toHaveProperty('gmailRedirectUri')
+    expect(JSON.stringify(body)).not.toContain('apps.googleusercontent.com')
+  })
+
+  test('ADMIN 이고 미설정이면 gmailClient null', async () => {
+    role.value = 'ADMIN'
+    p.inquirySettings.findUnique.mockResolvedValue(null)
+    expect((await (await GET())!.json()).gmailClient).toBeNull()
+  })
+})

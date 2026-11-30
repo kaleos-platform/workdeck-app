@@ -11,7 +11,11 @@ jest.mock('@/lib/prisma', () => ({
     return db
   },
 }))
-jest.mock('@/lib/del/encryption', () => ({ decryptPii: () => 'refresh-token' }))
+jest.mock('@/lib/crypto/field-crypto', () => ({ decryptField: () => 'refresh-token' }))
+const clientForSpace = jest.fn()
+jest.mock('@/lib/inquiry/gmail-client', () => ({
+  gmailClientForSpace: (...a: unknown[]) => clientForSpace(...a),
+}))
 jest.mock('@/lib/inquiry/pii', () => ({
   decryptInquiryContact: () => ({ name: '홍길동', email: contactEmail.value, phone: null }),
 }))
@@ -220,6 +224,7 @@ const mailboxRow = (over: Record<string, unknown> = {}) => ({
   updatedAt: new Date('2026-11-30T00:00:00Z'),
   refreshTokenEnc: 'e',
   refreshTokenIv: 'i',
+  issuedClientId: 'cid',
   ...over,
 })
 const input = {
@@ -235,8 +240,7 @@ const jsonRes = (status: number, body: unknown) =>
 
 beforeEach(() => {
   jest.clearAllMocks()
-  process.env.GOOGLE_GMAIL_CLIENT_ID = 'cid'
-  process.env.GOOGLE_GMAIL_CLIENT_SECRET = 'csecret'
+  clientForSpace.mockResolvedValue({ clientId: 'cid', clientSecret: 'csecret' })
   contactEmail.value = 'customer@example.com'
   db.inquiryMessage.findFirst.mockResolvedValue({
     bodyText: '답변 본문',
@@ -287,10 +291,54 @@ describe('sendInquiryReply', () => {
     contactEmail.value = null
     await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
     contactEmail.value = 'customer@example.com'
-    delete process.env.GOOGLE_GMAIL_CLIENT_SECRET
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('Space 에 Google 연동 정보가 없으면 PreRequest(발송·토큰 갱신 없음)', async () => {
+    clientForSpace.mockResolvedValue(null)
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(refreshMock).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('issuedClientId 가 현재 Space clientId 와 다르면 발송·갱신 없이 PreRequest + REAUTH 조건부 전환(client_changed)', async () => {
+    db.inquiryMailbox.findFirst.mockResolvedValue(mailboxRow({ issuedClientId: 'old-client' }))
+    await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
+    expect(refreshMock).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(db.inquiryMailbox.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'mb1',
+        status: 'ACTIVE',
+        updatedAt: new Date('2026-11-30T00:00:00Z'),
+      },
+      data: { status: 'REAUTH_REQUIRED', lastError: 'client_changed' },
+    })
+    expect(noteMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('issuedClientId 가 null(발급 정보 없음)인 옛 행도 차단한다', async () => {
+    db.inquiryMailbox.findFirst.mockResolvedValue(mailboxRow({ issuedClientId: null }))
     await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
     expect(fetchMock).not.toHaveBeenCalled()
   })
+
+  it.each(['invalid_client', 'unauthorized_client'])(
+    '토큰 갱신 %s → 메일함 상태 유지(REAUTH 전환 없음)·lastError invalid_client·안내 문구',
+    async (code) => {
+      refreshMock.mockRejectedValueOnce(new GoogleOAuthError('토큰 갱신', code))
+      await expect(sendInquiryReply(input)).rejects.toThrow(
+        'Google 연동 정보(Client ID·Secret)를 확인해 주세요'
+      )
+      expect(db.inquiryMailbox.updateMany).toHaveBeenCalledTimes(1)
+      expect(db.inquiryMailbox.updateMany).toHaveBeenCalledWith({
+        where: { id: 'mb1' },
+        data: { lastError: 'invalid_client' },
+      })
+      expect(noteMock).not.toHaveBeenCalled()
+      expect(fetchMock).not.toHaveBeenCalled()
+    }
+  )
 
   it.each([
     ['5xx', () => fetchMock.mockResolvedValue(jsonRes(503, null))],

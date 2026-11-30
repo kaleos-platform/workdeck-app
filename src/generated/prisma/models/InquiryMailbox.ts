@@ -30,6 +30,7 @@ export type InquiryMailboxMinAggregateOutputType = {
   emailAddress: string | null
   refreshTokenEnc: string | null
   refreshTokenIv: string | null
+  issuedClientId: string | null
   connectedByUserId: string | null
   status: $Enums.InquiryMailboxStatus | null
   lastError: string | null
@@ -43,6 +44,7 @@ export type InquiryMailboxMaxAggregateOutputType = {
   emailAddress: string | null
   refreshTokenEnc: string | null
   refreshTokenIv: string | null
+  issuedClientId: string | null
   connectedByUserId: string | null
   status: $Enums.InquiryMailboxStatus | null
   lastError: string | null
@@ -56,6 +58,7 @@ export type InquiryMailboxCountAggregateOutputType = {
   emailAddress: number
   refreshTokenEnc: number
   refreshTokenIv: number
+  issuedClientId: number
   connectedByUserId: number
   status: number
   lastError: number
@@ -71,6 +74,7 @@ export type InquiryMailboxMinAggregateInputType = {
   emailAddress?: true
   refreshTokenEnc?: true
   refreshTokenIv?: true
+  issuedClientId?: true
   connectedByUserId?: true
   status?: true
   lastError?: true
@@ -84,6 +88,7 @@ export type InquiryMailboxMaxAggregateInputType = {
   emailAddress?: true
   refreshTokenEnc?: true
   refreshTokenIv?: true
+  issuedClientId?: true
   connectedByUserId?: true
   status?: true
   lastError?: true
@@ -97,6 +102,7 @@ export type InquiryMailboxCountAggregateInputType = {
   emailAddress?: true
   refreshTokenEnc?: true
   refreshTokenIv?: true
+  issuedClientId?: true
   connectedByUserId?: true
   status?: true
   lastError?: true
@@ -183,6 +189,7 @@ export type InquiryMailboxGroupByOutputType = {
   emailAddress: string
   refreshTokenEnc: string
   refreshTokenIv: string
+  issuedClientId: string | null
   connectedByUserId: string
   status: $Enums.InquiryMailboxStatus
   lastError: string | null
@@ -217,6 +224,7 @@ export type InquiryMailboxWhereInput = {
   emailAddress?: Prisma.StringFilter<"InquiryMailbox"> | string
   refreshTokenEnc?: Prisma.StringFilter<"InquiryMailbox"> | string
   refreshTokenIv?: Prisma.StringFilter<"InquiryMailbox"> | string
+  issuedClientId?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
   connectedByUserId?: Prisma.StringFilter<"InquiryMailbox"> | string
   status?: Prisma.EnumInquiryMailboxStatusFilter<"InquiryMailbox"> | $Enums.InquiryMailboxStatus
   lastError?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
@@ -232,6 +240,7 @@ export type InquiryMailboxOrderByWithRelationInput = {
   emailAddress?: Prisma.SortOrder
   refreshTokenEnc?: Prisma.SortOrder
   refreshTokenIv?: Prisma.SortOrder
+  issuedClientId?: Prisma.SortOrderInput | Prisma.SortOrder
   connectedByUserId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -251,6 +260,7 @@ export type InquiryMailboxWhereUniqueInput = Prisma.AtLeast<{
   emailAddress?: Prisma.StringFilter<"InquiryMailbox"> | string
   refreshTokenEnc?: Prisma.StringFilter<"InquiryMailbox"> | string
   refreshTokenIv?: Prisma.StringFilter<"InquiryMailbox"> | string
+  issuedClientId?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
   connectedByUserId?: Prisma.StringFilter<"InquiryMailbox"> | string
   status?: Prisma.EnumInquiryMailboxStatusFilter<"InquiryMailbox"> | $Enums.InquiryMailboxStatus
   lastError?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
@@ -266,6 +276,7 @@ export type InquiryMailboxOrderByWithAggregationInput = {
   emailAddress?: Prisma.SortOrder
   refreshTokenEnc?: Prisma.SortOrder
   refreshTokenIv?: Prisma.SortOrder
+  issuedClientId?: Prisma.SortOrderInput | Prisma.SortOrder
   connectedByUserId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -285,6 +296,7 @@ export type InquiryMailboxScalarWhereWithAggregatesInput = {
   emailAddress?: Prisma.StringWithAggregatesFilter<"InquiryMailbox"> | string
   refreshTokenEnc?: Prisma.StringWithAggregatesFilter<"InquiryMailbox"> | string
   refreshTokenIv?: Prisma.StringWithAggregatesFilter<"InquiryMailbox"> | string
+  issuedClientId?: Prisma.StringNullableWithAggregatesFilter<"InquiryMailbox"> | string | null
   connectedByUserId?: Prisma.StringWithAggregatesFilter<"InquiryMailbox"> | string
   status?: Prisma.EnumInquiryMailboxStatusWithAggregatesFilter<"InquiryMailbox"> | $Enums.InquiryMailboxStatus
   lastError?: Prisma.StringNullableWithAggregatesFilter<"InquiryMailbox"> | string | null
@@ -297,6 +309,7 @@ export type InquiryMailboxCreateInput = {
   emailAddress: string
   refreshTokenEnc: string
   refreshTokenIv: string
+  issuedClientId?: string | null
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
@@ -312,6 +325,7 @@ export type InquiryMailboxUncheckedCreateInput = {
   emailAddress: string
   refreshTokenEnc: string
   refreshTokenIv: string
+  issuedClientId?: string | null
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
@@ -325,6 +339,7 @@ export type InquiryMailboxUpdateInput = {
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenEnc?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenIv?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -340,6 +355,7 @@ export type InquiryMailboxUncheckedUpdateInput = {
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenEnc?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenIv?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -354,6 +370,7 @@ export type InquiryMailboxCreateManyInput = {
   emailAddress: string
   refreshTokenEnc: string
   refreshTokenIv: string
+  issuedClientId?: string | null
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
@@ -366,6 +383,7 @@ export type InquiryMailboxUpdateManyMutationInput = {
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenEnc?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenIv?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -379,6 +397,7 @@ export type InquiryMailboxUncheckedUpdateManyInput = {
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenEnc?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenIv?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -412,6 +431,7 @@ export type InquiryMailboxCountOrderByAggregateInput = {
   emailAddress?: Prisma.SortOrder
   refreshTokenEnc?: Prisma.SortOrder
   refreshTokenIv?: Prisma.SortOrder
+  issuedClientId?: Prisma.SortOrder
   connectedByUserId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
@@ -425,6 +445,7 @@ export type InquiryMailboxMaxOrderByAggregateInput = {
   emailAddress?: Prisma.SortOrder
   refreshTokenEnc?: Prisma.SortOrder
   refreshTokenIv?: Prisma.SortOrder
+  issuedClientId?: Prisma.SortOrder
   connectedByUserId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
@@ -438,6 +459,7 @@ export type InquiryMailboxMinOrderByAggregateInput = {
   emailAddress?: Prisma.SortOrder
   refreshTokenEnc?: Prisma.SortOrder
   refreshTokenIv?: Prisma.SortOrder
+  issuedClientId?: Prisma.SortOrder
   connectedByUserId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
@@ -512,6 +534,7 @@ export type InquiryMailboxCreateWithoutSpaceInput = {
   emailAddress: string
   refreshTokenEnc: string
   refreshTokenIv: string
+  issuedClientId?: string | null
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
@@ -525,6 +548,7 @@ export type InquiryMailboxUncheckedCreateWithoutSpaceInput = {
   emailAddress: string
   refreshTokenEnc: string
   refreshTokenIv: string
+  issuedClientId?: string | null
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
@@ -568,6 +592,7 @@ export type InquiryMailboxScalarWhereInput = {
   emailAddress?: Prisma.StringFilter<"InquiryMailbox"> | string
   refreshTokenEnc?: Prisma.StringFilter<"InquiryMailbox"> | string
   refreshTokenIv?: Prisma.StringFilter<"InquiryMailbox"> | string
+  issuedClientId?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
   connectedByUserId?: Prisma.StringFilter<"InquiryMailbox"> | string
   status?: Prisma.EnumInquiryMailboxStatusFilter<"InquiryMailbox"> | $Enums.InquiryMailboxStatus
   lastError?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
@@ -580,6 +605,7 @@ export type InquiryMailboxCreateWithoutBrandSettingsInput = {
   emailAddress: string
   refreshTokenEnc: string
   refreshTokenIv: string
+  issuedClientId?: string | null
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
@@ -594,6 +620,7 @@ export type InquiryMailboxUncheckedCreateWithoutBrandSettingsInput = {
   emailAddress: string
   refreshTokenEnc: string
   refreshTokenIv: string
+  issuedClientId?: string | null
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
@@ -622,6 +649,7 @@ export type InquiryMailboxUpdateWithoutBrandSettingsInput = {
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenEnc?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenIv?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -636,6 +664,7 @@ export type InquiryMailboxUncheckedUpdateWithoutBrandSettingsInput = {
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenEnc?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenIv?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -648,6 +677,7 @@ export type InquiryMailboxCreateManySpaceInput = {
   emailAddress: string
   refreshTokenEnc: string
   refreshTokenIv: string
+  issuedClientId?: string | null
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
@@ -660,6 +690,7 @@ export type InquiryMailboxUpdateWithoutSpaceInput = {
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenEnc?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenIv?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -673,6 +704,7 @@ export type InquiryMailboxUncheckedUpdateWithoutSpaceInput = {
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenEnc?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenIv?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -686,6 +718,7 @@ export type InquiryMailboxUncheckedUpdateManyWithoutSpaceInput = {
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenEnc?: Prisma.StringFieldUpdateOperationsInput | string
   refreshTokenIv?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -730,6 +763,7 @@ export type InquiryMailboxSelect<ExtArgs extends runtime.Types.Extensions.Intern
   emailAddress?: boolean
   refreshTokenEnc?: boolean
   refreshTokenIv?: boolean
+  issuedClientId?: boolean
   connectedByUserId?: boolean
   status?: boolean
   lastError?: boolean
@@ -746,6 +780,7 @@ export type InquiryMailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   emailAddress?: boolean
   refreshTokenEnc?: boolean
   refreshTokenIv?: boolean
+  issuedClientId?: boolean
   connectedByUserId?: boolean
   status?: boolean
   lastError?: boolean
@@ -760,6 +795,7 @@ export type InquiryMailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   emailAddress?: boolean
   refreshTokenEnc?: boolean
   refreshTokenIv?: boolean
+  issuedClientId?: boolean
   connectedByUserId?: boolean
   status?: boolean
   lastError?: boolean
@@ -774,6 +810,7 @@ export type InquiryMailboxSelectScalar = {
   emailAddress?: boolean
   refreshTokenEnc?: boolean
   refreshTokenIv?: boolean
+  issuedClientId?: boolean
   connectedByUserId?: boolean
   status?: boolean
   lastError?: boolean
@@ -781,7 +818,7 @@ export type InquiryMailboxSelectScalar = {
   updatedAt?: boolean
 }
 
-export type InquiryMailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "emailAddress" | "refreshTokenEnc" | "refreshTokenIv" | "connectedByUserId" | "status" | "lastError" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiryMailbox"]>
+export type InquiryMailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "emailAddress" | "refreshTokenEnc" | "refreshTokenIv" | "issuedClientId" | "connectedByUserId" | "status" | "lastError" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiryMailbox"]>
 export type InquiryMailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   brandSettings?: boolean | Prisma.InquiryMailbox$brandSettingsArgs<ExtArgs>
@@ -806,6 +843,7 @@ export type $InquiryMailboxPayload<ExtArgs extends runtime.Types.Extensions.Inte
     emailAddress: string
     refreshTokenEnc: string
     refreshTokenIv: string
+    issuedClientId: string | null
     connectedByUserId: string
     status: $Enums.InquiryMailboxStatus
     lastError: string | null
@@ -1241,6 +1279,7 @@ export interface InquiryMailboxFieldRefs {
   readonly emailAddress: Prisma.FieldRef<"InquiryMailbox", 'String'>
   readonly refreshTokenEnc: Prisma.FieldRef<"InquiryMailbox", 'String'>
   readonly refreshTokenIv: Prisma.FieldRef<"InquiryMailbox", 'String'>
+  readonly issuedClientId: Prisma.FieldRef<"InquiryMailbox", 'String'>
   readonly connectedByUserId: Prisma.FieldRef<"InquiryMailbox", 'String'>
   readonly status: Prisma.FieldRef<"InquiryMailbox", 'InquiryMailboxStatus'>
   readonly lastError: Prisma.FieldRef<"InquiryMailbox", 'String'>

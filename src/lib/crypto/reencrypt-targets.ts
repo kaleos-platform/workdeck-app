@@ -78,8 +78,13 @@ export const REENCRYPT_TARGETS: ReadonlyArray<{
   },
   {
     model: 'InquiryMailbox',
-    purpose: 'space-credential',
+    purpose: 'space-secret',
     pairs: [['refreshTokenEnc', 'refreshTokenIv']],
+  },
+  {
+    model: 'InquirySettings',
+    purpose: 'space-secret',
+    pairs: [['gmailClientSecretEnc', 'gmailClientSecretIv']],
   },
   { model: 'SpaceCredential', purpose: 'space-credential', pairs: [['encryptedPayload', 'iv']] },
   {

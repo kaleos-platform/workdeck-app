@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
+import { buildAppUrl } from '@/lib/domain'
+import { GMAIL_CALLBACK_PATH } from '@/lib/inquiry/gmail-oauth'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import {
   FALLBACK_CATEGORY_KEY,
@@ -38,8 +40,23 @@ export async function GET() {
           }),
         }
       : undefined
+  // Gmail 클라이언트 — ADMIN 만. secret 값·암호문은 싣지 않고 저장 여부(hasSecret)만 준다.
+  let gmail: object | undefined
+  if (assertRole(resolved.role, 'ADMIN') === null) {
+    const row = await prisma.inquirySettings.findUnique({
+      where: { spaceId },
+      select: { gmailClientId: true, gmailClientSecretEnc: true },
+    })
+    gmail = {
+      gmailClient: row?.gmailClientId
+        ? { clientId: row.gmailClientId, hasSecret: Boolean(row.gmailClientSecretEnc) }
+        : null,
+      gmailRedirectUri: buildAppUrl(GMAIL_CALLBACK_PATH),
+    }
+  }
   return NextResponse.json({
     ...settings,
+    ...gmail,
     ...(slackTombstones ? { slackTombstones } : {}),
     slackInstalled: installation !== null,
     inquiryChannel: pick('inquiry'),

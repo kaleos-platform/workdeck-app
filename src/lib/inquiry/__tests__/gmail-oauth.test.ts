@@ -9,11 +9,17 @@ jest.mock('@/lib/agent/identity/space-admin', () => ({
 const aal2Mock = jest.fn()
 jest.mock('@/lib/auth/mfa', () => ({ requireAal2: () => aal2Mock() }))
 const upsert = jest.fn()
+const queryRaw = jest.fn()
+const clientForSpace = jest.fn()
+const tx = {
+  $queryRaw: (...a: unknown[]) => queryRaw(...a),
+  inquiryMailbox: { upsert: (a: unknown) => upsert(a) },
+}
 jest.mock('@/lib/prisma', () => ({
-  prisma: { inquiryMailbox: { upsert: (a: unknown) => upsert(a) } },
+  prisma: { $transaction: (fn: (t: unknown) => unknown) => fn(tx) },
 }))
-jest.mock('@/lib/del/encryption', () => ({
-  encryptPii: (v: string) => ({ encrypted: `enc(${v})`, iv: 'iv' }),
+jest.mock('@/lib/inquiry/gmail-client', () => ({
+  gmailClientForSpace: (...a: unknown[]) => clientForSpace(...a),
 }))
 const exchangeMock = jest.fn()
 const httpMock = jest.fn()
@@ -24,6 +30,7 @@ jest.mock('@/lib/agent/integrations/google-marketing', () => ({
 }))
 
 import { createOAuthState } from '@/lib/integrations/oauth-state'
+import { decryptField, isV1 } from '@/lib/crypto/field-crypto'
 import { GMAIL_SEND_SCOPE, GMAIL_STATE_PURPOSE, completeGmailConnect } from '../gmail-oauth'
 
 const issue = (over: Partial<{ spaceId: string; userId: string; clientId: string }> = {}) =>
@@ -51,8 +58,8 @@ const userinfo = (b: unknown) => httpMock.mockResolvedValue({ ok: true, json: as
 beforeEach(() => {
   jest.clearAllMocks()
   process.env.SLACK_SIGNING_SECRET = 'test-secret'
-  process.env.GOOGLE_GMAIL_CLIENT_ID = 'cid'
-  process.env.GOOGLE_GMAIL_CLIENT_SECRET = 'csecret'
+  process.env.ENCRYPTION_KEY_V1 = 'a'.repeat(64)
+  clientForSpace.mockResolvedValue({ clientId: 'cid', clientSecret: 'csecret' })
   getUserMock.mockResolvedValue({ id: 'u1' })
   adminMock.mockResolvedValue({ userId: 'u1', role: 'ADMIN' })
   aal2Mock.mockResolvedValue(null)
@@ -65,16 +72,51 @@ beforeEach(() => {
   upsert.mockResolvedValue({})
 })
 
-it('정상 — 검증된 주소(소문자)로 refresh token 을 암호화해 upsert, 재연결은 ACTIVE 복구', async () => {
+it('정상 — Space 락 안에서 주소(소문자)로 space-secret 암호화 upsert(issuedClientId 포함), 재연결은 ACTIVE 복구', async () => {
   const r = await run(issue())
   expect(r).toEqual({ outcome: 'connected', spaceId: 'sp1' })
+  expect(queryRaw.mock.calls[0][1]).toBe('inquiry-gmail-client:sp1')
   const arg = upsert.mock.calls[0][0]
   expect(arg.where).toEqual({
     spaceId_emailAddress: { spaceId: 'sp1', emailAddress: 'cs@meaninglab.kr' },
   })
-  expect(arg.create).toMatchObject({ refreshTokenEnc: 'enc(rt-secret)', connectedByUserId: 'u1' })
-  expect(arg.update).toMatchObject({ status: 'ACTIVE', lastError: null })
+  expect(arg.create).toMatchObject({ issuedClientId: 'cid', connectedByUserId: 'u1' })
+  expect(arg.update).toMatchObject({ status: 'ACTIVE', lastError: null, issuedClientId: 'cid' })
+  expect(isV1(arg.create.refreshTokenEnc)).toBe(true) // 운영(v0 쓰기 환경)에서도 v1 AES-GCM
+  expect(decryptField('space-secret', arg.create.refreshTokenEnc, arg.create.refreshTokenIv)).toBe(
+    'rt-secret'
+  )
   expect(JSON.stringify(arg)).not.toContain('"rt-secret"')
+})
+
+it('운영 환경 흉내(VERCEL_ENV=production·쓰기 버전 미설정)에서도 refresh token 은 v1', async () => {
+  process.env.VERCEL_ENV = 'production'
+  delete process.env.ENCRYPTION_WRITE_VERSION
+  try {
+    await run(issue())
+    expect(isV1(upsert.mock.calls[0][0].create.refreshTokenEnc)).toBe(true)
+  } finally {
+    delete process.env.VERCEL_ENV
+  }
+})
+
+it('외부 요청 뒤 락 안에서 클라이언트가 교체돼 있으면 저장 거부(expired)', async () => {
+  // 사전 확인은 통과, 저장 직전(락 안) 재확인에서 다른 clientId
+  clientForSpace
+    .mockResolvedValueOnce({ clientId: 'cid', clientSecret: 'csecret' })
+    .mockResolvedValueOnce({ clientId: 'new-client', clientSecret: 'x' })
+  const r = await run(issue())
+  expect(r.outcome).toBe('expired')
+  expect(exchangeMock).toHaveBeenCalledTimes(1)
+  expect(upsert).not.toHaveBeenCalled()
+})
+
+it('락 안에서 클라이언트 정보가 지워졌어도 저장 거부', async () => {
+  clientForSpace
+    .mockResolvedValueOnce({ clientId: 'cid', clientSecret: 'csecret' })
+    .mockResolvedValueOnce(null)
+  expect((await run(issue())).outcome).toBe('expired')
+  expect(upsert).not.toHaveBeenCalled()
 })
 
 describe('거부 — 저장 없음', () => {
@@ -132,10 +174,10 @@ describe('거부 — 저장 없음', () => {
     await expectDenied(run(issue()), 'mfa_required')
   })
 
-  it('env 클라이언트가 바뀜·미설정', async () => {
+  it('Space 클라이언트가 바뀜(expired)·미설정(error)', async () => {
     const c = issue({ clientId: 'old-client' })
-    await expectDenied(run(c), 'error')
-    delete process.env.GOOGLE_GMAIL_CLIENT_SECRET
+    await expectDenied(run(c), 'expired')
+    clientForSpace.mockResolvedValue(null)
     await expectDenied(run(issue()), 'error')
     expect(exchangeMock).not.toHaveBeenCalled()
   })
