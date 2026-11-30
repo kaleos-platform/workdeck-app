@@ -119,7 +119,12 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
     ) : null
 
   return (
-    <form id="lead-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form
+      id="lead-form"
+      onSubmit={handleSubmit(onSubmit)}
+      className="scroll-mt-24 space-y-4"
+      noValidate
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="lead-name">이름</Label>
