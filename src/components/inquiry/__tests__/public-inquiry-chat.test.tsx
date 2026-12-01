@@ -163,3 +163,16 @@ it('answer 요청에 폼 토큰을 싣는다', async () => {
   const a = fetchMock.mock.calls.find(([u]) => String(u).endsWith('/answer'))!
   expect(JSON.parse(a[1].body).token).toBe('tok')
 })
+
+it('preview 는 첫 화면만 그리고 요청·자동 스크롤이 없다', () => {
+  render(<PublicInquiryChat form={form} token="" embed preview />)
+  expect(screen.getByText('안녕하세요, 에이엠엘입니다.')).toBeInTheDocument()
+  const chip = screen.getByRole('button', { name: '협업 문의' })
+  expect(chip).toBeDisabled()
+  fireEvent.click(chip)
+  expect(screen.getByLabelText('메시지 입력')).toBeDisabled()
+  expect(screen.getByRole('button', { name: '보내기' })).toBeDisabled()
+  expect(screen.getByText('미리보기에서는 대화가 진행되지 않습니다')).toBeInTheDocument()
+  expect(fetchMock).not.toHaveBeenCalled()
+  expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled()
+})

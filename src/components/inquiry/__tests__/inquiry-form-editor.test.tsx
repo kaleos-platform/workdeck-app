@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { InquiryFormEditor } from '../inquiry-form-editor'
 
 const mockPush = jest.fn()
@@ -138,5 +138,61 @@ describe('[← 폼 관리] 이탈 경고', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
     release()
     await waitFor(() => expect(back().getAttribute('aria-disabled')).toBe('false'))
+  })
+})
+
+describe('미리보기·삽입 코드', () => {
+  const writeText = jest.fn()
+  beforeEach(() => {
+    writeText.mockReset().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  })
+
+  it('대화 시작이 켜져 있으면 미리보기는 대화창 탭이 기본이고 요청을 보내지 않는다', async () => {
+    mockApi()
+    render(<InquiryFormEditor formId={null} canAdmin />)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2)) // brands·settings 뿐
+    const preview = within(screen.getByRole('complementary', { name: '미리보기' }))
+    expect(preview.getByRole('tab', { name: '대화창' }).getAttribute('aria-selected')).toBe('true')
+    expect(preview.getByText('미리보기에서는 대화가 진행되지 않습니다')).toBeTruthy()
+    const input = preview.getByLabelText('메시지 입력') as HTMLInputElement
+    expect(input.disabled).toBe(true)
+    // 인사말 편집이 바로 반영되고, 칩·입력은 눌러도 요청이 없다
+    fireEvent.change(screen.getByLabelText('인사말'), { target: { value: '반갑습니다 미리보기' } })
+    expect(preview.getByText('반갑습니다 미리보기')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '칩 추가' }))
+    fireEvent.change(screen.getByLabelText('칩 1 문구'), { target: { value: '견적 문의' } })
+    const chip = preview.getByRole('button', { name: '견적 문의' }) as HTMLButtonElement
+    expect(chip.disabled).toBe(true)
+    fireEvent.click(chip)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('대화 시작이 꺼져 있으면 탭 없이 폼만 보인다', async () => {
+    mockApi({ broken: true })
+    render(<InquiryFormEditor formId="f1" canAdmin />)
+    await screen.findByLabelText('폼 이름')
+    const preview = within(screen.getByRole('complementary', { name: '미리보기' }))
+    expect(preview.queryByRole('tab')).toBeNull()
+  })
+
+  it('삽입 코드는 접힌 한 줄에서 복사되고, 고른 방식·출처가 접어도 반영된다', async () => {
+    mockApi()
+    render(<InquiryFormEditor formId="f1" canAdmin />)
+    await screen.findByLabelText('폼 이름')
+    fireEvent.click(await screen.findByRole('button', { name: '펼치기' }))
+    fireEvent.change(screen.getByLabelText('삽입 방식'), { target: { value: 'inline' } })
+    fireEvent.change(screen.getByLabelText(/출처 값/), { target: { value: 'homepage' } })
+    fireEvent.click(screen.getByRole('button', { name: '접기' }))
+    expect(screen.queryByLabelText('삽입 방식')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '코드 복사' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
+    const code = writeText.mock.calls[0]![0] as string
+    expect(code).toContain('data-form="u1"')
+    expect(code).toContain('data-source="homepage"')
+    expect(code).not.toContain('data-mode="launcher"')
+    fireEvent.click(screen.getByRole('button', { name: '링크 복사' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2))
+    expect(writeText.mock.calls[1]![0]).toContain('/f/u1')
   })
 })

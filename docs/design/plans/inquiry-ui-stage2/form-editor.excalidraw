@@ -1,0 +1,427 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "e1",
+      "x": 0,
+      "y": -30,
+      "text": "폼 설정 — 데스크톱 900 (제안)",
+      "fontSize": 16,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 900,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e3",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 52,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "⑬ sticky 헤더 — ← 폼 관리 | 폼 설정 | 저장되지 않은 변경 있음 · [저장]",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 16,
+      "y": 64,
+      "width": 540,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "⑯ 삽입 코드 · 링크 복사 · 코드 복사  [펼치기 ▾]  (Collapsible, 기본 접힘)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e5",
+      "x": 16,
+      "y": 112,
+      "width": 540,
+      "height": 110,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "기본 정보 — Input 폼 이름: 미닝랩 상담 문의 / Select 브랜드: 미닝랩 / Switch 사용 중  · 항목·추가 질문·머리말은 지금과 같음",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "text",
+      "id": "e6",
+      "x": 16,
+      "y": 236,
+      "text": "⑭ 대화 시작",
+      "fontSize": 15,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 16,
+      "y": 264,
+      "width": 540,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Switch 대화 시작 사용  ● 켜짐",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 16,
+      "y": 308,
+      "width": 540,
+      "height": 80,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Textarea 인사말: 안녕하세요, 미닝랩입니다. 궁금한 점을 편하게 물어보세요.",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "text",
+      "id": "e9",
+      "x": 16,
+      "y": 398,
+      "text": "유형 칩 (최대 6개)",
+      "fontSize": 12,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 16,
+      "y": 420,
+      "width": 300,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Input 견적·제작",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e11",
+      "x": 324,
+      "y": 420,
+      "width": 170,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Select 분류: 견적·제작 ▾",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e12",
+      "x": 502,
+      "y": 420,
+      "width": 54,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "삭제",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 16,
+      "y": 466,
+      "width": 300,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Input 배송 문의",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e14",
+      "x": 324,
+      "y": 466,
+      "width": 170,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Select 분류: 배송 ▾",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 502,
+      "y": 466,
+      "width": 54,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "삭제",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 16,
+      "y": 512,
+      "width": 300,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Input 기타",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e17",
+      "x": 324,
+      "y": 512,
+      "width": 170,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Select 분류: 기타 ▾",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e18",
+      "x": 502,
+      "y": 512,
+      "width": 54,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "삭제",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e19",
+      "x": 16,
+      "y": 562,
+      "width": 130,
+      "height": 34,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "칩 추가 (3/6)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e20",
+      "x": 16,
+      "y": 608,
+      "width": 540,
+      "height": 38,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Input 대체 연락처: hello@example.com",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e21",
+      "x": 580,
+      "y": 64,
+      "width": 304,
+      "height": 560,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "text",
+      "id": "e22",
+      "x": 592,
+      "y": 72,
+      "text": "⑮ 미리보기",
+      "fontSize": 13,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e23",
+      "x": 592,
+      "y": 100,
+      "width": 280,
+      "height": 34,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Tabs  [대화창]  |  폼   (기본: 대화창)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e24",
+      "x": 592,
+      "y": 150,
+      "width": 230,
+      "height": 60,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "안녕하세요, 미닝랩입니다.\n궁금한 점을 편하게 물어보세요.",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e25",
+      "x": 592,
+      "y": 226,
+      "width": 90,
+      "height": 30,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "견적·제작",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e26",
+      "x": 688,
+      "y": 226,
+      "width": 90,
+      "height": 30,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "배송 문의",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e27",
+      "x": 784,
+      "y": 226,
+      "width": 80,
+      "height": 30,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "roundness": {
+        "type": 3
+      },
+      "label": {
+        "text": "기타",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e28",
+      "x": 592,
+      "y": 560,
+      "width": 280,
+      "height": 48,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Input 메시지를 입력하세요   [보내기]",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e29",
+      "x": 580,
+      "y": 640,
+      "width": 304,
+      "height": 60,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "현재: 우측 미리보기는 폼만 보여서 대화 시작 설정을 확인할 수 없음. 헤더도 스크롤하면 사라져 저장 버튼을 찾기 어려움.",
+        "fontSize": 10
+      }
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

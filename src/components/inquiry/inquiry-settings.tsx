@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SETTINGS_INTEGRATIONS_PATH } from '@/lib/deck-routes'
@@ -118,9 +119,8 @@ export function InquirySettings() {
       </TabsList>
       <TabsContent value="general" className="max-w-xl pt-2">
         <GeneralTab data={data} onSaved={setData} />
-        <div className="mt-6">
-          <InquiryMailboxCard />
-        </div>
+        <Separator className="my-6" />
+        <InquiryMailboxCard />
       </TabsContent>
       <TabsContent value="categories" className="max-w-xl pt-2">
         <CategoriesTab data={data} onSaved={setData} />
@@ -185,7 +185,8 @@ function GeneralTab({ data, onSaved }: { data: SettingsData; onSaved: (d: Settin
 
   const tombstones = data.slackTombstones
   return (
-    <div className="space-y-5 text-sm">
+    <section className="space-y-5 text-sm" aria-label="기본">
+      <h3 className="text-lg font-semibold">기본</h3>
       {tombstones && tombstones.count > 0 && (
         <Alert variant="destructive">
           <AlertTriangle aria-hidden />
@@ -302,7 +303,7 @@ function GeneralTab({ data, onSaved }: { data: SettingsData; onSaved: (d: Settin
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </section>
   )
 }
 

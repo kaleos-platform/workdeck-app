@@ -70,19 +70,61 @@ function askValue(s: ChatState, a: Ask): string {
   return s.values[a.kind]
 }
 
-export function PublicInquiryChat({
-  form,
-  token,
-  launcher = false,
-  source,
-}: {
+export function PublicInquiryChat(props: ChatProps) {
+  return props.preview ? <ChatPreview form={props.form} /> : <LiveChat {...props} />
+}
+
+type ChatProps = {
   form: PublicInquiryForm
   token: string
   embed: boolean
   /** 떠 있는 버튼(embed.js launcher) 패널일 때만 — 닫기 메시지를 들어줄 부모가 있다 */
   launcher?: boolean
   source?: string
-}) {
+  /** 폼 편집 화면 미리보기 — 첫 화면만 그리고 요청·자동 스크롤을 하지 않는다 */
+  preview?: boolean
+}
+
+/** 편집 화면 미리보기 — 첫 화면(인사말·칩·입력칸)만. 대화 상태·네트워크 없이 form 값으로 바로 그린다 */
+function ChatPreview({ form }: { form: PublicInquiryForm }) {
+  return (
+    <div className="mx-auto flex h-[560px] w-full max-w-xl flex-col bg-background text-sm text-foreground">
+      <header className="flex items-center gap-3 border-b px-4 py-3">
+        <h2 className="min-w-0 flex-1 truncate text-base font-semibold">
+          {form.brand?.name ?? form.name}
+        </h2>
+      </header>
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        <Bubble role="bot">
+          <LinkMarkdown text={form.chat.greeting} className="space-y-1" />
+        </Bubble>
+        <div className="flex flex-wrap gap-2">
+          {form.chat.chips.map((c, i) => (
+            <Button key={`${i}-${c.label}`} type="button" variant="outline" size="sm" disabled>
+              {c.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-2 border-t bg-background px-4 py-3">
+        <p className="text-xs text-muted-foreground">미리보기에서는 대화가 진행되지 않습니다</p>
+        <div className="flex items-center gap-2">
+          <Input
+            aria-label="메시지 입력"
+            disabled
+            placeholder="궁금한 점을 적어 주세요"
+            className="text-base"
+          />
+          <Button type="button" size="icon" aria-label="보내기" disabled>
+            <SendHorizontal />
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LiveChat({ form, token, launcher = false, source }: ChatProps) {
   const [s, dispatch] = useReducer(chatReducer, undefined, () =>
     initialChatState(form, { chatId: newChatId(), token, source })
   )
