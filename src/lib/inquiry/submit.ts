@@ -55,7 +55,7 @@ export type SubmitResult =
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const isStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max
 
-/** 위젯이 보낸 chat 메타 파싱 — 형식이 깨졌으면 null(접수는 계속한다) */
+/** 위젯이 보낸 chat 메타 파싱 — 형식이 깨졌으면 null(접수는 계속한다). 턴 하나라도 깨지면 chat 메타 전체를 버리는 건 의도다 */
 export function parseChatMeta(
   raw: unknown
 ): { chatId: string; faqTurns: { q: string; a: string; sig: string }[] } | null {
@@ -222,8 +222,12 @@ export async function submitInquiry(args: {
   // 고객이 고른 유형 — Space 활성 분류일 때만 인정(스팸 신호가 있으면 어차피 저장 안 하므로 조회 생략)
   let customerCategory: string | undefined
   if (!signalReason && args.input.categoryKey) {
-    const { categories } = await getInquirySettings(form.spaceId)
-    customerCategory = categories.find((c) => c.active && c.key === args.input.categoryKey)?.key
+    try {
+      const { categories } = await getInquirySettings(form.spaceId)
+      customerCategory = categories.find((c) => c.active && c.key === args.input.categoryKey)?.key
+    } catch {
+      // 접수는 막지 않는다 — 설정 조회가 실패하면 고객이 고른 유형만 무시한다
+    }
   }
   // FAQ 기록 — 서버 서명이 맞는 턴만(위조·만료·다른 폼 제외)
   const chatMeta = signalReason ? null : parseChatMeta(args.input.chat)
@@ -342,7 +346,9 @@ export async function submitInquiry(args: {
   if (result.ok && result.status !== 'SPAM_SUSPECTED') {
     try {
       await incrementChatStat({ formId: form.id, spaceId: form.spaceId, field: 'submitted', now })
-    } catch {}
+    } catch (e) {
+      console.error('[inquiry] submitted stat 증가 실패', e instanceof Error ? e.name : 'unknown')
+    }
   }
   return result
 }

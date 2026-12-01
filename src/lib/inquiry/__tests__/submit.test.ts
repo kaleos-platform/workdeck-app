@@ -20,6 +20,7 @@ const mockState: {
   form: Record<string, unknown> | null
   writeBlocked: string | null
   deckActive: boolean
+  settingsThrow?: boolean
 } = { rows: [], messages: [], form: null, writeBlocked: null, deckActive: true }
 
 jest.mock('@/lib/billing/entitlement', () => ({
@@ -85,7 +86,12 @@ jest.mock('@/lib/prisma', () => {
           },
         ],
       },
-      inquirySettings: { findUnique: async () => ({ categories: [], aiEnabled: true }) },
+      inquirySettings: {
+        findUnique: async () => {
+          if (mockState.settingsThrow) throw new Error('db')
+          return { categories: [], aiEnabled: true }
+        },
+      },
       deckInstance: { findUnique: async () => ({ isActive: mockState.deckActive }) },
       $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
     },
@@ -130,6 +136,7 @@ beforeEach(() => {
   mockState.messages = []
   mockState.writeBlocked = null
   mockState.deckActive = true
+  mockState.settingsThrow = false
   delete process.env.VERCEL
   mockState.form = {
     id: FORM_ID,
@@ -509,6 +516,13 @@ describe('채팅 위젯 확장(유형·FAQ 기록·건수)', () => {
     await submit({ categoryKey: 'delivery' })
     expect(mockState.rows[0]!.category).toBe('delivery')
     expect(aiMetaOf().customerCategory).toBe('delivery')
+  })
+
+  it('설정 조회가 실패해도 접수 ok·category 없음', async () => {
+    mockState.settingsThrow = true
+    const res = await submit({ categoryKey: 'delivery' })
+    expect(res.ok).toBe(true)
+    expect(mockState.rows[0]!.category).toBeUndefined()
   })
 
   it('없는 categoryKey → category 미설정·접수 성공', async () => {
