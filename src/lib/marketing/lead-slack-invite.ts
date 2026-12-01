@@ -6,16 +6,17 @@ const LEAD_ID = /^c[a-z0-9]{20,32}$/
 const OUR_BLOCK_IDS = ['lead_info', 'lead_status', 'lead_actions']
 
 const MESSAGES = {
-  alreadySent: '오늘 이미 안내 메일을 보냈습니다.',
+  alreadySent: '오늘 이미 가입 링크를 보냈습니다.',
+  notReleased: '준비중 업무 신청이라 가입 링크를 보낼 수 없습니다.',
   notFound: '도입 신청을 찾을 수 없습니다.',
   linkError: '가입 링크를 만들 수 없습니다. 잠시 후 다시 시도해 주세요.',
   mailDisabled: '메일 발송 설정을 확인해 주세요. 발송되지 않았습니다.',
   conflict: '이미 발송 중이거나 같은 날 다른 내용으로 보낸 메일이 있습니다.',
-  mailFailed: '안내 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+  mailFailed: '가입 링크 재발송 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
   recordFailed:
-    '메일은 나갔을 수 있으나 기록 저장에 실패했습니다. 어드민 도입 신청 목록에서 안내 메일 보낸 시각을 확인한 뒤 다시 보내세요.',
+    '메일은 나갔을 수 있으나 기록 저장에 실패했습니다. 어드민 도입 신청 목록에서 마지막 발송 시각을 확인한 뒤 다시 보내세요.',
   unexpected:
-    '처리 중 오류가 났습니다. 어드민 도입 신청 목록에서 발송 여부(안내 메일 보낸 시각)를 확인하세요.',
+    '처리 중 오류가 났습니다. 어드민 도입 신청 목록에서 발송 여부(마지막 발송 시각)를 확인하세요.',
 } as const
 
 type Block = { block_id?: string; [key: string]: unknown }
@@ -50,7 +51,7 @@ function rebuildBlocks(
 }
 
 /**
- * Slack「안내 메일 보내기」버튼 처리(after() 안에서 실행). 결과는 response_url 로 알리고 예외는 던지지 않는다.
+ * Slack「가입 링크 재발송」버튼 처리(after() 안에서 실행). 결과는 response_url 로 알리고 예외는 던지지 않는다.
  * 가드: 도입 신청 채널(LEAD_SLACK_CHANNEL_ID) → OPS team → 연결된 구성원 → OPERATOR+LEADS → verified TOTP.
  */
 export async function handleLeadInviteButton(input: {
@@ -83,7 +84,7 @@ export async function handleLeadInviteButton(input: {
       channelId: input.channelId,
       slackUserId: input.slackUserId,
       permission: 'LEADS',
-      verb: '안내 메일 발송',
+      verb: '가입 링크 재발송',
       channelAllowed: (id) => id === allowedChannel,
     })
     if (typeof g !== 'object' || g === null) {
@@ -102,7 +103,7 @@ export async function handleLeadInviteButton(input: {
     stage = 'respond'
     // 원 메시지 갱신은 claim 승자(sent)와 dropped 만 — 경합 패자의 늦은 응답이 성공 표시를 덮지 않게 한다.
     if (result.kind === 'sent') {
-      const text = `✅ 안내 메일 보냄 · <@${input.slackUserId}> · ${kstStamp(new Date())}`
+      const text = `✅ 가입 링크 재발송 · <@${input.slackUserId}> · ${kstStamp(new Date())}`
       await respond(
         { replace_original: true, text, blocks: rebuildBlocks(input.messageBlocks, text, true) },
         'sent'

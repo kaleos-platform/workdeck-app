@@ -75,7 +75,7 @@ it('sent → 원 메시지 교체: 우리 블록만 + 상태 블록 + 버튼 유
     'lead_actions',
   ])
   expect(body.blocks[1].elements[0].text).toMatch(
-    /^✅ 안내 메일 보냄 · <@U1> · \d\d\/\d\d \d\d:\d\d$/
+    /^✅ 가입 링크 재발송 · <@U1> · \d\d\/\d\d \d\d:\d\d$/
   )
 })
 
@@ -99,6 +99,17 @@ it('dropped → 교체하되 버튼 제거', async () => {
     'lead_status',
   ])
   expect(body.text).toContain('종료된 신청')
+})
+
+it('notReleased → ephemeral 만, 원 메시지 교체 없음', async () => {
+  send.mockResolvedValue({ kind: 'notReleased' })
+  await handleLeadInviteButton(input)
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(post.mock.calls[0][1]).toMatchObject({
+    text: '준비중 업무 신청이라 가입 링크를 보낼 수 없습니다.',
+    response_type: 'ephemeral',
+    replace_original: false,
+  })
 })
 
 it('recordFailed 안내는 어드민 확인을 알린다', async () => {

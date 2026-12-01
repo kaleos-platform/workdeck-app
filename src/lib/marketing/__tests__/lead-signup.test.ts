@@ -8,7 +8,6 @@ import {
   isLeadGateEnabled,
   leadSignupUrl,
   leadSignupSource,
-  markLeadsContacted,
   markLeadsConverted,
   signLeadToken,
   verifyLeadToken,
@@ -52,7 +51,7 @@ it('utm 없는 리드도 referrer·lead 출처를 보존한다', () => {
     landing: 'lead',
   })
 })
-it('전환은 NEW·CONTACTED만, 연락은 NEW만 조건부 갱신한다', async () => {
+it('전환은 NEW·CONTACTED만 조건부 갱신한다', async () => {
   await markLeadsConverted('A@EXAMPLE.COM', prisma)
   expect(prisma.marketingLead.updateMany).toHaveBeenLastCalledWith({
     where: {
@@ -60,11 +59,6 @@ it('전환은 NEW·CONTACTED만, 연락은 NEW만 조건부 갱신한다', async
       status: { in: ['NEW', 'CONTACTED'] },
     },
     data: { status: 'CONVERTED' },
-  })
-  await markLeadsContacted('A@EXAMPLE.COM')
-  expect(prisma.marketingLead.updateMany).toHaveBeenLastCalledWith({
-    where: { email: { equals: 'a@example.com', mode: 'insensitive' }, status: 'NEW' },
-    data: { status: 'CONTACTED' },
   })
 })
 it('서명 링크는 원문 리드만 허용하고 위조·종료·없는 행은 무효다', async () => {
