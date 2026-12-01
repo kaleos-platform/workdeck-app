@@ -44,7 +44,7 @@ const intake = (s: ChatState, q = '단가 알려주세요') =>
   run(
     s,
     { type: 'send', text: q },
-    { type: 'faqResult', q, result: { kind: 'intake', reason: 'promise' } }
+    { type: 'faqResult', chatId: CID, q, result: { kind: 'intake', reason: 'promise' } }
   )
 
 /** collect 까지 진행 후 필수 입력을 모두 채워 summary 로 */
@@ -72,6 +72,7 @@ it('answer 응답 → answered 단계, 턴 저장(trim 된 q·sig)', () => {
     { type: 'send', text: '  납기 알려주세요 ' },
     {
       type: 'faqResult',
+      chatId: CID,
       q: '납기 알려주세요',
       result: { kind: 'answer', text: '2주예요', sig: 's1' },
     }
@@ -102,7 +103,7 @@ it('[해결됐어요] → done(resolved), submission 없음', () => {
   const s = run(
     init(),
     { type: 'send', text: '질문' },
-    { type: 'faqResult', q: '질문', result: { kind: 'answer', text: '답', sig: 's' } },
+    { type: 'faqResult', chatId: CID, q: '질문', result: { kind: 'answer', text: '답', sig: 's' } },
     { type: 'resolved' }
   )
   expect(s.step).toBe('done')
@@ -168,7 +169,12 @@ it('buildSubmission: 고객 메시지 전체, faqTurns 최대 3, chatId, consent
     s = run(
       s,
       { type: 'send', text: `질문${i}` },
-      { type: 'faqResult', q: `질문${i}`, result: { kind: 'answer', text: `답${i}`, sig: `s${i}` } }
+      {
+        type: 'faqResult',
+        chatId: CID,
+        q: `질문${i}`,
+        result: { kind: 'answer', text: `답${i}`, sig: `s${i}` },
+      }
     )
   }
   s = run(s, { type: 'leave' }, { type: 'followupLoaded', questions: [] })
@@ -202,4 +208,41 @@ it('누적 4990자에서 20자 입력 → 전송 불가, 남은 글자 표시', 
   const blocked = chatReducer(s, { type: 'send', text: 'b'.repeat(20) })
   expect(blocked.customerMessages).toHaveLength(1)
   expect(canSend(s, 'b'.repeat(8))).toBe(true)
+})
+
+it('intake reason pii → 보충 질문(followup) 건너뜀', () => {
+  const f = { requiredInfo: [{ id: 'ri1', publicQuestion: '수량은?' }] }
+  const s = run(
+    init(f),
+    { type: 'send', text: '010-1234-5678 로 연락 주세요' },
+    { type: 'faqResult', chatId: CID, q: 'x', result: { kind: 'intake', reason: 'pii' } }
+  )
+  expect(s.followupPending).toBe(false)
+  expect(s.current?.kind).toBe('name')
+})
+
+it('다른 chatId 의 늦은 faqResult 는 무시', () => {
+  const s0 = run(init(), { type: 'send', text: '질문' })
+  const s = chatReducer(s0, {
+    type: 'faqResult',
+    chatId: 'other',
+    q: '질문',
+    result: { kind: 'answer', text: '답', sig: 's' },
+  })
+  expect(s).toBe(s0)
+})
+
+it('접수 400 → 요약으로 복귀(입력 유지)·오류 표시, 동의 카드에서 요약으로 돌아가기', () => {
+  let s = run(toSummary(init()), { type: 'toConsent' })
+  expect(chatReducer(s, { type: 'backToSummary' }).step).toBe('summary')
+  s = chatReducer(s, { type: 'consent', agree: true })
+  s = chatReducer(s, { type: 'submitFail', message: '입력값을 확인해 주세요', status: 400 })
+  expect(s.step).toBe('summary')
+  expect(s.submitError).toBe('입력값을 확인해 주세요')
+  expect(s.values.email).toBe('hong@x.com')
+  const s500 = chatReducer(
+    chatReducer(run(toSummary(init()), { type: 'toConsent' }), { type: 'consent', agree: true }),
+    { type: 'submitFail', message: 'x', status: 500 }
+  )
+  expect(s500.step).toBe('consent')
 })

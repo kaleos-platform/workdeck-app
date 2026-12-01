@@ -125,6 +125,14 @@ beforeEach(() => {
 })
 
 describe('보충 질문', () => {
+  test('본문에 전화번호 → AI 호출 없음·질문 없음', async () => {
+    expect(await req({ body: `${LONG} 연락처는 010-1234-5678 입니다.` })).toEqual({
+      ok: true,
+      questions: [],
+    })
+    expect(generate).not.toHaveBeenCalled()
+    expect(state.logs).toHaveLength(0)
+  })
   test('FAQ kind 로그 100개가 있어도 보충 질문 폼 상한에 걸리지 않음', async () => {
     state.logs = Array.from({ length: 100 }, () => ({
       spaceId: 's1',

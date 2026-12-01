@@ -85,6 +85,7 @@ export function PublicInquiryChat({
     initialChatState(form, { chatId: newChatId(), token, source })
   )
   const [draft, setDraft] = useState('')
+  const [website, setWebsite] = useState('')
   const [bodyDraft, setBodyDraft] = useState<string | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const faqSent = useRef('')
@@ -125,7 +126,7 @@ export function PublicInquiryChat({
       } catch {
         /* intake */
       }
-      dispatch({ type: 'faqResult', q: question, result })
+      dispatch({ type: 'faqResult', chatId: s.chatId, q: question, result })
     })()
   }, [s.loading, s.chatId, s.customerMessages, s.faqTurns, base])
 
@@ -145,7 +146,7 @@ export function PublicInquiryChat({
       try {
         const r = await postJson(
           `${base}/followup`,
-          { body: bodyText(s), website: '', token: s.token },
+          { body: bodyText(s), website, token: s.token },
           FOLLOWUP_TIMEOUT_MS
         )
         if (r.ok) {
@@ -168,7 +169,7 @@ export function PublicInquiryChat({
     submitSent.current = key
     void (async () => {
       try {
-        const r = await postJson(`${base}/submissions`, buildSubmission(s), 15000)
+        const r = await postJson(`${base}/submissions`, buildSubmission(s, website), 15000)
         if (r.ok) return dispatch({ type: 'submitOk', email: s.values.email })
         const msg =
           r.status === 429
@@ -178,7 +179,7 @@ export function PublicInquiryChat({
               : r.status === 400
                 ? '입력값을 확인해 주세요. 요약에서 고칠 수 있어요.'
                 : '문의를 보내지 못했어요. 잠시 후 다시 시도해 주세요.'
-        dispatch({ type: 'submitFail', message: msg })
+        dispatch({ type: 'submitFail', message: msg, status: r.status })
       } catch {
         dispatch({ type: 'submitFail', message: '네트워크 연결을 확인한 뒤 다시 시도해 주세요.' })
       }
@@ -374,6 +375,12 @@ export function PublicInquiryChat({
         {s.step === 'summary' && (
           <div className="space-y-3 rounded-lg border bg-card p-4">
             <dl className="space-y-3">
+              {s.categoryLabel && (
+                <div>
+                  <dt className="text-xs text-muted-foreground">유형</dt>
+                  <dd>{s.categoryLabel}</dd>
+                </div>
+              )}
               <SummaryRow label="문의 내용" onEdit={() => setBodyDraft(bodyText(s))}>
                 {bodyDraft === null ? (
                   <span className="break-words whitespace-pre-wrap">{bodyText(s)}</span>
@@ -430,6 +437,11 @@ export function PublicInquiryChat({
                 </SummaryRow>
               ))}
             </dl>
+            {s.submitError && (
+              <p role="alert" className="text-xs text-destructive">
+                {s.submitError}
+              </p>
+            )}
             <Button
               type="button"
               className="w-full"
@@ -453,6 +465,7 @@ export function PublicInquiryChat({
             </ul>
             <ConsentCheck
               onAgree={(agree) => dispatch({ type: 'consent', agree })}
+              onBack={() => dispatch({ type: 'backToSummary' })}
               submitting={s.submitting}
             />
             {s.submitError && (
@@ -503,6 +516,30 @@ export function PublicInquiryChat({
           </div>
         )}
         <div ref={endRef} />
+      </div>
+
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: '-10000px',
+          top: 'auto',
+          width: 1,
+          height: 1,
+          overflow: 'hidden',
+        }}
+      >
+        <label>
+          웹사이트
+          <input
+            type="text"
+            name="hp_extra"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </label>
       </div>
 
       {showComposer && (
@@ -587,9 +624,11 @@ function SummaryRow({
 
 function ConsentCheck({
   onAgree,
+  onBack,
   submitting,
 }: {
   onAgree: (agree: boolean) => void
+  onBack: () => void
   submitting: boolean
 }) {
   const [checked, setChecked] = useState(false)
@@ -622,6 +661,9 @@ function ConsentCheck({
           동의하지 않아요
         </Button>
       </div>
+      <Button type="button" variant="ghost" size="sm" disabled={submitting} onClick={onBack}>
+        요약으로 돌아가기
+      </Button>
     </div>
   )
 }

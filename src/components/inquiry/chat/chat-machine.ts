@@ -30,6 +30,7 @@ export type ChatState = {
   step: ChatStep
   messages: ChatMessage[]
   categoryKey: string | null
+  categoryLabel: string | null
   awaitingQuestion: boolean
   /** 고객이 쓴 FAQ 질문(본문 후보) */
   customerMessages: string[]
@@ -50,7 +51,6 @@ export type ChatState = {
     phone: string
     answers: Record<string, string | number | boolean>
   }
-  consented: boolean
   submitting: boolean
   submitError: string | null
   resolved: boolean
@@ -64,7 +64,7 @@ export type FaqResult =
 export type ChatEvent =
   | { type: 'chip'; label: string; categoryKey: string | null }
   | { type: 'send'; text: string }
-  | { type: 'faqResult'; q: string; result: FaqResult }
+  | { type: 'faqResult'; chatId: string; q: string; result: FaqResult }
   | { type: 'resolved' }
   | { type: 'leave' }
   | { type: 'followupLoaded'; questions: { id: string; question: string }[] }
@@ -76,7 +76,8 @@ export type ChatEvent =
   | { type: 'consent'; agree: boolean }
   | { type: 'reconsider' }
   | { type: 'submitOk'; email: string }
-  | { type: 'submitFail'; message: string }
+  | { type: 'submitFail'; message: string; status?: number }
+  | { type: 'backToSummary' }
   | { type: 'reset'; chatId: string }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -93,6 +94,7 @@ export function initialChatState(
     step: 'ask',
     messages: [],
     categoryKey: null,
+    categoryLabel: null,
     awaitingQuestion: false,
     customerMessages: [],
     bodyOverride: null,
@@ -106,7 +108,6 @@ export function initialChatState(
     inputError: null,
     followupAnswers: {},
     values: { name: '', email: '', company: '', phone: '', answers: {} },
-    consented: false,
     submitting: false,
     submitError: null,
     resolved: false,
@@ -180,8 +181,9 @@ function prompt(s: ChatState): ChatState {
   return current ? bot(next, current.label) : next
 }
 
-function startCollect(s: ChatState, notice: string): ChatState {
-  const pending = s.form.requiredInfo.length > 0
+function startCollect(s: ChatState, notice: string, skipFollowup = false): ChatState {
+  // 동의 전 개인정보가 섞인 본문은 보충 질문 AI 로 보내지 않는다
+  const pending = !skipFollowup && s.form.requiredInfo.length > 0
   const base: ChatState = {
     ...bot(s, notice),
     step: 'collect',
@@ -294,7 +296,10 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
     case 'chip': {
       if (s.step !== 'ask' || s.customerMessages.length > 0) return s
       return bot(
-        user({ ...s, categoryKey: e.categoryKey, awaitingQuestion: true }, e.label),
+        user(
+          { ...s, categoryKey: e.categoryKey, categoryLabel: e.label, awaitingQuestion: true },
+          e.label
+        ),
         '어떤 점이 궁금하세요?'
       )
     }
@@ -307,7 +312,7 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
       )
     }
     case 'faqResult': {
-      if (!s.loading) return s
+      if (!s.loading || e.chatId !== s.chatId) return s
       if (e.result.kind === 'answer') {
         const turn = { q: e.q, a: e.result.text, sig: e.result.sig }
         return bot(
@@ -324,7 +329,8 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
       }
       return startCollect(
         { ...s, loading: false },
-        e.result.reason === 'pii' ? PII_NOTICE : INTAKE_NOTICE
+        e.result.reason === 'pii' ? PII_NOTICE : INTAKE_NOTICE,
+        e.result.reason === 'pii'
       )
     }
     case 'resolved':
@@ -369,7 +375,7 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
     case 'consent': {
       if (s.step !== 'consent' || s.submitting) return s
       if (!e.agree) return bot({ ...s, step: 'declined' }, '동의하지 않으면 접수할 수 없어요')
-      return { ...s, consented: true, submitting: true, submitError: null }
+      return { ...s, submitting: true, submitError: null }
     }
     case 'reconsider':
       return s.step === 'declined' ? { ...s, step: 'consent' } : s
@@ -379,7 +385,15 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
         '문의가 접수됐어요'
       )
     case 'submitFail':
-      return { ...s, submitting: false, submitError: e.message }
+      // 400 은 입력을 고쳐야 하므로 요약으로 돌려보낸다(입력값 유지)
+      return {
+        ...s,
+        submitting: false,
+        submitError: e.message,
+        ...(e.status === 400 ? { step: 'summary' as const } : {}),
+      }
+    case 'backToSummary':
+      return s.step === 'consent' && !s.submitting ? { ...s, step: 'summary' } : s
     case 'reset':
       return initialChatState(s.form, { chatId: e.chatId, token: s.token, source: s.source })
   }
@@ -388,7 +402,8 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
 // ─── 접수 body ─────────────────────────────────────────────────────────────────
 
 export function buildSubmission(
-  s: ChatState
+  s: ChatState,
+  website = ''
 ): PublicInquirySubmission & { chat: { chatId: string; faqTurns: FaqTurn[] } } {
   const followup = s.asks
     .filter((a) => a.kind === 'followup' && s.followupAnswers[a.key])
@@ -406,7 +421,7 @@ export function buildSubmission(
     ...(s.source ? { source: s.source } : {}),
     consent: true,
     chat: { chatId: s.chatId, faqTurns: s.faqTurns.slice(-3) },
-    website: '',
+    website,
     token: s.token,
   }
 }

@@ -12,6 +12,7 @@
 import { prisma } from '@/lib/prisma'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { generateTextForSpace, resolveSpaceAiProvider } from '@/lib/ai/resolve'
+import { hasPii } from '@/lib/inquiry/ai-triage'
 import { detectFormSpam } from '@/lib/inquiry/spam'
 import { INQUIRY_DECK_ID, inquiryIpHash } from '@/lib/inquiry/submit'
 import { getInquirySettings } from '@/lib/inquiry/categories'
@@ -177,6 +178,8 @@ export async function followupInquiry(args: {
   }
   const body = Array.from(args.input.body).slice(0, FOLLOWUP_BODY_CUT).join('')
   if (body.length < FOLLOWUP_MIN_BODY) return EMPTY
+  // 동의 전 개인정보는 AI 로 보내지 않는다(예약·호출 없음)
+  if (hasPii(body)) return EMPTY
 
   if (!(await getInquirySettings(form.spaceId)).aiEnabled) return EMPTY
   const items = await loadRequiredInfo(form.spaceId, form.brandId)

@@ -87,4 +87,58 @@ it('intake → 수집 → 동의 카드(보관 3개월) → 접수 완료에 마
   await waitFor(() =>
     expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith('/chat-event'))).toBe(true)
   )
+  expect(JSON.parse(sub[1].body).website).toBe('')
+})
+
+it('해결됐어요 → 접수 요청 없음', async () => {
+  fetchMock.mockImplementation(async (url: string) =>
+    String(url).endsWith('/answer')
+      ? res(200, { kind: 'answer', text: '답', sig: 's' })
+      : res(204, {})
+  )
+  setup()
+  type('메시지 입력', '질문')
+  fireEvent.click(await screen.findByRole('button', { name: '해결됐어요' }))
+  expect(await screen.findByText('도움이 되어 다행이에요')).toBeInTheDocument()
+  expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith('/submissions'))).toBe(false)
+})
+
+it('동의하지 않으면 대체 연락처 표시', async () => {
+  const f = { ...form, chat: { ...form.chat, fallbackContact: '메일: help@example.com' } }
+  fetchMock.mockImplementation(async (url: string) =>
+    String(url).endsWith('/answer') ? res(200, { kind: 'intake' }) : res(204, {})
+  )
+  render(<PublicInquiryChat form={f} token="tok" embed={false} />)
+  type('메시지 입력', '질문')
+  await screen.findByText('성함을 알려 주세요')
+  type('메시지 입력', '홍길동')
+  type('메시지 입력', 'hong@example.com')
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  fireEvent.click(screen.getByRole('button', { name: '동의하지 않아요' }))
+  expect(await screen.findByText('메일: help@example.com')).toBeInTheDocument()
+  expect(screen.getByText('동의하지 않으면 접수할 수 없어요')).toBeInTheDocument()
+})
+
+it('requiredInfo → followup 본문 전달, 실패하면 질문 없이 진행·유형 표시', async () => {
+  const f = { ...form, requiredInfo: [{ id: 'ri1', publicQuestion: '수량은?' }] }
+  fetchMock.mockImplementation(async (url: string) => {
+    if (String(url).endsWith('/answer')) return res(200, { kind: 'intake' })
+    if (String(url).endsWith('/followup')) throw new Error('boom')
+    return res(204, {})
+  })
+  render(<PublicInquiryChat form={f} token="tok" embed={false} />)
+  fireEvent.click(screen.getByRole('button', { name: '협업 문의' }))
+  type('메시지 입력', '단가 알려주세요')
+  await screen.findByText('성함을 알려 주세요')
+  const fu = fetchMock.mock.calls.find(([u]) => String(u).endsWith('/followup'))!
+  expect(JSON.parse(fu[1].body)).toMatchObject({
+    body: '단가 알려주세요',
+    token: 'tok',
+    website: '',
+  })
+  type('메시지 입력', '홍길동')
+  type('메시지 입력', 'hong@example.com')
+  await screen.findByRole('button', { name: '이대로 접수하기' })
+  expect(screen.getByText('유형')).toBeInTheDocument()
+  expect(screen.getAllByText('협업 문의').length).toBeGreaterThan(0)
 })

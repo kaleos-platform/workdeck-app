@@ -572,3 +572,9 @@ export async function regenerateDraft(
   }
   await saveDraftAndPropose(ctx, draft, { finishTriage: false, userId })
 }
+
+/** 이메일·전화번호·주민번호 형태가 있는지 — 동의 전 AI 입력 방어 */
+export const hasPii = (s: string) =>
+  new RegExp(EMAIL_RE.source).test(s) ||
+  new RegExp(PHONE_RE.source).test(s) ||
+  /\d{6}-?\d{7}/.test(s)
