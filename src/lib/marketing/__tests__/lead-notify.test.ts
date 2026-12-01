@@ -7,6 +7,7 @@ jest.mock('@/lib/email/send', () => ({ sendEmail: jest.fn(async () => true) }))
 
 it('도입 신청 알림 — 입력값 escape, text 파트, 휴대폰 마스킹', async () => {
   await notifyEmail({
+    leadId: 'cabcdefghijklmnopqrstuvwx',
     deck: 'recruiting',
     deckName: '모집 관리',
     name: '<b>홍</b>',
@@ -93,5 +94,86 @@ describe('신청자 접수 확인 메일', () => {
     const [a, b] = (sendEmail as jest.Mock).mock.calls.map((c) => c[0].idempotencyKey)
     expect(a).toBe('lead-confirm:recruiting:ceo@brand.kr:2026-11-16')
     expect(b).toBe('lead-confirm:recruiting:ceo@brand.kr:2026-11-17')
+  })
+})
+
+describe('notifySlack 버튼 알림', () => {
+  const OLD = { ...process.env }
+  const fetchMock = jest.fn()
+  beforeEach(() => {
+    jest.resetModules()
+    fetchMock.mockReset().mockResolvedValue({ ok: true })
+    global.fetch = fetchMock as unknown as typeof fetch
+    process.env.LEAD_SLACK_WEBHOOK_URL = 'https://hooks.test/w'
+    process.env.LEAD_SLACK_CHANNEL_ID = 'CLEAD'
+    process.env.VERCEL_ENV = 'production'
+  })
+  afterAll(() => {
+    process.env = OLD
+  })
+
+  async function load(opts: { install?: unknown; post?: jest.Mock } = {}) {
+    const findUnique = jest
+      .fn()
+      .mockResolvedValue('install' in opts ? opts.install : { botToken: 'enc', botTokenIv: 'iv' })
+    const postMessage = opts.post ?? jest.fn().mockResolvedValue({ ok: true })
+    jest.doMock('server-only', () => ({}))
+    jest.doMock('@/lib/email/send', () => ({ sendEmail: jest.fn() }))
+    jest.doMock('@/lib/prisma', () => ({ prisma: { slackInstallation: { findUnique } } }))
+    jest.doMock('@/lib/slack/client', () => ({ postMessage }))
+    jest.doMock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb' }))
+    jest.doMock('@/lib/slack/send-notification', () => ({ OPS_SPACE_ID: 'ops' }))
+    const mod = await import('../lead-notify')
+    return { notifySlack: mod.notifySlack, postMessage, findUnique }
+  }
+  const input = { ...lead, leadId: 'cabcdefghijklmnopqrstuvwx' }
+
+  it('운영 + 채널 + 설치 → 봇이 버튼 블록으로 발송, 웹훅 없음', async () => {
+    const { notifySlack, postMessage, findUnique } = await load()
+    await notifySlack(input)
+    expect(findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { spaceId: 'ops' } }))
+    const [token, args] = postMessage.mock.calls[0]
+    expect(token).toBe('xoxb')
+    expect(args.channel).toBe('CLEAD')
+    expect(args.blocks[0]).toMatchObject({ block_id: 'lead_info' })
+    expect(args.blocks[0].text.text).toContain('&lt;b&gt;홍')
+    expect(args.blocks[1]).toMatchObject({ block_id: 'lead_actions' })
+    expect(args.blocks[1].elements[0]).toMatchObject({
+      action_id: 'lead_invite_send',
+      value: input.leadId,
+      style: 'primary',
+    })
+    expect(JSON.stringify(args.blocks[1])).not.toContain('의식주의')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('채널 env 없음 → 웹훅 폴백', async () => {
+    delete process.env.LEAD_SLACK_CHANNEL_ID
+    const { notifySlack, postMessage } = await load()
+    await notifySlack(input)
+    expect(postMessage).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('운영이 아니면 → 웹훅 폴백', async () => {
+    process.env.VERCEL_ENV = 'preview'
+    const { notifySlack, postMessage } = await load()
+    await notifySlack(input)
+    expect(postMessage).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('봇 실패(ok false·예외)·설치 없음 → 웹훅 폴백', async () => {
+    for (const opts of [
+      { post: jest.fn().mockResolvedValue({ ok: false }) },
+      { post: jest.fn().mockRejectedValue(new Error('x')) },
+      { install: null },
+    ]) {
+      fetchMock.mockClear()
+      jest.resetModules()
+      const { notifySlack } = await load(opts)
+      await notifySlack(input)
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    }
   })
 })

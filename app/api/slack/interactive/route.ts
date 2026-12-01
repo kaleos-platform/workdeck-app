@@ -10,7 +10,7 @@
  *   3) 누른 사람이 Slack 연결된 구성원이고 역할이 충분해야 한다(ADMIN 이상, 지출 제안은 OWNER).
  *      승인자는 구성원 User.id 로 기록한다.
  */
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { verifySlackSignature } from '@/lib/slack/verify'
 import { postResponseUrl } from '@/lib/slack/client'
@@ -19,12 +19,14 @@ import { syncSlackDecision } from '@/lib/slack/sync-decision'
 import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { resolveSlackMember } from '@/lib/slack/member-link'
 import { findTeamInstallationForSpace } from '@/lib/slack/tenant'
+import { handleLeadInviteButton } from '@/lib/marketing/lead-slack-invite'
 import { handleSentryAnalyzeRequest, handleSentryAutofixApprove } from '@/lib/sentry/slack-approve'
 
 export const runtime = 'nodejs'
 
 const APPROVE_ACTION = 'agent_action_approve'
 const REJECT_ACTION = 'agent_action_reject'
+const LEAD_INVITE_ACTION = 'lead_invite_send'
 const SENTRY_APPROVE_ACTION = 'sentry_autofix_approve'
 const SENTRY_ANALYZE_ACTION = 'sentry_autofix_analyze'
 
@@ -34,6 +36,7 @@ interface BlockActionsPayload {
   team?: { id?: string }
   channel?: { id?: string }
   response_url?: string
+  message?: { blocks?: unknown[] }
   actions?: Array<{ action_id?: string; value?: string }>
 }
 
@@ -72,6 +75,25 @@ export async function POST(req: NextRequest) {
   }
 
   if (payload.type !== 'block_actions') return NextResponse.json({ ok: true })
+
+  // 도입 신청 안내 메일 버튼 — 구성원 조회·발송이 3초를 넘길 수 있어 200을 먼저 돌려주고 after()에서 처리한다.
+  const leadAction = payload.actions?.find((a) => a.action_id === LEAD_INVITE_ACTION)
+  if (leadAction) {
+    const responseUrl = payload.response_url
+    if (responseUrl) {
+      after(() =>
+        handleLeadInviteButton({
+          value: leadAction.value ?? '',
+          teamId: payload.team?.id,
+          channelId: payload.channel?.id,
+          slackUserId: payload.user?.id,
+          responseUrl,
+          messageBlocks: payload.message?.blocks,
+        })
+      )
+    }
+    return NextResponse.json({ ok: true })
+  }
 
   // Sentry 오류 수정안 승인(운영 Space 전용) — 에이전트 액션 조회보다 먼저 처리한다.
   // sentry_autofix_open 은 url 버튼이라 서버가 할 일이 없다.
