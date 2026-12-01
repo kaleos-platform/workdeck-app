@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { subscribeLinkPath } from '../subscribe-link'
 import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/lib/email/send'
 import { trialDday } from '@/components/billing/billing-shared'
@@ -101,7 +102,7 @@ describe('buildTrialNoticeEmail', () => {
     deckName: '재무 <관리>',
     spaceName: '"A&B" 상점',
     trialEndsAt: END,
-    url: 'https://app.workdeck.work/settings/billing?subscribe=finance',
+    url: `https://app.workdeck.work${subscribeLinkPath('finance', 'sp_1')}`,
   }
 
   test('공간명·업무명은 escape 되고 링크에 subscribe 가 들어간다', () => {
@@ -110,6 +111,8 @@ describe('buildTrialNoticeEmail', () => {
     expect(html).toContain('재무 &lt;관리&gt;')
     expect(html).toContain('subscribe=finance')
     expect(text).toContain('subscribe=finance')
+    expect(html).toContain('space=sp_1')
+    expect(text).toContain('space=sp_1')
   })
 
   test('종료 예정: 00:00 종료는 까지, 첫 결제·이용 중단·파기 문구, 문의 처, 가격 없음', () => {

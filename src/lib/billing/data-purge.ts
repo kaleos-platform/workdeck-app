@@ -4,7 +4,7 @@ import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { buildAppUrl } from '@/lib/domain'
 import { sendSystemNotification } from '@/lib/slack/send-notification'
-import { SETTINGS_BILLING_PATH } from '@/lib/deck-routes'
+import { subscribeLinkPath } from '@/lib/billing/subscribe-link'
 import { formatFrom, sendEmail } from '@/lib/email/send'
 import { resolveEntitlement } from '@/lib/billing/entitlement'
 import {
@@ -410,7 +410,7 @@ async function sendNotices(
             ...dates,
             dataExamples: purger.examples,
             extraNote: purger.extraNote,
-            url: buildAppUrl(`${SETTINGS_BILLING_PATH}?subscribe=${t.deckAppId}`),
+            url: buildAppUrl(subscribeLinkPath(t.deckAppId, t.spaceId)),
           }),
           idempotencyKey: `purge-soon:${t.spaceId}:${t.deckAppId}:${t.trialEndsAt.toISOString()}:${t.userId}`,
         })

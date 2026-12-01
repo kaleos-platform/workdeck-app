@@ -72,3 +72,18 @@ it('로그인한 일반 signup/login은 기존 목적지로, 익명 가입 안�
     (await proxy(req('app.workdeck.work', '/signup?blocked=lead'))).headers.get('location')
   ).toBeNull()
 })
+
+it('비로그인 구독 링크는 로그인 후 같은 경로와 쿼리(subscribe·space)로 돌아오게 보낸다', async () => {
+  const { updateSession } = await import('@/lib/supabase/middleware')
+  jest
+    .mocked(updateSession)
+    .mockResolvedValue({ authenticated: false, supabaseResponse: NextResponse.next() } as never)
+  const res = await proxy(
+    req('app.workdeck.work', '/settings/billing?subscribe=finance&space=sp_1')
+  )
+  const location = new URL(res.headers.get('location') ?? '')
+  expect(location.pathname).toBe('/login')
+  expect(location.searchParams.get('redirectTo')).toBe(
+    '/settings/billing?subscribe=finance&space=sp_1'
+  )
+})
