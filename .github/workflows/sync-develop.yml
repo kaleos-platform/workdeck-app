@@ -43,7 +43,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         env:
           REASON: ${{ inputs.reason }}
-        run: echo "수동 기록 사유(검토 기록): $REASON" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "수동 기록 사유(검토 기록): $REASON" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Record main in develop
         env:
