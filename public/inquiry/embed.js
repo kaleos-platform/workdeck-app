@@ -35,7 +35,7 @@
     return event.source === f.contentWindow && event.origin === origin
   }
 
-  if (script.getAttribute('data-mode') === 'launcher') {
+  function setupLauncher() {
     var label = script.getAttribute('data-label')
     if (!label || label.length > 12) label = '문의하기'
     var side = script.getAttribute('data-position') === 'left' ? 'left' : 'right'
@@ -45,6 +45,8 @@
     btn.textContent = label
     btn.setAttribute('aria-label', label)
     btn.setAttribute('aria-expanded', 'false')
+    btn.setAttribute('aria-haspopup', 'dialog')
+    btn.setAttribute('aria-controls', 'workdeck-inquiry-panel')
     btn.style.cssText =
       'position:fixed;bottom:20px;' +
       side +
@@ -73,6 +75,7 @@
     var setOpen = function (open) {
       if (open && !panel) {
         panel = makeIframe()
+        panel.id = 'workdeck-inquiry-panel'
         document.body.appendChild(panel)
       }
       isOpen = open
@@ -89,6 +92,15 @@
       if (!panel || !fromPanel(event, panel)) return
       if (event.data && event.data.type === 'workdeck-inquiry:close') setOpen(false)
     })
+    window.addEventListener('resize', function () {
+      if (panel) layout()
+    })
+  }
+
+  if (script.getAttribute('data-mode') === 'launcher') {
+    // head 에서 실행되면 body 가 아직 없다 — DOM 이 준비된 뒤 붙인다.
+    if (document.body) setupLauncher()
+    else document.addEventListener('DOMContentLoaded', setupLauncher)
     return
   }
 

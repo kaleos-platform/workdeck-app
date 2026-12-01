@@ -134,5 +134,39 @@ describe('embed.js', () => {
       mount({ ...L, 'data-form': '"><x' })
       expect(button()).toBeNull()
     })
+    it('resize 하면 전체 화면/패널 배치를 다시 계산한다', () => {
+      mount(L)
+      button()!.click()
+      expect(panel()!.style.width).toBe('380px')
+      Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true })
+      window.dispatchEvent(new Event('resize'))
+      expect(panel()!.style.width).toBe('100%')
+      expect(button()!.style.display).toBe('none')
+    })
+    it('버튼에 aria-haspopup/aria-controls 가 있고 패널 id 와 맞는다', () => {
+      mount(L)
+      const b = button()!
+      expect(b.getAttribute('aria-haspopup')).toBe('dialog')
+      b.click()
+      expect(panel()!.id).toBe(b.getAttribute('aria-controls'))
+    })
+    it('body 가 없을 때 실행해도 DOMContentLoaded 뒤 버튼이 생긴다', () => {
+      document.body.innerHTML = ''
+      const el = document.createElement('script')
+      el.setAttribute('src', 'https://app.example.com/inquiry/embed.js')
+      el.setAttribute('data-form', L['data-form'])
+      el.setAttribute('data-mode', 'launcher')
+      document.head.appendChild(el)
+      const bodyGetter = jest.spyOn(document, 'body', 'get').mockReturnValue(null as never)
+      try {
+        new Function(code)()
+        expect(button()).toBeNull()
+      } finally {
+        bodyGetter.mockRestore()
+        el.remove()
+      }
+      document.dispatchEvent(new Event('DOMContentLoaded'))
+      expect(button()).not.toBeNull()
+    })
   })
 })
