@@ -11,6 +11,7 @@ const base = {
   spaceName: '테스트',
   spaces: [],
   currentSpaceId: 'sp-1',
+  pageSpaceId: 'sp-1',
   activeDecks: [],
   availableDecks: [{ ...deck, comingSoon: false }],
   subscribedDeckIds: [],

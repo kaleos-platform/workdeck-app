@@ -140,6 +140,7 @@ export default async function MyDeckPage({
             )) ?? space.id)
           : space.id
       }
+      pageSpaceId={space.id}
       activeDecks={space.deckInstances.map((instance) => instance.deckApp)}
       availableDecks={availableDecks.map((d) => ({ ...d, comingSoon: closed.has(d.id) }))}
       subscribedDeckIds={subscribedDeckIds}

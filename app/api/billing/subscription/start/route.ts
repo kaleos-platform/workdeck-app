@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveSpaceContext, assertRole, errorResponse } from '@/lib/api-helpers'
+import { SPACE_CHANGED_MESSAGE } from '@/lib/billing/space-changed'
 import { startSubscription, BillingError } from '@/lib/billing/subscription-service'
 
 export const maxDuration = 90 // 토스 승인 최대 60초 + 여유
@@ -11,7 +12,14 @@ export async function POST(request: NextRequest) {
   const roleError = assertRole(resolved.role, 'OWNER')
   if (roleError) return roleError
 
-  const body = (await request.json().catch(() => null)) as { deckIds?: unknown } | null
+  const body = (await request.json().catch(() => null)) as {
+    deckIds?: unknown
+    expectedSpaceId?: unknown
+  } | null
+  // 화면이 열린 시점의 작업 공간과 다르면(쿠키가 중간에 바뀜) 다른 공간 결제를 막는다. 필드가 없으면 기존 동작.
+  if (typeof body?.expectedSpaceId === 'string' && body.expectedSpaceId !== resolved.space.id) {
+    return errorResponse(SPACE_CHANGED_MESSAGE, 409)
+  }
   const deckIds = Array.isArray(body?.deckIds)
     ? body.deckIds.filter((d): d is string => typeof d === 'string')
     : []
