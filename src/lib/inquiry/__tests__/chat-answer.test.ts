@@ -157,6 +157,19 @@ describe('FAQ 답변', () => {
     model({ answer: long })
     expect(await ask('샘플 되나요?')).toEqual(intakeOf('policy'))
   })
+  test('「회원 가입 되나요?」는 약속성으로 오탐하지 않고 AI 를 부른다', async () => {
+    await ask('회원 가입 되나요?')
+    expect(generate).toHaveBeenCalledTimes(1)
+  })
+  test('「지원 가능」이 들어간 FAQ 답은 policy 로 막히지 않음', async () => {
+    model({ answer: '샘플은 신청하시면 지원 가능해요.' })
+    expect(await ask('샘플 되나요?')).toMatchObject({ kind: 'answer' })
+  })
+  test('숫자 붙은 금액(100개 3만원·5,000원)은 여전히 잡힘', async () => {
+    expect(await ask('100개 3만원 되나요?')).toEqual(intakeOf('promise'))
+    expect(await ask('5,000원이면 되나요?')).toEqual(intakeOf('promise'))
+    expect(generate).not.toHaveBeenCalled()
+  })
   test('질문에 전화번호 → AI 호출 없이 intake pii', async () => {
     expect(await ask('010-1234-5678 로 연락 주세요')).toEqual(intakeOf('pii'))
     expect(generate).not.toHaveBeenCalled()

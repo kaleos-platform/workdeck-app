@@ -48,7 +48,7 @@ export type ChatAnswerResult =
 const intake = (reason: IntakeReason): ChatAnswerResult => ({ ok: true, kind: 'intake', reason })
 
 const PROMISE_RE =
-  /가격|단가|견적|할인|원(?![가-힣])|\d\s*원|납기|배송일|출고일|재고|계약|보장|환불 가능/
+  /가격|단가|견적|할인|\d[\d,]*\s*(?:[천만억]\s*)?원|납기|배송일|출고일|재고|계약|보장|환불 가능/
 const RRN_RE = /\d{6}-?\d{7}/
 
 const hasPii = (s: string) =>
