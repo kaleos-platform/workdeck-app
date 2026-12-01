@@ -43,7 +43,7 @@ function maskPhone(phone: string) {
 }
 
 // 버튼 달린 알림 — 운영 Workdeck 봇으로 발송. 조건 미충족·발송 실패면 false(웹훅 폴백).
-async function postWithInviteButton(lead: LeadNotifyInput, text: string): Promise<boolean> {
+async function postWithResendButton(lead: LeadNotifyInput, text: string): Promise<boolean> {
   const channel = process.env.LEAD_SLACK_CHANNEL_ID
   if (process.env.VERCEL_ENV !== 'production' || !channel) return false
   try {
@@ -66,12 +66,15 @@ async function postWithInviteButton(lead: LeadNotifyInput, text: string): Promis
               action_id: 'lead_invite_send',
               value: lead.leadId,
               style: 'primary',
-              text: { type: 'plain_text', text: '안내 메일 보내기' },
+              text: { type: 'plain_text', text: '가입 링크 재발송' },
               // 신청자 입력은 넣지 않는다 — 고정 문구
               confirm: {
-                title: { type: 'plain_text', text: '안내 메일 보내기' },
-                text: { type: 'plain_text', text: '이 신청자에게 가입 링크 안내 메일을 보낼까요?' },
-                confirm: { type: 'plain_text', text: '보내기' },
+                title: { type: 'plain_text', text: '가입 링크 재발송' },
+                text: {
+                  type: 'plain_text',
+                  text: '이 신청자에게 가입 링크를 다시 보낼까요? 신청 상태는 바뀌지 않습니다.',
+                },
+                confirm: { type: 'plain_text', text: '재발송' },
                 deny: { type: 'plain_text', text: '취소' },
               },
             },
@@ -88,7 +91,7 @@ async function postWithInviteButton(lead: LeadNotifyInput, text: string): Promis
   }
 }
 
-export async function notifySlack(lead: LeadNotifyInput) {
+export async function notifySlack(lead: LeadNotifyInput, opts: { released: boolean }) {
   const url = process.env.LEAD_SLACK_WEBHOOK_URL
   const text = [
     `${ENV_PREFIX}:inbox_tray: 새 도입 신청 (${escapeSlack(lead.deckName)})`,
@@ -98,7 +101,8 @@ export async function notifySlack(lead: LeadNotifyInput) {
     `연락처: ${maskPhone(lead.phone)}`,
     `관리: ${ADMIN_LEADS_URL}`,
   ].join('\n')
-  if (await postWithInviteButton(lead, text)) return
+  // 준비중 업무 신청은 가입 링크 대상이 아니므로 버튼 없이 웹훅 텍스트로만 알린다.
+  if (opts.released && (await postWithResendButton(lead, text))) return
   if (!url) return
   const res = await fetch(url, {
     method: 'POST',

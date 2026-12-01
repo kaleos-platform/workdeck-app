@@ -83,6 +83,7 @@ it('연락처는 암호문으로 저장하고, 알림이 실패해도 201', asyn
   const data = create.mock.calls[0][0].data
   expect(data.phoneEnc).toBe('ENC')
   expect(JSON.stringify(data)).not.toContain('01012345678')
+  expect(notifySlack).toHaveBeenCalledWith(expect.anything(), { released: expect.any(Boolean) })
 })
 
 it('JSON 이 아니면 415', async () => {

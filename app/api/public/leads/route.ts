@@ -128,7 +128,8 @@ export async function POST(req: NextRequest) {
   }
   // 공개 여부는 업무 공개 판정 단일 출처(getReleasedDeckIds)로 정한다.
   const results = await Promise.allSettled([
-    notifySlack(notify),
+    // 버튼 표시는 힌트일 뿐 — 실제 재발송 가능 여부는 sendLeadInvite 가 주소 단위로 다시 판정한다.
+    notifySlack(notify, { released }),
     notifyEmail(notify),
     notifyApplicant(notify, { released, signupUrl }),
   ])
