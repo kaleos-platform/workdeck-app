@@ -27,6 +27,7 @@ import {
   inquiryQuestionSchema,
   inquirySourceSchema,
   updateInquiryFormSchema,
+  type InquiryChatConfig,
   type InquiryFormFields,
   type InquiryQuestion,
 } from '@/lib/validations/inquiry'
@@ -42,7 +43,13 @@ type Draft = {
   intro: string
   completion: string
   questions: (InquiryQuestion & { optionsText?: string })[]
+  chatEnabled: boolean
+  greeting: string
+  chips: { label: string; categoryKey: string | null }[]
+  fallbackContact: string
 }
+
+const MAX_CHIPS = 6
 
 const NO_BRAND = '__none__'
 const TYPE_LABELS: Record<InquiryQuestion['type'], string> = {
@@ -64,6 +71,10 @@ function toDraft(
     isActive,
     phone: fields.phone,
     company: fields.company,
+    chatEnabled: fields.chat?.enabled ?? false,
+    greeting: fields.chat?.greeting ?? '',
+    chips: fields.chat?.chips ?? [],
+    fallbackContact: fields.chat?.fallbackContact ?? '',
     intro: fields.intro ?? '',
     completion: fields.completion ?? '',
     questions: fields.questions.map((q) => ({
@@ -77,6 +88,12 @@ function toFields(d: Draft): InquiryFormFields {
   return {
     phone: d.phone,
     company: d.company,
+    chat: {
+      enabled: d.chatEnabled,
+      chips: d.chips,
+      ...(d.greeting.trim() ? { greeting: d.greeting } : {}),
+      ...(d.fallbackContact.trim() ? { fallbackContact: d.fallbackContact } : {}),
+    } satisfies InquiryChatConfig,
     ...(d.intro.trim() ? { intro: d.intro } : {}),
     ...(d.completion.trim() ? { completion: d.completion } : {}),
     questions: d.questions.map((q) => {
@@ -110,6 +127,7 @@ export function InquiryFormEditor({
     formId ? null : toDraft('', null, true, DEFAULT_INQUIRY_FIELDS)
   )
   const [uuid, setUuid] = useState<string | null>(null)
+  const [categories, setCategories] = useState<{ key: string; label: string }[]>([])
   const [brands, setBrands] = useState<{ id: string; name: string }[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -123,6 +141,15 @@ export function InquiryFormEditor({
       .then((r) => (r.ok ? r.json() : { brands: [] }))
       .then((d: { brands: { id: string; name: string }[] }) => setBrands(d.brands))
       .catch(() => setBrands([]))
+  }, [])
+
+  useEffect(() => {
+    fetch('/api/d/inquiry/settings')
+      .then((r) => (r.ok ? r.json() : { categories: [] }))
+      .then((d: { categories: { key: string; label: string; active: boolean }[] }) =>
+        setCategories(d.categories.filter((c) => c.active))
+      )
+      .catch(() => setCategories([]))
   }, [])
 
   useEffect(() => {
@@ -151,7 +178,7 @@ export function InquiryFormEditor({
             form.name,
             form.brandId,
             form.isActive,
-            parsed.success ? parsed.data : DEFAULT_INQUIRY_FIELDS
+            parsed.success ? parsed.data : { ...DEFAULT_INQUIRY_FIELDS, chat: undefined }
           )
         )
       })
@@ -191,6 +218,8 @@ export function InquiryFormEditor({
     qs.splice(i + dir, 0, item!)
     set({ questions: qs })
   }
+  const setChip = (i: number, patch: Partial<Draft['chips'][number]>) =>
+    set({ chips: draft.chips.map((c, j) => (j === i ? { ...c, ...patch } : c)) })
   const addQuestion = () =>
     set({
       questions: [
@@ -486,6 +515,108 @@ export function InquiryFormEditor({
                 </div>
               ))}
             </div>
+          </section>
+
+          <section className="space-y-3" aria-label="대화 시작">
+            <h2 className="text-sm font-semibold">대화 시작</h2>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="chat-enabled"
+                aria-label="대화 시작 사용"
+                checked={draft.chatEnabled}
+                onCheckedChange={(v) => set({ chatEnabled: v })}
+              />
+              <Label htmlFor="chat-enabled">
+                대화로 먼저 안내하기 (공개 FAQ로 답하고, 해결 안 되면 접수로 이어집니다)
+              </Label>
+            </div>
+            {draft.chatEnabled && (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="chat-greeting">인사말</Label>
+                  <Textarea
+                    id="chat-greeting"
+                    rows={2}
+                    maxLength={300}
+                    value={draft.greeting}
+                    onChange={(e) => set({ greeting: e.target.value })}
+                    placeholder="비워 두면 「안녕하세요, 브랜드명입니다. 궁금한 점을 편하게 물어보세요.」가 표시됩니다."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-medium">
+                      추천 질문 칩{' '}
+                      <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                        {draft.chips.length}/{MAX_CHIPS}
+                      </span>
+                    </h3>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={draft.chips.length >= MAX_CHIPS}
+                      onClick={() =>
+                        set({ chips: [...draft.chips, { label: '', categoryKey: null }] })
+                      }
+                    >
+                      <Plus aria-hidden /> 칩 추가
+                    </Button>
+                  </div>
+                  {draft.chips.map((c, i) => (
+                    <div key={i} className="flex flex-wrap items-center gap-2">
+                      <Input
+                        value={c.label}
+                        maxLength={20}
+                        onChange={(e) => setChip(i, { label: e.target.value })}
+                        placeholder="칩 문구 (20자 이내)"
+                        aria-label={`칩 ${i + 1} 문구`}
+                        className="min-w-40 flex-1"
+                      />
+                      <Select
+                        value={c.categoryKey ?? NO_BRAND}
+                        onValueChange={(v) =>
+                          setChip(i, { categoryKey: v === NO_BRAND ? null : v })
+                        }
+                      >
+                        <SelectTrigger className="w-36" aria-label={`칩 ${i + 1} 분류`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value={NO_BRAND}>분류 없음</SelectItem>
+                          {categories.map((cat) => (
+                            <SelectItem key={cat.key} value={cat.key}>
+                              {cat.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-8"
+                        onClick={() => set({ chips: draft.chips.filter((_, j) => j !== i) })}
+                        aria-label={`칩 ${i + 1} 삭제`}
+                      >
+                        <Trash2 aria-hidden />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="chat-fallback">대체 연락처 (AI가 답하지 못할 때 안내)</Label>
+                  <Textarea
+                    id="chat-fallback"
+                    rows={2}
+                    maxLength={500}
+                    value={draft.fallbackContact}
+                    onChange={(e) => set({ fallbackContact: e.target.value })}
+                    placeholder="예: 급한 문의는 070-0000-0000 으로 연락 주세요."
+                  />
+                </div>
+              </>
+            )}
           </section>
 
           <section className="space-y-3" aria-label="안내 문구">
