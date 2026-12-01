@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { loadPublicInquiryForm } from '@/lib/inquiry/public-form'
 import { issueFormToken } from '@/lib/inquiry/spam'
 import { PublicInquiryForm } from '@/components/inquiry/public-inquiry-form'
+import { PublicInquiryChat } from '@/components/inquiry/public-inquiry-chat'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,6 +23,20 @@ export default async function PublicInquiryPage({ params, searchParams }: Props)
   const form = await loadPublicInquiryForm(formUuid)
   if (!form) notFound()
 
+  const safeSource = source && /^[A-Za-z0-9_]{1,32}$/.test(source) ? source : undefined
+  if (form.chat.enabled) {
+    return (
+      <div style={{ colorScheme: 'light' }}>
+        <PublicInquiryChat
+          form={form}
+          token={issueFormToken(form.uuid)}
+          embed={embed === '1'}
+          source={safeSource}
+        />
+      </div>
+    )
+  }
+
   return (
     <div style={{ colorScheme: 'light' }}>
       <PublicInquiryForm
@@ -31,7 +46,7 @@ export default async function PublicInquiryPage({ params, searchParams }: Props)
         token={issueFormToken(form.uuid)}
         embed={embed === '1'}
         preview={false}
-        source={source && /^[A-Za-z0-9_]{1,32}$/.test(source) ? source : undefined}
+        source={safeSource}
         header={{
           brandName: form.brand?.name ?? null,
           logoUrl: form.brand?.logoUrl ?? null,
