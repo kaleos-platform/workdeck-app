@@ -15,7 +15,10 @@ export function LeadFormSection({
           {leadForm.headline}
         </h2>
         <p className="mb-8 text-center break-keep text-muted-foreground">{leadForm.subcopy}</p>
-        <LeadForm deck={deck} doneMessage={leadForm.doneMessage} />
+        {/* 칸이 입력 길이보다 넓어지지 않게 폼만 좁힌다(512px) */}
+        <div className="mx-auto max-w-lg">
+          <LeadForm deck={deck} doneMessage={leadForm.doneMessage} />
+        </div>
       </div>
     </section>
   )
