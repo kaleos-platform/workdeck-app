@@ -214,6 +214,7 @@ export type InquiryFormWhereInput = {
   brand?: Prisma.XOR<Prisma.BrandNullableScalarRelationFilter, Prisma.BrandWhereInput> | null
   conversations?: Prisma.InquiryConversationListRelationFilter
   followupLogs?: Prisma.InquiryFollowupLogListRelationFilter
+  chatStats?: Prisma.InquiryChatDailyStatListRelationFilter
 }
 
 export type InquiryFormOrderByWithRelationInput = {
@@ -230,6 +231,7 @@ export type InquiryFormOrderByWithRelationInput = {
   brand?: Prisma.BrandOrderByWithRelationInput
   conversations?: Prisma.InquiryConversationOrderByRelationAggregateInput
   followupLogs?: Prisma.InquiryFollowupLogOrderByRelationAggregateInput
+  chatStats?: Prisma.InquiryChatDailyStatOrderByRelationAggregateInput
 }
 
 export type InquiryFormWhereUniqueInput = Prisma.AtLeast<{
@@ -249,6 +251,7 @@ export type InquiryFormWhereUniqueInput = Prisma.AtLeast<{
   brand?: Prisma.XOR<Prisma.BrandNullableScalarRelationFilter, Prisma.BrandWhereInput> | null
   conversations?: Prisma.InquiryConversationListRelationFilter
   followupLogs?: Prisma.InquiryFollowupLogListRelationFilter
+  chatStats?: Prisma.InquiryChatDailyStatListRelationFilter
 }, "id" | "uuid">
 
 export type InquiryFormOrderByWithAggregationInput = {
@@ -293,6 +296,7 @@ export type InquiryFormCreateInput = {
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryFormsInput
   conversations?: Prisma.InquiryConversationCreateNestedManyWithoutFormInput
   followupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutFormInput
+  chatStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutFormInput
 }
 
 export type InquiryFormUncheckedCreateInput = {
@@ -307,6 +311,7 @@ export type InquiryFormUncheckedCreateInput = {
   updatedAt?: Date | string
   conversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutFormInput
   followupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutFormInput
+  chatStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutFormInput
 }
 
 export type InquiryFormUpdateInput = {
@@ -321,6 +326,7 @@ export type InquiryFormUpdateInput = {
   brand?: Prisma.BrandUpdateOneWithoutInquiryFormsNestedInput
   conversations?: Prisma.InquiryConversationUpdateManyWithoutFormNestedInput
   followupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutFormNestedInput
+  chatStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutFormNestedInput
 }
 
 export type InquiryFormUncheckedUpdateInput = {
@@ -335,6 +341,7 @@ export type InquiryFormUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutFormNestedInput
   followupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutFormNestedInput
+  chatStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutFormNestedInput
 }
 
 export type InquiryFormCreateManyInput = {
@@ -518,6 +525,20 @@ export type InquiryFormUpdateOneRequiredWithoutFollowupLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryFormUpdateToOneWithWhereWithoutFollowupLogsInput, Prisma.InquiryFormUpdateWithoutFollowupLogsInput>, Prisma.InquiryFormUncheckedUpdateWithoutFollowupLogsInput>
 }
 
+export type InquiryFormCreateNestedOneWithoutChatStatsInput = {
+  create?: Prisma.XOR<Prisma.InquiryFormCreateWithoutChatStatsInput, Prisma.InquiryFormUncheckedCreateWithoutChatStatsInput>
+  connectOrCreate?: Prisma.InquiryFormCreateOrConnectWithoutChatStatsInput
+  connect?: Prisma.InquiryFormWhereUniqueInput
+}
+
+export type InquiryFormUpdateOneRequiredWithoutChatStatsNestedInput = {
+  create?: Prisma.XOR<Prisma.InquiryFormCreateWithoutChatStatsInput, Prisma.InquiryFormUncheckedCreateWithoutChatStatsInput>
+  connectOrCreate?: Prisma.InquiryFormCreateOrConnectWithoutChatStatsInput
+  upsert?: Prisma.InquiryFormUpsertWithoutChatStatsInput
+  connect?: Prisma.InquiryFormWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryFormUpdateToOneWithWhereWithoutChatStatsInput, Prisma.InquiryFormUpdateWithoutChatStatsInput>, Prisma.InquiryFormUncheckedUpdateWithoutChatStatsInput>
+}
+
 export type InquiryFormCreateNestedOneWithoutConversationsInput = {
   create?: Prisma.XOR<Prisma.InquiryFormCreateWithoutConversationsInput, Prisma.InquiryFormUncheckedCreateWithoutConversationsInput>
   connectOrCreate?: Prisma.InquiryFormCreateOrConnectWithoutConversationsInput
@@ -543,6 +564,7 @@ export type InquiryFormCreateWithoutSpaceInput = {
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryFormsInput
   conversations?: Prisma.InquiryConversationCreateNestedManyWithoutFormInput
   followupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutFormInput
+  chatStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutFormInput
 }
 
 export type InquiryFormUncheckedCreateWithoutSpaceInput = {
@@ -556,6 +578,7 @@ export type InquiryFormUncheckedCreateWithoutSpaceInput = {
   updatedAt?: Date | string
   conversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutFormInput
   followupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutFormInput
+  chatStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutFormInput
 }
 
 export type InquiryFormCreateOrConnectWithoutSpaceInput = {
@@ -610,6 +633,7 @@ export type InquiryFormCreateWithoutBrandInput = {
   space: Prisma.SpaceCreateNestedOneWithoutInquiryFormsInput
   conversations?: Prisma.InquiryConversationCreateNestedManyWithoutFormInput
   followupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutFormInput
+  chatStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutFormInput
 }
 
 export type InquiryFormUncheckedCreateWithoutBrandInput = {
@@ -623,6 +647,7 @@ export type InquiryFormUncheckedCreateWithoutBrandInput = {
   updatedAt?: Date | string
   conversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutFormInput
   followupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutFormInput
+  chatStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutFormInput
 }
 
 export type InquiryFormCreateOrConnectWithoutBrandInput = {
@@ -662,6 +687,7 @@ export type InquiryFormCreateWithoutFollowupLogsInput = {
   space: Prisma.SpaceCreateNestedOneWithoutInquiryFormsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryFormsInput
   conversations?: Prisma.InquiryConversationCreateNestedManyWithoutFormInput
+  chatStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutFormInput
 }
 
 export type InquiryFormUncheckedCreateWithoutFollowupLogsInput = {
@@ -675,6 +701,7 @@ export type InquiryFormUncheckedCreateWithoutFollowupLogsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutFormInput
+  chatStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutFormInput
 }
 
 export type InquiryFormCreateOrConnectWithoutFollowupLogsInput = {
@@ -704,6 +731,7 @@ export type InquiryFormUpdateWithoutFollowupLogsInput = {
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFormsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryFormsNestedInput
   conversations?: Prisma.InquiryConversationUpdateManyWithoutFormNestedInput
+  chatStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutFormNestedInput
 }
 
 export type InquiryFormUncheckedUpdateWithoutFollowupLogsInput = {
@@ -717,6 +745,79 @@ export type InquiryFormUncheckedUpdateWithoutFollowupLogsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutFormNestedInput
+  chatStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutFormNestedInput
+}
+
+export type InquiryFormCreateWithoutChatStatsInput = {
+  id?: string
+  uuid?: string
+  name: string
+  fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutInquiryFormsInput
+  brand?: Prisma.BrandCreateNestedOneWithoutInquiryFormsInput
+  conversations?: Prisma.InquiryConversationCreateNestedManyWithoutFormInput
+  followupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutFormInput
+}
+
+export type InquiryFormUncheckedCreateWithoutChatStatsInput = {
+  id?: string
+  uuid?: string
+  spaceId: string
+  brandId?: string | null
+  name: string
+  fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutFormInput
+  followupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutFormInput
+}
+
+export type InquiryFormCreateOrConnectWithoutChatStatsInput = {
+  where: Prisma.InquiryFormWhereUniqueInput
+  create: Prisma.XOR<Prisma.InquiryFormCreateWithoutChatStatsInput, Prisma.InquiryFormUncheckedCreateWithoutChatStatsInput>
+}
+
+export type InquiryFormUpsertWithoutChatStatsInput = {
+  update: Prisma.XOR<Prisma.InquiryFormUpdateWithoutChatStatsInput, Prisma.InquiryFormUncheckedUpdateWithoutChatStatsInput>
+  create: Prisma.XOR<Prisma.InquiryFormCreateWithoutChatStatsInput, Prisma.InquiryFormUncheckedCreateWithoutChatStatsInput>
+  where?: Prisma.InquiryFormWhereInput
+}
+
+export type InquiryFormUpdateToOneWithWhereWithoutChatStatsInput = {
+  where?: Prisma.InquiryFormWhereInput
+  data: Prisma.XOR<Prisma.InquiryFormUpdateWithoutChatStatsInput, Prisma.InquiryFormUncheckedUpdateWithoutChatStatsInput>
+}
+
+export type InquiryFormUpdateWithoutChatStatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFormsNestedInput
+  brand?: Prisma.BrandUpdateOneWithoutInquiryFormsNestedInput
+  conversations?: Prisma.InquiryConversationUpdateManyWithoutFormNestedInput
+  followupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutFormNestedInput
+}
+
+export type InquiryFormUncheckedUpdateWithoutChatStatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  brandId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutFormNestedInput
+  followupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutFormNestedInput
 }
 
 export type InquiryFormCreateWithoutConversationsInput = {
@@ -730,6 +831,7 @@ export type InquiryFormCreateWithoutConversationsInput = {
   space: Prisma.SpaceCreateNestedOneWithoutInquiryFormsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryFormsInput
   followupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutFormInput
+  chatStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutFormInput
 }
 
 export type InquiryFormUncheckedCreateWithoutConversationsInput = {
@@ -743,6 +845,7 @@ export type InquiryFormUncheckedCreateWithoutConversationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   followupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutFormInput
+  chatStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutFormInput
 }
 
 export type InquiryFormCreateOrConnectWithoutConversationsInput = {
@@ -772,6 +875,7 @@ export type InquiryFormUpdateWithoutConversationsInput = {
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFormsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryFormsNestedInput
   followupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutFormNestedInput
+  chatStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutFormNestedInput
 }
 
 export type InquiryFormUncheckedUpdateWithoutConversationsInput = {
@@ -785,6 +889,7 @@ export type InquiryFormUncheckedUpdateWithoutConversationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   followupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutFormNestedInput
+  chatStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutFormNestedInput
 }
 
 export type InquiryFormCreateManySpaceInput = {
@@ -809,6 +914,7 @@ export type InquiryFormUpdateWithoutSpaceInput = {
   brand?: Prisma.BrandUpdateOneWithoutInquiryFormsNestedInput
   conversations?: Prisma.InquiryConversationUpdateManyWithoutFormNestedInput
   followupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutFormNestedInput
+  chatStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutFormNestedInput
 }
 
 export type InquiryFormUncheckedUpdateWithoutSpaceInput = {
@@ -822,6 +928,7 @@ export type InquiryFormUncheckedUpdateWithoutSpaceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutFormNestedInput
   followupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutFormNestedInput
+  chatStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutFormNestedInput
 }
 
 export type InquiryFormUncheckedUpdateManyWithoutSpaceInput = {
@@ -857,6 +964,7 @@ export type InquiryFormUpdateWithoutBrandInput = {
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFormsNestedInput
   conversations?: Prisma.InquiryConversationUpdateManyWithoutFormNestedInput
   followupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutFormNestedInput
+  chatStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutFormNestedInput
 }
 
 export type InquiryFormUncheckedUpdateWithoutBrandInput = {
@@ -870,6 +978,7 @@ export type InquiryFormUncheckedUpdateWithoutBrandInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutFormNestedInput
   followupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutFormNestedInput
+  chatStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutFormNestedInput
 }
 
 export type InquiryFormUncheckedUpdateManyWithoutBrandInput = {
@@ -891,11 +1000,13 @@ export type InquiryFormUncheckedUpdateManyWithoutBrandInput = {
 export type InquiryFormCountOutputType = {
   conversations: number
   followupLogs: number
+  chatStats: number
 }
 
 export type InquiryFormCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversations?: boolean | InquiryFormCountOutputTypeCountConversationsArgs
   followupLogs?: boolean | InquiryFormCountOutputTypeCountFollowupLogsArgs
+  chatStats?: boolean | InquiryFormCountOutputTypeCountChatStatsArgs
 }
 
 /**
@@ -922,6 +1033,13 @@ export type InquiryFormCountOutputTypeCountFollowupLogsArgs<ExtArgs extends runt
   where?: Prisma.InquiryFollowupLogWhereInput
 }
 
+/**
+ * InquiryFormCountOutputType without action
+ */
+export type InquiryFormCountOutputTypeCountChatStatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InquiryChatDailyStatWhereInput
+}
+
 
 export type InquiryFormSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -937,6 +1055,7 @@ export type InquiryFormSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   brand?: boolean | Prisma.InquiryForm$brandArgs<ExtArgs>
   conversations?: boolean | Prisma.InquiryForm$conversationsArgs<ExtArgs>
   followupLogs?: boolean | Prisma.InquiryForm$followupLogsArgs<ExtArgs>
+  chatStats?: boolean | Prisma.InquiryForm$chatStatsArgs<ExtArgs>
   _count?: boolean | Prisma.InquiryFormCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inquiryForm"]>
 
@@ -986,6 +1105,7 @@ export type InquiryFormInclude<ExtArgs extends runtime.Types.Extensions.Internal
   brand?: boolean | Prisma.InquiryForm$brandArgs<ExtArgs>
   conversations?: boolean | Prisma.InquiryForm$conversationsArgs<ExtArgs>
   followupLogs?: boolean | Prisma.InquiryForm$followupLogsArgs<ExtArgs>
+  chatStats?: boolean | Prisma.InquiryForm$chatStatsArgs<ExtArgs>
   _count?: boolean | Prisma.InquiryFormCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InquiryFormIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1004,6 +1124,7 @@ export type $InquiryFormPayload<ExtArgs extends runtime.Types.Extensions.Interna
     brand: Prisma.$BrandPayload<ExtArgs> | null
     conversations: Prisma.$InquiryConversationPayload<ExtArgs>[]
     followupLogs: Prisma.$InquiryFollowupLogPayload<ExtArgs>[]
+    chatStats: Prisma.$InquiryChatDailyStatPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1413,6 +1534,7 @@ export interface Prisma__InquiryFormClient<T, Null = never, ExtArgs extends runt
   brand<T extends Prisma.InquiryForm$brandArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryForm$brandArgs<ExtArgs>>): Prisma.Prisma__BrandClient<runtime.Types.Result.GetResult<Prisma.$BrandPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   conversations<T extends Prisma.InquiryForm$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryForm$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   followupLogs<T extends Prisma.InquiryForm$followupLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryForm$followupLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryFollowupLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  chatStats<T extends Prisma.InquiryForm$chatStatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryForm$chatStatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryChatDailyStatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1911,6 +2033,30 @@ export type InquiryForm$followupLogsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.InquiryFollowupLogScalarFieldEnum | Prisma.InquiryFollowupLogScalarFieldEnum[]
+}
+
+/**
+ * InquiryForm.chatStats
+ */
+export type InquiryForm$chatStatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryChatDailyStat
+   */
+  select?: Prisma.InquiryChatDailyStatSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryChatDailyStat
+   */
+  omit?: Prisma.InquiryChatDailyStatOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryChatDailyStatInclude<ExtArgs> | null
+  where?: Prisma.InquiryChatDailyStatWhereInput
+  orderBy?: Prisma.InquiryChatDailyStatOrderByWithRelationInput | Prisma.InquiryChatDailyStatOrderByWithRelationInput[]
+  cursor?: Prisma.InquiryChatDailyStatWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InquiryChatDailyStatScalarFieldEnum | Prisma.InquiryChatDailyStatScalarFieldEnum[]
 }
 
 /**

@@ -1,0 +1,296 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "e1",
+      "x": 0,
+      "y": -30,
+      "text": "채팅 — 개인정보 동의 / 접수 완료 / 미동의 (모바일 390)",
+      "fontSize": 16,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 1060,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "rectangle",
+      "id": "e3",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 48,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "ellipse",
+      "id": "e4",
+      "x": 12,
+      "y": 8,
+      "width": 32,
+      "height": 32,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "로고",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "text",
+      "id": "e5",
+      "x": 54,
+      "y": 15,
+      "text": "미닝랩 문의",
+      "fontSize": 15,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e6",
+      "x": 346,
+      "y": 10,
+      "width": 32,
+      "height": 28,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "X",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 12,
+      "y": 60,
+      "width": 366,
+      "height": 300,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "text",
+      "id": "e8",
+      "x": 24,
+      "y": 70,
+      "text": "⑩ 개인정보 수집·이용 동의 (Card)",
+      "fontSize": 13,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e9",
+      "x": 24,
+      "y": 100,
+      "width": 342,
+      "height": 52,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "수집 항목\n이름 · 이메일 · 연락처 · 회사명",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 24,
+      "y": 158,
+      "width": 342,
+      "height": 44,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "이용 목적\n문의 답변",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e11",
+      "x": 24,
+      "y": 208,
+      "width": 342,
+      "height": 44,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "보관 기간\n12개월 후 파기 (응대 설정값)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e12",
+      "x": 24,
+      "y": 262,
+      "width": 342,
+      "height": 28,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Checkbox  ☐ 동의합니다(필수)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 24,
+      "y": 300,
+      "width": 342,
+      "height": 44,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Button  동의하고 접수하기 (체크 전 비활성)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "text",
+      "id": "e14",
+      "x": 12,
+      "y": 368,
+      "text": "동의 전까지 대화·입력값은 서버에 저장되지 않음",
+      "fontSize": 10,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 12,
+      "y": 400,
+      "width": 340,
+      "height": 92,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "⑪ 접수됐어요 ✅\n담당자가 확인 후 입력하신 이메일(k***@gmail.com)로 답장드려요.",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 12,
+      "y": 502,
+      "width": 120,
+      "height": 30,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "다른 문의하기",
+        "fontSize": 11
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e17",
+      "x": 12,
+      "y": 570,
+      "width": 366,
+      "height": 28,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#9ca3af",
+      "label": {
+        "text": "— 아래는 동의하지 않았을 때 —",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e18",
+      "x": 12,
+      "y": 610,
+      "width": 366,
+      "height": 110,
+      "backgroundColor": "#fde68a",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "⑫ 동의하지 않으면 접수할 수 없어요.\n이메일 partner@meaninglab.co.kr 또는 전화 070-8015-2705로 연락 주세요.",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e19",
+      "x": 12,
+      "y": 730,
+      "width": 140,
+      "height": 30,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "처음으로 돌아가기",
+        "fontSize": 11
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "e20",
+      "x": 12,
+      "y": 990,
+      "text": "개인정보(전화번호 등)는 아직 적지 말아 주세요",
+      "fontSize": 11,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e21",
+      "x": 12,
+      "y": 1010,
+      "width": 300,
+      "height": 44,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Input  (접수 후 비활성)",
+        "fontSize": 12
+      }
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

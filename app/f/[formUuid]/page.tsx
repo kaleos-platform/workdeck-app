@@ -4,12 +4,13 @@ import { notFound } from 'next/navigation'
 import { loadPublicInquiryForm } from '@/lib/inquiry/public-form'
 import { issueFormToken } from '@/lib/inquiry/spam'
 import { PublicInquiryForm } from '@/components/inquiry/public-inquiry-form'
+import { PublicInquiryChat } from '@/components/inquiry/public-inquiry-chat'
 
 export const dynamic = 'force-dynamic'
 
 type Props = {
   params: Promise<{ formUuid: string }>
-  searchParams: Promise<{ embed?: string; source?: string }>
+  searchParams: Promise<{ embed?: string; launcher?: string; source?: string }>
 }
 
 export const metadata: Metadata = {
@@ -18,9 +19,24 @@ export const metadata: Metadata = {
 }
 
 export default async function PublicInquiryPage({ params, searchParams }: Props) {
-  const [{ formUuid }, { embed, source }] = await Promise.all([params, searchParams])
+  const [{ formUuid }, { embed, launcher, source }] = await Promise.all([params, searchParams])
   const form = await loadPublicInquiryForm(formUuid)
   if (!form) notFound()
+
+  const safeSource = source && /^[A-Za-z0-9_]{1,32}$/.test(source) ? source : undefined
+  if (form.chat.enabled) {
+    return (
+      <div style={{ colorScheme: 'light' }}>
+        <PublicInquiryChat
+          form={form}
+          token={issueFormToken(form.uuid)}
+          embed={embed === '1'}
+          launcher={embed === '1' && launcher === '1'}
+          source={safeSource}
+        />
+      </div>
+    )
+  }
 
   return (
     <div style={{ colorScheme: 'light' }}>
@@ -31,7 +47,7 @@ export default async function PublicInquiryPage({ params, searchParams }: Props)
         token={issueFormToken(form.uuid)}
         embed={embed === '1'}
         preview={false}
-        source={source && /^[A-Za-z0-9_]{1,32}$/.test(source) ? source : undefined}
+        source={safeSource}
         header={{
           brandName: form.brand?.name ?? null,
           logoUrl: form.brand?.logoUrl ?? null,

@@ -466,6 +466,7 @@ model Space {
   inquirySettings        InquirySettings?
   inquiryBrandSettings   InquiryBrandSetting[]
   inquiryFollowupLogs    InquiryFollowupLog[]
+  inquiryChatDailyStats  InquiryChatDailyStat[]
   inquiryMailboxes       InquiryMailbox[]
   inquiryConversations   InquiryConversation[]
   inquirySlackTombstones InquirySlackTombstone[]
@@ -5420,10 +5421,11 @@ model InquiryForm {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  space         Space                 @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  brand         Brand?                @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  space         Space                  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  brand         Brand?                 @relation(fields: [brandId], references: [id], onDelete: SetNull)
   conversations InquiryConversation[]
   followupLogs  InquiryFollowupLog[]
+  chatStats     InquiryChatDailyStat[]
 
   @@index([spaceId, isActive])
 }
@@ -5454,6 +5456,7 @@ model InquiryBrandSetting {
   requiredInfo    Json     @default("[]") // [{id, kind, label, publicQuestion}]
   replyTemplateMd String   @default("") @db.Text
   signatureMd     String   @default("") @db.Text
+  publicFaqMd     String   @default("") @db.Text // 공개 대화 위젯 AI 가 쓰는 FAQ(고객에게 보여도 되는 내용만)
   mailboxId       String?
   slackChannelId  String?
   createdAt       DateTime @default(now())
@@ -5472,6 +5475,7 @@ model InquiryFollowupLog {
   spaceId   String
   formId    String
   ipHash    String
+  kind      String   @default("FOLLOWUP") // FOLLOWUP(보충 질문) | FAQ(대화 위젯 답변) — 예산을 따로 센다
   createdAt DateTime @default(now())
 
   space Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
@@ -5479,6 +5483,24 @@ model InquiryFollowupLog {
 
   @@index([formId, ipHash, createdAt])
   @@index([spaceId, createdAt])
+  @@index([formId, kind, createdAt])
+  @@index([spaceId, kind, createdAt])
+}
+
+// 대화 위젯 익명 일별 건수(질문 원문 없음)
+model InquiryChatDailyStat {
+  id            String      @id @default(cuid())
+  formId        String
+  spaceId       String
+  day           DateTime    @db.Date
+  faqAnswered   Int         @default(0)
+  resolved      Int         @default(0)
+  intakeStarted Int         @default(0)
+  submitted     Int         @default(0)
+  form          InquiryForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+  space         Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([formId, day])
 }
 
 model InquiryMailbox {

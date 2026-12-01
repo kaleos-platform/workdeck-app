@@ -38,3 +38,15 @@ it('발신 메일함을 "선택 안 함"으로 바꿔 저장하면 mailboxId nul
     expect(JSON.parse(put[1].body)).toMatchObject({ brandId: null, mailboxId: null })
   })
 })
+
+it('공개 FAQ 입력이 PUT body publicFaqMd로', async () => {
+  render(<InquiryBrandSettings />)
+  const ta = await screen.findByLabelText(/공개 FAQ/)
+  fireEvent.change(ta, { target: { value: '배송은 3일 걸려요' } })
+  expect(screen.getByText('10/10000')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+  await waitFor(() => {
+    const put = fetchMock.mock.calls.find(([, i]) => i?.method === 'PUT')
+    expect(JSON.parse(put[1].body)).toMatchObject({ publicFaqMd: '배송은 3일 걸려요' })
+  })
+})

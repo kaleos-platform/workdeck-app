@@ -1,0 +1,288 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "e1",
+      "x": 0,
+      "y": -30,
+      "text": "채팅 — FAQ 답변 / 약속성 질문 문의 전환 (모바일 390)",
+      "fontSize": 16,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 820,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "rectangle",
+      "id": "e3",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 48,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "ellipse",
+      "id": "e4",
+      "x": 12,
+      "y": 8,
+      "width": 32,
+      "height": 32,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "로고",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "text",
+      "id": "e5",
+      "x": 54,
+      "y": 15,
+      "text": "미닝랩 문의",
+      "fontSize": 15,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e6",
+      "x": 346,
+      "y": 10,
+      "width": 32,
+      "height": 28,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "X",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 150,
+      "y": 64,
+      "width": 228,
+      "height": 48,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "환경교육키트는 몇 학년부터\n쓸 수 있나요?",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 12,
+      "y": 124,
+      "width": 300,
+      "height": 120,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "④ 초등 3학년부터 쓰실 수 있어요. 키트는 만 8세 이상 기준으로 구성돼 있고, 저학년은 교사 보조가 필요해요.",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "e9",
+      "x": 16,
+      "y": 250,
+      "text": "응대 지식 기반 자동 답변 · 근거: 응대 지식",
+      "fontSize": 10,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 12,
+      "y": 274,
+      "width": 110,
+      "height": 34,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "해결됐어요",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e11",
+      "x": 130,
+      "y": 274,
+      "width": 200,
+      "height": 34,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "문의 남기기",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "e12",
+      "x": 12,
+      "y": 312,
+      "text": "⑤ 후속 버튼 (Button outline) — 해결 시 익명 건수만 기록",
+      "fontSize": 10,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 120,
+      "y": 350,
+      "width": 258,
+      "height": 48,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "100개 주문하면 단가가 얼마예요?",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e14",
+      "x": 12,
+      "y": 410,
+      "width": 330,
+      "height": 28,
+      "backgroundColor": "#fde68a",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "AI 답변 없음 — 약속성 질문은 바로 문의 접수로 전환(대기 없음)",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 12,
+      "y": 446,
+      "width": 330,
+      "height": 72,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "⑥ 가격·납기는 정확히 안내드려야 해서\n문의로 접수해 드릴게요. 몇 가지만 여쭤볼게요.",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 12,
+      "y": 530,
+      "width": 160,
+      "height": 34,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "좋아요, 알려드릴게요",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "e17",
+      "x": 12,
+      "y": 570,
+      "text": "→ 정보 수집 화면으로 이어짐",
+      "fontSize": 11,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e18",
+      "x": 12,
+      "y": 740,
+      "text": "개인정보(전화번호 등)는 아직 적지 말아 주세요",
+      "fontSize": 11,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e19",
+      "x": 12,
+      "y": 764,
+      "width": 300,
+      "height": 44,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Input  궁금한 점을 입력하세요",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e20",
+      "x": 320,
+      "y": 764,
+      "width": 58,
+      "height": 44,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Button\n전송",
+        "fontSize": 11
+      }
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
