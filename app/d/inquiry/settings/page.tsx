@@ -12,7 +12,7 @@ export default async function InquirySettingsPage() {
   return (
     <div className="space-y-4 p-6">
       <div>
-        <h1 className="text-2xl font-semibold">응대 설정</h1>
+        <h1 className="text-2xl font-bold tracking-tight">응대 설정</h1>
         <p className="text-sm text-muted-foreground">
           AI 답장 초안, 문의 분류, 브랜드별 응대 내용을 정합니다.
         </p>

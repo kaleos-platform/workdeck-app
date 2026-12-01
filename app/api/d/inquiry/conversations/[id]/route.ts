@@ -142,20 +142,26 @@ export async function GET(_req: NextRequest, { params }: Params) {
           : null,
       }
     : null
-  // 발신 메일함 — 승인 요청에 묶인 값, 없으면(초안만 있거나 요청 전) 지금 응대 설정으로 결정되는 값
+  // 웹 발송이 실제로 쓰는 메일함 — 지금 응대 설정으로 결정되는 값
+  const replyMailboxId = await resolveReplyMailboxId(resolved.space.id, row.brandId)
+  // 발신 메일함 — 승인 요청에 묶인 값, 없으면(초안만 있거나 요청 전) 현재 설정 값
   const boundMailboxId = (action?.payload as { mailboxId?: unknown } | null)?.mailboxId
   // 승인 요청이 있으면 실행과 같은 규칙(키 없음 = null = 미연결)으로 표시한다
   const mailboxId = action
     ? typeof boundMailboxId === 'string'
       ? boundMailboxId
       : null
-    : await resolveReplyMailboxId(resolved.space.id, row.brandId)
-  const senderMailbox = mailboxId
-    ? await prisma.inquiryMailbox.findFirst({
-        where: { id: mailboxId, spaceId: resolved.space.id },
-        select: { emailAddress: true, status: true },
-      })
-    : null
+    : replyMailboxId
+  const findMailbox = (id: string | null) =>
+    id
+      ? prisma.inquiryMailbox.findFirst({
+          where: { id, spaceId: resolved.space.id },
+          select: { emailAddress: true, status: true },
+        })
+      : null
+  const senderMailbox = await findMailbox(mailboxId)
+  const replyMailbox =
+    replyMailboxId === mailboxId ? senderMailbox : await findMailbox(replyMailboxId)
   const { categories } = await getInquirySettings(resolved.space.id)
   // AI 초안이 없을 때 시작 문구 — 응대 지식(knowledgeMd)은 내보내지 않는다
   const brandSetting = await loadBrandSetting(resolved.space.id, row.brandId)
@@ -177,6 +183,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     sendAttemptAt: row.sendAttemptAt,
     sendLockActionId: row.sendLockActionId,
     senderMailbox,
+    replyMailbox,
     createdAt: row.createdAt,
     repliedAt: row.repliedAt,
     form: row.form,

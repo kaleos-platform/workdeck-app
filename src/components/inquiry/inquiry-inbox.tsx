@@ -311,7 +311,7 @@ export function InquiryInbox() {
                       {row.triageState === 'FAILED' && (
                         <Badge
                           variant="outline"
-                          className="border-red-200 text-red-700 dark:text-red-400"
+                          className="border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400"
                         >
                           분석 실패
                         </Badge>

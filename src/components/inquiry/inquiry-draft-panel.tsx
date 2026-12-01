@@ -16,7 +16,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
@@ -61,6 +61,8 @@ export type DraftConversation = {
   sendAttemptAt: string | null
   sendLockActionId: string | null
   senderMailbox: { emailAddress: string; status: 'ACTIVE' | 'REAUTH_REQUIRED' } | null
+  /** 웹 발송이 지금 설정으로 실제 쓰는 메일함 — 발송 확인창·발신 줄에 쓴다 */
+  replyMailbox: { emailAddress: string; status: 'ACTIVE' | 'REAUTH_REQUIRED' } | null
   brand: { id: string; name: string } | null
   messages: { id: string; direction: string; bodyText: string }[]
   latestDraft: DraftInfo | null
@@ -79,7 +81,7 @@ type Notice = { tone: 'error' | 'info'; title: string; text: string }
 /** 발송 위치 문구 — 메일함이 없으면 응대 설정 링크 */
 function SenderLine({ c }: { c: DraftConversation }) {
   const brand = c.brand?.name ?? '공통'
-  if (!c.senderMailbox) {
+  if (!c.replyMailbox) {
     return (
       <>
         {brand} · 발신 메일함이 연결되지 않았습니다 —{' '}
@@ -91,7 +93,7 @@ function SenderLine({ c }: { c: DraftConversation }) {
   }
   return (
     <>
-      {brand} · {c.senderMailbox.emailAddress}에서 {c.recipientMasked}에게 발송
+      {brand} · {c.replyMailbox.emailAddress}에서 {c.recipientMasked}에게 발송
     </>
   )
 }
@@ -160,6 +162,9 @@ function UnknownSendAlert({
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy !== null}>취소</AlertDialogCancel>
             <AlertDialogAction
+              className={
+                confirm === 'RELEASE' ? buttonVariants({ variant: 'destructive' }) : undefined
+              }
               disabled={busy !== null}
               onClick={async (e) => {
                 e.preventDefault()
@@ -213,6 +218,7 @@ export function InquiryDraftPanel({
   const [notice, setNotice] = useState<Notice | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [resolveOpen, setResolveOpen] = useState(false)
+  const [regenOpen, setRegenOpen] = useState(false)
   const [note, setNote] = useState('')
   const draft = c.latestDraft
   const [body, setBody] = useState(() => initialBody(c))
@@ -290,6 +296,10 @@ export function InquiryDraftPanel({
       { resolution, actionId: c.sendLockActionId },
       resolution === 'MARK_SENT' ? '보낸 것으로 표시했습니다' : '다시 보낼 수 있게 했습니다'
     )
+  }
+
+  function regenerate() {
+    return post('regen', 'regenerate', undefined, '초안을 다시 만들었습니다')
   }
 
   async function send() {
@@ -408,7 +418,10 @@ export function InquiryDraftPanel({
         <CardTitle className="text-sm">답장 초안</CardTitle>
         <div className="flex flex-wrap items-center gap-2">
           {c.triageState === 'FAILED' && (
-            <Badge variant="outline" className="border-red-200 text-red-700 dark:text-red-400">
+            <Badge
+              variant="outline"
+              className="border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400"
+            >
               분석 실패
             </Badge>
           )}
@@ -481,12 +494,12 @@ export function InquiryDraftPanel({
             </AlertDescription>
           </Alert>
         )}
-        {c.senderMailbox?.status === 'REAUTH_REQUIRED' && (
+        {c.replyMailbox?.status === 'REAUTH_REQUIRED' && (
           <Alert>
             <AlertTriangle aria-hidden />
             <AlertTitle>발신 메일함을 다시 연결해야 합니다</AlertTitle>
             <AlertDescription>
-              {c.senderMailbox.emailAddress} 인증이 만료되어 지금은 발송되지 않습니다.{' '}
+              {c.replyMailbox.emailAddress} 인증이 만료되어 지금은 발송되지 않습니다.{' '}
               <Link href={INQUIRY_SETTINGS_PATH} className="underline underline-offset-2">
                 응대 설정에서 다시 연결
               </Link>
@@ -501,7 +514,7 @@ export function InquiryDraftPanel({
           </Alert>
         )}
         {warnings.length > 0 && (
-          <Alert variant="destructive">
+          <Alert className="border-amber-200 bg-amber-50 text-amber-700 *:data-[slot=alert-description]:text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400 dark:*:data-[slot=alert-description]:text-amber-400">
             <AlertTriangle aria-hidden />
             <AlertTitle>확인이 필요한 내용</AlertTitle>
             <AlertDescription>
@@ -546,7 +559,7 @@ export function InquiryDraftPanel({
           <Button
             variant="outline"
             disabled={busy !== null || sending || slackApproved}
-            onClick={() => post('regen', 'regenerate', undefined, '초안을 다시 만들었습니다')}
+            onClick={() => (body !== initialBody(c) ? setRegenOpen(true) : void regenerate())}
           >
             {busy === 'regen' && <Loader2 className="animate-spin" aria-hidden />}
             초안 다시 만들기
@@ -568,13 +581,20 @@ export function InquiryDraftPanel({
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-left">
                 <p>
-                  <SenderLine c={c} />
-                  합니다. 보낸 뒤에는 되돌릴 수 없습니다.
+                  {c.replyMailbox ? (
+                    <>
+                      <SenderLine c={c} />
+                      합니다.
+                    </>
+                  ) : (
+                    '발신 메일함이 연결되지 않아 보내지 못할 수 있습니다.'
+                  )}{' '}
+                  보낸 뒤에는 되돌릴 수 없습니다.
                 </p>
                 {needsWarning && (
                   <div
                     role="alert"
-                    className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-destructive"
+                    className="rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400"
                   >
                     <p className="font-medium">확인이 필요한 내용이 있습니다</p>
                     {warnings.length > 0 ? (
@@ -606,6 +626,18 @@ export function InquiryDraftPanel({
               {busy === 'send' && <Loader2 className="animate-spin" aria-hidden />}
               보내기
             </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={regenOpen} onOpenChange={setRegenOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>고친 내용이 사라집니다. 새 초안으로 바꿀까요?</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void regenerate()}>다시 만들기</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

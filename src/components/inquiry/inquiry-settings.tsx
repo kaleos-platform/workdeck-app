@@ -6,7 +6,17 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AlertTriangle, Loader2, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -128,8 +138,15 @@ function GeneralTab({ data, onSaved }: { data: SettingsData; onSaved: (d: Settin
   const [channelId, setChannelId] = useState(data.inquiryChannel?.channelId ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [confirmShorten, setConfirmShorten] = useState(false)
 
-  async function save() {
+  // 보관 기간을 줄이면 지워지는 범위가 넓어지므로 확인을 받는다(늘리거나 같으면 바로 저장)
+  function save() {
+    if (Number(months) < data.rawRetentionMonths) setConfirmShorten(true)
+    else void doSave()
+  }
+
+  async function doSave() {
     setSaving(true)
     setError(null)
     const result = await saveSettings({ aiEnabled, rawRetentionMonths: Number(months) })
@@ -260,6 +277,31 @@ function GeneralTab({ data, onSaved }: { data: SettingsData; onSaved: (d: Settin
         {saving && <Loader2 className="animate-spin" aria-hidden />}
         저장
       </Button>
+
+      <AlertDialog open={confirmShorten} onOpenChange={setConfirmShorten}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>보관 기간을 줄일까요?</AlertDialogTitle>
+            <AlertDialogDescription>
+              보관 기간을 {months}개월로 줄이면, 마지막 처리 후 {months}개월이 지난 문의의 고객
+              이름·연락처·원문이 매일 새벽 파기 작업에서 차례로 지워집니다. 지워진 내용은 되돌릴 수
+              없습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction
+              className={buttonVariants({ variant: 'destructive' })}
+              onClick={() => {
+                setConfirmShorten(false)
+                void doSave()
+              }}
+            >
+              줄여서 저장
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
