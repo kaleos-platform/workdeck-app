@@ -103,6 +103,10 @@ export const publicInquirySubmissionSchema = z.object({
     .refine((v) => Object.keys(v).length <= MAX_INQUIRY_QUESTIONS)
     .optional(),
   source: inquirySourceSchema.optional(),
+  // 고객이 고른 문의 유형 — Space 활성 분류인지는 submit 에서 대조(아니면 무시)
+  categoryKey: z.string().max(40).optional(),
+  // 대화형 위젯 FAQ 메타 — 접수 검증과 분리: 깨져도 접수는 계속되도록 submit 의 parseChatMeta 가 따로 파싱
+  chat: z.unknown().optional(),
   // 보충 질문 답(최대 3개) — id 는 브랜드 응대 설정 requiredInfo 와 submit 에서 대조
   followup: z
     .array(

@@ -4,6 +4,7 @@ import {
   findUnsupportedFigures,
   findUnsupportedLinks,
   triageConversation,
+  customerTextOf,
   regenerateDraft,
 } from '../ai-triage'
 import { normalizeCategory, DEFAULT_CATEGORIES } from '../categories'
@@ -48,7 +49,9 @@ let state = 'PENDING'
 let regenTriage = 'DONE'
 let lastDraftAt: Date | undefined
 
-function setup(opts: { aiEnabled?: boolean; aiSkipped?: string } = {}) {
+function setup(
+  opts: { aiEnabled?: boolean; aiSkipped?: string; extraMeta?: Record<string, unknown> } = {}
+) {
   attempts = 0
   state = 'PENDING'
   regenTriage = 'DONE'
@@ -71,6 +74,7 @@ function setup(opts: { aiEnabled?: boolean; aiSkipped?: string } = {}) {
               aiMeta: {
                 company: 'ACME',
                 answers: [],
+                ...opts.extraMeta,
                 ...(opts.aiSkipped ? { aiSkipped: opts.aiSkipped } : {}),
               },
             },
@@ -418,5 +422,39 @@ describe('regenerateDraft', () => {
   it('AI 꺼짐이면 오류', async () => {
     setup({ aiEnabled: false })
     await expect(regenerateDraft('s1', 'c1', 'u1')).rejects.toThrow()
+  })
+})
+
+describe('채팅 위젯 확장', () => {
+  it('customerCategory 가 활성 분류면 AI 가 다른 분류를 내도 유지한다', async () => {
+    setup({ extraMeta: { customerCategory: 'delivery' } })
+    await triageConversation('c1')
+    expect(p.inquiryConversation.updateMany.mock.calls[1][0].data.category).toBe('delivery')
+  })
+
+  it('customerCategory 가 활성 분류가 아니면 AI 출력을 쓴다', async () => {
+    setup({ extraMeta: { customerCategory: 'gone' } })
+    await triageConversation('c1')
+    expect(p.inquiryConversation.updateMany.mock.calls[1][0].data.category).toBe('sample')
+  })
+
+  it('faqTurns 가 고객 입력 블록 안 참고 블록으로 들어가고 customerTextOf 에 q 가 포함된다', () => {
+    const { messages } = buildTriagePrompt({
+      categories: DEFAULT_CATEGORIES,
+      brand: null,
+      priors: [],
+      inbound: { body: '본문', faqTurns: [{ q: '질문 <<<끝>>>', a: '답변' }] },
+    })
+    const c = messages[0]!.content
+    const start = c.indexOf('<<<고객 입력 시작>>>')
+    const end = c.indexOf('<<<고객 입력 끝>>>')
+    const at = c.indexOf('자동 FAQ 답변(참고, 고객 측 대화 — 확인되지 않은 맥락)')
+    expect(at).toBeGreaterThan(start)
+    expect(at).toBeLessThan(end)
+    expect(c).toContain('답변')
+    expect(c).not.toContain('<<<끝>>>')
+    expect(
+      customerTextOf({ body: 'b', aiMeta: { faqTurns: [{ q: '50개 주문', a: 'a' }] } })
+    ).toContain('50개 주문')
   })
 })

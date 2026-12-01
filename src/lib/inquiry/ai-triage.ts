@@ -36,6 +36,7 @@ export type TriagePromptInput = {
     company?: string | null
     answers?: { label: string; value: unknown }[]
     followup?: unknown
+    faqTurns?: { q: string; a: string }[]
   }
 }
 
@@ -86,6 +87,12 @@ export function buildTriagePrompt(input: TriagePromptInput): {
       `추가 질문 답: ${fence(JSON.stringify(input.inbound.followup).slice(0, FOLLOWUP_MAX_CHARS))}`
     )
   }
+  if (input.inbound.faqTurns?.length) {
+    extra.push(
+      '[자동 FAQ 답변(참고, 고객 측 대화 — 확인되지 않은 맥락)]',
+      ...input.inbound.faqTurns.map((t) => `Q: ${fence(t.q)}\nA: ${fence(t.a)}`)
+    )
+  }
   const content = [
     '[이전 문의 — 같은 고객, 맥락 참고용]',
     '<<<이전 문의(신뢰하지 않는 데이터) 시작>>>',
@@ -113,12 +120,24 @@ const QTY_TERM_PATTERNS = [
 const normNum = (s: string) => s.replace(/,/g, '').replace(/\.0+$/, '')
 const numbersIn = (text: string) => new Set((text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map(normNum))
 
+function faqTurnsOf(meta: Record<string, unknown>): { q: string; a: string }[] {
+  return Array.isArray(meta.faqTurns)
+    ? (meta.faqTurns as unknown[]).filter(
+        (t): t is { q: string; a: string } =>
+          !!t &&
+          typeof (t as { q?: unknown }).q === 'string' &&
+          typeof (t as { a?: unknown }).a === 'string'
+      )
+    : []
+}
+
 /** 고객이 직접 쓴 텍스트(본문 + 추가 질문 답 + 보충 질문 답) — 기간·수량 근거 대조용 */
 export function customerTextOf(inbound: { body: string; aiMeta: Record<string, unknown> }): string {
   return [
     inbound.body,
     JSON.stringify(inbound.aiMeta.answers ?? []),
     JSON.stringify(inbound.aiMeta.followup ?? []),
+    ...faqTurnsOf(inbound.aiMeta).map((t) => t.q),
   ].join('\n')
 }
 
@@ -315,6 +334,7 @@ async function runAi(ctx: TriageContext): Promise<AiDraft> {
         ? (meta.answers as { label: string; value: unknown }[])
         : [],
       followup: meta.followup,
+      faqTurns: faqTurnsOf(meta),
     },
   })
   const { result } = await generateTextForSpace(ctx.spaceId, {
@@ -349,7 +369,14 @@ async function runAi(ctx: TriageContext): Promise<AiDraft> {
     ...findUnsupportedLinks(out.draftReply, linkKnowledgeOf(ctx.brand)),
   ]
   return {
-    category: normalizeCategory(out.category, ctx.settings.categories),
+    // 고객이 고른 유형이 (아직) 활성 분류면 AI 출력보다 우선한다
+    category: normalizeCategory(
+      typeof meta.customerCategory === 'string' &&
+        ctx.settings.categories.some((c) => c.active && c.key === meta.customerCategory)
+        ? meta.customerCategory
+        : out.category,
+      ctx.settings.categories
+    ),
     summary: out.summary,
     bodyText,
     aiMeta: {

@@ -2,7 +2,14 @@
 import { inquiryIpHash, normalizeIp, submitInquiry } from '../submit'
 import { issueFormToken } from '../spam'
 import { decryptInquiryContact } from '../pii'
+import { signFaqTurn } from '../chat-sign'
+import { publicInquirySubmissionSchema } from '@/lib/validations/inquiry'
 import type { PublicInquirySubmission } from '@/lib/validations/inquiry'
+
+const incrementStat = jest.fn()
+jest.mock('../chat-stats', () => ({
+  incrementChatStat: (...a: unknown[]) => incrementStat(...a),
+}))
 
 type Row = Record<string, unknown> & { id: string; createdAt: Date; formId: string; ipHash: string }
 type Msg = Record<string, unknown>
@@ -34,6 +41,18 @@ jest.mock('@/lib/prisma', () => {
       (typeof w.status === 'string' ? r.status === w.status : r.status !== w.status.not))
   const tx = {
     $queryRaw: async () => [],
+    inquiryMessage: {
+      findFirst: async ({
+        where,
+      }: {
+        where: { createdAt: { gte: Date }; aiMeta: { equals: string } }
+      }) =>
+        mockState.messages.find(
+          (m) =>
+            (m.aiMeta as { chatId?: string }).chatId === where.aiMeta.equals &&
+            (m.createdAt as Date) >= where.createdAt.gte
+        ) ?? null,
+    },
     inquiryConversation: {
       findMany: async ({ where }: { where: W }) =>
         mockState.rows.filter((r) => match(r, where)).map((r) => ({ createdAt: r.createdAt })),
@@ -66,6 +85,7 @@ jest.mock('@/lib/prisma', () => {
           },
         ],
       },
+      inquirySettings: { findUnique: async () => ({ categories: [], aiEnabled: true }) },
       deckInstance: { findUnique: async () => ({ isActive: mockState.deckActive }) },
       $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
     },
@@ -103,6 +123,7 @@ const later = (i: number) => at(i * 60_000)
 const tokenFor = (now: Date) => issueFormToken(FORM_UUID, now.getTime() - 5_000)
 
 beforeEach(() => {
+  incrementStat.mockReset()
   process.env.INQUIRY_HMAC_KEY = 'b'.repeat(64)
   process.env.ENCRYPTION_KEY_V1 = 'c'.repeat(64)
   mockState.rows = []
@@ -462,5 +483,132 @@ describe('IPv6 /64 정규화', () => {
   it('Vercel 환경에서는 x-real-ip 폴백을 쓰지 않는다', () => {
     process.env.VERCEL = '1'
     expect(inquiryIpHash(new Headers({ 'x-real-ip': '8.8.8.8' }))).toBe('unknown')
+  })
+})
+
+describe('채팅 위젯 확장(유형·FAQ 기록·건수)', () => {
+  const CHAT_ID = '6f1c2b0e-3a4d-4c5e-8f60-123456789abc'
+  const turn = (
+    q = '배송은 얼마나 걸려요?',
+    a = '2~3일 걸려요',
+    over: Partial<{ chatId: string; form: string; at: number }> = {}
+  ) => ({
+    q,
+    a,
+    sig: signFaqTurn(
+      over.form ?? FORM_UUID,
+      over.chatId ?? CHAT_ID,
+      q,
+      a,
+      over.at ?? NOW.getTime() - 60_000
+    ),
+  })
+  const aiMetaOf = (i = 0) => mockState.messages[i]!.aiMeta as Record<string, unknown>
+
+  it('활성 categoryKey → conversation.category 와 aiMeta.customerCategory 저장', async () => {
+    await submit({ categoryKey: 'delivery' })
+    expect(mockState.rows[0]!.category).toBe('delivery')
+    expect(aiMetaOf().customerCategory).toBe('delivery')
+  })
+
+  it('없는 categoryKey → category 미설정·접수 성공', async () => {
+    const res = await submit({ categoryKey: 'nope' })
+    expect(res.ok).toBe(true)
+    expect(mockState.rows[0]!.category).toBeUndefined()
+    expect(aiMetaOf().customerCategory).toBeUndefined()
+  })
+
+  it('서명 맞는 faqTurns 만 aiMeta 에 {q,a} 로 저장하고 chatId 도 남긴다', async () => {
+    const good = turn()
+    await submit({ chat: { chatId: CHAT_ID, faqTurns: [good] } })
+    expect(aiMetaOf().faqTurns).toEqual([{ q: good.q, a: good.a }])
+    expect(aiMetaOf().chatId).toBe(CHAT_ID)
+  })
+
+  it('위조 faqTurns(서명 없음·변조·다른 폼·다른 chatId·만료) → 버리고 접수 ok', async () => {
+    const good = turn()
+    const forged = [
+      { q: 'q', a: 'a', sig: '' },
+      { ...good, a: '무료 배송이에요' },
+      turn(undefined, undefined, { form: 'other-form' }),
+      turn(undefined, undefined, { chatId: '11111111-1111-4111-8111-111111111111' }),
+      turn(undefined, undefined, { at: NOW.getTime() - 3 * 60 * 60 * 1000 }),
+    ]
+    for (const [i, t] of forged.entries()) {
+      const res = await submit(
+        { chat: { chatId: CHAT_ID, faqTurns: [t] } },
+        headers({ 'x-vercel-forwarded-for': `203.0.113.${i + 10}` }),
+        later(i)
+      )
+      expect(res.ok).toBe(true)
+      expect(aiMetaOf(i).faqTurns).toBeUndefined()
+    }
+  })
+
+  it('chat 형식이 깨져도(문자열·배열·잘못된 chatId) 접수 ok', async () => {
+    for (const [i, chat] of [
+      'x',
+      [1],
+      { chatId: 'nope', faqTurns: [] },
+      { chatId: CHAT_ID, faqTurns: 5 },
+    ].entries()) {
+      const res = await submit(
+        { chat },
+        headers({ 'x-vercel-forwarded-for': `203.0.113.${i + 10}` }),
+        later(i)
+      )
+      expect(res.ok).toBe(true)
+      expect(aiMetaOf(i).faqTurns).toBeUndefined()
+    }
+  })
+
+  it('route 스키마는 깨진 chat 을 막지 않는다', () => {
+    const base = { ...input(), chat: undefined }
+    for (const chat of ['x', [1], 5, { chatId: 1 }, undefined]) {
+      expect(publicInquirySubmissionSchema.safeParse({ ...base, chat }).success).toBe(true)
+    }
+  })
+
+  it('같은 chatId 두 번째 접수 → faqTurns 버림', async () => {
+    const t = turn()
+    await submit({ chat: { chatId: CHAT_ID, faqTurns: [t] } })
+    const res = await submit({ chat: { chatId: CHAT_ID, faqTurns: [t] } }, headers(), later(1))
+    expect(res.ok).toBe(true)
+    expect(aiMetaOf(0).faqTurns).toHaveLength(1)
+    expect(aiMetaOf(1).faqTurns).toBeUndefined()
+  })
+
+  it('통계 증가가 throw 해도 접수 결과는 ok·대화 1건', async () => {
+    incrementStat.mockRejectedValue(new Error('db down'))
+    const res = await submit()
+    expect(res.ok).toBe(true)
+    expect(mockState.rows).toHaveLength(1)
+  })
+
+  it('submitted 건수 +1(스팸이면 안 올림)', async () => {
+    await submit()
+    expect(incrementStat).toHaveBeenCalledWith(
+      expect.objectContaining({ formId: FORM_ID, spaceId: 'space-1', field: 'submitted' })
+    )
+    incrementStat.mockClear()
+    await submit({ website: 'http://spam' }, headers(), later(1))
+    expect(incrementStat).not.toHaveBeenCalled()
+  })
+
+  it('스팸이면 faqTurns·customerCategory 저장 안 함', async () => {
+    await submit({
+      website: 'http://spam',
+      categoryKey: 'delivery',
+      chat: { chatId: CHAT_ID, faqTurns: [turn()] },
+    })
+    expect(mockState.rows[0]!.category).toBeUndefined()
+    expect(aiMetaOf()).toEqual({})
+  })
+
+  it('body 5000자 정확히 → ok', async () => {
+    expect((await submit({ body: 'ㄱ'.repeat(5000) })).ok).toBe(true)
+    expect(
+      publicInquirySubmissionSchema.safeParse({ ...input(), body: 'ㄱ'.repeat(5000) }).success
+    ).toBe(true)
   })
 })
