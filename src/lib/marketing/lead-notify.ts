@@ -1,12 +1,17 @@
 import 'server-only'
 import { buildAdminUrl } from '@/lib/domain'
 import { sendEmail } from '@/lib/email/send'
+import { prisma } from '@/lib/prisma'
+import { postMessage } from '@/lib/slack/client'
+import { OPS_SPACE_ID } from '@/lib/slack/send-notification'
+import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { emailBlocks, renderEmail } from '@/lib/email/layout'
 
 // 도입 신청 알림 — 실패해도 신청 접수는 성공이어야 하므로 호출 측에서 allSettled 로 묶는다.
 // 리드는 전용 웹훅 채널로 보낸다(sendSystemNotification 은 운영 Space 채널용).
 
 export type LeadNotifyInput = {
+  leadId: string
   deck: string
   deckName: string
   name: string
@@ -37,9 +42,54 @@ function maskPhone(phone: string) {
   return phone.length === 11 ? `${phone.slice(0, 3)}-****-${phone.slice(7)}` : '****'
 }
 
+// 버튼 달린 알림 — 운영 Workdeck 봇으로 발송. 조건 미충족·발송 실패면 false(웹훅 폴백).
+async function postWithInviteButton(lead: LeadNotifyInput, text: string): Promise<boolean> {
+  const channel = process.env.LEAD_SLACK_CHANNEL_ID
+  if (process.env.VERCEL_ENV !== 'production' || !channel) return false
+  try {
+    const installation = await prisma.slackInstallation.findUnique({
+      where: { spaceId: OPS_SPACE_ID },
+      select: { botToken: true, botTokenIv: true },
+    })
+    if (!installation) return false
+    const res = await postMessage(decryptBotToken(installation.botToken, installation.botTokenIv), {
+      channel,
+      text,
+      blocks: [
+        { type: 'section', block_id: 'lead_info', text: { type: 'mrkdwn', text } },
+        {
+          type: 'actions',
+          block_id: 'lead_actions',
+          elements: [
+            {
+              type: 'button',
+              action_id: 'lead_invite_send',
+              value: lead.leadId,
+              style: 'primary',
+              text: { type: 'plain_text', text: '안내 메일 보내기' },
+              // 신청자 입력은 넣지 않는다 — 고정 문구
+              confirm: {
+                title: { type: 'plain_text', text: '안내 메일 보내기' },
+                text: { type: 'plain_text', text: '이 신청자에게 가입 링크 안내 메일을 보낼까요?' },
+                confirm: { type: 'plain_text', text: '보내기' },
+                deny: { type: 'plain_text', text: '취소' },
+              },
+            },
+          ],
+        },
+      ],
+    })
+    // 봇 미초대(not_in_channel) 같은 설정 오류가 폴백 뒤에 숨지 않게 남긴다
+    if (!res.ok) console.warn('[leads] 봇 알림 실패 — 웹훅 폴백:', res.error)
+    return res.ok
+  } catch (err) {
+    console.warn('[leads] 봇 알림 에러 — 웹훅 폴백:', (err as Error)?.message)
+    return false
+  }
+}
+
 export async function notifySlack(lead: LeadNotifyInput) {
   const url = process.env.LEAD_SLACK_WEBHOOK_URL
-  if (!url) return
   const text = [
     `${ENV_PREFIX}:inbox_tray: 새 도입 신청 (${escapeSlack(lead.deckName)})`,
     `회사: ${escapeSlack(lead.companyName)} (${escapeSlack(lead.employeeCount)})`,
@@ -48,6 +98,8 @@ export async function notifySlack(lead: LeadNotifyInput) {
     `연락처: ${maskPhone(lead.phone)}`,
     `관리: ${ADMIN_LEADS_URL}`,
   ].join('\n')
+  if (await postWithInviteButton(lead, text)) return
+  if (!url) return
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
