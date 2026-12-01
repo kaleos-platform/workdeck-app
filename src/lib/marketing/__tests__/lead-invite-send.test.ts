@@ -12,28 +12,34 @@ jest.mock('@/lib/marketing/lead-signup', () => {
 })
 jest.mock('@/lib/prisma', () => {
   const p = {
-    marketingLead: { findUnique: jest.fn(), findFirst: jest.fn(), updateMany: jest.fn() },
+    marketingLead: { findUnique: jest.fn(), findMany: jest.fn(), updateMany: jest.fn() },
+    billingDeckProduct: { findMany: jest.fn() },
     $transaction: jest.fn(),
   }
   p.$transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(p))
   return { prisma: p }
 })
 
-const lead = { id: 'lead-1', email: 'Person@Example.com', status: 'NEW' }
+const lead = { id: 'lead-1', email: 'Person@Example.com', status: 'NEW', deck: 'recruiting' }
 const run = (via?: 'slack') =>
   sendLeadInvite({ leadId: 'lead-1', actorUserId: 'op', message: '', via })
 
 beforeEach(() => {
   jest.clearAllMocks()
   jest.mocked(prisma.marketingLead.findUnique).mockResolvedValue(lead as never)
-  jest.mocked(prisma.marketingLead.findFirst).mockResolvedValue(lead as never)
+  jest.mocked(prisma.marketingLead.findMany).mockResolvedValue([lead] as never)
+  jest.mocked(prisma.billingDeckProduct.findMany).mockResolvedValue([{ id: 'recruiting' }] as never)
   jest.mocked(prisma.marketingLead.updateMany).mockResolvedValue({ count: 1 })
   jest.mocked(sendEmail).mockResolvedValue(true)
 })
 
-it('발송 성공 — sent, 메일 1통, 감사 로그 meta 없음(어드민 경로)', async () => {
+it('발송 성공 — sent, 메일 1통, 신청 상태는 바꾸지 않음, 감사 로그 meta 없음(어드민 경로)', async () => {
   expect(await run()).toEqual({ kind: 'sent' })
   expect(sendEmail).toHaveBeenCalledTimes(1)
+  for (const [arg] of jest.mocked(prisma.marketingLead.updateMany).mock.calls) {
+    expect(JSON.stringify(arg)).not.toContain('CONTACTED')
+    expect(arg.data).not.toHaveProperty('status')
+  }
   expect(writeAuditLog).toHaveBeenCalledWith(
     'op',
     'marketingLead.sendInvite',
@@ -58,8 +64,8 @@ it('Slack 경로는 감사 로그 meta 에 via: slack', async () => {
 
 it('오늘 이미 invitedAt 이 있으면 alreadySent, 메일 없음', async () => {
   jest
-    .mocked(prisma.marketingLead.findFirst)
-    .mockResolvedValue({ ...lead, invitedAt: new Date() } as never)
+    .mocked(prisma.marketingLead.findMany)
+    .mockResolvedValue([{ ...lead, invitedAt: new Date() }] as never)
   expect(await run()).toEqual({ kind: 'alreadySent' })
   expect(sendEmail).not.toHaveBeenCalled()
 })
@@ -93,4 +99,59 @@ it('Resend 409 → conflict, 발송 실패 → mailFailed, 설정 없음 → mai
 it('발송 후 DB 실패 → recordFailed', async () => {
   jest.mocked(prisma.marketingLead.updateMany).mockRejectedValueOnce(new Error('db'))
   expect(await run()).toEqual({ kind: 'recordFailed' })
+})
+
+const linkOf = () => jest.mocked(sendEmail).mock.calls[0][0].text
+
+it('준비중 업무 신청만 있으면 notReleased, 메일 없음', async () => {
+  jest.mocked(prisma.billingDeckProduct.findMany).mockResolvedValue([])
+  expect(await run()).toEqual({ kind: 'notReleased' })
+  expect(sendEmail).not.toHaveBeenCalled()
+  expect(prisma.marketingLead.updateMany).not.toHaveBeenCalled()
+})
+
+it('준비중 첫 리드 + 공개 후속 리드 → 공개 리드 링크', async () => {
+  jest
+    .mocked(prisma.marketingLead.findMany)
+    .mockResolvedValue([
+      { id: 'lead-0', email: 'person@example.com', status: 'NEW', deck: 'soon' },
+      lead,
+    ] as never)
+  expect(await run()).toEqual({ kind: 'sent' })
+  expect(linkOf()).toContain('lead=lead-1.signed')
+  expect(linkOf()).not.toContain('lead-0')
+  expect(jest.mocked(prisma.marketingLead.updateMany).mock.calls[0][0].where).toMatchObject({
+    id: 'lead-1',
+  })
+})
+
+it('오늘 링크 대상이 바뀌어도(앞 리드만 invitedAt 오늘) alreadySent, 메일 없음', async () => {
+  jest.mocked(prisma.marketingLead.findMany).mockResolvedValue([
+    { ...lead, id: 'lead-0', deck: 'finance', invitedAt: new Date() },
+    { ...lead, invitedAt: null },
+  ] as never)
+  expect(await run()).toEqual({ kind: 'alreadySent' })
+  expect(sendEmail).not.toHaveBeenCalled()
+})
+
+it('DROPPED 첫 리드 + 공개 후속 리드 → 후속 리드 링크', async () => {
+  // DROPPED 는 조회 조건(status != DROPPED)에서 빠지므로 후속 리드만 돌아온다
+  jest.mocked(prisma.marketingLead.findMany).mockResolvedValue([lead] as never)
+  expect(await run()).toEqual({ kind: 'sent' })
+  expect(linkOf()).toContain('lead=lead-1.signed')
+  expect(jest.mocked(prisma.marketingLead.findMany).mock.calls[0][0]?.where).toMatchObject({
+    status: { not: 'DROPPED' },
+  })
+})
+
+it('같은 주소 활성 리드가 없으면 dropped', async () => {
+  jest.mocked(prisma.marketingLead.findMany).mockResolvedValue([])
+  expect(await run()).toEqual({ kind: 'dropped' })
+  expect(sendEmail).not.toHaveBeenCalled()
+})
+
+it('공개 업무 조회가 실패하면 예외 — 메일 미발송', async () => {
+  jest.mocked(prisma.billingDeckProduct.findMany).mockRejectedValue(new Error('db'))
+  await expect(run()).rejects.toThrow('db')
+  expect(sendEmail).not.toHaveBeenCalled()
 })

@@ -130,7 +130,7 @@ describe('notifySlack 버튼 알림', () => {
 
   it('운영 + 채널 + 설치 → 봇이 버튼 블록으로 발송, 웹훅 없음', async () => {
     const { notifySlack, postMessage, findUnique } = await load()
-    await notifySlack(input)
+    await notifySlack(input, { released: true })
     expect(findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { spaceId: 'ops' } }))
     const [token, args] = postMessage.mock.calls[0]
     expect(token).toBe('xoxb')
@@ -142,15 +142,27 @@ describe('notifySlack 버튼 알림', () => {
       action_id: 'lead_invite_send',
       value: input.leadId,
       style: 'primary',
+      text: { text: '가입 링크 재발송' },
+      confirm: { title: { text: '가입 링크 재발송' }, confirm: { text: '재발송' } },
     })
+    expect(args.blocks[1].elements[0].confirm.text.text).toContain('신청 상태는 바뀌지 않습니다')
     expect(JSON.stringify(args.blocks[1])).not.toContain('의식주의')
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('준비중 업무 신청 알림은 버튼 없이 웹훅 텍스트로만 보낸다', async () => {
+    const { notifySlack, postMessage, findUnique } = await load()
+    await notifySlack(input, { released: false })
+    expect(postMessage).not.toHaveBeenCalled()
+    expect(findUnique).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][1].body).not.toContain('lead_invite_send')
   })
 
   it('채널 env 없음 → 웹훅 폴백', async () => {
     delete process.env.LEAD_SLACK_CHANNEL_ID
     const { notifySlack, postMessage } = await load()
-    await notifySlack(input)
+    await notifySlack(input, { released: true })
     expect(postMessage).not.toHaveBeenCalled()
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
@@ -158,7 +170,7 @@ describe('notifySlack 버튼 알림', () => {
   it('운영이 아니면 → 웹훅 폴백', async () => {
     process.env.VERCEL_ENV = 'preview'
     const { notifySlack, postMessage } = await load()
-    await notifySlack(input)
+    await notifySlack(input, { released: true })
     expect(postMessage).not.toHaveBeenCalled()
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
@@ -172,7 +184,7 @@ describe('notifySlack 버튼 알림', () => {
       fetchMock.mockClear()
       jest.resetModules()
       const { notifySlack } = await load(opts)
-      await notifySlack(input)
+      await notifySlack(input, { released: true })
       expect(fetchMock).toHaveBeenCalledTimes(1)
     }
   })

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { writeAuditLog } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/lib/email/send'
-import { findSignupLead, leadSignupUrl, markLeadsContacted } from '@/lib/marketing/lead-signup'
+import { leadSignupUrl } from '@/lib/marketing/lead-signup'
 import {
   LEAD_INVITE_TITLE,
   leadInviteText,
@@ -14,6 +14,7 @@ export type SendLeadInviteResult =
   | { kind: 'alreadySent' }
   | { kind: 'notFound' }
   | { kind: 'dropped' }
+  | { kind: 'notReleased' }
   | { kind: 'linkError' }
   | { kind: 'mailDisabled' }
   | { kind: 'conflict' }
@@ -21,7 +22,8 @@ export type SendLeadInviteResult =
   | { kind: 'recordFailed' }
 
 /**
- * 도입 신청자에게 가입 링크 안내 메일을 보내고 발송 이력을 남긴다(어드민 화면·Slack 버튼 공용).
+ * 도입 신청자에게 가입 링크를 재발송하고 발송 이력을 남긴다(어드민 화면·Slack 버튼 공용).
+ * 신청 상태는 바꾸지 않는다. 링크는 같은 주소의 첫 활성 공개 업무 신청 기준(없으면 notReleased).
  * 하루 1통 멱등(Resend 키 + invitedAt 확인 + 조건부 claim). 메일 주소는 반환·로그에 넣지 않는다.
  */
 export async function sendLeadInvite(input: {
@@ -37,8 +39,19 @@ export async function sendLeadInvite(input: {
 
   const email = lead.email.trim().toLowerCase()
   // 같은 주소의 중복 신청도 동일한 링크를 쓴다. 동일 메시지 재시도 시 Resend 본문 충돌을 막는다.
-  const firstLead = await findSignupLead(email)
-  if (!firstLead) return { kind: 'dropped' }
+  // 공개 판정은 fallback 없는 직접 조회 — 실패하면 예외가 올라가 발송되지 않는다.
+  const released = await prisma.billingDeckProduct.findMany({
+    where: { isActive: true, released: true },
+    select: { id: true },
+  })
+  const releasedIds = new Set(released.map((p) => p.id))
+  const activeLeads = await prisma.marketingLead.findMany({
+    where: { email: { equals: email, mode: 'insensitive' }, status: { not: 'DROPPED' } },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  })
+  if (activeLeads.length === 0) return { kind: 'dropped' }
+  const firstLead = activeLeads.find((l) => releasedIds.has(l.deck))
+  if (!firstLead) return { kind: 'notReleased' }
   let signupUrl: string
   try {
     signupUrl = leadSignupUrl(firstLead.id, '/my-deck')
@@ -50,7 +63,9 @@ export async function sendLeadInvite(input: {
   const date = new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
   const dayStart = new Date(`${date}T00:00:00+09:00`)
   // 같은 날 이미 남은 발송 이력은 수신자·최초 운영자·발송 시간을 그대로 보존한다.
-  if (firstLead.invitedAt && firstLead.invitedAt >= dayStart) return { kind: 'alreadySent' }
+  // 주소 단위로 본다 — 하루 중 링크 대상 리드가 바뀌어도(공개 전환·새 신청) Resend 409 대신 alreadySent.
+  if (activeLeads.some((l) => l.invitedAt && l.invitedAt >= dayStart))
+    return { kind: 'alreadySent' }
   const recipientHash = createHash('sha256').update(email).digest('hex')
   try {
     const sent = await sendEmail({
@@ -77,8 +92,7 @@ export async function sendLeadInvite(input: {
         data: { invitedAt: now, invitedBy: actorUserId },
       })
       if (claimed.count !== 1) return false
-      await markLeadsContacted(email, tx)
-      // 전환·종료 상태를 낮추지 않고, 같은 수신 주소의 발송 이력을 함께 표시한다.
+      // 신청 상태는 건드리지 않고, 같은 수신 주소의 발송 이력만 함께 표시한다.
       await tx.marketingLead.updateMany({
         where: { email: { equals: email, mode: 'insensitive' }, status: { not: 'DROPPED' } },
         data: { invitedAt: now, invitedBy: actorUserId },
