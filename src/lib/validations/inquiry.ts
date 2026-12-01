@@ -128,6 +128,17 @@ export const publicFollowupSchema = z.object({
 })
 export type PublicFollowupRequest = z.infer<typeof publicFollowupSchema>
 
+// 대화형 위젯 FAQ 질문 — 공개 무인증. 질문 1,000자·history 3개
+export const publicChatAnswerSchema = z.object({
+  chatId: z.uuid(),
+  question: z.string().trim().min(1).max(1000),
+  history: z
+    .array(z.object({ q: z.string().max(1000), a: z.string().max(2000) }))
+    .max(3)
+    .optional(),
+})
+export type PublicChatAnswer = z.infer<typeof publicChatAnswerSchema>
+
 // ─── 응대 설정 (관리 API) ─────────────────────────────────────────────────────
 
 export const MAX_INQUIRY_CATEGORIES = 30

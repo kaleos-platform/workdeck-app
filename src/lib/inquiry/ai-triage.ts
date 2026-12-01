@@ -153,8 +153,8 @@ export function findUnsupportedFigures(
 // ── URL·이메일·전화번호 대조 ───────────────────────────────────────────
 
 const URL_RE = /(?:https?:\/\/|www\.)[^\s<>"'`]+/gi
-const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g
-const PHONE_RE = /(?<![\d+])(?:\+82[-.\s]?)?0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}\b/g
+export const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g
+export const PHONE_RE = /(?<![\d+])(?:\+82[-.\s]?)?0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}\b/g
 const trimTail = (s: string) => s.replace(/[.,;:!?)\]}>]+$/, '')
 const normUrl = (s: string) =>
   trimTail(s)
