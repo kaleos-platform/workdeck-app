@@ -23,6 +23,12 @@ type FormRow = {
   isActive: boolean
   brand: { id: string; name: string } | null
   recent30: number
+  chat30?: {
+    faqAnswered: number
+    resolved: number
+    intakeStarted: number
+    submitted: number
+  } | null
 }
 
 export function InquiryFormsList({ canAdmin }: { canAdmin: boolean }) {
@@ -87,6 +93,12 @@ export function InquiryFormsList({ canAdmin }: { canAdmin: boolean }) {
                       </Link>
                     ) : (
                       f.name
+                    )}
+                    {f.chat30 && (
+                      <p className="text-xs font-normal text-muted-foreground">
+                        FAQ 해결 {f.chat30.resolved} · 접수 전환 {f.chat30.intakeStarted}
+                        <span className="ml-2 text-[11px]">익명 집계 — 조작될 수 있음</span>
+                      </p>
                     )}
                   </TableCell>
                   <TableCell className="truncate">{f.brand?.name ?? '-'}</TableCell>
