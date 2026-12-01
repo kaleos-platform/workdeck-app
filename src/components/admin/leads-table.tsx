@@ -57,6 +57,7 @@ export type Lead = {
   joinedAt: string | null
   invitedAt: string | null
   signupUrl: string | null
+  released: boolean
 }
 
 const STATUS_LABELS: Record<Status, string> = {
@@ -90,29 +91,30 @@ function LeadInviteDialog({ lead }: { lead: Lead }) {
         body: JSON.stringify(data),
       })
       const result = await res.json().catch(() => null)
-      if (!res.ok) throw new Error(result?.message ?? '안내 메일 발송에 실패했습니다')
+      if (!res.ok) throw new Error(result?.message ?? '가입 링크 재발송에 실패했습니다')
       toast.success(
-        result?.alreadySent ? '오늘 이미 안내 메일을 보냈습니다' : '안내 메일을 보냈습니다'
+        result?.alreadySent ? '오늘 이미 가입 링크를 보냈습니다' : '가입 링크를 재발송했습니다'
       )
       setOpen(false)
       form.reset()
       router.refresh()
     } catch (error) {
-      setSendError(error instanceof Error ? error.message : '안내 메일 발송에 실패했습니다')
+      setSendError(error instanceof Error ? error.message : '가입 링크 재발송에 실패했습니다')
     }
   }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="sm" variant="outline" disabled={lead.status === 'DROPPED' || !lead.signupUrl}>
-          안내 메일 보내기
+          가입 링크 재발송
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>안내 메일 보내기</DialogTitle>
+          <DialogTitle>가입 링크 재발송</DialogTitle>
           <DialogDescription className="break-all">
-            {lead.email} · 같은 이메일에는 하루 한 번 발송합니다.
+            {lead.email} · 이 주소로 가입 링크를 메일로 보냅니다. 같은 주소로 하루 한 번만 보내고,
+            신청 상태는 바뀌지 않습니다.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -129,7 +131,7 @@ function LeadInviteDialog({ lead }: { lead: Lead }) {
                       value={field.value ?? ''}
                       maxLength={300}
                       rows={3}
-                      placeholder="이용 안내를 덧붙여 주세요"
+                      placeholder="신청자에게 덧붙일 말을 적어 주세요"
                       disabled={form.formState.isSubmitting}
                     />
                   </FormControl>
@@ -143,7 +145,7 @@ function LeadInviteDialog({ lead }: { lead: Lead }) {
             <div className="space-y-2">
               <p className="text-sm font-medium">메일 미리보기</p>
               <iframe
-                title="안내 메일 미리보기"
+                title="재발송 메일 미리보기"
                 sandbox=""
                 srcDoc={renderLeadInviteEmail(message.trim(), lead.signupUrl ?? '')}
                 className="h-96 w-full rounded-md border"
@@ -164,7 +166,7 @@ function LeadInviteDialog({ lead }: { lead: Lead }) {
                 취소
               </Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? '발송 중...' : '안내 메일 보내기'}
+                {form.formState.isSubmitting ? '발송 중...' : '가입 링크 재발송'}
               </Button>
             </div>
           </form>
@@ -280,7 +282,11 @@ function LeadRow({ lead }: { lead: Lead }) {
         </Button>
       </td>
       <td className="p-2">
-        <LeadInviteDialog lead={lead} />
+        {!lead.released && lead.status !== 'DROPPED' ? (
+          <p className="text-xs text-muted-foreground">준비중 업무 · 가입 링크 없음</p>
+        ) : (
+          <LeadInviteDialog lead={lead} />
+        )}
         {lead.invitedAt ? (
           <p className="mt-1 text-xs text-muted-foreground">
             마지막 발송
@@ -332,7 +338,7 @@ export function LeadsTable({
               <th className="w-[100px] p-2">가입</th>
               <th className="w-[130px] p-2">상태</th>
               <th className="w-[280px] p-2">메모</th>
-              <th className="w-[180px] p-2">안내 메일</th>
+              <th className="w-[180px] p-2">가입 링크</th>
             </tr>
           </thead>
           <tbody>

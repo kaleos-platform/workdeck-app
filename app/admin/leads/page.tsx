@@ -25,25 +25,32 @@ export default async function AdminLeadsPage({
     take: 200,
   })
   const emails = [...new Set(rows.map((r) => r.email.trim().toLowerCase()))]
-  const [sameEmailLeads, users] = emails.length
+  // 공개 판정은 fallback 없는 직접 조회 — 실패하면 준비중으로 단정하지 않고 페이지 오류로 둔다.
+  const [sameEmailLeads, users, releasedProducts] = emails.length
     ? await Promise.all([
         prisma.marketingLead.findMany({
           where: { email: { in: emails, mode: 'insensitive' } },
-          select: { id: true, email: true, status: true },
+          select: { id: true, email: true, status: true, deck: true },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         }),
         prisma.user.findMany({
           where: { email: { in: emails, mode: 'insensitive' } },
           select: { email: true, createdAt: true },
         }),
+        prisma.billingDeckProduct.findMany({
+          where: { isActive: true, released: true },
+          select: { id: true },
+        }),
       ])
-    : [[], []]
+    : [[], [], []]
   const counts = new Map<string, number>()
+  const releasedIds = new Set(releasedProducts.map((p) => p.id))
   const firstActive = new Map<string, string>()
   for (const lead of sameEmailLeads) {
     const email = lead.email.trim().toLowerCase()
     counts.set(email, (counts.get(email) ?? 0) + 1)
-    if (lead.status !== 'DROPPED' && !firstActive.has(email)) firstActive.set(email, lead.id)
+    if (lead.status !== 'DROPPED' && releasedIds.has(lead.deck) && !firstActive.has(email))
+      firstActive.set(email, lead.id)
   }
   const joinedAt = new Map(
     users.map((u) => [u.email.trim().toLowerCase(), u.createdAt.toISOString()])
@@ -78,6 +85,7 @@ export default async function AdminLeadsPage({
       joinedAt: joinedAt.get(email) ?? null,
       invitedAt: r.invitedAt?.toISOString() ?? null,
       signupUrl,
+      released: firstActive.has(email),
     }
   })
   if (linkErrors.length) console.error('[admin/leads] 가입 링크 생성 실패:', linkErrors[0])

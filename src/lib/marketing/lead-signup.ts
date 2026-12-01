@@ -47,13 +47,6 @@ export async function markLeadsConverted(email: string, tx: LeadClient) {
   })
 }
 
-export async function markLeadsContacted(email: string, tx: LeadClient = prisma) {
-  return tx.marketingLead.updateMany({
-    where: { email: emailWhere(email), status: 'NEW' },
-    data: { status: 'CONTACTED' },
-  })
-}
-
 // 루트는 v1 키(ENCRYPTION_KEY_V1). v0 ENCRYPTION_KEY 는 운영에서 폐기됐다(field-crypto.ts 머리 주석).
 // HKDF info 로 필드 암호화 키(workdeck:field:*)와 분리한다 — 루트가 유출되면 둘 다 영향받는다.
 // ponytail: 토큰 `<leadId>.<sig>` 에 kid 자리가 없어 k1 고정. 루트 교체(k2) 때 나간 링크는 무효 — 필요하면 토큰에 kid 추가.
