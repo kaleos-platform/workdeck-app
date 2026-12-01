@@ -48,6 +48,7 @@ export default async function AdminLeadsPage({
   const joinedAt = new Map(
     users.map((u) => [u.email.trim().toLowerCase(), u.createdAt.toISOString()])
   )
+  const linkErrors: string[] = []
   const leads = rows.map((r) => {
     const email = r.email.trim().toLowerCase()
     let signupUrl: string | null = null
@@ -55,8 +56,9 @@ export default async function AdminLeadsPage({
     if (firstId) {
       try {
         signupUrl = leadSignupUrl(firstId, '/my-deck')
-      } catch {
-        /* 키 오류 때 발송 버튼만 비활성화한다. */
+      } catch (err) {
+        // 키 오류 때 발송 버튼만 비활성화한다. 행마다 같은 오류라 아래에서 한 번만 남긴다.
+        linkErrors.push((err as Error)?.message)
       }
     }
     return {
@@ -78,6 +80,7 @@ export default async function AdminLeadsPage({
       signupUrl,
     }
   })
+  if (linkErrors.length) console.error('[admin/leads] 가입 링크 생성 실패:', linkErrors[0])
 
   return (
     <div className="flex flex-col gap-6">

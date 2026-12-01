@@ -42,7 +42,8 @@ export async function sendLeadInvite(input: {
   let signupUrl: string
   try {
     signupUrl = leadSignupUrl(firstLead.id, '/my-deck')
-  } catch {
+  } catch (err) {
+    console.error('[lead-invite] 가입 링크 생성 실패:', (err as Error)?.message)
     return { kind: 'linkError' }
   }
   const now = new Date()

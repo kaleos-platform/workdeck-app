@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import {
   findSignupLead,
   isLeadGateEnabled,
+  leadSignupUrl,
   leadSignupSource,
   markLeadsContacted,
   markLeadsConverted,
@@ -23,11 +24,14 @@ const lead = {
 }
 beforeEach(() => {
   jest.clearAllMocks()
-  process.env.ENCRYPTION_KEY = 'ab'.repeat(32)
+  // 운영과 같게 v0 키 없이 v1 루트만 둔다
+  delete process.env.ENCRYPTION_KEY
+  process.env.ENCRYPTION_KEY_V1 = 'ab'.repeat(32)
   delete process.env.SIGNUP_REQUIRES_LEAD
 })
 afterEach(() => {
   delete process.env.ENCRYPTION_KEY
+  delete process.env.ENCRYPTION_KEY_V1
   delete process.env.SIGNUP_REQUIRES_LEAD
 })
 it('종료를 제외하고 대소문자 무시 이메일의 가장 오래된 리드를 찾는다', async () => {
@@ -134,7 +138,42 @@ describe('ensureSignupUser', () => {
 
 it('키 설정이 없으면 서명 링크 검증은 안전하게 무효 처리한다', async () => {
   const token = signLeadToken('lead-1')
-  delete process.env.ENCRYPTION_KEY
+  delete process.env.ENCRYPTION_KEY_V1
   expect(await verifyLeadToken(token)).toBeNull()
   expect(prisma.marketingLead.findUnique).not.toHaveBeenCalled()
+})
+
+it('v1 키만 있는 운영 설정에서 가입 링크 → 검증이 왕복한다', async () => {
+  const lead = { id: 'lead-abc', status: 'NEW' }
+  jest.mocked(prisma.marketingLead.findUnique).mockResolvedValue(lead as never)
+  const url = new URL(leadSignupUrl('lead-abc', '/my-deck'))
+  const token = url.searchParams.get('lead')!
+  expect(url.searchParams.get('redirectTo')).toBe('/my-deck')
+  expect(await verifyLeadToken(token)).toEqual(lead)
+  expect(prisma.marketingLead.findUnique).toHaveBeenCalledWith({ where: { id: 'lead-abc' } })
+})
+
+it('위조 서명(한 글자 변조·다른 리드 서명 재사용)은 거부한다', async () => {
+  jest
+    .mocked(prisma.marketingLead.findUnique)
+    .mockResolvedValue({ id: 'x', status: 'NEW' } as never)
+  const token = signLeadToken('lead-abc')
+  const [id, sig] = token.split('.')
+  const flipped = `${id}.${sig[0] === 'A' ? 'B' : 'A'}${sig.slice(1)}`
+  expect(await verifyLeadToken(flipped)).toBeNull()
+  expect(await verifyLeadToken(`lead-other.${sig}`)).toBeNull()
+  expect(prisma.marketingLead.findUnique).not.toHaveBeenCalled()
+})
+
+it('v0 ENCRYPTION_KEY 만 있으면 링크를 만들지 않고 검증도 무효다', async () => {
+  const token = signLeadToken('lead-abc')
+  delete process.env.ENCRYPTION_KEY_V1
+  process.env.ENCRYPTION_KEY = 'ab'.repeat(32)
+  expect(() => signLeadToken('lead-abc')).toThrow('ENCRYPTION_KEY_V1')
+  expect(await verifyLeadToken(token)).toBeNull()
+})
+
+it('v1 키 형식이 틀리면(63자) 링크를 만들지 않는다', () => {
+  process.env.ENCRYPTION_KEY_V1 = 'a'.repeat(63)
+  expect(() => signLeadToken('lead-abc')).toThrow('ENCRYPTION_KEY_V1')
 })
