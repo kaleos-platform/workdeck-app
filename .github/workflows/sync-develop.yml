@@ -1,8 +1,25 @@
 name: Sync develop from main
 
+# main push: develop 이 main 의 상태를 전부 갖고 있을 때만 기록용 merge(-s ours)를 남긴다.
+# 아니면 실패하고 "검토 필요" 경로를 summary 에 적는다. 절차: docs/rules/04-branch-release.md
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      reviewed_main_sha:
+        description: 검토한 main SHA (현재 origin/main 과 같아야 함)
+        required: true
+      reviewed_develop_sha:
+        description: 검토한 develop SHA (현재 origin/develop 과 같아야 함)
+        required: true
+      reason:
+        description: 검토 기록 파일 경로 (docs/ops/sync-reviews/...)
+        required: true
+
+concurrency:
+  group: sync-develop
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -17,14 +34,19 @@ jobs:
           persist-credentials: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Merge main into develop
+      - name: Configure git identity
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if ! git ls-remote --exit-code --heads origin develop >/dev/null 2>&1; then
-            echo "origin/develop 없음 — sync skip"
-            exit 0
-          fi
-          git checkout develop
-          git merge origin/main --no-edit
-          git push origin develop
+
+      - name: Record manual approval
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REASON: ${{ inputs.reason }}
+        run: echo "수동 기록 사유(검토 기록): $REASON" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record main in develop
+        env:
+          REVIEWED_MAIN_SHA: ${{ inputs.reviewed_main_sha }}
+          REVIEWED_DEVELOP_SHA: ${{ inputs.reviewed_develop_sha }}
+        run: scripts/ci/sync-develop.sh
