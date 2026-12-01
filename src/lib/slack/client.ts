@@ -82,11 +82,12 @@ export async function postResponseUrl(
   responseUrl: string,
   body: Record<string, unknown>
 ): Promise<void> {
-  await fetchWithTimeout(responseUrl, {
+  const res = await fetchWithTimeout(responseUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
+  if (!res.ok) throw new Error(`slack response_url ${res.status}`)
 }
 
 /**
