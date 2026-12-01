@@ -94,3 +94,54 @@ it('상세 GET — 승인 요청에 묶인 발신 메일함·복구용 sendAttem
   expect(body.conversation.sendAttemptAt).toBe(draftAt.toISOString())
   expect(p.inquiryMailbox.findFirst.mock.calls[0][0].where).toEqual({ id: 'mb1', spaceId: 's1' })
 })
+
+describe('상세 GET — replyMailbox(현재 설정) 와 senderMailbox(묶인 값) 구분', () => {
+  const detail = async (action: boolean) => {
+    p.inquiryConversation.findFirst.mockResolvedValue({
+      id: 'c1',
+      status: 'DRAFT_READY',
+      brandId: null,
+      contactEmailHash: null,
+      messages: [
+        {
+          id: 'm1',
+          direction: 'OUTBOUND_DRAFT',
+          bodyText: 'x',
+          aiMeta: {},
+          pendingActionId: action ? 'a1' : null,
+        },
+      ],
+      createdAt: new Date(),
+    })
+    p.inquirySettings.findUnique.mockResolvedValue(null)
+    p.agentPendingAction.findUnique.mockResolvedValue({
+      status: 'PENDING',
+      error: null,
+      expiresAt: new Date(Date.now() + 1000),
+      payload: { mailboxId: 'mbA' },
+    })
+    p.inquiryMailbox.findFirst.mockImplementation(async ({ where }: { where: { id: string } }) =>
+      where.id === 'mbA'
+        ? { emailAddress: 'a@x.kr', status: 'ACTIVE' }
+        : { emailAddress: 'b@x.kr', status: 'REAUTH_REQUIRED' }
+    )
+    const res = await GET(new NextRequest('http://localhost/x'), {
+      params: Promise.resolve({ id: 'c1' }),
+    })
+    return JSON.parse(await res!.text()).conversation
+  }
+
+  it('승인 요청 묶인 메일함 A, 현재 설정 B 이면 senderMailbox=A, replyMailbox=B', async () => {
+    p.inquiryBrandSetting.findMany.mockResolvedValue([{ brandId: null, mailboxId: 'mbB' }])
+    const c = await detail(true)
+    expect(c.senderMailbox).toEqual({ emailAddress: 'a@x.kr', status: 'ACTIVE' })
+    expect(c.replyMailbox).toEqual({ emailAddress: 'b@x.kr', status: 'REAUTH_REQUIRED' })
+  })
+
+  it('현재 설정에 메일함이 없으면 replyMailbox=null (묶인 senderMailbox 는 유지)', async () => {
+    p.inquiryBrandSetting.findMany.mockResolvedValue([])
+    const c = await detail(true)
+    expect(c.senderMailbox).toEqual({ emailAddress: 'a@x.kr', status: 'ACTIVE' })
+    expect(c.replyMailbox).toBeNull()
+  })
+})

@@ -14,7 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { INQUIRY_BASE_PATH } from '@/lib/deck-routes'
 
 // 고객 삭제 요청 처리 — 권한(ADMIN 이상)은 서버가 판정하고, 거절되면 안내만 보인다.
@@ -71,6 +71,7 @@ export function InquiryDeleteButton({ id }: { id: string }) {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>취소</AlertDialogCancel>
             <AlertDialogAction
+              className={buttonVariants({ variant: 'destructive' })}
               disabled={busy}
               onClick={(e) => {
                 e.preventDefault()

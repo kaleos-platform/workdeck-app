@@ -258,7 +258,7 @@ export function PublicInquiryForm({
             role="status"
             className="flex flex-col items-start gap-3 rounded-lg border bg-card p-5 text-sm"
           >
-            <CheckCircle2 className="size-6 text-emerald-600" aria-hidden />
+            <CheckCircle2 className="size-6 text-emerald-600 dark:text-emerald-400" aria-hidden />
             <LinkMarkdown
               text={fields.completion?.trim() || DEFAULT_COMPLETION}
               className="space-y-1"
@@ -271,7 +271,7 @@ export function PublicInquiryForm({
             className={cn('space-y-5 text-sm', !embed && 'rounded-lg border bg-card p-5 sm:p-6')}
           >
             {step !== 'write' && (
-              <p className="text-xs text-muted-foreground" aria-label="진행 단계">
+              <p className="text-xs text-muted-foreground">
                 1 작성 → <span className="font-semibold text-foreground">2 추가 확인</span>
               </p>
             )}
