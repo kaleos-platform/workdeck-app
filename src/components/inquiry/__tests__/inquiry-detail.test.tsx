@@ -1,0 +1,62 @@
+import { render, screen } from '@testing-library/react'
+import { InquiryDetail } from '../inquiry-detail'
+
+jest.mock('next/link', () => ({
+  __esModule: true,
+  default: (p: { children: React.ReactNode }) => <a>{p.children}</a>,
+}))
+jest.mock('../inquiry-delete-button', () => ({ InquiryDeleteButton: () => null }))
+jest.mock('../inquiry-draft-panel', () => ({ InquiryDraftPanel: () => null }))
+
+function mockDetail(aiMeta: unknown) {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      conversation: {
+        id: 'c1',
+        status: 'NEW',
+        category: null,
+        source: null,
+        spamReason: null,
+        rawPurgedAt: null,
+        createdAt: '2026-12-01T00:00:00Z',
+        form: { id: 'f', name: '폼' },
+        brand: null,
+        activeCategories: [{ key: 'quote', label: '견적' }],
+        messages: [
+          {
+            id: 'm1',
+            direction: 'INBOUND',
+            bodyText: '본문',
+            aiMeta,
+            createdAt: '2026-12-01T00:00:00Z',
+          },
+        ],
+      },
+      contact: { name: '홍', email: 'a@b.c', phone: null },
+      previous: [],
+    }),
+  })
+}
+
+test('FAQ 대화와 고객이 고른 유형을 보인다', async () => {
+  mockDetail({
+    faqTurns: [{ q: '샘플 되나요?', a: '신청하시면 보내드려요.' }],
+    customerCategory: 'quote',
+  })
+  render(<InquiryDetail id="c1" />)
+  expect(await screen.findByText(/자동 FAQ 답변\(고객 측 대화/)).toBeInTheDocument()
+  expect(screen.getByText('샘플 되나요?')).toBeInTheDocument()
+  expect(screen.getByText('신청하시면 보내드려요.')).toBeInTheDocument()
+  expect(screen.getByText('고객이 고른 유형')).toBeInTheDocument()
+  expect(screen.getByText('견적')).toBeInTheDocument()
+})
+
+test('FAQ·유형이 없으면 해당 항목을 숨긴다', async () => {
+  mockDetail({ company: null, answers: [] })
+  render(<InquiryDetail id="c1" />)
+  await screen.findByText('본문')
+  expect(screen.queryByText(/자동 FAQ 답변/)).toBeNull()
+  expect(screen.queryByText('고객이 고른 유형')).toBeNull()
+})

@@ -30,6 +30,7 @@ export async function loadBrandSetting(spaceId: string, brandId: string | null) 
       knowledgeMd: true,
       replyTemplateMd: true,
       signatureMd: true,
+      publicFaqMd: true,
     },
   })
   return rows.find((r) => r.brandId === brandId) ?? rows.find((r) => r.brandId === null) ?? null

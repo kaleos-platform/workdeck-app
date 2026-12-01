@@ -261,3 +261,17 @@ origin: .omc/handoffs/2026-11-29-inquiry-deck-brief.md (미닝랩 세션 grill-m
 | 6   | [high] 다시 연 문의가 SENT 게이트로 답장 불가                    | 반영: 응대 주기(`replyCycle`) 단위 게이트, 다시 열기에서 주기 증가                                                                                                                           |
 | 7   | [high] Slack 전송 실패 감지·재시도 불가                          | 반영: `notifyPendingAction` 결과 반환, 성공 시만 `notifiedAt`, cron 재시도                                                                                                                   |
 | 8   | [medium] AI 없는 전 과정 검증이 단계 1에 잘못 배치               | 반영: 단계 1은 제출→문의함까지, 전 과정·장애 주입·보관 만료 통합 검증은 단계 3 완료 조건                                                                                                     |
+
+## 대화형 위젯 구현 메모(2026-12-01)
+
+설계: `docs/superpowers/specs/2026-12-01-inquiry-chat-widget-design.md` / 계획: `docs/superpowers/plans/2026-12-01-inquiry-chat-widget.md`
+
+1. 공개 AI 입력은 공개 FAQ(`publicFaqMd`)뿐이다. 응대 지식(내부)은 공개 호출에 넣지 않는다.
+2. 서버 출력 정책: 근거 문장 원문 대조, 링크·연락처 대조, 약속성 키워드 차단, 600자 상한. 걸리면 접수 전환.
+3. 동의 전 개인정보가 보이면 FAQ·보충 질문 AI를 호출하지 않는다.
+4. FAQ 예산은 보충 질문과 별도다(폼 300·Space 500·IP 1시간 20). `InquiryFollowupLog.kind`로 구분한다.
+5. 답변 서명은 chatId에 묶고 유효 2시간이며, 화면에 「참고용」으로 표시한다.
+6. 고객이 칩으로 고른 유형은 AI 분류가 덮어쓰지 않는다.
+7. 「해결됐어요」 등은 익명 건수만 `InquiryChatDailyStat`에 기록한다(`EVENT_*` kind, 내용 미저장).
+8. 폼별 `chat.enabled`로 켠다. 기존 폼은 꺼진 상태라 기존 화면 그대로다.
+9. `embed.js`는 `data-mode=launcher`일 때 떠 있는 버튼이 되고, 기본은 inline(기존 삽입 호환)이다. iframe 메시지는 origin을 검사한다.

@@ -21,6 +21,7 @@ type BrandSetting = {
   knowledgeMd: string
   replyTemplateMd: string
   signatureMd: string
+  publicFaqMd?: string
   requiredInfo: InfoRow[]
   mailboxId: string | null
 }
@@ -110,6 +111,7 @@ function BrandForm({
 }) {
   const [knowledge, setKnowledge] = useState(initial?.knowledgeMd ?? '')
   const [template, setTemplate] = useState(initial?.replyTemplateMd ?? '')
+  const [publicFaq, setPublicFaq] = useState(initial?.publicFaqMd ?? '')
   const [signature, setSignature] = useState(initial?.signatureMd ?? '')
   const [rows, setRows] = useState<InfoRow[]>(initial?.requiredInfo ?? [])
   const [mailboxId, setMailboxId] = useState(initial?.mailboxId ?? NO_MAILBOX)
@@ -134,6 +136,7 @@ function BrandForm({
           knowledgeMd: knowledge,
           replyTemplateMd: template,
           signatureMd: signature,
+          publicFaqMd: publicFaq,
           requiredInfo: rows,
           mailboxId: mailboxId === NO_MAILBOX ? null : mailboxId,
         }),
@@ -254,6 +257,23 @@ function BrandForm({
         </Select>
         <p className="text-xs text-muted-foreground">
           이 브랜드 문의에 답장할 때 쓰는 Gmail입니다. 메일함 연결은 [공통] 탭에서 합니다.
+        </p>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="inq-public-faq">공개 FAQ(고객에게 바로 답해도 되는 내용만)</Label>
+        <Textarea
+          id="inq-public-faq"
+          rows={6}
+          maxLength={10000}
+          value={publicFaq}
+          onChange={(e) => setPublicFaq(e.target.value)}
+        />
+        <p className="flex justify-between gap-2 text-xs text-muted-foreground">
+          <span>
+            대화창 자동 답변에만 쓰이고, 고객에게 그대로 보일 수 있어요. 가격·약속은 적지 마세요.
+          </span>
+          <span className="tabular-nums">{publicFaq.length}/10000</span>
         </p>
       </div>
 

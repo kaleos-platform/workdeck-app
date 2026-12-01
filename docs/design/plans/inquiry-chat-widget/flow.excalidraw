@@ -1,0 +1,517 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "e1",
+      "x": 0,
+      "y": -30,
+      "text": "문의 채팅 흐름",
+      "fontSize": 16,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 56,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "버튼 클릭\n(위젯 또는 /f 링크)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e3",
+      "x": 260,
+      "y": 0,
+      "width": 170,
+      "height": 56,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "첫 질문\n(칩 또는 입력)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 520,
+      "y": 0,
+      "width": 170,
+      "height": 56,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "AI 판단\n(응대 지식 대조)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "e5",
+      "x": 200,
+      "y": 28,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          60,
+          0
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "arrow",
+      "id": "e6",
+      "x": 430,
+      "y": 28,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          90,
+          0
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 820,
+      "y": 0,
+      "width": 170,
+      "height": 56,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "바로 문의 접수로 전환\n(대기 없음)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "e8",
+      "x": 690,
+      "y": 28,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          130,
+          0
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e9",
+      "x": 694,
+      "y": 2,
+      "text": "약속성·불확실\n답변 불가",
+      "fontSize": 11,
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 520,
+      "y": 140,
+      "width": 170,
+      "height": 56,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "FAQ 답변\n근거: 응대 지식",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "e11",
+      "x": 605,
+      "y": 56,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          84
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e12",
+      "x": 615,
+      "y": 92,
+      "text": "답변 가능",
+      "fontSize": 11,
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 520,
+      "y": 260,
+      "width": 200,
+      "height": 56,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "해결됐어요\n끝 · 익명 건수만 기록",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "e14",
+      "x": 605,
+      "y": 196,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          64
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e15",
+      "x": 615,
+      "y": 222,
+      "text": "해결",
+      "fontSize": 11,
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 820,
+      "y": 140,
+      "width": 170,
+      "height": 56,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "문의 남기기",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "e17",
+      "x": 690,
+      "y": 168,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          130,
+          0
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e18",
+      "x": 730,
+      "y": 146,
+      "text": "더 필요",
+      "fontSize": 11,
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "arrow",
+      "id": "e19",
+      "x": 905,
+      "y": 140,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -84
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e20",
+      "x": 820,
+      "y": 260,
+      "width": 170,
+      "height": 56,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "정보 수집\n(한 번에 한 질문)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "e21",
+      "x": 990,
+      "y": 28,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "arrow",
+      "id": "e22",
+      "x": 1030,
+      "y": 28,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          260
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "arrow",
+      "id": "e23",
+      "x": 1030,
+      "y": 288,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -40,
+          0
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e24",
+      "x": 820,
+      "y": 380,
+      "width": 170,
+      "height": 56,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "요약 확인\n(수정 가능)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "e25",
+      "x": 905,
+      "y": 316,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          64
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e26",
+      "x": 820,
+      "y": 500,
+      "width": 170,
+      "height": 56,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "개인정보 동의",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "e27",
+      "x": 905,
+      "y": 436,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          64
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e28",
+      "x": 520,
+      "y": 640,
+      "width": 240,
+      "height": 56,
+      "backgroundColor": "#fde68a",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "미동의 → 대체 연락처 안내\n(메일·전화)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "e29",
+      "x": 860,
+      "y": 556,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -160,
+          84
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e30",
+      "x": 740,
+      "y": 596,
+      "text": "미동의",
+      "fontSize": 11,
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "rectangle",
+      "id": "e31",
+      "x": 800,
+      "y": 640,
+      "width": 330,
+      "height": 80,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "접수 (동의)\n문의함·AI 초안·Slack 승인·Gmail 답장\n(기존 흐름)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "arrow",
+      "id": "e32",
+      "x": 950,
+      "y": 556,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          84
+        ]
+      ],
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e33",
+      "x": 958,
+      "y": 596,
+      "text": "동의",
+      "fontSize": 11,
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "text",
+      "id": "e34",
+      "x": 1040,
+      "y": 150,
+      "text": "실시간 상담원 대기 없음 — 답장은 이메일",
+      "fontSize": 11,
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "rectangle",
+      "id": "e35",
+      "x": 0,
+      "y": 380,
+      "width": 360,
+      "height": 60,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "동의 전 대화는 저장 안 함\n(서버 저장은 접수 시점부터)",
+        "fontSize": 12
+      },
+      "strokeStyle": "dashed"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

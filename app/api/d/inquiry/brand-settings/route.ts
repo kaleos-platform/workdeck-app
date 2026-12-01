@@ -14,6 +14,7 @@ const select = {
   knowledgeMd: true,
   replyTemplateMd: true,
   signatureMd: true,
+  publicFaqMd: true,
   requiredInfo: true,
   mailboxId: true,
   updatedAt: true,

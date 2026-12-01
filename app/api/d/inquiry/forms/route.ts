@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
+import { kstDay } from '@/lib/inquiry/chat-stats'
 import { createInquiryFormSchema, DEFAULT_INQUIRY_FIELDS } from '@/lib/validations/inquiry'
 
 // 폼 목록 — ADMIN 이상(폼 관리 화면 전용)
@@ -27,8 +28,34 @@ export async function GET() {
     _count: { _all: true },
   })
   const recentByForm = new Map(recent.map((r) => [r.formId, r._count._all]))
+  // 대화 위젯 익명 집계 최근 30 KST 일(조작될 수 있는 값). 대화 꺼짐·집계 행 없음 → null
+  const chatSums = await prisma.inquiryChatDailyStat.groupBy({
+    by: ['formId'],
+    where: {
+      spaceId: resolved.space.id,
+      day: { gte: new Date(kstDay(new Date()).getTime() - 29 * 24 * 60 * 60 * 1000) },
+    },
+    _sum: { faqAnswered: true, resolved: true, intakeStarted: true, submitted: true },
+  })
+  const chatByForm = new Map(chatSums.map((r) => [r.formId, r._sum]))
   return NextResponse.json({
-    forms: forms.map((f) => ({ ...f, recent30: recentByForm.get(f.id) ?? 0 })),
+    forms: forms.map((f) => {
+      const s = chatByForm.get(f.id)
+      const chatOn = (f.fields as { chat?: { enabled?: boolean } } | null)?.chat?.enabled === true
+      return {
+        ...f,
+        recent30: recentByForm.get(f.id) ?? 0,
+        chat30:
+          chatOn && s
+            ? {
+                faqAnswered: s.faqAnswered ?? 0,
+                resolved: s.resolved ?? 0,
+                intakeStarted: s.intakeStarted ?? 0,
+                submitted: s.submitted ?? 0,
+              }
+            : null,
+      }
+    }),
   })
 }
 

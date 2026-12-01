@@ -22,16 +22,95 @@
   var url = origin + '/f/' + encodeURIComponent(formId) + '?embed=1'
   if (source && /^[A-Za-z0-9_]{1,32}$/.test(source)) url += '&source=' + source
 
-  var iframe = document.createElement('iframe')
-  iframe.src = url
-  iframe.title = '문의하기'
-  iframe.setAttribute('loading', 'lazy')
+  function makeIframe(launcher) {
+    var f = document.createElement('iframe')
+    f.src = launcher ? url + '&launcher=1' : url
+    f.title = '문의하기'
+    f.setAttribute('loading', 'lazy')
+    return f
+  }
+
+  // 메시지는 이 iframe 이 앱 오리진에서 보낸 것만 받는다.
+  function fromPanel(event, f) {
+    return event.source === f.contentWindow && event.origin === origin
+  }
+
+  function setupLauncher() {
+    var label = script.getAttribute('data-label')
+    if (!label || label.length > 12) label = '문의하기'
+    var side = script.getAttribute('data-position') === 'left' ? 'left' : 'right'
+
+    var btn = document.createElement('button')
+    btn.type = 'button'
+    btn.textContent = label
+    btn.setAttribute('aria-label', label)
+    btn.setAttribute('aria-expanded', 'false')
+    btn.setAttribute('aria-haspopup', 'dialog')
+    btn.setAttribute('aria-controls', 'workdeck-inquiry-panel')
+    btn.style.cssText =
+      'position:fixed;bottom:20px;' +
+      side +
+      ':20px;z-index:2147483000;margin:0;' +
+      'padding:12px 20px;border:0;border-radius:999px;background:#374151;color:#fff;' +
+      'font:600 15px/1.2 sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);'
+    document.body.appendChild(btn)
+
+    var panel = null
+    var isOpen = false
+    var layout = function () {
+      var full = window.innerWidth < 480
+      panel.style.cssText =
+        'position:fixed;z-index:2147483000;border:0;background:#fff;' +
+        'display:' +
+        (isOpen ? 'block' : 'none') +
+        ';' +
+        (full
+          ? 'top:0;left:0;width:100%;height:100%;'
+          : 'bottom:76px;' +
+            side +
+            ':20px;width:380px;height:600px;max-height:calc(100% - 96px);' +
+            'border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);')
+      btn.style.display = isOpen && full ? 'none' : ''
+    }
+    var setOpen = function (open) {
+      if (open && !panel) {
+        panel = makeIframe(true)
+        panel.id = 'workdeck-inquiry-panel'
+        document.body.appendChild(panel)
+      }
+      isOpen = open
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false')
+      if (panel) layout()
+    }
+    btn.addEventListener('click', function () {
+      setOpen(!isOpen)
+    })
+    document.addEventListener('keydown', function (event) {
+      if (isOpen && event.key === 'Escape') setOpen(false)
+    })
+    window.addEventListener('message', function (event) {
+      if (!panel || !fromPanel(event, panel)) return
+      if (event.data && event.data.type === 'workdeck-inquiry:close') setOpen(false)
+    })
+    window.addEventListener('resize', function () {
+      if (panel) layout()
+    })
+  }
+
+  if (script.getAttribute('data-mode') === 'launcher') {
+    // head 에서 실행되면 body 가 아직 없다 — DOM 이 준비된 뒤 붙인다.
+    if (document.body) setupLauncher()
+    else document.addEventListener('DOMContentLoaded', setupLauncher)
+    return
+  }
+
+  var iframe = makeIframe()
   iframe.style.cssText = 'width:100%;border:0;display:block;height:640px;'
   script.parentNode.insertBefore(iframe, script)
 
-  // 이 iframe 이 보낸 높이 메시지만 받는다. 높이는 숫자 하나만 쓰고 200~5000 으로 자른다.
+  // 높이는 숫자 하나만 쓰고 200~5000 으로 자른다.
   window.addEventListener('message', function (event) {
-    if (event.source !== iframe.contentWindow) return
+    if (!fromPanel(event, iframe)) return
     var data = event.data
     if (!data || data.type !== 'workdeck-inquiry:height') return
     var height = Number(data.height)

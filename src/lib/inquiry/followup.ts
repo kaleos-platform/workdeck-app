@@ -12,6 +12,7 @@
 import { prisma } from '@/lib/prisma'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { generateTextForSpace, resolveSpaceAiProvider } from '@/lib/ai/resolve'
+import { hasPii } from '@/lib/inquiry/ai-triage'
 import { detectFormSpam } from '@/lib/inquiry/spam'
 import { INQUIRY_DECK_ID, inquiryIpHash } from '@/lib/inquiry/submit'
 import { getInquirySettings } from '@/lib/inquiry/categories'
@@ -108,7 +109,12 @@ async function reserve(
     await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${`inquiry-followup:${form.spaceId}`}))`
     const recent = (
       await tx.inquiryFollowupLog.findMany({
-        where: { formId: form.id, ipHash, createdAt: { gte: new Date(nowMs - HOUR_MS) } },
+        where: {
+          formId: form.id,
+          ipHash,
+          kind: 'FOLLOWUP',
+          createdAt: { gte: new Date(nowMs - HOUR_MS) },
+        },
         select: { createdAt: true },
       })
     ).map((r) => r.createdAt)
@@ -116,14 +122,24 @@ async function reserve(
 
     const since = { gte: new Date(nowMs - DAY_MS) }
     const [spaceDay, formDay] = await Promise.all([
-      tx.inquiryFollowupLog.count({ where: { spaceId: form.spaceId, createdAt: since } }),
-      tx.inquiryFollowupLog.count({ where: { formId: form.id, createdAt: since } }),
+      tx.inquiryFollowupLog.count({
+        where: { spaceId: form.spaceId, kind: 'FOLLOWUP', createdAt: since },
+      }),
+      tx.inquiryFollowupLog.count({
+        where: { formId: form.id, kind: 'FOLLOWUP', createdAt: since },
+      }),
     ])
     if (spaceDay >= FOLLOWUP_SPACE_DAILY_CAP || formDay >= FOLLOWUP_FORM_DAILY_CAP) {
       return 'BUDGET' as const
     }
     await tx.inquiryFollowupLog.create({
-      data: { spaceId: form.spaceId, formId: form.id, ipHash, createdAt: new Date(nowMs) },
+      data: {
+        spaceId: form.spaceId,
+        formId: form.id,
+        ipHash,
+        kind: 'FOLLOWUP',
+        createdAt: new Date(nowMs),
+      },
     })
     return 'OK' as const
   })
@@ -162,6 +178,8 @@ export async function followupInquiry(args: {
   }
   const body = Array.from(args.input.body).slice(0, FOLLOWUP_BODY_CUT).join('')
   if (body.length < FOLLOWUP_MIN_BODY) return EMPTY
+  // 동의 전 개인정보는 AI 로 보내지 않는다(예약·호출 없음)
+  if (hasPii(body)) return EMPTY
 
   if (!(await getInquirySettings(form.spaceId)).aiEnabled) return EMPTY
   const items = await loadRequiredInfo(form.spaceId, form.brandId)
