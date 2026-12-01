@@ -29,6 +29,7 @@ export type InquiryFollowupLogMinAggregateOutputType = {
   spaceId: string | null
   formId: string | null
   ipHash: string | null
+  kind: string | null
   createdAt: Date | null
 }
 
@@ -37,6 +38,7 @@ export type InquiryFollowupLogMaxAggregateOutputType = {
   spaceId: string | null
   formId: string | null
   ipHash: string | null
+  kind: string | null
   createdAt: Date | null
 }
 
@@ -45,6 +47,7 @@ export type InquiryFollowupLogCountAggregateOutputType = {
   spaceId: number
   formId: number
   ipHash: number
+  kind: number
   createdAt: number
   _all: number
 }
@@ -55,6 +58,7 @@ export type InquiryFollowupLogMinAggregateInputType = {
   spaceId?: true
   formId?: true
   ipHash?: true
+  kind?: true
   createdAt?: true
 }
 
@@ -63,6 +67,7 @@ export type InquiryFollowupLogMaxAggregateInputType = {
   spaceId?: true
   formId?: true
   ipHash?: true
+  kind?: true
   createdAt?: true
 }
 
@@ -71,6 +76,7 @@ export type InquiryFollowupLogCountAggregateInputType = {
   spaceId?: true
   formId?: true
   ipHash?: true
+  kind?: true
   createdAt?: true
   _all?: true
 }
@@ -152,6 +158,7 @@ export type InquiryFollowupLogGroupByOutputType = {
   spaceId: string
   formId: string
   ipHash: string
+  kind: string
   createdAt: Date
   _count: InquiryFollowupLogCountAggregateOutputType | null
   _min: InquiryFollowupLogMinAggregateOutputType | null
@@ -181,6 +188,7 @@ export type InquiryFollowupLogWhereInput = {
   spaceId?: Prisma.StringFilter<"InquiryFollowupLog"> | string
   formId?: Prisma.StringFilter<"InquiryFollowupLog"> | string
   ipHash?: Prisma.StringFilter<"InquiryFollowupLog"> | string
+  kind?: Prisma.StringFilter<"InquiryFollowupLog"> | string
   createdAt?: Prisma.DateTimeFilter<"InquiryFollowupLog"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   form?: Prisma.XOR<Prisma.InquiryFormScalarRelationFilter, Prisma.InquiryFormWhereInput>
@@ -191,6 +199,7 @@ export type InquiryFollowupLogOrderByWithRelationInput = {
   spaceId?: Prisma.SortOrder
   formId?: Prisma.SortOrder
   ipHash?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
   form?: Prisma.InquiryFormOrderByWithRelationInput
@@ -204,6 +213,7 @@ export type InquiryFollowupLogWhereUniqueInput = Prisma.AtLeast<{
   spaceId?: Prisma.StringFilter<"InquiryFollowupLog"> | string
   formId?: Prisma.StringFilter<"InquiryFollowupLog"> | string
   ipHash?: Prisma.StringFilter<"InquiryFollowupLog"> | string
+  kind?: Prisma.StringFilter<"InquiryFollowupLog"> | string
   createdAt?: Prisma.DateTimeFilter<"InquiryFollowupLog"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   form?: Prisma.XOR<Prisma.InquiryFormScalarRelationFilter, Prisma.InquiryFormWhereInput>
@@ -214,6 +224,7 @@ export type InquiryFollowupLogOrderByWithAggregationInput = {
   spaceId?: Prisma.SortOrder
   formId?: Prisma.SortOrder
   ipHash?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.InquiryFollowupLogCountOrderByAggregateInput
   _max?: Prisma.InquiryFollowupLogMaxOrderByAggregateInput
@@ -228,12 +239,14 @@ export type InquiryFollowupLogScalarWhereWithAggregatesInput = {
   spaceId?: Prisma.StringWithAggregatesFilter<"InquiryFollowupLog"> | string
   formId?: Prisma.StringWithAggregatesFilter<"InquiryFollowupLog"> | string
   ipHash?: Prisma.StringWithAggregatesFilter<"InquiryFollowupLog"> | string
+  kind?: Prisma.StringWithAggregatesFilter<"InquiryFollowupLog"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InquiryFollowupLog"> | Date | string
 }
 
 export type InquiryFollowupLogCreateInput = {
   id?: string
   ipHash: string
+  kind?: string
   createdAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryFollowupLogsInput
   form: Prisma.InquiryFormCreateNestedOneWithoutFollowupLogsInput
@@ -244,12 +257,14 @@ export type InquiryFollowupLogUncheckedCreateInput = {
   spaceId: string
   formId: string
   ipHash: string
+  kind?: string
   createdAt?: Date | string
 }
 
 export type InquiryFollowupLogUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFollowupLogsNestedInput
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutFollowupLogsNestedInput
@@ -260,6 +275,7 @@ export type InquiryFollowupLogUncheckedUpdateInput = {
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   formId?: Prisma.StringFieldUpdateOperationsInput | string
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -268,12 +284,14 @@ export type InquiryFollowupLogCreateManyInput = {
   spaceId: string
   formId: string
   ipHash: string
+  kind?: string
   createdAt?: Date | string
 }
 
 export type InquiryFollowupLogUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -282,6 +300,7 @@ export type InquiryFollowupLogUncheckedUpdateManyInput = {
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   formId?: Prisma.StringFieldUpdateOperationsInput | string
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -300,6 +319,7 @@ export type InquiryFollowupLogCountOrderByAggregateInput = {
   spaceId?: Prisma.SortOrder
   formId?: Prisma.SortOrder
   ipHash?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -308,6 +328,7 @@ export type InquiryFollowupLogMaxOrderByAggregateInput = {
   spaceId?: Prisma.SortOrder
   formId?: Prisma.SortOrder
   ipHash?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -316,6 +337,7 @@ export type InquiryFollowupLogMinOrderByAggregateInput = {
   spaceId?: Prisma.SortOrder
   formId?: Prisma.SortOrder
   ipHash?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -406,6 +428,7 @@ export type InquiryFollowupLogUncheckedUpdateManyWithoutFormNestedInput = {
 export type InquiryFollowupLogCreateWithoutSpaceInput = {
   id?: string
   ipHash: string
+  kind?: string
   createdAt?: Date | string
   form: Prisma.InquiryFormCreateNestedOneWithoutFollowupLogsInput
 }
@@ -414,6 +437,7 @@ export type InquiryFollowupLogUncheckedCreateWithoutSpaceInput = {
   id?: string
   formId: string
   ipHash: string
+  kind?: string
   createdAt?: Date | string
 }
 
@@ -451,12 +475,14 @@ export type InquiryFollowupLogScalarWhereInput = {
   spaceId?: Prisma.StringFilter<"InquiryFollowupLog"> | string
   formId?: Prisma.StringFilter<"InquiryFollowupLog"> | string
   ipHash?: Prisma.StringFilter<"InquiryFollowupLog"> | string
+  kind?: Prisma.StringFilter<"InquiryFollowupLog"> | string
   createdAt?: Prisma.DateTimeFilter<"InquiryFollowupLog"> | Date | string
 }
 
 export type InquiryFollowupLogCreateWithoutFormInput = {
   id?: string
   ipHash: string
+  kind?: string
   createdAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryFollowupLogsInput
 }
@@ -465,6 +491,7 @@ export type InquiryFollowupLogUncheckedCreateWithoutFormInput = {
   id?: string
   spaceId: string
   ipHash: string
+  kind?: string
   createdAt?: Date | string
 }
 
@@ -498,12 +525,14 @@ export type InquiryFollowupLogCreateManySpaceInput = {
   id?: string
   formId: string
   ipHash: string
+  kind?: string
   createdAt?: Date | string
 }
 
 export type InquiryFollowupLogUpdateWithoutSpaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutFollowupLogsNestedInput
 }
@@ -512,6 +541,7 @@ export type InquiryFollowupLogUncheckedUpdateWithoutSpaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   formId?: Prisma.StringFieldUpdateOperationsInput | string
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -519,6 +549,7 @@ export type InquiryFollowupLogUncheckedUpdateManyWithoutSpaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   formId?: Prisma.StringFieldUpdateOperationsInput | string
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -526,12 +557,14 @@ export type InquiryFollowupLogCreateManyFormInput = {
   id?: string
   spaceId: string
   ipHash: string
+  kind?: string
   createdAt?: Date | string
 }
 
 export type InquiryFollowupLogUpdateWithoutFormInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFollowupLogsNestedInput
 }
@@ -540,6 +573,7 @@ export type InquiryFollowupLogUncheckedUpdateWithoutFormInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -547,6 +581,7 @@ export type InquiryFollowupLogUncheckedUpdateManyWithoutFormInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -557,6 +592,7 @@ export type InquiryFollowupLogSelect<ExtArgs extends runtime.Types.Extensions.In
   spaceId?: boolean
   formId?: boolean
   ipHash?: boolean
+  kind?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
@@ -567,6 +603,7 @@ export type InquiryFollowupLogSelectCreateManyAndReturn<ExtArgs extends runtime.
   spaceId?: boolean
   formId?: boolean
   ipHash?: boolean
+  kind?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
@@ -577,6 +614,7 @@ export type InquiryFollowupLogSelectUpdateManyAndReturn<ExtArgs extends runtime.
   spaceId?: boolean
   formId?: boolean
   ipHash?: boolean
+  kind?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
@@ -587,10 +625,11 @@ export type InquiryFollowupLogSelectScalar = {
   spaceId?: boolean
   formId?: boolean
   ipHash?: boolean
+  kind?: boolean
   createdAt?: boolean
 }
 
-export type InquiryFollowupLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "ipHash" | "createdAt", ExtArgs["result"]["inquiryFollowupLog"]>
+export type InquiryFollowupLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "ipHash" | "kind" | "createdAt", ExtArgs["result"]["inquiryFollowupLog"]>
 export type InquiryFollowupLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
@@ -615,6 +654,7 @@ export type $InquiryFollowupLogPayload<ExtArgs extends runtime.Types.Extensions.
     spaceId: string
     formId: string
     ipHash: string
+    kind: string
     createdAt: Date
   }, ExtArgs["result"]["inquiryFollowupLog"]>
   composites: {}
@@ -1045,6 +1085,7 @@ export interface InquiryFollowupLogFieldRefs {
   readonly spaceId: Prisma.FieldRef<"InquiryFollowupLog", 'String'>
   readonly formId: Prisma.FieldRef<"InquiryFollowupLog", 'String'>
   readonly ipHash: Prisma.FieldRef<"InquiryFollowupLog", 'String'>
+  readonly kind: Prisma.FieldRef<"InquiryFollowupLog", 'String'>
   readonly createdAt: Prisma.FieldRef<"InquiryFollowupLog", 'DateTime'>
 }
     

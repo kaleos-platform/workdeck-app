@@ -977,6 +977,11 @@ export type InquiryBrandSetting = Prisma.InquiryBrandSettingModel
  */
 export type InquiryFollowupLog = Prisma.InquiryFollowupLogModel
 /**
+ * Model InquiryChatDailyStat
+ * 
+ */
+export type InquiryChatDailyStat = Prisma.InquiryChatDailyStatModel
+/**
  * Model InquiryMailbox
  * 
  */

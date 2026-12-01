@@ -238,6 +238,7 @@ export const ModelName = {
   InquirySettings: 'InquirySettings',
   InquiryBrandSetting: 'InquiryBrandSetting',
   InquiryFollowupLog: 'InquiryFollowupLog',
+  InquiryChatDailyStat: 'InquiryChatDailyStat',
   InquiryMailbox: 'InquiryMailbox',
   InquiryConversation: 'InquiryConversation',
   InquiryMessage: 'InquiryMessage',
@@ -3441,6 +3442,7 @@ export const InquiryBrandSettingScalarFieldEnum = {
   requiredInfo: 'requiredInfo',
   replyTemplateMd: 'replyTemplateMd',
   signatureMd: 'signatureMd',
+  publicFaqMd: 'publicFaqMd',
   mailboxId: 'mailboxId',
   slackChannelId: 'slackChannelId',
   createdAt: 'createdAt',
@@ -3455,10 +3457,25 @@ export const InquiryFollowupLogScalarFieldEnum = {
   spaceId: 'spaceId',
   formId: 'formId',
   ipHash: 'ipHash',
+  kind: 'kind',
   createdAt: 'createdAt'
 } as const
 
 export type InquiryFollowupLogScalarFieldEnum = (typeof InquiryFollowupLogScalarFieldEnum)[keyof typeof InquiryFollowupLogScalarFieldEnum]
+
+
+export const InquiryChatDailyStatScalarFieldEnum = {
+  id: 'id',
+  formId: 'formId',
+  spaceId: 'spaceId',
+  day: 'day',
+  faqAnswered: 'faqAnswered',
+  resolved: 'resolved',
+  intakeStarted: 'intakeStarted',
+  submitted: 'submitted'
+} as const
+
+export type InquiryChatDailyStatScalarFieldEnum = (typeof InquiryChatDailyStatScalarFieldEnum)[keyof typeof InquiryChatDailyStatScalarFieldEnum]
 
 
 export const InquiryMailboxScalarFieldEnum = {

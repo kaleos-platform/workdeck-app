@@ -242,6 +242,7 @@ export type SpaceWhereInput = {
   inquirySettings?: Prisma.XOR<Prisma.InquirySettingsNullableScalarRelationFilter, Prisma.InquirySettingsWhereInput> | null
   inquiryBrandSettings?: Prisma.InquiryBrandSettingListRelationFilter
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogListRelationFilter
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatListRelationFilter
   inquiryMailboxes?: Prisma.InquiryMailboxListRelationFilter
   inquiryConversations?: Prisma.InquiryConversationListRelationFilter
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneListRelationFilter
@@ -368,6 +369,7 @@ export type SpaceOrderByWithRelationInput = {
   inquirySettings?: Prisma.InquirySettingsOrderByWithRelationInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingOrderByRelationAggregateInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogOrderByRelationAggregateInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatOrderByRelationAggregateInput
   inquiryMailboxes?: Prisma.InquiryMailboxOrderByRelationAggregateInput
   inquiryConversations?: Prisma.InquiryConversationOrderByRelationAggregateInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneOrderByRelationAggregateInput
@@ -497,6 +499,7 @@ export type SpaceWhereUniqueInput = Prisma.AtLeast<{
   inquirySettings?: Prisma.XOR<Prisma.InquirySettingsNullableScalarRelationFilter, Prisma.InquirySettingsWhereInput> | null
   inquiryBrandSettings?: Prisma.InquiryBrandSettingListRelationFilter
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogListRelationFilter
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatListRelationFilter
   inquiryMailboxes?: Prisma.InquiryMailboxListRelationFilter
   inquiryConversations?: Prisma.InquiryConversationListRelationFilter
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneListRelationFilter
@@ -651,6 +654,7 @@ export type SpaceCreateInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -777,6 +781,7 @@ export type SpaceUncheckedCreateInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -903,6 +908,7 @@ export type SpaceUpdateInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -1029,6 +1035,7 @@ export type SpaceUncheckedUpdateInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -2797,6 +2804,20 @@ export type SpaceUpdateOneRequiredWithoutInquiryFollowupLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutInquiryFollowupLogsInput, Prisma.SpaceUpdateWithoutInquiryFollowupLogsInput>, Prisma.SpaceUncheckedUpdateWithoutInquiryFollowupLogsInput>
 }
 
+export type SpaceCreateNestedOneWithoutInquiryChatDailyStatsInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutInquiryChatDailyStatsInput, Prisma.SpaceUncheckedCreateWithoutInquiryChatDailyStatsInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutInquiryChatDailyStatsInput
+  connect?: Prisma.SpaceWhereUniqueInput
+}
+
+export type SpaceUpdateOneRequiredWithoutInquiryChatDailyStatsNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutInquiryChatDailyStatsInput, Prisma.SpaceUncheckedCreateWithoutInquiryChatDailyStatsInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutInquiryChatDailyStatsInput
+  upsert?: Prisma.SpaceUpsertWithoutInquiryChatDailyStatsInput
+  connect?: Prisma.SpaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutInquiryChatDailyStatsInput, Prisma.SpaceUpdateWithoutInquiryChatDailyStatsInput>, Prisma.SpaceUncheckedUpdateWithoutInquiryChatDailyStatsInput>
+}
+
 export type SpaceCreateNestedOneWithoutInquiryMailboxesInput = {
   create?: Prisma.XOR<Prisma.SpaceCreateWithoutInquiryMailboxesInput, Prisma.SpaceUncheckedCreateWithoutInquiryMailboxesInput>
   connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutInquiryMailboxesInput
@@ -2871,6 +2892,7 @@ export type SpaceCreateWithoutWorkspaceInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -2996,6 +3018,7 @@ export type SpaceUncheckedCreateWithoutWorkspaceInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -3137,6 +3160,7 @@ export type SpaceUpdateWithoutWorkspaceInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -3262,6 +3286,7 @@ export type SpaceUncheckedUpdateWithoutWorkspaceInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -3386,6 +3411,7 @@ export type SpaceCreateWithoutMembersInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -3511,6 +3537,7 @@ export type SpaceUncheckedCreateWithoutMembersInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -3652,6 +3679,7 @@ export type SpaceUpdateWithoutMembersInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -3777,6 +3805,7 @@ export type SpaceUncheckedUpdateWithoutMembersInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -3902,6 +3931,7 @@ export type SpaceCreateWithoutInvitationsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -4027,6 +4057,7 @@ export type SpaceUncheckedCreateWithoutInvitationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -4168,6 +4199,7 @@ export type SpaceUpdateWithoutInvitationsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -4293,6 +4325,7 @@ export type SpaceUncheckedUpdateWithoutInvitationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -4419,6 +4452,7 @@ export type SpaceCreateWithoutAgentPendingActionsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -4544,6 +4578,7 @@ export type SpaceUncheckedCreateWithoutAgentPendingActionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -4685,6 +4720,7 @@ export type SpaceUpdateWithoutAgentPendingActionsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -4810,6 +4846,7 @@ export type SpaceUncheckedUpdateWithoutAgentPendingActionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -4935,6 +4972,7 @@ export type SpaceCreateWithoutBrowserWriteJobsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -5060,6 +5098,7 @@ export type SpaceUncheckedCreateWithoutBrowserWriteJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -5201,6 +5240,7 @@ export type SpaceUpdateWithoutBrowserWriteJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -5326,6 +5366,7 @@ export type SpaceUncheckedUpdateWithoutBrowserWriteJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -5451,6 +5492,7 @@ export type SpaceCreateWithoutAgentToggleInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -5576,6 +5618,7 @@ export type SpaceUncheckedCreateWithoutAgentToggleInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -5717,6 +5760,7 @@ export type SpaceUpdateWithoutAgentToggleInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -5842,6 +5886,7 @@ export type SpaceUncheckedUpdateWithoutAgentToggleInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -5967,6 +6012,7 @@ export type SpaceCreateWithoutAgentsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -6092,6 +6138,7 @@ export type SpaceUncheckedCreateWithoutAgentsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -6233,6 +6280,7 @@ export type SpaceUpdateWithoutAgentsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -6358,6 +6406,7 @@ export type SpaceUncheckedUpdateWithoutAgentsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -6483,6 +6532,7 @@ export type SpaceCreateWithoutToolAuditLogsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -6608,6 +6658,7 @@ export type SpaceUncheckedCreateWithoutToolAuditLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -6749,6 +6800,7 @@ export type SpaceUpdateWithoutToolAuditLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -6874,6 +6926,7 @@ export type SpaceUncheckedUpdateWithoutToolAuditLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -6999,6 +7052,7 @@ export type SpaceCreateWithoutUsageEventsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -7124,6 +7178,7 @@ export type SpaceUncheckedCreateWithoutUsageEventsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -7265,6 +7320,7 @@ export type SpaceUpdateWithoutUsageEventsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -7390,6 +7446,7 @@ export type SpaceUncheckedUpdateWithoutUsageEventsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -7515,6 +7572,7 @@ export type SpaceCreateWithoutSpaceCredentialsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -7640,6 +7698,7 @@ export type SpaceUncheckedCreateWithoutSpaceCredentialsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -7781,6 +7840,7 @@ export type SpaceUpdateWithoutSpaceCredentialsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -7906,6 +7966,7 @@ export type SpaceUncheckedUpdateWithoutSpaceCredentialsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -8031,6 +8092,7 @@ export type SpaceCreateWithoutSpaceSecretsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -8156,6 +8218,7 @@ export type SpaceUncheckedCreateWithoutSpaceSecretsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -8297,6 +8360,7 @@ export type SpaceUpdateWithoutSpaceSecretsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -8422,6 +8486,7 @@ export type SpaceUncheckedUpdateWithoutSpaceSecretsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -8547,6 +8612,7 @@ export type SpaceCreateWithoutAgentLlmUsagesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -8672,6 +8738,7 @@ export type SpaceUncheckedCreateWithoutAgentLlmUsagesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -8813,6 +8880,7 @@ export type SpaceUpdateWithoutAgentLlmUsagesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -8938,6 +9006,7 @@ export type SpaceUncheckedUpdateWithoutAgentLlmUsagesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -9063,6 +9132,7 @@ export type SpaceCreateWithoutSlackInstallationInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -9188,6 +9258,7 @@ export type SpaceUncheckedCreateWithoutSlackInstallationInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -9329,6 +9400,7 @@ export type SpaceUpdateWithoutSlackInstallationInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -9454,6 +9526,7 @@ export type SpaceUncheckedUpdateWithoutSlackInstallationInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -9578,6 +9651,7 @@ export type SpaceCreateWithoutDeckInstancesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -9703,6 +9777,7 @@ export type SpaceUncheckedCreateWithoutDeckInstancesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -9844,6 +9919,7 @@ export type SpaceUpdateWithoutDeckInstancesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -9969,6 +10045,7 @@ export type SpaceUncheckedUpdateWithoutDeckInstancesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -10095,6 +10172,7 @@ export type SpaceCreateWithoutCoupangProductItemsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -10220,6 +10298,7 @@ export type SpaceUncheckedCreateWithoutCoupangProductItemsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -10361,6 +10440,7 @@ export type SpaceUpdateWithoutCoupangProductItemsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -10486,6 +10566,7 @@ export type SpaceUncheckedUpdateWithoutCoupangProductItemsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -10611,6 +10692,7 @@ export type SpaceCreateWithoutCoupangWriteJobsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -10736,6 +10818,7 @@ export type SpaceUncheckedCreateWithoutCoupangWriteJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -10877,6 +10960,7 @@ export type SpaceUpdateWithoutCoupangWriteJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -11002,6 +11086,7 @@ export type SpaceUncheckedUpdateWithoutCoupangWriteJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -11127,6 +11212,7 @@ export type SpaceCreateWithoutInvProductGroupsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -11252,6 +11338,7 @@ export type SpaceUncheckedCreateWithoutInvProductGroupsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -11393,6 +11480,7 @@ export type SpaceUpdateWithoutInvProductGroupsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -11518,6 +11606,7 @@ export type SpaceUncheckedUpdateWithoutInvProductGroupsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -11643,6 +11732,7 @@ export type SpaceCreateWithoutInvProductsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -11768,6 +11858,7 @@ export type SpaceUncheckedCreateWithoutInvProductsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -11909,6 +12000,7 @@ export type SpaceUpdateWithoutInvProductsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -12034,6 +12126,7 @@ export type SpaceUncheckedUpdateWithoutInvProductsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -12159,6 +12252,7 @@ export type SpaceCreateWithoutAdCampaignProductMapsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -12284,6 +12378,7 @@ export type SpaceUncheckedCreateWithoutAdCampaignProductMapsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -12425,6 +12520,7 @@ export type SpaceUpdateWithoutAdCampaignProductMapsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -12550,6 +12646,7 @@ export type SpaceUncheckedUpdateWithoutAdCampaignProductMapsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -12675,6 +12772,7 @@ export type SpaceCreateWithoutProductExtractionJobsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -12800,6 +12898,7 @@ export type SpaceUncheckedCreateWithoutProductExtractionJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -12941,6 +13040,7 @@ export type SpaceUpdateWithoutProductExtractionJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -13066,6 +13166,7 @@ export type SpaceUncheckedUpdateWithoutProductExtractionJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -13191,6 +13292,7 @@ export type SpaceCreateWithoutInvLocationsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -13316,6 +13418,7 @@ export type SpaceUncheckedCreateWithoutInvLocationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -13457,6 +13560,7 @@ export type SpaceUpdateWithoutInvLocationsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -13582,6 +13686,7 @@ export type SpaceUncheckedUpdateWithoutInvLocationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -13707,6 +13812,7 @@ export type SpaceCreateWithoutInvMovementsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -13832,6 +13938,7 @@ export type SpaceUncheckedCreateWithoutInvMovementsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -13973,6 +14080,7 @@ export type SpaceUpdateWithoutInvMovementsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -14098,6 +14206,7 @@ export type SpaceUncheckedUpdateWithoutInvMovementsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -14223,6 +14332,7 @@ export type SpaceCreateWithoutInvStockLevelsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -14348,6 +14458,7 @@ export type SpaceUncheckedCreateWithoutInvStockLevelsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -14489,6 +14600,7 @@ export type SpaceUpdateWithoutInvStockLevelsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -14614,6 +14726,7 @@ export type SpaceUncheckedUpdateWithoutInvStockLevelsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -14739,6 +14852,7 @@ export type SpaceCreateWithoutInvImportHistoriesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -14864,6 +14978,7 @@ export type SpaceUncheckedCreateWithoutInvImportHistoriesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -15005,6 +15120,7 @@ export type SpaceUpdateWithoutInvImportHistoriesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -15130,6 +15246,7 @@ export type SpaceUncheckedUpdateWithoutInvImportHistoriesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -15255,6 +15372,7 @@ export type SpaceCreateWithoutInvReconciliationsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -15380,6 +15498,7 @@ export type SpaceUncheckedCreateWithoutInvReconciliationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -15521,6 +15640,7 @@ export type SpaceUpdateWithoutInvReconciliationsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -15646,6 +15766,7 @@ export type SpaceUncheckedUpdateWithoutInvReconciliationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -15771,6 +15892,7 @@ export type SpaceCreateWithoutInvLocationMappingsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -15896,6 +16018,7 @@ export type SpaceUncheckedCreateWithoutInvLocationMappingsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -16037,6 +16160,7 @@ export type SpaceUpdateWithoutInvLocationMappingsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -16162,6 +16286,7 @@ export type SpaceUncheckedUpdateWithoutInvLocationMappingsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -16287,6 +16412,7 @@ export type SpaceCreateWithoutInvReconExcludedCodesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -16412,6 +16538,7 @@ export type SpaceUncheckedCreateWithoutInvReconExcludedCodesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -16553,6 +16680,7 @@ export type SpaceUpdateWithoutInvReconExcludedCodesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -16678,6 +16806,7 @@ export type SpaceUncheckedUpdateWithoutInvReconExcludedCodesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -16803,6 +16932,7 @@ export type SpaceCreateWithoutInvSettingsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -16928,6 +17058,7 @@ export type SpaceUncheckedCreateWithoutInvSettingsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -17069,6 +17200,7 @@ export type SpaceUpdateWithoutInvSettingsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -17194,6 +17326,7 @@ export type SpaceUncheckedUpdateWithoutInvSettingsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -17319,6 +17452,7 @@ export type SpaceCreateWithoutDelShippingMethodsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -17444,6 +17578,7 @@ export type SpaceUncheckedCreateWithoutDelShippingMethodsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -17585,6 +17720,7 @@ export type SpaceUpdateWithoutDelShippingMethodsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -17710,6 +17846,7 @@ export type SpaceUncheckedUpdateWithoutDelShippingMethodsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -17835,6 +17972,7 @@ export type SpaceCreateWithoutDelShippingMethodLabelsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -17960,6 +18098,7 @@ export type SpaceUncheckedCreateWithoutDelShippingMethodLabelsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -18101,6 +18240,7 @@ export type SpaceUpdateWithoutDelShippingMethodLabelsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -18226,6 +18366,7 @@ export type SpaceUncheckedUpdateWithoutDelShippingMethodLabelsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -18351,6 +18492,7 @@ export type SpaceCreateWithoutDelBatchesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -18476,6 +18618,7 @@ export type SpaceUncheckedCreateWithoutDelBatchesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -18617,6 +18760,7 @@ export type SpaceUpdateWithoutDelBatchesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -18742,6 +18886,7 @@ export type SpaceUncheckedUpdateWithoutDelBatchesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -18867,6 +19012,7 @@ export type SpaceCreateWithoutDelOrdersInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -18992,6 +19138,7 @@ export type SpaceUncheckedCreateWithoutDelOrdersInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -19133,6 +19280,7 @@ export type SpaceUpdateWithoutDelOrdersInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -19258,6 +19406,7 @@ export type SpaceUncheckedUpdateWithoutDelOrdersInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -19383,6 +19532,7 @@ export type SpaceCreateWithoutChannelProductAliasesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -19508,6 +19658,7 @@ export type SpaceUncheckedCreateWithoutChannelProductAliasesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -19649,6 +19800,7 @@ export type SpaceUpdateWithoutChannelProductAliasesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -19774,6 +19926,7 @@ export type SpaceUncheckedUpdateWithoutChannelProductAliasesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -19899,6 +20052,7 @@ export type SpaceCreateWithoutDelColumnMappingPresetsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -20024,6 +20178,7 @@ export type SpaceUncheckedCreateWithoutDelColumnMappingPresetsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -20165,6 +20320,7 @@ export type SpaceUpdateWithoutDelColumnMappingPresetsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -20290,6 +20446,7 @@ export type SpaceUncheckedUpdateWithoutDelColumnMappingPresetsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -20415,6 +20572,7 @@ export type SpaceCreateWithoutDelIntegrationHistoriesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -20540,6 +20698,7 @@ export type SpaceUncheckedCreateWithoutDelIntegrationHistoriesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -20681,6 +20840,7 @@ export type SpaceUpdateWithoutDelIntegrationHistoriesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -20806,6 +20966,7 @@ export type SpaceUncheckedUpdateWithoutDelIntegrationHistoriesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -20931,6 +21092,7 @@ export type SpaceCreateWithoutBrandsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -21056,6 +21218,7 @@ export type SpaceUncheckedCreateWithoutBrandsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -21197,6 +21360,7 @@ export type SpaceUpdateWithoutBrandsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -21322,6 +21486,7 @@ export type SpaceUncheckedUpdateWithoutBrandsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -21447,6 +21612,7 @@ export type SpaceCreateWithoutChannelTypeDefsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -21572,6 +21738,7 @@ export type SpaceUncheckedCreateWithoutChannelTypeDefsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -21713,6 +21880,7 @@ export type SpaceUpdateWithoutChannelTypeDefsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -21838,6 +22006,7 @@ export type SpaceUncheckedUpdateWithoutChannelTypeDefsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -21963,6 +22132,7 @@ export type SpaceCreateWithoutChannelsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -22088,6 +22258,7 @@ export type SpaceUncheckedCreateWithoutChannelsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -22229,6 +22400,7 @@ export type SpaceUpdateWithoutChannelsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -22354,6 +22526,7 @@ export type SpaceUncheckedUpdateWithoutChannelsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -22479,6 +22652,7 @@ export type SpaceCreateWithoutProductionRunsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -22604,6 +22778,7 @@ export type SpaceUncheckedCreateWithoutProductionRunsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -22745,6 +22920,7 @@ export type SpaceUpdateWithoutProductionRunsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -22870,6 +23046,7 @@ export type SpaceUncheckedUpdateWithoutProductionRunsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -22995,6 +23172,7 @@ export type SpaceCreateWithoutPricingScenariosInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -23120,6 +23298,7 @@ export type SpaceUncheckedCreateWithoutPricingScenariosInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -23261,6 +23440,7 @@ export type SpaceUpdateWithoutPricingScenariosInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -23386,6 +23566,7 @@ export type SpaceUncheckedUpdateWithoutPricingScenariosInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -23511,6 +23692,7 @@ export type SpaceCreateWithoutProductPricingSettingsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -23636,6 +23818,7 @@ export type SpaceUncheckedCreateWithoutProductPricingSettingsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -23777,6 +23960,7 @@ export type SpaceUpdateWithoutProductPricingSettingsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -23902,6 +24086,7 @@ export type SpaceUncheckedUpdateWithoutProductPricingSettingsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -24027,6 +24212,7 @@ export type SpaceCreateWithoutOptionCodeAliasesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -24152,6 +24338,7 @@ export type SpaceUncheckedCreateWithoutOptionCodeAliasesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -24293,6 +24480,7 @@ export type SpaceUpdateWithoutOptionCodeAliasesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -24418,6 +24606,7 @@ export type SpaceUncheckedUpdateWithoutOptionCodeAliasesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -24543,6 +24732,7 @@ export type SpaceCreateWithoutAtomicWordsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -24668,6 +24858,7 @@ export type SpaceUncheckedCreateWithoutAtomicWordsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -24809,6 +25000,7 @@ export type SpaceUpdateWithoutAtomicWordsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -24934,6 +25126,7 @@ export type SpaceUncheckedUpdateWithoutAtomicWordsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -25059,6 +25252,7 @@ export type SpaceCreateWithoutProductListingsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -25184,6 +25378,7 @@ export type SpaceUncheckedCreateWithoutProductListingsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -25325,6 +25520,7 @@ export type SpaceUpdateWithoutProductListingsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -25450,6 +25646,7 @@ export type SpaceUncheckedUpdateWithoutProductListingsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -25575,6 +25772,7 @@ export type SpaceCreateWithoutChannelStockMovementsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -25700,6 +25898,7 @@ export type SpaceUncheckedCreateWithoutChannelStockMovementsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -25841,6 +26040,7 @@ export type SpaceUpdateWithoutChannelStockMovementsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -25966,6 +26166,7 @@ export type SpaceUncheckedUpdateWithoutChannelStockMovementsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -26091,6 +26292,7 @@ export type SpaceCreateWithoutChannelProductsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -26216,6 +26418,7 @@ export type SpaceUncheckedCreateWithoutChannelProductsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -26357,6 +26560,7 @@ export type SpaceUpdateWithoutChannelProductsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -26482,6 +26686,7 @@ export type SpaceUncheckedUpdateWithoutChannelProductsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -26607,6 +26812,7 @@ export type SpaceCreateWithoutKeywordMastersInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -26732,6 +26938,7 @@ export type SpaceUncheckedCreateWithoutKeywordMastersInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -26873,6 +27080,7 @@ export type SpaceUpdateWithoutKeywordMastersInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -26998,6 +27206,7 @@ export type SpaceUncheckedUpdateWithoutKeywordMastersInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -27123,6 +27332,7 @@ export type SpaceCreateWithoutChannelKeywordRulesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -27248,6 +27458,7 @@ export type SpaceUncheckedCreateWithoutChannelKeywordRulesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -27389,6 +27600,7 @@ export type SpaceUpdateWithoutChannelKeywordRulesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -27514,6 +27726,7 @@ export type SpaceUncheckedUpdateWithoutChannelKeywordRulesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -27639,6 +27852,7 @@ export type SpaceCreateWithoutKeywordChangeLogsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -27764,6 +27978,7 @@ export type SpaceUncheckedCreateWithoutKeywordChangeLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -27905,6 +28120,7 @@ export type SpaceUpdateWithoutKeywordChangeLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -28030,6 +28246,7 @@ export type SpaceUncheckedUpdateWithoutKeywordChangeLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -28155,6 +28372,7 @@ export type SpaceCreateWithoutProductsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -28280,6 +28498,7 @@ export type SpaceUncheckedCreateWithoutProductsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -28421,6 +28640,7 @@ export type SpaceUpdateWithoutProductsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -28546,6 +28766,7 @@ export type SpaceUncheckedUpdateWithoutProductsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -28671,6 +28892,7 @@ export type SpaceCreateWithoutPersonasInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -28796,6 +29018,7 @@ export type SpaceUncheckedCreateWithoutPersonasInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -28937,6 +29160,7 @@ export type SpaceUpdateWithoutPersonasInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -29062,6 +29286,7 @@ export type SpaceUncheckedUpdateWithoutPersonasInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -29187,6 +29412,7 @@ export type SpaceCreateWithoutBrandProfilesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -29312,6 +29538,7 @@ export type SpaceUncheckedCreateWithoutBrandProfilesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -29453,6 +29680,7 @@ export type SpaceUpdateWithoutBrandProfilesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -29578,6 +29806,7 @@ export type SpaceUncheckedUpdateWithoutBrandProfilesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -29703,6 +29932,7 @@ export type SpaceCreateWithoutSalesContentOnboardingInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -29828,6 +30058,7 @@ export type SpaceUncheckedCreateWithoutSalesContentOnboardingInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -29969,6 +30200,7 @@ export type SpaceUpdateWithoutSalesContentOnboardingInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -30094,6 +30326,7 @@ export type SpaceUncheckedUpdateWithoutSalesContentOnboardingInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -30219,6 +30452,7 @@ export type SpaceCreateWithoutScOnboardingResourcesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -30344,6 +30578,7 @@ export type SpaceUncheckedCreateWithoutScOnboardingResourcesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -30485,6 +30720,7 @@ export type SpaceUpdateWithoutScOnboardingResourcesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -30610,6 +30846,7 @@ export type SpaceUncheckedUpdateWithoutScOnboardingResourcesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -30735,6 +30972,7 @@ export type SpaceCreateWithoutAiSettingInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -30860,6 +31098,7 @@ export type SpaceUncheckedCreateWithoutAiSettingInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -31001,6 +31240,7 @@ export type SpaceUpdateWithoutAiSettingInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -31126,6 +31366,7 @@ export type SpaceUncheckedUpdateWithoutAiSettingInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -31251,6 +31492,7 @@ export type SpaceCreateWithoutWorkspaceAiCreditsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -31376,6 +31618,7 @@ export type SpaceUncheckedCreateWithoutWorkspaceAiCreditsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -31517,6 +31760,7 @@ export type SpaceUpdateWithoutWorkspaceAiCreditsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -31642,6 +31886,7 @@ export type SpaceUncheckedUpdateWithoutWorkspaceAiCreditsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -31767,6 +32012,7 @@ export type SpaceCreateWithoutImageGenerationLogsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -31892,6 +32138,7 @@ export type SpaceUncheckedCreateWithoutImageGenerationLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -32033,6 +32280,7 @@ export type SpaceUpdateWithoutImageGenerationLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -32158,6 +32406,7 @@ export type SpaceUncheckedUpdateWithoutImageGenerationLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -32283,6 +32532,7 @@ export type SpaceCreateWithoutTextGenerationLogsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -32408,6 +32658,7 @@ export type SpaceUncheckedCreateWithoutTextGenerationLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -32549,6 +32800,7 @@ export type SpaceUpdateWithoutTextGenerationLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -32674,6 +32926,7 @@ export type SpaceUncheckedUpdateWithoutTextGenerationLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -32799,6 +33052,7 @@ export type SpaceCreateWithoutTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -32924,6 +33178,7 @@ export type SpaceUncheckedCreateWithoutTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -33065,6 +33320,7 @@ export type SpaceUpdateWithoutTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -33190,6 +33446,7 @@ export type SpaceUncheckedUpdateWithoutTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -33315,6 +33572,7 @@ export type SpaceCreateWithoutSalesContentChannelsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -33440,6 +33698,7 @@ export type SpaceUncheckedCreateWithoutSalesContentChannelsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -33581,6 +33840,7 @@ export type SpaceUpdateWithoutSalesContentChannelsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -33706,6 +33966,7 @@ export type SpaceUncheckedUpdateWithoutSalesContentChannelsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -33831,6 +34092,7 @@ export type SpaceCreateWithoutContentsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -33956,6 +34218,7 @@ export type SpaceUncheckedCreateWithoutContentsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -34097,6 +34360,7 @@ export type SpaceUpdateWithoutContentsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -34222,6 +34486,7 @@ export type SpaceUncheckedUpdateWithoutContentsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -34347,6 +34612,7 @@ export type SpaceCreateWithoutContentDeploymentsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -34472,6 +34738,7 @@ export type SpaceUncheckedCreateWithoutContentDeploymentsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -34613,6 +34880,7 @@ export type SpaceUpdateWithoutContentDeploymentsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -34738,6 +35006,7 @@ export type SpaceUncheckedUpdateWithoutContentDeploymentsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -34863,6 +35132,7 @@ export type SpaceCreateWithoutContentClickEventsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -34988,6 +35258,7 @@ export type SpaceUncheckedCreateWithoutContentClickEventsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -35129,6 +35400,7 @@ export type SpaceUpdateWithoutContentClickEventsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -35254,6 +35526,7 @@ export type SpaceUncheckedUpdateWithoutContentClickEventsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -35379,6 +35652,7 @@ export type SpaceCreateWithoutChannelCredentialsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -35504,6 +35778,7 @@ export type SpaceUncheckedCreateWithoutChannelCredentialsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -35645,6 +35920,7 @@ export type SpaceUpdateWithoutChannelCredentialsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -35770,6 +36046,7 @@ export type SpaceUncheckedUpdateWithoutChannelCredentialsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -35895,6 +36172,7 @@ export type SpaceCreateWithoutDeploymentMetricsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -36020,6 +36298,7 @@ export type SpaceUncheckedCreateWithoutDeploymentMetricsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -36161,6 +36440,7 @@ export type SpaceUpdateWithoutDeploymentMetricsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -36286,6 +36566,7 @@ export type SpaceUncheckedUpdateWithoutDeploymentMetricsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -36411,6 +36692,7 @@ export type SpaceCreateWithoutSalesContentJobsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -36536,6 +36818,7 @@ export type SpaceUncheckedCreateWithoutSalesContentJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -36677,6 +36960,7 @@ export type SpaceUpdateWithoutSalesContentJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -36802,6 +37086,7 @@ export type SpaceUncheckedUpdateWithoutSalesContentJobsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -36927,6 +37212,7 @@ export type SpaceCreateWithoutContentVersionsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -37052,6 +37338,7 @@ export type SpaceUncheckedCreateWithoutContentVersionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -37193,6 +37480,7 @@ export type SpaceUpdateWithoutContentVersionsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -37318,6 +37606,7 @@ export type SpaceUncheckedUpdateWithoutContentVersionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -37443,6 +37732,7 @@ export type SpaceCreateWithoutContentAssetsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -37568,6 +37858,7 @@ export type SpaceUncheckedCreateWithoutContentAssetsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -37709,6 +38000,7 @@ export type SpaceUpdateWithoutContentAssetsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -37834,6 +38126,7 @@ export type SpaceUncheckedUpdateWithoutContentAssetsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -37959,6 +38252,7 @@ export type SpaceCreateWithoutIdeationsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -38084,6 +38378,7 @@ export type SpaceUncheckedCreateWithoutIdeationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -38225,6 +38520,7 @@ export type SpaceUpdateWithoutIdeationsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -38350,6 +38646,7 @@ export type SpaceUncheckedUpdateWithoutIdeationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -38475,6 +38772,7 @@ export type SpaceCreateWithoutImprovementRulesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -38600,6 +38898,7 @@ export type SpaceUncheckedCreateWithoutImprovementRulesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -38741,6 +39040,7 @@ export type SpaceUpdateWithoutImprovementRulesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -38866,6 +39166,7 @@ export type SpaceUncheckedUpdateWithoutImprovementRulesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -38991,6 +39292,7 @@ export type SpaceCreateWithoutReorderPlansInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -39116,6 +39418,7 @@ export type SpaceUncheckedCreateWithoutReorderPlansInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -39257,6 +39560,7 @@ export type SpaceUpdateWithoutReorderPlansInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -39382,6 +39686,7 @@ export type SpaceUncheckedUpdateWithoutReorderPlansInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -39507,6 +39812,7 @@ export type SpaceCreateWithoutFinAccountsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -39632,6 +39938,7 @@ export type SpaceUncheckedCreateWithoutFinAccountsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -39773,6 +40080,7 @@ export type SpaceUpdateWithoutFinAccountsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -39898,6 +40206,7 @@ export type SpaceUncheckedUpdateWithoutFinAccountsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -40023,6 +40332,7 @@ export type SpaceCreateWithoutFinLiabilitiesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -40148,6 +40458,7 @@ export type SpaceUncheckedCreateWithoutFinLiabilitiesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -40289,6 +40600,7 @@ export type SpaceUpdateWithoutFinLiabilitiesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -40414,6 +40726,7 @@ export type SpaceUncheckedUpdateWithoutFinLiabilitiesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -40539,6 +40852,7 @@ export type SpaceCreateWithoutFinCategoriesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -40664,6 +40978,7 @@ export type SpaceUncheckedCreateWithoutFinCategoriesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -40805,6 +41120,7 @@ export type SpaceUpdateWithoutFinCategoriesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -40930,6 +41246,7 @@ export type SpaceUncheckedUpdateWithoutFinCategoriesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -41055,6 +41372,7 @@ export type SpaceCreateWithoutFinClassRulesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -41180,6 +41498,7 @@ export type SpaceUncheckedCreateWithoutFinClassRulesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -41321,6 +41640,7 @@ export type SpaceUpdateWithoutFinClassRulesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -41446,6 +41766,7 @@ export type SpaceUncheckedUpdateWithoutFinClassRulesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -41571,6 +41892,7 @@ export type SpaceCreateWithoutFinMappingPresetsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -41696,6 +42018,7 @@ export type SpaceUncheckedCreateWithoutFinMappingPresetsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -41837,6 +42160,7 @@ export type SpaceUpdateWithoutFinMappingPresetsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -41962,6 +42286,7 @@ export type SpaceUncheckedUpdateWithoutFinMappingPresetsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -42087,6 +42412,7 @@ export type SpaceCreateWithoutFinImportsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -42212,6 +42538,7 @@ export type SpaceUncheckedCreateWithoutFinImportsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -42353,6 +42680,7 @@ export type SpaceUpdateWithoutFinImportsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -42478,6 +42806,7 @@ export type SpaceUncheckedUpdateWithoutFinImportsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -42603,6 +42932,7 @@ export type SpaceCreateWithoutFinStagedRowsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -42728,6 +43058,7 @@ export type SpaceUncheckedCreateWithoutFinStagedRowsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -42869,6 +43200,7 @@ export type SpaceUpdateWithoutFinStagedRowsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -42994,6 +43326,7 @@ export type SpaceUncheckedUpdateWithoutFinStagedRowsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -43119,6 +43452,7 @@ export type SpaceCreateWithoutFinTransactionsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -43244,6 +43578,7 @@ export type SpaceUncheckedCreateWithoutFinTransactionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -43385,6 +43720,7 @@ export type SpaceUpdateWithoutFinTransactionsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -43510,6 +43846,7 @@ export type SpaceUncheckedUpdateWithoutFinTransactionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -43635,6 +43972,7 @@ export type SpaceCreateWithoutFinBalanceSnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -43760,6 +44098,7 @@ export type SpaceUncheckedCreateWithoutFinBalanceSnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -43901,6 +44240,7 @@ export type SpaceUpdateWithoutFinBalanceSnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -44026,6 +44366,7 @@ export type SpaceUncheckedUpdateWithoutFinBalanceSnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -44151,6 +44492,7 @@ export type SpaceCreateWithoutFinLiabilitySnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -44276,6 +44618,7 @@ export type SpaceUncheckedCreateWithoutFinLiabilitySnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -44417,6 +44760,7 @@ export type SpaceUpdateWithoutFinLiabilitySnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -44542,6 +44886,7 @@ export type SpaceUncheckedUpdateWithoutFinLiabilitySnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -44667,6 +45012,7 @@ export type SpaceCreateWithoutHiringStoresInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -44792,6 +45138,7 @@ export type SpaceUncheckedCreateWithoutHiringStoresInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -44933,6 +45280,7 @@ export type SpaceUpdateWithoutHiringStoresInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -45058,6 +45406,7 @@ export type SpaceUncheckedUpdateWithoutHiringStoresInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -45183,6 +45532,7 @@ export type SpaceCreateWithoutHiringPositionsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -45308,6 +45658,7 @@ export type SpaceUncheckedCreateWithoutHiringPositionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -45449,6 +45800,7 @@ export type SpaceUpdateWithoutHiringPositionsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -45574,6 +45926,7 @@ export type SpaceUncheckedUpdateWithoutHiringPositionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -45699,6 +46052,7 @@ export type SpaceCreateWithoutHiringPostingsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -45824,6 +46178,7 @@ export type SpaceUncheckedCreateWithoutHiringPostingsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -45965,6 +46320,7 @@ export type SpaceUpdateWithoutHiringPostingsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -46090,6 +46446,7 @@ export type SpaceUncheckedUpdateWithoutHiringPostingsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -46215,6 +46572,7 @@ export type SpaceCreateWithoutHiringPostingPositionsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -46340,6 +46698,7 @@ export type SpaceUncheckedCreateWithoutHiringPostingPositionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -46481,6 +46840,7 @@ export type SpaceUpdateWithoutHiringPostingPositionsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -46606,6 +46966,7 @@ export type SpaceUncheckedUpdateWithoutHiringPostingPositionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -46731,6 +47092,7 @@ export type SpaceCreateWithoutHiringContentsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -46856,6 +47218,7 @@ export type SpaceUncheckedCreateWithoutHiringContentsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -46997,6 +47360,7 @@ export type SpaceUpdateWithoutHiringContentsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -47122,6 +47486,7 @@ export type SpaceUncheckedUpdateWithoutHiringContentsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -47247,6 +47612,7 @@ export type SpaceCreateWithoutHiringDetailTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -47372,6 +47738,7 @@ export type SpaceUncheckedCreateWithoutHiringDetailTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -47513,6 +47880,7 @@ export type SpaceUpdateWithoutHiringDetailTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -47638,6 +48006,7 @@ export type SpaceUncheckedUpdateWithoutHiringDetailTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -47763,6 +48132,7 @@ export type SpaceCreateWithoutHiringApplicationsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -47888,6 +48258,7 @@ export type SpaceUncheckedCreateWithoutHiringApplicationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -48029,6 +48400,7 @@ export type SpaceUpdateWithoutHiringApplicationsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -48154,6 +48526,7 @@ export type SpaceUncheckedUpdateWithoutHiringApplicationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -48279,6 +48652,7 @@ export type SpaceCreateWithoutHiringUploadSessionsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -48404,6 +48778,7 @@ export type SpaceUncheckedCreateWithoutHiringUploadSessionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -48545,6 +48920,7 @@ export type SpaceUpdateWithoutHiringUploadSessionsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -48670,6 +49046,7 @@ export type SpaceUncheckedUpdateWithoutHiringUploadSessionsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -48795,6 +49172,7 @@ export type SpaceCreateWithoutHiringMigrationRecordsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -48920,6 +49298,7 @@ export type SpaceUncheckedCreateWithoutHiringMigrationRecordsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -49061,6 +49440,7 @@ export type SpaceUpdateWithoutHiringMigrationRecordsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -49186,6 +49566,7 @@ export type SpaceUncheckedUpdateWithoutHiringMigrationRecordsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -49311,6 +49692,7 @@ export type SpaceCreateWithoutHiringBlacklistsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -49436,6 +49818,7 @@ export type SpaceUncheckedCreateWithoutHiringBlacklistsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -49577,6 +49960,7 @@ export type SpaceUpdateWithoutHiringBlacklistsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -49702,6 +50086,7 @@ export type SpaceUncheckedUpdateWithoutHiringBlacklistsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -49827,6 +50212,7 @@ export type SpaceCreateWithoutHiringMessageTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -49952,6 +50338,7 @@ export type SpaceUncheckedCreateWithoutHiringMessageTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -50093,6 +50480,7 @@ export type SpaceUpdateWithoutHiringMessageTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -50218,6 +50606,7 @@ export type SpaceUncheckedUpdateWithoutHiringMessageTemplatesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -50343,6 +50732,7 @@ export type SpaceCreateWithoutHiringMessageSeedInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -50468,6 +50858,7 @@ export type SpaceUncheckedCreateWithoutHiringMessageSeedInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -50609,6 +51000,7 @@ export type SpaceUpdateWithoutHiringMessageSeedInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -50734,6 +51126,7 @@ export type SpaceUncheckedUpdateWithoutHiringMessageSeedInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -50859,6 +51252,7 @@ export type SpaceCreateWithoutDeckAccessPoliciesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -50984,6 +51378,7 @@ export type SpaceUncheckedCreateWithoutDeckAccessPoliciesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -51125,6 +51520,7 @@ export type SpaceUpdateWithoutDeckAccessPoliciesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -51250,6 +51646,7 @@ export type SpaceUncheckedUpdateWithoutDeckAccessPoliciesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -51375,6 +51772,7 @@ export type SpaceCreateWithoutSubscriptionInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -51500,6 +51898,7 @@ export type SpaceUncheckedCreateWithoutSubscriptionInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -51641,6 +52040,7 @@ export type SpaceUpdateWithoutSubscriptionInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -51766,6 +52166,7 @@ export type SpaceUncheckedUpdateWithoutSubscriptionInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -51891,6 +52292,7 @@ export type SpaceCreateWithoutBillingMethodsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -52016,6 +52418,7 @@ export type SpaceUncheckedCreateWithoutBillingMethodsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -52157,6 +52560,7 @@ export type SpaceUpdateWithoutBillingMethodsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -52282,6 +52686,7 @@ export type SpaceUncheckedUpdateWithoutBillingMethodsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -52407,6 +52812,7 @@ export type SpaceCreateWithoutBillingChargesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -52532,6 +52938,7 @@ export type SpaceUncheckedCreateWithoutBillingChargesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -52673,6 +53080,7 @@ export type SpaceUpdateWithoutBillingChargesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -52798,6 +53206,7 @@ export type SpaceUncheckedUpdateWithoutBillingChargesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -52923,6 +53332,7 @@ export type SpaceCreateWithoutWorkerTokensInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -53048,6 +53458,7 @@ export type SpaceUncheckedCreateWithoutWorkerTokensInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -53189,6 +53600,7 @@ export type SpaceUpdateWithoutWorkerTokensInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -53314,6 +53726,7 @@ export type SpaceUncheckedUpdateWithoutWorkerTokensInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -53439,6 +53852,7 @@ export type SpaceCreateWithoutKeywordRankSnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -53564,6 +53978,7 @@ export type SpaceUncheckedCreateWithoutKeywordRankSnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -53705,6 +54120,7 @@ export type SpaceUpdateWithoutKeywordRankSnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -53830,6 +54246,7 @@ export type SpaceUncheckedUpdateWithoutKeywordRankSnapshotsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -53955,6 +54372,7 @@ export type SpaceCreateWithoutScNotionConnectionInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -54080,6 +54498,7 @@ export type SpaceUncheckedCreateWithoutScNotionConnectionInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -54221,6 +54640,7 @@ export type SpaceUpdateWithoutScNotionConnectionInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -54346,6 +54766,7 @@ export type SpaceUncheckedUpdateWithoutScNotionConnectionInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -54471,6 +54892,7 @@ export type SpaceCreateWithoutScDriveConnectionInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -54596,6 +55018,7 @@ export type SpaceUncheckedCreateWithoutScDriveConnectionInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -54737,6 +55160,7 @@ export type SpaceUpdateWithoutScDriveConnectionInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -54862,6 +55286,7 @@ export type SpaceUncheckedUpdateWithoutScDriveConnectionInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -54987,6 +55412,7 @@ export type SpaceCreateWithoutScSourcesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -55112,6 +55538,7 @@ export type SpaceUncheckedCreateWithoutScSourcesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -55253,6 +55680,7 @@ export type SpaceUpdateWithoutScSourcesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -55378,6 +55806,7 @@ export type SpaceUncheckedUpdateWithoutScSourcesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -55503,6 +55932,7 @@ export type SpaceCreateWithoutScMediaInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -55628,6 +56058,7 @@ export type SpaceUncheckedCreateWithoutScMediaInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -55769,6 +56200,7 @@ export type SpaceUpdateWithoutScMediaInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -55894,6 +56326,7 @@ export type SpaceUncheckedUpdateWithoutScMediaInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -56019,6 +56452,7 @@ export type SpaceCreateWithoutScPublishRequestsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -56144,6 +56578,7 @@ export type SpaceUncheckedCreateWithoutScPublishRequestsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -56285,6 +56720,7 @@ export type SpaceUpdateWithoutScPublishRequestsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -56410,6 +56846,7 @@ export type SpaceUncheckedUpdateWithoutScPublishRequestsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -56535,6 +56972,7 @@ export type SpaceCreateWithoutScMediaCopiesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -56660,6 +57098,7 @@ export type SpaceUncheckedCreateWithoutScMediaCopiesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -56801,6 +57240,7 @@ export type SpaceUpdateWithoutScMediaCopiesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -56926,6 +57366,7 @@ export type SpaceUncheckedUpdateWithoutScMediaCopiesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -57050,6 +57491,7 @@ export type SpaceCreateWithoutPipelineOperationsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -57175,6 +57617,7 @@ export type SpaceUncheckedCreateWithoutPipelineOperationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -57316,6 +57759,7 @@ export type SpaceUpdateWithoutPipelineOperationsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -57441,6 +57885,7 @@ export type SpaceUncheckedUpdateWithoutPipelineOperationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -57567,6 +58012,7 @@ export type SpaceCreateWithoutHiringCompanyProfileInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -57692,6 +58138,7 @@ export type SpaceUncheckedCreateWithoutHiringCompanyProfileInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -57833,6 +58280,7 @@ export type SpaceUpdateWithoutHiringCompanyProfileInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -57958,6 +58406,7 @@ export type SpaceUncheckedUpdateWithoutHiringCompanyProfileInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -58082,6 +58531,7 @@ export type SpaceCreateWithoutFeedbacksInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -58207,6 +58657,7 @@ export type SpaceUncheckedCreateWithoutFeedbacksInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -58348,6 +58799,7 @@ export type SpaceUpdateWithoutFeedbacksInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -58473,6 +58925,7 @@ export type SpaceUncheckedUpdateWithoutFeedbacksInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -58598,6 +59051,7 @@ export type SpaceCreateWithoutInquiryFormsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -58723,6 +59177,7 @@ export type SpaceUncheckedCreateWithoutInquiryFormsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -58864,6 +59319,7 @@ export type SpaceUpdateWithoutInquiryFormsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -58989,6 +59445,7 @@ export type SpaceUncheckedUpdateWithoutInquiryFormsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -59114,6 +59571,7 @@ export type SpaceCreateWithoutInquirySettingsInput = {
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -59239,6 +59697,7 @@ export type SpaceUncheckedCreateWithoutInquirySettingsInput = {
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -59380,6 +59839,7 @@ export type SpaceUpdateWithoutInquirySettingsInput = {
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -59505,6 +59965,7 @@ export type SpaceUncheckedUpdateWithoutInquirySettingsInput = {
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -59630,6 +60091,7 @@ export type SpaceCreateWithoutInquiryBrandSettingsInput = {
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -59755,6 +60217,7 @@ export type SpaceUncheckedCreateWithoutInquiryBrandSettingsInput = {
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -59896,6 +60359,7 @@ export type SpaceUpdateWithoutInquiryBrandSettingsInput = {
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -60021,6 +60485,7 @@ export type SpaceUncheckedUpdateWithoutInquiryBrandSettingsInput = {
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -60146,6 +60611,7 @@ export type SpaceCreateWithoutInquiryFollowupLogsInput = {
   inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -60271,6 +60737,7 @@ export type SpaceUncheckedCreateWithoutInquiryFollowupLogsInput = {
   inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -60412,6 +60879,7 @@ export type SpaceUpdateWithoutInquiryFollowupLogsInput = {
   inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -60537,6 +61005,527 @@ export type SpaceUncheckedUpdateWithoutInquiryFollowupLogsInput = {
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUncheckedUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUncheckedUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUncheckedUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUncheckedUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUncheckedUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUncheckedUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUncheckedUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUncheckedUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUncheckedUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUncheckedUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUncheckedUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUncheckedUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUncheckedUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
+  hiringCompanyProfile?: Prisma.HiringCompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUncheckedUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceCreateWithoutInquiryChatDailyStatsInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
+  hiringCompanyProfile?: Prisma.HiringCompanyProfileCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceUncheckedCreateWithoutInquiryChatDailyStatsInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationUncheckedCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchUncheckedCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderUncheckedCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingUncheckedCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductUncheckedCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventUncheckedCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaUncheckedCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationUncheckedCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentUncheckedCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetUncheckedCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceUncheckedCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaUncheckedCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionUncheckedCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryUncheckedCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleUncheckedCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportUncheckedCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionUncheckedCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentUncheckedCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
+  hiringCompanyProfile?: Prisma.HiringCompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeUncheckedCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceCreateOrConnectWithoutInquiryChatDailyStatsInput = {
+  where: Prisma.SpaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutInquiryChatDailyStatsInput, Prisma.SpaceUncheckedCreateWithoutInquiryChatDailyStatsInput>
+}
+
+export type SpaceUpsertWithoutInquiryChatDailyStatsInput = {
+  update: Prisma.XOR<Prisma.SpaceUpdateWithoutInquiryChatDailyStatsInput, Prisma.SpaceUncheckedUpdateWithoutInquiryChatDailyStatsInput>
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutInquiryChatDailyStatsInput, Prisma.SpaceUncheckedCreateWithoutInquiryChatDailyStatsInput>
+  where?: Prisma.SpaceWhereInput
+}
+
+export type SpaceUpdateToOneWithWhereWithoutInquiryChatDailyStatsInput = {
+  where?: Prisma.SpaceWhereInput
+  data: Prisma.XOR<Prisma.SpaceUpdateWithoutInquiryChatDailyStatsInput, Prisma.SpaceUncheckedUpdateWithoutInquiryChatDailyStatsInput>
+}
+
+export type SpaceUpdateWithoutInquiryChatDailyStatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
+  hiringCompanyProfile?: Prisma.HiringCompanyProfileUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceUncheckedUpdateWithoutInquiryChatDailyStatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUncheckedUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUncheckedUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -60663,6 +61652,7 @@ export type SpaceCreateWithoutInquiryMailboxesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
@@ -60788,6 +61778,7 @@ export type SpaceUncheckedCreateWithoutInquiryMailboxesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
@@ -60929,6 +61920,7 @@ export type SpaceUpdateWithoutInquiryMailboxesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
@@ -61054,6 +62046,7 @@ export type SpaceUncheckedUpdateWithoutInquiryMailboxesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
@@ -61179,6 +62172,7 @@ export type SpaceCreateWithoutInquiryConversationsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
@@ -61304,6 +62298,7 @@ export type SpaceUncheckedCreateWithoutInquiryConversationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
@@ -61445,6 +62440,7 @@ export type SpaceUpdateWithoutInquiryConversationsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
@@ -61570,6 +62566,7 @@ export type SpaceUncheckedUpdateWithoutInquiryConversationsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
@@ -61695,6 +62692,7 @@ export type SpaceCreateWithoutInquirySlackTombstonesInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
@@ -61820,6 +62818,7 @@ export type SpaceUncheckedCreateWithoutInquirySlackTombstonesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
@@ -61961,6 +62960,7 @@ export type SpaceUpdateWithoutInquirySlackTombstonesInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
@@ -62086,6 +63086,7 @@ export type SpaceUncheckedUpdateWithoutInquirySlackTombstonesInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
@@ -62210,6 +63211,7 @@ export type SpaceCreateWithoutTrialNoticeLogsInput = {
   inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
@@ -62335,6 +63337,7 @@ export type SpaceUncheckedCreateWithoutTrialNoticeLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
@@ -62476,6 +63479,7 @@ export type SpaceUpdateWithoutTrialNoticeLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
@@ -62601,6 +63605,7 @@ export type SpaceUncheckedUpdateWithoutTrialNoticeLogsInput = {
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
@@ -62724,6 +63729,7 @@ export type SpaceCountOutputType = {
   inquiryForms: number
   inquiryBrandSettings: number
   inquiryFollowupLogs: number
+  inquiryChatDailyStats: number
   inquiryMailboxes: number
   inquiryConversations: number
   inquirySlackTombstones: number
@@ -62830,6 +63836,7 @@ export type SpaceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   inquiryForms?: boolean | SpaceCountOutputTypeCountInquiryFormsArgs
   inquiryBrandSettings?: boolean | SpaceCountOutputTypeCountInquiryBrandSettingsArgs
   inquiryFollowupLogs?: boolean | SpaceCountOutputTypeCountInquiryFollowupLogsArgs
+  inquiryChatDailyStats?: boolean | SpaceCountOutputTypeCountInquiryChatDailyStatsArgs
   inquiryMailboxes?: boolean | SpaceCountOutputTypeCountInquiryMailboxesArgs
   inquiryConversations?: boolean | SpaceCountOutputTypeCountInquiryConversationsArgs
   inquirySlackTombstones?: boolean | SpaceCountOutputTypeCountInquirySlackTombstonesArgs
@@ -62997,6 +64004,13 @@ export type SpaceCountOutputTypeCountInquiryBrandSettingsArgs<ExtArgs extends ru
  */
 export type SpaceCountOutputTypeCountInquiryFollowupLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InquiryFollowupLogWhereInput
+}
+
+/**
+ * SpaceCountOutputType without action
+ */
+export type SpaceCountOutputTypeCountInquiryChatDailyStatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InquiryChatDailyStatWhereInput
 }
 
 /**
@@ -63676,6 +64690,7 @@ export type SpaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   inquirySettings?: boolean | Prisma.Space$inquirySettingsArgs<ExtArgs>
   inquiryBrandSettings?: boolean | Prisma.Space$inquiryBrandSettingsArgs<ExtArgs>
   inquiryFollowupLogs?: boolean | Prisma.Space$inquiryFollowupLogsArgs<ExtArgs>
+  inquiryChatDailyStats?: boolean | Prisma.Space$inquiryChatDailyStatsArgs<ExtArgs>
   inquiryMailboxes?: boolean | Prisma.Space$inquiryMailboxesArgs<ExtArgs>
   inquiryConversations?: boolean | Prisma.Space$inquiryConversationsArgs<ExtArgs>
   inquirySlackTombstones?: boolean | Prisma.Space$inquirySlackTombstonesArgs<ExtArgs>
@@ -63827,6 +64842,7 @@ export type SpaceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   inquirySettings?: boolean | Prisma.Space$inquirySettingsArgs<ExtArgs>
   inquiryBrandSettings?: boolean | Prisma.Space$inquiryBrandSettingsArgs<ExtArgs>
   inquiryFollowupLogs?: boolean | Prisma.Space$inquiryFollowupLogsArgs<ExtArgs>
+  inquiryChatDailyStats?: boolean | Prisma.Space$inquiryChatDailyStatsArgs<ExtArgs>
   inquiryMailboxes?: boolean | Prisma.Space$inquiryMailboxesArgs<ExtArgs>
   inquiryConversations?: boolean | Prisma.Space$inquiryConversationsArgs<ExtArgs>
   inquirySlackTombstones?: boolean | Prisma.Space$inquirySlackTombstonesArgs<ExtArgs>
@@ -63951,6 +64967,7 @@ export type $SpacePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     inquirySettings: Prisma.$InquirySettingsPayload<ExtArgs> | null
     inquiryBrandSettings: Prisma.$InquiryBrandSettingPayload<ExtArgs>[]
     inquiryFollowupLogs: Prisma.$InquiryFollowupLogPayload<ExtArgs>[]
+    inquiryChatDailyStats: Prisma.$InquiryChatDailyStatPayload<ExtArgs>[]
     inquiryMailboxes: Prisma.$InquiryMailboxPayload<ExtArgs>[]
     inquiryConversations: Prisma.$InquiryConversationPayload<ExtArgs>[]
     inquirySlackTombstones: Prisma.$InquirySlackTombstonePayload<ExtArgs>[]
@@ -64470,6 +65487,7 @@ export interface Prisma__SpaceClient<T, Null = never, ExtArgs extends runtime.Ty
   inquirySettings<T extends Prisma.Space$inquirySettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquirySettingsArgs<ExtArgs>>): Prisma.Prisma__InquirySettingsClient<runtime.Types.Result.GetResult<Prisma.$InquirySettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   inquiryBrandSettings<T extends Prisma.Space$inquiryBrandSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquiryBrandSettingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryBrandSettingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inquiryFollowupLogs<T extends Prisma.Space$inquiryFollowupLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquiryFollowupLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryFollowupLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inquiryChatDailyStats<T extends Prisma.Space$inquiryChatDailyStatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquiryChatDailyStatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryChatDailyStatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inquiryMailboxes<T extends Prisma.Space$inquiryMailboxesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquiryMailboxesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryMailboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inquiryConversations<T extends Prisma.Space$inquiryConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquiryConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inquirySlackTombstones<T extends Prisma.Space$inquirySlackTombstonesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquirySlackTombstonesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquirySlackTombstonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -65232,6 +66250,30 @@ export type Space$inquiryFollowupLogsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.InquiryFollowupLogScalarFieldEnum | Prisma.InquiryFollowupLogScalarFieldEnum[]
+}
+
+/**
+ * Space.inquiryChatDailyStats
+ */
+export type Space$inquiryChatDailyStatsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryChatDailyStat
+   */
+  select?: Prisma.InquiryChatDailyStatSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryChatDailyStat
+   */
+  omit?: Prisma.InquiryChatDailyStatOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryChatDailyStatInclude<ExtArgs> | null
+  where?: Prisma.InquiryChatDailyStatWhereInput
+  orderBy?: Prisma.InquiryChatDailyStatOrderByWithRelationInput | Prisma.InquiryChatDailyStatOrderByWithRelationInput[]
+  cursor?: Prisma.InquiryChatDailyStatWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InquiryChatDailyStatScalarFieldEnum | Prisma.InquiryChatDailyStatScalarFieldEnum[]
 }
 
 /**

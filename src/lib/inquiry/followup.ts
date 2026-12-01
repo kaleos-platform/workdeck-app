@@ -108,7 +108,12 @@ async function reserve(
     await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${`inquiry-followup:${form.spaceId}`}))`
     const recent = (
       await tx.inquiryFollowupLog.findMany({
-        where: { formId: form.id, ipHash, createdAt: { gte: new Date(nowMs - HOUR_MS) } },
+        where: {
+          formId: form.id,
+          ipHash,
+          kind: 'FOLLOWUP',
+          createdAt: { gte: new Date(nowMs - HOUR_MS) },
+        },
         select: { createdAt: true },
       })
     ).map((r) => r.createdAt)
@@ -116,14 +121,24 @@ async function reserve(
 
     const since = { gte: new Date(nowMs - DAY_MS) }
     const [spaceDay, formDay] = await Promise.all([
-      tx.inquiryFollowupLog.count({ where: { spaceId: form.spaceId, createdAt: since } }),
-      tx.inquiryFollowupLog.count({ where: { formId: form.id, createdAt: since } }),
+      tx.inquiryFollowupLog.count({
+        where: { spaceId: form.spaceId, kind: 'FOLLOWUP', createdAt: since },
+      }),
+      tx.inquiryFollowupLog.count({
+        where: { formId: form.id, kind: 'FOLLOWUP', createdAt: since },
+      }),
     ])
     if (spaceDay >= FOLLOWUP_SPACE_DAILY_CAP || formDay >= FOLLOWUP_FORM_DAILY_CAP) {
       return 'BUDGET' as const
     }
     await tx.inquiryFollowupLog.create({
-      data: { spaceId: form.spaceId, formId: form.id, ipHash, createdAt: new Date(nowMs) },
+      data: {
+        spaceId: form.spaceId,
+        formId: form.id,
+        ipHash,
+        kind: 'FOLLOWUP',
+        createdAt: new Date(nowMs),
+      },
     })
     return 'OK' as const
   })
