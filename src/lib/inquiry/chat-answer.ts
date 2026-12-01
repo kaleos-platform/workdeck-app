@@ -146,6 +146,8 @@ async function reserve(
   })
 }
 
+const MIN_QUOTE_CHARS = 10
+
 /** 모델 판정 + 서버 정책 → 결과. 본문은 로그에 남기지 않는다 */
 function decide(
   v: Verdict,
@@ -160,7 +162,9 @@ function decide(
   if (v.confidence < CHAT_FAQ_MIN_CONFIDENCE) return intake('low_confidence')
   const faqN = norm(faqMd)
   if (!v.answer || v.quotes.length === 0) return intake('policy')
-  if (v.quotes.some((q) => !norm(q) || !faqN.includes(norm(q)))) return intake('policy')
+  // 너무 짧은 인용("배송")은 어디에나 있어 근거가 못 된다
+  if (v.quotes.some((q) => norm(q).length < MIN_QUOTE_CHARS || !faqN.includes(norm(q))))
+    return intake('policy')
   if (v.answer.length > MAX_ANSWER_CHARS) return intake('policy')
   if (PROMISE_RE.test(v.answer)) return intake('policy')
   if (findUnsupportedLinks(v.answer, faqMd).length > 0) return intake('policy')

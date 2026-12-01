@@ -2,13 +2,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { errorResponse } from '@/lib/api-helpers'
 import { answerChatQuestion } from '@/lib/inquiry/chat-answer'
+import { verifyFormToken } from '@/lib/inquiry/spam'
 import { publicChatAnswerSchema } from '@/lib/validations/inquiry'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
 
-const MAX_REQUEST_BYTES = 16 * 1024
-const MAX_REQUEST_CHARS = 6_000
+const MAX_REQUEST_BYTES = 32 * 1024
+const MAX_REQUEST_CHARS = 8_000
 
 type Params = { params: Promise<{ formUuid: string }> }
 
@@ -28,6 +29,12 @@ export async function POST(req: NextRequest, { params }: Params) {
   }
   const parsed = publicChatAnswerSchema.safeParse(json)
   if (!parsed.success) return errorResponse('입력값이 올바르지 않습니다', 400)
+
+  // 폼 렌더 토큰이 없거나 위조·만료면 AI 호출·예산 예약 없이 접수 대화로 넘긴다(첫 질문은 2초 안일 수 있어 too_fast 는 허용)
+  const tokenState = verifyFormToken(formUuid, parsed.data.token, Date.now())
+  if (tokenState !== 'ok' && tokenState !== 'too_fast') {
+    return NextResponse.json({ kind: 'intake', reason: 'unavailable' })
+  }
 
   let result
   try {

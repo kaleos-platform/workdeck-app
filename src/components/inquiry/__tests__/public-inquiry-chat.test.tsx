@@ -142,3 +142,24 @@ it('requiredInfo → followup 본문 전달, 실패하면 질문 없이 진행·
   expect(screen.getByText('유형')).toBeInTheDocument()
   expect(screen.getAllByText('협업 문의').length).toBeGreaterThan(0)
 })
+
+it('닫기 버튼은 launcher 패널에서만 보이고 inline embed 에는 없다', () => {
+  const { unmount } = render(<PublicInquiryChat form={form} token="tok" embed launcher />)
+  expect(screen.getByRole('button', { name: '닫기' })).toBeInTheDocument()
+  unmount()
+  render(<PublicInquiryChat form={form} token="tok" embed />)
+  expect(screen.queryByRole('button', { name: '닫기' })).toBeNull()
+})
+
+it('answer 요청에 폼 토큰을 싣는다', async () => {
+  fetchMock.mockImplementation(async (url: string) =>
+    String(url).endsWith('/answer') ? res(200, { kind: 'intake' }) : res(204, {})
+  )
+  setup()
+  type('메시지 입력', '질문')
+  await waitFor(() =>
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith('/answer'))).toBe(true)
+  )
+  const a = fetchMock.mock.calls.find(([u]) => String(u).endsWith('/answer'))!
+  expect(JSON.parse(a[1].body).token).toBe('tok')
+})

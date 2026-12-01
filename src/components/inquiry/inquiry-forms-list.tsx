@@ -14,7 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { INQUIRY_FORM_NEW_PATH, getInquiryFormPath } from '@/lib/deck-routes'
-import { CopyButton, buildEmbedSnippet } from './inquiry-embed-code'
+import { EmbedSnippetPicker } from './inquiry-embed-code'
 
 type FormRow = {
   id: string
@@ -118,10 +118,7 @@ export function InquiryFormsList({ canAdmin }: { canAdmin: boolean }) {
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{f.recent30}</TableCell>
                   <TableCell className="text-right">
-                    <CopyButton
-                      label="삽입 코드 복사"
-                      text={buildEmbedSnippet(window.location.origin, f.uuid)}
-                    />
+                    <EmbedSnippetPicker origin={window.location.origin} uuid={f.uuid} />
                   </TableCell>
                 </TableRow>
               ))

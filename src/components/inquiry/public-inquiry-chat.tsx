@@ -73,12 +73,14 @@ function askValue(s: ChatState, a: Ask): string {
 export function PublicInquiryChat({
   form,
   token,
-  embed,
+  launcher = false,
   source,
 }: {
   form: PublicInquiryForm
   token: string
   embed: boolean
+  /** 떠 있는 버튼(embed.js launcher) 패널일 때만 — 닫기 메시지를 들어줄 부모가 있다 */
+  launcher?: boolean
   source?: string
 }) {
   const [s, dispatch] = useReducer(chatReducer, undefined, () =>
@@ -115,7 +117,7 @@ export function PublicInquiryChat({
       try {
         const r = await postJson(
           `${base}/answer`,
-          { chatId: s.chatId, question, ...(history.length ? { history } : {}) },
+          { chatId: s.chatId, token: s.token, question, ...(history.length ? { history } : {}) },
           FAQ_TIMEOUT_MS
         )
         if (r.ok) {
@@ -128,7 +130,7 @@ export function PublicInquiryChat({
       }
       dispatch({ type: 'faqResult', chatId: s.chatId, q: question, result })
     })()
-  }, [s.loading, s.chatId, s.customerMessages, s.faqTurns, base])
+  }, [s.loading, s.chatId, s.token, s.customerMessages, s.faqTurns, base])
 
   // 접수 시작 알림(익명 집계) + 필요한 정보 질문 — 실패는 모두 "질문 없음"
   useEffect(() => {
@@ -247,7 +249,7 @@ export function PublicInquiryChat({
         <h1 className="min-w-0 flex-1 truncate text-base font-semibold">
           {form.brand?.name ?? form.name}
         </h1>
-        {embed && (
+        {launcher && (
           <Button
             type="button"
             variant="ghost"
@@ -286,9 +288,9 @@ export function PublicInquiryChat({
 
         {s.step === 'ask' && s.customerMessages.length === 0 && !s.awaitingQuestion && (
           <div className="flex flex-wrap gap-2">
-            {form.chat.chips.map((c) => (
+            {form.chat.chips.map((c, i) => (
               <Button
-                key={c.label}
+                key={`${i}-${c.label}`}
                 type="button"
                 variant="outline"
                 size="sm"

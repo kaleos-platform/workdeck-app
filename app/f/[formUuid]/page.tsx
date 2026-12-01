@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 
 type Props = {
   params: Promise<{ formUuid: string }>
-  searchParams: Promise<{ embed?: string; source?: string }>
+  searchParams: Promise<{ embed?: string; launcher?: string; source?: string }>
 }
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 }
 
 export default async function PublicInquiryPage({ params, searchParams }: Props) {
-  const [{ formUuid }, { embed, source }] = await Promise.all([params, searchParams])
+  const [{ formUuid }, { embed, launcher, source }] = await Promise.all([params, searchParams])
   const form = await loadPublicInquiryForm(formUuid)
   if (!form) notFound()
 
@@ -31,6 +31,7 @@ export default async function PublicInquiryPage({ params, searchParams }: Props)
           form={form}
           token={issueFormToken(form.uuid)}
           embed={embed === '1'}
+          launcher={embed === '1' && launcher === '1'}
           source={safeSource}
         />
       </div>

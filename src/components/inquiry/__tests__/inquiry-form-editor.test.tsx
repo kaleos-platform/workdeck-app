@@ -52,3 +52,16 @@ it('필드가 깨진 기존 폼은 대화 시작이 꺼진 채로 열린다', as
   const sw = await screen.findByRole('switch', { name: '대화 시작 사용' })
   expect(sw.getAttribute('aria-checked')).toBe('false')
 })
+
+it('문구가 빈 칩은 저장 body 에서 뺀다', async () => {
+  mockApi()
+  render(<InquiryFormEditor formId={null} canAdmin />)
+  fireEvent.click(screen.getByRole('button', { name: '칩 추가' }))
+  fireEvent.click(screen.getByRole('button', { name: '칩 추가' }))
+  fireEvent.change(screen.getByLabelText('칩 2 문구'), { target: { value: '견적' } })
+  fireEvent.change(screen.getByLabelText('폼 이름'), { target: { value: '새 폼' } })
+  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+  await waitFor(() =>
+    expect(saved().fields.chat.chips).toEqual([{ label: '견적', categoryKey: null }])
+  )
+})

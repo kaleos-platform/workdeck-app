@@ -35,7 +35,7 @@ export function issueFormToken(formUuid: string, now: number = Date.now()): stri
   return `${now}.${tokenSignature(formUuid, now)}`
 }
 
-function verifyFormToken(
+export function verifyFormToken(
   formUuid: string,
   token: string | undefined,
   now: number

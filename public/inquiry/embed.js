@@ -22,9 +22,9 @@
   var url = origin + '/f/' + encodeURIComponent(formId) + '?embed=1'
   if (source && /^[A-Za-z0-9_]{1,32}$/.test(source)) url += '&source=' + source
 
-  function makeIframe() {
+  function makeIframe(launcher) {
     var f = document.createElement('iframe')
-    f.src = url
+    f.src = launcher ? url + '&launcher=1' : url
     f.title = '문의하기'
     f.setAttribute('loading', 'lazy')
     return f
@@ -74,7 +74,7 @@
     }
     var setOpen = function (open) {
       if (open && !panel) {
-        panel = makeIframe()
+        panel = makeIframe(true)
         panel.id = 'workdeck-inquiry-panel'
         document.body.appendChild(panel)
       }

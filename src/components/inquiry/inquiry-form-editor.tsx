@@ -32,7 +32,7 @@ import {
   type InquiryQuestion,
 } from '@/lib/validations/inquiry'
 import { PublicInquiryForm } from './public-inquiry-form'
-import { CopyButton, buildEmbedSnippet, buildPublicFormUrl } from './inquiry-embed-code'
+import { CopyButton, EmbedSnippetPicker, buildPublicFormUrl } from './inquiry-embed-code'
 
 type Draft = {
   name: string
@@ -90,7 +90,7 @@ function toFields(d: Draft): InquiryFormFields {
     company: d.company,
     chat: {
       enabled: d.chatEnabled,
-      chips: d.chips,
+      chips: d.chips.filter((c) => c.label.trim()),
       ...(d.greeting.trim() ? { greeting: d.greeting } : {}),
       ...(d.fallbackContact.trim() ? { fallbackContact: d.fallbackContact } : {}),
     } satisfies InquiryChatConfig,
@@ -293,15 +293,12 @@ export function InquiryFormEditor({
       {uuid && (
         <section className="space-y-2 rounded-md border bg-card p-4" aria-label="삽입 코드">
           <h2 className="text-sm font-semibold">삽입 코드</h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1.5 text-xs">
-              {buildEmbedSnippet(origin, uuid, validSource ? source : undefined)}
-            </code>
-            <CopyButton
-              label="복사"
-              text={buildEmbedSnippet(origin, uuid, validSource ? source : undefined)}
-            />
-          </div>
+          <EmbedSnippetPicker
+            origin={origin}
+            uuid={uuid}
+            source={validSource ? source : undefined}
+            showCode
+          />
           <div className="flex flex-wrap items-center gap-2">
             <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1.5 text-xs">
               {buildPublicFormUrl(origin, uuid)}

@@ -34,6 +34,9 @@ describe('embed.js', () => {
       'https://app.example.com/f/abcd1234-ef?embed=1&source=home_page'
     )
   })
+  it('인라인 iframe 에는 launcher=1 이 없다', () => {
+    expect(mount({ 'data-form': 'abcd1234-ef' })?.getAttribute('src')).not.toContain('launcher')
+  })
   it('잘못된 data-form 이면 아무것도 만들지 않는다', () => {
     expect(mount({ 'data-form': '"><x' })).toBeNull()
   })
@@ -79,7 +82,7 @@ describe('embed.js', () => {
       expect(b.style.zIndex).toBe('2147483000')
       b.click()
       const f = panel()!
-      expect(f.getAttribute('src')).toBe('https://app.example.com/f/abcd1234-ef?embed=1')
+      expect(f.getAttribute('src')).toBe('https://app.example.com/f/abcd1234-ef?embed=1&launcher=1')
       expect(f.title).toBe('문의하기')
       expect(f.style.width).toBe('380px')
       expect(f.style.height).toBe('600px')

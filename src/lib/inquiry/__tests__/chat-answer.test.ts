@@ -81,7 +81,7 @@ const headers = new Headers({ 'x-vercel-forwarded-for': '203.0.113.7' })
 const ask = (question: string, history?: { q: string; a: string }[]) =>
   answerChatQuestion({
     formUuid: 'u1',
-    input: { chatId: CID, question, history },
+    input: { chatId: CID, token: 'tok', question, history },
     headers,
     now: NOW,
   })
@@ -132,6 +132,10 @@ describe('FAQ 답변', () => {
     model({ quotes: ['FAQ에 없는 문장이에요.'] })
     expect(await ask('샘플 되나요?')).toEqual(intakeOf('policy'))
     model({ quotes: [] })
+    expect(await ask('샘플 되나요?')).toEqual(intakeOf('policy'))
+  })
+  test('quotes 가 10자 미만이면 → intake policy', async () => {
+    model({ quotes: ['배송'] })
     expect(await ask('샘플 되나요?')).toEqual(intakeOf('policy'))
   })
   test('FAQ에 없는 URL·전화가 답에 → intake policy', async () => {

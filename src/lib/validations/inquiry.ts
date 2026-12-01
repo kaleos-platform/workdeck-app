@@ -135,6 +135,7 @@ export type PublicFollowupRequest = z.infer<typeof publicFollowupSchema>
 // 대화형 위젯 FAQ 질문 — 공개 무인증. 질문 1,000자·history 3개
 export const publicChatAnswerSchema = z.object({
   chatId: z.uuid(),
+  token: z.string().max(200),
   question: z.string().trim().min(1).max(1000),
   history: z
     .array(z.object({ q: z.string().max(1000), a: z.string().max(2000) }))
