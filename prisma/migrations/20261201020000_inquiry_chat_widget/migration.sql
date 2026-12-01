@@ -33,3 +33,6 @@ ALTER TABLE "InquiryChatDailyStat" ADD CONSTRAINT "InquiryChatDailyStat_formId_f
 -- AddForeignKey
 ALTER TABLE "InquiryChatDailyStat" ADD CONSTRAINT "InquiryChatDailyStat_spaceId_fkey" FOREIGN KEY ("spaceId") REFERENCES "Space"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+
+-- 서버(Prisma)만 접근한다 — Data API 차단
+ALTER TABLE "InquiryChatDailyStat" ENABLE ROW LEVEL SECURITY;
