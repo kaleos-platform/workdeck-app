@@ -252,7 +252,7 @@ export const recruitingLanding: DeckLandingContent = {
     {
       question: '신청하면 어떻게 이용하나요?',
       answer:
-        '도입 신청을 남겨 주시면 담당자가 확인한 뒤 이메일로 이용 방법을 안내드립니다. 바로 시작하고 싶다면 가입 후 모집 관리를 추가해 곧장 이용할 수도 있습니다.',
+        '도입 신청을 남기시면 바로 가입 링크를 이메일로 보내드려요. 링크로 가입하면 모집 관리를 곧장 이용할 수 있습니다.',
     },
     {
       question: '이용 비용은 얼마인가요?',
@@ -285,10 +285,10 @@ export const recruitingLanding: DeckLandingContent = {
   ],
   finalCta: {
     headline: '채용 공고부터 지원자 관리까지, 이제 한 곳에서',
-    subcopy: '도입 신청을 남기면 이메일로 이용 방법을 안내드립니다.',
+    subcopy: '도입 신청을 남기시면 바로 가입 링크를 이메일로 보내드려요.',
   },
   leadForm: {
     headline: '무료로 이용해 보세요',
-    subcopy: '정보를 남겨 주시면 담당자가 확인한 뒤 이메일로 이용 방법을 안내드립니다.',
+    subcopy: '신청하시면 바로 가입 링크를 이메일로 보내드려요.',
   },
 }
