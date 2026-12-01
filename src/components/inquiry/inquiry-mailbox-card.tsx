@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Copy, Loader2, Mail } from 'lucide-react'
+import { ChevronDown, Copy, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   AlertDialog,
@@ -15,10 +15,11 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Separator } from '@/components/ui/separator'
 import { fetchWithMfa, redirectIfMfaRequired } from '@/lib/auth/mfa-client'
 
 export type Mailbox = {
@@ -73,6 +74,8 @@ export function InquiryMailboxCard() {
   const [clientId, setClientId] = useState('')
   const [clientSecret, setClientSecret] = useState('')
   const [confirmClient, setConfirmClient] = useState(false)
+  // 사용자가 직접 펼치거나 접기 전에는 secret 이 저장돼 있으면 접고, 없으면 펼친다
+  const [clientOpen, setClientOpen] = useState<boolean | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -193,81 +196,91 @@ export function InquiryMailboxCard() {
     }
   }
 
+  const googleSection = state === 'ok' && mailboxes && (
+    <Collapsible
+      open={clientOpen ?? !gmail?.hasSecret}
+      onOpenChange={setClientOpen}
+      className="space-y-3"
+    >
+      <h3 className="text-lg font-semibold">Google 연동 정보</h3>
+      <CollapsibleTrigger asChild>
+        <Button variant="ghost" size="sm" className="group -ml-2 h-auto py-1 text-xs">
+          {gmail?.hasSecret
+            ? `Client ID …${gmail.clientId.slice(-6)} 저장됨`
+            : '아직 저장된 연동 정보가 없습니다'}
+          <ChevronDown
+            className="transition-transform group-data-[state=open]:rotate-180"
+            aria-hidden
+          />
+        </Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent className="space-y-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="gmail-client-id">Client ID</Label>
+          <Input
+            id="gmail-client-id"
+            value={clientId}
+            onChange={(e) => setClientId(e.target.value)}
+            placeholder="1234-abc.apps.googleusercontent.com"
+            autoComplete="off"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="gmail-client-secret">Client secret</Label>
+          <Input
+            id="gmail-client-secret"
+            type="password"
+            value={clientSecret}
+            onChange={(e) => setClientSecret(e.target.value)}
+            placeholder={gmail?.hasSecret ? '저장됨 — 바꿀 때만 입력' : ''}
+            autoComplete="new-password"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="gmail-redirect-uri">승인된 리디렉션 URI</Label>
+          <div className="flex gap-2">
+            <Input id="gmail-redirect-uri" value={redirectUri} readOnly />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void copyRedirectUri()}
+            >
+              <Copy aria-hidden /> 복사
+            </Button>
+          </div>
+        </div>
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer">Google에서 만드는 방법</summary>
+          <ol className="mt-2 list-decimal space-y-1 pl-4">
+            <li>Google Cloud 콘솔에서 프로젝트를 만들고 Gmail API를 사용 설정합니다.</li>
+            <li>
+              OAuth 동의 화면을 설정합니다. Google Workspace 계정이면 「내부(Internal)」를
+              권장합니다(앱 검증이 필요 없고 토큰이 7일 만에 만료되지 않습니다). 외부라면 게시
+              상태를 「프로덕션」으로 바꿔야 합니다.
+            </li>
+            <li>
+              사용자 인증 정보에서 OAuth 클라이언트 ID(웹 애플리케이션)를 만들고, 위 승인된 리디렉션
+              URI를 등록합니다.
+            </li>
+            <li>발급된 Client ID와 Client secret을 위에 붙여넣고 저장합니다.</li>
+          </ol>
+        </details>
+        <Button size="sm" disabled={busy !== null || !clientId.trim()} onClick={requestSaveClient}>
+          {busy === 'client' && <Loader2 className="animate-spin" aria-hidden />}
+          연동 정보 저장
+        </Button>
+      </CollapsibleContent>
+    </Collapsible>
+  )
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-sm">
-          <Mail className="size-4" aria-hidden /> 발송 메일함
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3 text-sm">
+    <div className="space-y-5 text-sm">
+      <section className="space-y-3" aria-label="발송 메일함">
+        <h3 className="text-lg font-semibold">발송 메일함</h3>
         <p className="text-xs text-muted-foreground">
           고객사 Gmail 주소로 답장을 보냅니다. 보낸 메일은 그 Gmail 보낸편지함에 남습니다.
         </p>
-        {state === 'ok' && (
-          <section className="space-y-3 rounded-md border p-3" aria-label="Google 연동 정보">
-            <h3 className="text-sm font-medium">Google 연동 정보</h3>
-            <div className="space-y-1.5">
-              <Label htmlFor="gmail-client-id">Client ID</Label>
-              <Input
-                id="gmail-client-id"
-                value={clientId}
-                onChange={(e) => setClientId(e.target.value)}
-                placeholder="1234-abc.apps.googleusercontent.com"
-                autoComplete="off"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="gmail-client-secret">Client secret</Label>
-              <Input
-                id="gmail-client-secret"
-                type="password"
-                value={clientSecret}
-                onChange={(e) => setClientSecret(e.target.value)}
-                placeholder={gmail?.hasSecret ? '저장됨 — 바꿀 때만 입력' : ''}
-                autoComplete="new-password"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="gmail-redirect-uri">승인된 리디렉션 URI</Label>
-              <div className="flex gap-2">
-                <Input id="gmail-redirect-uri" value={redirectUri} readOnly />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void copyRedirectUri()}
-                >
-                  <Copy aria-hidden /> 복사
-                </Button>
-              </div>
-            </div>
-            <details className="text-xs text-muted-foreground">
-              <summary className="cursor-pointer">Google에서 만드는 방법</summary>
-              <ol className="mt-2 list-decimal space-y-1 pl-4">
-                <li>Google Cloud 콘솔에서 프로젝트를 만들고 Gmail API를 사용 설정합니다.</li>
-                <li>
-                  OAuth 동의 화면을 설정합니다. Google Workspace 계정이면 「내부(Internal)」를
-                  권장합니다(앱 검증이 필요 없고 토큰이 7일 만에 만료되지 않습니다). 외부라면 게시
-                  상태를 「프로덕션」으로 바꿔야 합니다.
-                </li>
-                <li>
-                  사용자 인증 정보에서 OAuth 클라이언트 ID(웹 애플리케이션)를 만들고, 위 승인된
-                  리디렉션 URI를 등록합니다.
-                </li>
-                <li>발급된 Client ID와 Client secret을 위에 붙여넣고 저장합니다.</li>
-              </ol>
-            </details>
-            <Button
-              size="sm"
-              disabled={busy !== null || !clientId.trim()}
-              onClick={requestSaveClient}
-            >
-              {busy === 'client' && <Loader2 className="animate-spin" aria-hidden />}
-              저장
-            </Button>
-          </section>
-        )}
         {state === 'forbidden' && (
           <p className="text-muted-foreground">관리자만 메일함을 볼 수 있습니다.</p>
         )}
@@ -293,7 +306,7 @@ export function InquiryMailboxCard() {
                       {reauth ? (
                         <Badge
                           variant="outline"
-                          className="border-amber-300 text-amber-700 dark:text-amber-400"
+                          className="border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400"
                         >
                           다시 연결 필요
                         </Badge>
@@ -341,8 +354,13 @@ export function InquiryMailboxCard() {
           {busy === 'new' && <Loader2 className="animate-spin" aria-hidden />}
           Gmail 연결
         </Button>
-      </CardContent>
-
+      </section>
+      {googleSection && (
+        <>
+          <Separator />
+          {googleSection}
+        </>
+      )}
       <AlertDialog open={removing !== null} onOpenChange={(o) => !o && setRemoving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -356,6 +374,7 @@ export function InquiryMailboxCard() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy !== null}>취소</AlertDialogCancel>
             <AlertDialogAction
+              className={buttonVariants({ variant: 'destructive' })}
               disabled={busy !== null}
               onClick={(e) => {
                 e.preventDefault()
@@ -390,6 +409,6 @@ export function InquiryMailboxCard() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </div>
   )
 }

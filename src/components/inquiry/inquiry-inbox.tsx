@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AlertTriangle, Search } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -151,6 +152,29 @@ export function InquiryInbox() {
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1
   const isSpamTab = status === 'SPAM_SUSPECTED'
 
+  const summaryText = (row: Row) =>
+    isSpamTab
+      ? (SPAM_REASON_LABELS[row.spamReason ?? ''] ?? row.spamReason ?? '-')
+      : (row.summary ?? row.preview?.slice(0, 80) ?? '-')
+  const emptyText =
+    q || brandId !== ALL || category !== ALL
+      ? '조건에 맞는 문의가 없습니다.'
+      : '이 상태의 문의가 없습니다.'
+  const rowBadges = (row: Row) => (
+    <>
+      <InquiryStatusBadge status={row.status} />
+      {row.triageState === 'FAILED' && (
+        <Badge
+          variant="outline"
+          className="border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-400"
+        >
+          분석 실패
+        </Badge>
+      )}
+      {row.draftExpired && <Badge variant="secondary">초안 만료</Badge>}
+    </>
+  )
+
   const slackProblem = info
     ? !info.slackInstalled
       ? 'Slack이 연결되어 있지 않아 새 문의 알림이 오지 않습니다.'
@@ -187,7 +211,23 @@ export function InquiryInbox() {
           AI 사용이 꺼져 있어 답장 초안은 직접 작성합니다.
         </p>
       )}
-      <Tabs value={status} onValueChange={(v) => setParam({ status: v })}>
+      <Select value={status} onValueChange={(v) => setParam({ status: v })}>
+        <SelectTrigger className="w-full sm:hidden" aria-label="상태 필터">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {INQUIRY_STATUS_TABS.map((t) => (
+            <SelectItem key={t.value} value={t.value}>
+              {t.label} ({data?.counts[t.value] ?? 0})
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Tabs
+        value={status}
+        onValueChange={(v) => setParam({ status: v })}
+        className="hidden sm:flex"
+      >
         <TabsList className="w-full max-w-full justify-start overflow-x-auto">
           {INQUIRY_STATUS_TABS.map((t) => (
             <TabsTrigger key={t.value} value={t.value} className="flex-none gap-1.5">
@@ -200,9 +240,9 @@ export function InquiryInbox() {
         </TabsList>
       </Tabs>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <Select value={brandId} onValueChange={(v) => setParam({ brandId: v })}>
-          <SelectTrigger className="w-40" aria-label="브랜드 필터">
+          <SelectTrigger className="w-full sm:w-40" aria-label="브랜드 필터">
             <SelectValue placeholder="브랜드" />
           </SelectTrigger>
           <SelectContent>
@@ -215,7 +255,7 @@ export function InquiryInbox() {
           </SelectContent>
         </Select>
         <Select value={category} onValueChange={(v) => setParam({ category: v })}>
-          <SelectTrigger className="w-40" aria-label="분류 필터">
+          <SelectTrigger className="w-full sm:w-40" aria-label="분류 필터">
             <SelectValue placeholder="분류" />
           </SelectTrigger>
           <SelectContent>
@@ -228,7 +268,7 @@ export function InquiryInbox() {
             ))}
           </SelectContent>
         </Select>
-        <div className="relative w-full sm:w-64">
+        <div className="relative col-span-2 w-full sm:w-64">
           <Search
             className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden
@@ -243,7 +283,51 @@ export function InquiryInbox() {
         </div>
       </div>
 
-      <div className="rounded-md border">
+      <section className="sm:hidden" aria-label="모바일 문의 목록">
+        {error ? (
+          <p className="rounded-md border py-10 text-center text-sm text-muted-foreground">
+            문의를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+          </p>
+        ) : loading && !data ? (
+          <p className="rounded-md border py-10 text-center text-sm text-muted-foreground">
+            불러오는 중…
+          </p>
+        ) : data && data.conversations.length === 0 ? (
+          <p className="rounded-md border py-10 text-center text-sm text-muted-foreground">
+            {emptyText}
+          </p>
+        ) : (
+          <ul className={cn('divide-y rounded-md border', loading && 'opacity-60')}>
+            {data?.conversations.map((row) => (
+              <li key={row.id}>
+                <Link
+                  href={getInquiryConversationPath(row.id)}
+                  className="block space-y-1 px-3 py-2.5 hover:bg-muted/50"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 truncate text-sm font-medium">
+                      {row.name ?? '-'}
+                      {row.company && (
+                        <span className="font-normal text-muted-foreground"> · {row.company}</span>
+                      )}
+                    </span>
+                    <span className="flex shrink-0 flex-wrap justify-end gap-1">
+                      {rowBadges(row)}
+                    </span>
+                  </div>
+                  <p className="line-clamp-2 text-sm">{summaryText(row)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatInquiryDateTime(row.createdAt)} · {row.brand?.name ?? '-'} ·{' '}
+                    {row.category ? categoryLabel(row.category) : '미분류'}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="hidden rounded-md border sm:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -271,14 +355,20 @@ export function InquiryInbox() {
             ) : data && data.conversations.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
-                  {q || brandId !== ALL || category !== ALL
-                    ? '조건에 맞는 문의가 없습니다.'
-                    : '이 상태의 문의가 없습니다.'}
+                  {emptyText}
                 </TableCell>
               </TableRow>
             ) : (
               data?.conversations.map((row) => (
-                <TableRow key={row.id} className={loading ? 'opacity-60' : undefined}>
+                <TableRow
+                  key={row.id}
+                  className={cn('cursor-pointer hover:bg-muted/50', loading && 'opacity-60')}
+                  onClick={(e) => {
+                    // 링크 클릭은 Link 가 이동한다 — 행 onClick 과 이중 이동 방지
+                    if ((e.target as HTMLElement).closest('a')) return
+                    router.push(getInquiryConversationPath(row.id))
+                  }}
+                >
                   <TableCell className="text-xs whitespace-nowrap tabular-nums">
                     <Link
                       href={getInquiryConversationPath(row.id)}
@@ -300,24 +390,11 @@ export function InquiryInbox() {
                       href={getInquiryConversationPath(row.id)}
                       className="block truncate hover:underline"
                     >
-                      {isSpamTab
-                        ? (SPAM_REASON_LABELS[row.spamReason ?? ''] ?? row.spamReason ?? '-')
-                        : (row.summary ?? row.preview?.slice(0, 80) ?? '-')}
+                      {summaryText(row)}
                     </Link>
                   </TableCell>
                   <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      <InquiryStatusBadge status={row.status} />
-                      {row.triageState === 'FAILED' && (
-                        <Badge
-                          variant="outline"
-                          className="border-red-200 text-red-700 dark:text-red-400"
-                        >
-                          분석 실패
-                        </Badge>
-                      )}
-                      {row.draftExpired && <Badge variant="secondary">초안 만료</Badge>}
-                    </div>
+                    <div className="flex flex-wrap gap-1">{rowBadges(row)}</div>
                   </TableCell>
                 </TableRow>
               ))

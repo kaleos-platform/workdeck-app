@@ -12,7 +12,7 @@ export default async function InquiryFormsPage() {
   return (
     <div className="space-y-4 p-6">
       <div>
-        <h1 className="text-2xl font-semibold">폼 관리</h1>
+        <h1 className="text-2xl font-bold tracking-tight">폼 관리</h1>
         <p className="text-sm text-muted-foreground">
           문의 폼을 만들고 홈페이지에 삽입할 코드를 복사합니다.
         </p>

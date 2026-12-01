@@ -1,8 +1,18 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -37,6 +47,9 @@ export function InquiryBrandSettings() {
   const [mailboxes, setMailboxes] = useState<{ id: string; emailAddress: string }[]>([])
   const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState(COMMON)
+  // 현재 편집 내용이 저장본과 다른지(BrandForm 이 알려 준다) / 확인을 기다리는 전환 대상
+  const dirtyRef = useRef(false)
+  const [pending, setPending] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -70,7 +83,12 @@ export function InquiryBrandSettings() {
     <div className="space-y-4 text-sm">
       <div className="space-y-1.5">
         <Label htmlFor="inq-brand">브랜드</Label>
-        <Select value={selected} onValueChange={setSelected}>
+        <Select
+          value={selected}
+          onValueChange={(v) =>
+            dirtyRef.current && v !== selected ? setPending(v) : setSelected(v)
+          }
+        >
           <SelectTrigger id="inq-brand" className="w-56">
             <SelectValue />
           </SelectTrigger>
@@ -89,23 +107,62 @@ export function InquiryBrandSettings() {
         key={selected}
         brandId={brandId}
         initial={current}
+        dirtyRef={dirtyRef}
         mailboxes={mailboxes}
         onSaved={(saved) =>
           setSettings((prev) => [...(prev ?? []).filter((s) => s.brandId !== saved.brandId), saved])
         }
       />
+      <AlertDialog open={pending !== null} onOpenChange={(o) => !o && setPending(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>이동할까요?</AlertDialogTitle>
+            <AlertDialogDescription>
+              저장하지 않은 변경이 있습니다. 버리고 이동할까요?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (pending) setSelected(pending)
+                setPending(null)
+              }}
+            >
+              버리고 이동
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
 
+const snapshot = (
+  s: Pick<BrandSetting, 'knowledgeMd' | 'replyTemplateMd' | 'signatureMd' | 'requiredInfo'> & {
+    publicFaqMd?: string
+    mailboxId: string | null
+  }
+) =>
+  JSON.stringify([
+    s.knowledgeMd,
+    s.replyTemplateMd,
+    s.publicFaqMd ?? '',
+    s.signatureMd,
+    s.requiredInfo.map((r) => [r.kind, r.label, r.publicQuestion]),
+    s.mailboxId ?? NO_MAILBOX,
+  ])
+
 function BrandForm({
   brandId,
   initial,
+  dirtyRef,
   mailboxes,
   onSaved,
 }: {
   brandId: string | null
   initial: BrandSetting | null
+  dirtyRef: { current: boolean }
   mailboxes: { id: string; emailAddress: string }[]
   onSaved: (s: BrandSetting) => void
 }) {
@@ -117,6 +174,28 @@ function BrandForm({
   const [mailboxId, setMailboxId] = useState(initial?.mailboxId ?? NO_MAILBOX)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // 저장본(initial)과 현재 편집 내용 비교 — 저장 성공 시 initial 이 갱신되어 다시 깨끗해진다
+  const dirty =
+    snapshot({
+      knowledgeMd: knowledge,
+      replyTemplateMd: template,
+      publicFaqMd: publicFaq,
+      signatureMd: signature,
+      requiredInfo: rows,
+      mailboxId: mailboxId === NO_MAILBOX ? null : mailboxId,
+    }) !==
+    snapshot({
+      knowledgeMd: initial?.knowledgeMd ?? '',
+      replyTemplateMd: initial?.replyTemplateMd ?? '',
+      publicFaqMd: initial?.publicFaqMd,
+      signatureMd: initial?.signatureMd ?? '',
+      requiredInfo: initial?.requiredInfo ?? [],
+      mailboxId: initial?.mailboxId ?? null,
+    })
+  useEffect(() => {
+    dirtyRef.current = dirty
+  }, [dirty, dirtyRef])
 
   const update = (i: number, patch: Partial<InfoRow>) =>
     setRows((prev) => prev.map((r, idx) => (idx === i ? { ...r, ...patch } : r)))

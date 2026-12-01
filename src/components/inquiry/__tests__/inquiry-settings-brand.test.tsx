@@ -50,3 +50,40 @@ it('공개 FAQ 입력이 PUT body publicFaqMd로', async () => {
     expect(JSON.parse(put[1].body)).toMatchObject({ publicFaqMd: '배송은 3일 걸려요' })
   })
 })
+
+describe('브랜드 전환 시 저장 안 한 편집 경고', () => {
+  const withBrand = () =>
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === '/api/d/inquiry/brands') return json({ brands: [{ id: 'b1', name: '미닝랩' }] })
+      if (url === '/api/d/inquiry/mailboxes') return json({ mailboxes: [] })
+      return json({ settings: [common] })
+    })
+  const switchTo = async (name: string) => {
+    fireEvent.click(screen.getByRole('combobox', { name: '브랜드' }))
+    fireEvent.click(await screen.findByRole('option', { name }))
+  }
+
+  it('편집 후 전환하면 확인창, 취소하면 이전 브랜드와 입력이 유지된다', async () => {
+    withBrand()
+    render(<InquiryBrandSettings />)
+    const ta = await screen.findByLabelText('응대 지식')
+    fireEvent.change(ta, { target: { value: '고친 지식' } })
+    await switchTo('미닝랩')
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog.textContent).toContain('저장하지 않은 변경이 있습니다. 버리고 이동할까요?')
+    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+    expect(screen.getByRole('combobox', { name: '브랜드' }).textContent).toContain('공통')
+    expect((screen.getByLabelText('응대 지식') as HTMLTextAreaElement).value).toBe('고친 지식')
+  })
+
+  it('편집하지 않았으면 확인창 없이 전환한다', async () => {
+    withBrand()
+    render(<InquiryBrandSettings />)
+    await screen.findByLabelText('응대 지식')
+    await switchTo('미닝랩')
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: '브랜드' }).textContent).toContain('미닝랩')
+    )
+  })
+})

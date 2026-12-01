@@ -25,13 +25,23 @@ export function EmbedSnippetPicker({
   uuid,
   source,
   showCode = false,
+  showCopy = true,
+  mode: controlledMode,
+  onModeChange,
 }: {
   origin: string
   uuid: string
   source?: string
   showCode?: boolean
+  /** false 면 복사 버튼을 그리지 않는다(접힌 줄에 따로 있을 때) */
+  showCopy?: boolean
+  /** 주면 방식 상태를 부모가 쥔다(접어도 유지) */
+  mode?: EmbedMode
+  onModeChange?: (mode: EmbedMode) => void
 }) {
-  const [mode, setMode] = useState<EmbedMode>('launcher')
+  const [innerMode, setInnerMode] = useState<EmbedMode>('launcher')
+  const mode = controlledMode ?? innerMode
+  const setMode = onModeChange ?? setInnerMode
   const text = buildEmbedSnippet(origin, uuid, source, mode)
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -47,7 +57,7 @@ export function EmbedSnippetPicker({
       {showCode && (
         <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1.5 text-xs">{text}</code>
       )}
-      <CopyButton label="삽입 코드 복사" text={text} />
+      {showCopy && <CopyButton label="삽입 코드 복사" text={text} />}
     </div>
   )
 }

@@ -106,7 +106,9 @@ export function InquiryDetail({ id }: { id: string }) {
 
       <header className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-semibold">{contact.name ?? '(보관 기간 만료)'}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {contact.name ?? '(보관 기간 만료)'}
+          </h1>
           <InquiryStatusBadge status={c.status} />
           <div className="ml-auto">
             <InquiryDeleteButton id={c.id} />
