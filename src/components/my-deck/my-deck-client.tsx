@@ -47,6 +47,8 @@ type MyDeckClientProps = {
   /** 소속 작업 공간 — 제목 아래 칩으로 권한 표시·전환 */
   spaces: SpaceItem[]
   currentSpaceId: string
+  /** 이 화면이 보여 주는 공간 — 결제 요청에 expectedSpaceId 로 보내 쿠키가 바뀐 경우 서버가 409 로 막는다 */
+  pageSpaceId: string
   activeDecks: DeckSummary[]
   /** comingSoon=준비중 — 이 공간에서 새로 추가할 수 없는 업무 */
   availableDecks: Array<DeckSummary & { comingSoon: boolean }>
@@ -163,6 +165,7 @@ function formatDate(value: string) {
 export function MyDeckClient({
   spaces,
   currentSpaceId,
+  pageSpaceId,
   activeDecks,
   availableDecks,
   subscribedDeckIds,
@@ -312,7 +315,9 @@ export function MyDeckClient({
       const url = pending.isAddition
         ? '/api/billing/subscription/decks'
         : '/api/billing/subscription/start'
-      const body = pending.isAddition ? { deckAppId: deck.id } : { deckIds: [deck.id] }
+      const body = pending.isAddition
+        ? { deckAppId: deck.id, expectedSpaceId: pageSpaceId }
+        : { deckIds: [deck.id], expectedSpaceId: pageSpaceId }
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -407,7 +412,7 @@ export function MyDeckClient({
         {
           method: 'DELETE',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ deckAppId: cancelTarget.id }),
+          body: JSON.stringify({ deckAppId: cancelTarget.id, expectedSpaceId: pageSpaceId }),
         }
       )
 
