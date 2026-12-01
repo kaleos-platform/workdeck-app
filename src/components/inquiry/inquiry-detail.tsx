@@ -22,7 +22,12 @@ type Detail = {
       id: string
       direction: 'INBOUND' | 'OUTBOUND_DRAFT' | 'OUTBOUND_SENT'
       bodyText: string
-      aiMeta: { company?: string | null; answers?: Answer[] } | null
+      aiMeta: {
+        company?: string | null
+        answers?: Answer[]
+        faqTurns?: { q: string; a: string }[]
+        customerCategory?: string
+      } | null
       createdAt: string
     }[]
   }
@@ -87,6 +92,11 @@ export function InquiryDetail({ id }: { id: string }) {
   const inbound = c.messages.find((m) => m.direction === 'INBOUND')
   const answers = inbound?.aiMeta?.answers ?? []
   const company = inbound?.aiMeta?.company ?? null
+  const faqTurns = inbound?.aiMeta?.faqTurns ?? []
+  const customerCategoryKey = inbound?.aiMeta?.customerCategory
+  const customerCategoryLabel = customerCategoryKey
+    ? (c.activeCategories.find((k) => k.key === customerCategoryKey)?.label ?? customerCategoryKey)
+    : null
   const categoryLabel =
     c.activeCategories.find((k) => k.key === c.category)?.label ?? c.category ?? '미분류'
 
@@ -108,6 +118,7 @@ export function InquiryDetail({ id }: { id: string }) {
           <Meta label="연락처">{contact.phone}</Meta>
           <Meta label="브랜드">{c.brand?.name}</Meta>
           <Meta label="분류">{categoryLabel}</Meta>
+          {customerCategoryLabel && <Meta label="고객이 고른 유형">{customerCategoryLabel}</Meta>}
           <Meta label="접수 시각">{formatInquiryDateTime(c.createdAt)}</Meta>
           <Meta label="폼">{c.form.name}</Meta>
           <Meta label="출처">{c.source}</Meta>
@@ -122,6 +133,27 @@ export function InquiryDetail({ id }: { id: string }) {
               {inbound?.bodyText ?? '(보관 기간이 지나 삭제되었습니다)'}
             </div>
           </div>
+          {faqTurns.length > 0 && (
+            <div>
+              <h2 className="mb-1.5 text-sm font-semibold">
+                자동 FAQ 답변(고객 측 대화 — 참고, 확인되지 않은 맥락)
+              </h2>
+              <ul className="divide-y rounded-md border bg-card text-sm">
+                {faqTurns.map((t, i) => (
+                  <li key={i} className="space-y-1 px-4 py-2">
+                    <p className="break-words whitespace-pre-wrap">
+                      <span className="text-muted-foreground">고객 </span>
+                      {t.q}
+                    </p>
+                    <p className="break-words whitespace-pre-wrap">
+                      <span className="text-muted-foreground">자동 답변 </span>
+                      {t.a}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {answers.length > 0 && (
             <div>
               <h2 className="mb-1.5 text-sm font-semibold">추가 질문 답변</h2>

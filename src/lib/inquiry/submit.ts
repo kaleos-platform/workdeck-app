@@ -21,6 +21,9 @@ import { prisma } from '@/lib/prisma'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { hashIp } from '@/lib/sc/utm'
 import { buildInquiryContact } from '@/lib/inquiry/pii'
+import { verifyFaqTurn } from '@/lib/inquiry/chat-sign'
+import { incrementChatStat } from '@/lib/inquiry/chat-stats'
+import { getInquirySettings } from '@/lib/inquiry/categories'
 import { loadRequiredInfo } from '@/lib/inquiry/brand-setting'
 import {
   detectFormSpam,
@@ -42,11 +45,33 @@ const SPAM_BODY_MAX = 1000
 const SPAM_DAILY_CAP = 1000
 const HOUR_MS = 60 * 60 * 1000
 const DAY_MS = 24 * HOUR_MS
+const FAQ_DUP_WINDOW_MS = 2 * HOUR_MS
 
 export type SubmitResult =
   | { ok: true; conversationId: string; status: InquiryConversationStatus }
   | { ok: false; reason: 'NOT_FOUND' | 'WRITE_BLOCKED' | 'RATE_LIMITED' | 'DAILY_CAP' }
   | { ok: false; reason: 'INVALID'; message: string }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const isStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max
+
+/** 위젯이 보낸 chat 메타 파싱 — 형식이 깨졌으면 null(접수는 계속한다). 턴 하나라도 깨지면 chat 메타 전체를 버리는 건 의도다 */
+export function parseChatMeta(
+  raw: unknown
+): { chatId: string; faqTurns: { q: string; a: string; sig: string }[] } | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const { chatId, faqTurns } = raw as Record<string, unknown>
+  if (typeof chatId !== 'string' || !UUID_RE.test(chatId)) return null
+  if (!Array.isArray(faqTurns) || faqTurns.length > 3) return null
+  const turns: { q: string; a: string; sig: string }[] = []
+  for (const t of faqTurns) {
+    if (!t || typeof t !== 'object') return null
+    const { q, a, sig } = t as Record<string, unknown>
+    if (!isStr(q, 1000) || !isStr(a, 2000) || !isStr(sig, 200)) return null
+    turns.push({ q, a, sig })
+  }
+  return { chatId, faqTurns: turns }
+}
 
 /**
  * IPv6 는 /64 접두(대개 한 가입자에게 할당되는 단위)로 묶는다 — 같은 가입자가 주소를 바꿔 제한을 우회하지 못하게.
@@ -194,7 +219,27 @@ export async function submitInquiry(args: {
     }
   }
 
-  return prisma.$transaction(async (tx): Promise<SubmitResult> => {
+  // 고객이 고른 유형 — Space 활성 분류일 때만 인정(스팸 신호가 있으면 어차피 저장 안 하므로 조회 생략)
+  let customerCategory: string | undefined
+  if (!signalReason && args.input.categoryKey) {
+    try {
+      const { categories } = await getInquirySettings(form.spaceId)
+      customerCategory = categories.find((c) => c.active && c.key === args.input.categoryKey)?.key
+    } catch {
+      // 접수는 막지 않는다 — 설정 조회가 실패하면 고객이 고른 유형만 무시한다
+    }
+  }
+  // FAQ 기록 — 서버 서명이 맞는 턴만(위조·만료·다른 폼 제외)
+  const chatMeta = signalReason ? null : parseChatMeta(args.input.chat)
+  const verifiedTurns = (chatMeta?.faqTurns ?? []).filter((t) => {
+    try {
+      return verifyFaqTurn(args.formUuid, chatMeta!.chatId, t, nowMs)
+    } catch {
+      return false
+    }
+  })
+
+  const result = await prisma.$transaction(async (tx): Promise<SubmitResult> => {
     await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${`inquiry-submit:${form.id}:${ipHash}`}))`
 
     const recent = (
@@ -238,6 +283,20 @@ export async function submitInquiry(args: {
       ? Array.from(args.input.body).slice(0, SPAM_BODY_MAX).join('')
       : args.input.body
     const status: InquiryConversationStatus = spamReason ? 'SPAM_SUSPECTED' : 'NEEDS_REPLY'
+    // 같은 chatId 로 이미 접수된 건이 있으면 FAQ 기록을 버린다(한 대화로 여러 건 접수해 기록을 재사용하는 것 방지)
+    let faqTurns = spamReason ? [] : verifiedTurns
+    if (faqTurns.length) {
+      const dup = await tx.inquiryMessage.findFirst({
+        where: {
+          direction: 'INBOUND',
+          conversation: { formId: form.id },
+          createdAt: { gte: new Date(nowMs - FAQ_DUP_WINDOW_MS) },
+          aiMeta: { path: ['chatId'], equals: chatMeta!.chatId },
+        },
+        select: { id: true },
+      })
+      if (dup) faqTurns = []
+    }
     // 스팸 의심 건은 추가 답·회사명을 저장하지 않는다
     const aiMeta: Prisma.InputJsonObject = spamReason
       ? {}
@@ -245,6 +304,10 @@ export async function submitInquiry(args: {
           company: companyValue ?? null,
           answers: checked.answers,
           ...(followup.length ? { followup } : {}),
+          ...(customerCategory ? { customerCategory } : {}),
+          ...(faqTurns.length
+            ? { chatId: chatMeta!.chatId, faqTurns: faqTurns.map(({ q, a }) => ({ q, a })) }
+            : {}),
           ...(overHourlyCap ? { aiSkipped: 'form_hourly_cap' } : {}),
         }
 
@@ -256,6 +319,7 @@ export async function submitInquiry(args: {
         source: args.input.source ?? null,
         status,
         spamReason,
+        ...(customerCategory && !spamReason ? { category: customerCategory } : {}),
         ...contact,
         ipHash,
         userAgent,
@@ -278,4 +342,13 @@ export async function submitInquiry(args: {
     })
     return { ok: true, conversationId: created.id, status: created.status }
   })
+  // 커밋 뒤 집계 — 실패해도 접수 결과는 그대로
+  if (result.ok && result.status !== 'SPAM_SUSPECTED') {
+    try {
+      await incrementChatStat({ formId: form.id, spaceId: form.spaceId, field: 'submitted', now })
+    } catch (e) {
+      console.error('[inquiry] submitted stat 증가 실패', e instanceof Error ? e.name : 'unknown')
+    }
+  }
+  return result
 }

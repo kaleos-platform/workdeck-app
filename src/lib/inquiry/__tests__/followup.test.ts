@@ -16,7 +16,7 @@ const ITEMS = [
   { id: 'ri_c', kind: 'text', label: '로고', publicQuestion: '로고 파일이 있나요?' },
 ]
 
-type Log = { spaceId: string; formId: string; ipHash: string; createdAt: Date }
+type Log = { spaceId: string; formId: string; ipHash: string; createdAt: Date; kind?: string }
 const state: {
   logs: Log[]
   provider: string
@@ -28,19 +28,28 @@ const lockSql: string[] = []
 
 jest.mock('@/lib/billing/entitlement', () => ({ assertDeckWritable: async () => null }))
 jest.mock('@/lib/prisma', () => {
-  const inRange = (l: Log, w: { createdAt?: { gte: Date } }) =>
-    !w.createdAt || l.createdAt >= w.createdAt.gte
+  const inRange = (l: Log, w: { createdAt?: { gte: Date }; kind?: string }) =>
+    (!w.createdAt || l.createdAt >= w.createdAt.gte) &&
+    (!w.kind || (l.kind ?? 'FOLLOWUP') === w.kind) // 컬럼 기본값 FOLLOWUP 흉내
   const tx = {
     $queryRaw: async (strings: TemplateStringsArray, ...v: unknown[]) => {
       lockSql.push(strings.join('?') + '|' + v.join(','))
       return []
     },
     inquiryFollowupLog: {
-      findMany: async ({ where }: { where: Partial<Log> & { createdAt?: { gte: Date } } }) =>
+      findMany: async ({
+        where,
+      }: {
+        where: Partial<Log> & { createdAt?: { gte: Date }; kind?: string }
+      }) =>
         state.logs.filter(
           (l) => l.formId === where.formId && l.ipHash === where.ipHash && inRange(l, where)
         ),
-      count: async ({ where }: { where: Partial<Log> & { createdAt?: { gte: Date } } }) =>
+      count: async ({
+        where,
+      }: {
+        where: Partial<Log> & { createdAt?: { gte: Date }; kind?: string }
+      }) =>
         state.logs.filter(
           (l) =>
             (!where.spaceId || l.spaceId === where.spaceId) &&
@@ -116,6 +125,31 @@ beforeEach(() => {
 })
 
 describe('보충 질문', () => {
+  test('본문에 전화번호 → AI 호출 없음·질문 없음', async () => {
+    expect(await req({ body: `${LONG} 연락처는 010-1234-5678 입니다.` })).toEqual({
+      ok: true,
+      questions: [],
+    })
+    expect(generate).not.toHaveBeenCalled()
+    expect(state.logs).toHaveLength(0)
+  })
+  test('FAQ kind 로그 100개가 있어도 보충 질문 폼 상한에 걸리지 않음', async () => {
+    state.logs = Array.from({ length: 100 }, () => ({
+      spaceId: 's1',
+      formId: 'f1',
+      ipHash: 'other-ip',
+      kind: 'FAQ',
+      createdAt: new Date(NOW.getTime() - 3600_000),
+    }))
+    expect(await req()).toEqual({
+      ok: true,
+      questions: [
+        { id: 'ri_a', question: ITEMS[0]!.publicQuestion },
+        { id: 'ri_b', question: ITEMS[1]!.publicQuestion },
+      ],
+    })
+    expect(state.logs.at(-1)!.kind).toBe('FOLLOWUP')
+  })
   test('허용 id 밖·중복은 거르고 담당자 문구만, question 외 필드 없음', async () => {
     generate.mockResolvedValue(reply('{"ids":["ri_b","evil","ri_b","ri_a","ri_c","ri_a"]}'))
     const r = await req()

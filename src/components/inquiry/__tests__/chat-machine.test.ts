@@ -1,0 +1,248 @@
+import {
+  buildSubmission,
+  canSend,
+  chatReducer,
+  initialChatState,
+  remainingChars,
+  type ChatState,
+} from '../chat/chat-machine'
+import type { PublicInquiryForm } from '@/lib/inquiry/public-form'
+
+const CID = '11111111-1111-4111-8111-111111111111'
+
+function makeForm(over: Partial<PublicInquiryForm> = {}): PublicInquiryForm {
+  return {
+    uuid: 'f1',
+    name: '문의',
+    brand: null,
+    fields: {
+      phone: { enabled: true, required: false },
+      company: { enabled: false, required: false },
+      questions: [],
+    },
+    retentionMonths: 12,
+    chat: {
+      enabled: true,
+      greeting: '안녕하세요',
+      chips: [{ label: '협업 문의', categoryKey: 'collab' }],
+      fallbackContact: '메일: a@b.com',
+    },
+    requiredInfo: [],
+    consentItems: ['이름', '이메일'],
+    ...over,
+  }
+}
+
+const init = (over: Partial<PublicInquiryForm> = {}) =>
+  initialChatState(makeForm(over), { chatId: CID, token: 'tok' })
+
+function run(s: ChatState, ...events: Parameters<typeof chatReducer>[1][]) {
+  return events.reduce(chatReducer, s)
+}
+
+const intake = (s: ChatState, q = '단가 알려주세요') =>
+  run(
+    s,
+    { type: 'send', text: q },
+    { type: 'faqResult', chatId: CID, q, result: { kind: 'intake', reason: 'promise' } }
+  )
+
+/** collect 까지 진행 후 필수 입력을 모두 채워 summary 로 */
+function toSummary(s0: ChatState) {
+  let s = intake(s0)
+  s = chatReducer(s, { type: 'followupLoaded', questions: [] })
+  s = chatReducer(s, { type: 'input', value: '홍길동' })
+  s = chatReducer(s, { type: 'input', value: 'hong@x.com' })
+  s = chatReducer(s, { type: 'skip' }) // 연락처
+  return s
+}
+
+it('칩 클릭 → categoryKey·되묻기, 질문 전에는 summary 로 못 감', () => {
+  let s = run(init(), { type: 'chip', label: '협업 문의', categoryKey: 'collab' })
+  expect(s.categoryKey).toBe('collab')
+  expect(s.messages.at(-1)).toMatchObject({ role: 'bot', text: '어떤 점이 궁금하세요?' })
+  expect(s.customerMessages).toEqual([])
+  s = chatReducer(s, { type: 'leave' })
+  expect(s.step).toBe('ask')
+})
+
+it('answer 응답 → answered 단계, 턴 저장(trim 된 q·sig)', () => {
+  const s = run(
+    init(),
+    { type: 'send', text: '  납기 알려주세요 ' },
+    {
+      type: 'faqResult',
+      chatId: CID,
+      q: '납기 알려주세요',
+      result: { kind: 'answer', text: '2주예요', sig: 's1' },
+    }
+  )
+  expect(s.step).toBe('answered')
+  expect(s.faqTurns).toEqual([{ q: '납기 알려주세요', a: '2주예요', sig: 's1' }])
+  expect(s.messages.at(-1)).toMatchObject({ role: 'bot', text: '2주예요', auto: true })
+})
+
+it('intake 응답 → 대기 없이 collect(필요 정보 없으면 바로 이름 질문)', () => {
+  const s = chatReducer(intake(init()), { type: 'followupLoaded', questions: [] })
+  expect(s.step).toBe('collect')
+  expect(s.followupPending).toBe(false)
+  expect(s.current?.kind).toBe('name')
+})
+
+it('requiredInfo 가 있으면 followup 대기 후 보충 질문이 이름보다 먼저', () => {
+  let s = intake(init({ requiredInfo: [{ id: 'ri1', publicQuestion: '수량은?' }] }))
+  expect(s.followupPending).toBe(true)
+  s = chatReducer(s, { type: 'followupLoaded', questions: [{ id: 'ri1', question: '수량은?' }] })
+  expect(s.current).toMatchObject({ kind: 'followup', key: 'ri1' })
+  s = chatReducer(s, { type: 'input', value: '500개' })
+  expect(s.current?.kind).toBe('name')
+  expect(s.followupAnswers).toEqual({ ri1: '500개' })
+})
+
+it('[해결됐어요] → done(resolved), submission 없음', () => {
+  const s = run(
+    init(),
+    { type: 'send', text: '질문' },
+    { type: 'faqResult', chatId: CID, q: '질문', result: { kind: 'answer', text: '답', sig: 's' } },
+    { type: 'resolved' }
+  )
+  expect(s.step).toBe('done')
+  expect(s.resolved).toBe(true)
+  expect(s.submitting).toBe(false)
+})
+
+it('이메일 형식이 틀리면 같은 질문 유지', () => {
+  let s = chatReducer(intake(init()), { type: 'followupLoaded', questions: [] })
+  s = chatReducer(s, { type: 'input', value: '홍길동' })
+  s = chatReducer(s, { type: 'input', value: 'not-an-email' })
+  expect(s.current?.kind).toBe('email')
+  expect(s.inputError).toBeTruthy()
+})
+
+it('연락처: 선택이면 건너뛰기 허용, 필수면 불가', () => {
+  const optional = toSummary(init())
+  expect(optional.step).toBe('summary')
+  const req = init({
+    fields: {
+      phone: { enabled: true, required: true },
+      company: { enabled: false, required: false },
+      questions: [],
+    },
+  })
+  let s = intake(req)
+  s = run(
+    s,
+    { type: 'followupLoaded', questions: [] },
+    { type: 'input', value: '홍' },
+    {
+      type: 'input',
+      value: 'a@b.com',
+    }
+  )
+  expect(s.current?.kind).toBe('phone')
+  s = chatReducer(s, { type: 'skip' })
+  expect(s.current?.kind).toBe('phone')
+  expect(s.step).toBe('collect')
+})
+
+it('summary 에서 이메일 수정 → 그 질문으로 갔다가 summary 복귀', () => {
+  let s = toSummary(init())
+  s = chatReducer(s, { type: 'edit', key: 'email' })
+  expect(s.step).toBe('collect')
+  expect(s.current?.kind).toBe('email')
+  s = chatReducer(s, { type: 'input', value: 'new@x.com' })
+  expect(s.step).toBe('summary')
+  expect(s.values.email).toBe('new@x.com')
+})
+
+it('미동의 → declined', () => {
+  let s = toSummary(init())
+  s = run(s, { type: 'toConsent' }, { type: 'consent', agree: false })
+  expect(s.step).toBe('declined')
+  expect(s.submitting).toBe(false)
+})
+
+it('buildSubmission: 고객 메시지 전체, faqTurns 최대 3, chatId, consent', () => {
+  let s = init()
+  s = run(s, { type: 'chip', label: '협업 문의', categoryKey: 'collab' })
+  for (let i = 1; i <= 4; i++) {
+    s = run(
+      s,
+      { type: 'send', text: `질문${i}` },
+      {
+        type: 'faqResult',
+        chatId: CID,
+        q: `질문${i}`,
+        result: { kind: 'answer', text: `답${i}`, sig: `s${i}` },
+      }
+    )
+  }
+  s = run(s, { type: 'leave' }, { type: 'followupLoaded', questions: [] })
+  s = run(
+    s,
+    { type: 'input', value: '홍길동' },
+    { type: 'input', value: 'Hong@X.com' },
+    { type: 'skip' }
+  )
+  s = run(s, { type: 'toConsent' }, { type: 'consent', agree: true })
+  expect(s.submitting).toBe(true)
+  const sub = buildSubmission(s)
+  expect(sub.body).toBe('질문1\n\n질문2\n\n질문3\n\n질문4')
+  expect(sub.chat).toMatchObject({ chatId: CID })
+  expect(sub.chat.faqTurns).toHaveLength(3)
+  expect(sub.chat.faqTurns[0]).toEqual({ q: '질문2', a: '답2', sig: 's2' })
+  expect(sub).toMatchObject({
+    consent: true,
+    categoryKey: 'collab',
+    name: '홍길동',
+    email: 'Hong@X.com',
+    website: '',
+    token: 'tok',
+  })
+})
+
+it('누적 4990자에서 20자 입력 → 전송 불가, 남은 글자 표시', () => {
+  const s = { ...init(), customerMessages: ['a'.repeat(4990)] }
+  expect(remainingChars(s)).toBe(10 - 2) // 구분자 \n\n 고려한 다음 메시지 가용 글자
+  expect(canSend(s, 'b'.repeat(20))).toBe(false)
+  const blocked = chatReducer(s, { type: 'send', text: 'b'.repeat(20) })
+  expect(blocked.customerMessages).toHaveLength(1)
+  expect(canSend(s, 'b'.repeat(8))).toBe(true)
+})
+
+it('intake reason pii → 보충 질문(followup) 건너뜀', () => {
+  const f = { requiredInfo: [{ id: 'ri1', publicQuestion: '수량은?' }] }
+  const s = run(
+    init(f),
+    { type: 'send', text: '010-1234-5678 로 연락 주세요' },
+    { type: 'faqResult', chatId: CID, q: 'x', result: { kind: 'intake', reason: 'pii' } }
+  )
+  expect(s.followupPending).toBe(false)
+  expect(s.current?.kind).toBe('name')
+})
+
+it('다른 chatId 의 늦은 faqResult 는 무시', () => {
+  const s0 = run(init(), { type: 'send', text: '질문' })
+  const s = chatReducer(s0, {
+    type: 'faqResult',
+    chatId: 'other',
+    q: '질문',
+    result: { kind: 'answer', text: '답', sig: 's' },
+  })
+  expect(s).toBe(s0)
+})
+
+it('접수 400 → 요약으로 복귀(입력 유지)·오류 표시, 동의 카드에서 요약으로 돌아가기', () => {
+  let s = run(toSummary(init()), { type: 'toConsent' })
+  expect(chatReducer(s, { type: 'backToSummary' }).step).toBe('summary')
+  s = chatReducer(s, { type: 'consent', agree: true })
+  s = chatReducer(s, { type: 'submitFail', message: '입력값을 확인해 주세요', status: 400 })
+  expect(s.step).toBe('summary')
+  expect(s.submitError).toBe('입력값을 확인해 주세요')
+  expect(s.values.email).toBe('hong@x.com')
+  const s500 = chatReducer(
+    chatReducer(run(toSummary(init()), { type: 'toConsent' }), { type: 'consent', agree: true }),
+    { type: 'submitFail', message: 'x', status: 500 }
+  )
+  expect(s500.step).toBe('consent')
+})

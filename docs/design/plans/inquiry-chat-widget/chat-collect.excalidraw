@@ -1,0 +1,451 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "e1",
+      "x": 0,
+      "y": -30,
+      "text": "채팅 — 정보 수집(한 번에 한 질문) + 요약 카드 (모바일 390)",
+      "fontSize": 16,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 1000,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "rectangle",
+      "id": "e3",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 48,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "ellipse",
+      "id": "e4",
+      "x": 12,
+      "y": 8,
+      "width": 32,
+      "height": 32,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "로고",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "text",
+      "id": "e5",
+      "x": 54,
+      "y": 15,
+      "text": "미닝랩 문의",
+      "fontSize": 15,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e6",
+      "x": 346,
+      "y": 10,
+      "width": 32,
+      "height": 28,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "X",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 12,
+      "y": 60,
+      "width": 330,
+      "height": 56,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "⑦ 어떤 문의인가요?",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 12,
+      "y": 122,
+      "width": 120,
+      "height": 30,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "환경교육키트",
+        "fontSize": 11
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "e9",
+      "x": 140,
+      "y": 128,
+      "text": "← 칩으로 선택돼 있으면 건너뜀",
+      "fontSize": 10,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 12,
+      "y": 164,
+      "width": 330,
+      "height": 56,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "필요한 수량과 희망 납기를 알려주세요.\n(응대 설정의 필요 정보에서 가져옴)",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e11",
+      "x": 150,
+      "y": 230,
+      "width": 228,
+      "height": 36,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "300개, 3월 말까지요",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e12",
+      "x": 12,
+      "y": 276,
+      "width": 330,
+      "height": 36,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "성함을 알려주세요.",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 250,
+      "y": 320,
+      "width": 128,
+      "height": 36,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "김하늘",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e14",
+      "x": 12,
+      "y": 364,
+      "width": 330,
+      "height": 36,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "답장 받을 이메일을 알려주세요.",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 200,
+      "y": 408,
+      "width": 178,
+      "height": 36,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "haneul@school.kr",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 12,
+      "y": 452,
+      "width": 330,
+      "height": 36,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "회사·기관명을 알려주세요.",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e17",
+      "x": 200,
+      "y": 496,
+      "width": 178,
+      "height": 36,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "한빛초등학교",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e18",
+      "x": 12,
+      "y": 540,
+      "width": 330,
+      "height": 36,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "연락처도 남겨 주실래요? (선택)",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e19",
+      "x": 12,
+      "y": 584,
+      "width": 90,
+      "height": 30,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "건너뛰기",
+        "fontSize": 11
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e20",
+      "x": 12,
+      "y": 628,
+      "width": 366,
+      "height": 250,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "text",
+      "id": "e21",
+      "x": 24,
+      "y": 636,
+      "text": "⑨ 요약 Card — 보내기 전 확인",
+      "fontSize": 13,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e22",
+      "x": 24,
+      "y": 660,
+      "width": 342,
+      "height": 180,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#d1d5db"
+    },
+    {
+      "type": "text",
+      "id": "e23",
+      "x": 34,
+      "y": 668,
+      "text": "문의 유형  환경교육키트   [수정]",
+      "fontSize": 14,
+      "strokeColor": "#111827"
+    },
+    {
+      "type": "text",
+      "id": "e24",
+      "x": 34,
+      "y": 696,
+      "text": "문의 내용  초3 환경수업 키트 견적(대화 요약)   [수정]",
+      "fontSize": 14,
+      "strokeColor": "#111827"
+    },
+    {
+      "type": "text",
+      "id": "e25",
+      "x": 34,
+      "y": 724,
+      "text": "수량·납기  300개 / 3월 말   [수정]",
+      "fontSize": 14,
+      "strokeColor": "#111827"
+    },
+    {
+      "type": "text",
+      "id": "e26",
+      "x": 34,
+      "y": 752,
+      "text": "이름  김하늘   [수정]",
+      "fontSize": 14,
+      "strokeColor": "#111827"
+    },
+    {
+      "type": "text",
+      "id": "e27",
+      "x": 34,
+      "y": 780,
+      "text": "이메일  haneul@school.kr   [수정]",
+      "fontSize": 14,
+      "strokeColor": "#111827"
+    },
+    {
+      "type": "text",
+      "id": "e28",
+      "x": 34,
+      "y": 808,
+      "text": "회사·기관  한빛초등학교   [수정]",
+      "fontSize": 14,
+      "strokeColor": "#111827"
+    },
+    {
+      "type": "rectangle",
+      "id": "e29",
+      "x": 24,
+      "y": 846,
+      "width": 342,
+      "height": 28,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Button  이대로 다음 (동의 화면으로)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e30",
+      "x": 12,
+      "y": 900,
+      "width": 366,
+      "height": 40,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "⑧ Input  type=email · inputMode=email (모바일 이메일 키보드)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e31",
+      "x": 12,
+      "y": 944,
+      "width": 300,
+      "height": 44,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Input  haneul@school.kr",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e32",
+      "x": 320,
+      "y": 944,
+      "width": 58,
+      "height": 44,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Button\n전송",
+        "fontSize": 11
+      }
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

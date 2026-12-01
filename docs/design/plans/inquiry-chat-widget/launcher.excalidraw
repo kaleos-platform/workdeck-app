@@ -1,0 +1,294 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "e1",
+      "x": 0,
+      "y": -30,
+      "text": "공개 문의 위젯 — 데스크톱 900 (자사몰 위에 뜨는 launcher + 열린 패널)",
+      "fontSize": 16,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 780,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e3",
+      "x": 60,
+      "y": 340,
+      "text": "미닝랩 자사몰 페이지\n(고객 사이트 본문 — embed.js 한 줄로 삽입)",
+      "fontSize": 20,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 500,
+      "y": 50,
+      "width": 380,
+      "height": 610,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151"
+    },
+    {
+      "type": "rectangle",
+      "id": "e5",
+      "x": 500,
+      "y": 50,
+      "width": 380,
+      "height": 52,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "ellipse",
+      "id": "e6",
+      "x": 514,
+      "y": 64,
+      "width": 28,
+      "height": 28,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "로고",
+        "fontSize": 9
+      }
+    },
+    {
+      "type": "text",
+      "id": "e7",
+      "x": 556,
+      "y": 67,
+      "text": "미닝랩 문의",
+      "fontSize": 15,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 836,
+      "y": 64,
+      "width": 32,
+      "height": 28,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "X",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e9",
+      "x": 512,
+      "y": 116,
+      "width": 300,
+      "height": 66,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "안녕하세요, 미닝랩입니다.\n궁금한 점을 편하게 물어보세요.",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 512,
+      "y": 196,
+      "width": 356,
+      "height": 24,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "③ 빠른 시작 칩 (Badge · 누르면 문의 유형이 미리 채워짐)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e11",
+      "x": 512,
+      "y": 228,
+      "width": 172,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "환경교육키트",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e12",
+      "x": 696,
+      "y": 228,
+      "width": 172,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "맞춤 친환경 제품 개발",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e13",
+      "x": 512,
+      "y": 272,
+      "width": 172,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "협업·제휴",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e14",
+      "x": 696,
+      "y": 272,
+      "width": 172,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "기타",
+        "fontSize": 12
+      },
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 512,
+      "y": 330,
+      "width": 356,
+      "height": 230,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "대화 영역 — ScrollArea\n(질문을 보내면 이 자리에 말풍선이 쌓임)",
+        "fontSize": 12
+      },
+      "strokeStyle": "dashed"
+    },
+    {
+      "type": "text",
+      "id": "e16",
+      "x": 512,
+      "y": 578,
+      "text": "개인정보(전화번호 등)는 아직 적지 말아 주세요",
+      "fontSize": 11,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "rectangle",
+      "id": "e17",
+      "x": 512,
+      "y": 602,
+      "width": 290,
+      "height": 44,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Input  궁금한 점을 입력하세요",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e18",
+      "x": 810,
+      "y": 602,
+      "width": 58,
+      "height": 44,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Button\n전송",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "e19",
+      "x": 730,
+      "y": 684,
+      "width": 160,
+      "height": 64,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "① 문의하기",
+        "fontSize": 13
+      }
+    },
+    {
+      "type": "text",
+      "id": "e20",
+      "x": 500,
+      "y": 672,
+      "text": "② 열린 패널 380×600 (닫으면 ① 버튼만 남음)",
+      "fontSize": 12,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "text",
+      "id": "e21",
+      "x": 0,
+      "y": 790,
+      "text": "참고: 단독 링크 /f/<uuid> 는 같은 채팅을 전체 화면(모바일 390 기준)으로 보여 준다. 같은 컴포넌트 재사용.",
+      "fontSize": 12,
+      "strokeColor": "#6b7280"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
