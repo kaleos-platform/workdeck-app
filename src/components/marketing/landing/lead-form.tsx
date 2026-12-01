@@ -209,7 +209,7 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
             <Link
               href="/privacy"
               target="_blank"
-              className="ml-1 text-muted-foreground underline underline-offset-2"
+              className="ml-1 whitespace-nowrap text-muted-foreground underline underline-offset-2"
             >
               자세히 보기
             </Link>
