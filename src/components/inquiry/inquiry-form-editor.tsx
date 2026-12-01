@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowDown, ArrowLeft, ArrowUp, Loader2, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   AlertDialog,
@@ -19,7 +19,9 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Switch } from '@/components/ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
@@ -41,8 +43,16 @@ import {
   type InquiryFormFields,
   type InquiryQuestion,
 } from '@/lib/validations/inquiry'
+import type { PublicInquiryForm as PublicInquiryFormData } from '@/lib/inquiry/public-form'
+import { PublicInquiryChat } from './public-inquiry-chat'
 import { PublicInquiryForm } from './public-inquiry-form'
-import { CopyButton, EmbedSnippetPicker, buildPublicFormUrl } from './inquiry-embed-code'
+import {
+  CopyButton,
+  EmbedSnippetPicker,
+  buildEmbedSnippet,
+  buildPublicFormUrl,
+  type EmbedMode,
+} from './inquiry-embed-code'
 
 type Draft = {
   name: string
@@ -147,6 +157,8 @@ export function InquiryFormEditor({
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [source, setSource] = useState('')
+  const [embedMode, setEmbedMode] = useState<EmbedMode>('launcher')
+  const [embedOpen, setEmbedOpen] = useState(false)
   const [origin, setOrigin] = useState('')
 
   useEffect(() => setOrigin(window.location.origin), [])
@@ -319,7 +331,19 @@ export function InquiryFormEditor({
 
   return (
     <div className="space-y-4">
-      {back}
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-background py-2">
+        {back}
+        <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">
+          {formId ? '폼 설정' : '새 폼'}
+        </h1>
+        {dirty && <span className="text-xs text-muted-foreground">저장하지 않은 변경 있음</span>}
+        {canAdmin && (
+          <Button onClick={save} disabled={saving}>
+            {saving && <Loader2 className="animate-spin" aria-hidden />}
+            저장
+          </Button>
+        )}
+      </div>
       <AlertDialog open={leaveOpen} onOpenChange={setLeaveOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -336,50 +360,63 @@ export function InquiryFormEditor({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold tracking-tight">{formId ? '폼 설정' : '새 폼'}</h1>
-        {canAdmin && (
-          <Button onClick={save} disabled={saving}>
-            {saving && <Loader2 className="animate-spin" aria-hidden />}
-            저장
-          </Button>
-        )}
-      </div>
-
       {uuid && (
-        <section className="space-y-2 rounded-md border bg-card p-4" aria-label="삽입 코드">
-          <h2 className="text-sm font-medium">삽입 코드</h2>
-          <EmbedSnippetPicker
-            origin={origin}
-            uuid={uuid}
-            source={validSource ? source : undefined}
-            showCode
-          />
+        <Collapsible
+          open={embedOpen}
+          onOpenChange={setEmbedOpen}
+          className="rounded-md border bg-card p-3"
+          aria-label="삽입 코드"
+        >
           <div className="flex flex-wrap items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1.5 text-xs">
+            <h2 className="mr-auto text-sm font-medium">삽입 코드</h2>
+            <CopyButton label="링크 복사" text={buildPublicFormUrl(origin, uuid)} />
+            <CopyButton
+              label="코드 복사"
+              text={buildEmbedSnippet(origin, uuid, validSource ? source : undefined, embedMode)}
+            />
+            <CollapsibleTrigger asChild>
+              <Button type="button" variant="ghost" size="sm" className="group">
+                {embedOpen ? '접기' : '펼치기'}
+                <ChevronDown
+                  className="transition-transform group-data-[state=open]:rotate-180"
+                  aria-hidden
+                />
+              </Button>
+            </CollapsibleTrigger>
+          </div>
+          <CollapsibleContent className="mt-3 space-y-2">
+            <EmbedSnippetPicker
+              origin={origin}
+              uuid={uuid}
+              source={validSource ? source : undefined}
+              mode={embedMode}
+              onModeChange={setEmbedMode}
+              showCode
+              showCopy={false}
+            />
+            <code className="block truncate rounded bg-muted px-2 py-1.5 text-xs">
               {buildPublicFormUrl(origin, uuid)}
             </code>
-            <CopyButton label="링크 복사" text={buildPublicFormUrl(origin, uuid)} />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Label htmlFor="embed-source" className="text-xs font-normal text-muted-foreground">
-              출처 값(선택) — 어느 페이지에서 접수됐는지 문의에 남습니다. 영문·숫자·_ 32자 이하
-            </Label>
-            <Input
-              id="embed-source"
-              value={source}
-              onChange={(e) => setSource(e.target.value)}
-              className="h-8 w-40"
-              aria-invalid={!validSource}
-              placeholder="예: homepage"
-            />
-            {!validSource && (
-              <p role="alert" className="w-full text-xs text-destructive">
-                영문·숫자·_ 만 32자까지 쓸 수 있습니다. 올바르지 않은 값은 코드에 넣지 않습니다.
-              </p>
-            )}
-          </div>
-        </section>
+            <div className="flex flex-wrap items-center gap-2">
+              <Label htmlFor="embed-source" className="text-xs font-normal text-muted-foreground">
+                출처 값(선택) — 어느 페이지에서 접수됐는지 문의에 남습니다. 영문·숫자·_ 32자 이하
+              </Label>
+              <Input
+                id="embed-source"
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+                className="h-8 w-40"
+                aria-invalid={!validSource}
+                placeholder="예: homepage"
+              />
+              {!validSource && (
+                <p role="alert" className="w-full text-xs text-destructive">
+                  영문·숫자·_ 만 32자까지 쓸 수 있습니다. 올바르지 않은 값은 코드에 넣지 않습니다.
+                </p>
+              )}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
@@ -700,7 +737,10 @@ export function InquiryFormEditor({
 
         <aside className="space-y-2" aria-label="미리보기">
           <h2 className="text-sm font-medium">미리보기</h2>
-          <PreviewPane draft={draft} />
+          <PreviewPane
+            draft={draft}
+            brandName={brands.find((b) => b.id === draft.brandId)?.name ?? null}
+          />
           <p className="text-xs text-muted-foreground">
             편집 중인 설정이 바로 반영됩니다. 미리보기에서는 문의가 접수되지 않습니다.
           </p>
@@ -710,17 +750,15 @@ export function InquiryFormEditor({
   )
 }
 
-/** 편집 중인 초안을 실제 공개 폼 컴포넌트로 그린다. 항목이 아직 불완전하면(빈 질문 문구·선택지 부족) 안내만 보인다. */
-function PreviewPane({ draft }: { draft: Draft }) {
+/** 편집 중인 초안을 실제 공개 컴포넌트로 그린다. 대화 시작이 켜져 있으면 「대화창 | 폼」 탭, 꺼져 있으면 폼만. */
+function PreviewPane({ draft, brandName }: { draft: Draft; brandName: string | null }) {
   const parsed = useMemo(() => inquiryFormFieldsSchema.safeParse(toFields(draft)), [draft])
-  if (!parsed.success) {
-    return (
-      <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-        질문 문구와 선택지를 모두 입력하면 미리보기가 나타납니다.
-      </p>
-    )
-  }
-  return (
+  const [tab, setTab] = useState('chat')
+  const formPreview = !parsed.success ? (
+    <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+      질문 문구와 선택지를 모두 입력하면 미리보기가 나타납니다.
+    </p>
+  ) : (
     <div className="rounded-md border bg-background p-3" style={{ colorScheme: 'light' }}>
       <PublicInquiryForm
         // 질문 구성이 바뀌면 폼 상태를 초기화한다
@@ -733,5 +771,38 @@ function PreviewPane({ draft }: { draft: Draft }) {
         preview
       />
     </div>
+  )
+  if (!draft.chatEnabled) return formPreview
+
+  const title = brandName ?? draft.name
+  const chatForm: PublicInquiryFormData = {
+    uuid: 'preview',
+    name: draft.name,
+    brand: brandName ? { name: brandName, logoUrl: null } : null,
+    fields: parsed.success ? parsed.data : { ...DEFAULT_INQUIRY_FIELDS, questions: [] },
+    retentionMonths: 12,
+    chat: {
+      enabled: true,
+      greeting:
+        draft.greeting.trim() || `안녕하세요, ${title}입니다. 궁금한 점을 편하게 물어보세요.`,
+      chips: draft.chips.filter((c) => c.label.trim()),
+      fallbackContact: draft.fallbackContact.trim() || null,
+    },
+    requiredInfo: [],
+    consentItems: [],
+  }
+  return (
+    <Tabs value={tab} onValueChange={setTab}>
+      <TabsList>
+        <TabsTrigger value="chat">대화창</TabsTrigger>
+        <TabsTrigger value="form">폼</TabsTrigger>
+      </TabsList>
+      <TabsContent value="chat">
+        <div className="rounded-md border bg-background" style={{ colorScheme: 'light' }}>
+          <PublicInquiryChat form={chatForm} token="" embed preview />
+        </div>
+      </TabsContent>
+      <TabsContent value="form">{formPreview}</TabsContent>
+    </Tabs>
   )
 }

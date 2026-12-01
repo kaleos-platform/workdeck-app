@@ -1,0 +1,357 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "e1",
+      "x": 0,
+      "y": -30,
+      "text": "공통 설정 — 데스크톱 900 (현재 / 제안)",
+      "fontSize": 16,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 820,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e3",
+      "x": 16,
+      "y": 10,
+      "text": "현재 — 저장 버튼 3개 · 카드 안의 카드",
+      "fontSize": 14,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 16,
+      "y": 38,
+      "width": 400,
+      "height": 200,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Switch AI 사용\nSelect 보관 기간: 12개월\nInput Slack 채널 ID: C0XXXXXXX1",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e5",
+      "x": 300,
+      "y": 194,
+      "width": 100,
+      "height": 30,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "저장",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e6",
+      "x": 16,
+      "y": 258,
+      "width": 400,
+      "height": 540,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e7",
+      "x": 28,
+      "y": 266,
+      "text": "Card 발송 메일함",
+      "fontSize": 12,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 28,
+      "y": 292,
+      "width": 376,
+      "height": 250,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Card (중첩) Google 연동 정보\nInput Client ID\nInput Client secret\nInput redirect URI [복사]\n「Google에서 만드는 방법」",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e9",
+      "x": 290,
+      "y": 504,
+      "width": 100,
+      "height": 28,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "저장",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e10",
+      "x": 28,
+      "y": 556,
+      "width": 376,
+      "height": 44,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "hello@example.com  연결됨  [다시 연결] [연결 해제]",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e11",
+      "x": 28,
+      "y": 610,
+      "width": 120,
+      "height": 32,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Gmail 연결",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "text",
+      "id": "e12",
+      "x": 28,
+      "y": 660,
+      "text": "저장성 버튼 3개(기본·Google 정보·메일함 연결) 혼재",
+      "fontSize": 11,
+      "strokeColor": "#dc2626"
+    },
+    {
+      "type": "text",
+      "id": "e13",
+      "x": 440,
+      "y": 10,
+      "text": "제안",
+      "fontSize": 14,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "text",
+      "id": "e14",
+      "x": 440,
+      "y": 38,
+      "text": "⑩ 기본",
+      "fontSize": 15,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e15",
+      "x": 440,
+      "y": 66,
+      "width": 444,
+      "height": 130,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Switch AI 사용\nSelect 보관 기간: 12개월\nInput Slack 채널 ID",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e16",
+      "x": 780,
+      "y": 206,
+      "width": 104,
+      "height": 32,
+      "backgroundColor": "#374151",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "저장",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "line",
+      "id": "e17",
+      "x": 440,
+      "y": 254,
+      "width": 444,
+      "height": 0,
+      "strokeColor": "#6b7280",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          444,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "id": "e18",
+      "x": 448,
+      "y": 260,
+      "text": "Separator",
+      "fontSize": 9,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e19",
+      "x": 440,
+      "y": 282,
+      "text": "⑪ 발송 메일함 (바깥 Card 없음)",
+      "fontSize": 15,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e20",
+      "x": 440,
+      "y": 312,
+      "width": 444,
+      "height": 48,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "hello@example.com  [Badge 연결됨]  [다시 연결] [연결 해제]",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e21",
+      "x": 440,
+      "y": 370,
+      "width": 444,
+      "height": 48,
+      "backgroundColor": "#fef3c7",
+      "fillStyle": "solid",
+      "strokeColor": "#d97706",
+      "label": {
+        "text": "hana@example.com  [Badge 다시 연결 필요]  [다시 연결] [연결 해제]",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e22",
+      "x": 440,
+      "y": 428,
+      "width": 120,
+      "height": 32,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Gmail 연결",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "line",
+      "id": "e23",
+      "x": 440,
+      "y": 480,
+      "width": 444,
+      "height": 0,
+      "strokeColor": "#6b7280",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          444,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "id": "e24",
+      "x": 448,
+      "y": 486,
+      "text": "Separator",
+      "fontSize": 9,
+      "strokeColor": "#6b7280"
+    },
+    {
+      "type": "text",
+      "id": "e25",
+      "x": 440,
+      "y": 508,
+      "text": "⑫ Google 연동 정보",
+      "fontSize": 15,
+      "strokeColor": "#1f2937"
+    },
+    {
+      "type": "rectangle",
+      "id": "e26",
+      "x": 440,
+      "y": 538,
+      "width": 444,
+      "height": 48,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "label": {
+        "text": "Collapsible ▸ Client ID …d638u 저장됨 · [펼쳐서 바꾸기]",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e27",
+      "x": 440,
+      "y": 596,
+      "width": 444,
+      "height": 110,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#6b7280",
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "펼치면: Client ID / Client secret / redirect URI [복사] /\n「Google에서 만드는 방법」 · [연동 정보 저장] (이 안에만)",
+        "fontSize": 10
+      }
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

@@ -41,6 +41,10 @@ beforeEach(() => {
   global.fetch = fetchMock as unknown as typeof fetch
 })
 
+// secret 이 저장돼 있으면 연동 정보가 접혀 있다 — 요약 줄을 눌러 펼친다
+const openClient = async () =>
+  fireEvent.click(await screen.findByRole('button', { name: /^Client ID …/ }))
+
 it('메일함 상태 Badge 와 사람 문구를 보여 준다', async () => {
   render(<InquiryMailboxCard />)
   expect(await screen.findByText('연결됨')).toBeTruthy()
@@ -87,6 +91,7 @@ it('Google 연동 정보가 없으면 [Gmail 연결]이 비활성이고 안내�
 
 it('저장된 secret 은 값 없이 placeholder 로만 알리고, 리디렉션 URI 를 읽기 전용으로 보여 준다', async () => {
   render(<InquiryMailboxCard />)
+  await openClient()
   const secret = (await screen.findByLabelText('Client secret')) as HTMLInputElement
   expect(secret.type).toBe('password')
   expect(secret.value).toBe('')
@@ -99,7 +104,8 @@ it('저장된 secret 은 값 없이 placeholder 로만 알리고, 리디렉션 U
 it('같은 Client ID 로 저장하면 확인창 없이 PUT(fetchWithMfa), secret 은 입력했을 때만 보낸다', async () => {
   fetchWithMfa.mockResolvedValueOnce(json(200, { gmailClient, reauthMailboxes: 0 }))
   render(<InquiryMailboxCard />)
-  fireEvent.click(await screen.findByRole('button', { name: '저장' }))
+  await openClient()
+  fireEvent.click(await screen.findByRole('button', { name: '연동 정보 저장' }))
   await waitFor(() => expect(fetchWithMfa).toHaveBeenCalled())
   const [url, init] = fetchWithMfa.mock.calls[0]
   expect(url).toBe('/api/d/inquiry/gmail/client')
@@ -110,13 +116,14 @@ it('같은 Client ID 로 저장하면 확인창 없이 PUT(fetchWithMfa), secret
 it('Client ID 를 바꾸면(연결된 메일함 있음) 확인창을 거친 뒤에만 저장한다', async () => {
   fetchWithMfa.mockResolvedValueOnce(json(200, {}))
   render(<InquiryMailboxCard />)
+  await openClient()
   fireEvent.change(await screen.findByLabelText('Client ID'), {
     target: { value: 'cid-2.apps.googleusercontent.com' },
   })
   fireEvent.change(screen.getByLabelText('Client secret'), {
     target: { value: 'GOCSPX-new-secret' },
   })
-  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+  fireEvent.click(screen.getByRole('button', { name: '연동 정보 저장' }))
   expect(
     await screen.findByText('연결된 메일함은 다시 연결해야 합니다', { exact: false })
   ).toBeTruthy()
@@ -127,6 +134,18 @@ it('Client ID 를 바꾸면(연결된 메일함 있음) 확인창을 거친 뒤�
     clientId: 'cid-2.apps.googleusercontent.com',
     clientSecret: 'GOCSPX-new-secret',
   })
+})
+
+it('secret 이 저장돼 있으면 연동 정보는 접히고 요약 줄만 보인다', async () => {
+  render(<InquiryMailboxCard />)
+  expect(await screen.findByRole('button', { name: 'Client ID …nt.com 저장됨' })).toBeTruthy()
+  expect(screen.queryByLabelText('Client secret')).toBeNull()
+})
+
+it('secret 이 없으면 연동 정보가 펼쳐져 있다', async () => {
+  gmailClient = null
+  render(<InquiryMailboxCard />)
+  expect(await screen.findByLabelText('Client secret')).toBeTruthy()
 })
 
 it('lastError invalid_client·client_changed 는 사람 문구로 바뀐다', () => {
