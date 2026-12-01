@@ -54,9 +54,14 @@ export async function markLeadsContacted(email: string, tx: LeadClient = prisma)
   })
 }
 
+// 루트는 v1 키(ENCRYPTION_KEY_V1). v0 ENCRYPTION_KEY 는 운영에서 폐기됐다(field-crypto.ts 머리 주석).
+// HKDF info 로 필드 암호화 키(workdeck:field:*)와 분리한다 — 루트가 유출되면 둘 다 영향받는다.
+// ponytail: 토큰 `<leadId>.<sig>` 에 kid 자리가 없어 k1 고정. 루트 교체(k2) 때 나간 링크는 무효 — 필요하면 토큰에 kid 추가.
 function tokenSignature(leadId: string) {
-  const hex = process.env.ENCRYPTION_KEY?.trim()
-  if (!hex || !/^[0-9a-f]{64}$/i.test(hex)) throw new Error('가입 링크를 생성할 수 없습니다')
+  const hex = process.env.ENCRYPTION_KEY_V1
+  if (!hex || !/^[0-9a-f]{64}$/i.test(hex)) {
+    throw new Error('ENCRYPTION_KEY_V1 이 없거나 32바이트(64자 hex)가 아닙니다')
+  }
   const key = Buffer.from(
     hkdfSync('sha256', Buffer.from(hex, 'hex'), '', 'workdeck:lead-signup:v1', 32)
   )
