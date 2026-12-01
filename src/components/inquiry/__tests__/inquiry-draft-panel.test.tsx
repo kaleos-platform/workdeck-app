@@ -84,6 +84,9 @@ it('만료된 초안은 안내만 보이고 편집·발송은 잠기지 않는�
     latestDraft: { ...base.latestDraft!, action: { status: 'EXPIRED', error: null } },
   }
   render(<InquiryDraftPanel c={expired} onChanged={jest.fn()} />)
+  // 만료 안내는 「알림」 안으로 접힌다
+  expect(screen.queryByText('초안이 만료되었습니다')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: '알림 1건' }))
   expect(screen.getByText('초안이 만료되었습니다')).toBeTruthy()
   expect((screen.getByLabelText('답장 내용') as HTMLTextAreaElement).disabled).toBe(false)
   expect((screen.getByRole('button', { name: '발송' }) as HTMLButtonElement).disabled).toBe(false)
@@ -229,5 +232,67 @@ describe('발송 메일함은 replyMailbox, 복구는 senderMailbox', () => {
     const dialog = await screen.findByRole('alertdialog')
     expect(dialog.textContent).toContain('발신 메일함이 연결되지 않아 보내지 못할 수 있습니다.')
     expect(dialog.textContent).not.toContain('응대 설정에서 연결합니다')
+  })
+})
+
+describe('항상 보이는 영역과 「알림」', () => {
+  const noWarn = { ...base.latestDraft!, missingInfo: [] }
+  const reauth = { emailAddress: 'a@b.kr', status: 'REAUTH_REQUIRED' as const }
+  const failed = { ...noWarn, action: { status: 'FAILED', error: '채널 오류' } }
+  const T = {
+    unknown: '발송 결과를 확인하지 못했습니다',
+    sending: '발송 중입니다',
+    slack: 'Slack에서 이미 승인됨',
+    reauth: '발신 메일함을 다시 연결해야 합니다',
+    failed: '마지막 발송에 실패했습니다',
+  }
+  const cases: [string, Partial<DraftConversation>, string[], string[]][] = [
+    [
+      'UNKNOWN+REAUTH',
+      { sendState: 'UNKNOWN', replyMailbox: reauth, latestDraft: noWarn },
+      [T.unknown],
+      [T.reauth],
+    ],
+    ['SENDING+FAILED', { sendState: 'SENDING', latestDraft: failed }, [T.sending], [T.failed]],
+    [
+      'Slack 승인+REAUTH',
+      {
+        replyMailbox: reauth,
+        latestDraft: { ...noWarn, action: { status: 'APPROVED', error: null } },
+      },
+      [T.slack],
+      [T.reauth],
+    ],
+    ['REAUTH+FAILED', { replyMailbox: reauth, latestDraft: failed }, [T.reauth], [T.failed]],
+    ['경고 없음', { latestDraft: noWarn }, [], []],
+  ]
+  it.each(cases)('%s', (_n, patch, top, folded) => {
+    render(<InquiryDraftPanel c={{ ...base, ...patch }} onChanged={jest.fn()} />)
+    for (const t of top) expect(screen.getByText(t)).toBeTruthy()
+    for (const t of folded) expect(screen.queryByText(t)).toBeNull()
+    if (folded.length === 0) {
+      expect(screen.queryByRole('button', { name: /^알림/ })).toBeNull()
+      return
+    }
+    fireEvent.click(screen.getByRole('button', { name: `알림 ${folded.length}건` }))
+    for (const t of folded) expect(screen.getByText(t)).toBeTruthy()
+  })
+
+  it('FAILED+notice: 발송 실패 경고는 숨기고 알림은 없다', async () => {
+    fetchMock.mockResolvedValueOnce(res(500, { message: '서버 오류' }))
+    render(<InquiryDraftPanel c={{ ...base, latestDraft: failed }} onChanged={jest.fn()} />)
+    expect(screen.getByText(T.failed)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '초안 다시 만들기' }))
+    await screen.findByText('처리하지 못했습니다')
+    expect(screen.queryByText(T.failed)).toBeNull()
+    expect(screen.queryByRole('button', { name: /^알림/ })).toBeNull()
+  })
+
+  it('확인이 필요한 내용은 본문 입력칸 바로 위에 있다', () => {
+    render(<InquiryDraftPanel c={base} onChanged={jest.fn()} />)
+    const warn = screen.getByText('확인이 필요한 내용')
+    const area = screen.getByLabelText('답장 내용')
+    expect(warn.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(warn.closest('div.space-y-1\\.5')).toBe(area.closest('div.space-y-1\\.5'))
   })
 })
