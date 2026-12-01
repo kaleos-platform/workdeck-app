@@ -33,7 +33,8 @@ function collectUtm() {
 }
 
 export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: string }) {
-  const [signupUrl, setSignupUrl] = useState<string | null>(null)
+  // 가입 링크는 접수 확인 메일로만 전달한다 — 완료 화면에서는 링크 발급 여부(공개 업무)만 본다
+  const [hasSignupLink, setHasSignupLink] = useState(false)
   const [done, setDone] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const {
@@ -73,7 +74,7 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
       })
       if (res.ok) {
         const result = await res.json()
-        setSignupUrl(typeof result.signupUrl === 'string' ? result.signupUrl : null)
+        setHasSignupLink(typeof result.signupUrl === 'string')
         track('generate_lead', { deck })
         setDone(true)
         return
@@ -93,16 +94,10 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
       <div className="flex flex-col items-center gap-3 py-10 text-center" role="status">
         <CheckCircle2 className="h-10 w-10 text-emerald-600" aria-hidden />
         <p className="text-lg font-medium break-keep">
-          {doneMessage ?? '신청이 완료되었습니다. 담당자가 확인한 뒤 이메일로 안내드릴게요.'}
+          {hasSignupLink
+            ? '신청이 접수됐어요. 입력하신 이메일로 가입 링크를 보내드렸어요. 메일함(스팸함 포함)을 확인해 주세요.'
+            : (doneMessage ?? '신청이 완료되었습니다. 담당자가 확인한 뒤 이메일로 안내드릴게요.')}
         </p>
-        {signupUrl ? (
-          <>
-            <p className="text-sm text-muted-foreground">신청한 이메일로 가입해 주세요.</p>
-            <Button asChild>
-              <Link href={signupUrl}>바로 가입하기</Link>
-            </Button>
-          </>
-        ) : null}
         {/* 중복·과다 접수·발송 실패 때도 거짓이 되지 않게 메일 발송을 단정하지 않는다 */}
         <p className="text-sm break-keep text-muted-foreground">
           안내 메일이 늦어지면 hello@workdeck.work 로 문의해 주세요.
@@ -132,6 +127,11 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
           {err(errors.name?.message)}
         </div>
         <div className="space-y-2">
+          <Label htmlFor="lead-position">직책</Label>
+          <Input id="lead-position" autoComplete="organization-title" {...register('position')} />
+          {err(errors.position?.message)}
+        </div>
+        <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="lead-phone">휴대폰 번호</Label>
           <Input
             id="lead-phone"
@@ -146,7 +146,7 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
           />
           {err(errors.phone?.message)}
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="lead-email">이메일</Label>
           <Input id="lead-email" type="email" autoComplete="email" {...register('email')} />
           {err(errors.email?.message)}
@@ -155,11 +155,6 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
           <Label htmlFor="lead-company">회사명</Label>
           <Input id="lead-company" autoComplete="organization" {...register('companyName')} />
           {err(errors.companyName?.message)}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="lead-position">직책</Label>
-          <Input id="lead-position" autoComplete="organization-title" {...register('position')} />
-          {err(errors.position?.message)}
         </div>
         <div className="space-y-2">
           <Label htmlFor="lead-employees">직원 수</Label>
