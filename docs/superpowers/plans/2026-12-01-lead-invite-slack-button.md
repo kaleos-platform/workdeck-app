@@ -70,7 +70,8 @@
 
 ## 운영 반영 순서
 
-1. 봇을 도입 신청 채널에 초대, 채널 ID 확인.
+1. 에디가 Sentry 버튼과 같은 Slack 워크스페이스에 `#workdeck-leads` 채널을 만들고 Workdeck 봇 초대(2026-12-01 관리 세션 확인, 전제 충족). 채널 ID 확인.
+   - **`SpaceSlackChannel` 등록 불필요.** 도입 신청 버튼 가드는 `channelAllowed = (id) => id === LEAD_SLACK_CHANNEL_ID`(env)만 본다. OPS `NOTIFICATION` 채널 DB 조회는 Sentry 가드에만 있다. 설정 화면에서 이 채널을 알림 채널로 등록하면 오히려 운영 시스템 알림(`sendSystemNotification`)까지 그 채널로 가므로 등록하지 않는다.
 2. Vercel production env `LEAD_SLACK_CHANNEL_ID` 추가(관리 세션·에디 확인 후).
 3. main 릴리스는 관리 세션 확인 후.
 
