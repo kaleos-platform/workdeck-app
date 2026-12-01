@@ -119,6 +119,7 @@ export async function POST(req: NextRequest) {
   }
 
   const notify = {
+    leadId: lead.id,
     ...fields,
     employeeCount: employeeCountLabel(fields.employeeCount),
     deck,
