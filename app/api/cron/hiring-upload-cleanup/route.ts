@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { withCronRun } from '@/lib/cron/with-cron-run'
 import { removeCleanupFiles } from '@/lib/hiring/cleanup-storage'
+import { HIRING_FILES_BUCKET } from '@/lib/hiring/storage'
 import { processFileDeletions } from '@/lib/hiring/delete'
 
 export const runtime = 'nodejs'
@@ -54,7 +55,7 @@ export const GET = withCronRun(
           throw Error('invalid cleanup result')
         let succeeded = false
         try {
-          await removeCleanupFiles(job.paths)
+          await removeCleanupFiles(HIRING_FILES_BUCKET, job.paths)
           succeeded = true
           deleteCallsSucceeded++
         } catch {

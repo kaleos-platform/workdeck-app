@@ -2,6 +2,7 @@ import {
   firstChargeAfterTrial,
   formatLockFrom,
   formatTrialUntil,
+  purgeEligibleAt,
   retentionUntil,
   trialDaysLeft,
 } from '../trial-days'
@@ -24,6 +25,17 @@ describe('체험 종료 표기', () => {
   test('파기 예정일은 종료일(KST) + 30일', () => {
     expect(retentionUntil(midnight)).toBe('1월 3일')
     expect(retentionUntil(midday)).toBe('1월 3일')
+  })
+
+  test('파기 가능 시각은 마지막 보관일 다음 날 00:00 KST', () => {
+    expect(purgeEligibleAt(midnight).toISOString()).toBe(
+      new Date('2027-01-04T00:00:00+09:00').toISOString()
+    )
+    const noon = new Date('2026-11-27T15:00:00+09:00')
+    expect(retentionUntil(noon)).toBe('12월 27일')
+    expect(purgeEligibleAt(noon).toISOString()).toBe(
+      new Date('2026-12-28T00:00:00+09:00').toISOString()
+    )
   })
 })
 

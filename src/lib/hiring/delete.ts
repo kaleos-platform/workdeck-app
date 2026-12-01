@@ -4,6 +4,7 @@ import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getPostingDisplayStatus } from './posting-status'
 import { removeCleanupFiles } from './cleanup-storage'
+import { HIRING_FILES_BUCKET } from './storage'
 
 const PATH_CHUNK = 100
 
@@ -60,7 +61,7 @@ function sessionPaths(files: unknown): string[] {
 }
 
 // 이관 원장의 암호화 원본 사본을 비운다(행은 남겨 재이관 시 되살아나지 않게 한다).
-async function tombstoneMigrationRecords(
+export async function tombstoneMigrationRecords(
   tx: Prisma.TransactionClient,
   spaceId: string,
   targetModel: 'HiringPosting' | 'HiringApplication',
@@ -74,12 +75,17 @@ async function tombstoneMigrationRecords(
     WHERE "spaceId" = ${spaceId} AND "targetModel" = ${targetModel} AND "targetId" = ANY(${targetIds}::text[])`
 }
 
-async function recordFileDeletions(tx: Prisma.TransactionClient, spaceId: string, paths: string[]) {
+export async function recordFileDeletions(
+  tx: Prisma.TransactionClient,
+  spaceId: string,
+  paths: string[],
+  bucket: string = HIRING_FILES_BUCKET
+) {
   const unique = [...new Set(paths)]
   const ids: string[] = []
   for (let i = 0; i < unique.length; i += PATH_CHUNK) {
     const row = await tx.hiringFileDeletion.create({
-      data: { spaceId, paths: unique.slice(i, i + PATH_CHUNK) },
+      data: { spaceId, bucket, paths: unique.slice(i, i + PATH_CHUNK) },
       select: { id: true },
     })
     ids.push(row.id)
@@ -88,12 +94,16 @@ async function recordFileDeletions(tx: Prisma.TransactionClient, spaceId: string
 }
 
 // 한 원장 행 처리. 성공하면 행 삭제, 실패하면 attempts+1(오류 원문·경로는 남기지 않는다).
-async function processRow(row: { id: string; paths: unknown }): Promise<boolean> {
+export async function processRow(row: {
+  id: string
+  bucket: string
+  paths: unknown
+}): Promise<boolean> {
   try {
     const paths = Array.isArray(row.paths)
       ? row.paths.filter((p): p is string => typeof p === 'string')
       : []
-    await removeCleanupFiles(paths)
+    await removeCleanupFiles(row.bucket, paths)
     // 즉시 시도와 cron 이 겹쳐 행이 이미 없어도 성공으로 본다.
     await prisma.hiringFileDeletion.deleteMany({ where: { id: row.id } })
     return true
@@ -108,7 +118,7 @@ async function processRow(row: { id: string; paths: unknown }): Promise<boolean>
   }
 }
 
-async function runLedgerRows(ids: string[]) {
+export async function runLedgerRows(ids: string[]) {
   try {
     const rows = await prisma.hiringFileDeletion.findMany({ where: { id: { in: ids } } })
     for (const row of rows) await processRow(row)

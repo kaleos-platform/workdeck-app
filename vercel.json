@@ -21,6 +21,9 @@
     "app/api/sh/shipping/import/route.ts": {
       "maxDuration": 60
     },
+    "app/api/cron/deck-data-purge/route.ts": {
+      "maxDuration": 300
+    },
     "app/api/slack/events/route.ts": {
       "maxDuration": 300
     },
@@ -69,6 +72,7 @@
   },
   "crons": [
     { "path": "/api/cron/trial-notices", "schedule": "30 0 * * *" },
+    { "path": "/api/cron/deck-data-purge", "schedule": "0 1 * * *" },
     { "path": "/api/cron/inquiry-triage", "schedule": "*/5 * * * *" },
     { "path": "/api/cron/inquiry-retention", "schedule": "0 18 * * *" },
     { "path": "/api/cron/hiring-upload-cleanup", "schedule": "*/5 * * * *" },

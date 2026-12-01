@@ -21,6 +21,9 @@
 //   node scripts/billing-admin.mjs opening-trial <오프닝 brandId>|--all [--apply]
 //                                                                  # 오프닝 이전 고객 모집 체험 = 오프닝 이용 종료일(KST)+7일(연장만, 기본 미리보기)
 //                                                                  # OPENING_SOURCE_URL(+ 선택 OPENING_CA_FILE) 필요. KST 08:50~09:30(정기결제 cron)에는 --apply 거부
+//   node scripts/billing-admin.mjs purge-list                      # 업무 데이터 파기 원장(상태·예정 건수·날짜 KST)
+//   node scripts/billing-admin.mjs purge-approve <원장id> [--yes]  # 파기 승인(PENDING_APPROVAL → APPROVED). env ADMIN_ACTOR(승인자) 필수.
+//                                                                  # --yes 없으면 원장·현재 건수만 보여 주고 아무것도 바꾸지 않는다
 //   migrate-grant 는 같은 연장을 같은 트랜잭션에서 수행한다(--no-opening-trial 로 생략: 테스트·비오프닝 용도)
 import 'dotenv/config'
 import { randomUUID } from 'node:crypto'
@@ -65,6 +68,22 @@ const noPaidTarget = `NOT EXISTS (
     AND i.type = 'DECK' AND i."deckAppId" = a."deckAppId"
     AND i.status IN ('ACTIVE', 'CANCEL_AT_PERIOD_END')
 )`
+
+// 데이터 파기가 RUNNING 인 공간은 체험 연장을 거절한다. 같은 공간 advisory lock 키는 src/lib/billing/purge-lock.ts 와 같다.
+const lockPurgeSql = `SELECT pg_advisory_xact_lock(hashtext('deck-purge:' || $1::text))`
+const notPurgingSql = `NOT EXISTS (SELECT 1 FROM "DeckDataPurge" d WHERE d."spaceId" = a."spaceId" AND d.status = 'RUNNING')`
+
+// 잠금(lockPurgeSql)을 잡은 트랜잭션 안에서 호출한다. 파기 RUNNING 이면 롤백하고 거절.
+async function assertNotPurging(spaceId) {
+  const running = await client.query(
+    `SELECT 1 FROM "DeckDataPurge" WHERE "spaceId" = $1 AND status = 'RUNNING' LIMIT 1`,
+    [spaceId]
+  )
+  if (running.rowCount) {
+    await client.query('ROLLBACK')
+    throw new Error(`Space ${spaceId}: 데이터 파기가 진행 중이라 면제를 바꿀 수 없습니다`)
+  }
+}
 
 const OPENING_JOB_STATUSES = ['APPLIED', 'GRANTED', 'GRANT_MANUAL', 'HELD', 'DONE']
 
@@ -123,6 +142,12 @@ async function extendOpeningTrial(db, { spaceId, brandId, openingEndUtc, runId }
   const target = openingTrialEnd(openingEndUtc)
   const locked = await db.query('SELECT id FROM "Space" WHERE id = $1 FOR UPDATE', [spaceId])
   if (locked.rowCount !== 1) throw new OpeningAbort(`Space ${spaceId} 없음`)
+  await db.query(lockPurgeSql, [spaceId])
+  const purging = await db.query(
+    `SELECT 1 FROM "DeckDataPurge" WHERE "spaceId" = $1 AND status = 'RUNNING' LIMIT 1`,
+    [spaceId]
+  )
+  if (purging.rowCount) throw new OpeningAbort('데이터 파기 진행 중')
   const pending = await db.query(
     `SELECT 1 FROM "BillingCharge" WHERE "spaceId" = $1 AND status = 'PENDING' LIMIT 1`,
     [spaceId]
@@ -255,12 +280,16 @@ async function main() {
     case 'exempt': {
       const [spaceId, note] = args
       if (!spaceId) throw new Error('spaceId가 필요합니다')
+      await client.query('BEGIN')
+      await client.query(lockPurgeSql, [spaceId])
+      await assertNotPurging(spaceId)
       await client.query(
         `INSERT INTO "SpaceSubscription" (id, "spaceId", status, "exemptFlag", "exemptNote", "createdAt", "updatedAt")
          VALUES (gen_random_uuid()::text, $1, 'TRIALING', true, $2, now(), now())
          ON CONFLICT ("spaceId") DO UPDATE SET "exemptFlag" = true, "exemptNote" = $2, "updatedAt" = now()`,
         [spaceId, note ?? '운영자 수동 면제']
       )
+      await client.query('COMMIT')
       console.log(`✔ Space ${spaceId} 면제 설정`)
       break
     }
@@ -268,10 +297,14 @@ async function main() {
     case 'unexempt': {
       const [spaceId] = args
       if (!spaceId) throw new Error('spaceId가 필요합니다')
+      await client.query('BEGIN')
+      await client.query(lockPurgeSql, [spaceId])
+      await assertNotPurging(spaceId)
       const r = await client.query(
         `UPDATE "SpaceSubscription" SET "exemptFlag" = false, "updatedAt" = now() WHERE "spaceId" = $1`,
         [spaceId]
       )
+      await client.query('COMMIT')
       console.log(`✔ Space ${spaceId} 면제 해제 (${r.rowCount}행)`)
       break
     }
@@ -431,6 +464,8 @@ async function main() {
       if (!spaceId) throw new Error('사용법: set-trial <spaceId> <종료일 YYYY-MM-DD>')
       validateTrialDate(until)
       // 기존 syntax는 모집 관리 전용. 시작된 체험만 KST 날짜 말일까지 연장한다.
+      await client.query('BEGIN')
+      await client.query(lockPurgeSql, [spaceId])
       const res = await client.query(
         `UPDATE "SpaceDeckAccess" a
          SET "trialEndsAt" = (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'UTC', "updatedAt" = now()
@@ -439,15 +474,17 @@ async function main() {
            AND (($2::date + 1)::timestamp AT TIME ZONE 'Asia/Seoul') > now()
            AND a."trialEndsAt" < ((($2::date + 1)::timestamp AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'UTC')
            AND ${noPaidTarget}
+           AND ${notPurgingSql}
            AND EXISTS (SELECT 1 FROM "SpaceSubscription" s JOIN "SubscriptionItem" i ON i."subscriptionId" = s.id
                        WHERE s."spaceId" = a."spaceId" AND i.type = 'DECK'
                          AND i."deckAppId" = 'recruiting' AND i."lockedPrice" IS NOT NULL)
          RETURNING "spaceId", "deckAppId", "trialEndsAt"::text AS "trialEndsAtUtc"`,
         [spaceId, until]
       )
+      await client.query('COMMIT')
       if (res.rowCount === 0) {
         throw new Error(
-          `Space ${spaceId}: 변경 없음 — 시작된 모집 체험, 보장가(migrate-grant), 기존보다 늦은 미래 종료일, 대상 업무 유료 구독 없음이 필요합니다`
+          `Space ${spaceId}: 변경 없음 — 시작된 모집 체험, 보장가(migrate-grant), 기존보다 늦은 미래 종료일, 대상 업무 유료 구독 없음, 데이터 파기 진행 중 아님이 필요합니다`
         )
       }
       console.log(`✔ Space ${spaceId} 체험 종료일 ${until}(KST)`)
@@ -467,7 +504,7 @@ async function main() {
       const where = `a."exemptFlag" = false AND a."trialEndsAt" IS NOT NULL AND a."trialEndsAt" < ${end}
         AND NOT EXISTS (SELECT 1 FROM "SpaceSubscription" s WHERE s."spaceId" = a."spaceId" AND s."exemptFlag")
         AND EXISTS (SELECT 1 FROM "BillingDeckProduct" p WHERE p.id = a."deckAppId" AND p."pricingMode" = 'SUBSCRIPTION')
-        AND ${noPaidTarget}`
+        AND ${noPaidTarget} AND ${notPurgingSql}`
       if (flag !== '--apply') {
         const preview = await client.query(
           `SELECT "spaceId", "deckAppId", "trialEndsAt"::text AS "trialEndsAtUtc" FROM "SpaceDeckAccess" a WHERE ${where}`,
@@ -477,11 +514,19 @@ async function main() {
         console.table(preview.rows)
         break
       }
+      // 대상 공간의 파기 잠금을 먼저 잡고(공간 id 순) 그 안에서 갱신한다 — RUNNING 공간은 where 에서 빠진다.
+      await client.query('BEGIN')
+      await client.query(
+        `SELECT pg_advisory_xact_lock(hashtext('deck-purge:' || s."spaceId")) FROM (
+           SELECT DISTINCT a."spaceId" FROM "SpaceDeckAccess" a WHERE ${where} ORDER BY a."spaceId") s`,
+        [until]
+      )
       const res = await client.query(
         `UPDATE "SpaceDeckAccess" a SET "trialEndsAt" = ${end}, "updatedAt" = now()
          WHERE ${where} RETURNING "spaceId", "deckAppId", "trialEndsAt"::text AS "trialEndsAtUtc"`,
         [until]
       )
+      await client.query('COMMIT')
       console.log(`✔ ${res.rowCount}개 업무 체험 종료일 ${until}(KST)`)
       console.table(res.rows)
       break
@@ -557,9 +602,68 @@ async function main() {
       break
     }
 
+    case 'purge-list': {
+      const rows = await client.query(`
+        SELECT p.id, COALESCE(sp.name, '(삭제된 공간)') AS space_name, p."deckAppId", p.status,
+               to_char(p."trialEndsAt" AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI') AS "trialEndsKst",
+               to_char(p."eligibleAt" AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI') AS "eligibleKst",
+               p."plannedCounts"::text AS planned, p."deletedCounts"::text AS deleted,
+               p."skipReason", p."lastError"
+        FROM "DeckDataPurge" p LEFT JOIN "Space" sp ON sp.id = p."spaceId"
+        ORDER BY p."eligibleAt", p."createdAt"`)
+      console.log('\n── 업무 데이터 파기 원장 ──')
+      console.table(rows.rows)
+      break
+    }
+
+    case 'purge-approve': {
+      const [id, flag] = args
+      if (!id || (flag && flag !== '--yes'))
+        throw new Error('사용법: purge-approve <원장id> [--yes]')
+      const actor = process.env.ADMIN_ACTOR
+      if (!actor) throw new Error('env ADMIN_ACTOR(승인자)가 필요합니다')
+      const row = await client.query(
+        `SELECT p.id, p."spaceId", p.status, p."deckAppId", COALESCE(sp.name, '(삭제된 공간)') AS space_name,
+                to_char(p."trialEndsAt" AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI') AS "trialEndsKst",
+                to_char(p."eligibleAt" AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD HH24:MI') AS "eligibleKst",
+                p."plannedCounts"::text AS planned
+         FROM "DeckDataPurge" p LEFT JOIN "Space" sp ON sp.id = p."spaceId" WHERE p.id = $1`,
+        [id]
+      )
+      if (row.rowCount !== 1) throw new Error(`원장 ${id} 없음`)
+      const r = row.rows[0]
+      console.log(
+        `${r.space_name} / ${r.deckAppId} — 체험 종료 ${r.trialEndsKst} KST, 파기 가능 ${r.eligibleKst} KST, 삭제 예정 건수: ${r.planned}`
+      )
+      if (r.status !== 'PENDING_APPROVAL')
+        throw new Error(`승인할 수 없는 상태: ${r.status} (PENDING_APPROVAL 만 승인 가능)`)
+      // 승인 시점의 실제 건수 — 예정 건수 이후 데이터가 늘었는지 눈으로 확인한다.
+      const live = await client.query(
+        `SELECT (SELECT count(*) FROM "HiringPosting" WHERE "spaceId" = $1)::int AS postings,
+                (SELECT count(*) FROM "HiringApplication" WHERE "spaceId" = $1)::int AS applications,
+                (SELECT count(*) FROM "HiringApplicationFile" WHERE "spaceId" = $1)::int AS "applicationFiles"`,
+        [r.spaceId]
+      )
+      console.log(`현재 건수: ${JSON.stringify(live.rows[0])}`)
+      if (flag !== '--yes') {
+        console.log(
+          '변경 없음. 되돌릴 수 없는 삭제입니다 — Supabase 일일 백업 시각을 확인한 뒤 --yes 로 다시 실행하세요.'
+        )
+        break
+      }
+      const upd = await client.query(
+        `UPDATE "DeckDataPurge" SET status = 'APPROVED', "approvedBy" = $2, "approvedAt" = now(), "updatedAt" = now()
+         WHERE id = $1 AND status = 'PENDING_APPROVAL'`,
+        [id, actor]
+      )
+      if (upd.rowCount !== 1) throw new Error('동시에 상태가 바뀌어 승인하지 못했습니다')
+      console.log(`✔ 승인됨: ${id} (다음 cron 실행에서 DATA_PURGE_ENABLED=1 일 때 삭제 시작)`)
+      break
+    }
+
     default:
       console.error(
-        '알 수 없는 명령. status|exempt|unexempt|exempt-all-existing|pricing|price|migrate-grant|set-trial|trial-all|opening-trial'
+        '알 수 없는 명령. status|exempt|unexempt|exempt-all-existing|pricing|price|migrate-grant|set-trial|trial-all|opening-trial|purge-list|purge-approve'
       )
       process.exit(1)
   }

@@ -21,6 +21,7 @@ import {
 import { DECK_CATALOG_DEFAULTS } from './catalog-defaults'
 import { isCheckoutPausedFor } from './entitlement'
 import { findClosedDecks } from './deck-release'
+import { isPurgeRunning, PURGE_RUNNING_MESSAGE } from './purge-lock'
 import {
   hasPaidItems,
   loadTrialEnds,
@@ -186,6 +187,8 @@ async function createOrReclaimCharge(
   return prisma.$transaction(async (tx) => {
     // 운영자 정책 변경과 같은 Space 행을 잠가 면제 확인~PENDING 생성 사이의 경합을 막는다.
     await tx.$queryRaw`SELECT id FROM "Space" WHERE id = ${data.spaceId} FOR UPDATE`
+    // 데이터 파기가 진행 중인 공간에는 새 청구를 만들지 않는다(구독 시작·업무 추가·일할 결제 공통 지점).
+    if (await isPurgeRunning(tx, data.spaceId)) throw new BillingError(PURGE_RUNNING_MESSAGE, 409)
     const lines = data.breakdown as unknown as ChargeLine[]
     const deckIds = lines.map((line) => line.deckAppId)
     const [subscription, exempt] = await Promise.all([

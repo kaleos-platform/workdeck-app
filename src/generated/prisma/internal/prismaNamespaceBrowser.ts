@@ -242,7 +242,8 @@ export const ModelName = {
   InquiryConversation: 'InquiryConversation',
   InquiryMessage: 'InquiryMessage',
   InquirySlackTombstone: 'InquirySlackTombstone',
-  TrialNoticeLog: 'TrialNoticeLog'
+  TrialNoticeLog: 'TrialNoticeLog',
+  DeckDataPurge: 'DeckDataPurge'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3333,6 +3334,7 @@ export const HiringFileDeletionScalarFieldEnum = {
   id: 'id',
   spaceId: 'spaceId',
   paths: 'paths',
+  bucket: 'bucket',
   attempts: 'attempts',
   lastError: 'lastError',
   createdAt: 'createdAt'
@@ -3560,6 +3562,28 @@ export const TrialNoticeLogScalarFieldEnum = {
 } as const
 
 export type TrialNoticeLogScalarFieldEnum = (typeof TrialNoticeLogScalarFieldEnum)[keyof typeof TrialNoticeLogScalarFieldEnum]
+
+
+export const DeckDataPurgeScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  deckAppId: 'deckAppId',
+  trialEndsAt: 'trialEndsAt',
+  eligibleAt: 'eligibleAt',
+  status: 'status',
+  plannedCounts: 'plannedCounts',
+  deletedCounts: 'deletedCounts',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  skipReason: 'skipReason',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DeckDataPurgeScalarFieldEnum = (typeof DeckDataPurgeScalarFieldEnum)[keyof typeof DeckDataPurgeScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -11,13 +11,17 @@ localTest('삭제 실패와 늦은 PUT 이후에도 은퇴 상태를 보존하�
   const id = '00000000-0000-4000-8000-000000000005'
   const path = `cabcdefghijklmnopqrstuvwx/applications/${id}/00000000-0000-4000-8000-000000000002.pdf`
   const objects = new Set([path])
-  ;(removeCleanupFiles as jest.Mock).mockRejectedValueOnce(Error('private@example.test')).mockImplementation(async (paths: string[]) => {
-    for (const entry of paths) objects.delete(entry)
-  })
+  ;(removeCleanupFiles as jest.Mock)
+    .mockRejectedValueOnce(Error('private@example.test'))
+    .mockImplementation(async (_bucket: string, paths: string[]) => {
+      for (const entry of paths) objects.delete(entry)
+    })
   const failed = await GET(new NextRequest('http://localhost/cleanup'))
   expect(failed).toMatchObject({ status: 'partial', failed: 1 })
   expect(JSON.stringify(failed)).not.toContain('private@example.test')
-  const rows = await prisma.$queryRaw<Array<{ retired: boolean }>>`SELECT "retiredAt" IS NOT NULL AS retired FROM "HiringUploadCleanup" WHERE id=${id}`
+  const rows = await prisma.$queryRaw<
+    Array<{ retired: boolean }>
+  >`SELECT "retiredAt" IS NOT NULL AS retired FROM "HiringUploadCleanup" WHERE id=${id}`
   expect(rows[0].retired).toBe(true)
   await prisma.$executeRaw`UPDATE "HiringUploadCleanup" SET "checkedAt"=now()-interval '2 hours' WHERE id=${id}`
   const success = await GET(new NextRequest('http://localhost/cleanup'))
