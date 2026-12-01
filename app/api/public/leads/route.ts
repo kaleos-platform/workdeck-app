@@ -29,8 +29,8 @@ function signupUrlForLead(id: string, released: boolean) {
   if (!released) return undefined
   try {
     return leadSignupUrl(id)
-  } catch {
-    console.error('[leads] 가입 링크 생성 실패')
+  } catch (err) {
+    console.error('[leads] 가입 링크 생성 실패:', (err as Error)?.message)
     return undefined
   }
 }
