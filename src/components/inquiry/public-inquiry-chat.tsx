@@ -257,7 +257,7 @@ export function PublicInquiryChat({
             aria-label="닫기"
             onClick={() => window.parent.postMessage({ type: 'workdeck-inquiry:close' }, '*')}
           >
-            <X />
+            <X aria-hidden />
           </Button>
         )}
       </header>

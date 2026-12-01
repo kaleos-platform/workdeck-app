@@ -80,7 +80,14 @@ export function InquiryFormsList({ canAdmin }: { canAdmin: boolean }) {
             ) : forms.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
-                  아직 폼이 없습니다.{canAdmin && ' [새 폼]으로 만들어 보세요.'}
+                  <p>아직 폼이 없습니다.</p>
+                  {canAdmin && (
+                    <Button asChild size="sm" className="mt-3">
+                      <Link href={INQUIRY_FORM_NEW_PATH}>
+                        <Plus aria-hidden /> 새 폼
+                      </Link>
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ) : (

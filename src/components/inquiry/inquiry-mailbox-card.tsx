@@ -15,7 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -293,7 +293,7 @@ export function InquiryMailboxCard() {
                       {reauth ? (
                         <Badge
                           variant="outline"
-                          className="border-amber-300 text-amber-700 dark:text-amber-400"
+                          className="border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400"
                         >
                           다시 연결 필요
                         </Badge>
@@ -356,6 +356,7 @@ export function InquiryMailboxCard() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy !== null}>취소</AlertDialogCancel>
             <AlertDialogAction
+              className={buttonVariants({ variant: 'destructive' })}
               disabled={busy !== null}
               onClick={(e) => {
                 e.preventDefault()
