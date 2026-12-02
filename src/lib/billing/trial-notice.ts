@@ -5,7 +5,7 @@ import 'server-only'
 // 잠금 여부는 evaluateDeckAccess(단일 출처)로 판정한다. 중복 방지는 TrialNoticeLog 원장.
 import { prisma } from '@/lib/prisma'
 import { buildAppUrl } from '@/lib/domain'
-import { SETTINGS_BILLING_PATH } from '@/lib/deck-routes'
+import { subscribeLinkPath } from '@/lib/billing/subscribe-link'
 import { formatFrom, sendEmail } from '@/lib/email/send'
 import { emailBlocks, renderEmail } from '@/lib/email/layout'
 import {
@@ -361,7 +361,7 @@ export async function runTrialNoticeSweep({
             deckName: fresh.deckName,
             spaceName: fresh.spaceName,
             trialEndsAt: fresh.trialEndsAt,
-            url: buildAppUrl(`${SETTINGS_BILLING_PATH}?subscribe=${t.deckAppId}`),
+            url: buildAppUrl(subscribeLinkPath(t.deckAppId, t.spaceId)),
           }),
           idempotencyKey: `trial-notice/${fresh.kind}/${t.spaceId}/${t.deckAppId}/${fresh.trialEndsAt.getTime()}/${t.userId}`,
         })

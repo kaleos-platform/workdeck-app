@@ -35,7 +35,7 @@ import {
 } from './billing-shared'
 import { DiscountPrice } from './discount-price'
 
-export function SubscriptionSettingsClient() {
+export function SubscriptionSettingsClient({ currentSpaceId }: { currentSpaceId?: string }) {
   const { data, loading, error, banner, setBanner, load, isOwner } = useBillingOverview()
   const [startBusy, setStartBusy] = useState(false)
   const [deckBusyId, setDeckBusyId] = useState<string | null>(null)
@@ -56,7 +56,7 @@ export function SubscriptionSettingsClient() {
         const res = await fetch('/api/billing/subscription/start', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ deckIds }),
+          body: JSON.stringify({ deckIds, expectedSpaceId: currentSpaceId }),
         })
         const json = await res.json()
         if (!res.ok) {
@@ -82,7 +82,7 @@ export function SubscriptionSettingsClient() {
         setStartBusy(false)
       }
     },
-    [load, setBanner]
+    [load, setBanner, currentSpaceId]
   )
 
   const runAddDeck = useCallback(
@@ -93,7 +93,7 @@ export function SubscriptionSettingsClient() {
         const res = await fetch('/api/billing/subscription/decks', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ deckAppId }),
+          body: JSON.stringify({ deckAppId, expectedSpaceId: currentSpaceId }),
         })
         const json = await res.json()
         if (!res.ok) {
@@ -132,7 +132,7 @@ export function SubscriptionSettingsClient() {
         setDeckBusyId(null)
       }
     },
-    [load, setBanner]
+    [load, setBanner, currentSpaceId]
   )
 
   const handleCancelDeck = useCallback(
@@ -143,7 +143,7 @@ export function SubscriptionSettingsClient() {
         const res = await fetch('/api/billing/subscription/decks', {
           method: 'DELETE',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ deckAppId }),
+          body: JSON.stringify({ deckAppId, expectedSpaceId: currentSpaceId }),
         })
         const json = await res.json()
         if (!res.ok) {
@@ -170,7 +170,7 @@ export function SubscriptionSettingsClient() {
         setDeckBusyId(null)
       }
     },
-    [load, setBanner]
+    [load, setBanner, currentSpaceId]
   )
 
   /** 확인 모달을 연다. 실제 호출은 onConfirm 에서 일어난다. */
@@ -559,7 +559,7 @@ export function SubscriptionSettingsClient() {
       <SubscribeDialog
         target={pending}
         cardSummary={method?.cardSummary ?? null}
-        returnTo={`${SETTINGS_BILLING_PATH}?subscribe=${(pending?.decks ?? []).map((d) => d.id).join(',')}`}
+        returnTo={`${SETTINGS_BILLING_PATH}?subscribe=${(pending?.decks ?? []).map((d) => d.id).join(',')}${currentSpaceId ? `&space=${currentSpaceId}` : ''}`}
         busy={startBusy || deckBusyId !== null}
         onCancel={() => setPending(null)}
         onConfirm={confirmPending}
