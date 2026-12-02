@@ -391,14 +391,15 @@ function AgentDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      {/* 제목·닫기·저장은 고정, 권한 목록만 안에서 스크롤(모바일에서 행이 길어짐) */}
+      <DialogContent className="flex max-h-[90dvh] flex-col">
         <DialogHeader>
           <DialogTitle>
             {creating ? '에이전트 추가' : `권한 수정 — ${target.agent.name}`}
           </DialogTitle>
           <DialogDescription>{SAVE_NOTICE}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-4 text-sm">
+        <div className="-mx-1 min-h-0 flex-1 space-y-4 overflow-y-auto px-1 text-sm">
           {creating && (
             <div className="flex flex-wrap gap-2">
               <Input
