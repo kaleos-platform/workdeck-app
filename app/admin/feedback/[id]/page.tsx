@@ -17,9 +17,23 @@ export default async function AdminFeedbackDetailPage({
   const { id } = await params
   const f = await prisma.userFeedback.findUnique({
     where: { id },
-    include: { user: { select: { email: true } }, space: { select: { name: true } } },
+    include: {
+      user: { select: { email: true } },
+      space: { select: { name: true } },
+      replies: {
+        orderBy: { createdAt: 'asc' },
+        include: { sender: { select: { email: true } } },
+      },
+    },
   })
   if (!f) notFound()
+
+  const recipient =
+    f.agentLabel !== null
+      ? { reason: '에이전트가 접수한 의견은 답변 메일을 보낼 수 없습니다.' }
+      : f.user?.email
+        ? { email: f.user.email.trim().toLowerCase() }
+        : { reason: '제출자 이메일이 없어 답변 메일을 보낼 수 없습니다.' }
 
   return (
     <div className="flex flex-col gap-4">
@@ -40,6 +54,24 @@ export default async function AdminFeedbackDetailPage({
           createdAt: f.createdAt.toISOString(),
           deleteAt: attachmentDeleteAt(f.status, f.closedAt)?.toISOString() ?? null,
         }}
+        recipient={recipient}
+        replyTo={
+          process.env.FEEDBACK_REPLY_TO ?? process.env.LEAD_NOTIFY_TO ?? 'hello@workdeck.work'
+        }
+        replies={f.replies.map((r) => ({
+          id: r.id,
+          body: r.body,
+          status: r.status,
+          attempt: r.attempt,
+          errorCode: r.errorCode,
+          senderEmail: r.sender?.email ?? null,
+          toEmail: r.toEmail,
+          replyTo: r.replyTo,
+          markDone: r.markDone,
+          createdAt: r.createdAt.toISOString(),
+          attemptAt: r.attemptAt.toISOString(),
+          sentAt: r.sentAt?.toISOString() ?? null,
+        }))}
       />
     </div>
   )

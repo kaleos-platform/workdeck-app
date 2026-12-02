@@ -28,6 +28,7 @@ export type FeedbackRow = {
   submitter: FeedbackSubmitter
   spaceName: string | null
   attachmentCount: number
+  replied: boolean
 }
 
 export type FeedbackSummary = {
@@ -47,6 +48,14 @@ function href(type: string, status: string, source: string, page: number) {
   if (page > 1) q.set('page', String(page))
   const s = q.toString()
   return s ? `/admin/feedback?${s}` : '/admin/feedback'
+}
+
+function RepliedBadge() {
+  return (
+    <span className="ml-1 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+      답변함
+    </span>
+  )
 }
 
 export function AgentBadge() {
@@ -141,6 +150,7 @@ export function FeedbackTable({
                 <span>{new Date(r.createdAt).toLocaleDateString('ko-KR')}</span>
                 <span>
                   {FEEDBACK_TYPE_LABEL[r.type]} · {FEEDBACK_STATUS_LABEL[r.status]}
+                  {r.replied ? <RepliedBadge /> : null}
                 </span>
               </div>
               <p className="mt-1 line-clamp-2 break-words">{r.body}</p>
@@ -187,7 +197,10 @@ export function FeedbackTable({
                   {new Date(r.createdAt).toLocaleDateString('ko-KR')}
                 </td>
                 <td className="p-2">{FEEDBACK_TYPE_LABEL[r.type]}</td>
-                <td className="p-2">{FEEDBACK_STATUS_LABEL[r.status]}</td>
+                <td className="p-2">
+                  {FEEDBACK_STATUS_LABEL[r.status]}
+                  {r.replied ? <RepliedBadge /> : null}
+                </td>
                 <td className="truncate p-2 text-xs" title={r.submitter.label}>
                   {r.submitter.kind === 'agent' ? <AgentBadge /> : null}
                   {r.submitter.label}
