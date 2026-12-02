@@ -306,8 +306,8 @@ export function PostingDetail({
                   <div>
                     <h2 className="font-medium">외부 채용사이트에 게시</h2>
                     <p className="text-sm text-muted-foreground">
-                      HTML을 복사해 사람인·알바몬 등의 공고 상세 HTML 입력란에 붙여 넣으세요. 게시
-                      전 해당 사이트의 미리보기를 확인하세요.
+                      HTML을 복사해 사람인·알바몬 등의 공고 상세 HTML 입력란에 붙여 넣으세요. 붙여
+                      넣은 뒤 사이트 미리보기에서 맨 아래 버튼까지 보이는지 확인하세요.
                     </p>
                   </div>
                   {embedIssues.length > 0 && (
