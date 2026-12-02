@@ -252,6 +252,27 @@ describe('v2 가입 링크 상태', () => {
     expect(screen.queryByText('가입 링크가 만료되었습니다')).not.toBeInTheDocument()
   })
 
+  it('가입 여부 조회가 실패하면 바로 가입 대신 기존 인증 메일 폼', async () => {
+    jest.mocked(isEmailJoined).mockRejectedValue(new Error('permission denied for schema auth'))
+    jest.mocked(verifyLeadToken).mockResolvedValue(v2(recruitingLead))
+    await render2()
+    expect(screen.getByRole('button', { name: '회원가입' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '가입하고 바로 시작' })).not.toBeInTheDocument()
+    expect(screen.queryByText('이미 가입한 이메일입니다')).not.toBeInTheDocument()
+  })
+  it('스위치 off 면 재발송으로 폐기된 v2 도 기존 인증 메일 폼(바로 가입 아님)', async () => {
+    jest.mocked(isInstantSignupEnabled).mockReturnValue(false)
+    jest.mocked(verifyLeadToken).mockResolvedValue({
+      lead: recruitingLead,
+      version: 2,
+      expired: true,
+      revoked: true,
+    } as never)
+    await render2()
+    expect(screen.getByRole('button', { name: '회원가입' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '가입하고 바로 시작' })).not.toBeInTheDocument()
+  })
+
   describe('A 제출 응답별 안내', () => {
     const submit = async (res: object | null) => {
       jest.mocked(verifyLeadToken).mockResolvedValue(v2(recruitingLead))

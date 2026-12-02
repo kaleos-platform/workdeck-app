@@ -33,10 +33,19 @@ export default async function SignupPage({
   const verified =
     gateEnabled && typeof token === 'string' ? await verifyLeadToken(token).catch(() => null) : null
   const lead = verified?.lead ?? null
-  const instant = Boolean(verified && verified.version === 2 && isInstantSignupEnabled())
   // 가입 여부는 v2 링크(서명에 리드 이메일 포함)에서만 알려 준다 — v1 은 오라클이 된다.
-  const joined =
-    lead && verified?.version === 2 ? await isEmailJoined(lead.email).catch(() => false) : false
+  // 조회 실패(null)면 바로 가입을 열지 않고 기존 인증 메일 폼으로 보낸다.
+  const joinedState =
+    lead && verified?.version === 2
+      ? await isEmailJoined(lead.email).then(
+          (j) => j,
+          () => null
+        )
+      : false
+  const joined = joinedState === true
+  const instant = Boolean(
+    verified && verified.version === 2 && isInstantSignupEnabled() && joinedState !== null
+  )
   const expired = Boolean(instant && verified?.expired && !joined)
   const restricted = gateEnabled && !lead
   const isBlocked = blocked === 'lead'
