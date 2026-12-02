@@ -46,7 +46,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <ThemeToggle className="size-11 md:size-9" />
         </div>
       </header>
-      <main className="flex-1 p-4 sm:p-8">{children}</main>
+      <main className="admin-touch flex-1 p-4 sm:p-8">{children}</main>
     </div>
   )
 }
