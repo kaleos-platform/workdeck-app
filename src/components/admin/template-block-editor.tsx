@@ -399,7 +399,12 @@ export function TemplateBlockEditor({
                         : '지원하지 않는 블록입니다. 삭제 후 새 블록을 추가하세요.'}
                     </p>
                   ) : blockHasContent(c) ? (
-                    <div className="pointer-events-none max-h-32 overflow-hidden rounded-md border bg-muted/20 p-3">
+                    // 썸네일 미리보기 — 조작 대상이 아니므로 보조기술·포커스에서 뺀다(안의 href="#" 링크가 axe link-name 위반).
+                    <div
+                      inert
+                      aria-hidden="true"
+                      className="pointer-events-none max-h-32 overflow-hidden rounded-md border bg-muted/20 p-3"
+                    >
                       <ContentBlockPreview content={c} positions={[]} />
                     </div>
                   ) : (

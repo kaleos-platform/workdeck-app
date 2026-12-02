@@ -8,7 +8,10 @@ export function AdminDeckContext({ deck }: { deck: Exclude<DeckVariant, 'workdec
       aria-label="업무 관리 경로"
       className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"
     >
-      <Link href="/admin/decks" className="hover:text-foreground hover:underline">
+      <Link
+        href="/admin/decks"
+        className="hover:text-foreground hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+      >
         업무 관리
       </Link>
       <ChevronRight className="size-3.5" aria-hidden="true" />
