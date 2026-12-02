@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { LeadsTable, type Lead } from '../leads-table'
 jest.mock('next/navigation', () => ({ useRouter: () => ({ refresh: jest.fn(), push: jest.fn() }) }))
 const lead: Lead = {
@@ -98,4 +98,50 @@ it('이미 발송한 응답은 새 발송으로 안내하지 않는다', async (
     global.fetch = previousFetch
     success.mockRestore()
   }
+})
+
+describe('모바일 행 Sheet', () => {
+  const openSheet = () => {
+    fireEvent.click(screen.getByRole('button', { name: /테스트회사/ }))
+    return within(screen.getByRole('dialog'))
+  }
+  const patches = (fetchMock: jest.Mock) =>
+    fetchMock.mock.calls.map((c) => [c[0], c[1].method, JSON.parse(c[1].body)])
+
+  it('Sheet 에서 메모를 저장하면 표 행과 같은 PATCH 를 보낸다', async () => {
+    const previousFetch = global.fetch
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true })
+    global.fetch = fetchMock
+    try {
+      render(table())
+      const sheet = openSheet()
+      expect(sheet.getByText('같은 이메일 신청 2회')).toBeInTheDocument()
+      fireEvent.change(sheet.getByLabelText('테스트회사 메모'), { target: { value: '통화 완료' } })
+      fireEvent.click(sheet.getByRole('button', { name: '메모 저장' }))
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+      expect(patches(fetchMock)).toEqual([
+        ['/api/admin/leads/lead-1', 'PATCH', { memo: '통화 완료' }],
+      ])
+    } finally {
+      global.fetch = previousFetch
+    }
+  })
+
+  it('Sheet 에서 상태를 바꾸면 표 행과 같은 PATCH 를 보낸다', async () => {
+    const previousFetch = global.fetch
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true })
+    global.fetch = fetchMock
+    try {
+      render(table())
+      const sheet = openSheet()
+      fireEvent.click(sheet.getByRole('combobox', { name: '테스트회사 상태' }))
+      fireEvent.click(await screen.findByRole('option', { name: '연락함' }))
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+      expect(patches(fetchMock)).toEqual([
+        ['/api/admin/leads/lead-1', 'PATCH', { status: 'CONTACTED' }],
+      ])
+    } finally {
+      global.fetch = previousFetch
+    }
+  })
 })

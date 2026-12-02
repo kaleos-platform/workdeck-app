@@ -202,7 +202,7 @@ export function MfaStepUp() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-4 py-16">
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-4 px-4 py-16 sm:px-0">
       <h1 className="text-lg font-semibold">{oldFactorIds ? '인증 기기 변경' : '2단계 인증'}</h1>
       <p className="text-sm text-muted-foreground">
         {enrollment
@@ -246,6 +246,7 @@ export function MfaStepUp() {
           inputMode="numeric"
           autoComplete="one-time-code"
           maxLength={6}
+          className="h-11 sm:h-9"
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
         />
@@ -255,7 +256,11 @@ export function MfaStepUp() {
           {error}
         </p>
       )}
-      <Button onClick={verify} disabled={busy || !factorId || code.length !== 6}>
+      <Button
+        className="h-11 w-full sm:h-9 sm:w-auto"
+        onClick={verify}
+        disabled={busy || !factorId || code.length !== 6}
+      >
         확인
       </Button>
       {oldFactorIds && (
@@ -263,7 +268,12 @@ export function MfaStepUp() {
           취소(기존 기기 유지)
         </Button>
       )}
-      <Button variant="link" size="sm" className="self-start px-0" onClick={signOut}>
+      <Button
+        variant="link"
+        size="sm"
+        className="min-h-11 self-start px-0 sm:min-h-0"
+        onClick={signOut}
+      >
         다른 계정으로 로그인(로그아웃)
       </Button>
     </div>

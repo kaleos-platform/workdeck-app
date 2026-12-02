@@ -148,7 +148,9 @@ export function TemplatesList({ initialTemplates }: { initialTemplates: SampleTe
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>이름</TableHead>
+              <TableHead className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background">
+                이름
+              </TableHead>
               <TableHead className="w-24 text-right">블록 수</TableHead>
               <TableHead className="w-40">수정일</TableHead>
               <TableHead className="w-28 text-right">관리</TableHead>
@@ -164,7 +166,7 @@ export function TemplatesList({ initialTemplates }: { initialTemplates: SampleTe
             ) : (
               templates.map((t) => (
                 <TableRow key={t.id}>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-medium max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background">
                     {editingId === t.id ? (
                       <div className="flex items-center gap-2">
                         <Input

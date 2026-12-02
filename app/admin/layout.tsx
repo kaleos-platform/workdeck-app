@@ -5,6 +5,7 @@ import { visibleAdminNav } from '@/lib/admin/permissions'
 import { mfaStepUpPath } from '@/lib/auth/mfa-policy'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { AdminUserMenu } from '@/components/admin/admin-user-menu'
+import { AdminMobileNav } from '@/components/admin/admin-mobile-nav'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const result = await requireOperator()
@@ -22,8 +23,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-4">
+      <header className="flex h-14 items-center justify-between gap-3 border-b px-3 md:h-auto md:flex-wrap md:px-6 md:py-3">
+        <AdminMobileNav items={navItems} email={email} />
+        <div className="hidden min-w-0 flex-wrap items-center gap-4 md:flex">
           <span className="text-sm font-semibold">워크덱 운영 어드민</span>
           <nav className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {navItems.map((item) => (
@@ -38,11 +40,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </nav>
         </div>
         <div className="flex items-center gap-1">
-          <AdminUserMenu email={email} />
-          <ThemeToggle />
+          <div className="hidden md:block">
+            <AdminUserMenu email={email} />
+          </div>
+          <ThemeToggle className="size-11 md:size-9" />
         </div>
       </header>
-      <main className="flex-1 p-8">{children}</main>
+      <main className="flex-1 p-4 sm:p-8">{children}</main>
     </div>
   )
 }

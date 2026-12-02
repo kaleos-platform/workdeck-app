@@ -48,3 +48,9 @@ test.each([
   await screen.findByLabelText('2단계 인증 필수')
   expect(screen.queryByText(GUIDE)).not.toBeInTheDocument()
 })
+
+test('위험 구역 계정 정지 스위치에 접근 가능한 이름이 있다', async () => {
+  mockUser({})
+  render(<UserDetail userId="u1" />)
+  expect(await screen.findByRole('switch', { name: '계정 정지' })).toBeInTheDocument()
+})

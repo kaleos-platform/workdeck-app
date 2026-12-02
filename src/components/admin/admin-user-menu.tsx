@@ -13,17 +13,21 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-// 헤더 우측 운영자 메뉴. 계정 설정은 기능 네비(사용자·결제·템플릿)와 성격이 달라
-// nav 에 섞지 않고 여기로 모은다. 로그아웃도 어드민엔 진입점이 없었으므로 함께 제공한다.
-export function AdminUserMenu({ email }: { email: string }) {
+// 로그아웃 처리 — 헤더 드롭다운과 모바일 메뉴 Sheet 가 공유한다.
+export function useAdminSignOut() {
   const router = useRouter()
-
-  async function handleSignOut() {
+  return async function signOut() {
     const supabase = createClient()
     await supabase.auth.signOut()
     router.push('/login')
     router.refresh()
   }
+}
+
+// 헤더 우측 운영자 메뉴. 계정 설정은 기능 네비(사용자·결제·템플릿)와 성격이 달라
+// nav 에 섞지 않고 여기로 모은다. 로그아웃도 어드민엔 진입점이 없었으므로 함께 제공한다.
+export function AdminUserMenu({ email }: { email: string }) {
+  const handleSignOut = useAdminSignOut()
 
   return (
     <DropdownMenu>

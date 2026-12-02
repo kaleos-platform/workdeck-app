@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { ErrorsTable, type ErrorRow, type Summary } from '../errors-table'
 
 const mockPush = jest.fn()
@@ -64,6 +64,7 @@ const props = {
   lastActivity: null,
 }
 const order = () => screen.getAllByRole('link', { name: /오류$/ }).map((a) => a.textContent)
+const inTable = () => within(screen.getByRole('table'))
 const head = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) })
 
 it('기본은 받은 순서(사용자 많은 순)를 유지하고 컬럼을 눌러 정렬한다', () => {
@@ -137,7 +138,7 @@ it('사람이 할 일(확인 필요·승인 대기)은 건수가 있으면 칩·
   expect(screen.getByRole('button', { name: '확인 필요 2' }).className).toMatch(/amber/)
   expect(screen.getByRole('button', { name: '승인 대기 0' }).className).not.toMatch(/amber/)
   expect(screen.getByRole('button', { name: '제외 제안 0' }).className).not.toMatch(/amber/)
-  expect(screen.getByText('확인 필요', { selector: '[data-slot=badge]' }).className).toMatch(
+  expect(inTable().getByText('확인 필요', { selector: '[data-slot=badge]' }).className).toMatch(
     /amber/
   )
   // 주 행동은 채운 버튼, 제외는 테두리 버튼
@@ -155,9 +156,9 @@ it('우선순위 배지와 근거 문장, 우선순위 정렬', () => {
     stage: 'ignore-suggested',
   })
   render(<ErrorsTable rows={[p3, approvalRow, row({ id: 'n', title: '없는 오류' })]} {...props} />)
-  expect(screen.getByText('P1 높음')).toBeInTheDocument()
-  expect(screen.getByText('P3 낮음')).toBeInTheDocument()
-  expect(screen.getByText('판단 전')).toBeInTheDocument()
+  expect(inTable().getByText('P1 높음')).toBeInTheDocument()
+  expect(inTable().getByText('P3 낮음')).toBeInTheDocument()
+  expect(inTable().getByText('판단 전')).toBeInTheDocument()
   expect(screen.getByText(/^데이터 누락 · 3일간 48회 · 사용자 3명$/)).toBeInTheDocument()
   fireEvent.click(head('우선순위'))
   expect(order()).toEqual(['승인 오류', '낮은 오류', '없는 오류'])
@@ -185,7 +186,7 @@ it('승인 대기 행은 PR 올리기로 id·sha 를 보낸다', async () => {
 
 it('행을 누르면 AI 판단·수정안 시트가 열린다', () => {
   render(<ErrorsTable rows={[approvalRow]} {...props} />)
-  fireEvent.click(screen.getByText('P1 높음'))
+  fireEvent.click(inTable().getByText('P1 높음'))
   expect(screen.getByRole('dialog')).toBeInTheDocument()
   expect(screen.getByText('AI 판단')).toBeInTheDocument()
   expect(screen.getByText('수정안')).toBeInTheDocument()
@@ -199,7 +200,7 @@ it('행을 누르면 AI 판단·수정안 시트가 열린다', () => {
 
 it('판단 전 행의 시트는 수정안 없이 안내만 보인다', () => {
   render(<ErrorsTable rows={[row({ id: 'n', title: '없는 오류' })]} {...props} />)
-  fireEvent.click(screen.getByText('판단 전'))
+  fireEvent.click(inTable().getByText('판단 전'))
   expect(screen.getByText('아직 판단 전')).toBeInTheDocument()
   expect(screen.queryByText('수정안')).not.toBeInTheDocument()
 })
@@ -216,7 +217,7 @@ describe('분석 요청 단계별 버튼', () => {
   it('확인 필요 행: [분석 요청][제외], 시트에는 [수정 요청] 추가', () => {
     render(<ErrorsTable rows={[an({ kind: 'none' }, 'confirm')]} {...props} />)
     expect(rowButtons()).toEqual(['분석 요청', '제외'])
-    fireEvent.click(screen.getByText('판단 전'))
+    fireEvent.click(inTable().getByText('판단 전'))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(rowButtons()).toEqual(['분석 요청', '수정 요청', '제외'])
   })
@@ -240,7 +241,7 @@ describe('분석 요청 단계별 버튼', () => {
       />
     )
     expect(rowButtons()).toEqual(['수정 요청', '제외'])
-    const badge = screen.getByText('자동 수정 불가 · 수정 금지 경로')
+    const badge = inTable().getByText('자동 수정 불가 · 수정 금지 경로')
     expect(badge.className).toMatch(/amber/)
     expect(screen.getByRole('button', { name: '자동 수정 불가 1' }).className).toMatch(/amber/)
     fireEvent.click(badge)
@@ -276,7 +277,7 @@ describe('분석 요청 단계별 버튼', () => {
         {...props}
       />
     )
-    expect(screen.getByText('분석 중(만료)')).toBeInTheDocument()
+    expect(inTable().getByText('분석 중(만료)')).toBeInTheDocument()
     expect(rowButtons()).toEqual(['다시 요청'])
     rerender(<ErrorsTable rows={[an({ kind: 'analyze-failed' }, 'analyze-failed')]} {...props} />)
     expect(rowButtons()).toEqual(['다시 요청', '제외'])
@@ -329,10 +330,55 @@ describe('분석 요청 단계별 버튼', () => {
         {...props}
       />
     )
-    fireEvent.click(screen.getByText('판단 전'))
+    fireEvent.click(inTable().getByText('판단 전'))
     expect(screen.getByText('분석')).toBeInTheDocument()
     expect(screen.getByText('높음')).toBeInTheDocument()
     expect(screen.getByText('불가')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '이슈 #7 ↗' })).toBeInTheDocument()
+  })
+})
+
+describe('모바일 행 목록', () => {
+  it('행을 누르면 상세 Sheet 가 열리고 Sentry·PR 링크가 있다', () => {
+    const prRow = row({
+      id: 'pr1',
+      title: 'PR 오류',
+      stage: 'pr',
+      autofix: { kind: 'pr', prUrl: 'https://github.example/o/r/pull/77' } as ErrorRow['autofix'],
+    })
+    render(<ErrorsTable rows={[prRow]} {...props} />)
+    const list = screen.getByRole('list')
+    fireEvent.click(within(list).getByRole('button', { name: /PR 오류/ }))
+    const dialog = within(screen.getByRole('dialog'))
+    expect(dialog.getByRole('link', { name: 'Sentry에서 보기 ↗' })).toHaveAttribute(
+      'href',
+      'https://sentry.invalid/1'
+    )
+    expect(dialog.getByRole('link', { name: 'PR #77 ↗' })).toHaveAttribute(
+      'href',
+      'https://github.example/o/r/pull/77'
+    )
+  })
+
+  it('분석 단계 행은 Sheet 에 분석 이슈 링크가 있고 행 안에는 링크가 없다', () => {
+    const analyzed = row({
+      id: 'an1',
+      title: '분석 오류',
+      stage: 'analyzed',
+      autofix: {
+        kind: 'analyzed',
+        issueNumber: 7,
+        verdict: 'fix',
+        conf: 'high',
+        auto: 'no',
+      } as ErrorRow['autofix'],
+    })
+    render(<ErrorsTable rows={[analyzed]} {...props} />)
+    const list = screen.getByRole('list')
+    expect(within(list).queryAllByRole('link')).toHaveLength(0)
+    fireEvent.click(within(list).getByRole('button', { name: /분석 오류/ }))
+    expect(
+      within(screen.getByRole('dialog')).getByRole('link', { name: '이슈 #7 ↗' })
+    ).toBeInTheDocument()
   })
 })
