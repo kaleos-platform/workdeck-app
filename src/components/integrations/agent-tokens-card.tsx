@@ -73,9 +73,13 @@ const NO_GRANT_NOTE = '다시 저장하면 바로 실행으로 바뀝니다'
 const hasScope = (s: string) => (SCOPES as readonly string[]).includes(s)
 // 비밀값 권한 — secret:env(개발 키 wd run)는 에이전트에게만 노출한다(연동 계정에는 ENV 비밀값을 주지 않는다).
 const SECRET_SCOPES = [
-  { scope: 'secret:read', label: '읽기' },
-  { scope: 'secret:write', label: '쓰기(외부 API 호출은 OWNER 승인)' },
-  { scope: 'secret:env', label: '개발 키(wd run)', agentOnly: true },
+  { scope: 'secret:read', label: '읽기', ariaLabel: '비밀값 읽기' },
+  {
+    scope: 'secret:write',
+    label: '쓰기(외부 API 호출은 OWNER 승인)',
+    ariaLabel: '비밀값 쓰기(외부 API 호출은 OWNER 승인)',
+  },
+  { scope: 'secret:env', label: '개발 키(wd run)', ariaLabel: '개발 키(wd run)', agentOnly: true },
 ]
 // 쓰기 scope 옆에 보여 줄 부여자 문구.
 function grantNote(a: Pick<Agent, 'writeGrants'>, scope: string): string {
@@ -387,7 +391,7 @@ function AgentDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {creating ? '에이전트 추가' : `권한 수정 — ${target.agent.name}`}
@@ -417,59 +421,73 @@ function AgentDialog({
             </div>
           )}
           <div className="space-y-2">
-            <div className="grid grid-cols-[8rem_5rem_1fr] items-center gap-x-2 text-xs text-muted-foreground">
+            <div className="hidden grid-cols-[8rem_5rem_1fr] items-center gap-x-2 text-xs text-muted-foreground sm:grid">
               <span />
               <span>읽기</span>
               <span>{WRITE_LABEL}</span>
             </div>
+            <p className="text-xs break-keep text-muted-foreground sm:hidden">
+              쓰기: 워크덱 안 작업은 바로 실행, 외부 반영은 승인 후 실행
+            </p>
             {DECK_ROWS.map((d) => {
               const read = `${d.key}:read`
               const write = `${d.key}:write`
               return (
                 <div
                   key={d.key}
-                  className="grid grid-cols-[8rem_5rem_1fr] items-center gap-x-2 text-sm"
+                  className="space-y-1 border-b pb-1 text-sm sm:grid sm:grid-cols-[8rem_5rem_1fr] sm:items-center sm:space-y-0 sm:gap-x-2 sm:border-0 sm:pb-0"
                 >
-                  <span>{d.label}</span>
-                  <span>
-                    {hasScope(read) && (
-                      <Checkbox
-                        aria-label={read}
-                        checked={scopes.includes(read)}
-                        onCheckedChange={(v) => flip(read, v === true)}
-                      />
-                    )}
-                  </span>
-                  <span className="flex items-center gap-2">
-                    {hasScope(write) && (
-                      <>
+                  <span className="block">{d.label}</span>
+                  <div className="grid grid-cols-2 gap-2 sm:contents">
+                    {hasScope(read) ? (
+                      <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
                         <Checkbox
-                          aria-label={write}
-                          checked={scopes.includes(write)}
-                          onCheckedChange={(v) => flip(write, v === true)}
+                          aria-label={`${d.label} 읽기`}
+                          checked={scopes.includes(read)}
+                          onCheckedChange={(v) => flip(read, v === true)}
                         />
+                        <span className="sm:sr-only">읽기</span>
+                      </label>
+                    ) : (
+                      <span />
+                    )}
+                    {hasScope(write) ? (
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
+                        <label className="flex min-h-11 items-center gap-2 sm:min-h-0">
+                          <Checkbox
+                            aria-label={`${d.label} 쓰기`}
+                            checked={scopes.includes(write)}
+                            onCheckedChange={(v) => flip(write, v === true)}
+                          />
+                          <span className="sm:sr-only">쓰기</span>
+                        </label>
                         {!creating &&
                           isDeckWriteScope(write) &&
                           target.agent.scopes.includes(write) &&
                           scopes.includes(write) && (
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-xs break-keep text-muted-foreground">
                               {grantNote(target.agent, write)}
                             </span>
                           )}
-                      </>
+                      </div>
+                    ) : (
+                      <span />
                     )}
-                  </span>
+                  </div>
                 </div>
               )
             })}
           </div>
           <div className="space-y-2">
             <p className="font-medium">비밀값</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {secretRows.map((r) => (
-                <label key={r.scope} className="flex items-center gap-2 text-xs">
+                <label
+                  key={r.scope}
+                  className="flex min-h-11 items-center gap-2 text-xs sm:min-h-0"
+                >
                   <Checkbox
-                    aria-label={r.scope}
+                    aria-label={r.ariaLabel}
                     checked={scopes.includes(r.scope)}
                     onCheckedChange={(v) => flip(r.scope, v === true)}
                   />

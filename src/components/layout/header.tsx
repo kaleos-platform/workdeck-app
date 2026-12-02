@@ -46,6 +46,7 @@ export function Header({ variant = 'workdeck' }: HeaderProps) {
         <Button
           variant="ghost"
           size="icon"
+          className="size-11 sm:size-9"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           aria-label="테마 전환"
         >
@@ -54,7 +55,7 @@ export function Header({ variant = 'workdeck' }: HeaderProps) {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 rounded-full p-0">
+            <Button variant="ghost" className="size-11 rounded-full p-0 sm:size-8">
               <Avatar className="h-8 w-8">
                 <AvatarFallback className="bg-gradient-to-br from-blue-600 to-cyan-500 text-white">
                   {initials}
