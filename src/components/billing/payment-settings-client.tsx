@@ -50,6 +50,15 @@ import {
   useBillingOverview,
 } from './billing-shared'
 
+const lineText = (line: { deckAppId: string; price: number; prorated?: boolean }) =>
+  `${DECK_META[line.deckAppId as DeckVariant]?.name ?? line.deckAppId} · ${formatWon(line.price)}${line.prorated ? ' (일할)' : ''}`
+// 모바일용 짧은 날짜 MM.DD (KST)
+const shortDate = (v: string) =>
+  new Date(v)
+    .toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit' })
+    .replace(/\.\s*/g, '.')
+    .replace(/\.$/, '')
+
 export function PaymentSettingsClient({
   cardRegistered,
   initialError,
@@ -247,10 +256,10 @@ export function PaymentSettingsClient({
                   <TableHeader>
                     <TableRow>
                       <TableHead>결제일</TableHead>
-                      <TableHead>청구 기간</TableHead>
+                      <TableHead className="hidden sm:table-cell">청구 기간</TableHead>
                       <TableHead>금액</TableHead>
                       <TableHead>상태</TableHead>
-                      <TableHead>내역</TableHead>
+                      <TableHead className="hidden sm:table-cell">내역</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -260,8 +269,20 @@ export function PaymentSettingsClient({
                         <TableRow key={charge.orderId}>
                           <TableCell className="whitespace-nowrap">
                             {formatDate(charge.createdAt)}
+                            <div className="mt-0.5 space-y-0.5 text-xs whitespace-normal text-muted-foreground sm:hidden">
+                              <p>
+                                {shortDate(charge.periodStart)} ~ {shortDate(charge.periodEnd)}
+                              </p>
+                              {Array.isArray(charge.breakdown) &&
+                                charge.breakdown.map((line, idx) => (
+                                  <p key={`${line.deckAppId}-${idx}`}>{lineText(line)}</p>
+                                ))}
+                              {charge.status === 'FAILED' && charge.failReason && (
+                                <p className="text-destructive">{charge.failReason}</p>
+                              )}
+                            </div>
                           </TableCell>
-                          <TableCell className="whitespace-nowrap text-muted-foreground">
+                          <TableCell className="hidden whitespace-nowrap text-muted-foreground sm:table-cell">
                             {formatDate(charge.periodStart)} ~ {formatDate(charge.periodEnd)}
                           </TableCell>
                           <TableCell className="whitespace-nowrap">
@@ -280,7 +301,7 @@ export function PaymentSettingsClient({
                               )}
                             </div>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="hidden sm:table-cell">
                             {Array.isArray(charge.breakdown) && charge.breakdown.length > 0 ? (
                               <Tooltip>
                                 <TooltipTrigger asChild>
@@ -290,15 +311,9 @@ export function PaymentSettingsClient({
                                 </TooltipTrigger>
                                 <TooltipContent>
                                   <ul className="space-y-0.5">
-                                    {charge.breakdown.map((line, idx) => {
-                                      const meta = DECK_META[line.deckAppId as DeckVariant]
-                                      return (
-                                        <li key={`${line.deckAppId}-${idx}`}>
-                                          {meta?.name ?? line.deckAppId} · {formatWon(line.price)}
-                                          {line.prorated ? ' (일할)' : ''}
-                                        </li>
-                                      )
-                                    })}
+                                    {charge.breakdown.map((line, idx) => (
+                                      <li key={`${line.deckAppId}-${idx}`}>{lineText(line)}</li>
+                                    ))}
                                   </ul>
                                 </TooltipContent>
                               </Tooltip>
