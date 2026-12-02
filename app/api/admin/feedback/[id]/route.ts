@@ -16,6 +16,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const { status, memo } = parsed.data
 
   const feedback = await prisma.$transaction(async (tx) => {
+    // 답변 발송의 완료 전환과 겹치지 않게 의견 행을 잠근 뒤 현재 상태를 읽는다
+    await tx.$queryRaw`SELECT id FROM "UserFeedback" WHERE id = ${id} FOR UPDATE`
     const current = await tx.userFeedback.findUnique({
       where: { id },
       select: { status: true, closedAt: true },

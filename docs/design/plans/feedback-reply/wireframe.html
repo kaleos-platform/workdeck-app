@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>의견 답변 메일 — 와이어프레임</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;background:#f4f4f5;color:#18181b;font-size:13px}
+.frame{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:24px;margin:24px auto;max-width:1100px}
+.ftitle{font-size:12px;color:#71717a;margin:0 0 12px}
+h1{font-size:22px;margin:0 0 16px}h1 span{font-size:14px;color:#71717a;font-weight:400}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.card{border:1px solid #e4e4e7;border-radius:8px;padding:14px;margin-bottom:14px}
+.h{font-size:12px;color:#71717a;font-weight:600;margin:0 0 8px;display:flex;justify-content:space-between}
+.ta{border:1px solid #d4d4d8;border-radius:6px;padding:10px;min-height:120px;white-space:pre-wrap;color:#3f3f46}
+.btn{display:inline-block;border-radius:6px;padding:7px 14px;font-weight:600;background:#18181b;color:#fff}
+.btn.o{background:#fff;color:#18181b;border:1px solid #d4d4d8}.btn.dis{opacity:.4}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.muted{color:#71717a}.small{font-size:11px}
+.badge{display:inline-block;border:1px solid;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
+.ok{background:#ecfdf5;border-color:#a7f3d0;color:#047857}.warn{background:#fffbeb;border-color:#fde68a;color:#b45309}.err{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.reply{border-top:1px solid #f4f4f5;padding:10px 0}.reply:first-child{border-top:0}
+.num{position:absolute;margin-left:-34px;width:22px;height:22px;border-radius:50%;background:#2563eb;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rel{position:relative;padding-left:34px}
+.dialog{max-width:520px;margin:0 auto;border:1px solid #d4d4d8;border-radius:10px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.mail{border:1px solid #e4e4e7;border-radius:6px;background:#fafafa;padding:12px;margin:10px 0}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #f4f4f5;padding:8px;text-align:left}th{color:#71717a;font-weight:500}
+.notice{border:1px dashed #d4d4d8;border-radius:6px;padding:12px;color:#71717a}
+.cb{display:inline-block;width:14px;height:14px;border:1px solid #18181b;border-radius:3px;background:#18181b;vertical-align:-2px;margin-right:6px}
+.legend{max-width:1100px;margin:0 auto 40px;background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:16px 24px;line-height:1.7}
+</style></head><body>
+
+<div class="frame">
+<p class="ftitle">A. 어드민 의견 상세 — 답변 섹션 추가 (/admin/feedback/[id])</p>
+<h1>의견 상세 <span>[문의][확인 중]</span></h1>
+<div class="grid">
+ <div>
+  <div class="card"><p class="h">본문</p>재고 대조 화면에서 위킵 파일을 올리면 수량이 0으로 보입니다. 어떻게 해야 하나요?</div>
+  <div class="card"><p class="h">메타</p><span class="muted">화면 경로 · 브라우저 · 제출자 jm***@example.com · 작업 공간 · 접수 (기존 그대로)</span></div>
+
+  <div class="card rel"><span class="num">1</span>
+   <p class="h"><span>답변 (2)</span><span class="muted small">제출자 메일로 보냅니다</span></p>
+   <div class="reply"><span class="badge ok">보냄</span> <span class="muted small">12. 3. 오후 2:10 · ops@workdeck.work</span>
+     <div style="margin-top:6px">안녕하세요, 워크덱입니다. 위킵 파일은 「재고현황목록」 형식으로…</div></div>
+   <div class="reply rel" style="padding-left:0"><span class="badge warn">결과 불명</span> <span class="muted small">12. 3. 오후 3:02 · ops@workdeck.work</span>
+     <div style="margin-top:6px">추가로 확인해 보니 …</div>
+     <div class="row" style="justify-content:flex-start"><span class="btn o">결과 다시 확인</span><span class="muted small">같은 메일로 다시 요청해 중복 발송되지 않습니다(23시간 안).</span></div>
+   </div>
+   <div class="reply"><span class="badge err">실패</span> <span class="muted small">12. 2. 오전 11:40 · 메일 서버가 거절함</span>
+     <div style="margin-top:6px">…</div><div class="row" style="justify-content:flex-start"><span class="btn o">본문 가져와 다시 쓰기</span></div></div>
+  </div>
+
+  <div class="card rel"><span class="num">2</span>
+   <p class="h"><span>새 답변</span><span class="muted small">0 / 5,000</span></p>
+   <div class="ta">안녕하세요, 워크덱입니다.
+
+</div>
+   <div class="row"><span><span class="cb"></span>보낸 뒤 완료로 바꾸기 <span class="muted small">(완료 30일 뒤 첨부 자동 삭제)</span></span><span class="btn">답변 보내기…</span></div>
+   <p class="muted small" style="margin:8px 0 0">결과 불명 답변이 있으면 이 영역이 잠기고 “먼저 결과를 확인하세요”가 보입니다.</p>
+  </div>
+ </div>
+ <div>
+  <div class="card"><p class="h">상태·메모</p><div class="ta" style="min-height:36px">확인 중 ▾</div><div class="ta" style="margin-top:8px;min-height:80px">내부 메모</div><div class="row"><span></span><span class="btn dis">저장</span></div></div>
+  <div class="card"><p class="h">첨부 이미지</p><span class="muted">(기존 그대로)</span></div>
+ </div>
+</div>
+</div>
+
+<div class="frame">
+<p class="ftitle">B. 「답변 보내기…」 확인 Dialog — 보내기 전 받는 사람·내용 확인</p>
+<div class="dialog rel"><span class="num" style="margin-left:-12px;margin-top:-30px">3</span>
+ <div style="font-size:16px;font-weight:700">이 답변을 메일로 보낼까요?</div>
+ <p class="muted">보낸 메일은 되돌릴 수 없습니다.</p>
+ <table><tr><th style="width:70px">받는 사람</th><td><b>jm***@example.com</b> (의견 제출자)</td></tr>
+ <tr><th>제목</th><td>[워크덱] 보내주신 의견에 답변드립니다</td></tr>
+ <tr><th>회신</th><td>hello@workdeck.work</td></tr></table>
+ <div class="mail"><div class="muted small">메일 미리보기</div>
+  <div style="margin:6px 0">안녕하세요, 워크덱입니다.<br>위킵 파일은 「재고현황목록」 형식으로…</div>
+  <div style="background:#f4f4f5;border-radius:6px;padding:8px" class="small"><b>보내주신 의견</b> · 문의 · 2026. 12. 2.<br>재고 대조 화면에서 위킵 파일을 올리면 수량이 0으로…</div></div>
+ <div class="row"><span><span class="cb"></span>보낸 뒤 완료로 바꾸기</span><span><span class="btn o">취소</span> <span class="btn">보내기</span></span></div>
+</div>
+</div>
+
+<div class="frame">
+<p class="ftitle">C. 받는 사람이 없을 때 (에이전트 접수·이메일 없음)</p>
+<div class="card rel"><span class="num">4</span><p class="h">답변</p>
+<div class="notice">에이전트가 접수한 의견이라 받을 메일 주소가 없습니다. 메일 답변은 사용자가 직접 보낸 의견에만 할 수 있습니다.</div></div>
+</div>
+
+<div class="frame">
+<p class="ftitle">D. 의견 목록 — 「답변함」 배지 (/admin/feedback)</p>
+<div class="rel"><span class="num">5</span>
+<table><tr><th>접수</th><th>유형</th><th>상태</th><th>본문</th><th>제출자</th></tr>
+<tr><td>12. 2.</td><td>문의</td><td>확인 중 <span class="badge ok">답변함</span></td><td>재고 대조 화면에서 위킵 파일을…</td><td>jm***@example.com</td></tr>
+<tr><td>12. 2.</td><td>기능 제안</td><td>접수</td><td>발주 계획을 엑셀로…</td><td>jm***@example.com</td></tr></table></div>
+</div>
+
+<div class="legend">
+<b>번호 설명</b><br>
+① 보낸 답변 이력: 상태 배지(보냄 emerald·결과 불명 amber·실패 red), 보낸 운영자·시각. 결과 불명은 같은 키로 「결과 다시 확인」(23시간 안), 23시간 뒤엔 「보낸 것으로 처리 / 안 보낸 것으로 처리」.<br>
+② 새 답변: 머리말 미리 채움(D5), 5,000자 카운터, 「보낸 뒤 완료로 바꾸기」 기본 켬(D4) + 첨부 삭제 시계 안내.<br>
+③ 확인 Dialog: 받는 주소·제목·회신 주소·메일 미리보기(원문 300자 인용, D2)를 보여 주고 보낸다. 오발송 방지의 주 장치.<br>
+④ 에이전트 접수 등 받는 사람 없음: 작성 영역 대신 이유(D3).<br>
+⑤ 목록 상태 옆 「답변함」 배지(D6). 컬럼 추가 없음.<br>
+<span class="muted small">와이어프레임 — 실제 구현은 shadcn Card·Textarea·Checkbox·Dialog·Badge. 이메일 주소는 예시(가림).</span>
+</div>
+</body></html>

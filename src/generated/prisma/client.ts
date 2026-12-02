@@ -947,6 +947,11 @@ export type HiringCompanyProfile = Prisma.HiringCompanyProfileModel
  */
 export type UserFeedback = Prisma.UserFeedbackModel
 /**
+ * Model UserFeedbackReply
+ * 
+ */
+export type UserFeedbackReply = Prisma.UserFeedbackReplyModel
+/**
  * Model UserFeedbackAttachment
  * 
  */

@@ -67,3 +67,32 @@ export function storageCapBytes(env: Record<string, string | undefined> = proces
   if (raw === undefined || raw.trim() === '') return 500 * 1024 * 1024
   return /^\d+$/.test(raw.trim()) ? Number(raw.trim()) * 1024 * 1024 : 0
 }
+
+export const REPLY_BODY_MAX = 5000
+/** 답변 입력칸 미리 채움(D5) — 운영자가 고칠 수 있다 */
+export const REPLY_DEFAULT_BODY = '안녕하세요, 워크덱입니다.\n\n'
+/** 같은 멱등키 재발송 허용 시간 — Resend 멱등키 24시간보다 1시간 짧게 */
+export const REPLY_RETRY_WINDOW_MS = 23 * 3_600_000
+/** 이보다 오래 SENDING 이면 결과 불명으로 본다 */
+export const REPLY_STALE_SENDING_MS = 2 * 60_000
+/** 「안 보낸 것으로 처리」는 발송 중 행이 이만큼 지나야 허용 — 늦게 끝난 원래 시도가 실제로 보냈을 수 있어서 */
+export const REPLY_MANUAL_FAIL_SENDING_MS = 10 * 60_000
+
+export const replyInputSchema = z.object({
+  clientKey: z.string().uuid(),
+  body: z.string().trim().min(1).max(REPLY_BODY_MAX),
+  markDone: z.boolean(),
+  expectedEmail: z.string().trim().min(1).max(320),
+})
+
+export const replyResolveSchema = z.object({
+  action: z.enum(['retry', 'markSent', 'markFailed']),
+  attempt: z.number().int().min(1),
+})
+
+export const REPLY_STATUS_LABEL = {
+  SENDING: '결과 불명',
+  SENT: '보냄',
+  FAILED: '실패',
+  UNKNOWN: '결과 불명',
+} as const
