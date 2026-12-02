@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/nextjs'
-import { IGNORE_ERRORS, scrubBreadcrumb, scrubEvent } from '@/lib/sentry/scrub'
+import { IGNORE_ERRORS, scrubBreadcrumb, scrubEvent, scrubTransaction } from '@/lib/sentry/scrub'
 
 const sentryEnvironment = process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? 'development'
 
@@ -14,6 +14,7 @@ Sentry.init({
   debug: false,
   sendDefaultPii: false,
   beforeSend: scrubEvent,
+  beforeSendTransaction: scrubTransaction,
   beforeBreadcrumb: scrubBreadcrumb,
   ignoreErrors: IGNORE_ERRORS,
   // 삼킨 에러 수집(console.error) — 첫 인자만 남도록 scrubEvent 가 정리

@@ -21,27 +21,33 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 
-// 워크스페이스 생성 스키마
+// 작업 공간 생성 스키마
 const workspaceSetupSchema = z.object({
   name: z
     .string()
-    .min(1, '워크스페이스 이름을 입력해주세요')
-    .max(100, '워크스페이스 이름은 100자 이하로 입력해주세요'),
+    .min(1, '작업 공간 이름을 입력해주세요')
+    .max(100, '작업 공간 이름은 100자 이하로 입력해주세요'),
 })
 
 type WorkspaceSetupInput = z.infer<typeof workspaceSetupSchema>
 
-export function WorkspaceSetupForm({ redirectTo }: { redirectTo: string | null }) {
+export function WorkspaceSetupForm({
+  redirectTo,
+  defaultName = '',
+}: {
+  redirectTo: string | null
+  defaultName?: string
+}) {
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
   const { user, signOut } = useAuth()
-  // 마케팅 랜딩에서 특정 업무를 보고 가입한 경우 워크스페이스 생성 후 그 업무로 이어진다.
+  // 마케팅 랜딩에서 특정 업무를 보고 가입한 경우 작업 공간 생성 후 그 업무로 이어진다.
   const nextPath = resolveRedirectPath(redirectTo)
 
   const form = useForm<WorkspaceSetupInput>({
     resolver: zodResolver(workspaceSetupSchema),
     defaultValues: {
-      name: '',
+      name: defaultName.slice(0, 100),
     },
   })
 
@@ -57,16 +63,16 @@ export function WorkspaceSetupForm({ redirectTo }: { redirectTo: string | null }
 
       if (!response.ok) {
         const error = await response.json()
-        throw new Error(error.message || '워크스페이스 생성에 실패했습니다')
+        throw new Error(error.message || '작업 공간 생성에 실패했습니다')
       }
 
       // 201=새로 생성(가입 완료), 200=기존 작업 공간 재요청 — 신규만 집계
       if (response.status === 201) track('sign_up')
-      toast.success('워크스페이스가 생성되었습니다!')
+      toast.success('작업 공간이 생성되었습니다!')
       router.push(nextPath)
       router.refresh()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '워크스페이스 생성에 실패했습니다')
+      toast.error(error instanceof Error ? error.message : '작업 공간 생성에 실패했습니다')
     } finally {
       setIsLoading(false)
     }
@@ -75,8 +81,8 @@ export function WorkspaceSetupForm({ redirectTo }: { redirectTo: string | null }
   return (
     <Card>
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold">워크스페이스 설정</CardTitle>
-        <CardDescription>사업자명(상호)을 워크스페이스 이름으로 입력하세요</CardDescription>
+        <CardTitle className="text-2xl font-bold">작업 공간 만들기</CardTitle>
+        <CardDescription>사업자명(상호)을 작업 공간 이름으로 입력하세요</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -86,7 +92,7 @@ export function WorkspaceSetupForm({ redirectTo }: { redirectTo: string | null }
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>워크스페이스 이름</FormLabel>
+                  <FormLabel>작업 공간 이름</FormLabel>
                   <FormControl>
                     <Input placeholder="예: 홍길동 스토어" disabled={isLoading} {...field} />
                   </FormControl>
@@ -96,7 +102,7 @@ export function WorkspaceSetupForm({ redirectTo }: { redirectTo: string | null }
             />
 
             <Button type="submit" className="w-full" disabled={isLoading} size="lg">
-              {isLoading ? '생성 중...' : '워크스페이스 생성'}
+              {isLoading ? '생성 중...' : '작업 공간 만들기'}
             </Button>
           </form>
         </Form>

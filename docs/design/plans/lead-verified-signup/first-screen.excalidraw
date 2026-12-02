@@ -1,0 +1,191 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "e0",
+   "x": 0,
+   "y": 0,
+   "text": "D1. 작업 공간 만들기 (기존 화면)",
+   "fontSize": 18
+  },
+  {
+   "type": "rectangle",
+   "id": "e1",
+   "x": 0,
+   "y": 40,
+   "width": 390,
+   "height": 600,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "text",
+   "id": "e2",
+   "x": 20,
+   "y": 60,
+   "text": "작업 공간 만들기 — CardTitle",
+   "fontSize": 20
+  },
+  {
+   "type": "rectangle",
+   "id": "e3",
+   "x": 20,
+   "y": 100,
+   "width": 350,
+   "height": 50,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "사업자명(상호)을 작업 공간 이름으로 — CardDescription",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e4",
+   "x": 20,
+   "y": 170,
+   "width": 350,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "⑧ 작업 공간 이름  한빛상점  (신청 회사명 미리 채움·수정 가능) — Input",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e5",
+   "x": 20,
+   "y": 235,
+   "width": 350,
+   "height": 48,
+   "backgroundColor": "#d1d5db",
+   "fillStyle": "solid",
+   "label": {
+    "text": "작업 공간 만들기 — Button(primary)",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e6",
+   "x": 20,
+   "y": 300,
+   "width": 350,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "로그인 계정: kim@hanbit-store.co.kr\n로그아웃하고 다른 계정으로 로그인 (기존)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e7",
+   "x": 20,
+   "y": 380,
+   "text": "만들면 GA4 sign_up 1회 (기존과 같음)",
+   "fontSize": 12
+  },
+  {
+   "type": "text",
+   "id": "d0",
+   "x": 430,
+   "y": 0,
+   "text": "D2. 내 워크덱 /my-deck?subscribe=hiring (공개 업무 리드)",
+   "fontSize": 18
+  },
+  {
+   "type": "rectangle",
+   "id": "d1",
+   "x": 430,
+   "y": 40,
+   "width": 900,
+   "height": 600,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "d2",
+   "x": 430,
+   "y": 40,
+   "width": 200,
+   "height": 600,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "사이드바 — 한빛상점",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "d3",
+   "x": 650,
+   "y": 60,
+   "width": 660,
+   "height": 50,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "내 워크덱 — 업무 카드 목록 (기존)",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "d4",
+   "x": 650,
+   "y": 120,
+   "width": 660,
+   "height": 500,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "label": {
+    "text": "업무 카드 그리드 (기존, 흐리게)",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "d5",
+   "x": 760,
+   "y": 190,
+   "width": 440,
+   "height": 300,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "⑦ 구독 확인 Dialog (기존)\n모집 관리 — 14일 무료 체험 시작\n[체험 시작]  [나중에]",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "text",
+   "id": "d7",
+   "x": 650,
+   "y": 650,
+   "text": "준비중 업무 리드면 Dialog 없이 /my-deck (기존과 같음) · Google 가입도 D1→D2",
+   "fontSize": 12
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

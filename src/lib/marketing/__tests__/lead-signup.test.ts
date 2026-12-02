@@ -1,12 +1,22 @@
 /** @jest-environment node */
 jest.mock('@/lib/prisma', () => ({
-  prisma: { marketingLead: { findFirst: jest.fn(), findUnique: jest.fn(), updateMany: jest.fn() } },
+  prisma: {
+    marketingLead: {
+      findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      updateMany: jest.fn(),
+      aggregate: jest.fn(),
+    },
+  },
 }))
 import { prisma } from '@/lib/prisma'
 import {
   findSignupLead,
+  isInstantSignupEnabled,
   isLeadGateEnabled,
+  kstMidnightSec,
   leadSignupUrl,
+  signLeadTokenV2,
   leadSignupSource,
   markLeadsConverted,
   signLeadToken,
@@ -64,7 +74,7 @@ it('전환은 NEW·CONTACTED만 조건부 갱신한다', async () => {
 it('서명 링크는 원문 리드만 허용하고 위조·종료·없는 행은 무효다', async () => {
   const token = signLeadToken('lead-1')
   jest.mocked(prisma.marketingLead.findUnique).mockResolvedValue(lead as never)
-  expect(await verifyLeadToken(token)).toEqual(lead)
+  expect(await verifyLeadToken(token)).toEqual({ lead, version: 1, expired: false })
   expect(await verifyLeadToken(token.replace('lead-1', 'lead-2'))).toBeNull()
   expect(await verifyLeadToken('lead-1.bad')).toBeNull()
   jest
@@ -138,12 +148,15 @@ it('키 설정이 없으면 서명 링크 검증은 안전하게 무효 처리�
 })
 
 it('v1 키만 있는 운영 설정에서 가입 링크 → 검증이 왕복한다', async () => {
-  const lead = { id: 'lead-abc', status: 'NEW' }
+  const lead = { id: 'lead-abc', email: 'a@example.com', status: 'NEW' }
   jest.mocked(prisma.marketingLead.findUnique).mockResolvedValue(lead as never)
-  const url = new URL(leadSignupUrl('lead-abc', '/my-deck'))
+  jest
+    .mocked(prisma.marketingLead.aggregate)
+    .mockResolvedValue({ _max: { invitedAt: null } } as never)
+  const url = new URL(leadSignupUrl(lead, '/my-deck'))
   const token = url.searchParams.get('lead')!
   expect(url.searchParams.get('redirectTo')).toBe('/my-deck')
-  expect(await verifyLeadToken(token)).toEqual(lead)
+  expect(await verifyLeadToken(token)).toEqual({ lead, version: 2, expired: false, revoked: false })
   expect(prisma.marketingLead.findUnique).toHaveBeenCalledWith({ where: { id: 'lead-abc' } })
 })
 
@@ -170,4 +183,88 @@ it('v0 ENCRYPTION_KEY 만 있으면 링크를 만들지 않고 검증도 무효�
 it('v1 키 형식이 틀리면(63자) 링크를 만들지 않는다', () => {
   process.env.ENCRYPTION_KEY_V1 = 'a'.repeat(63)
   expect(() => signLeadToken('lead-abc')).toThrow('ENCRYPTION_KEY_V1')
+})
+
+describe('토큰 v2', () => {
+  const NOW = new Date('2026-12-02T03:00:00Z') // KST 12:00
+  const dbLead = { id: 'lead-abc', email: 'Person@Example.com ', status: 'NEW' }
+  const invitedAt = (d: Date | null) =>
+    jest
+      .mocked(prisma.marketingLead.aggregate)
+      .mockResolvedValue({ _max: { invitedAt: d } } as never)
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(NOW)
+    jest.mocked(prisma.marketingLead.findUnique).mockResolvedValue(dbLead as never)
+    invitedAt(null)
+  })
+  afterEach(() => jest.useRealTimers())
+
+  it('iat 는 발급일 KST 자정이고 같은 날 발급분은 토큰이 같다', () => {
+    const a = signLeadTokenV2(dbLead, NOW)
+    const b = signLeadTokenV2(dbLead, new Date('2026-12-02T14:59:00Z')) // KST 23:59
+    expect(a).toBe(b)
+    expect(a.split('.')[1]).toBe(String(kstMidnightSec(NOW)))
+    expect(new Date(kstMidnightSec(NOW) * 1000).toISOString()).toBe('2026-12-01T15:00:00.000Z')
+    expect(signLeadTokenV2(dbLead, new Date('2026-12-02T15:00:00Z'))).not.toBe(a)
+  })
+  it('유효기간 14일 — 만료돼도 서명이 맞으면 expired 로 돌려준다', async () => {
+    const token = signLeadTokenV2(dbLead, NOW)
+    expect(await verifyLeadToken(token)).toMatchObject({ version: 2, expired: false })
+    jest.setSystemTime(new Date(kstMidnightSec(NOW) * 1000 + 14 * 86400_000 - 1000))
+    expect(await verifyLeadToken(token)).toMatchObject({ expired: false })
+    jest.setSystemTime(new Date(kstMidnightSec(NOW) * 1000 + 14 * 86400_000 + 1000))
+    expect(await verifyLeadToken(token)).toMatchObject({ version: 2, expired: true })
+  })
+  it('리드 이메일이 바뀌면 이전 토큰은 무효다(대소문자·공백은 정규화)', async () => {
+    const token = signLeadTokenV2(dbLead, NOW)
+    expect(await verifyLeadToken(token)).not.toBeNull()
+    jest
+      .mocked(prisma.marketingLead.findUnique)
+      .mockResolvedValue({ ...dbLead, email: 'other@example.com' } as never)
+    expect(await verifyLeadToken(token)).toBeNull()
+    jest
+      .mocked(prisma.marketingLead.findUnique)
+      .mockResolvedValue({ ...dbLead, email: ' person@EXAMPLE.com' } as never)
+    expect(await verifyLeadToken(token)).not.toBeNull()
+  })
+  it('재발송(invitedAt) 이전 날짜에 발급된 토큰은 폐기(expired+revoked)되고 같은 날 토큰은 유지된다', async () => {
+    const old = signLeadTokenV2(dbLead, new Date('2026-11-25T03:00:00Z'))
+    const same = signLeadTokenV2(dbLead, NOW)
+    invitedAt(NOW)
+    expect(await verifyLeadToken(old)).toEqual({
+      lead: dbLead,
+      version: 2,
+      expired: true,
+      revoked: true,
+    })
+    expect(await verifyLeadToken(same)).toMatchObject({ expired: false, revoked: false })
+    expect(prisma.marketingLead.aggregate).toHaveBeenCalledWith({
+      where: {
+        email: { equals: 'person@example.com', mode: 'insensitive' },
+        status: { not: 'DROPPED' },
+      },
+      _max: { invitedAt: true },
+    })
+  })
+  it('변조·형식 오류·DROPPED·v1 서명의 v2 재사용은 무효다', async () => {
+    const token = signLeadTokenV2(dbLead, NOW)
+    const [id, iat, sig] = token.split('.')
+    expect(await verifyLeadToken(`${id}.${Number(iat) + 86400}.${sig}`)).toBeNull()
+    expect(
+      await verifyLeadToken(`${id}.${iat}.${sig[0] === 'A' ? 'B' : 'A'}${sig.slice(1)}`)
+    ).toBeNull()
+    expect(await verifyLeadToken(`${id}.${iat}1.${sig}`)).toBeNull() // iat 11자리
+    expect(await verifyLeadToken(`${id}.${iat.slice(1)}.${sig}`)).toBeNull()
+    expect(await verifyLeadToken(`${id}.${iat}.${signLeadToken(id).split('.')[1]}`)).toBeNull()
+    jest
+      .mocked(prisma.marketingLead.findUnique)
+      .mockResolvedValue({ ...dbLead, status: 'DROPPED' } as never)
+    expect(await verifyLeadToken(token)).toBeNull()
+  })
+  it('긴급 차단 스위치는 off 만 끈다', () => {
+    expect(isInstantSignupEnabled()).toBe(true)
+    process.env.LEAD_INSTANT_SIGNUP = 'off'
+    expect(isInstantSignupEnabled()).toBe(false)
+    delete process.env.LEAD_INSTANT_SIGNUP
+  })
 })

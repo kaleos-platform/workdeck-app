@@ -1,0 +1,447 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "h1",
+   "x": 0,
+   "y": 0,
+   "text": "지금: 9단계",
+   "fontSize": 18
+  },
+  {
+   "type": "text",
+   "id": "h2",
+   "x": 0,
+   "y": 180,
+   "text": "바꾼 뒤: 5단계 (인증 메일·확인·로그인 없앰)",
+   "fontSize": 18
+  },
+  {
+   "type": "rectangle",
+   "id": "b0",
+   "x": 0,
+   "y": 40,
+   "width": 110,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "신청",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b1",
+   "x": 130,
+   "y": 40,
+   "width": 110,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "메일 가입 링크",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "ab1",
+   "x": 110,
+   "y": 70,
+   "width": 20,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     20,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "b2",
+   "x": 260,
+   "y": 40,
+   "width": 110,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "이름·비밀번호",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "ab2",
+   "x": 240,
+   "y": 70,
+   "width": 20,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     20,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "b3",
+   "x": 390,
+   "y": 40,
+   "width": 110,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "인증 메일",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "ab3",
+   "x": 370,
+   "y": 70,
+   "width": 20,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     20,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "b4",
+   "x": 520,
+   "y": 40,
+   "width": 110,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "인증 링크",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "ab4",
+   "x": 500,
+   "y": 70,
+   "width": 20,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     20,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "b5",
+   "x": 650,
+   "y": 40,
+   "width": 110,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "확인 버튼",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "ab5",
+   "x": 630,
+   "y": 70,
+   "width": 20,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     20,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "b6",
+   "x": 780,
+   "y": 40,
+   "width": 110,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "로그인",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "ab6",
+   "x": 760,
+   "y": 70,
+   "width": 20,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     20,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "b7",
+   "x": 910,
+   "y": 40,
+   "width": 110,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "작업 공간 설정",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "ab7",
+   "x": 890,
+   "y": 70,
+   "width": 20,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     20,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "b8",
+   "x": 1040,
+   "y": 40,
+   "width": 110,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "내 워크덱",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "ab8",
+   "x": 1020,
+   "y": 70,
+   "width": 20,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     20,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "n0",
+   "x": 0,
+   "y": 220,
+   "width": 170,
+   "height": 70,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "신청",
+    "fontSize": 13
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "n1",
+   "x": 200,
+   "y": 220,
+   "width": 170,
+   "height": 70,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "메일 가입 링크",
+    "fontSize": 13
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "an1",
+   "x": 170,
+   "y": 255,
+   "width": 30,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     30,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "n2",
+   "x": 400,
+   "y": 220,
+   "width": 170,
+   "height": 70,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "이름·비밀번호\n(또는 Google)",
+    "fontSize": 13
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "an2",
+   "x": 370,
+   "y": 255,
+   "width": 30,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     30,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "n3",
+   "x": 600,
+   "y": 220,
+   "width": 170,
+   "height": 70,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "작업 공간 만들기\n(회사명 미리 채움)",
+    "fontSize": 13
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "an3",
+   "x": 570,
+   "y": 255,
+   "width": 30,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     30,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "n4",
+   "x": 800,
+   "y": 220,
+   "width": 170,
+   "height": 70,
+   "backgroundColor": "#d1d5db",
+   "fillStyle": "solid",
+   "label": {
+    "text": "내 워크덱\n+ 체험 창",
+    "fontSize": 13
+   }
+  },
+  {
+   "type": "arrow",
+   "id": "an4",
+   "x": 770,
+   "y": 255,
+   "width": 30,
+   "height": 0,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     30,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "text",
+   "id": "fn",
+   "x": 0,
+   "y": 310,
+   "text": "⑨ 만료(14일)·재사용·다른 이메일·종료 리드는 B/C 화면 또는 기존 「도입 문의하기」 안내",
+   "fontSize": 12
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
