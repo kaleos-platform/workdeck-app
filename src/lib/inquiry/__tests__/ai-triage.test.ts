@@ -17,6 +17,7 @@ const p = {
     update: jest.fn(),
   },
   inquiryBrandSetting: { findMany: jest.fn() },
+  inquiryKnowledgeItem: { findMany: jest.fn() },
   inquirySettings: { findUnique: jest.fn() },
   inquiryMessage: { create: jest.fn(), findMany: jest.fn() },
   agentPendingAction: { findUnique: jest.fn(), findMany: jest.fn() },
@@ -105,12 +106,27 @@ function setup(
   )
   p.inquiryConversation.findMany.mockResolvedValue([])
   p.inquiryBrandSetting.findMany.mockResolvedValue([
-    { brandId: null, knowledgeMd: '공통 지식', replyTemplateMd: '', signatureMd: '' },
+    { brandId: null, replyTemplateMd: '', signatureMd: '' },
     {
       brandId: 'b1',
-      knowledgeMd: '기본 단가 3,000원, 납기 7일',
       replyTemplateMd: '안녕하세요 템플릿',
       signatureMd: '-서명-',
+    },
+  ])
+  p.inquiryKnowledgeItem.findMany.mockResolvedValue([
+    {
+      id: 'k1',
+      brandId: 'b1',
+      visibility: 'INTERNAL',
+      question: '견적',
+      answer: '기본 단가 3,000원, 납기 7일',
+    },
+    {
+      id: 'k2',
+      brandId: null,
+      visibility: 'PUBLIC',
+      question: '배송',
+      answer: '택배로 보내드려요',
     },
   ])
   p.inquirySettings.findUnique.mockResolvedValue({
@@ -322,6 +338,82 @@ describe('triageConversation', () => {
     expect(noDraft).not.toHaveBeenCalled()
     // INBOUND 메시지는 수정하지 않는다(update 호출 없음, create 만)
     expect(p.inquiryMessage.create).toHaveBeenCalledTimes(1)
+  })
+
+  it('프롬프트에 내부·공개 항목이 모두 들어가고 항목에 있는 금액은 경고 없음', async () => {
+    setup()
+    generate.mockResolvedValue({
+      result: {
+        content: JSON.stringify({
+          category: 'sample',
+          summary: 's',
+          draftReply: '단가는 3,000원이며 납기는 7일입니다.',
+          missingInfo: [],
+          confidence: 0.8,
+        }),
+      },
+    })
+    await triageConversation('c1')
+    const sys = (generate.mock.calls[0][1] as { system: string }).system
+    expect(sys).toContain('기본 단가 3,000원, 납기 7일')
+    expect(sys).toContain('택배로 보내드려요')
+    expect(p.inquiryMessage.create.mock.calls[0][0].data.aiMeta.missingInfo).toEqual([])
+  })
+
+  it('초안 저장 시 gap 동기화: missingInfo 있으면 knowledgeGapAt 설정, 없으면 해제(접수 사유 없을 때)', async () => {
+    setup()
+    generate.mockResolvedValue({
+      result: {
+        content: JSON.stringify({
+          category: 'sample',
+          summary: 's',
+          draftReply: '확인 후 안내드려요',
+          missingInfo: ['색상'],
+          confidence: 0.5,
+        }),
+      },
+    })
+    await triageConversation('c1')
+    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'c1', knowledgeGapAt: null },
+      data: { knowledgeGapAt: expect.any(Date) },
+    })
+    jest.clearAllMocks()
+    setup()
+    generate.mockResolvedValue({
+      result: {
+        content: JSON.stringify({
+          category: 'sample',
+          summary: 's',
+          draftReply: '단가는 3,000원이며 납기는 7일입니다.',
+          missingInfo: [],
+          confidence: 0.8,
+        }),
+      },
+    })
+    await triageConversation('c1')
+    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'c1', knowledgeGapAt: { not: null } },
+      data: { knowledgeGapAt: null },
+    })
+    // 접수 사유가 있으면 해제하지 않는다
+    jest.clearAllMocks()
+    setup({ extraMeta: { intakeReason: 'unknown' } })
+    generate.mockResolvedValue({
+      result: {
+        content: JSON.stringify({
+          category: 'sample',
+          summary: 's',
+          draftReply: '단가는 3,000원이며 납기는 7일입니다.',
+          missingInfo: [],
+          confidence: 0.8,
+        }),
+      },
+    })
+    await triageConversation('c1')
+    expect(p.inquiryConversation.updateMany).not.toHaveBeenCalledWith(
+      expect.objectContaining({ data: { knowledgeGapAt: null } })
+    )
   })
 
   it('aiEnabled=false → AI 미호출 + 초안 없는 알림', async () => {

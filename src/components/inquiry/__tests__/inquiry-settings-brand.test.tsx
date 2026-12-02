@@ -39,16 +39,12 @@ it('발신 메일함을 "선택 안 함"으로 바꿔 저장하면 mailboxId nul
   })
 })
 
-it('공개 FAQ 입력이 PUT body publicFaqMd로', async () => {
+it('공개 FAQ·응대 지식 입력칸 대신 응대 지식 화면 링크를 보인다', async () => {
   render(<InquiryBrandSettings />)
-  const ta = await screen.findByLabelText(/공개 FAQ/)
-  fireEvent.change(ta, { target: { value: '배송은 3일 걸려요' } })
-  expect(screen.getByText('10/10000')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: '저장' }))
-  await waitFor(() => {
-    const put = fetchMock.mock.calls.find(([, i]) => i?.method === 'PUT')
-    expect(JSON.parse(put[1].body)).toMatchObject({ publicFaqMd: '배송은 3일 걸려요' })
-  })
+  const link = await screen.findByRole('link', { name: '응대 지식 열기' })
+  expect(link).toHaveAttribute('href', '/d/inquiry/knowledge')
+  expect(screen.queryByLabelText(/공개 FAQ/)).toBeNull()
+  expect(screen.queryByLabelText('응대 지식')).toBeNull()
 })
 
 describe('브랜드 전환 시 저장 안 한 편집 경고', () => {
@@ -66,20 +62,20 @@ describe('브랜드 전환 시 저장 안 한 편집 경고', () => {
   it('편집 후 전환하면 확인창, 취소하면 이전 브랜드와 입력이 유지된다', async () => {
     withBrand()
     render(<InquiryBrandSettings />)
-    const ta = await screen.findByLabelText('응대 지식')
+    const ta = await screen.findByLabelText('답장 템플릿')
     fireEvent.change(ta, { target: { value: '고친 지식' } })
     await switchTo('미닝랩')
     const dialog = await screen.findByRole('alertdialog')
     expect(dialog.textContent).toContain('저장하지 않은 변경이 있습니다. 버리고 이동할까요?')
     fireEvent.click(screen.getByRole('button', { name: '취소' }))
     expect(screen.getByRole('combobox', { name: '브랜드' }).textContent).toContain('공통')
-    expect((screen.getByLabelText('응대 지식') as HTMLTextAreaElement).value).toBe('고친 지식')
+    expect((screen.getByLabelText('답장 템플릿') as HTMLTextAreaElement).value).toBe('고친 지식')
   })
 
   it('편집하지 않았으면 확인창 없이 전환한다', async () => {
     withBrand()
     render(<InquiryBrandSettings />)
-    await screen.findByLabelText('응대 지식')
+    await screen.findByLabelText('답장 템플릿')
     await switchTo('미닝랩')
     expect(screen.queryByRole('alertdialog')).toBeNull()
     await waitFor(() =>

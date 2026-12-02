@@ -11,10 +11,8 @@ import { updateBrandSettingSchema } from '@/lib/validations/inquiry'
 const select = {
   id: true,
   brandId: true,
-  knowledgeMd: true,
   replyTemplateMd: true,
   signatureMd: true,
-  publicFaqMd: true,
   requiredInfo: true,
   mailboxId: true,
   updatedAt: true,
@@ -50,6 +48,13 @@ export async function PUT(req: NextRequest) {
     body = await req.json()
   } catch {
     return errorResponse('잘못된 요청 형식입니다', 400)
+  }
+  // 옛 화면(배포 전 열린 탭)이 보낸 FAQ·지식 입력은 조용히 버리지 않고 거부한다
+  if (body && typeof body === 'object' && ('publicFaqMd' in body || 'knowledgeMd' in body)) {
+    return errorResponse(
+      '공개 FAQ와 응대 지식은 응대 지식 화면에서 관리합니다. 화면을 새로 고친 뒤 다시 저장해 주세요',
+      400
+    )
   }
   const parsed = updateBrandSettingSchema.safeParse(body)
   if (!parsed.success) {

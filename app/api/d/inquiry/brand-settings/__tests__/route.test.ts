@@ -58,3 +58,13 @@ it('null 은 해제, 생략하면 변경 없음', async () => {
   await put({ brandId: null, signatureMd: 'x' })
   expect(tx.inquiryBrandSetting.update.mock.calls[0][0].data).not.toHaveProperty('mailboxId')
 })
+
+it.each(['publicFaqMd', 'knowledgeMd'])(
+  '옛 입력 %s 는 400 으로 거부하고 저장하지 않는다',
+  async (key) => {
+    const res = await put({ brandId: null, [key]: '내용' })
+    expect(res!.status).toBe(400)
+    expect(await res!.json()).toMatchObject({ message: expect.stringContaining('응대 지식 화면') })
+    expect(p.$transaction).not.toHaveBeenCalled()
+  }
+)

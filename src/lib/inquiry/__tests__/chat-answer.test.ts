@@ -16,6 +16,8 @@ const state: { logs: Log[]; provider: string; aiEnabled: boolean; faq: string } 
 }
 const lockSql: string[] = []
 const statUpsert = jest.fn()
+const kmFind = jest.fn()
+const kmUpdate = jest.fn()
 
 jest.mock('@/lib/billing/entitlement', () => ({ assertDeckWritable: async () => null }))
 jest.mock('@/lib/prisma', () => {
@@ -59,10 +61,23 @@ jest.mock('@/lib/prisma', () => {
           rawRetentionMonths: 12,
         }),
       },
-      inquiryBrandSetting: {
-        findMany: async () => [
-          { brandId: 'b1', requiredInfo: [], knowledgeMd: KNOWLEDGE, publicFaqMd: state.faq },
-        ],
+      inquiryKnowledgeItem: {
+        findMany: (...a: unknown[]) => {
+          kmFind(...a)
+          const w = (a[0] as { where: { visibility?: string } }).where
+          const all = [
+            ...(state.faq.trim()
+              ? [{ id: 'k1', visibility: 'PUBLIC', question: '안내', answer: state.faq }]
+              : []),
+            { id: 'k2', visibility: 'INTERNAL', question: '내부', answer: KNOWLEDGE },
+          ]
+          return Promise.resolve(
+            all
+              .filter((i) => !w.visibility || i.visibility === w.visibility)
+              .map(({ id, question, answer }) => ({ id, question, answer }))
+          )
+        },
+        updateMany: (...a: unknown[]) => kmUpdate(...a),
       },
       inquiryChatDailyStat: { upsert: (...a: unknown[]) => statUpsert(...a) },
       $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
@@ -110,6 +125,8 @@ beforeEach(() => {
   lockSql.length = 0
   generate.mockReset()
   statUpsert.mockReset()
+  kmFind.mockReset()
+  kmUpdate.mockReset()
   model({})
 })
 
@@ -128,7 +145,7 @@ describe('FAQ 답변', () => {
     model({ promise: true })
     expect(await ask('샘플 되나요?')).toEqual(intakeOf('promise'))
   })
-  test('quotes가 publicFaqMd에 없는 문장 → intake policy', async () => {
+  test('quotes가 공개 항목에 없는 문장 → intake policy', async () => {
     model({ quotes: ['FAQ에 없는 문장이에요.'] })
     expect(await ask('샘플 되나요?')).toEqual(intakeOf('policy'))
     model({ quotes: [] })
@@ -212,7 +229,7 @@ describe('FAQ 답변', () => {
     model({ answer: '샘플은 3만원에 보내드려요.', quotes: ['샘플은 신청하시면 보내드려요.'] })
     expect(await ask('샘플 되나요?')).toMatchObject({ kind: 'intake' })
   })
-  test('publicFaqMd 빈 문자열 → AI 호출 없이 unavailable', async () => {
+  test('공개 항목 0개 → AI 호출 없이 unavailable', async () => {
     state.faq = '  '
     expect(await ask('샘플 되나요?')).toEqual(intakeOf('unavailable'))
     expect(generate).not.toHaveBeenCalled()
@@ -242,6 +259,7 @@ describe('FAQ 답변', () => {
     }))
     expect(await ask('샘플 되나요?')).toEqual(intakeOf('unavailable'))
     expect(generate).not.toHaveBeenCalled()
+    expect(kmFind).not.toHaveBeenCalled()
   })
   test('FOLLOWUP 로그는 FAQ 예산을 먹지 않음', async () => {
     state.logs = Array.from({ length: 400 }, (_, i) => ({
@@ -264,14 +282,29 @@ describe('FAQ 답변', () => {
       createdAt: new Date(NOW.getTime() - 60_000),
     }))
     expect(await ask('샘플 되나요?')).toEqual({ ok: false, reason: 'RATE_LIMITED' })
+    expect(kmFind).not.toHaveBeenCalled()
   })
-  test('프롬프트에 knowledgeMd 문자열이 없음', async () => {
+  test('프롬프트에 내부 항목이 없음', async () => {
     await ask('샘플 되나요?')
     const arg = generate.mock.calls[0]![1] as { system: string; messages: { content: string }[] }
     const all = arg.system + JSON.stringify(arg.messages)
     expect(all).not.toContain('SECRET-KNOWLEDGE')
     expect(all).toContain('샘플은 신청하시면')
     expect(arg).toMatchObject({ maxTokens: 500, responseFormat: 'json' })
+    expect(arg.system).toContain('### 안내')
+    expect(kmFind.mock.calls[0]![0]).toMatchObject({
+      where: { spaceId: 's1', visibility: 'PUBLIC' },
+      select: { id: true, question: true, answer: true },
+    })
+  })
+  test('답 성공 시 인용 포함 항목 사용 기록 1회, intake면 없음', async () => {
+    await ask('샘플 되나요?')
+    expect(kmUpdate).toHaveBeenCalledTimes(1)
+    expect(kmUpdate.mock.calls[0]![0]).toMatchObject({ where: { id: { in: ['k1'] } } })
+    kmUpdate.mockReset()
+    model({ answerable: false })
+    await ask('샘플 되나요?')
+    expect(kmUpdate).not.toHaveBeenCalled()
   })
   test('answer면 InquiryChatDailyStat.faqAnswered +1', async () => {
     await ask('샘플 되나요?')

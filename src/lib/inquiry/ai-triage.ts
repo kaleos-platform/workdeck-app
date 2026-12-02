@@ -6,6 +6,7 @@
  */
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
+import { loadKnowledgeItems, knowledgeTexts, syncKnowledgeGap } from '@/lib/inquiry/knowledge'
 import { generateTextForSpace } from '@/lib/ai/resolve'
 import { ToolUserError } from '@/lib/agent/tools/errors'
 import { rejectPendingReplies } from '@/lib/inquiry/reply-actions'
@@ -265,9 +266,18 @@ async function loadContext(conversationId: string): Promise<TriageContext | null
       spaceId: conv.spaceId,
       OR: conv.brandId ? [{ brandId: conv.brandId }, { brandId: null }] : [{ brandId: null }],
     },
-    select: { brandId: true, knowledgeMd: true, replyTemplateMd: true, signatureMd: true },
+    select: { brandId: true, replyTemplateMd: true, signatureMd: true },
   })
-  const brand = rows.find((r) => r.brandId === conv.brandId) ?? rows.find((r) => !r.brandId) ?? null
+  const row = rows.find((r) => r.brandId === conv.brandId) ?? rows.find((r) => !r.brandId) ?? null
+  const { allMd } = knowledgeTexts(await loadKnowledgeItems(conv.spaceId, conv.brandId))
+  const brand =
+    row || allMd
+      ? {
+          knowledgeMd: allMd,
+          replyTemplateMd: row?.replyTemplateMd ?? '',
+          signatureMd: row?.signatureMd ?? '',
+        }
+      : null
   return {
     id: conv.id,
     spaceId: conv.spaceId,
@@ -409,6 +419,13 @@ async function saveDraftAndPropose(
       where: { id: ctx.id, status: 'NEEDS_REPLY' },
       data: { status: 'DRAFT_READY' },
     })
+    await syncKnowledgeGap(
+      tx,
+      ctx.id,
+      Array.isArray(draft.aiMeta.missingInfo) ? draft.aiMeta.missingInfo : [],
+      ctx.inbound.aiMeta,
+      new Date()
+    )
     // INBOUND aiMeta 는 건드리지 않는다 — 새 OUTBOUND_DRAFT 메시지에만 AI 결과를 둔다
     return tx.inquiryMessage.create({
       data: {

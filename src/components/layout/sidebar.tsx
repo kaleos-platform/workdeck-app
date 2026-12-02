@@ -22,6 +22,7 @@ import {
   Boxes,
   FileText,
   Lightbulb,
+  BookOpen,
   ClipboardList,
   Rocket,
   TrendingUp,
@@ -103,6 +104,7 @@ import {
   RECRUITING_SETTINGS_PATH,
   INQUIRY_INBOX_PATH,
   INQUIRY_FORMS_PATH,
+  INQUIRY_KNOWLEDGE_PATH,
   INQUIRY_SETTINGS_PATH,
   APPROVALS_PATH,
   SETTINGS_INTEGRATIONS_PATH,
@@ -755,6 +757,7 @@ export function Sidebar({
                   pathname === INQUIRY_INBOX_PATH ||
                   (pathname.startsWith(`${INQUIRY_INBOX_PATH}/`) &&
                     !pathname.startsWith(INQUIRY_FORMS_PATH) &&
+                    !pathname.startsWith(INQUIRY_KNOWLEDGE_PATH) &&
                     !pathname.startsWith(INQUIRY_SETTINGS_PATH))
                 }
                 collapsed={collapsed}
@@ -767,6 +770,19 @@ export function Sidebar({
                   label="폼 관리"
                   isActive={
                     pathname === INQUIRY_FORMS_PATH || pathname.startsWith(`${INQUIRY_FORMS_PATH}/`)
+                  }
+                  collapsed={collapsed}
+                  size="sm"
+                />
+              )}
+              {canAdmin && (
+                <RailLink
+                  href={INQUIRY_KNOWLEDGE_PATH}
+                  icon={BookOpen}
+                  label="응대 지식"
+                  isActive={
+                    pathname === INQUIRY_KNOWLEDGE_PATH ||
+                    pathname.startsWith(`${INQUIRY_KNOWLEDGE_PATH}/`)
                   }
                   collapsed={collapsed}
                   size="sm"

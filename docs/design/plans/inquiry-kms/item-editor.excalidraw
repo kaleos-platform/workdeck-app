@@ -1,0 +1,220 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "t0",
+   "x": 0,
+   "y": -30,
+   "text": "항목 편집 창 — Dialog (폭 720)",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "frame",
+   "x": 0,
+   "y": 0,
+   "width": 720,
+   "height": 600,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "text",
+   "id": "h1",
+   "x": 20,
+   "y": 16,
+   "text": "답변 추가",
+   "fontSize": 18,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "src",
+   "x": 20,
+   "y": 50,
+   "width": 680,
+   "height": 70,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑨ 이 질문에 답합니다 (답 못한 질문에서 열었을 때만)\n50인 기관 단체 키트 납기가 2주 안에 가능한지 문의 · 견적·제작 · 12/01   문의 보기\n확인 필요: 샘플 유상 여부",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "vis",
+   "x": 20,
+   "y": 130,
+   "width": 680,
+   "height": 50,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑩ 구분 (RadioGroup 가로)\n(●) 공개 FAQ — 고객 대화창 AI가 답함     ( ) 내부 지식 — 답장 초안에만",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "brand",
+   "x": 20,
+   "y": 190,
+   "width": 360,
+   "height": 30,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "Select 브랜드: 미닝랩 (공통 = 모든 브랜드)",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "q",
+   "x": 20,
+   "y": 230,
+   "width": 680,
+   "height": 34,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "Input 질문: 단체 키트 납기는 얼마나 걸리나요?",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "a",
+   "x": 20,
+   "y": 274,
+   "width": 680,
+   "height": 120,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "Textarea 답변\n수량과 구성에 따라 다르며, 보통 시안 확정 후 2~3주가 걸립니다.\n급한 일정은 문의할 때 희망 날짜를 알려 주세요.",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "cnt",
+   "x": 20,
+   "y": 398,
+   "width": 680,
+   "height": 22,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑫ 128 / 2,000자 · 미닝랩 고객이 보는 공개 FAQ 5,388 / 10,000자",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "pii",
+   "x": 20,
+   "y": 428,
+   "width": 680,
+   "height": 40,
+   "backgroundColor": "#fee2e2",
+   "fillStyle": "solid",
+   "strokeColor": "#b91c1c",
+   "label": {
+    "text": "⑪ (저장 실패 시) Alert 공개 FAQ에 전화번호가 있어 저장하지 못했습니다. 고객 정보를 지우고 다시 저장하세요.",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "meta",
+   "x": 20,
+   "y": 476,
+   "width": 680,
+   "height": 22,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "수정 11/28 · 사용 9회 (수정할 때만)",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "del",
+   "x": 20,
+   "y": 546,
+   "width": 90,
+   "height": 34,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "삭제",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "cancel",
+   "x": 500,
+   "y": 546,
+   "width": 90,
+   "height": 34,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "취소",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "save",
+   "x": 600,
+   "y": 546,
+   "width": 100,
+   "height": 34,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "저장",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "dirty",
+   "x": 130,
+   "y": 546,
+   "width": 350,
+   "height": 34,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑬ 입력 중 닫기·취소 → 「저장하지 않고 닫을까요?」 확인창",
+    "fontSize": 10
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

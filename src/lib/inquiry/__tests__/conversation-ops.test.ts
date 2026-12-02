@@ -9,6 +9,7 @@ import {
 const p = {
   inquiryConversation: { findFirst: jest.fn(), updateMany: jest.fn() },
   inquiryMessage: { findMany: jest.fn(), create: jest.fn(), findFirst: jest.fn(async () => null) },
+  inquiryKnowledgeItem: { findMany: jest.fn() },
   agentPendingAction: { findMany: jest.fn() },
   $transaction: jest.fn(),
 }
@@ -24,7 +25,7 @@ jest.mock('@/lib/agent/actions/decide', () => ({
 const propose = jest.fn()
 jest.mock('../reply', () => ({ proposeInquiryReply: (...a: unknown[]) => propose(...a) }))
 jest.mock('../brand-setting', () => ({
-  loadBrandSetting: async () => ({ knowledgeMd: '단가 1,000원', requiredInfo: [] }),
+  loadBrandSetting: async () => ({ requiredInfo: [], replyTemplateMd: '', signatureMd: '' }),
 }))
 jest.mock('../ai-triage', () => ({
   findUnsupportedFigures: jest.requireActual('../ai-triage').findUnsupportedFigures,
@@ -54,6 +55,9 @@ beforeEach(() => {
   p.inquiryConversation.updateMany.mockResolvedValue({ count: 1 })
   p.$transaction.mockImplementation(async (fn: (t: typeof p) => unknown) => fn(p))
   p.inquiryMessage.create.mockResolvedValue({ id: 'm-new' })
+  p.inquiryKnowledgeItem.findMany.mockResolvedValue([
+    { id: 'k1', brandId: null, visibility: 'INTERNAL', question: '단가', answer: '단가 1,000원' },
+  ])
   setConv()
   setPending([])
 })
@@ -67,6 +71,32 @@ describe('웹 수정 발송 — 링크 경고', () => {
     expect(data.aiMeta.missingInfo).toEqual(['근거 없는 링크: https://evil.example'])
     expect(decide).toHaveBeenCalledWith('u1', 'a-new', 'approve', { webReviewed: true })
     expect(r).toMatchObject({ ok: true, outcome: 'SENT' })
+  })
+})
+
+describe('웹 수정 발송 — 응대 지식 항목', () => {
+  test('공개 항목에만 있는 금액도 경고 없음(웹 발송은 gap 을 건드리지 않는다)', async () => {
+    p.inquiryKnowledgeItem.findMany.mockResolvedValue([
+      { id: 'k2', brandId: null, visibility: 'PUBLIC', question: '샘플', answer: '샘플비 3,500원' },
+    ])
+    propose.mockResolvedValue({ actionId: 'a-new' })
+    decide.mockResolvedValueOnce({ status: 200, outcome: { ok: true, status: 'EXECUTED' } })
+    await sendWebReply('s1', 'c1', 'u1', '샘플비는 3,500원입니다')
+    expect(p.inquiryMessage.create.mock.calls[0]![0].data.aiMeta.missingInfo).toEqual([])
+    expect(JSON.stringify(p.inquiryConversation.updateMany.mock.calls)).not.toContain(
+      'knowledgeGapAt'
+    )
+  })
+  test('경고가 있어도 knowledgeGapAt 을 설정하지 않는다(사람이 쓴 초안은 갭 기준이 아님)', async () => {
+    propose.mockResolvedValue({ actionId: 'a-new' })
+    decide.mockResolvedValueOnce({ status: 200, outcome: { ok: true, status: 'EXECUTED' } })
+    await sendWebReply('s1', 'c1', 'u1', '단가는 9,999원입니다')
+    expect(
+      p.inquiryMessage.create.mock.calls[0]![0].data.aiMeta.missingInfo.length
+    ).toBeGreaterThan(0)
+    expect(JSON.stringify(p.inquiryConversation.updateMany.mock.calls)).not.toContain(
+      'knowledgeGapAt'
+    )
   })
 })
 

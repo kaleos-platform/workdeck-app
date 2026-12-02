@@ -992,6 +992,11 @@ export type InquiryMailbox = Prisma.InquiryMailboxModel
  */
 export type InquiryConversation = Prisma.InquiryConversationModel
 /**
+ * Model InquiryKnowledgeItem
+ * 
+ */
+export type InquiryKnowledgeItem = Prisma.InquiryKnowledgeItemModel
+/**
  * Model InquiryMessage
  * 
  */
