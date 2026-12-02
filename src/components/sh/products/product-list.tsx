@@ -124,7 +124,8 @@ export function ShProductList() {
     }
   }, [search])
 
-  // 목록 상태 ↔ URL 쿼리 동기화. syncedQueryRef 는 마지막으로 맞춘 쿼리다.
+  // 목록 상태 ↔ URL 쿼리 동기화. syncedQueryRef 는 URL 이 도달해야 할 쿼리,
+  // pendingQueriesRef 는 replace 했지만 아직 URL 에 반영 확인 전인 쿼리들이다.
   const listQuery = buildProductListQuery({
     q: debouncedSearch,
     group: groupFilter,
@@ -134,11 +135,18 @@ export function ShProductList() {
   })
   const urlQuery = normalizeProductListQuery(searchParams.toString())
   const syncedQueryRef = useRef(urlQuery)
+  const pendingQueriesRef = useRef(new Set<string>())
 
   // URL → 상태: 같은 화면에서 주소만 바뀐 경우(사이드바 「상품 목록」 메뉴 등)
   useEffect(() => {
-    if (urlQuery === syncedQueryRef.current) return
+    if (urlQuery === syncedQueryRef.current) {
+      pendingQueriesRef.current.clear()
+      return
+    }
+    // 연달아 replace 할 때 늦게 도착한 우리 쪽 중간 주소 — 상태를 되돌리지 않는다.
+    if (pendingQueriesRef.current.has(urlQuery)) return
     syncedQueryRef.current = urlQuery
+    pendingQueriesRef.current.clear()
     const next = parseProductListQuery(new URLSearchParams(urlQuery))
     appliedSearchRef.current = next.q
     setSearch(next.q)
@@ -153,6 +161,7 @@ export function ShProductList() {
   useEffect(() => {
     if (listQuery === syncedQueryRef.current) return
     syncedQueryRef.current = listQuery
+    pendingQueriesRef.current.add(listQuery)
     router.replace(getProductListHref(listQuery), { scroll: false })
   }, [listQuery, router])
 
