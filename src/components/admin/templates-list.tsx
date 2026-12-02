@@ -151,8 +151,8 @@ export function TemplatesList({ initialTemplates }: { initialTemplates: SampleTe
               <TableHead className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background">
                 이름
               </TableHead>
-              <TableHead className="w-24 text-right">블록 수</TableHead>
-              <TableHead className="w-40">수정일</TableHead>
+              <TableHead className="w-24 text-right max-sm:hidden">블록 수</TableHead>
+              <TableHead className="w-40 max-sm:hidden">수정일</TableHead>
               <TableHead className="w-28 text-right">관리</TableHead>
             </TableRow>
           </TableHeader>
@@ -200,9 +200,17 @@ export function TemplatesList({ initialTemplates }: { initialTemplates: SampleTe
                         )}
                       </span>
                     )}
+                    {/* 모바일: 고정 이름 열 뒤로 가려지던 블록 수·수정일을 이름 아래 보조 줄로 */}
+                    {editingId !== t.id && (
+                      <div className="text-xs font-normal text-muted-foreground sm:hidden">
+                        블록 {t.blockCount}개 · {formatAt(t.updatedAt)}
+                      </div>
+                    )}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{t.blockCount}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
+                  <TableCell className="text-right tabular-nums max-sm:hidden">
+                    {t.blockCount}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground max-sm:hidden">
                     {formatAt(t.updatedAt)}
                   </TableCell>
                   <TableCell className="text-right">
