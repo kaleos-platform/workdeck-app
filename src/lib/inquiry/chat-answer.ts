@@ -13,6 +13,7 @@ import { getInquirySettings } from '@/lib/inquiry/categories'
 import { loadBrandSetting } from '@/lib/inquiry/brand-setting'
 import { FOLLOWUP_ALLOWED_PROVIDERS } from '@/lib/inquiry/followup'
 import { hasPii, findUnsupportedFigures, findUnsupportedLinks } from '@/lib/inquiry/ai-triage'
+import { norm } from '@/lib/inquiry/knowledge'
 import { signFaqTurn } from '@/lib/inquiry/chat-sign'
 import { incrementChatStat } from '@/lib/inquiry/chat-stats'
 import type { PublicChatAnswer } from '@/lib/validations/inquiry'
@@ -45,7 +46,6 @@ const intake = (reason: IntakeReason): ChatAnswerResult => ({ ok: true, kind: 'i
 const PROMISE_RE =
   /가격|단가|견적|할인|\d[\d,]*\s*(?:[천만억]\s*)?원|납기|배송일|출고일|재고|계약|보장|환불 가능/
 
-const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
 const fence = (s: string) => s.replace(/<<<|>>>/g, '‹‹‹')
 
 export function buildChatPrompt(
