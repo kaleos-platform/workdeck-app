@@ -33,8 +33,6 @@ function collectUtm() {
 }
 
 export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: string }) {
-  // 가입 링크는 접수 확인 메일로만 전달한다 — 완료 화면에서는 링크 발급 여부(공개 업무)만 본다
-  const [hasSignupLink, setHasSignupLink] = useState(false)
   const [done, setDone] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const {
@@ -73,8 +71,6 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
         }),
       })
       if (res.ok) {
-        const result = await res.json()
-        setHasSignupLink(typeof result.signupUrl === 'string')
         track('generate_lead', { deck })
         setDone(true)
         return
@@ -94,9 +90,8 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
       <div className="flex flex-col items-center gap-3 py-10 text-center" role="status">
         <CheckCircle2 className="h-10 w-10 text-emerald-600" aria-hidden />
         <p className="text-lg font-medium break-keep">
-          {hasSignupLink
-            ? '신청이 접수됐어요. 입력하신 이메일로 가입 링크를 보내드렸어요. 메일함(스팸함 포함)을 확인해 주세요.'
-            : (doneMessage ?? '신청이 완료되었습니다. 담당자가 확인한 뒤 이메일로 안내드릴게요.')}
+          {doneMessage ??
+            '신청이 접수됐어요. 입력하신 이메일로 안내 메일을 보내드려요. 메일함(스팸함 포함)을 확인해 주세요.'}
         </p>
         {/* 중복·과다 접수·발송 실패 때도 거짓이 되지 않게 메일 발송을 단정하지 않는다 */}
         <p className="text-sm break-keep text-muted-foreground">

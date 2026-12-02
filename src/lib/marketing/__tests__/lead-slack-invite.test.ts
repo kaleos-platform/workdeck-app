@@ -112,6 +112,17 @@ it('notReleased → ephemeral 만, 원 메시지 교체 없음', async () => {
   })
 })
 
+it('alreadyJoined → ephemeral 만, 원 메시지 교체 없음', async () => {
+  send.mockResolvedValue({ kind: 'alreadyJoined' })
+  await handleLeadInviteButton(input)
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(post.mock.calls[0][1]).toMatchObject({
+    text: '이미 가입한 이메일이라 가입 링크를 보내지 않습니다.',
+    response_type: 'ephemeral',
+    replace_original: false,
+  })
+})
+
 it('recordFailed 안내는 어드민 확인을 알린다', async () => {
   send.mockResolvedValue({ kind: 'recordFailed' })
   await handleLeadInviteButton(input)

@@ -6,7 +6,7 @@ const originalFetch = global.fetch
 beforeEach(() => {
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
-    json: async () => ({ signupUrl: 'https://app.test/signup?lead=id.signed' }),
+    json: async () => ({ ok: true }),
   } as Response)
 })
 afterEach(() => {
@@ -26,7 +26,7 @@ it('입력 칸은 이름·직책·휴대폰·이메일·회사명·직원 수 �
     'lead-employees',
   ])
 })
-it('공개 업무 접수 후 가입 버튼 없이 메일 확인 안내만 보인다', async () => {
+it('doneMessage 가 없으면 가입 여부와 무관한 기본 완료 문구만 보인다', async () => {
   const user = userEvent.setup()
   render(<LeadForm deck="recruiting" />)
   for (const [label, value] of [
@@ -43,11 +43,11 @@ it('공개 업무 접수 후 가입 버튼 없이 메일 확인 안내만 보인
   await user.click(screen.getByRole('checkbox'))
   fireEvent.submit(screen.getByLabelText('이름').closest('form')!)
   await waitFor(() =>
-    expect(screen.getByText(/입력하신 이메일로 가입 링크를 보내드렸어요/)).toBeInTheDocument()
+    expect(screen.getByText(/입력하신 이메일로 안내 메일을 보내드려요/)).toBeInTheDocument()
   )
   expect(screen.queryByRole('link', { name: '바로 가입하기' })).not.toBeInTheDocument()
 })
-it('준비중 업무(가입 링크 없음)는 전달된 완료 문구를 그대로 쓴다', async () => {
+it('준비중 업무는 전달된 완료 문구를 그대로 쓴다', async () => {
   global.fetch = jest
     .fn()
     .mockResolvedValue({ ok: true, json: async () => ({ ok: true }) } as Response)

@@ -8,10 +8,14 @@ export const EMPLOYEE_COUNT_OPTIONS = [
   { value: '100+', label: '100명 이상' },
 ] as const
 
-const required = (label: string, max = 100) =>
-  z.string().trim().min(1, `${label}을(를) 입력하세요`).max(max)
+// 제어문자(NUL 포함)는 DB insert 오류를 일으키므로 모든 자유 문자열에서 거부한다
+const noControl = (s: string) => !/[\u0000-\u001f\u007f]/.test(s)
+const CONTROL_MSG = '사용할 수 없는 문자가 포함돼 있습니다'
 
-const utmValue = z.string().max(300).optional()
+const required = (label: string, max = 100) =>
+  z.string().trim().min(1, `${label}을(를) 입력하세요`).max(max).refine(noControl, CONTROL_MSG)
+
+const utmValue = z.string().max(300).refine(noControl, CONTROL_MSG).optional()
 
 export const employeeCountLabel = (value: string) =>
   EMPLOYEE_COUNT_OPTIONS.find((o) => o.value === value)?.label ?? value
@@ -32,7 +36,7 @@ export type MarketingLeadInput = z.infer<typeof marketingLeadSchema>
 
 /** API 요청 본문 — 폼 값 + 허니팟 + 유입 정보 */
 export const marketingLeadRequestSchema = marketingLeadSchema.extend({
-  deck: z.string().min(1).max(50),
+  deck: z.string().min(1).max(50).refine(noControl, CONTROL_MSG),
   hp_extra: z.string().optional(),
   utm: z
     .object({
@@ -43,5 +47,5 @@ export const marketingLeadRequestSchema = marketingLeadSchema.extend({
       utm_content: utmValue,
     })
     .optional(),
-  referrer: z.string().max(500).optional(),
+  referrer: z.string().max(500).refine(noControl, CONTROL_MSG).optional(),
 })
