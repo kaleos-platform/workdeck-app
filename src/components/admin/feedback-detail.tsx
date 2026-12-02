@@ -26,6 +26,7 @@ import {
   FEEDBACK_STATUS_LABEL,
   FEEDBACK_TYPE_LABEL,
 } from '@/lib/feedback/policy'
+import { AgentBadge, type FeedbackSubmitter } from '@/components/admin/feedback-table'
 import type { UserFeedbackStatus, UserFeedbackType } from '@/generated/prisma/enums'
 
 export type FeedbackDetailData = {
@@ -35,7 +36,7 @@ export type FeedbackDetailData = {
   body: string
   pagePath: string | null
   userAgent: string | null
-  email: string
+  submitter: FeedbackSubmitter
   spaceName: string | null
   memo: string
   createdAt: string
@@ -145,9 +146,16 @@ export function FeedbackDetail({ feedback }: { feedback: FeedbackDetailData }) {
               <dd className="break-all">{feedback.userAgent ?? '—'}</dd>
               <dt className="text-muted-foreground">제출자</dt>
               <dd className="break-all">
-                <a href={`mailto:${feedback.email}`} className="underline">
-                  {feedback.email}
-                </a>
+                {feedback.submitter.kind === 'user' && feedback.submitter.email ? (
+                  <a href={`mailto:${feedback.submitter.email}`} className="underline">
+                    {feedback.submitter.email}
+                  </a>
+                ) : (
+                  <>
+                    {feedback.submitter.kind === 'agent' ? <AgentBadge /> : null}
+                    {feedback.submitter.label}
+                  </>
+                )}
               </dd>
               <dt className="text-muted-foreground">작업 공간</dt>
               <dd>{feedback.spaceName ?? '—'}</dd>

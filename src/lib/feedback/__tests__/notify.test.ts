@@ -2,7 +2,7 @@
 const input = {
   id: 'fb1',
   type: 'BUG' as const,
-  userEmail: 'u@x.com',
+  submitter: { kind: 'user' as const, label: 'u@x.com' },
   spaceName: '공간',
   pagePath: '/dashboard',
   body: '본문',
@@ -49,4 +49,19 @@ it('fetch reject여도 resolve', async () => {
   process.env.FEEDBACK_SLACK_WEBHOOK_URL = 'https://fb'
   fetchMock.mockRejectedValue(new Error('net'))
   await expect((await load())(input)).resolves.toBeUndefined()
+})
+it('사용자는 이메일 / Space, 에이전트는 에이전트 이름 (Space) 로 표시하고 제출자 문구도 이스케이프', async () => {
+  process.env.FEEDBACK_SLACK_WEBHOOK_URL = 'https://fb'
+  const n = await load()
+  await n(input)
+  expect(sent(fetchMock)).toContain('보낸 사람: u@x.com / 공간')
+  fetchMock.mockClear()
+  await n({
+    ...input,
+    submitter: { kind: 'agent', label: '에밀리 <!channel>' },
+    spaceName: '의식주 <@U1>',
+  })
+  expect(sent(fetchMock)).toContain(
+    '보낸 사람: 에이전트 에밀리 &lt;!channel&gt; (의식주 &lt;@U1&gt;)'
+  )
 })
