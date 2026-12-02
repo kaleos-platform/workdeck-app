@@ -34,15 +34,19 @@ function toInputSchema(def: ToolDefinition): Record<string, unknown> {
 
 // ctx.scopes로 쓸 수 있는 도구만 Anthropic tool 배열로 변환(scope 밖 도구는 runTool도 거부한다).
 function buildAnthropicTools(ctx: McpToolContext): Anthropic.Tool[] {
-  return toolDefinitions
-    .filter((def) =>
-      def.scope ? ctx.scopes.includes(def.scope) : def.name !== 'slack_post' || canPostSlack(ctx)
-    )
-    .map((def) => ({
-      name: def.name,
-      description: def.description,
-      input_schema: toInputSchema(def) as Anthropic.Tool.InputSchema,
-    }))
+  return (
+    toolDefinitions
+      .filter((def) =>
+        def.scope ? ctx.scopes.includes(def.scope) : def.name !== 'slack_post' || canPostSlack(ctx)
+      )
+      // feedback_submit 은 에이전트·연동 계정 전용 — 내장 에이전트(system)에 노출하면 항상 거부된다.
+      .filter((def) => def.name !== 'feedback_submit' || ctx.actor.type !== 'system')
+      .map((def) => ({
+        name: def.name,
+        description: def.description,
+        input_schema: toInputSchema(def) as Anthropic.Tool.InputSchema,
+      }))
+  )
 }
 
 function buildSystemPrompt(): string {

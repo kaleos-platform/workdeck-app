@@ -169,3 +169,15 @@ it('연동 계정에는 secret:env 선택을 보이지 않는다', async () => {
   await screen.findByText('비밀값')
   expect(screen.queryByRole('checkbox', { name: 'secret:env' })).not.toBeInTheDocument()
 })
+
+it('Workdeck 의견 보내기는 쓰기만 있고, 저장된 feedback:write 는 업무 쓰기 안내에 섞이지 않는다', async () => {
+  listWith({ ...agent, scopes: ['feedback:write'] })
+  render(<AgentTokensCard />)
+  await screen.findByText('테스트 에이전트')
+  expect(screen.queryByText(/다시 저장하면 바로 실행으로 바뀝니다/)).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '권한 수정' }))
+  expect(await screen.findByText('Workdeck 의견 보내기')).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'feedback:write' })).toBeChecked()
+  expect(screen.queryByRole('checkbox', { name: 'feedback:read' })).not.toBeInTheDocument()
+  expect(screen.queryByText(/다시 저장하면 바로 실행으로 바뀝니다/)).not.toBeInTheDocument()
+})
