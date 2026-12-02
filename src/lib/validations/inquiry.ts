@@ -168,10 +168,8 @@ export const updateInquirySettingsSchema = z
 
 export const updateBrandSettingSchema = z.object({
   brandId: z.string().min(1).max(64).nullable(),
-  knowledgeMd: z.string().max(20_000).optional(),
   replyTemplateMd: z.string().max(5_000).optional(),
   signatureMd: z.string().max(1_000).optional(),
-  publicFaqMd: z.string().max(10_000).optional(),
   // 발신 메일함 — null 은 해제(공통 설정으로 대체), 생략은 변경 없음. 같은 Space 메일함인지는 라우트가 검증
   mailboxId: z.string().min(1).max(64).nullable().optional(),
   // id 는 기존 항목만 보낼 수 있고, 없으면 서버가 만든다
@@ -187,6 +185,21 @@ export const updateBrandSettingSchema = z.object({
     .max(15)
     .optional(),
 })
+
+// ─── 응대 지식 항목 ──────────────────────────────────────────────────────────
+
+export const knowledgeItemInputSchema = z.object({
+  visibility: z.enum(['PUBLIC', 'INTERNAL']),
+  brandId: z.string().min(1).max(64).nullable(),
+  question: z.string().trim().min(1).max(200),
+  answer: z.string().trim().min(1).max(2000),
+  sourceConversationId: z.string().min(1).max(64).optional(),
+  confirmContacts: z.boolean().optional(),
+})
+export const knowledgeItemUpdateSchema = knowledgeItemInputSchema.omit({
+  sourceConversationId: true,
+})
+export const knowledgeGapHandledSchema = z.object({ handled: z.boolean() })
 
 // ─── 대화 조작 ────────────────────────────────────────────────────────────────
 

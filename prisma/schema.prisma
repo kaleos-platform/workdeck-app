@@ -469,6 +469,7 @@ model Space {
   inquiryChatDailyStats  InquiryChatDailyStat[]
   inquiryMailboxes       InquiryMailbox[]
   inquiryConversations   InquiryConversation[]
+  inquiryKnowledgeItems  InquiryKnowledgeItem[]
   inquirySlackTombstones InquirySlackTombstone[]
 
   // 연결된 레거시 쿠팡 Workspace (Workspace.spaceId 역방향)
@@ -2193,16 +2194,17 @@ model Brand {
   logoUrl String?
   memo    String?
 
-  space                Space                 @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  products             InvProduct[]
-  productionRuns       ProductionRun[]
+  space                 Space                  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  products              InvProduct[]
+  productionRuns        ProductionRun[]
   // sales-content — 브랜드별 콘텐츠 프로필·상품 (브랜드 원본은 이 테이블 하나)
-  brandProfiles        BrandProfile[]
-  salesProducts        Product[]
+  brandProfiles         BrandProfile[]
+  salesProducts         Product[]
   // 문의 관리 — 폼·브랜드별 응대 설정·문의 (브랜드 삭제 시 null 로 풀림)
-  inquiryForms         InquiryForm[]
-  inquiryBrandSettings InquiryBrandSetting[]
-  inquiryConversations InquiryConversation[]
+  inquiryForms          InquiryForm[]
+  inquiryBrandSettings  InquiryBrandSetting[]
+  inquiryConversations  InquiryConversation[]
+  inquiryKnowledgeItems InquiryKnowledgeItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -5553,9 +5555,12 @@ model InquiryConversation {
   spamReason String?
   consentAt  DateTime
 
-  lastHandledAt DateTime?
-  rawPurgedAt   DateTime?
-  insights      Json? // 허용 목록 값만(상품 ID·수량 구간·납기 월·기관 유형·시도)
+  lastHandledAt         DateTime?
+  rawPurgedAt           DateTime?
+  // 답 못한 질문 — AI 가 답하지 못해 접수된 시각 / 운영자가 처리·무시한 시각
+  knowledgeGapAt        DateTime?
+  knowledgeGapHandledAt DateTime?
+  insights              Json? // 허용 목록 값만(상품 ID·수량 구간·납기 월·기관 유형·시도)
 
   slackChannelId String?
   slackMessageTs String?
@@ -5575,14 +5580,43 @@ model InquiryConversation {
   createdAt DateTime  @default(now())
   repliedAt DateTime?
 
-  space    Space            @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  form     InquiryForm      @relation(fields: [formId], references: [id], onDelete: Cascade)
-  brand    Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
-  messages InquiryMessage[]
+  space          Space                  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  form           InquiryForm            @relation(fields: [formId], references: [id], onDelete: Cascade)
+  brand          Brand?                 @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  messages       InquiryMessage[]
+  knowledgeItems InquiryKnowledgeItem[]
 
+  @@index([spaceId, knowledgeGapAt])
   @@index([formId, ipHash, createdAt])
   @@index([spaceId, status, createdAt])
   @@index([spaceId, brandId, contactEmailHash, createdAt])
+}
+
+// 응대 지식 항목 — 공개 FAQ(고객 대화창 AI 근거) / 내부 지식(답장 초안 근거). brandId null = 공통
+model InquiryKnowledgeItem {
+  id                   String                     @id @default(cuid())
+  spaceId              String
+  brandId              String?
+  visibility           InquiryKnowledgeVisibility
+  question             String // ≤200
+  answer               String                     @db.Text // ≤2000(이전분은 초과 가능)
+  useCount             Int                        @default(0)
+  lastUsedAt           DateTime?
+  sourceConversationId String?
+  createdById          String?
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+
+  space              Space                @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  brand              Brand?               @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  sourceConversation InquiryConversation? @relation(fields: [sourceConversationId], references: [id], onDelete: SetNull)
+
+  @@index([spaceId, visibility, brandId])
+}
+
+enum InquiryKnowledgeVisibility {
+  PUBLIC
+  INTERNAL
 }
 
 model InquiryMessage {

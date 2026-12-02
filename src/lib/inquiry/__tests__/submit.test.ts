@@ -79,7 +79,6 @@ jest.mock('@/lib/prisma', () => {
         findMany: async () => [
           {
             brandId: 'brand-1',
-            knowledgeMd: '',
             requiredInfo: [
               { id: 'ri_a', kind: 'quantity', label: '수량', publicQuestion: '수량은요?' },
             ],
@@ -590,6 +589,30 @@ describe('채팅 위젯 확장(유형·FAQ 기록·건수)', () => {
     expect(res.ok).toBe(true)
     expect(aiMetaOf(0).faqTurns).toHaveLength(1)
     expect(aiMetaOf(1).faqTurns).toBeUndefined()
+  })
+
+  it('faqTurns 없어도 chatId·허용 intakeReason 저장, knowledgeGapAt=now', async () => {
+    await submit({ chat: { chatId: CHAT_ID, faqTurns: [], intakeReason: 'unknown' } })
+    expect(aiMetaOf()).toMatchObject({ chatId: CHAT_ID, intakeReason: 'unknown' })
+    expect(aiMetaOf().faqTurns).toBeUndefined()
+    expect(mockState.rows[0]!.knowledgeGapAt).toBeInstanceOf(Date)
+  })
+
+  it.each(['pii', 'x', 'policy', 5])('허용 밖 intakeReason(%p)은 버리고 접수는 계속', async (r) => {
+    const res = await submit({ chat: { chatId: CHAT_ID, faqTurns: [], intakeReason: r } })
+    expect(res.ok).toBe(true)
+    expect(aiMetaOf().intakeReason).toBeUndefined()
+    expect(aiMetaOf().chatId).toBe(CHAT_ID)
+    expect(mockState.rows[0]!.knowledgeGapAt).toBeUndefined()
+  })
+
+  it('스팸이면 intakeReason·chatId·knowledgeGapAt 없음', async () => {
+    await submit({
+      website: 'http://spam',
+      chat: { chatId: CHAT_ID, faqTurns: [], intakeReason: 'unknown' },
+    })
+    expect(aiMetaOf()).toEqual({})
+    expect(mockState.rows[0]!.knowledgeGapAt).toBeUndefined()
   })
 
   it('통계 증가가 throw 해도 접수 결과는 ok·대화 1건', async () => {

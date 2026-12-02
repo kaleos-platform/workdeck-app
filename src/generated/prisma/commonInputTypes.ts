@@ -2091,6 +2091,23 @@ export type EnumInquirySendStateWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumInquirySendStateFilter<$PrismaModel>
 }
 
+export type EnumInquiryKnowledgeVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryKnowledgeVisibility | Prisma.EnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryKnowledgeVisibility[] | Prisma.ListEnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryKnowledgeVisibility[] | Prisma.ListEnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryKnowledgeVisibilityFilter<$PrismaModel> | $Enums.InquiryKnowledgeVisibility
+}
+
+export type EnumInquiryKnowledgeVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryKnowledgeVisibility | Prisma.EnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryKnowledgeVisibility[] | Prisma.ListEnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryKnowledgeVisibility[] | Prisma.ListEnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryKnowledgeVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.InquiryKnowledgeVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryKnowledgeVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryKnowledgeVisibilityFilter<$PrismaModel>
+}
+
 export type EnumInquiryMessageDirectionFilter<$PrismaModel = never> = {
   equals?: $Enums.InquiryMessageDirection | Prisma.EnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
   in?: $Enums.InquiryMessageDirection[] | Prisma.ListEnumInquiryMessageDirectionFieldRefInput<$PrismaModel>
@@ -4180,6 +4197,23 @@ export type NestedEnumInquirySendStateWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumInquirySendStateFilter<$PrismaModel>
   _max?: Prisma.NestedEnumInquirySendStateFilter<$PrismaModel>
+}
+
+export type NestedEnumInquiryKnowledgeVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryKnowledgeVisibility | Prisma.EnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryKnowledgeVisibility[] | Prisma.ListEnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryKnowledgeVisibility[] | Prisma.ListEnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryKnowledgeVisibilityFilter<$PrismaModel> | $Enums.InquiryKnowledgeVisibility
+}
+
+export type NestedEnumInquiryKnowledgeVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.InquiryKnowledgeVisibility | Prisma.EnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.InquiryKnowledgeVisibility[] | Prisma.ListEnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.InquiryKnowledgeVisibility[] | Prisma.ListEnumInquiryKnowledgeVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumInquiryKnowledgeVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.InquiryKnowledgeVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumInquiryKnowledgeVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumInquiryKnowledgeVisibilityFilter<$PrismaModel>
 }
 
 export type NestedEnumInquiryMessageDirectionFilter<$PrismaModel = never> = {

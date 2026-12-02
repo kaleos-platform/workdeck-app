@@ -1,6 +1,6 @@
 /**
  * 대화형 위젯 FAQ 답변 코어 — 무인증 경로.
- * - 프롬프트에는 publicFaqMd 만 넣는다(knowledgeMd·템플릿·서명 금지). 질문·history 는 신뢰하지 않는 데이터 블록.
+ * - 프롬프트에는 공개 응대 지식 항목만 넣는다(내부 항목·템플릿·서명 금지). 질문·history 는 신뢰하지 않는 데이터 블록.
  * - 모델 판정은 신뢰하지 않는다: 근거 문장·링크·수치·약속성 키워드·길이를 서버가 다시 검사해 어기면 intake.
  * - 동의 전 개인정보(이메일·전화·주민번호 형태)가 있으면 AI 를 부르지 않는다.
  * - 질문·답변 원문은 DB·로그에 남기지 않는다. 오류는 이름만 로그.
@@ -10,9 +10,15 @@ import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { generateTextForSpace, resolveSpaceAiProvider } from '@/lib/ai/resolve'
 import { INQUIRY_DECK_ID, inquiryIpHash } from '@/lib/inquiry/submit'
 import { getInquirySettings } from '@/lib/inquiry/categories'
-import { loadBrandSetting } from '@/lib/inquiry/brand-setting'
 import { FOLLOWUP_ALLOWED_PROVIDERS } from '@/lib/inquiry/followup'
 import { hasPii, findUnsupportedFigures, findUnsupportedLinks } from '@/lib/inquiry/ai-triage'
+import {
+  norm,
+  assembleKnowledge,
+  loadPublicKnowledgeItems,
+  itemsContainingQuotes,
+  recordKnowledgeUse,
+} from '@/lib/inquiry/knowledge'
 import { signFaqTurn } from '@/lib/inquiry/chat-sign'
 import { incrementChatStat } from '@/lib/inquiry/chat-stats'
 import type { PublicChatAnswer } from '@/lib/validations/inquiry'
@@ -45,7 +51,6 @@ const intake = (reason: IntakeReason): ChatAnswerResult => ({ ok: true, kind: 'i
 const PROMISE_RE =
   /가격|단가|견적|할인|\d[\d,]*\s*(?:[천만억]\s*)?원|납기|배송일|출고일|재고|계약|보장|환불 가능/
 
-const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
 const fence = (s: string) => s.replace(/<<<|>>>/g, '‹‹‹')
 
 export function buildChatPrompt(
@@ -204,8 +209,6 @@ export async function answerChatQuestion(args: {
   if (PROMISE_RE.test(question)) return intake('promise')
 
   if (!(await getInquirySettings(form.spaceId)).aiEnabled) return intake('unavailable')
-  const faqMd = ((await loadBrandSetting(form.spaceId, form.brandId))?.publicFaqMd ?? '').trim()
-  if (!faqMd) return intake('unavailable')
   if (await assertDeckWritable(form.spaceId, INQUIRY_DECK_ID)) return intake('unavailable')
   try {
     const { provider } = await resolveSpaceAiProvider(form.spaceId)
@@ -218,10 +221,15 @@ export async function answerChatQuestion(args: {
   if (reservation === 'IP_LIMIT') return { ok: false, reason: 'RATE_LIMITED' }
   if (reservation === 'BUDGET') return intake('unavailable')
 
+  const items = await loadPublicKnowledgeItems(form.spaceId, form.brandId)
+  const faqMd = assembleKnowledge(items).trim()
+  if (!faqMd) return intake('unavailable')
+
   const { system, messages } = buildChatPrompt(faqMd, question, history)
   const controller = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
   let result: ChatAnswerResult
+  let quotes: string[] = []
   try {
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
@@ -239,6 +247,7 @@ export async function answerChatQuestion(args: {
     call.catch(() => undefined)
     const { result: out } = await Promise.race([call, timeout])
     const verdict = parseVerdict(out.content)
+    quotes = verdict?.quotes ?? []
     result = verdict
       ? decide(verdict, faqMd, question, args.formUuid, chatId, nowMs)
       : intake('unknown')
@@ -253,6 +262,7 @@ export async function answerChatQuestion(args: {
 
   if (result.ok && result.kind === 'answer') {
     await incrementChatStat({ formId: form.id, spaceId: form.spaceId, field: 'faqAnswered', now })
+    await recordKnowledgeUse(itemsContainingQuotes(items, quotes), now)
   }
   return result
 }

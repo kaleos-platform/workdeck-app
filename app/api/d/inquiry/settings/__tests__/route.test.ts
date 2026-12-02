@@ -42,7 +42,7 @@ describe('역할', () => {
 
   test('MEMBER 가 brand-settings PUT 하면 403', async () => {
     role.value = 'MEMBER'
-    const res = await BRAND_PUT(put({ brandId: null, knowledgeMd: 'x' }))
+    const res = await BRAND_PUT(put({ brandId: null, signatureMd: 'x' }))
     expect(res!.status).toBe(403)
   })
 

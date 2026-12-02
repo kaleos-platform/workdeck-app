@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -24,14 +25,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { INQUIRY_KNOWLEDGE_PATH } from '@/lib/deck-routes'
 
 type InfoRow = { id?: string; kind: string; label: string; publicQuestion: string }
 type BrandSetting = {
   brandId: string | null
-  knowledgeMd: string
   replyTemplateMd: string
   signatureMd: string
-  publicFaqMd?: string
   requiredInfo: InfoRow[]
   mailboxId: string | null
 }
@@ -139,15 +139,12 @@ export function InquiryBrandSettings() {
 }
 
 const snapshot = (
-  s: Pick<BrandSetting, 'knowledgeMd' | 'replyTemplateMd' | 'signatureMd' | 'requiredInfo'> & {
-    publicFaqMd?: string
+  s: Pick<BrandSetting, 'replyTemplateMd' | 'signatureMd' | 'requiredInfo'> & {
     mailboxId: string | null
   }
 ) =>
   JSON.stringify([
-    s.knowledgeMd,
     s.replyTemplateMd,
-    s.publicFaqMd ?? '',
     s.signatureMd,
     s.requiredInfo.map((r) => [r.kind, r.label, r.publicQuestion]),
     s.mailboxId ?? NO_MAILBOX,
@@ -166,9 +163,7 @@ function BrandForm({
   mailboxes: { id: string; emailAddress: string }[]
   onSaved: (s: BrandSetting) => void
 }) {
-  const [knowledge, setKnowledge] = useState(initial?.knowledgeMd ?? '')
   const [template, setTemplate] = useState(initial?.replyTemplateMd ?? '')
-  const [publicFaq, setPublicFaq] = useState(initial?.publicFaqMd ?? '')
   const [signature, setSignature] = useState(initial?.signatureMd ?? '')
   const [rows, setRows] = useState<InfoRow[]>(initial?.requiredInfo ?? [])
   const [mailboxId, setMailboxId] = useState(initial?.mailboxId ?? NO_MAILBOX)
@@ -178,17 +173,13 @@ function BrandForm({
   // 저장본(initial)과 현재 편집 내용 비교 — 저장 성공 시 initial 이 갱신되어 다시 깨끗해진다
   const dirty =
     snapshot({
-      knowledgeMd: knowledge,
       replyTemplateMd: template,
-      publicFaqMd: publicFaq,
       signatureMd: signature,
       requiredInfo: rows,
       mailboxId: mailboxId === NO_MAILBOX ? null : mailboxId,
     }) !==
     snapshot({
-      knowledgeMd: initial?.knowledgeMd ?? '',
       replyTemplateMd: initial?.replyTemplateMd ?? '',
-      publicFaqMd: initial?.publicFaqMd,
       signatureMd: initial?.signatureMd ?? '',
       requiredInfo: initial?.requiredInfo ?? [],
       mailboxId: initial?.mailboxId ?? null,
@@ -212,10 +203,8 @@ function BrandForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           brandId,
-          knowledgeMd: knowledge,
           replyTemplateMd: template,
           signatureMd: signature,
-          publicFaqMd: publicFaq,
           requiredInfo: rows,
           mailboxId: mailboxId === NO_MAILBOX ? null : mailboxId,
         }),
@@ -240,21 +229,6 @@ function BrandForm({
 
   return (
     <div className="space-y-5">
-      <div className="space-y-1.5">
-        <Label htmlFor="inq-knowledge">응대 지식</Label>
-        <Textarea
-          id="inq-knowledge"
-          rows={8}
-          maxLength={20000}
-          value={knowledge}
-          onChange={(e) => setKnowledge(e.target.value)}
-        />
-        <p className="text-xs text-muted-foreground">
-          AI 초안이 근거로 삼는 가격·납기·정책을 적어 주세요. 마크다운을 쓸 수 있습니다. 여기 없는
-          숫자는 초안에 &quot;확인 필요&quot;로 표시됩니다.
-        </p>
-      </div>
-
       <div className="space-y-2">
         <Label>고객에게 더 물어볼 정보</Label>
         <p className="text-xs text-muted-foreground">
@@ -339,22 +313,12 @@ function BrandForm({
         </p>
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="inq-public-faq">공개 FAQ(고객에게 바로 답해도 되는 내용만)</Label>
-        <Textarea
-          id="inq-public-faq"
-          rows={6}
-          maxLength={10000}
-          value={publicFaq}
-          onChange={(e) => setPublicFaq(e.target.value)}
-        />
-        <p className="flex justify-between gap-2 text-xs text-muted-foreground">
-          <span>
-            대화창 자동 답변에만 쓰이고, 고객에게 그대로 보일 수 있어요. 가격·약속은 적지 마세요.
-          </span>
-          <span className="tabular-nums">{publicFaq.length}/10000</span>
-        </p>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        공개 FAQ와 응대 지식은 응대 지식 화면에서 관리합니다.{' '}
+        <Link href={INQUIRY_KNOWLEDGE_PATH} className="underline underline-offset-2">
+          응대 지식 열기
+        </Link>
+      </p>
 
       <div className="space-y-1.5">
         <Label htmlFor="inq-signature">서명</Label>

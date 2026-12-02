@@ -1,0 +1,309 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "t0",
+   "x": 0,
+   "y": -30,
+   "text": "응대 지식 — 항목 탭 (/d/inquiry/knowledge) — 데스크톱 900",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "frame",
+   "x": 0,
+   "y": 0,
+   "width": 900,
+   "height": 640,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "side",
+   "x": 12,
+   "y": 12,
+   "width": 150,
+   "height": 616,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "사이드바\n문의 관리\n· 문의함\n· 폼 관리\n· ① 응대 지식 (새)\n· 응대 설정",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "text",
+   "id": "h1",
+   "x": 180,
+   "y": 20,
+   "text": "응대 지식",
+   "fontSize": 20,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "text",
+   "id": "h2",
+   "x": 180,
+   "y": 48,
+   "text": "고객 대화창 AI는 공개 FAQ로만 답하고, 답장 초안은 둘 다 씁니다",
+   "fontSize": 11,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "add",
+   "x": 770,
+   "y": 20,
+   "width": 110,
+   "height": 32,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "+ 항목 추가",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "tabs",
+   "x": 180,
+   "y": 76,
+   "width": 360,
+   "height": 32,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "② Tabs   항목 (12)  |  답 못한 질문 (3)",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "f1",
+   "x": 180,
+   "y": 120,
+   "width": 150,
+   "height": 30,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "③ Select 브랜드: 전체",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "f2",
+   "x": 338,
+   "y": 120,
+   "width": 150,
+   "height": 30,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "Select 구분: 전체",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "f3",
+   "x": 496,
+   "y": 120,
+   "width": 220,
+   "height": 30,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "Input 질문·답변 검색",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "warn",
+   "x": 180,
+   "y": 160,
+   "width": 700,
+   "height": 26,
+   "backgroundColor": "#fef3c7",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "④ (80% 넘을 때만) Alert 미닝랩 고객이 보는 공개 FAQ가 8,900 / 10,000자입니다",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "th",
+   "x": 180,
+   "y": 196,
+   "width": 700,
+   "height": 28,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "질문 · 답변 첫 줄                                      구분              브랜드      사용    최근 사용",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r1",
+   "x": 180,
+   "y": 224,
+   "width": 700,
+   "height": 42,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "배송은 얼마나 걸리나요?\n결제 확인 후 3~7일 안에 받으실 수 있어요…         Badge 공개 FAQ   공통      14     12/01",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r2",
+   "x": 180,
+   "y": 266,
+   "width": 700,
+   "height": 42,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "단체 맞춤 굿즈는 어떻게 진행되나요?\n문의 → 시안 → 샘플 확인 → 제작 순서로…        Badge 공개 FAQ   미닝랩    9      11/30",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r3",
+   "x": 180,
+   "y": 308,
+   "width": 700,
+   "height": 42,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "견적 산정 기준(수량 구간별 단가)\n100개 미만 / 100~499 / 500개 이상 구간…        Badge 내부 지식  미닝랩    —      —",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "note",
+   "x": 180,
+   "y": 362,
+   "width": 700,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑤ 행 전체 클릭 → 편집 창. 사용 = AI가 이 FAQ를 근거로 고객에게 답한 횟수(공개 FAQ만). 모바일은 행 목록.",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "empty",
+   "x": 180,
+   "y": 420,
+   "width": 700,
+   "height": 110,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑥ 빈 상태(항목 0개)\n아직 응대 지식이 없습니다\n고객 대화창 AI는 여기 공개 FAQ로만 답합니다. 비어 있으면 모든 질문이 바로 접수로 넘어갑니다.\n[첫 FAQ 추가]   답 못한 질문 보기",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "text",
+   "id": "m0",
+   "x": 0,
+   "y": 670,
+   "text": "모바일 390 — 행 목록",
+   "fontSize": 14,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "mframe",
+   "x": 0,
+   "y": 700,
+   "width": 390,
+   "height": 220,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "mf",
+   "x": 12,
+   "y": 712,
+   "width": 366,
+   "height": 30,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "Select 브랜드 · Select 구분 · 검색",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "m1",
+   "x": 12,
+   "y": 750,
+   "width": 366,
+   "height": 70,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "배송은 얼마나 걸리나요?\n결제 확인 후 3~7일 안에…\nBadge 공개 FAQ · 공통 · 사용 14",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "m2",
+   "x": 12,
+   "y": 826,
+   "width": 366,
+   "height": 70,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "견적 산정 기준(수량 구간별 단가)\n100개 미만 / 100~499…\nBadge 내부 지식 · 미닝랩",
+    "fontSize": 11
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
