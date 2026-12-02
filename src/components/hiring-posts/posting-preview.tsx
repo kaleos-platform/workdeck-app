@@ -101,7 +101,14 @@ export function ContentBlockPreview({
       link?.linkType === 'url' && link.url ? link.url : link?.linkType === 'form' ? '#' : null
     if (!href) return img
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="block">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        // 이미지가 장식(alt="")이라 링크 이름이 없다 — 블록 제목으로 이름을 준다.
+        aria-label={c.title?.trim() || '이미지 링크'}
+        className="block"
+      >
         {img}
       </a>
     )
