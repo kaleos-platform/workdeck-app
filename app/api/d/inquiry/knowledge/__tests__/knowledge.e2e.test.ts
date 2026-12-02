@@ -73,6 +73,7 @@ describe('응대 지식 (dev DB)', () => {
       ipHash: 'h',
       consentAt: new Date(),
       knowledgeGapAt: new Date(base + i * 1000),
+      createdAt: new Date(base + i * 1000),
       ...over,
     })
     // 새 갭 250건(최신) + 가장 오래된 갭 1건 → 오래된 건은 page 6 의 유일한 행

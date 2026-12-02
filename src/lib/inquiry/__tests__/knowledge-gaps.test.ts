@@ -34,7 +34,7 @@ beforeEach(() => {
   params.length = 0
 })
 
-test('DB 조건: 미처리 + 처리 후 다시 생긴 갭 포함, 원문 파기·스팸 제외, 최신순', async () => {
+test('DB 조건: 미처리 + 처리 후 다시 생긴 갭 포함, 원문 파기·스팸 제외, 접수 최신순', async () => {
   raw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ n: 0 }])
   await listKnowledgeGaps('s1', 1)
   const q = sqls[0]!
@@ -44,7 +44,7 @@ test('DB 조건: 미처리 + 처리 후 다시 생긴 갭 포함, 원문 파기�
   expect(q).toContain(
     '"knowledgeGapHandledAt" IS NULL OR "knowledgeGapHandledAt" < "knowledgeGapAt"'
   )
-  expect(q).toContain('ORDER BY "knowledgeGapAt" DESC')
+  expect(q).toContain('ORDER BY "createdAt" DESC, id DESC')
   expect(params[0]).toEqual(['s1', 50, 0])
 })
 
@@ -53,6 +53,22 @@ test('오래된 갭은 페이지로 접근 — page 6 은 OFFSET 250', async () 
   const r = await listKnowledgeGaps('s1', 6)
   expect(params[0]).toEqual(['s1', 50, 250])
   expect(r.total).toBe(251)
+})
+
+test('최신 초안이 사람이 쓴 웹 초안이면 그 앞의 AI 초안 missingInfo 를 보인다', async () => {
+  raw.mockResolvedValueOnce([{ id: 'c1' }]).mockResolvedValueOnce([{ n: 1 }])
+  findMany.mockResolvedValueOnce([
+    conv('c1', [
+      {
+        direction: 'OUTBOUND_DRAFT',
+        aiMeta: { source: 'web', missingInfo: ['근거 없는 수치: 9,999원'] },
+      },
+      { direction: 'OUTBOUND_DRAFT', aiMeta: { source: 'ai', missingInfo: ['수량'] } },
+      { direction: 'INBOUND', aiMeta: null },
+    ]),
+  ])
+  const { gaps } = await listKnowledgeGaps('s1')
+  expect(gaps[0]!.missingInfo).toEqual(['수량'])
 })
 
 test('사유·필요 정보 매핑과 응답 키(원문·연락처 없음)', async () => {

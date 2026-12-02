@@ -76,7 +76,9 @@ export function InquiryKnowledgeGaps({
     const ok = await setHandled(gap.conversationId, true)
     setPendingId(null)
     if (!ok) return
-    setGaps((prev) => prev?.filter((g) => g.conversationId !== gap.conversationId) ?? prev)
+    // 뒤쪽 페이지의 마지막 행이면 앞 페이지로, 아니면 목록·전체 건수를 다시 읽는다
+    if (page > 1 && gaps?.length === 1) setPage(page - 1)
+    else void load()
     onChanged()
     toast('목록에서 뺐습니다', {
       duration: 5000,

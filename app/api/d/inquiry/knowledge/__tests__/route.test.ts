@@ -295,10 +295,11 @@ describe('gaps PATCH', () => {
   })
 })
 
-test('brand-settings PUT 은 publicFaqMd·knowledgeMd 를 저장하지 않는다', async () => {
-  await BRAND_PUT(
+test('brand-settings PUT 은 publicFaqMd·knowledgeMd 를 400 으로 거부하고 저장하지 않는다', async () => {
+  const res = await BRAND_PUT(
     req('PUT', { brandId: null, publicFaqMd: 'x', knowledgeMd: 'y', signatureMd: 's' })
   )
-  const data = p.inquiryBrandSetting.create.mock.calls[0]![0].data as Record<string, unknown>
-  expect(data).toEqual({ spaceId: 's1', brandId: null, signatureMd: 's' })
+  expect(res!.status).toBe(400)
+  expect(p.inquiryBrandSetting.create).not.toHaveBeenCalled()
+  expect(p.inquiryBrandSetting.update).not.toHaveBeenCalled()
 })

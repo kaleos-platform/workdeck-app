@@ -14,7 +14,7 @@ import {
   linkKnowledgeOf,
 } from '@/lib/inquiry/ai-triage'
 import { loadBrandSetting } from '@/lib/inquiry/brand-setting'
-import { loadKnowledgeItems, knowledgeTexts, syncKnowledgeGap } from '@/lib/inquiry/knowledge'
+import { loadKnowledgeItems, knowledgeTexts } from '@/lib/inquiry/knowledge'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import { proposeInquiryReply } from '@/lib/inquiry/reply'
 import { sha256Hex } from '@/lib/inquiry/reply-rules'
@@ -184,13 +184,6 @@ export async function sendWebReply(
         where: { id, status: 'NEEDS_REPLY' },
         data: { status: 'DRAFT_READY' },
       })
-      await syncKnowledgeGap(
-        tx,
-        id,
-        warnings,
-        (inbound?.aiMeta ?? {}) as Record<string, unknown>,
-        new Date()
-      )
       return tx.inquiryMessage.create({
         data: {
           conversationId: id,

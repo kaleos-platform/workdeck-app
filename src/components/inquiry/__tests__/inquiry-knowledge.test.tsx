@@ -160,6 +160,11 @@ describe('답 못한 질문 → 답변 추가', () => {
 
   it('[무시] → PATCH handled:true·행 제거, [되돌리기] → handled:false', async () => {
     gaps = [gap({})]
+    const base = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'PATCH') gaps = [] // 서버에서도 목록에서 빠진다
+      return base(url, init)
+    })
     render(<InquiryKnowledge />)
     fireEvent.click(await screen.findByRole('button', { name: '무시' }))
     await waitFor(() => expect(screen.queryByText('환불 기간을 묻는 고객')).toBeNull())
@@ -171,6 +176,37 @@ describe('답 못한 질문 → 답변 추가', () => {
     await opts.action.onClick()
     const patches = fetchMock.mock.calls.filter(([, i]) => i?.method === 'PATCH')
     expect(JSON.parse(patches[1][1].body)).toEqual({ handled: false })
+  })
+})
+
+describe('답 못한 질문 — 페이지·건수', () => {
+  it('2페이지의 마지막 행을 무시하면 1페이지로 돌아가고 전체 건수를 다시 읽는다', async () => {
+    mockTab = 'gaps'
+    let total = 51
+    let handled = false
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'PATCH') {
+        handled = true
+        total = 50
+        return json({ ok: true })
+      }
+      if (url === '/api/d/inquiry/knowledge') return json({ items, gapCount: total, nearLimit: [] })
+      if (url === '/api/d/inquiry/brands') return json({ brands: [] })
+      if (url.startsWith('/api/d/inquiry/knowledge/gaps?page=2'))
+        return json({
+          gaps: handled ? [] : [gap({ conversationId: 'last', summary: '마지막 행' })],
+          total,
+        })
+      if (url.startsWith('/api/d/inquiry/knowledge/gaps?page=1'))
+        return json({ gaps: [gap({ conversationId: 'first', summary: '첫 행' })], total })
+      return json({ categories: [] })
+    })
+    render(<InquiryKnowledge />)
+    fireEvent.click(await screen.findByRole('button', { name: '다음' }))
+    await screen.findByText('마지막 행')
+    fireEvent.click(screen.getByRole('button', { name: '무시' }))
+    expect(await screen.findByText('첫 행')).toBeInTheDocument()
+    expect(await screen.findByText('답 못한 질문 (50)')).toBeInTheDocument()
   })
 })
 

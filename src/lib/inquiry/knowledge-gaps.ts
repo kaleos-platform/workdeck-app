@@ -43,7 +43,7 @@ export async function listKnowledgeGaps(
         AND "rawPurgedAt" IS NULL
         AND status <> 'SPAM_SUSPECTED'
         AND ("knowledgeGapHandledAt" IS NULL OR "knowledgeGapHandledAt" < "knowledgeGapAt")
-      ORDER BY "knowledgeGapAt" DESC, id DESC
+      ORDER BY "createdAt" DESC, id DESC
       LIMIT ${GAP_PAGE_SIZE} OFFSET ${offset}`,
     countKnowledgeGaps(spaceId),
   ])
@@ -74,7 +74,12 @@ export async function listKnowledgeGaps(
         m.direction === 'INBOUND' &&
         asGapReason((m.aiMeta as { intakeReason?: unknown } | null)?.intakeReason)
     )
-    const draft = c.messages.find((m) => m.direction === 'OUTBOUND_DRAFT')
+    // 사람이 웹에서 쓴 초안(source 'web')은 제외 — AI 초안의 필요 정보만 본다
+    const draft = c.messages.find(
+      (m) =>
+        m.direction === 'OUTBOUND_DRAFT' &&
+        (m.aiMeta as { source?: unknown } | null)?.source !== 'web'
+    )
     return [
       {
         conversationId: c.id,

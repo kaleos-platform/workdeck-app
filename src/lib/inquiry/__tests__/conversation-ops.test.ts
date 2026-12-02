@@ -75,7 +75,7 @@ describe('웹 수정 발송 — 링크 경고', () => {
 })
 
 describe('웹 수정 발송 — 응대 지식 항목', () => {
-  test('공개 항목에만 있는 금액도 경고 없음 → gap 해제 시도', async () => {
+  test('공개 항목에만 있는 금액도 경고 없음(웹 발송은 gap 을 건드리지 않는다)', async () => {
     p.inquiryKnowledgeItem.findMany.mockResolvedValue([
       { id: 'k2', brandId: null, visibility: 'PUBLIC', question: '샘플', answer: '샘플비 3,500원' },
     ])
@@ -83,19 +83,20 @@ describe('웹 수정 발송 — 응대 지식 항목', () => {
     decide.mockResolvedValueOnce({ status: 200, outcome: { ok: true, status: 'EXECUTED' } })
     await sendWebReply('s1', 'c1', 'u1', '샘플비는 3,500원입니다')
     expect(p.inquiryMessage.create.mock.calls[0]![0].data.aiMeta.missingInfo).toEqual([])
-    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
-      where: { id: 'c1', knowledgeGapAt: { not: null } },
-      data: { knowledgeGapAt: null },
-    })
+    expect(JSON.stringify(p.inquiryConversation.updateMany.mock.calls)).not.toContain(
+      'knowledgeGapAt'
+    )
   })
-  test('경고가 있으면 knowledgeGapAt 설정', async () => {
+  test('경고가 있어도 knowledgeGapAt 을 설정하지 않는다(사람이 쓴 초안은 갭 기준이 아님)', async () => {
     propose.mockResolvedValue({ actionId: 'a-new' })
     decide.mockResolvedValueOnce({ status: 200, outcome: { ok: true, status: 'EXECUTED' } })
     await sendWebReply('s1', 'c1', 'u1', '단가는 9,999원입니다')
-    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
-      where: { id: 'c1', knowledgeGapAt: null },
-      data: { knowledgeGapAt: expect.any(Date) },
-    })
+    expect(
+      p.inquiryMessage.create.mock.calls[0]![0].data.aiMeta.missingInfo.length
+    ).toBeGreaterThan(0)
+    expect(JSON.stringify(p.inquiryConversation.updateMany.mock.calls)).not.toContain(
+      'knowledgeGapAt'
+    )
   })
 })
 
