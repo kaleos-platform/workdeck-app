@@ -47,7 +47,7 @@ describe('응대 지식 (dev DB)', () => {
 
   afterAll(async () => {
     // Space 삭제 → 항목·폼·문의 cascade
-    await prisma.space.delete({ where: { id: spaceId } })
+    if (spaceId) await prisma.space.delete({ where: { id: spaceId } })
     await prisma.$disconnect()
   })
 

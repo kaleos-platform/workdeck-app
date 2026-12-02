@@ -12,6 +12,9 @@ export async function GET(req: NextRequest) {
 
   const page = Number.parseInt(req.nextUrl.searchParams.get('page') ?? '1', 10)
   return NextResponse.json(
-    await listKnowledgeGaps(resolved.space.id, Number.isFinite(page) && page > 0 ? page : 1)
+    await listKnowledgeGaps(
+      resolved.space.id,
+      Number.isFinite(page) && page > 0 ? Math.min(page, 1000) : 1
+    )
   )
 }
