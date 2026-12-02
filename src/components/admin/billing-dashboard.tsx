@@ -205,7 +205,7 @@ export function BillingDashboard() {
                 <TableRow key={p.id}>
                   <TableCell className="font-medium max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-card">
                     {p.name}
-                    <span className="ml-2 text-xs text-muted-foreground">{p.id}</span>
+                    <span className="ml-2 text-xs text-muted-foreground max-sm:hidden">{p.id}</span>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
