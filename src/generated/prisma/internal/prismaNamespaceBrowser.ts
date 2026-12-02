@@ -241,6 +241,7 @@ export const ModelName = {
   InquiryChatDailyStat: 'InquiryChatDailyStat',
   InquiryMailbox: 'InquiryMailbox',
   InquiryConversation: 'InquiryConversation',
+  InquiryKnowledgeItem: 'InquiryKnowledgeItem',
   InquiryMessage: 'InquiryMessage',
   InquirySlackTombstone: 'InquirySlackTombstone',
   TrialNoticeLog: 'TrialNoticeLog',
@@ -3520,6 +3521,8 @@ export const InquiryConversationScalarFieldEnum = {
   consentAt: 'consentAt',
   lastHandledAt: 'lastHandledAt',
   rawPurgedAt: 'rawPurgedAt',
+  knowledgeGapAt: 'knowledgeGapAt',
+  knowledgeGapHandledAt: 'knowledgeGapHandledAt',
   insights: 'insights',
   slackChannelId: 'slackChannelId',
   slackMessageTs: 'slackMessageTs',
@@ -3537,6 +3540,24 @@ export const InquiryConversationScalarFieldEnum = {
 } as const
 
 export type InquiryConversationScalarFieldEnum = (typeof InquiryConversationScalarFieldEnum)[keyof typeof InquiryConversationScalarFieldEnum]
+
+
+export const InquiryKnowledgeItemScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  brandId: 'brandId',
+  visibility: 'visibility',
+  question: 'question',
+  answer: 'answer',
+  useCount: 'useCount',
+  lastUsedAt: 'lastUsedAt',
+  sourceConversationId: 'sourceConversationId',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InquiryKnowledgeItemScalarFieldEnum = (typeof InquiryKnowledgeItemScalarFieldEnum)[keyof typeof InquiryKnowledgeItemScalarFieldEnum]
 
 
 export const InquiryMessageScalarFieldEnum = {

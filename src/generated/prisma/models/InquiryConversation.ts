@@ -61,6 +61,8 @@ export type InquiryConversationMinAggregateOutputType = {
   consentAt: Date | null
   lastHandledAt: Date | null
   rawPurgedAt: Date | null
+  knowledgeGapAt: Date | null
+  knowledgeGapHandledAt: Date | null
   slackChannelId: string | null
   slackMessageTs: string | null
   notifyAttempts: number | null
@@ -99,6 +101,8 @@ export type InquiryConversationMaxAggregateOutputType = {
   consentAt: Date | null
   lastHandledAt: Date | null
   rawPurgedAt: Date | null
+  knowledgeGapAt: Date | null
+  knowledgeGapHandledAt: Date | null
   slackChannelId: string | null
   slackMessageTs: string | null
   notifyAttempts: number | null
@@ -137,6 +141,8 @@ export type InquiryConversationCountAggregateOutputType = {
   consentAt: number
   lastHandledAt: number
   rawPurgedAt: number
+  knowledgeGapAt: number
+  knowledgeGapHandledAt: number
   insights: number
   slackChannelId: number
   slackMessageTs: number
@@ -190,6 +196,8 @@ export type InquiryConversationMinAggregateInputType = {
   consentAt?: true
   lastHandledAt?: true
   rawPurgedAt?: true
+  knowledgeGapAt?: true
+  knowledgeGapHandledAt?: true
   slackChannelId?: true
   slackMessageTs?: true
   notifyAttempts?: true
@@ -228,6 +236,8 @@ export type InquiryConversationMaxAggregateInputType = {
   consentAt?: true
   lastHandledAt?: true
   rawPurgedAt?: true
+  knowledgeGapAt?: true
+  knowledgeGapHandledAt?: true
   slackChannelId?: true
   slackMessageTs?: true
   notifyAttempts?: true
@@ -266,6 +276,8 @@ export type InquiryConversationCountAggregateInputType = {
   consentAt?: true
   lastHandledAt?: true
   rawPurgedAt?: true
+  knowledgeGapAt?: true
+  knowledgeGapHandledAt?: true
   insights?: true
   slackChannelId?: true
   slackMessageTs?: true
@@ -392,6 +404,8 @@ export type InquiryConversationGroupByOutputType = {
   consentAt: Date
   lastHandledAt: Date | null
   rawPurgedAt: Date | null
+  knowledgeGapAt: Date | null
+  knowledgeGapHandledAt: Date | null
   insights: runtime.JsonValue | null
   slackChannelId: string | null
   slackMessageTs: string | null
@@ -454,6 +468,8 @@ export type InquiryConversationWhereInput = {
   consentAt?: Prisma.DateTimeFilter<"InquiryConversation"> | Date | string
   lastHandledAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   rawPurgedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  knowledgeGapAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  knowledgeGapHandledAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   insights?: Prisma.JsonNullableFilter<"InquiryConversation">
   slackChannelId?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   slackMessageTs?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -472,6 +488,7 @@ export type InquiryConversationWhereInput = {
   form?: Prisma.XOR<Prisma.InquiryFormScalarRelationFilter, Prisma.InquiryFormWhereInput>
   brand?: Prisma.XOR<Prisma.BrandNullableScalarRelationFilter, Prisma.BrandWhereInput> | null
   messages?: Prisma.InquiryMessageListRelationFilter
+  knowledgeItems?: Prisma.InquiryKnowledgeItemListRelationFilter
 }
 
 export type InquiryConversationOrderByWithRelationInput = {
@@ -497,6 +514,8 @@ export type InquiryConversationOrderByWithRelationInput = {
   consentAt?: Prisma.SortOrder
   lastHandledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   rawPurgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  knowledgeGapAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  knowledgeGapHandledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   insights?: Prisma.SortOrderInput | Prisma.SortOrder
   slackChannelId?: Prisma.SortOrderInput | Prisma.SortOrder
   slackMessageTs?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -515,6 +534,7 @@ export type InquiryConversationOrderByWithRelationInput = {
   form?: Prisma.InquiryFormOrderByWithRelationInput
   brand?: Prisma.BrandOrderByWithRelationInput
   messages?: Prisma.InquiryMessageOrderByRelationAggregateInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemOrderByRelationAggregateInput
 }
 
 export type InquiryConversationWhereUniqueInput = Prisma.AtLeast<{
@@ -543,6 +563,8 @@ export type InquiryConversationWhereUniqueInput = Prisma.AtLeast<{
   consentAt?: Prisma.DateTimeFilter<"InquiryConversation"> | Date | string
   lastHandledAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   rawPurgedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  knowledgeGapAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  knowledgeGapHandledAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   insights?: Prisma.JsonNullableFilter<"InquiryConversation">
   slackChannelId?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   slackMessageTs?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -561,6 +583,7 @@ export type InquiryConversationWhereUniqueInput = Prisma.AtLeast<{
   form?: Prisma.XOR<Prisma.InquiryFormScalarRelationFilter, Prisma.InquiryFormWhereInput>
   brand?: Prisma.XOR<Prisma.BrandNullableScalarRelationFilter, Prisma.BrandWhereInput> | null
   messages?: Prisma.InquiryMessageListRelationFilter
+  knowledgeItems?: Prisma.InquiryKnowledgeItemListRelationFilter
 }, "id">
 
 export type InquiryConversationOrderByWithAggregationInput = {
@@ -586,6 +609,8 @@ export type InquiryConversationOrderByWithAggregationInput = {
   consentAt?: Prisma.SortOrder
   lastHandledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   rawPurgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  knowledgeGapAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  knowledgeGapHandledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   insights?: Prisma.SortOrderInput | Prisma.SortOrder
   slackChannelId?: Prisma.SortOrderInput | Prisma.SortOrder
   slackMessageTs?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -633,6 +658,8 @@ export type InquiryConversationScalarWhereWithAggregatesInput = {
   consentAt?: Prisma.DateTimeWithAggregatesFilter<"InquiryConversation"> | Date | string
   lastHandledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
   rawPurgedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
+  knowledgeGapAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
+  knowledgeGapHandledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
   insights?: Prisma.JsonNullableWithAggregatesFilter<"InquiryConversation">
   slackChannelId?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
   slackMessageTs?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
@@ -669,6 +696,8 @@ export type InquiryConversationCreateInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -687,6 +716,7 @@ export type InquiryConversationCreateInput = {
   form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
   messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
 }
 
 export type InquiryConversationUncheckedCreateInput = {
@@ -712,6 +742,8 @@ export type InquiryConversationUncheckedCreateInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -727,6 +759,7 @@ export type InquiryConversationUncheckedCreateInput = {
   createdAt?: Date | string
   repliedAt?: Date | string | null
   messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
 }
 
 export type InquiryConversationUpdateInput = {
@@ -749,6 +782,8 @@ export type InquiryConversationUpdateInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -767,6 +802,7 @@ export type InquiryConversationUpdateInput = {
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
   messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateInput = {
@@ -792,6 +828,8 @@ export type InquiryConversationUncheckedUpdateInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -807,6 +845,7 @@ export type InquiryConversationUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
 }
 
 export type InquiryConversationCreateManyInput = {
@@ -832,6 +871,8 @@ export type InquiryConversationCreateManyInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -868,6 +909,8 @@ export type InquiryConversationUpdateManyMutationInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -907,6 +950,8 @@ export type InquiryConversationUncheckedUpdateManyInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -956,6 +1001,8 @@ export type InquiryConversationCountOrderByAggregateInput = {
   consentAt?: Prisma.SortOrder
   lastHandledAt?: Prisma.SortOrder
   rawPurgedAt?: Prisma.SortOrder
+  knowledgeGapAt?: Prisma.SortOrder
+  knowledgeGapHandledAt?: Prisma.SortOrder
   insights?: Prisma.SortOrder
   slackChannelId?: Prisma.SortOrder
   slackMessageTs?: Prisma.SortOrder
@@ -1001,6 +1048,8 @@ export type InquiryConversationMaxOrderByAggregateInput = {
   consentAt?: Prisma.SortOrder
   lastHandledAt?: Prisma.SortOrder
   rawPurgedAt?: Prisma.SortOrder
+  knowledgeGapAt?: Prisma.SortOrder
+  knowledgeGapHandledAt?: Prisma.SortOrder
   slackChannelId?: Prisma.SortOrder
   slackMessageTs?: Prisma.SortOrder
   notifyAttempts?: Prisma.SortOrder
@@ -1039,6 +1088,8 @@ export type InquiryConversationMinOrderByAggregateInput = {
   consentAt?: Prisma.SortOrder
   lastHandledAt?: Prisma.SortOrder
   rawPurgedAt?: Prisma.SortOrder
+  knowledgeGapAt?: Prisma.SortOrder
+  knowledgeGapHandledAt?: Prisma.SortOrder
   slackChannelId?: Prisma.SortOrder
   slackMessageTs?: Prisma.SortOrder
   notifyAttempts?: Prisma.SortOrder
@@ -1058,6 +1109,11 @@ export type InquiryConversationSumOrderByAggregateInput = {
   notifyAttempts?: Prisma.SortOrder
   triageAttempts?: Prisma.SortOrder
   replyCycle?: Prisma.SortOrder
+}
+
+export type InquiryConversationNullableScalarRelationFilter = {
+  is?: Prisma.InquiryConversationWhereInput | null
+  isNot?: Prisma.InquiryConversationWhereInput | null
 }
 
 export type InquiryConversationScalarRelationFilter = {
@@ -1203,6 +1259,22 @@ export type EnumInquirySendStateFieldUpdateOperationsInput = {
   set?: $Enums.InquirySendState
 }
 
+export type InquiryConversationCreateNestedOneWithoutKnowledgeItemsInput = {
+  create?: Prisma.XOR<Prisma.InquiryConversationCreateWithoutKnowledgeItemsInput, Prisma.InquiryConversationUncheckedCreateWithoutKnowledgeItemsInput>
+  connectOrCreate?: Prisma.InquiryConversationCreateOrConnectWithoutKnowledgeItemsInput
+  connect?: Prisma.InquiryConversationWhereUniqueInput
+}
+
+export type InquiryConversationUpdateOneWithoutKnowledgeItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.InquiryConversationCreateWithoutKnowledgeItemsInput, Prisma.InquiryConversationUncheckedCreateWithoutKnowledgeItemsInput>
+  connectOrCreate?: Prisma.InquiryConversationCreateOrConnectWithoutKnowledgeItemsInput
+  upsert?: Prisma.InquiryConversationUpsertWithoutKnowledgeItemsInput
+  disconnect?: Prisma.InquiryConversationWhereInput | boolean
+  delete?: Prisma.InquiryConversationWhereInput | boolean
+  connect?: Prisma.InquiryConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryConversationUpdateToOneWithWhereWithoutKnowledgeItemsInput, Prisma.InquiryConversationUpdateWithoutKnowledgeItemsInput>, Prisma.InquiryConversationUncheckedUpdateWithoutKnowledgeItemsInput>
+}
+
 export type InquiryConversationCreateNestedOneWithoutMessagesInput = {
   create?: Prisma.XOR<Prisma.InquiryConversationCreateWithoutMessagesInput, Prisma.InquiryConversationUncheckedCreateWithoutMessagesInput>
   connectOrCreate?: Prisma.InquiryConversationCreateOrConnectWithoutMessagesInput
@@ -1237,6 +1309,8 @@ export type InquiryConversationCreateWithoutSpaceInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -1254,6 +1328,7 @@ export type InquiryConversationCreateWithoutSpaceInput = {
   form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
   messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
 }
 
 export type InquiryConversationUncheckedCreateWithoutSpaceInput = {
@@ -1278,6 +1353,8 @@ export type InquiryConversationUncheckedCreateWithoutSpaceInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -1293,6 +1370,7 @@ export type InquiryConversationUncheckedCreateWithoutSpaceInput = {
   createdAt?: Date | string
   repliedAt?: Date | string | null
   messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
 }
 
 export type InquiryConversationCreateOrConnectWithoutSpaceInput = {
@@ -1347,6 +1425,8 @@ export type InquiryConversationScalarWhereInput = {
   consentAt?: Prisma.DateTimeFilter<"InquiryConversation"> | Date | string
   lastHandledAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   rawPurgedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  knowledgeGapAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  knowledgeGapHandledAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   insights?: Prisma.JsonNullableFilter<"InquiryConversation">
   slackChannelId?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   slackMessageTs?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -1383,6 +1463,8 @@ export type InquiryConversationCreateWithoutBrandInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -1400,6 +1482,7 @@ export type InquiryConversationCreateWithoutBrandInput = {
   space: Prisma.SpaceCreateNestedOneWithoutInquiryConversationsInput
   form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
   messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
 }
 
 export type InquiryConversationUncheckedCreateWithoutBrandInput = {
@@ -1424,6 +1507,8 @@ export type InquiryConversationUncheckedCreateWithoutBrandInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -1439,6 +1524,7 @@ export type InquiryConversationUncheckedCreateWithoutBrandInput = {
   createdAt?: Date | string
   repliedAt?: Date | string | null
   messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
 }
 
 export type InquiryConversationCreateOrConnectWithoutBrandInput = {
@@ -1487,6 +1573,8 @@ export type InquiryConversationCreateWithoutFormInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -1504,6 +1592,7 @@ export type InquiryConversationCreateWithoutFormInput = {
   space: Prisma.SpaceCreateNestedOneWithoutInquiryConversationsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
   messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
 }
 
 export type InquiryConversationUncheckedCreateWithoutFormInput = {
@@ -1528,6 +1617,8 @@ export type InquiryConversationUncheckedCreateWithoutFormInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -1543,6 +1634,7 @@ export type InquiryConversationUncheckedCreateWithoutFormInput = {
   createdAt?: Date | string
   repliedAt?: Date | string | null
   messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
 }
 
 export type InquiryConversationCreateOrConnectWithoutFormInput = {
@@ -1571,6 +1663,190 @@ export type InquiryConversationUpdateManyWithWhereWithoutFormInput = {
   data: Prisma.XOR<Prisma.InquiryConversationUpdateManyMutationInput, Prisma.InquiryConversationUncheckedUpdateManyWithoutFormInput>
 }
 
+export type InquiryConversationCreateWithoutKnowledgeItemsInput = {
+  id?: string
+  source?: string | null
+  status?: $Enums.InquiryConversationStatus
+  resolvedNote?: string | null
+  category?: string | null
+  summary?: string | null
+  contactNameEnc?: string | null
+  contactNameIv?: string | null
+  contactEmailEnc?: string | null
+  contactEmailIv?: string | null
+  contactPhoneEnc?: string | null
+  contactPhoneIv?: string | null
+  contactEmailHash?: string | null
+  ipHash: string
+  userAgent?: string | null
+  spamReason?: string | null
+  consentAt: Date | string
+  lastHandledAt?: Date | string | null
+  rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
+  insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  slackChannelId?: string | null
+  slackMessageTs?: string | null
+  notifyAttempts?: number
+  notifiedAt?: Date | string | null
+  triageState?: $Enums.InquiryTriageState
+  triageAttempts?: number
+  triageClaimedAt?: Date | string | null
+  replyCycle?: number
+  sendState?: $Enums.InquirySendState
+  sendLockActionId?: string | null
+  sendAttemptAt?: Date | string | null
+  createdAt?: Date | string
+  repliedAt?: Date | string | null
+  space: Prisma.SpaceCreateNestedOneWithoutInquiryConversationsInput
+  form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
+  brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
+  messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
+}
+
+export type InquiryConversationUncheckedCreateWithoutKnowledgeItemsInput = {
+  id?: string
+  spaceId: string
+  formId: string
+  brandId?: string | null
+  source?: string | null
+  status?: $Enums.InquiryConversationStatus
+  resolvedNote?: string | null
+  category?: string | null
+  summary?: string | null
+  contactNameEnc?: string | null
+  contactNameIv?: string | null
+  contactEmailEnc?: string | null
+  contactEmailIv?: string | null
+  contactPhoneEnc?: string | null
+  contactPhoneIv?: string | null
+  contactEmailHash?: string | null
+  ipHash: string
+  userAgent?: string | null
+  spamReason?: string | null
+  consentAt: Date | string
+  lastHandledAt?: Date | string | null
+  rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
+  insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  slackChannelId?: string | null
+  slackMessageTs?: string | null
+  notifyAttempts?: number
+  notifiedAt?: Date | string | null
+  triageState?: $Enums.InquiryTriageState
+  triageAttempts?: number
+  triageClaimedAt?: Date | string | null
+  replyCycle?: number
+  sendState?: $Enums.InquirySendState
+  sendLockActionId?: string | null
+  sendAttemptAt?: Date | string | null
+  createdAt?: Date | string
+  repliedAt?: Date | string | null
+  messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
+}
+
+export type InquiryConversationCreateOrConnectWithoutKnowledgeItemsInput = {
+  where: Prisma.InquiryConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.InquiryConversationCreateWithoutKnowledgeItemsInput, Prisma.InquiryConversationUncheckedCreateWithoutKnowledgeItemsInput>
+}
+
+export type InquiryConversationUpsertWithoutKnowledgeItemsInput = {
+  update: Prisma.XOR<Prisma.InquiryConversationUpdateWithoutKnowledgeItemsInput, Prisma.InquiryConversationUncheckedUpdateWithoutKnowledgeItemsInput>
+  create: Prisma.XOR<Prisma.InquiryConversationCreateWithoutKnowledgeItemsInput, Prisma.InquiryConversationUncheckedCreateWithoutKnowledgeItemsInput>
+  where?: Prisma.InquiryConversationWhereInput
+}
+
+export type InquiryConversationUpdateToOneWithWhereWithoutKnowledgeItemsInput = {
+  where?: Prisma.InquiryConversationWhereInput
+  data: Prisma.XOR<Prisma.InquiryConversationUpdateWithoutKnowledgeItemsInput, Prisma.InquiryConversationUncheckedUpdateWithoutKnowledgeItemsInput>
+}
+
+export type InquiryConversationUpdateWithoutKnowledgeItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
+  resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactNameIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
+  triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
+  sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
+  sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryConversationsNestedInput
+  form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
+  brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
+  messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
+}
+
+export type InquiryConversationUncheckedUpdateWithoutKnowledgeItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  formId?: Prisma.StringFieldUpdateOperationsInput | string
+  brandId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
+  resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactNameIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
+  triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
+  sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
+  sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
+}
+
 export type InquiryConversationCreateWithoutMessagesInput = {
   id?: string
   source?: string | null
@@ -1591,6 +1867,8 @@ export type InquiryConversationCreateWithoutMessagesInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -1608,6 +1886,7 @@ export type InquiryConversationCreateWithoutMessagesInput = {
   space: Prisma.SpaceCreateNestedOneWithoutInquiryConversationsInput
   form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
 }
 
 export type InquiryConversationUncheckedCreateWithoutMessagesInput = {
@@ -1633,6 +1912,8 @@ export type InquiryConversationUncheckedCreateWithoutMessagesInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -1647,6 +1928,7 @@ export type InquiryConversationUncheckedCreateWithoutMessagesInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
 }
 
 export type InquiryConversationCreateOrConnectWithoutMessagesInput = {
@@ -1685,6 +1967,8 @@ export type InquiryConversationUpdateWithoutMessagesInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1702,6 +1986,7 @@ export type InquiryConversationUpdateWithoutMessagesInput = {
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryConversationsNestedInput
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateWithoutMessagesInput = {
@@ -1727,6 +2012,8 @@ export type InquiryConversationUncheckedUpdateWithoutMessagesInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1741,6 +2028,7 @@ export type InquiryConversationUncheckedUpdateWithoutMessagesInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
 }
 
 export type InquiryConversationCreateManySpaceInput = {
@@ -1765,6 +2053,8 @@ export type InquiryConversationCreateManySpaceInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -1801,6 +2091,8 @@ export type InquiryConversationUpdateWithoutSpaceInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1818,6 +2110,7 @@ export type InquiryConversationUpdateWithoutSpaceInput = {
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
   messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateWithoutSpaceInput = {
@@ -1842,6 +2135,8 @@ export type InquiryConversationUncheckedUpdateWithoutSpaceInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1857,6 +2152,7 @@ export type InquiryConversationUncheckedUpdateWithoutSpaceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateManyWithoutSpaceInput = {
@@ -1881,6 +2177,8 @@ export type InquiryConversationUncheckedUpdateManyWithoutSpaceInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1919,6 +2217,8 @@ export type InquiryConversationCreateManyBrandInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -1955,6 +2255,8 @@ export type InquiryConversationUpdateWithoutBrandInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1972,6 +2274,7 @@ export type InquiryConversationUpdateWithoutBrandInput = {
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryConversationsNestedInput
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateWithoutBrandInput = {
@@ -1996,6 +2299,8 @@ export type InquiryConversationUncheckedUpdateWithoutBrandInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2011,6 +2316,7 @@ export type InquiryConversationUncheckedUpdateWithoutBrandInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateManyWithoutBrandInput = {
@@ -2035,6 +2341,8 @@ export type InquiryConversationUncheckedUpdateManyWithoutBrandInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2073,6 +2381,8 @@ export type InquiryConversationCreateManyFormInput = {
   consentAt: Date | string
   lastHandledAt?: Date | string | null
   rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: string | null
   slackMessageTs?: string | null
@@ -2109,6 +2419,8 @@ export type InquiryConversationUpdateWithoutFormInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2126,6 +2438,7 @@ export type InquiryConversationUpdateWithoutFormInput = {
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryConversationsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
   messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateWithoutFormInput = {
@@ -2150,6 +2463,8 @@ export type InquiryConversationUncheckedUpdateWithoutFormInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2165,6 +2480,7 @@ export type InquiryConversationUncheckedUpdateWithoutFormInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateManyWithoutFormInput = {
@@ -2189,6 +2505,8 @@ export type InquiryConversationUncheckedUpdateManyWithoutFormInput = {
   consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2212,10 +2530,12 @@ export type InquiryConversationUncheckedUpdateManyWithoutFormInput = {
 
 export type InquiryConversationCountOutputType = {
   messages: number
+  knowledgeItems: number
 }
 
 export type InquiryConversationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   messages?: boolean | InquiryConversationCountOutputTypeCountMessagesArgs
+  knowledgeItems?: boolean | InquiryConversationCountOutputTypeCountKnowledgeItemsArgs
 }
 
 /**
@@ -2233,6 +2553,13 @@ export type InquiryConversationCountOutputTypeDefaultArgs<ExtArgs extends runtim
  */
 export type InquiryConversationCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InquiryMessageWhereInput
+}
+
+/**
+ * InquiryConversationCountOutputType without action
+ */
+export type InquiryConversationCountOutputTypeCountKnowledgeItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InquiryKnowledgeItemWhereInput
 }
 
 
@@ -2259,6 +2586,8 @@ export type InquiryConversationSelect<ExtArgs extends runtime.Types.Extensions.I
   consentAt?: boolean
   lastHandledAt?: boolean
   rawPurgedAt?: boolean
+  knowledgeGapAt?: boolean
+  knowledgeGapHandledAt?: boolean
   insights?: boolean
   slackChannelId?: boolean
   slackMessageTs?: boolean
@@ -2277,6 +2606,7 @@ export type InquiryConversationSelect<ExtArgs extends runtime.Types.Extensions.I
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
   brand?: boolean | Prisma.InquiryConversation$brandArgs<ExtArgs>
   messages?: boolean | Prisma.InquiryConversation$messagesArgs<ExtArgs>
+  knowledgeItems?: boolean | Prisma.InquiryConversation$knowledgeItemsArgs<ExtArgs>
   _count?: boolean | Prisma.InquiryConversationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inquiryConversation"]>
 
@@ -2303,6 +2633,8 @@ export type InquiryConversationSelectCreateManyAndReturn<ExtArgs extends runtime
   consentAt?: boolean
   lastHandledAt?: boolean
   rawPurgedAt?: boolean
+  knowledgeGapAt?: boolean
+  knowledgeGapHandledAt?: boolean
   insights?: boolean
   slackChannelId?: boolean
   slackMessageTs?: boolean
@@ -2345,6 +2677,8 @@ export type InquiryConversationSelectUpdateManyAndReturn<ExtArgs extends runtime
   consentAt?: boolean
   lastHandledAt?: boolean
   rawPurgedAt?: boolean
+  knowledgeGapAt?: boolean
+  knowledgeGapHandledAt?: boolean
   insights?: boolean
   slackChannelId?: boolean
   slackMessageTs?: boolean
@@ -2387,6 +2721,8 @@ export type InquiryConversationSelectScalar = {
   consentAt?: boolean
   lastHandledAt?: boolean
   rawPurgedAt?: boolean
+  knowledgeGapAt?: boolean
+  knowledgeGapHandledAt?: boolean
   insights?: boolean
   slackChannelId?: boolean
   slackMessageTs?: boolean
@@ -2403,12 +2739,13 @@ export type InquiryConversationSelectScalar = {
   repliedAt?: boolean
 }
 
-export type InquiryConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "brandId" | "source" | "status" | "resolvedNote" | "category" | "summary" | "contactNameEnc" | "contactNameIv" | "contactEmailEnc" | "contactEmailIv" | "contactPhoneEnc" | "contactPhoneIv" | "contactEmailHash" | "ipHash" | "userAgent" | "spamReason" | "consentAt" | "lastHandledAt" | "rawPurgedAt" | "insights" | "slackChannelId" | "slackMessageTs" | "notifyAttempts" | "notifiedAt" | "triageState" | "triageAttempts" | "triageClaimedAt" | "replyCycle" | "sendState" | "sendLockActionId" | "sendAttemptAt" | "createdAt" | "repliedAt", ExtArgs["result"]["inquiryConversation"]>
+export type InquiryConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "brandId" | "source" | "status" | "resolvedNote" | "category" | "summary" | "contactNameEnc" | "contactNameIv" | "contactEmailEnc" | "contactEmailIv" | "contactPhoneEnc" | "contactPhoneIv" | "contactEmailHash" | "ipHash" | "userAgent" | "spamReason" | "consentAt" | "lastHandledAt" | "rawPurgedAt" | "knowledgeGapAt" | "knowledgeGapHandledAt" | "insights" | "slackChannelId" | "slackMessageTs" | "notifyAttempts" | "notifiedAt" | "triageState" | "triageAttempts" | "triageClaimedAt" | "replyCycle" | "sendState" | "sendLockActionId" | "sendAttemptAt" | "createdAt" | "repliedAt", ExtArgs["result"]["inquiryConversation"]>
 export type InquiryConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
   brand?: boolean | Prisma.InquiryConversation$brandArgs<ExtArgs>
   messages?: boolean | Prisma.InquiryConversation$messagesArgs<ExtArgs>
+  knowledgeItems?: boolean | Prisma.InquiryConversation$knowledgeItemsArgs<ExtArgs>
   _count?: boolean | Prisma.InquiryConversationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InquiryConversationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2429,6 +2766,7 @@ export type $InquiryConversationPayload<ExtArgs extends runtime.Types.Extensions
     form: Prisma.$InquiryFormPayload<ExtArgs>
     brand: Prisma.$BrandPayload<ExtArgs> | null
     messages: Prisma.$InquiryMessagePayload<ExtArgs>[]
+    knowledgeItems: Prisma.$InquiryKnowledgeItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2453,6 +2791,8 @@ export type $InquiryConversationPayload<ExtArgs extends runtime.Types.Extensions
     consentAt: Date
     lastHandledAt: Date | null
     rawPurgedAt: Date | null
+    knowledgeGapAt: Date | null
+    knowledgeGapHandledAt: Date | null
     insights: runtime.JsonValue | null
     slackChannelId: string | null
     slackMessageTs: string | null
@@ -2865,6 +3205,7 @@ export interface Prisma__InquiryConversationClient<T, Null = never, ExtArgs exte
   form<T extends Prisma.InquiryFormDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryFormDefaultArgs<ExtArgs>>): Prisma.Prisma__InquiryFormClient<runtime.Types.Result.GetResult<Prisma.$InquiryFormPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   brand<T extends Prisma.InquiryConversation$brandArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryConversation$brandArgs<ExtArgs>>): Prisma.Prisma__BrandClient<runtime.Types.Result.GetResult<Prisma.$BrandPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.InquiryConversation$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryConversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  knowledgeItems<T extends Prisma.InquiryConversation$knowledgeItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryConversation$knowledgeItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryKnowledgeItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2916,6 +3257,8 @@ export interface InquiryConversationFieldRefs {
   readonly consentAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
   readonly lastHandledAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
   readonly rawPurgedAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
+  readonly knowledgeGapAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
+  readonly knowledgeGapHandledAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
   readonly insights: Prisma.FieldRef<"InquiryConversation", 'Json'>
   readonly slackChannelId: Prisma.FieldRef<"InquiryConversation", 'String'>
   readonly slackMessageTs: Prisma.FieldRef<"InquiryConversation", 'String'>
@@ -3366,6 +3709,30 @@ export type InquiryConversation$messagesArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.InquiryMessageScalarFieldEnum | Prisma.InquiryMessageScalarFieldEnum[]
+}
+
+/**
+ * InquiryConversation.knowledgeItems
+ */
+export type InquiryConversation$knowledgeItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryKnowledgeItem
+   */
+  select?: Prisma.InquiryKnowledgeItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryKnowledgeItem
+   */
+  omit?: Prisma.InquiryKnowledgeItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryKnowledgeItemInclude<ExtArgs> | null
+  where?: Prisma.InquiryKnowledgeItemWhereInput
+  orderBy?: Prisma.InquiryKnowledgeItemOrderByWithRelationInput | Prisma.InquiryKnowledgeItemOrderByWithRelationInput[]
+  cursor?: Prisma.InquiryKnowledgeItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InquiryKnowledgeItemScalarFieldEnum | Prisma.InquiryKnowledgeItemScalarFieldEnum[]
 }
 
 /**

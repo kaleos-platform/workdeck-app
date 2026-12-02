@@ -76,9 +76,7 @@ jest.mock('@/lib/prisma', () => {
         }),
       },
       inquiryBrandSetting: {
-        findMany: async () => [
-          { brandId: state.settingBrand, requiredInfo: ITEMS, knowledgeMd: KNOWLEDGE },
-        ],
+        findMany: async () => [{ brandId: state.settingBrand, requiredInfo: ITEMS }],
       },
       $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
     },

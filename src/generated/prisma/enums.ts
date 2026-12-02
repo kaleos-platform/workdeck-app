@@ -1004,6 +1004,14 @@ export const InquiryMessageChannel = {
 export type InquiryMessageChannel = (typeof InquiryMessageChannel)[keyof typeof InquiryMessageChannel]
 
 
+export const InquiryKnowledgeVisibility = {
+  PUBLIC: 'PUBLIC',
+  INTERNAL: 'INTERNAL'
+} as const
+
+export type InquiryKnowledgeVisibility = (typeof InquiryKnowledgeVisibility)[keyof typeof InquiryKnowledgeVisibility]
+
+
 export const TrialNoticeKind = {
   ENDING_SOON: 'ENDING_SOON',
   ENDED: 'ENDED',
