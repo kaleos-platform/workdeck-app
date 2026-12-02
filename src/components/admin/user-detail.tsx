@@ -269,21 +269,28 @@ export function UserDetail({ userId }: { userId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link href="/admin/users" className="text-sm text-muted-foreground hover:underline">
+          <Link
+            href="/admin/users"
+            className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline sm:min-h-0"
+          >
             ← 사용자 목록
           </Link>
-          <h1 className="text-lg font-semibold">{user.email}</h1>
+          <h1 className="text-lg font-semibold break-all">{user.email}</h1>
         </div>
-        {user.isOperator && <Badge variant="secondary">운영자</Badge>}
+        {user.isOperator && (
+          <Badge variant="secondary" className="self-start sm:self-auto">
+            운영자
+          </Badge>
+        )}
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>기본 정보</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+        <CardContent className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-4">
           <div>
             <p className="text-muted-foreground">이름</p>
             <p>{user.name ?? '-'}</p>
@@ -347,70 +354,116 @@ export function UserDetail({ userId }: { userId: string }) {
           <CardTitle>Space 멤버십</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Space</TableHead>
-                <TableHead>유형</TableHead>
-                <TableHead>역할</TableHead>
-                <TableHead>설치 deck</TableHead>
-                <TableHead>구독 상태</TableHead>
-                <TableHead></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {user.spaceMemberships.length === 0 && (
+          <ul className="flex flex-col gap-3 sm:hidden">
+            {user.spaceMemberships.length === 0 && (
+              <li className="text-center text-sm text-muted-foreground">소속된 Space가 없습니다</li>
+            )}
+            {user.spaceMemberships.map((m) => (
+              <li key={m.spaceId} className="flex flex-col gap-2 rounded-md border p-3 text-sm">
+                <div>
+                  <p className="font-medium break-words">{m.spaceName}</p>
+                  <p className="text-xs text-muted-foreground">{m.spaceType}</p>
+                </div>
+                <Select value={m.role} onValueChange={(role) => changeRole(m.spaceId, role)}>
+                  <SelectTrigger
+                    className="w-full data-[size=default]:h-11"
+                    aria-label={`${m.spaceName} 역할`}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="OWNER">OWNER</SelectItem>
+                    <SelectItem value="ADMIN">ADMIN</SelectItem>
+                    <SelectItem value="MEMBER">MEMBER</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  설치 deck {m.activeDeckAppIds.join(', ') || '-'}
+                </p>
+                <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                  구독 {m.subscription ? m.subscription.status : '-'}
+                  {m.subscription?.exemptFlag && <Badge variant="outline">면제</Badge>}
+                </p>
+                <Button
+                  variant="ghost"
+                  className="h-11"
+                  onClick={() => removeMembership(m.spaceId)}
+                >
+                  제거
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden sm:block">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
-                    소속된 Space가 없습니다
-                  </TableCell>
+                  <TableHead>Space</TableHead>
+                  <TableHead>유형</TableHead>
+                  <TableHead>역할</TableHead>
+                  <TableHead>설치 deck</TableHead>
+                  <TableHead>구독 상태</TableHead>
+                  <TableHead></TableHead>
                 </TableRow>
-              )}
-              {user.spaceMemberships.map((m) => (
-                <TableRow key={m.spaceId}>
-                  <TableCell className="font-medium">{m.spaceName}</TableCell>
-                  <TableCell>{m.spaceType}</TableCell>
-                  <TableCell>
-                    <Select value={m.role} onValueChange={(role) => changeRole(m.spaceId, role)}>
-                      <SelectTrigger size="sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="OWNER">OWNER</SelectItem>
-                        <SelectItem value="ADMIN">ADMIN</SelectItem>
-                        <SelectItem value="MEMBER">MEMBER</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </TableCell>
-                  <TableCell>{m.activeDeckAppIds.join(', ') || '-'}</TableCell>
-                  <TableCell>
-                    {m.subscription ? (
-                      <span className="flex items-center gap-1">
-                        {m.subscription.status}
-                        {m.subscription.exemptFlag && <Badge variant="outline">면제</Badge>}
-                      </span>
-                    ) : (
-                      '-'
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Button variant="ghost" size="sm" onClick={() => removeMembership(m.spaceId)}>
-                      제거
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {user.spaceMemberships.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center text-muted-foreground">
+                      소속된 Space가 없습니다
+                    </TableCell>
+                  </TableRow>
+                )}
+                {user.spaceMemberships.map((m) => (
+                  <TableRow key={m.spaceId}>
+                    <TableCell className="font-medium">{m.spaceName}</TableCell>
+                    <TableCell>{m.spaceType}</TableCell>
+                    <TableCell>
+                      <Select value={m.role} onValueChange={(role) => changeRole(m.spaceId, role)}>
+                        <SelectTrigger size="sm">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="OWNER">OWNER</SelectItem>
+                          <SelectItem value="ADMIN">ADMIN</SelectItem>
+                          <SelectItem value="MEMBER">MEMBER</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </TableCell>
+                    <TableCell>{m.activeDeckAppIds.join(', ') || '-'}</TableCell>
+                    <TableCell>
+                      {m.subscription ? (
+                        <span className="flex items-center gap-1">
+                          {m.subscription.status}
+                          {m.subscription.exemptFlag && <Badge variant="outline">면제</Badge>}
+                        </span>
+                      ) : (
+                        '-'
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Button variant="ghost" size="sm" onClick={() => removeMembership(m.spaceId)}>
+                        제거
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Input
-              className="w-80"
+              className="h-11 w-full sm:h-9 sm:w-80"
               placeholder="추가할 Space ID"
               value={addSpaceId}
               onChange={(e) => setAddSpaceId(e.target.value)}
             />
             <Select value={addRole} onValueChange={(v) => setAddRole(v as 'ADMIN' | 'MEMBER')}>
-              <SelectTrigger size="sm" className="w-32">
+              <SelectTrigger
+                size="sm"
+                className="w-32 data-[size=sm]:h-11 sm:data-[size=sm]:h-8"
+                aria-label="추가할 역할"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -418,13 +471,18 @@ export function UserDetail({ userId }: { userId: string }) {
                 <SelectItem value="MEMBER">MEMBER</SelectItem>
               </SelectContent>
             </Select>
-            <Button size="sm" onClick={addMembership} disabled={addPending || !addSpaceId.trim()}>
+            <Button
+              size="sm"
+              className="h-11 w-full sm:h-8 sm:w-auto"
+              onClick={addMembership}
+              disabled={addPending || !addSpaceId.trim()}
+            >
               Space에 추가
             </Button>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4">
             <Input
-              className="w-80"
+              className="h-11 w-full sm:h-9 sm:w-80"
               aria-label="새 Space 이름"
               placeholder="새 Space 이름"
               maxLength={60}
@@ -440,6 +498,7 @@ export function UserDetail({ userId }: { userId: string }) {
             </label>
             <Button
               size="sm"
+              className="h-11 w-full sm:h-8 sm:w-auto"
               onClick={createSpace}
               disabled={createPending || !newSpaceName.trim()}
             >
@@ -459,17 +518,22 @@ export function UserDetail({ userId }: { userId: string }) {
           <CardTitle className="text-destructive">위험 구역</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-medium">계정 정지</p>
               <p className="text-sm text-muted-foreground">
                 정지 시 신규 로그인이 차단됩니다. 이미 발급된 세션은 만료 전까지 유효할 수 있습니다.
               </p>
             </div>
-            <Switch checked={banned} disabled={banPending} onCheckedChange={toggleBan} />
+            <Switch
+              checked={banned}
+              disabled={banPending}
+              onCheckedChange={toggleBan}
+              aria-label="계정 정지"
+            />
           </div>
 
-          <div className="flex items-center justify-between border-t pt-4">
+          <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-medium">계정 삭제</p>
               <p className="text-sm text-muted-foreground">
@@ -478,6 +542,7 @@ export function UserDetail({ userId }: { userId: string }) {
             </div>
             <Button
               variant="destructive"
+              className="w-full sm:w-auto"
               onClick={() => {
                 setDeleteError(null)
                 setBlockingSpaces([])

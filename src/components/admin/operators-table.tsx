@@ -198,7 +198,9 @@ export function OperatorsTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>이메일</TableHead>
+              <TableHead className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background">
+                이메일
+              </TableHead>
               <TableHead>이름</TableHead>
               <TableHead>2단계 인증</TableHead>
               <TableHead>권한</TableHead>
@@ -208,7 +210,9 @@ export function OperatorsTable({
           <TableBody>
             {operators.map((op) => (
               <TableRow key={op.id}>
-                <TableCell>{op.id === currentUserId ? `${op.email} (나)` : op.email}</TableCell>
+                <TableCell className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background">
+                  {op.id === currentUserId ? `${op.email} (나)` : op.email}
+                </TableCell>
                 <TableCell>{op.name ?? '-'}</TableCell>
                 <TableCell>
                   <Badge variant={op.mfaEnrolled ? 'secondary' : 'outline'}>
@@ -246,6 +250,7 @@ export function OperatorsTable({
               <div className="space-y-1">
                 <Button
                   variant="destructive"
+                  className="w-full sm:w-auto"
                   disabled={onlyHolder || pending}
                   onClick={() => setConfirmRevoke(true)}
                 >
@@ -256,11 +261,12 @@ export function OperatorsTable({
             ) : (
               <span />
             )}
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={close}>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <Button variant="outline" className="w-full sm:w-auto" onClick={close}>
                 취소
               </Button>
               <Button
+                className="w-full sm:w-auto"
                 disabled={pending}
                 onClick={() =>
                   target &&

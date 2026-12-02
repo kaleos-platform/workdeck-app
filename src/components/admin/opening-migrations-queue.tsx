@@ -396,7 +396,9 @@ export function OpeningMigrationsQueue({ jobs }: { jobs: OpeningMigrationJobRow[
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>가입자 이메일</TableHead>
+            <TableHead className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background">
+              가입자 이메일
+            </TableHead>
             <TableHead>오프닝 브랜드</TableHead>
             <TableHead>대상 Space</TableHead>
             <TableHead>상태</TableHead>
@@ -422,7 +424,9 @@ export function OpeningMigrationsQueue({ jobs }: { jobs: OpeningMigrationJobRow[
                 className="cursor-pointer"
                 onClick={() => setSelectedId(job.id)}
               >
-                <TableCell>{job.userEmail ?? '—'}</TableCell>
+                <TableCell className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background">
+                  {job.userEmail ?? '—'}
+                </TableCell>
                 <TableCell>
                   <button
                     type="button"

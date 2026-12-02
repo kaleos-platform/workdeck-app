@@ -310,7 +310,7 @@ export function TemplateBlockEditor({
               const Icon = meta?.icon ?? TriangleAlert
               return (
                 <div key={c.id} className="space-y-3 rounded-lg border p-4">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
                     <div className="flex min-w-0 items-center gap-2 text-sm font-medium">
                       <Icon className="size-4 shrink-0 text-muted-foreground" />
                       {editingTitleId === c.id ? (
@@ -337,6 +337,7 @@ export function TemplateBlockEditor({
                           <Button
                             size="icon-sm"
                             variant="ghost"
+                            className="size-11 sm:size-8"
                             aria-label="제목 편집"
                             onClick={() => startEditTitle(c)}
                           >
@@ -353,7 +354,7 @@ export function TemplateBlockEditor({
                         <Button
                           size="sm"
                           variant="outline"
-                          className="mr-1"
+                          className="mr-1 h-11 sm:h-8"
                           onClick={() => setEditingBlockId(c.id)}
                         >
                           <SquarePen /> 편집
@@ -362,6 +363,8 @@ export function TemplateBlockEditor({
                       <Button
                         size="icon-sm"
                         variant="ghost"
+                        className="size-11 sm:size-8"
+                        aria-label="위로 이동"
                         onClick={() => handleMove(idx, -1)}
                         disabled={idx === 0}
                       >
@@ -370,12 +373,20 @@ export function TemplateBlockEditor({
                       <Button
                         size="icon-sm"
                         variant="ghost"
+                        className="size-11 sm:size-8"
+                        aria-label="아래로 이동"
                         onClick={() => handleMove(idx, 1)}
                         disabled={idx === contents.length - 1}
                       >
                         <ArrowDown />
                       </Button>
-                      <Button size="icon-sm" variant="ghost" onClick={() => handleDelete(c.id)}>
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        className="size-11 sm:size-8"
+                        aria-label="삭제"
+                        onClick={() => handleDelete(c.id)}
+                      >
                         <Trash2 />
                       </Button>
                     </div>
