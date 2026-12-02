@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Archive, FolderCog, Loader2, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
@@ -33,6 +33,14 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ShCategoryManager } from '@/components/sh/products/category-manager'
 import { productDisplayName } from '@/lib/sh/product-display'
+import {
+  buildProductListQuery,
+  getProductDetailHrefFromList,
+  getProductListHref,
+  normalizeProductListQuery,
+  parseProductListQuery,
+  type ProductListStatusFilter,
+} from '@/lib/sh/product-list-query'
 
 type ProductRow = {
   id: string
@@ -54,15 +62,19 @@ type ProductRow = {
 
 type Group = { id: string; name: string }
 type Brand = { id: string; name: string }
-type StatusFilter = 'ACTIVE' | 'INACTIVE' | 'all'
+type StatusFilter = ProductListStatusFilter
 
 const PAGE_SIZE = 20
 
 export function ShProductList() {
   const router = useRouter()
-  const [search, setSearch] = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [page, setPage] = useState(1)
+  const searchParams = useSearchParams()
+  // 검색·필터·페이지는 URL 쿼리에 담아 상세 → 뒤로가기 때 복원한다. 초기값은 쿼리에서 읽는다.
+  const [initial] = useState(() => parseProductListQuery(searchParams))
+  const [search, setSearch] = useState(initial.q)
+  const [debouncedSearch, setDebouncedSearch] = useState(initial.q)
+  const appliedSearchRef = useRef(initial.q)
+  const [page, setPage] = useState(initial.page)
   const [loading, setLoading] = useState(false)
   const [rows, setRows] = useState<ProductRow[]>([])
   const [total, setTotal] = useState(0)
@@ -70,9 +82,9 @@ export function ShProductList() {
 
   const [groups, setGroups] = useState<Group[]>([])
   const [brands, setBrands] = useState<Brand[]>([])
-  const [groupFilter, setGroupFilter] = useState('all')
-  const [brandFilter, setBrandFilter] = useState('all')
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('ACTIVE')
+  const [groupFilter, setGroupFilter] = useState(initial.group)
+  const [brandFilter, setBrandFilter] = useState(initial.brand)
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(initial.status)
   const [categoryManagerOpen, setCategoryManagerOpen] = useState(false)
   const [statusTarget, setStatusTarget] = useState<{
     product: ProductRow
@@ -101,6 +113,9 @@ export function ShProductList() {
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => {
+      // 첫 렌더·URL 복원 때는 검색어가 그대로라 쿼리의 page 를 1로 되돌리지 않는다.
+      if (search === appliedSearchRef.current) return
+      appliedSearchRef.current = search
       setDebouncedSearch(search)
       setPage(1)
     }, 300)
@@ -108,6 +123,38 @@ export function ShProductList() {
       if (debounceRef.current) clearTimeout(debounceRef.current)
     }
   }, [search])
+
+  // 목록 상태 ↔ URL 쿼리 동기화. syncedQueryRef 는 마지막으로 맞춘 쿼리다.
+  const listQuery = buildProductListQuery({
+    q: debouncedSearch,
+    group: groupFilter,
+    brand: brandFilter,
+    status: statusFilter,
+    page,
+  })
+  const urlQuery = normalizeProductListQuery(searchParams.toString())
+  const syncedQueryRef = useRef(urlQuery)
+
+  // URL → 상태: 같은 화면에서 주소만 바뀐 경우(사이드바 「상품 목록」 메뉴 등)
+  useEffect(() => {
+    if (urlQuery === syncedQueryRef.current) return
+    syncedQueryRef.current = urlQuery
+    const next = parseProductListQuery(new URLSearchParams(urlQuery))
+    appliedSearchRef.current = next.q
+    setSearch(next.q)
+    setDebouncedSearch(next.q)
+    setGroupFilter(next.group)
+    setBrandFilter(next.brand)
+    setStatusFilter(next.status)
+    setPage(next.page)
+  }, [urlQuery])
+
+  // 상태 → URL: 히스토리를 쌓지 않게 replace
+  useEffect(() => {
+    if (listQuery === syncedQueryRef.current) return
+    syncedQueryRef.current = listQuery
+    router.replace(getProductListHref(listQuery), { scroll: false })
+  }, [listQuery, router])
 
   const fetchProducts = useCallback(async () => {
     setLoading(true)
@@ -308,7 +355,7 @@ export function ShProductList() {
                   0
                 )
                 const displayName = productDisplayName(row)
-                const goDetail = () => router.push(`/d/seller-ops/products/${row.id}`)
+                const goDetail = () => router.push(getProductDetailHrefFromList(row.id, listQuery))
                 const isInactive = row.status === 'INACTIVE'
                 const nextStatus = isInactive ? 'ACTIVE' : 'INACTIVE'
                 return (
