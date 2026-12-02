@@ -215,7 +215,8 @@ model User {
   reorderPlans ReorderPlan[]
 
   // 의견 남기기 (탈퇴 시 함께 삭제)
-  feedbacks UserFeedback[]
+  feedbacks            UserFeedback[]
+  feedbackRepliesSent  UserFeedbackReply[] @relation("FeedbackReplySender")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -5342,6 +5343,7 @@ model UserFeedback {
   memo        String? // 운영자 내부 메모
   closedAt    DateTime? // DONE/ON_HOLD 진입 시각, 그 외 상태면 null
   attachments UserFeedbackAttachment[]
+  replies     UserFeedbackReply[]
   createdAt   DateTime                 @default(now())
   updatedAt   DateTime                 @updatedAt
 
@@ -5350,6 +5352,35 @@ model UserFeedback {
   @@index([userId])
   @@index([spaceId])
   @@index([spaceId, agentLabel, createdAt])
+}
+
+enum UserFeedbackReplyStatus {
+  SENDING // 발송 요청 직전 claim. 오래 남으면 결과 불명으로 본다
+  SENT
+  FAILED // 확실히 안 보내짐(Resend 4xx·키 없음)
+  UNKNOWN // 타임아웃·5xx·네트워크 — 보내졌을 수도 있음
+}
+
+// 의견 답변 메일. 계획: docs/superpowers/plans/2026-12-03-feedback-reply-email.md
+model UserFeedbackReply {
+  id         String                  @id @default(cuid())
+  feedbackId String
+  feedback   UserFeedback            @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  clientKey  String                  @unique // 화면에서 만든 요청 키 — 더블클릭·재전송 중복 방지
+  body       String // 답변 본문 1~5000자
+  senderId   String? // 보낸 운영자(탈퇴 시 SetNull)
+  sender     User?                   @relation("FeedbackReplySender", fields: [senderId], references: [id], onDelete: SetNull)
+  toEmail    String // 발송 수신 주소 스냅샷. 재시도는 이 값만 쓴다
+  replyTo    String // Reply-To 스냅샷
+  markDone   Boolean // 「보낸 뒤 완료로 바꾸기」 — SENT 확정 시 적용
+  status     UserFeedbackReplyStatus @default(SENDING)
+  attempt    Int                     @default(1) // 결과 기록·수동 확정은 이 값 일치 조건
+  errorCode  String? // 'resend_422' 등 짧은 코드만
+  attemptAt  DateTime                @default(now())
+  sentAt     DateTime?
+  createdAt  DateTime                @default(now())
+
+  @@index([feedbackId, createdAt])
 }
 
 model UserFeedbackAttachment {

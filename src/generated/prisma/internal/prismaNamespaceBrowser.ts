@@ -232,6 +232,7 @@ export const ModelName = {
   HiringFileDeletion: 'HiringFileDeletion',
   HiringCompanyProfile: 'HiringCompanyProfile',
   UserFeedback: 'UserFeedback',
+  UserFeedbackReply: 'UserFeedbackReply',
   UserFeedbackAttachment: 'UserFeedbackAttachment',
   FeedbackFileDeletion: 'FeedbackFileDeletion',
   InquiryForm: 'InquiryForm',
@@ -3379,6 +3380,26 @@ export const UserFeedbackScalarFieldEnum = {
 } as const
 
 export type UserFeedbackScalarFieldEnum = (typeof UserFeedbackScalarFieldEnum)[keyof typeof UserFeedbackScalarFieldEnum]
+
+
+export const UserFeedbackReplyScalarFieldEnum = {
+  id: 'id',
+  feedbackId: 'feedbackId',
+  clientKey: 'clientKey',
+  body: 'body',
+  senderId: 'senderId',
+  toEmail: 'toEmail',
+  replyTo: 'replyTo',
+  markDone: 'markDone',
+  status: 'status',
+  attempt: 'attempt',
+  errorCode: 'errorCode',
+  attemptAt: 'attemptAt',
+  sentAt: 'sentAt',
+  createdAt: 'createdAt'
+} as const
+
+export type UserFeedbackReplyScalarFieldEnum = (typeof UserFeedbackReplyScalarFieldEnum)[keyof typeof UserFeedbackReplyScalarFieldEnum]
 
 
 export const UserFeedbackAttachmentScalarFieldEnum = {

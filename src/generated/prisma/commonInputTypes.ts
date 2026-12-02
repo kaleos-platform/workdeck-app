@@ -2023,6 +2023,23 @@ export type EnumUserFeedbackStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumUserFeedbackStatusFilter<$PrismaModel>
 }
 
+export type EnumUserFeedbackReplyStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserFeedbackReplyStatus | Prisma.EnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.UserFeedbackReplyStatus[] | Prisma.ListEnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserFeedbackReplyStatus[] | Prisma.ListEnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserFeedbackReplyStatusFilter<$PrismaModel> | $Enums.UserFeedbackReplyStatus
+}
+
+export type EnumUserFeedbackReplyStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserFeedbackReplyStatus | Prisma.EnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.UserFeedbackReplyStatus[] | Prisma.ListEnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserFeedbackReplyStatus[] | Prisma.ListEnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserFeedbackReplyStatusWithAggregatesFilter<$PrismaModel> | $Enums.UserFeedbackReplyStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserFeedbackReplyStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserFeedbackReplyStatusFilter<$PrismaModel>
+}
+
 export type EnumInquiryMailboxStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.InquiryMailboxStatus | Prisma.EnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
   in?: $Enums.InquiryMailboxStatus[] | Prisma.ListEnumInquiryMailboxStatusFieldRefInput<$PrismaModel>
@@ -4129,6 +4146,23 @@ export type NestedEnumUserFeedbackStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumUserFeedbackStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumUserFeedbackStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumUserFeedbackReplyStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserFeedbackReplyStatus | Prisma.EnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.UserFeedbackReplyStatus[] | Prisma.ListEnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserFeedbackReplyStatus[] | Prisma.ListEnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserFeedbackReplyStatusFilter<$PrismaModel> | $Enums.UserFeedbackReplyStatus
+}
+
+export type NestedEnumUserFeedbackReplyStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.UserFeedbackReplyStatus | Prisma.EnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.UserFeedbackReplyStatus[] | Prisma.ListEnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.UserFeedbackReplyStatus[] | Prisma.ListEnumUserFeedbackReplyStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumUserFeedbackReplyStatusWithAggregatesFilter<$PrismaModel> | $Enums.UserFeedbackReplyStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumUserFeedbackReplyStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumUserFeedbackReplyStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumInquiryMailboxStatusFilter<$PrismaModel = never> = {

@@ -46,7 +46,12 @@ export default async function AdminFeedbackPage({
         agentLabel: true,
         user: { select: { email: true } },
         space: { select: { name: true } },
-        _count: { select: { attachments: { where: { deletedAt: null } } } },
+        _count: {
+          select: {
+            attachments: { where: { deletedAt: null } },
+            replies: { where: { status: 'SENT' } },
+          },
+        },
       },
     }),
     prisma.userFeedback.groupBy({ by: ['status'], _count: { _all: true } }),
@@ -74,6 +79,7 @@ export default async function AdminFeedbackPage({
           submitter: submitterOf(r.agentLabel, r.user?.email),
           spaceName: r.space?.name ?? null,
           attachmentCount: r._count.attachments,
+          replied: r._count.replies > 0,
         }))}
         summary={{
           counts,
