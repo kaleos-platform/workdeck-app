@@ -9,6 +9,7 @@ import { AdminUserMenu } from '@/components/admin/admin-user-menu'
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const result = await requireOperator()
   if (!result.ok && result.reason === 'NOT_OPERATOR') {
+    if (result.signedInEmail) redirect('/auth/admin-switch')
     notFound()
   }
   if (!result.ok && result.reason === 'MFA_REQUIRED') {

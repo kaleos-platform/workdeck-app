@@ -14,7 +14,7 @@ type OperatorContext = { id: string; email: string; permissions: AdminPermission
 
 type RequireOperatorResult =
   | { ok: true; user: OperatorContext }
-  | { ok: false; reason: 'NOT_OPERATOR'; response: NextResponse }
+  | { ok: false; reason: 'NOT_OPERATOR'; response: NextResponse; signedInEmail?: string }
   | { ok: false; reason: 'MFA_REQUIRED'; user: OperatorContext; response: NextResponse }
 
 function notFoundResponse(): NextResponse {
@@ -59,7 +59,13 @@ async function check(permission: AdminPermission | null): Promise<RequireOperato
     select: { platformRole: true, email: true, adminPermissions: true },
   })
   if (dbUser?.platformRole !== 'OPERATOR') {
-    return { ok: false, reason: 'NOT_OPERATOR', response: notFoundResponse() }
+    // 로그인했지만 운영자가 아닌 경우만 계정 전환 안내용으로 이메일을 싣는다.
+    return {
+      ok: false,
+      reason: 'NOT_OPERATOR',
+      response: notFoundResponse(),
+      signedInEmail: user.email ?? undefined,
+    }
   }
 
   if (permission && !dbUser.adminPermissions.includes(permission)) {
