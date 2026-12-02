@@ -11,10 +11,8 @@ import { updateBrandSettingSchema } from '@/lib/validations/inquiry'
 const select = {
   id: true,
   brandId: true,
-  knowledgeMd: true,
   replyTemplateMd: true,
   signatureMd: true,
-  publicFaqMd: true,
   requiredInfo: true,
   mailboxId: true,
   updatedAt: true,

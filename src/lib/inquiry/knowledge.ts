@@ -48,9 +48,9 @@ export async function loadPublicKnowledgeItems(
       ...(brandId ? { OR: [{ brandId }, { brandId: null }] } : { brandId: null }),
     },
     orderBy: [{ brandId: { sort: 'asc', nulls: 'first' } }, { createdAt: 'asc' }],
-    select: { id: true, question: true, answer: true },
+    select: { id: true, brandId: true, question: true, answer: true },
   })
-  return rows.map((r) => ({ ...r, brandId: null, visibility: 'PUBLIC' as const }))
+  return rows.map((r) => ({ ...r, visibility: 'PUBLIC' as const }))
 }
 
 export const assembleKnowledge = (items: KnowledgeItemLite[]): string =>
@@ -87,9 +87,27 @@ export async function recordKnowledgeUse(ids: string[], now: Date): Promise<void
   }
 }
 
-type TotalsResult =
+export type TotalsResult =
   | { ok: true }
   | { ok: false; brandId: string | null; visibility: 'PUBLIC' | 'INTERNAL'; length: number }
+
+const LIMIT_OF = {
+  PUBLIC: KNOWLEDGE_LIMITS.publicTotal,
+  INTERNAL: KNOWLEDGE_LIMITS.internalTotal,
+} as const
+
+// 한 브랜드(null=공통만)가 보는 조립 텍스트 길이
+export function knowledgeScopeLength(
+  items: KnowledgeItemLite[],
+  brandId: string | null,
+  visibility: 'PUBLIC' | 'INTERNAL'
+): number {
+  return assembleKnowledge(
+    items.filter(
+      (i) => i.visibility === visibility && (i.brandId === null || i.brandId === brandId)
+    )
+  ).length
+}
 
 // 현재 상태 1개 검사. 전/후 비교는 호출자 몫.
 export function knowledgeTotalsOk(
@@ -97,13 +115,9 @@ export function knowledgeTotalsOk(
   brandIds: (string | null)[]
 ): TotalsResult {
   for (const brandId of brandIds) {
-    const scope = items.filter((i) => i.brandId === null || i.brandId === brandId)
-    for (const [visibility, limit] of [
-      ['PUBLIC', KNOWLEDGE_LIMITS.publicTotal],
-      ['INTERNAL', KNOWLEDGE_LIMITS.internalTotal],
-    ] as const) {
-      const length = assembleKnowledge(scope.filter((i) => i.visibility === visibility)).length
-      if (length > limit) return { ok: false, brandId, visibility, length }
+    for (const visibility of ['PUBLIC', 'INTERNAL'] as const) {
+      const length = knowledgeScopeLength(items, brandId, visibility)
+      if (length > LIMIT_OF[visibility]) return { ok: false, brandId, visibility, length }
     }
   }
   return { ok: true }

@@ -5,6 +5,7 @@ import {
   knowledgeTexts,
   knowledgeTotalsOk,
   loadKnowledgeItems,
+  loadPublicKnowledgeItems,
   recordKnowledgeUse,
   type KnowledgeItemLite,
 } from '../knowledge'
@@ -118,5 +119,23 @@ describe('recordKnowledgeUse', () => {
     updateMany.mockClear()
     await recordKnowledgeUse([], new Date())
     expect(updateMany).not.toHaveBeenCalled()
+  })
+})
+
+describe('loadPublicKnowledgeItems', () => {
+  it('공개 항목만 읽고 실제 brandId 를 돌려준다', async () => {
+    findMany.mockResolvedValue([
+      { id: 'a', brandId: null, question: 'Q', answer: 'A' },
+      { id: 'b', brandId: 'b1', question: 'Q2', answer: 'A2' },
+    ])
+    const r = await loadPublicKnowledgeItems('s1', 'b1')
+    expect(findMany.mock.calls.at(-1)![0].where).toMatchObject({
+      spaceId: 's1',
+      visibility: 'PUBLIC',
+    })
+    expect(r.map((i) => [i.id, i.brandId, i.visibility])).toEqual([
+      ['a', null, 'PUBLIC'],
+      ['b', 'b1', 'PUBLIC'],
+    ])
   })
 })

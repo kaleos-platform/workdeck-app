@@ -1,6 +1,7 @@
 import {
   inquiryFormFieldsSchema,
   inquiryQuestionSchema,
+  knowledgeItemInputSchema,
   updateBrandSettingSchema,
 } from '../inquiry'
 
@@ -34,13 +35,22 @@ describe('대화형 위젯 설정', () => {
   it('chat 없는 기존 fields 통과', () => {
     expect(inquiryFormFieldsSchema.safeParse(fields).success).toBe(true)
   })
-  it('publicFaqMd 10001자 거부', () => {
-    const base = { brandId: null }
-    expect(
-      updateBrandSettingSchema.safeParse({ ...base, publicFaqMd: 'a'.repeat(10_000) }).success
-    ).toBe(true)
-    expect(
-      updateBrandSettingSchema.safeParse({ ...base, publicFaqMd: 'a'.repeat(10_001) }).success
-    ).toBe(false)
+  it('knowledgeMd·publicFaqMd 는 zod strip — 결과에 남지 않는다', () => {
+    const r = updateBrandSettingSchema.safeParse({
+      brandId: null,
+      knowledgeMd: 'x',
+      publicFaqMd: 'y',
+      signatureMd: 's',
+    })
+    expect(r.success && r.data).toEqual({ brandId: null, signatureMd: 's' })
+  })
+  it('항목 입력: 질문 201자·답변 2001자·공백만·잘못된 구분 거부', () => {
+    const base = { visibility: 'PUBLIC', brandId: null, question: 'q', answer: 'a' }
+    const ok = (o: object) => knowledgeItemInputSchema.safeParse({ ...base, ...o }).success
+    expect(ok({})).toBe(true)
+    expect(ok({ question: 'q'.repeat(201) })).toBe(false)
+    expect(ok({ answer: 'a'.repeat(2001) })).toBe(false)
+    expect(ok({ answer: '   ' })).toBe(false)
+    expect(ok({ visibility: 'X' })).toBe(false)
   })
 })

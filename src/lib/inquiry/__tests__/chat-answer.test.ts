@@ -259,6 +259,7 @@ describe('FAQ 답변', () => {
     }))
     expect(await ask('샘플 되나요?')).toEqual(intakeOf('unavailable'))
     expect(generate).not.toHaveBeenCalled()
+    expect(kmFind).not.toHaveBeenCalled()
   })
   test('FOLLOWUP 로그는 FAQ 예산을 먹지 않음', async () => {
     state.logs = Array.from({ length: 400 }, (_, i) => ({
