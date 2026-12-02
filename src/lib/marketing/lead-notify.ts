@@ -232,20 +232,27 @@ export async function notifyApplicant(
 /**
  * 이미 가입한 주소가 공개 업무에 도입 신청했을 때의 로그인 안내 메일(리드는 만들지 않는다).
  * 입력값은 넣지 않는다. 멱등 키는 접수 확인 메일과 같아 하루 1통으로 묶인다.
+ * resend: 만료된 가입 링크에서 「새 링크 받기」를 누른 가입자용 문구(가입 링크 대신). 하루 1통.
  */
 export async function notifyRegisteredApplicant(
   lead: Pick<LeadNotifyInput, 'deck' | 'deckName' | 'email'>,
-  opts?: { now?: Date }
+  opts?: { now?: Date; resend?: boolean }
 ) {
-  const title = `${lead.deckName} 도입 신청을 확인했습니다`
+  const resend = Boolean(opts?.resend)
+  const title = resend
+    ? '워크덱에 이미 가입한 이메일입니다'
+    : `${lead.deckName} 도입 신청을 확인했습니다`
   const body = '이 이메일은 이미 워크덱에 가입돼 있어요. 로그인하면 바로 이용할 수 있습니다.'
+  const intro = resend
+    ? `새 가입 링크를 요청하셨는데, ${body}`
+    : `워크덱에 관심 가져 주셔서 감사합니다. ${body}`
   const loginUrl = buildAppUrl('/login?redirectTo=%2Fmy-deck')
   const html = renderEmail({
     preheader: title,
-    header: { kind: 'workdeck', label: '도입 신청' },
+    header: { kind: 'workdeck', label: resend ? '로그인 안내' : '도입 신청' },
     body: [
       emailBlocks.heading(title),
-      emailBlocks.paragraph(`워크덱에 관심 가져 주셔서 감사합니다. ${body}`),
+      emailBlocks.paragraph(intro),
       emailBlocks.button('로그인하기', loginUrl),
     ],
     footer: [
@@ -256,7 +263,7 @@ export async function notifyRegisteredApplicant(
   const text = [
     title,
     '',
-    `워크덱에 관심 가져 주셔서 감사합니다. ${body}`,
+    intro,
     '',
     `로그인하기: ${loginUrl}`,
     '',
@@ -269,6 +276,6 @@ export async function notifyRegisteredApplicant(
     subject: `${ENV_PREFIX}[워크덱] ${title}`,
     html,
     text,
-    idempotencyKey: `lead-confirm:${lead.deck}:${lead.email}:${kstDate(opts?.now ?? new Date())}`,
+    idempotencyKey: `${resend ? 'lead-login' : `lead-confirm:${lead.deck}`}:${lead.email}:${kstDate(opts?.now ?? new Date())}`,
   })
 }
