@@ -103,7 +103,9 @@
 1. 스키마·마이그레이션(nullable·에이전트 칸·CHECK).
 2. 관리자 목록·상세·notify가 `user`가 null인 행(에이전트 접수)을 읽고 표시하도록 바꾼다(email → submitter). 출처 필터도 넣는다.
 3. **scope 인식만 먼저 넣는다(2차 Codex 1).** `feedback:write`를 `principal.ts`의 scope 목록에 추가한다. 이렇게 해야 저장된 scope를 읽는 `parseStoredScopes`가 이 값을 알 수 없는 값으로 보고 인증을 실패시키지 않는다. Slack 게시 자격 제외도 이때 넣는다.
-   - 부여 UI(DECK_ROWS)와 도구는 배포 2에서 넣는다.
+   - 부여 UI(DECK_ROWS)와 도구는 배포 2에서 넣는다. 배포 1에서도 Space 관리자 API(`agents` POST/PATCH, MFA)로는 저장될 수 있지만, 도구도 Slack 자격도 없어 효과가 없다(코드 리뷰 LOW).
+   - 배포 2에서 `agent-tokens-card.tsx:257`의 자체 쓰기 판정은 `isDeckWriteScope`로 바꿔, `feedback:write`가 "업무 쓰기 바로 실행" 안내에 섞이지 않게 한다(코드 리뷰 LOW).
+   - 배포 2에서 `submitterOf` 단위 테스트(user null·label null 방어, 이메일 없는 사용자)를 추가한다(코드 리뷰 LOW).
    - 회귀 테스트: `feedback:write`가 저장된 에이전트가 기존 도구를 정상 인증·사용하는지.
 4. 이 시점에는 에이전트 접수 경로가 없다. 기존 사용자 접수 회귀 테스트와 null 행 표시 테스트(fixture)를 통과해야 한다.
 5. develop → release → main으로 배포한다.

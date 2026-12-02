@@ -1,6 +1,3 @@
--- DropForeignKey
-ALTER TABLE "UserFeedback" DROP CONSTRAINT "UserFeedback_userId_fkey";
-
 -- AlterTable
 ALTER TABLE "UserFeedback" ADD COLUMN     "agentId" TEXT,
 ADD COLUMN     "agentLabel" TEXT,
@@ -8,9 +5,6 @@ ALTER COLUMN "userId" DROP NOT NULL;
 
 -- CreateIndex
 CREATE INDEX "UserFeedback_spaceId_agentLabel_createdAt_idx" ON "UserFeedback"("spaceId", "agentLabel", "createdAt");
-
--- AddForeignKey
-ALTER TABLE "UserFeedback" ADD CONSTRAINT "UserFeedback_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "UserFeedback" ADD CONSTRAINT "UserFeedback_agentId_fkey" FOREIGN KEY ("agentId") REFERENCES "SpaceAgentIdentity"("id") ON DELETE SET NULL ON UPDATE CASCADE;
