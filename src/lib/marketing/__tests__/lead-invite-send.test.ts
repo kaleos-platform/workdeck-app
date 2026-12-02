@@ -4,6 +4,7 @@ import { writeAuditLog } from '@/lib/admin/auth'
 import { sendEmail } from '@/lib/email/send'
 import { sendLeadInvite } from '../lead-invite-send'
 
+jest.mock('server-only', () => ({}))
 jest.mock('@/lib/admin/auth', () => ({ writeAuditLog: jest.fn() }))
 jest.mock('@/lib/email/send', () => ({ sendEmail: jest.fn() }))
 jest.mock('@/lib/marketing/lead-signup', () => {
@@ -14,6 +15,7 @@ jest.mock('@/lib/prisma', () => {
   const p = {
     marketingLead: { findUnique: jest.fn(), findMany: jest.fn(), updateMany: jest.fn() },
     billingDeckProduct: { findMany: jest.fn() },
+    user: { findFirst: jest.fn() },
     $transaction: jest.fn(),
   }
   p.$transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(p))
@@ -30,6 +32,7 @@ beforeEach(() => {
   jest.mocked(prisma.marketingLead.findMany).mockResolvedValue([lead] as never)
   jest.mocked(prisma.billingDeckProduct.findMany).mockResolvedValue([{ id: 'recruiting' }] as never)
   jest.mocked(prisma.marketingLead.updateMany).mockResolvedValue({ count: 1 })
+  jest.mocked(prisma.user.findFirst).mockResolvedValue(null)
   jest.mocked(sendEmail).mockResolvedValue(true)
 })
 
@@ -154,4 +157,41 @@ it('공개 업무 조회가 실패하면 예외 — 메일 미발송', async () 
   jest.mocked(prisma.billingDeckProduct.findMany).mockRejectedValue(new Error('db'))
   await expect(run()).rejects.toThrow('db')
   expect(sendEmail).not.toHaveBeenCalled()
+})
+
+describe('준비중 업무 신청만 있는 주소', () => {
+  const soon = { id: 'lead-s', email: 'person@example.com', status: 'NEW', deck: 'finance' }
+  beforeEach(() => {
+    jest.mocked(prisma.marketingLead.findMany).mockResolvedValue([soon] as never)
+  })
+  it('미가입이면 발송하고 본문에 운영 중 업무 안내가 들어간다', async () => {
+    expect(await run()).toEqual({ kind: 'sent' })
+    const arg = jest.mocked(sendEmail).mock.calls[0][0]
+    const notice =
+      '신청하신 업무는 아직 준비중이에요. 지금 가입하시면 운영 중인 업무(모집 관리)를 바로 이용할 수 있어요.'
+    expect(arg.html).toContain(notice)
+    expect(arg.text).toContain(notice)
+    expect(arg.text).toContain('lead=lead-s.signed')
+  })
+  it('같은 이메일 User 가 있으면 alreadyJoined, 메일 없음', async () => {
+    jest.mocked(prisma.user.findFirst).mockResolvedValue({ id: 'u' } as never)
+    expect(await run()).toEqual({ kind: 'alreadyJoined' })
+    expect(sendEmail).not.toHaveBeenCalled()
+  })
+  it('운영 중 업무가 0개면 notReleased', async () => {
+    jest.mocked(prisma.billingDeckProduct.findMany).mockResolvedValue([])
+    expect(await run()).toEqual({ kind: 'notReleased' })
+    expect(sendEmail).not.toHaveBeenCalled()
+  })
+  it('공개 업무 리드가 있어도 가입자면 alreadyJoined, 메일 없음', async () => {
+    jest.mocked(prisma.marketingLead.findMany).mockResolvedValue([soon, lead] as never)
+    jest.mocked(prisma.user.findFirst).mockResolvedValue({ id: 'u' } as never)
+    expect(await run()).toEqual({ kind: 'alreadyJoined' })
+    expect(sendEmail).not.toHaveBeenCalled()
+  })
+  it('공개 업무 리드가 있고 미가입이면 발송, 안내 문구 없음', async () => {
+    jest.mocked(prisma.marketingLead.findMany).mockResolvedValue([soon, lead] as never)
+    expect(await run()).toEqual({ kind: 'sent' })
+    expect(jest.mocked(sendEmail).mock.calls[0][0].html).not.toContain('아직 준비중이에요')
+  })
 })

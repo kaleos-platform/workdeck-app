@@ -1,5 +1,5 @@
 import 'server-only'
-import { buildAdminUrl } from '@/lib/domain'
+import { buildAdminUrl, buildAppUrl } from '@/lib/domain'
 import { sendEmail } from '@/lib/email/send'
 import { prisma } from '@/lib/prisma'
 import { postMessage } from '@/lib/slack/client'
@@ -91,7 +91,7 @@ async function postWithResendButton(lead: LeadNotifyInput, text: string): Promis
   }
 }
 
-export async function notifySlack(lead: LeadNotifyInput, opts: { released: boolean }) {
+export async function notifySlack(lead: LeadNotifyInput, opts: { canResend: boolean }) {
   const url = process.env.LEAD_SLACK_WEBHOOK_URL
   const text = [
     `${ENV_PREFIX}:inbox_tray: 새 도입 신청 (${escapeSlack(lead.deckName)})`,
@@ -101,8 +101,8 @@ export async function notifySlack(lead: LeadNotifyInput, opts: { released: boole
     `연락처: ${maskPhone(lead.phone)}`,
     `관리: ${ADMIN_LEADS_URL}`,
   ].join('\n')
-  // 준비중 업무 신청은 가입 링크 대상이 아니므로 버튼 없이 웹훅 텍스트로만 알린다.
-  if (opts.released && (await postWithResendButton(lead, text))) return
+  // 재발송할 수 없는 신청(준비중 업무 + 가입자·운영 중 업무 없음)은 버튼 없이 웹훅 텍스트로만 알린다.
+  if (opts.canResend && (await postWithResendButton(lead, text))) return
   if (!url) return
   const res = await fetch(url, {
     method: 'POST',
@@ -161,7 +161,7 @@ function kstDate(now: Date) {
  */
 export async function notifyApplicant(
   lead: Pick<LeadNotifyInput, 'deck' | 'deckName' | 'email'>,
-  opts: { released: boolean; signupUrl?: string; now?: Date }
+  opts: { released: boolean; signupUrl?: string; runningDecks?: string[]; now?: Date }
 ) {
   const startUrl = opts.signupUrl
   const kind = opts.released ? '도입 신청' : '출시 알림 신청'
@@ -169,12 +169,26 @@ export async function notifyApplicant(
     ? '담당자가 확인한 뒤 이 메일 주소로 이용 방법을 안내드립니다.'
     : '업무가 출시되면 이 메일 주소로 가장 먼저 알려드립니다.'
   const title = `${lead.deckName} ${kind}이 접수됐습니다`
+  // 준비중 + 미가입(가입 링크 있음) + 운영 중 업무 ≥1 — 출시 알림 접수 + 가입 안내
+  const runningDecks = opts.runningDecks ?? []
+  const joinInvite = !opts.released && !!startUrl && runningDecks.length > 0
+  const intro = joinInvite
+    ? `워크덱에 관심 가져 주셔서 감사합니다. 신청하신 ${lead.deckName} 업무는 이용할 수 있게 되면 이 메일 주소로 알려드립니다.`
+    : `워크덱에 관심 가져 주셔서 감사합니다. ${next}`
+  const joinNotice = `지금 가입하시면 운영 중인 업무(${runningDecks.join('·')})를 바로 이용할 수 있어요.`
   const html = renderEmail({
     preheader: title,
     header: { kind: 'workdeck', label: kind },
     body: [
       emailBlocks.heading(title),
-      emailBlocks.paragraph(`워크덱에 관심 가져 주셔서 감사합니다. ${next}`),
+      emailBlocks.paragraph(intro),
+      ...(joinInvite
+        ? [
+            emailBlocks.paragraph(joinNotice),
+            emailBlocks.paragraph('신청한 이 이메일로 가입해 주세요.', { muted: true }),
+            emailBlocks.button('가입하기', startUrl),
+          ]
+        : []),
       ...(opts.released && startUrl
         ? [
             emailBlocks.paragraph(
@@ -193,7 +207,10 @@ export async function notifyApplicant(
   const text = [
     title,
     '',
-    `워크덱에 관심 가져 주셔서 감사합니다. ${next}`,
+    intro,
+    ...(joinInvite
+      ? ['', joinNotice, '', '신청한 이 이메일로 가입해 주세요.', `가입하기: ${startUrl}`]
+      : []),
     ...(opts.released && startUrl
       ? ['', '신청한 이메일로 가입해 주세요.', `바로 시작하기: ${startUrl}`]
       : []),
@@ -209,5 +226,49 @@ export async function notifyApplicant(
     text,
     // email 은 검증 스키마에서 이미 소문자·trim 처리된다
     idempotencyKey: `lead-confirm:${lead.deck}:${lead.email}:${kstDate(opts.now ?? new Date())}`,
+  })
+}
+
+/**
+ * 이미 가입한 주소가 공개 업무에 도입 신청했을 때의 로그인 안내 메일(리드는 만들지 않는다).
+ * 입력값은 넣지 않는다. 멱등 키는 접수 확인 메일과 같아 하루 1통으로 묶인다.
+ */
+export async function notifyRegisteredApplicant(
+  lead: Pick<LeadNotifyInput, 'deck' | 'deckName' | 'email'>,
+  opts?: { now?: Date }
+) {
+  const title = `${lead.deckName} 도입 신청을 확인했습니다`
+  const body = '이 이메일은 이미 워크덱에 가입돼 있어요. 로그인하면 바로 이용할 수 있습니다.'
+  const loginUrl = buildAppUrl('/login?redirectTo=%2Fmy-deck')
+  const html = renderEmail({
+    preheader: title,
+    header: { kind: 'workdeck', label: '도입 신청' },
+    body: [
+      emailBlocks.heading(title),
+      emailBlocks.paragraph(`워크덱에 관심 가져 주셔서 감사합니다. ${body}`),
+      emailBlocks.button('로그인하기', loginUrl),
+    ],
+    footer: [
+      '문의는 이 메일에 회신해 주세요.',
+      '본인이 신청하지 않았다면 이 메일은 무시하셔도 됩니다.',
+    ],
+  })
+  const text = [
+    title,
+    '',
+    `워크덱에 관심 가져 주셔서 감사합니다. ${body}`,
+    '',
+    `로그인하기: ${loginUrl}`,
+    '',
+    '문의는 이 메일에 회신해 주세요. 본인이 신청하지 않았다면 이 메일은 무시하셔도 됩니다.',
+  ].join('\n')
+  await sendEmail({
+    from: process.env.LEAD_NOTIFY_FROM ?? 'Workdeck <noreply@workdeck.work>',
+    to: lead.email,
+    replyTo: OPS_ADDRESS(),
+    subject: `${ENV_PREFIX}[워크덱] ${title}`,
+    html,
+    text,
+    idempotencyKey: `lead-confirm:${lead.deck}:${lead.email}:${kstDate(opts?.now ?? new Date())}`,
   })
 }

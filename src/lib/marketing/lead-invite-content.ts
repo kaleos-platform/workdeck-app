@@ -8,13 +8,24 @@ export const LEAD_INVITE_INSTRUCTION =
 export const LEAD_INVITE_FOOTER = '문의는 이 메일에 회신해 주세요.'
 
 /** 운영자 미리보기와 실제 발송이 같은 본문을 쓴다. 메시지는 emailBlocks에서 이스케이프한다. */
-export function renderLeadInviteEmail(message: string, signupUrl: string) {
+export function runningDecksNotice(runningDecks: string[]) {
+  return `신청하신 업무는 아직 준비중이에요. 지금 가입하시면 운영 중인 업무(${runningDecks.join('·')})를 바로 이용할 수 있어요.`
+}
+
+export function renderLeadInviteEmail(
+  message: string,
+  signupUrl: string,
+  opts?: { runningDecks?: string[] }
+) {
   return renderEmail({
     preheader: LEAD_INVITE_TITLE,
     header: { kind: 'workdeck', label: '가입 링크' },
     body: [
       emailBlocks.heading(LEAD_INVITE_TITLE),
       emailBlocks.paragraph(LEAD_INVITE_INTRO),
+      ...(opts?.runningDecks?.length
+        ? [emailBlocks.paragraph(runningDecksNotice(opts.runningDecks))]
+        : []),
       ...(message ? message.split(/\r?\n/).map((line) => emailBlocks.paragraph(line)) : []),
       emailBlocks.paragraph(LEAD_INVITE_INSTRUCTION, { muted: true }),
       emailBlocks.button('가입하기', signupUrl),
@@ -23,11 +34,16 @@ export function renderLeadInviteEmail(message: string, signupUrl: string) {
   })
 }
 
-export function leadInviteText(message: string, signupUrl: string) {
+export function leadInviteText(
+  message: string,
+  signupUrl: string,
+  opts?: { runningDecks?: string[] }
+) {
   return [
     LEAD_INVITE_TITLE,
     '',
     LEAD_INVITE_INTRO,
+    ...(opts?.runningDecks?.length ? ['', runningDecksNotice(opts.runningDecks)] : []),
     ...(message ? ['', message] : []),
     '',
     LEAD_INVITE_INSTRUCTION,

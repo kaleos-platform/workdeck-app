@@ -57,7 +57,10 @@ export type Lead = {
   joinedAt: string | null
   invitedAt: string | null
   signupUrl: string | null
-  released: boolean
+  /** 같은 주소에 공개 업무 활성 신청이 있는가 */
+  hasReleasedLead: boolean
+  /** 링크 대상 리드가 있는가(공개 신청 또는 운영 중 업무가 있을 때 첫 활성 신청) */
+  hasLink: boolean
 }
 
 const STATUS_LABELS: Record<Status, string> = {
@@ -69,7 +72,7 @@ const STATUS_LABELS: Record<Status, string> = {
 
 const ALL = 'ALL'
 
-function LeadInviteDialog({ lead }: { lead: Lead }) {
+function LeadInviteDialog({ lead, runningDecks }: { lead: Lead; runningDecks: string[] }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
@@ -147,7 +150,11 @@ function LeadInviteDialog({ lead }: { lead: Lead }) {
               <iframe
                 title="재발송 메일 미리보기"
                 sandbox=""
-                srcDoc={renderLeadInviteEmail(message.trim(), lead.signupUrl ?? '')}
+                srcDoc={renderLeadInviteEmail(
+                  message.trim(),
+                  lead.signupUrl ?? '',
+                  lead.hasReleasedLead ? undefined : { runningDecks }
+                )}
                 className="h-96 w-full rounded-md border"
               />
             </div>
@@ -176,7 +183,7 @@ function LeadInviteDialog({ lead }: { lead: Lead }) {
   )
 }
 
-function LeadRow({ lead }: { lead: Lead }) {
+function LeadRow({ lead, runningDecks }: { lead: Lead; runningDecks: string[] }) {
   const router = useRouter()
   const [memo, setMemo] = useState(lead.memo)
   const [saving, setSaving] = useState(false)
@@ -282,10 +289,12 @@ function LeadRow({ lead }: { lead: Lead }) {
         </Button>
       </td>
       <td className="p-2">
-        {!lead.released && lead.status !== 'DROPPED' ? (
+        {!lead.hasLink && lead.status !== 'DROPPED' ? (
           <p className="text-xs text-muted-foreground">준비중 업무 · 가입 링크 없음</p>
+        ) : lead.joinedAt && lead.status !== 'DROPPED' ? (
+          <p className="text-xs text-muted-foreground">이미 가입 · 가입 링크 없음</p>
         ) : (
-          <LeadInviteDialog lead={lead} />
+          <LeadInviteDialog lead={lead} runningDecks={runningDecks} />
         )}
         {lead.invitedAt ? (
           <p className="mt-1 text-xs text-muted-foreground">
@@ -301,10 +310,12 @@ function LeadRow({ lead }: { lead: Lead }) {
 
 export function LeadsTable({
   leads,
+  runningDecks,
   status,
   statuses,
 }: {
   leads: Lead[]
+  runningDecks: string[]
   status: string
   statuses: Status[]
 }) {
@@ -343,7 +354,7 @@ export function LeadsTable({
           </thead>
           <tbody>
             {leads.map((l) => (
-              <LeadRow key={l.id} lead={l} />
+              <LeadRow key={l.id} lead={l} runningDecks={runningDecks} />
             ))}
             {leads.length === 0 ? (
               <tr>
