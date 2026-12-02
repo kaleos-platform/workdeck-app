@@ -26,6 +26,7 @@ export function InquiryKnowledgeGaps({
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
   const [error, setError] = useState(false)
+  const [pendingId, setPendingId] = useState<string | null>(null)
   const [labels, setLabels] = useState<Record<string, string>>({})
 
   const load = useCallback(async () => {
@@ -70,7 +71,11 @@ export function InquiryKnowledgeGaps({
   }
 
   async function ignore(gap: KnowledgeGap) {
-    if (!(await setHandled(gap.conversationId, true))) return
+    if (pendingId) return
+    setPendingId(gap.conversationId)
+    const ok = await setHandled(gap.conversationId, true)
+    setPendingId(null)
+    if (!ok) return
     setGaps((prev) => prev?.filter((g) => g.conversationId !== gap.conversationId) ?? prev)
     onChanged()
     toast('목록에서 뺐습니다', {
@@ -136,7 +141,12 @@ export function InquiryKnowledgeGaps({
                 <Button size="sm" onClick={() => onAnswer(g)}>
                   답변 추가
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => void ignore(g)}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={pendingId !== null}
+                  onClick={() => void ignore(g)}
+                >
                   무시
                 </Button>
                 <Link

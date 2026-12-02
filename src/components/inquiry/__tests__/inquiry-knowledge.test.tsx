@@ -182,3 +182,42 @@ it('2,000자를 넘는 기존 항목은 열리고 저장이 막힌다', async ()
   expect(within(dialog).getByText(/2,000자를 넘었습니다/)).toBeInTheDocument()
   expect(within(dialog).getByRole('button', { name: '저장' })).toBeDisabled()
 })
+
+it('공개 FAQ 합계 줄을 보이고 내부 지식이면 숨긴다', async () => {
+  items = [item({})]
+  render(<InquiryKnowledge />)
+  fireEvent.click((await screen.findAllByText('배송은 얼마나 걸리나요?'))[0])
+  const dialog = await screen.findByRole('dialog')
+  expect(within(dialog).getByText(/모든 브랜드 공통 공개 FAQ .* \/ 10,000자/)).toBeInTheDocument()
+  fireEvent.click(within(dialog).getByRole('radio', { name: '내부 지식' }))
+  expect(within(dialog).queryByText(/10,000자/)).toBeNull()
+})
+
+it('422 확인 후 답변을 고치면 확인이 풀려 confirmContacts 없이 재요청한다', async () => {
+  gaps = [gap({})]
+  mockTab = 'gaps'
+  fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+    if (url === '/api/d/inquiry/knowledge' && init?.method === 'POST')
+      return json({ code: 'CONTACTS_CONFIRM', contacts: ['a@x.kr'] }, 422)
+    if (url === '/api/d/inquiry/knowledge') return json({ items, gapCount: 1, nearLimit: [] })
+    if (url === '/api/d/inquiry/brands') return json({ brands: [] })
+    return json({ gaps, total: 1 })
+  })
+  render(<InquiryKnowledge />)
+  fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
+  const dialog = await screen.findByRole('dialog')
+  fireEvent.change(within(dialog).getByLabelText('질문'), { target: { value: '문의처는?' } })
+  fireEvent.change(within(dialog).getByLabelText('답변'), { target: { value: '메일 a@x.kr' } })
+  fireEvent.click(within(dialog).getByRole('button', { name: '저장' }))
+  fireEvent.click(await within(dialog).findByRole('checkbox'))
+  fireEvent.change(within(dialog).getByLabelText('답변'), {
+    target: { value: '메일 a@x.kr 또는 b@x.kr' },
+  })
+  expect(within(dialog).queryByRole('checkbox')).toBeNull()
+  fireEvent.click(within(dialog).getByRole('button', { name: '저장' }))
+  await waitFor(() => {
+    const posts = fetchMock.mock.calls.filter(([, i]) => i?.method === 'POST')
+    expect(posts).toHaveLength(2)
+    expect(JSON.parse(posts[1][1].body).confirmContacts).toBeUndefined()
+  })
+})

@@ -118,6 +118,7 @@ export function InquiryKnowledge() {
       </Tabs>
       <InquiryKnowledgeEditor
         target={editor}
+        items={data.items}
         brands={brands}
         onClose={() => setEditor(null)}
         onChanged={refresh}

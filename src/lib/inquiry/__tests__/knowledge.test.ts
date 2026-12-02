@@ -139,3 +139,63 @@ describe('loadPublicKnowledgeItems', () => {
     ])
   })
 })
+
+describe('publicTotalAfterEdit', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { publicTotalAfterEdit } = require('../knowledge-text')
+  const it_ = (id: string, brandId: string | null, vis: string, q = 'q', a = 'aaaa') => ({
+    id,
+    brandId,
+    visibility: vis,
+    question: q,
+    answer: a,
+  })
+  const items = [
+    it_('c', null, 'PUBLIC'),
+    it_('b1', 'B1', 'PUBLIC'),
+    it_('b2', 'B2', 'PUBLIC'),
+    it_('i', 'B1', 'INTERNAL'),
+  ]
+  const one = '### q\naaaa'.length
+
+  test('공통 + 해당 브랜드 공개만, 새 항목 포함', () => {
+    expect(
+      publicTotalAfterEdit(items, {
+        brandId: 'B1',
+        visibility: 'PUBLIC',
+        question: 'q',
+        answer: 'aaaa',
+      })
+    ).toBe(one * 3 + 4)
+  })
+  test('편집 중 항목은 draft 로 교체', () => {
+    expect(
+      publicTotalAfterEdit(items, {
+        editingId: 'b1',
+        brandId: 'B1',
+        visibility: 'PUBLIC',
+        question: 'q',
+        answer: 'aaaa',
+      })
+    ).toBe(one * 2 + 2)
+  })
+  test('내부로 옮기면 빠지고, 공통만 보면 브랜드 항목은 세지 않는다', () => {
+    expect(
+      publicTotalAfterEdit(items, {
+        editingId: 'b1',
+        brandId: 'B1',
+        visibility: 'INTERNAL',
+        question: 'q',
+        answer: 'a',
+      })
+    ).toBe(one)
+    expect(
+      publicTotalAfterEdit(items, {
+        brandId: null,
+        visibility: 'PUBLIC',
+        question: 'q',
+        answer: 'aaaa',
+      })
+    ).toBe(one * 2 + 2)
+  })
+})

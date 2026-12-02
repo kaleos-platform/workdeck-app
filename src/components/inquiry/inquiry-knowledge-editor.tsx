@@ -36,6 +36,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { getInquiryConversationPath } from '@/lib/deck-routes'
+import { publicTotalAfterEdit } from '@/lib/inquiry/knowledge-text'
 import type { Brand, KnowledgeGap, KnowledgeItem, Visibility } from './inquiry-knowledge'
 
 export type EditorTarget = { item?: KnowledgeItem; gap?: KnowledgeGap }
@@ -54,11 +55,13 @@ type ErrBody = {
 
 export function InquiryKnowledgeEditor({
   target,
+  items,
   brands,
   onClose,
   onChanged,
 }: {
   target: EditorTarget | null
+  items: KnowledgeItem[]
   brands: Brand[]
   onClose: () => void
   onChanged: () => void
@@ -68,6 +71,7 @@ export function InquiryKnowledgeEditor({
     <EditorDialog
       key={target.item?.id ?? target.gap?.conversationId ?? 'new'}
       target={target}
+      items={items}
       brands={brands}
       onClose={onClose}
       onChanged={onChanged}
@@ -77,11 +81,13 @@ export function InquiryKnowledgeEditor({
 
 function EditorDialog({
   target,
+  items,
   brands,
   onClose,
   onChanged,
 }: {
   target: EditorTarget
+  items: KnowledgeItem[]
   brands: Brand[]
   onClose: () => void
   onChanged: () => void
@@ -119,10 +125,28 @@ function EditorDialog({
     !saving &&
     (!contacts || confirmed)
 
+  const realBrand = brandId === COMMON ? null : brandId
+  const publicTotal =
+    visibility === 'PUBLIC'
+      ? publicTotalAfterEdit(items, {
+          editingId: item?.id,
+          brandId: realBrand,
+          visibility,
+          question: question.trim(),
+          answer: answer.trim(),
+        })
+      : null
+
   const brandName = (id: string | null) =>
     id === null ? '공통' : (brands.find((b) => b.id === id)?.name ?? '-')
 
+  function resetConfirm() {
+    setContacts(null)
+    setConfirmed(false)
+  }
+
   function tryClose() {
+    if (saving) return
     if (dirty) setConfirmClose(true)
     else onClose()
   }
@@ -133,8 +157,10 @@ function EditorDialog({
     if (b?.code === 'KNOWLEDGE_TOTAL') {
       const n = (b.length ?? 0).toLocaleString()
       const name = brandName(b.brandId ?? null)
-      return b.visibility === 'INTERNAL'
-        ? `${name}의 내부 지식이 ${n}자로 20,000자를 넘습니다. 다른 항목을 줄여 주세요`
+      if (b.visibility === 'INTERNAL')
+        return `${name}의 내부 지식이 ${n}자로 20,000자를 넘습니다. 다른 항목을 줄여 주세요`
+      return b.brandId == null
+        ? `공통 공개 FAQ가 ${n}자로 10,000자를 넘습니다. 다른 항목을 줄여 주세요`
         : `${name} 고객이 보는 공개 FAQ가 ${n}자로 10,000자를 넘습니다. 다른 항목을 줄여 주세요`
     }
     if (status === 400 && b?.message) return b.message
@@ -241,8 +267,7 @@ function EditorDialog({
                       checked={visibility === v}
                       onChange={() => {
                         setVisibility(v)
-                        setContacts(null)
-                        setConfirmed(false)
+                        resetConfirm()
                       }}
                     />
                     {v === 'PUBLIC' ? '공개 FAQ' : '내부 지식'}
@@ -274,7 +299,10 @@ function EditorDialog({
                 id="kb-question"
                 value={question}
                 maxLength={MAX_Q}
-                onChange={(e) => setQuestion(e.target.value)}
+                onChange={(e) => {
+                  setQuestion(e.target.value)
+                  resetConfirm()
+                }}
               />
             </div>
 
@@ -285,7 +313,10 @@ function EditorDialog({
                 rows={6}
                 value={answer}
                 aria-invalid={tooLong}
-                onChange={(e) => setAnswer(e.target.value)}
+                onChange={(e) => {
+                  setAnswer(e.target.value)
+                  resetConfirm()
+                }}
               />
               <p
                 className={cn(
@@ -301,6 +332,20 @@ function EditorDialog({
                 </span>
               </p>
             </div>
+
+            {publicTotal !== null && (
+              <p
+                className={cn(
+                  'text-xs tabular-nums',
+                  publicTotal > 10000 ? 'text-destructive' : 'text-muted-foreground'
+                )}
+              >
+                {realBrand === null
+                  ? '모든 브랜드 공통 공개 FAQ'
+                  : `${brandName(realBrand)} 고객이 보는 공개 FAQ`}{' '}
+                {publicTotal.toLocaleString()} / 10,000자
+              </p>
+            )}
 
             {contacts && (
               <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900">

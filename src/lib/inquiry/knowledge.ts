@@ -5,6 +5,7 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { asGapReason } from '@/lib/inquiry/intake-gap'
+import { assembleKnowledge } from '@/lib/inquiry/knowledge-text'
 
 export type KnowledgeItemLite = {
   id: string
@@ -53,8 +54,7 @@ export async function loadPublicKnowledgeItems(
   return rows.map((r) => ({ ...r, visibility: 'PUBLIC' as const }))
 }
 
-export const assembleKnowledge = (items: KnowledgeItemLite[]): string =>
-  items.map((i) => `### ${i.question}\n${i.answer}`).join('\n\n')
+export { assembleKnowledge }
 
 export function knowledgeTexts(items: KnowledgeItemLite[]) {
   const publicMd = assembleKnowledge(items.filter((i) => i.visibility === 'PUBLIC'))
