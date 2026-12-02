@@ -14,6 +14,16 @@ describe('도구 scope 계약', () => {
       expect(t.scope!.endsWith(t.mode === 'write' ? ':write' : ':read')).toBe(true)
     }
   )
+  it('feedback_submit: feedback:write 쓰기 도구, 요청자 무시, 중복 등록 없음', () => {
+    const t = toolDefinitions.filter((x) => x.name === 'feedback_submit')
+    expect(t).toHaveLength(1)
+    expect(t[0]).toMatchObject({ mode: 'write', scope: 'feedback:write', ignoreRequester: true })
+  })
+  it('ignoreRequester 도구는 feedback_submit 하나뿐이다', () => {
+    expect(toolDefinitions.filter((x) => x.ignoreRequester).map((x) => x.name)).toEqual([
+      'feedback_submit',
+    ])
+  })
   it('승인·실행 도구를 MCP에 노출하지 않는다(승인은 구성원만)', () => {
     const names = toolDefinitions.map((t) => t.name)
     expect(names.filter((n) => /approve_action|execute_approved/.test(n))).toEqual([])

@@ -34,5 +34,7 @@ export interface ToolDefinition {
   inputSchema: z.ZodRawShape
   mode: ToolMode
   scope: Scope | null // null은 whoami·slack_post(업무 쓰기 scope 보유 여부를 execute 가 검사)만 — scope-contract 테스트가 강제
+  // true면 runTool 이 감사 행을 쓰기 전에 요청자(requesterUserId·requesterSlackUserId)를 비운다 — 위조 가능한 요청자 메타를 남기지 않는 도구(feedback_submit).
+  ignoreRequester?: true
   execute: (ctx: McpToolContext, params: Record<string, unknown>) => Promise<unknown>
 }
