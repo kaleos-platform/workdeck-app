@@ -19,7 +19,7 @@ jest.mock('@/lib/prisma', () => ({
 }))
 jest.mock('@/lib/marketing/lead-signup', () => ({
   findSignupLead: jest.fn(async () => ({ id: 'first-lead' })),
-  leadSignupUrl: (id: string) => `https://app.test/signup?lead=${id}.signed`,
+  leadSignupUrl: (lead: { id: string }) => `https://app.test/signup?lead=${lead.id}.signed`,
 }))
 jest.mock('@/lib/hiring/applications', () => ({ checkRateLimit: jest.fn(() => true) }))
 // after() 콜백을 모아 두었다가 post() 가 응답 뒤에 실행한다

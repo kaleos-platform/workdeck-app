@@ -14,14 +14,15 @@ jest.mock('@/lib/marketing/lead-signup', () => {
   const actual = jest.requireActual('@/lib/marketing/lead-signup')
   return {
     ...actual,
-    leadSignupUrl: (id: string, redirectTo?: string) =>
-      `https://app.test/signup?lead=${id}.signed${redirectTo ? `&redirectTo=${encodeURIComponent(redirectTo)}` : ''}`,
+    leadSignupUrl: (lead: { id: string }, redirectTo?: string) =>
+      `https://app.test/signup?lead=${lead.id}.signed${redirectTo ? `&redirectTo=${encodeURIComponent(redirectTo)}` : ''}`,
   }
 })
 jest.mock('@/lib/prisma', () => {
   const p = {
     marketingLead: { findUnique: jest.fn(), findMany: jest.fn(), updateMany: jest.fn() },
     billingDeckProduct: { findMany: jest.fn() },
+    user: { findFirst: jest.fn() },
     $transaction: jest.fn(),
   }
   p.$transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(p))
@@ -47,6 +48,7 @@ beforeEach(() => {
   jest.mocked(prisma.marketingLead.findMany).mockResolvedValue([lead] as never)
   jest.mocked(prisma.billingDeckProduct.findMany).mockResolvedValue([{ id: 'recruiting' }] as never)
   jest.mocked(prisma.marketingLead.updateMany).mockResolvedValue({ count: 1 })
+  jest.mocked(prisma.user.findFirst).mockResolvedValue(null)
   jest.mocked(sendEmail).mockResolvedValue(true)
 })
 it('운영자 권한을 먼저 검사한다', async () => {

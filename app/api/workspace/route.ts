@@ -4,14 +4,14 @@ import { errorResponse } from '@/lib/api-helpers'
 import { SignupNotAllowedError } from '@/lib/marketing/lead-signup'
 import { ensureWorkspaceForUser } from '@/lib/workspace'
 
-// POST /api/workspace — 워크스페이스 생성 (1인 1워크스페이스)
+// POST /api/workspace — 작업 공간 생성 (1인 1작업 공간)
 export async function POST(request: NextRequest) {
   const user = await getUser()
   if (!user) return errorResponse('인증이 필요합니다', 401)
 
   const body = await request.json().catch(() => null)
   const name = typeof body?.name === 'string' ? body.name.trim() : ''
-  if (!name) return errorResponse('워크스페이스 이름을 입력해주세요', 400)
+  if (!name) return errorResponse('작업 공간 이름을 입력해주세요', 400)
 
   try {
     const { workspace, created } = await ensureWorkspaceForUser(

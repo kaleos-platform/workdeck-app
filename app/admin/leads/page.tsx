@@ -68,12 +68,14 @@ export default async function AdminLeadsPage({
   const linkErrors: string[] = []
   const leads = rows.map((r) => {
     const email = r.email.trim().toLowerCase()
-    let signupUrl: string | null = null
+    let canSend = false
     const firstId = firstActive.get(email)
-    // 가입자 행에는 재발송 링크를 만들지 않는다
+    // 가입자 행에는 재발송 링크를 만들지 않는다. 링크는 계정 생성 권한이라 브라우저로 내려보내지 않고
+    // 서명 가능 여부만 확인한다(실제 링크는 서버가 메일로만 보낸다).
     if (firstId && !joinedAt.has(email)) {
       try {
-        signupUrl = leadSignupUrl(firstId, '/my-deck')
+        leadSignupUrl({ id: firstId, email }, '/my-deck')
+        canSend = true
       } catch (err) {
         // 키 오류 때 발송 버튼만 비활성화한다. 행마다 같은 오류라 아래에서 한 번만 남긴다.
         linkErrors.push((err as Error)?.message)
@@ -95,7 +97,7 @@ export default async function AdminLeadsPage({
       applicationCount: counts.get(email) ?? 1,
       joinedAt: joinedAt.get(email) ?? null,
       invitedAt: r.invitedAt?.toISOString() ?? null,
-      signupUrl,
+      canSend,
       hasReleasedLead: releasedLeadEmails.has(email),
       hasLink: firstActive.has(email),
     }

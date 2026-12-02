@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { buildAppUrl } from '@/lib/domain'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
@@ -56,7 +57,8 @@ export type Lead = {
   applicationCount: number
   joinedAt: string | null
   invitedAt: string | null
-  signupUrl: string | null
+  /** 가입 링크를 보낼 수 있는가 — 실제 링크(계정 생성 권한)는 브라우저로 내려보내지 않는다 */
+  canSend: boolean
   /** 같은 주소에 공개 업무 활성 신청이 있는가 */
   hasReleasedLead: boolean
   /** 링크 대상 리드가 있는가(공개 신청 또는 운영 중 업무가 있을 때 첫 활성 신청) */
@@ -71,6 +73,8 @@ const STATUS_LABELS: Record<Status, string> = {
 }
 
 const ALL = 'ALL'
+// 미리보기는 쓸 수 없는 자리표시 링크로 렌더한다
+const PREVIEW_SIGNUP_URL = buildAppUrl('/signup?lead=preview')
 
 function LeadInviteDialog({ lead, runningDecks }: { lead: Lead; runningDecks: string[] }) {
   const router = useRouter()
@@ -108,7 +112,7 @@ function LeadInviteDialog({ lead, runningDecks }: { lead: Lead; runningDecks: st
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" disabled={lead.status === 'DROPPED' || !lead.signupUrl}>
+        <Button size="sm" variant="outline" disabled={lead.status === 'DROPPED' || !lead.canSend}>
           가입 링크 재발송
         </Button>
       </DialogTrigger>
@@ -152,7 +156,7 @@ function LeadInviteDialog({ lead, runningDecks }: { lead: Lead; runningDecks: st
                 sandbox=""
                 srcDoc={renderLeadInviteEmail(
                   message.trim(),
-                  lead.signupUrl ?? '',
+                  PREVIEW_SIGNUP_URL,
                   lead.hasReleasedLead ? undefined : { runningDecks }
                 )}
                 className="h-96 w-full rounded-md border"
