@@ -1,0 +1,195 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "e1",
+   "x": 0,
+   "y": -30,
+   "text": "현재 — 2단계 인증 390",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e2",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "text",
+   "id": "e3",
+   "x": 0,
+   "y": 90,
+   "text": "2단계 인증",
+   "fontSize": 20,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "text",
+   "id": "e4",
+   "x": 0,
+   "y": 124,
+   "text": "인증 앱의 6자리 코드를 입력하세요.\n(좌우 여백 0 — 글자가 화면 끝에 붙음)",
+   "fontSize": 12,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e5",
+   "x": 0,
+   "y": 190,
+   "width": 390,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "인증 코드 — Input (가장자리 붙음)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e6",
+   "x": 0,
+   "y": 250,
+   "width": 390,
+   "height": 40,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "확인 — Button",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e7",
+   "x": 0,
+   "y": 310,
+   "text": "다른 계정으로 로그인(로그아웃)",
+   "fontSize": 12,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "text",
+   "id": "e8",
+   "x": 460,
+   "y": -30,
+   "text": "제안 — 2단계 인증 390",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e9",
+   "x": 460,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "e10",
+   "x": 476,
+   "y": 72,
+   "width": 358,
+   "height": 30,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "label": {
+    "text": "① 좌우 16px 여백 (px-4), 최대 폭 max-w-sm 유지",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e11",
+   "x": 476,
+   "y": 120,
+   "text": "2단계 인증",
+   "fontSize": 20,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "text",
+   "id": "e12",
+   "x": 476,
+   "y": 154,
+   "text": "인증 앱의 6자리 코드를 입력하세요.",
+   "fontSize": 12,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e13",
+   "x": 476,
+   "y": 190,
+   "width": 358,
+   "height": 48,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "② 인증 코드 — Input h-11 (숫자 키패드·one-time-code는 이미 있음)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e14",
+   "x": 476,
+   "y": 254,
+   "width": 358,
+   "height": 48,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "③ 확인 — Button 전체 폭 h-11",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e15",
+   "x": 476,
+   "y": 318,
+   "width": 358,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "④ 다른 계정으로 로그인 — 링크 터치 영역 44px",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e16",
+   "x": 476,
+   "y": 390,
+   "text": "다크 모드: MFA·대시보드·도입 신청 캡처 대비 문제 없음\n등록 모드(QR)도 같은 컨테이너 적용",
+   "fontSize": 12,
+   "strokeColor": "#1f2937"
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

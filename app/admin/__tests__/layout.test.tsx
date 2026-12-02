@@ -5,6 +5,7 @@ jest.mock('@/lib/admin/auth', () => ({ requireOperator: () => requireOperator() 
 jest.mock('@/lib/admin/permissions', () => ({ visibleAdminNav: () => [] }))
 jest.mock('@/components/theme-toggle', () => ({ ThemeToggle: () => null }))
 jest.mock('@/components/admin/admin-user-menu', () => ({ AdminUserMenu: () => null }))
+jest.mock('@/components/admin/admin-mobile-nav', () => ({ AdminMobileNav: () => null }))
 jest.mock('next/link', () => ({ __esModule: true, default: () => null }))
 jest.mock('next/navigation', () => ({
   notFound: () => {
