@@ -17,7 +17,7 @@ const lead: Lead = {
   applicationCount: 2,
   joinedAt: null,
   invitedAt: null,
-  signupUrl: 'https://app.test/signup?lead=id.signed',
+  canSend: true,
   hasReleasedLead: true,
   hasLink: true,
 }
@@ -39,12 +39,12 @@ it('출처·중복 문의·가입 정보를 표시하고 종료 신청 발송은
 })
 it('준비중 업무 신청 행은 버튼 대신 안내 문구를 보인다', () => {
   const { rerender } = render(
-    table({ ...lead, hasReleasedLead: false, hasLink: false, signupUrl: null })
+    table({ ...lead, hasReleasedLead: false, hasLink: false, canSend: false })
   )
   expect(screen.getByText('준비중 업무 · 가입 링크 없음')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: '가입 링크 재발송' })).not.toBeInTheDocument()
   rerender(
-    table({ ...lead, hasReleasedLead: false, hasLink: false, signupUrl: null, status: 'DROPPED' })
+    table({ ...lead, hasReleasedLead: false, hasLink: false, canSend: false, status: 'DROPPED' })
   )
   expect(screen.getByRole('button', { name: '가입 링크 재발송' })).toBeDisabled()
 })

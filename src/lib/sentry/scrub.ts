@@ -16,6 +16,8 @@ export const IGNORE_ERRORS = [
 const R = '[redacted]'
 // 순서 중요: 토큰·JWT 먼저, 그다음 긴 숫자열(카드·계좌) → 주민/사업자/전화
 const PATTERNS: RegExp[] = [
+  // 가입 링크 토큰(?lead=)
+  /[?&]lead=[^&#\s"']*/g,
   /eyJ[\w-]+\.[\w-]+\.[\w-]+/g,
   /Bearer\s+[\w.~+/=-]+/gi,
   /\b(?:sk_|sntrys_|sntryu_|wdk_)[\w-]+/g,
@@ -81,9 +83,37 @@ export function scrubEvent<T extends ErrorEvent>(event: T, _hint?: EventHint): T
 
   event.tags = pick(event.tags, KEEP_TAGS) as typeof event.tags
   event.contexts = pick(event.contexts, KEEP_CONTEXTS) as typeof event.contexts
+  // Next.js 가 request_path 에 쿼리까지 싣는다 — 가입 링크 토큰(?lead=)이 남지 않게 경로만 둔다.
+  const nextjs = event.contexts?.nextjs as { request_path?: unknown } | undefined
+  if (typeof nextjs?.request_path === 'string') {
+    nextjs.request_path = nextjs.request_path.split('?')[0]
+  }
   event.user = event.user?.id ? { id: event.user.id } : undefined
   delete event.request
   delete event.extra
   event.breadcrumbs = event.breadcrumbs?.map(scrubBreadcrumb)
+  return event
+}
+
+// 트랜잭션은 URL·span 속성에 쿼리가 남는다 — 가입 링크 토큰(?lead=)만 지운다.
+const LEAD_PARAM = /([?&]lead=)[^&#\s"']*/g
+type TransactionLike = {
+  request?: { url?: string; query_string?: unknown }
+  contexts?: { trace?: { data?: Record<string, unknown> } }
+  spans?: { description?: string; data?: Record<string, unknown> }[]
+}
+function scrubLeadData(data: Record<string, unknown> | undefined) {
+  for (const [k, v] of Object.entries(data ?? {})) {
+    if (typeof v === 'string' && data) data[k] = v.replace(LEAD_PARAM, `$1${R}`)
+  }
+}
+export function scrubTransaction<T extends TransactionLike>(event: T): T {
+  if (event.request?.url) event.request.url = event.request.url.replace(LEAD_PARAM, `$1${R}`)
+  delete event.request?.query_string
+  scrubLeadData(event.contexts?.trace?.data)
+  for (const span of event.spans ?? []) {
+    scrubLeadData(span.data)
+    if (span.description) span.description = span.description.replace(LEAD_PARAM, `$1${R}`)
+  }
   return event
 }

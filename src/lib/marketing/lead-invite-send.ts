@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/lib/email/send'
 import { listReleasedDeckIdsStrict } from '@/lib/billing/deck-release'
 import { DECK_META } from '@/lib/deck-meta'
-import { leadSignupUrl } from '@/lib/marketing/lead-signup'
+import { kstMidnightSec, leadSignupUrl } from '@/lib/marketing/lead-signup'
 import {
   LEAD_INVITE_TITLE,
   leadInviteText,
@@ -31,11 +31,14 @@ export type SendLeadInviteResult =
  */
 export async function sendLeadInvite(input: {
   leadId: string
-  actorUserId: string
+  /** 없으면 신청자 본인의 만료 링크 재발송(invitedBy='self', 감사 기록 없음 — 운영자 행위가 아님) */
+  actorUserId?: string
   message: string
   via?: 'slack'
 }): Promise<SendLeadInviteResult> {
   const { leadId: id, actorUserId, message } = input
+  // 링크 iat 와 invitedAt 이 같은 KST 날짜가 되도록 링크 생성 전에 정한다.
+  const now = new Date()
   const lead = await prisma.marketingLead.findUnique({ where: { id } })
   if (!lead) return { kind: 'notFound' }
   if (lead.status === 'DROPPED') return { kind: 'dropped' }
@@ -66,14 +69,13 @@ export async function sendLeadInvite(input: {
   const runningDecks = releasedLead ? undefined : runningNames
   let signupUrl: string
   try {
-    signupUrl = leadSignupUrl(firstLead.id, '/my-deck')
+    signupUrl = leadSignupUrl(firstLead, '/my-deck', now)
   } catch (err) {
     console.error('[lead-invite] 가입 링크 생성 실패:', (err as Error)?.message)
     return { kind: 'linkError' }
   }
-  const now = new Date()
-  const date = new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
-  const dayStart = new Date(`${date}T00:00:00+09:00`)
+  const dayStart = new Date(kstMidnightSec(now) * 1000)
+  const date = new Date(dayStart.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
   // 같은 날 이미 남은 발송 이력은 수신자·최초 운영자·발송 시간을 그대로 보존한다.
   // 주소 단위로 본다 — 하루 중 링크 대상 리드가 바뀌어도(공개 전환·새 신청) Resend 409 대신 alreadySent.
   if (activeLeads.some((l) => l.invitedAt && l.invitedAt >= dayStart))
@@ -101,22 +103,23 @@ export async function sendLeadInvite(input: {
       // 뒤의 상태·감사 저장이 실패하면 이 claim도 롤백되어 동일 본문 재시도로 복구된다.
       const claimed = await tx.marketingLead.updateMany({
         where: { id: firstLead.id, OR: [{ invitedAt: null }, { invitedAt: { lt: dayStart } }] },
-        data: { invitedAt: now, invitedBy: actorUserId },
+        data: { invitedAt: now, invitedBy: actorUserId ?? 'self' },
       })
       if (claimed.count !== 1) return false
       // 신청 상태는 건드리지 않고, 같은 수신 주소의 발송 이력만 함께 표시한다.
       await tx.marketingLead.updateMany({
         where: { email: { equals: email, mode: 'insensitive' }, status: { not: 'DROPPED' } },
-        data: { invitedAt: now, invitedBy: actorUserId },
+        data: { invitedAt: now, invitedBy: actorUserId ?? 'self' },
       })
-      await writeAuditLog(
-        actorUserId,
-        'marketingLead.sendInvite',
-        'marketingLead',
-        id,
-        input.via ? { via: input.via } : undefined,
-        tx
-      )
+      if (actorUserId)
+        await writeAuditLog(
+          actorUserId,
+          'marketingLead.sendInvite',
+          'marketingLead',
+          id,
+          input.via ? { via: input.via } : undefined,
+          tx
+        )
       return true
     })
     if (!recorded) return { kind: 'alreadySent' }

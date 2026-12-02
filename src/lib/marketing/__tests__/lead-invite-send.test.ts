@@ -3,13 +3,19 @@ import { prisma } from '@/lib/prisma'
 import { writeAuditLog } from '@/lib/admin/auth'
 import { sendEmail } from '@/lib/email/send'
 import { sendLeadInvite } from '../lead-invite-send'
+import { leadSignupUrl } from '../lead-signup'
 
 jest.mock('server-only', () => ({}))
 jest.mock('@/lib/admin/auth', () => ({ writeAuditLog: jest.fn() }))
 jest.mock('@/lib/email/send', () => ({ sendEmail: jest.fn() }))
 jest.mock('@/lib/marketing/lead-signup', () => {
   const actual = jest.requireActual('@/lib/marketing/lead-signup')
-  return { ...actual, leadSignupUrl: (id: string) => `https://app.test/signup?lead=${id}.signed` }
+  return {
+    ...actual,
+    leadSignupUrl: jest.fn(
+      (lead: { id: string }) => `https://app.test/signup?lead=${lead.id}.signed`
+    ),
+  }
 })
 jest.mock('@/lib/prisma', () => {
   const p = {
@@ -194,4 +200,27 @@ describe('준비중 업무 신청만 있는 주소', () => {
     expect(await run()).toEqual({ kind: 'sent' })
     expect(jest.mocked(sendEmail).mock.calls[0][0].html).not.toContain('아직 준비중이에요')
   })
+})
+
+it('링크 iat 기준 시각과 invitedAt 이 같은 now 다(같은 KST 날짜)', async () => {
+  expect(await run()).toEqual({ kind: 'sent' })
+  const signedAt = jest.mocked(leadSignupUrl).mock.calls[0][2] as Date
+  const recorded = jest.mocked(prisma.marketingLead.updateMany).mock.calls[0][0].data.invitedAt
+  expect(signedAt).toBeInstanceOf(Date)
+  expect(recorded).toBe(signedAt)
+})
+
+it('신청자 본인 재발송(actor 없음)은 invitedBy self, 감사 로그 없음', async () => {
+  expect(await sendLeadInvite({ leadId: 'lead-1', message: '' })).toEqual({ kind: 'sent' })
+  expect(writeAuditLog).not.toHaveBeenCalled()
+  expect(jest.mocked(prisma.marketingLead.updateMany).mock.calls[0][0].data.invitedBy).toBe('self')
+})
+
+it('감사 로그 meta·콘솔에 링크·토큰이 들어가지 않는다', async () => {
+  const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+  await run('slack')
+  expect(JSON.stringify([jest.mocked(writeAuditLog).mock.calls, spy.mock.calls])).not.toMatch(
+    /signup\?lead|\.signed/
+  )
+  spy.mockRestore()
 })

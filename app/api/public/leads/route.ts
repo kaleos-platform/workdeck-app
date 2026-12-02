@@ -42,9 +42,9 @@ const isReleased = (deck: string) =>
     () => false
   )
 
-function signupUrlForLead(id: string) {
+function signupUrlForLead(lead: { id: string; email: string }) {
   try {
-    return leadSignupUrl(id)
+    return leadSignupUrl(lead)
   } catch (err) {
     console.error('[leads] 가입 링크 생성 실패:', (err as Error)?.message)
     return undefined
@@ -183,10 +183,10 @@ export async function POST(req: NextRequest) {
     let signupUrl: string | undefined
     try {
       if (runningIds) {
-        if (released) signupUrl = signupUrlForLead(lead.id)
+        if (released) signupUrl = signupUrlForLead(lead)
         else if (!registered && runningDecks.length > 0) {
           const first = await findSignupLead(email)
-          if (first) signupUrl = signupUrlForLead(first.id)
+          if (first) signupUrl = signupUrlForLead(first)
         }
       }
     } catch (err) {

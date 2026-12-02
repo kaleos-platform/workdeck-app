@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/nextjs'
-import { IGNORE_ERRORS, scrubBreadcrumb, scrubEvent } from '@/lib/sentry/scrub'
+import { IGNORE_ERRORS, scrubBreadcrumb, scrubEvent, scrubTransaction } from '@/lib/sentry/scrub'
 
 const sentryEnvironment = process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? 'development'
 const isProduction = sentryEnvironment === 'production'
@@ -13,6 +13,7 @@ Sentry.init({
   debug: false,
   sendDefaultPii: false,
   beforeSend: scrubEvent,
+  beforeSendTransaction: scrubTransaction,
   beforeBreadcrumb: scrubBreadcrumb,
   ignoreErrors: IGNORE_ERRORS,
 })

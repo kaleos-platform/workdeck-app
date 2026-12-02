@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import Script from 'next/script'
 import { usePathname } from 'next/navigation'
 import { syncPageContext, track } from '@/lib/analytics'
@@ -43,6 +43,10 @@ function onDocumentClick(event: MouseEvent) {
   track('cta_click', { cta, deck: subscribe || pageDeck })
 }
 
+const subscribeNone = () => () => {}
+const isTokenPage = () =>
+  window.location.pathname === '/signup' && new URLSearchParams(window.location.search).has('lead')
+
 /**
  * GA4 gtag 로더 + page_view. NEXT_PUBLIC_GA_ID 가 없으면 아무것도 렌더하지 않는다.
  * 레이아웃이 중첩되는 경로에 둘 중 하나에만 둔다(중복 로딩 방지).
@@ -50,6 +54,8 @@ function onDocumentClick(event: MouseEvent) {
 export function GoogleTag({ trackCtaClicks = false }: { trackCtaClicks?: boolean }) {
   const pathname = usePathname()
   const [ready, setReady] = useState(false)
+  // 가입 링크 토큰(`/signup?lead=`)이 든 URL 에서는 제3자 스크립트를 싣지 않는다. 서버·하이드레이션 중에는 true.
+  const tokenPage = useSyncExternalStore(subscribeNone, isTokenPage, () => true)
 
   // set 은 gtag 로더 전에도 dataLayer 에 쌓이므로 ready 와 무관하게 먼저 고정한다
   useEffect(() => {
@@ -63,7 +69,7 @@ export function GoogleTag({ trackCtaClicks = false }: { trackCtaClicks?: boolean
     return () => document.removeEventListener('click', onDocumentClick, true)
   }, [trackCtaClicks])
 
-  if (!GA_ID) return null
+  if (!GA_ID || tokenPage) return null
   return (
     <>
       <Script id="ga-init" strategy="afterInteractive">
