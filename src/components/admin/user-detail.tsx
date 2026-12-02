@@ -338,7 +338,7 @@ export function UserDetail({ userId }: { userId: string }) {
                   href={buildAppUrl('/auth/mfa')}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline underline-offset-2"
+                  className="underline underline-offset-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:break-all"
                 >
                   {buildAppUrl('/auth/mfa')}
                 </a>{' '}

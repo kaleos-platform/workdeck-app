@@ -43,7 +43,7 @@ export default async function AdminTemplateDetailPage({ params }: Params) {
       <div>
         <Link
           href="/admin/templates"
-          className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground max-sm:min-h-11"
         >
           <ArrowLeft className="size-3.5" /> 템플릿 목록
         </Link>
