@@ -9,7 +9,11 @@ jest.mock('@/lib/admin/auth', () => ({
   writeAuditLog: jest.fn(),
 }))
 jest.mock('@/lib/prisma', () => {
-  const p = { userFeedback: { findUnique: jest.fn(), update: jest.fn() }, $transaction: jest.fn() }
+  const p = {
+    userFeedback: { findUnique: jest.fn(), update: jest.fn() },
+    $transaction: jest.fn(),
+    $queryRaw: jest.fn(),
+  }
   p.$transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(p))
   return { prisma: p }
 })

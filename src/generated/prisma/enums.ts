@@ -949,6 +949,16 @@ export const UserFeedbackStatus = {
 export type UserFeedbackStatus = (typeof UserFeedbackStatus)[keyof typeof UserFeedbackStatus]
 
 
+export const UserFeedbackReplyStatus = {
+  SENDING: 'SENDING',
+  SENT: 'SENT',
+  FAILED: 'FAILED',
+  UNKNOWN: 'UNKNOWN'
+} as const
+
+export type UserFeedbackReplyStatus = (typeof UserFeedbackReplyStatus)[keyof typeof UserFeedbackReplyStatus]
+
+
 export const InquiryConversationStatus = {
   SPAM_SUSPECTED: 'SPAM_SUSPECTED',
   NEEDS_REPLY: 'NEEDS_REPLY',

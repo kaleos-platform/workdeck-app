@@ -27,6 +27,10 @@ import {
   FEEDBACK_TYPE_LABEL,
 } from '@/lib/feedback/policy'
 import { AgentBadge, type FeedbackSubmitter } from '@/components/admin/feedback-table'
+import {
+  FeedbackReplySection,
+  type FeedbackReplyView,
+} from '@/components/admin/feedback-reply-section'
 import type { UserFeedbackStatus, UserFeedbackType } from '@/generated/prisma/enums'
 
 export type FeedbackDetailData = {
@@ -51,10 +55,22 @@ type Attachment = {
   deletedAt: string | null
 }
 
-export function FeedbackDetail({ feedback }: { feedback: FeedbackDetailData }) {
+export function FeedbackDetail({
+  feedback,
+  recipient,
+  replyTo,
+  replies,
+}: {
+  feedback: FeedbackDetailData
+  recipient: { email: string } | { reason: string }
+  replyTo: string
+  replies: FeedbackReplyView[]
+}) {
   const router = useRouter()
   const [status, setStatus] = useState(feedback.status)
   const [memo, setMemo] = useState(feedback.memo)
+  // 답변 발송이 상태를 완료로 바꾼 뒤 router.refresh() 로 새 값이 오면 선택란도 맞춘다(옛 값 저장으로 되돌리기 방지)
+  useEffect(() => setStatus(feedback.status), [feedback.status])
   const [saving, setSaving] = useState(false)
   const [attachments, setAttachments] = useState<Attachment[] | null>(null)
   const [attachError, setAttachError] = useState(false)
@@ -137,6 +153,13 @@ export function FeedbackDetail({ feedback }: { feedback: FeedbackDetailData }) {
             <h2 className="mb-2 text-sm font-medium text-muted-foreground">본문</h2>
             <p className="text-sm break-words whitespace-pre-wrap">{feedback.body}</p>
           </section>
+          <FeedbackReplySection
+            feedbackId={feedback.id}
+            feedback={{ type: feedback.type, body: feedback.body, createdAt: feedback.createdAt }}
+            recipient={recipient}
+            replyTo={replyTo}
+            replies={replies}
+          />
           <section className="rounded-lg border p-4 text-sm">
             <h2 className="mb-2 text-sm font-medium text-muted-foreground">메타</h2>
             <dl className="grid grid-cols-[88px_1fr] gap-y-1">
