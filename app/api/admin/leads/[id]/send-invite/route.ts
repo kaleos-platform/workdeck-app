@@ -25,6 +25,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         '공개 업무 신청이 없어 가입 링크를 보낼 수 없습니다(준비중 업무 신청)',
         409
       )
+    case 'alreadyJoined':
+      return errorResponse('이미 가입한 이메일이라 가입 링크를 보내지 않습니다', 409)
     case 'linkError':
       return errorResponse('가입 링크를 만들 수 없습니다. 잠시 후 다시 시도해 주세요', 503)
     case 'alreadySent':
