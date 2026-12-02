@@ -14,11 +14,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
-import {
-  SELLER_HUB_PRICING_SIM_NEW_PATH,
-  SELLER_HUB_PRODUCTS_LIST_PATH,
-  getSellerHubPricingScenarioPath,
-} from '@/lib/deck-routes'
+import { SELLER_HUB_PRICING_SIM_NEW_PATH, getSellerHubPricingScenarioPath } from '@/lib/deck-routes'
+import { PRODUCT_LIST_RETURN_PARAM, getProductListReturnHref } from '@/lib/sh/product-list-query'
 import {
   ProductBasicForm,
   type ProductApplyPatch,
@@ -203,7 +200,7 @@ export function ProductDetailTabs({ productId }: Props) {
               size="sm"
               className="shrink-0 gap-1 px-2 text-muted-foreground hover:text-foreground"
             >
-              <Link href={SELLER_HUB_PRODUCTS_LIST_PATH}>
+              <Link href={getProductListReturnHref(searchParams.get(PRODUCT_LIST_RETURN_PARAM))}>
                 <ArrowLeft className="h-4 w-4" /> 상품 목록
               </Link>
             </Button>
