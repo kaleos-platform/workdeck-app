@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { requireAdminPermission } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
 import { FeedbackDetail } from '@/components/admin/feedback-detail'
+import { submitterOf } from '@/lib/feedback/submitter'
 import { attachmentDeleteAt } from '@/lib/feedback/policy'
 
 export default async function AdminFeedbackDetailPage({
@@ -33,7 +34,7 @@ export default async function AdminFeedbackDetailPage({
           body: f.body,
           pagePath: f.pagePath,
           userAgent: f.userAgent,
-          email: f.user.email,
+          submitter: submitterOf(f.agentLabel, f.user?.email),
           spaceName: f.space?.name ?? null,
           memo: f.memo ?? '',
           createdAt: f.createdAt.toISOString(),

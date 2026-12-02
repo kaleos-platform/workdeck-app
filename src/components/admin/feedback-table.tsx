@@ -17,13 +17,15 @@ import {
 } from '@/lib/feedback/policy'
 import type { UserFeedbackStatus, UserFeedbackType } from '@/generated/prisma/enums'
 
+export type FeedbackSubmitter = { kind: 'user' | 'agent'; label: string; email?: string }
+
 export type FeedbackRow = {
   id: string
   createdAt: string
   type: UserFeedbackType
   status: UserFeedbackStatus
   body: string
-  email: string
+  submitter: FeedbackSubmitter
   spaceName: string | null
   attachmentCount: number
 }
@@ -37,13 +39,22 @@ export type FeedbackSummary = {
 const ALL = 'ALL'
 const mb = (bytes: number) => (bytes / 1048576).toFixed(1)
 
-function href(type: string, status: string, page: number) {
+function href(type: string, status: string, source: string, page: number) {
   const q = new URLSearchParams()
   if (type) q.set('type', type)
   if (status) q.set('status', status)
+  if (source) q.set('source', source)
   if (page > 1) q.set('page', String(page))
   const s = q.toString()
   return s ? `/admin/feedback?${s}` : '/admin/feedback'
+}
+
+export function AgentBadge() {
+  return (
+    <span className="mr-1 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+      에이전트
+    </span>
+  )
 }
 
 export function FeedbackTable({
@@ -51,6 +62,7 @@ export function FeedbackTable({
   summary,
   type,
   status,
+  source = '',
   page,
   pageCount,
 }: {
@@ -58,6 +70,7 @@ export function FeedbackTable({
   summary: FeedbackSummary
   type: string
   status: string
+  source?: string
   page: number
   pageCount: number
 }) {
@@ -65,13 +78,15 @@ export function FeedbackTable({
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-md border bg-muted/40 px-3 py-2 text-sm">
-        {FEEDBACK_STATUSES.map((s) => `${FEEDBACK_STATUS_LABEL[s]} ${summary.counts[s]}`).join(' · ')}
+        {FEEDBACK_STATUSES.map((s) => `${FEEDBACK_STATUS_LABEL[s]} ${summary.counts[s]}`).join(
+          ' · '
+        )}
         {' · '}첨부 용량 {mb(summary.totalBytes)}MB / {Math.round(summary.capBytes / 1048576)}MB
       </div>
       <div className="flex flex-wrap gap-2">
         <Select
           value={type || ALL}
-          onValueChange={(v) => router.push(href(v === ALL ? '' : v, status, 1))}
+          onValueChange={(v) => router.push(href(v === ALL ? '' : v, status, source, 1))}
         >
           <SelectTrigger className="w-36" aria-label="유형 필터">
             <SelectValue />
@@ -87,7 +102,7 @@ export function FeedbackTable({
         </Select>
         <Select
           value={status || ALL}
-          onValueChange={(v) => router.push(href(type, v === ALL ? '' : v, 1))}
+          onValueChange={(v) => router.push(href(type, v === ALL ? '' : v, source, 1))}
         >
           <SelectTrigger className="w-36" aria-label="상태 필터">
             <SelectValue />
@@ -99,6 +114,19 @@ export function FeedbackTable({
                 {FEEDBACK_STATUS_LABEL[s]}
               </SelectItem>
             ))}
+          </SelectContent>
+        </Select>
+        <Select
+          value={source || ALL}
+          onValueChange={(v) => router.push(href(type, status, v === ALL ? '' : v, 1))}
+        >
+          <SelectTrigger className="w-36" aria-label="출처 필터">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>전체 출처</SelectItem>
+            <SelectItem value="user">사용자</SelectItem>
+            <SelectItem value="agent">에이전트</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -117,7 +145,10 @@ export function FeedbackTable({
               </div>
               <p className="mt-1 line-clamp-2 break-words">{r.body}</p>
               <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span className="truncate">{r.email}</span>
+                <span className="truncate">
+                  {r.submitter.kind === 'agent' ? <AgentBadge /> : null}
+                  {r.submitter.label}
+                </span>
                 <span className="shrink-0">첨부 {r.attachmentCount}</span>
               </div>
             </Link>
@@ -157,8 +188,9 @@ export function FeedbackTable({
                 </td>
                 <td className="p-2">{FEEDBACK_TYPE_LABEL[r.type]}</td>
                 <td className="p-2">{FEEDBACK_STATUS_LABEL[r.status]}</td>
-                <td className="truncate p-2 text-xs" title={r.email}>
-                  {r.email}
+                <td className="truncate p-2 text-xs" title={r.submitter.label}>
+                  {r.submitter.kind === 'agent' ? <AgentBadge /> : null}
+                  {r.submitter.label}
                 </td>
                 <td className="truncate p-2 text-xs" title={r.spaceName ?? ''}>
                   {r.spaceName ?? '—'}
@@ -186,11 +218,11 @@ export function FeedbackTable({
       </div>
       {pageCount > 1 ? (
         <div className="flex items-center justify-center gap-4 text-sm">
-          {page > 1 ? <Link href={href(type, status, page - 1)}>이전</Link> : null}
+          {page > 1 ? <Link href={href(type, status, source, page - 1)}>이전</Link> : null}
           <span className="text-muted-foreground">
             {page} / {pageCount}
           </span>
-          {page < pageCount ? <Link href={href(type, status, page + 1)}>다음</Link> : null}
+          {page < pageCount ? <Link href={href(type, status, source, page + 1)}>다음</Link> : null}
         </div>
       ) : null}
     </div>

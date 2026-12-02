@@ -286,6 +286,7 @@ export type SpaceAgentWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"SpaceAgent"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   tokens?: Prisma.AgentTokenListRelationFilter
+  feedbacks?: Prisma.UserFeedbackListRelationFilter
 }
 
 export type SpaceAgentOrderByWithRelationInput = {
@@ -306,6 +307,7 @@ export type SpaceAgentOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
   tokens?: Prisma.AgentTokenOrderByRelationAggregateInput
+  feedbacks?: Prisma.UserFeedbackOrderByRelationAggregateInput
 }
 
 export type SpaceAgentWhereUniqueInput = Prisma.AtLeast<{
@@ -330,6 +332,7 @@ export type SpaceAgentWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"SpaceAgent"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   tokens?: Prisma.AgentTokenListRelationFilter
+  feedbacks?: Prisma.UserFeedbackListRelationFilter
 }, "id" | "oauthClientId" | "spaceId_name">
 
 export type SpaceAgentOrderByWithAggregationInput = {
@@ -393,6 +396,7 @@ export type SpaceAgentCreateInput = {
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutAgentsInput
   tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
 }
 
 export type SpaceAgentUncheckedCreateInput = {
@@ -412,6 +416,7 @@ export type SpaceAgentUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
 }
 
 export type SpaceAgentUpdateInput = {
@@ -431,6 +436,7 @@ export type SpaceAgentUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutAgentsNestedInput
   tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
 }
 
 export type SpaceAgentUncheckedUpdateInput = {
@@ -450,6 +456,7 @@ export type SpaceAgentUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
 }
 
 export type SpaceAgentCreateManyInput = {
@@ -589,6 +596,11 @@ export type SpaceAgentScalarRelationFilter = {
   isNot?: Prisma.SpaceAgentWhereInput
 }
 
+export type SpaceAgentNullableScalarRelationFilter = {
+  is?: Prisma.SpaceAgentWhereInput | null
+  isNot?: Prisma.SpaceAgentWhereInput | null
+}
+
 export type SpaceAgentCreateNestedManyWithoutSpaceInput = {
   create?: Prisma.XOR<Prisma.SpaceAgentCreateWithoutSpaceInput, Prisma.SpaceAgentUncheckedCreateWithoutSpaceInput> | Prisma.SpaceAgentCreateWithoutSpaceInput[] | Prisma.SpaceAgentUncheckedCreateWithoutSpaceInput[]
   connectOrCreate?: Prisma.SpaceAgentCreateOrConnectWithoutSpaceInput | Prisma.SpaceAgentCreateOrConnectWithoutSpaceInput[]
@@ -663,6 +675,22 @@ export type SpaceAgentUpdateOneRequiredWithoutTokensNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceAgentUpdateToOneWithWhereWithoutTokensInput, Prisma.SpaceAgentUpdateWithoutTokensInput>, Prisma.SpaceAgentUncheckedUpdateWithoutTokensInput>
 }
 
+export type SpaceAgentCreateNestedOneWithoutFeedbacksInput = {
+  create?: Prisma.XOR<Prisma.SpaceAgentCreateWithoutFeedbacksInput, Prisma.SpaceAgentUncheckedCreateWithoutFeedbacksInput>
+  connectOrCreate?: Prisma.SpaceAgentCreateOrConnectWithoutFeedbacksInput
+  connect?: Prisma.SpaceAgentWhereUniqueInput
+}
+
+export type SpaceAgentUpdateOneWithoutFeedbacksNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceAgentCreateWithoutFeedbacksInput, Prisma.SpaceAgentUncheckedCreateWithoutFeedbacksInput>
+  connectOrCreate?: Prisma.SpaceAgentCreateOrConnectWithoutFeedbacksInput
+  upsert?: Prisma.SpaceAgentUpsertWithoutFeedbacksInput
+  disconnect?: Prisma.SpaceAgentWhereInput | boolean
+  delete?: Prisma.SpaceAgentWhereInput | boolean
+  connect?: Prisma.SpaceAgentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceAgentUpdateToOneWithWhereWithoutFeedbacksInput, Prisma.SpaceAgentUpdateWithoutFeedbacksInput>, Prisma.SpaceAgentUncheckedUpdateWithoutFeedbacksInput>
+}
+
 export type SpaceAgentCreateWithoutSpaceInput = {
   id?: string
   name: string
@@ -679,6 +707,7 @@ export type SpaceAgentCreateWithoutSpaceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
 }
 
 export type SpaceAgentUncheckedCreateWithoutSpaceInput = {
@@ -697,6 +726,7 @@ export type SpaceAgentUncheckedCreateWithoutSpaceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
 }
 
 export type SpaceAgentCreateOrConnectWithoutSpaceInput = {
@@ -762,6 +792,7 @@ export type SpaceAgentCreateWithoutTokensInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutAgentsInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
 }
 
 export type SpaceAgentUncheckedCreateWithoutTokensInput = {
@@ -780,6 +811,7 @@ export type SpaceAgentUncheckedCreateWithoutTokensInput = {
   scopesVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
 }
 
 export type SpaceAgentCreateOrConnectWithoutTokensInput = {
@@ -814,6 +846,7 @@ export type SpaceAgentUpdateWithoutTokensInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutAgentsNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
 }
 
 export type SpaceAgentUncheckedUpdateWithoutTokensInput = {
@@ -832,6 +865,99 @@ export type SpaceAgentUncheckedUpdateWithoutTokensInput = {
   scopesVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
+}
+
+export type SpaceAgentCreateWithoutFeedbacksInput = {
+  id?: string
+  name: string
+  kind: string
+  scopes?: Prisma.SpaceAgentCreatescopesInput | string[]
+  status?: string
+  oauthClientId?: string | null
+  autoExecuteDrafts?: boolean
+  autoExecuteEnabledById?: string | null
+  autoExecuteEnabledAt?: Date | string | null
+  scopesBackup?: Prisma.SpaceAgentCreatescopesBackupInput | string[]
+  writeGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  scopesVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutAgentsInput
+  tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
+}
+
+export type SpaceAgentUncheckedCreateWithoutFeedbacksInput = {
+  id?: string
+  spaceId: string
+  name: string
+  kind: string
+  scopes?: Prisma.SpaceAgentCreatescopesInput | string[]
+  status?: string
+  oauthClientId?: string | null
+  autoExecuteDrafts?: boolean
+  autoExecuteEnabledById?: string | null
+  autoExecuteEnabledAt?: Date | string | null
+  scopesBackup?: Prisma.SpaceAgentCreatescopesBackupInput | string[]
+  writeGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  scopesVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
+}
+
+export type SpaceAgentCreateOrConnectWithoutFeedbacksInput = {
+  where: Prisma.SpaceAgentWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceAgentCreateWithoutFeedbacksInput, Prisma.SpaceAgentUncheckedCreateWithoutFeedbacksInput>
+}
+
+export type SpaceAgentUpsertWithoutFeedbacksInput = {
+  update: Prisma.XOR<Prisma.SpaceAgentUpdateWithoutFeedbacksInput, Prisma.SpaceAgentUncheckedUpdateWithoutFeedbacksInput>
+  create: Prisma.XOR<Prisma.SpaceAgentCreateWithoutFeedbacksInput, Prisma.SpaceAgentUncheckedCreateWithoutFeedbacksInput>
+  where?: Prisma.SpaceAgentWhereInput
+}
+
+export type SpaceAgentUpdateToOneWithWhereWithoutFeedbacksInput = {
+  where?: Prisma.SpaceAgentWhereInput
+  data: Prisma.XOR<Prisma.SpaceAgentUpdateWithoutFeedbacksInput, Prisma.SpaceAgentUncheckedUpdateWithoutFeedbacksInput>
+}
+
+export type SpaceAgentUpdateWithoutFeedbacksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  scopes?: Prisma.SpaceAgentUpdatescopesInput | string[]
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  oauthClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecuteDrafts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoExecuteEnabledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecuteEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scopesBackup?: Prisma.SpaceAgentUpdatescopesBackupInput | string[]
+  writeGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  scopesVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutAgentsNestedInput
+  tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
+}
+
+export type SpaceAgentUncheckedUpdateWithoutFeedbacksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  scopes?: Prisma.SpaceAgentUpdatescopesInput | string[]
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  oauthClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecuteDrafts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoExecuteEnabledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecuteEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scopesBackup?: Prisma.SpaceAgentUpdatescopesBackupInput | string[]
+  writeGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  scopesVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
 }
 
 export type SpaceAgentCreateManySpaceInput = {
@@ -867,6 +993,7 @@ export type SpaceAgentUpdateWithoutSpaceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
 }
 
 export type SpaceAgentUncheckedUpdateWithoutSpaceInput = {
@@ -885,6 +1012,7 @@ export type SpaceAgentUncheckedUpdateWithoutSpaceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
 }
 
 export type SpaceAgentUncheckedUpdateManyWithoutSpaceInput = {
@@ -911,10 +1039,12 @@ export type SpaceAgentUncheckedUpdateManyWithoutSpaceInput = {
 
 export type SpaceAgentCountOutputType = {
   tokens: number
+  feedbacks: number
 }
 
 export type SpaceAgentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tokens?: boolean | SpaceAgentCountOutputTypeCountTokensArgs
+  feedbacks?: boolean | SpaceAgentCountOutputTypeCountFeedbacksArgs
 }
 
 /**
@@ -932,6 +1062,13 @@ export type SpaceAgentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.E
  */
 export type SpaceAgentCountOutputTypeCountTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AgentTokenWhereInput
+}
+
+/**
+ * SpaceAgentCountOutputType without action
+ */
+export type SpaceAgentCountOutputTypeCountFeedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserFeedbackWhereInput
 }
 
 
@@ -953,6 +1090,7 @@ export type SpaceAgentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   tokens?: boolean | Prisma.SpaceAgent$tokensArgs<ExtArgs>
+  feedbacks?: boolean | Prisma.SpaceAgent$feedbacksArgs<ExtArgs>
   _count?: boolean | Prisma.SpaceAgentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["spaceAgent"]>
 
@@ -1016,6 +1154,7 @@ export type SpaceAgentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type SpaceAgentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   tokens?: boolean | Prisma.SpaceAgent$tokensArgs<ExtArgs>
+  feedbacks?: boolean | Prisma.SpaceAgent$feedbacksArgs<ExtArgs>
   _count?: boolean | Prisma.SpaceAgentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SpaceAgentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1030,6 +1169,7 @@ export type $SpaceAgentPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     space: Prisma.$SpacePayload<ExtArgs>
     tokens: Prisma.$AgentTokenPayload<ExtArgs>[]
+    feedbacks: Prisma.$UserFeedbackPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1443,6 +1583,7 @@ export interface Prisma__SpaceAgentClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   space<T extends Prisma.SpaceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceDefaultArgs<ExtArgs>>): Prisma.Prisma__SpaceClient<runtime.Types.Result.GetResult<Prisma.$SpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   tokens<T extends Prisma.SpaceAgent$tokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceAgent$tokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  feedbacks<T extends Prisma.SpaceAgent$feedbacksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceAgent$feedbacksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserFeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1904,6 +2045,30 @@ export type SpaceAgent$tokensArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.AgentTokenScalarFieldEnum | Prisma.AgentTokenScalarFieldEnum[]
+}
+
+/**
+ * SpaceAgent.feedbacks
+ */
+export type SpaceAgent$feedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserFeedback
+   */
+  select?: Prisma.UserFeedbackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserFeedback
+   */
+  omit?: Prisma.UserFeedbackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserFeedbackInclude<ExtArgs> | null
+  where?: Prisma.UserFeedbackWhereInput
+  orderBy?: Prisma.UserFeedbackOrderByWithRelationInput | Prisma.UserFeedbackOrderByWithRelationInput[]
+  cursor?: Prisma.UserFeedbackWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserFeedbackScalarFieldEnum | Prisma.UserFeedbackScalarFieldEnum[]
 }
 
 /**
