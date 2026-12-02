@@ -141,8 +141,20 @@ describe('FAQ 답변', () => {
     expect(lockSql[0]).toContain('inquiry-chat-faq:s1')
     expect(state.logs[0]).toMatchObject({ kind: 'FAQ', formId: 'f1' })
   })
-  test('promise true → intake promise', async () => {
+  test('promise true 여도 근거·서버 검사를 모두 통과하면 answer', async () => {
     model({ promise: true })
+    expect(await ask('샘플 되나요?')).toMatchObject({ ok: true, kind: 'answer' })
+  })
+  test('promise true + 인용이 FAQ 에 없음 → intake promise', async () => {
+    model({ promise: true, quotes: ['FAQ에 없는 문장이에요.'] })
+    expect(await ask('샘플 되나요?')).toEqual(intakeOf('promise'))
+  })
+  test('promise true + 답변에 약속 키워드(납기) → intake promise', async () => {
+    model({ promise: true, answer: '납기는 신청하시면 보내드려요.' })
+    expect(await ask('샘플 되나요?')).toEqual(intakeOf('promise'))
+  })
+  test('promise true + 낮은 확신 → intake promise', async () => {
+    model({ promise: true, confidence: 0.3 })
     expect(await ask('샘플 되나요?')).toEqual(intakeOf('promise'))
   })
   test('quotes가 공개 항목에 없는 문장 → intake policy', async () => {
