@@ -77,3 +77,25 @@ test('비운영자는 DB 에 권한 값이 있어도 404', async () => {
   const r = await requireAdminPermission('USERS')
   expect(!r.ok && r.response.status).toBe(404)
 })
+
+test('로그인한 비운영자 → signedInEmail 포함 404', async () => {
+  ;(getUser as jest.Mock).mockResolvedValue({ id: 'u', email: 'u@x.com' })
+  db('USER', [])
+  const r = await requireAdminPermission('USERS')
+  expect(!r.ok && r.reason === 'NOT_OPERATOR' && r.signedInEmail).toBe('u@x.com')
+  expect(!r.ok && r.response.status).toBe(404)
+})
+
+test('미로그인 → signedInEmail 없음', async () => {
+  ;(getUser as jest.Mock).mockResolvedValue(null)
+  const r = await requireAdminPermission('USERS')
+  expect(!r.ok && r.reason === 'NOT_OPERATOR' && r.signedInEmail).toBeUndefined()
+})
+
+test('OPERATOR 권한 없음 → signedInEmail 없음', async () => {
+  db('OPERATOR', ['BILLING'])
+  aal('aal2', 60)
+  const r = await requireAdminPermission('USERS')
+  expect(!r.ok && r.reason === 'NOT_OPERATOR' && r.signedInEmail).toBeUndefined()
+  expect(!r.ok && r.response.status).toBe(404)
+})
