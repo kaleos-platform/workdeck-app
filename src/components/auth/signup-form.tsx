@@ -29,6 +29,8 @@ import {
 } from '@/components/ui/form'
 
 interface SignupFormProps {
+  /** verified: 도입 신청 가입 링크(v2) — 인증 메일 없이 바로 가입. email: 기존 인증 메일 흐름 */
+  mode?: 'verified' | 'email'
   redirectTo?: string | null
   email?: string
   leadToken?: string
@@ -38,6 +40,7 @@ interface SignupFormProps {
 }
 
 export function SignupForm({
+  mode = 'email',
   redirectTo,
   email,
   leadToken,
@@ -62,7 +65,7 @@ export function SignupForm({
     },
   })
 
-  async function onSubmit(data: SignupInput) {
+  async function signUpWithEmail(data: SignupInput) {
     setIsLoading(true)
 
     const result = await withAuthTimeout(
@@ -73,7 +76,6 @@ export function SignupForm({
           emailRedirectTo: emailConfirmRedirect(window.location.origin, nextPath),
           data: {
             name: data.name || '',
-            ...(leadToken && { lead_token: leadToken }),
             // 인증 메일 템플릿이 next={{ .Data.signup_next }} 로 쓴다. GoTrue 는 값을 인코딩하지 않아(2026-11-24 실메일 확인)
             // 경로의 ?·& 가 링크 파라미터를 깨뜨리므로 여기서 인코딩해 싣는다.
             signup_next: encodeURIComponent(sanitizeRedirectPath(redirectTo) ?? ''),
@@ -104,6 +106,60 @@ export function SignupForm({
       params.set('redirectTo', safeRedirect)
     }
     router.push(`/login?${params.toString()}`)
+  }
+
+  async function onSubmit(data: SignupInput) {
+    if (mode !== 'verified' || !leadToken) return signUpWithEmail(data)
+    setIsLoading(true)
+    let res: Response | null = null
+    try {
+      res = await fetch('/api/auth/lead-signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: leadToken,
+          password: data.password,
+          confirmPassword: data.confirmPassword,
+          ...(data.name && { name: data.name }),
+        }),
+      })
+    } catch {
+      // 네트워크 오류 — 아래에서 안내
+    }
+    const result = res ? ((await res.json().catch(() => null)) as { code?: string } | null) : null
+    if (res?.ok) {
+      const login = await withAuthTimeout(
+        supabase.auth.signInWithPassword({ email: data.email, password: data.password })
+      )
+      if (!login || login.error) {
+        toast.error('가입은 완료됐습니다. 로그인해 주세요.')
+        const loginRedirect = sanitizeRedirectPath(redirectTo)
+        router.push(
+          `/login${loginRedirect ? `?redirectTo=${encodeURIComponent(loginRedirect)}` : ''}`
+        )
+        return
+      }
+      const safeRedirect = sanitizeRedirectPath(redirectTo)
+      router.push(
+        `/workspace-setup${safeRedirect ? `?redirectTo=${encodeURIComponent(safeRedirect)}` : ''}`
+      )
+      router.refresh()
+      return
+    }
+    const code = result?.code
+    if (code === 'NEEDS_EMAIL_CONFIRM' || code === 'DISABLED') return signUpWithEmail(data)
+    if (code === 'ALREADY_JOINED' || code === 'EXPIRED' || code === 'INVALID') {
+      router.refresh()
+    } else if (code === 'INVALID_INPUT') {
+      toast.error('입력한 내용을 확인해 주세요.')
+    } else if (code === 'WEAK_PASSWORD') {
+      toast.error('비밀번호가 너무 쉽습니다. 다른 비밀번호를 입력해 주세요.')
+    } else if (res?.status === 429) {
+      toast.error('요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.')
+    } else {
+      toast.error('가입에 실패했습니다. 잠시 후 다시 시도해 주세요.')
+    }
+    setIsLoading(false)
   }
 
   async function handleGoogleSignup() {
@@ -253,9 +309,18 @@ export function SignupForm({
                 />
 
                 <Button type="submit" className="w-full" disabled={isAnyLoading} size="lg">
-                  {isLoading ? '회원가입 중...' : '회원가입'}
+                  {isLoading
+                    ? '회원가입 중...'
+                    : mode === 'verified'
+                      ? '가입하고 바로 시작'
+                      : '회원가입'}
                 </Button>
               </fieldset>
+              {mode === 'verified' ? (
+                <p className="text-center text-xs text-muted-foreground">
+                  가입하면 바로 로그인되고, 작업 공간 이름을 정한 뒤 시작합니다.
+                </p>
+              ) : null}
             </form>
           </Form>
         </>
@@ -283,5 +348,48 @@ export function SignupAccountSwitch({ loginHref }: { loginHref: string }) {
     <Button type="button" variant="link" disabled={loading} onClick={switchAccount}>
       {loading ? '로그아웃 중...' : '다른 계정으로 로그인'}
     </Button>
+  )
+}
+
+/** 만료된 가입 링크(v2) — 새 링크를 신청 메일로 받는다. 결과와 무관하게 같은 문구를 보여 준다. */
+export function LeadLinkExpired({ token }: { token: string }) {
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
+  async function resend() {
+    setState('sending')
+    try {
+      await fetch('/api/auth/lead-signup/resend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+      })
+    } catch {
+      // 같은 문구로 안내한다
+    }
+    setState('sent')
+  }
+  return (
+    <div className="space-y-3 rounded-md border bg-muted/40 p-4 text-sm">
+      <p className="font-medium">가입 링크가 만료되었습니다</p>
+      {state === 'sent' ? (
+        <p role="status" className="text-muted-foreground">
+          메일을 보냈습니다. 받은편지함을 확인해 주세요.
+        </p>
+      ) : (
+        <>
+          <p className="text-muted-foreground">
+            도입 문의한 메일로 새 가입 링크를 받을 수 있습니다.
+          </p>
+          <Button
+            type="button"
+            className="w-full"
+            size="lg"
+            disabled={state === 'sending'}
+            onClick={resend}
+          >
+            {state === 'sending' ? '보내는 중...' : '새 가입 링크 메일로 받기'}
+          </Button>
+        </>
+      )}
+    </div>
   )
 }

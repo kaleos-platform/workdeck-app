@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import type { ErrorEvent } from '@sentry/nextjs'
-import { scrubBreadcrumb, scrubEvent, scrubText } from '../scrub'
+import { scrubBreadcrumb, scrubEvent, scrubText, scrubTransaction } from '../scrub'
 
 const ev = (e: Record<string, unknown>) => e as unknown as ErrorEvent
 
@@ -109,4 +109,45 @@ test('JSON 값·따옴표 안 한글·주소형 한글 가림, 코드 문구는 
     '주소 [redacted] [redacted] 조회 실패'
   )
   expect(scrubText('업로드 처리 중 오류가 발생했습니다')).toBe('업로드 처리 중 오류가 발생했습니다')
+})
+
+test('가입 링크 토큰(?lead=)은 메시지·브레드크럼·트랜잭션 URL 에서 지운다', () => {
+  const token = 'cl9abc.1767225600.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+  expect(scrubText(`GET /signup?lead=${token}&redirectTo=%2Fmy-deck 실패`)).not.toContain('cl9abc')
+  expect(
+    scrubEvent(
+      ev({
+        request: { url: `https://x/signup?lead=${token}` },
+        message: `at /signup?lead=${token}`,
+      })
+    )
+  ).toEqual(expect.objectContaining({ message: expect.not.stringContaining('cl9abc') }))
+  expect(
+    scrubEvent(ev({ request: { url: `https://x/signup?lead=${token}` } })).request
+  ).toBeUndefined()
+  const tx = scrubTransaction({
+    request: { url: `https://x/signup?lead=${token}&a=1`, query_string: `lead=${token}` },
+    spans: [{ data: { 'http.url': `/signup?lead=${token}`, n: 1 } }],
+  })
+  const dump = JSON.stringify(tx)
+  expect(dump).not.toContain('cl9abc')
+  expect(tx.request.url).toContain('lead=[redacted]&a=1')
+  expect(tx.spans[0].data.n).toBe(1)
+})
+
+test('Next.js request_path 의 쿼리와 트랜잭션 trace.data·span.description 의 토큰을 지운다', () => {
+  const token = 'cl9abc.1767225600.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+  const out = scrubEvent(
+    ev({ contexts: { nextjs: { request_path: `/signup?lead=${token}&x=1` }, os: { name: 'mac' } } })
+  )
+  expect(out.contexts!.nextjs).toEqual({ request_path: '/signup' })
+  expect(out.contexts!.os).toEqual({ name: 'mac' })
+  const tx = scrubTransaction({
+    contexts: { trace: { data: { 'url.full': `https://x/signup?lead=${token}&a=1`, n: 1 } } },
+    spans: [{ description: `GET /signup?lead=${token}`, data: {} }],
+  })
+  expect(JSON.stringify(tx)).not.toContain('cl9abc')
+  expect(tx.contexts.trace.data['url.full']).toContain('lead=[redacted]&a=1')
+  expect(tx.contexts.trace.data.n).toBe(1)
+  expect(tx.spans[0].description).toBe('GET /signup?lead=[redacted]')
 })

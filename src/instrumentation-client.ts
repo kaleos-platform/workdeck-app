@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/nextjs'
 import { createClient } from '@/lib/supabase/client'
-import { IGNORE_ERRORS, scrubBreadcrumb, scrubEvent } from '@/lib/sentry/scrub'
+import { IGNORE_ERRORS, scrubBreadcrumb, scrubEvent, scrubTransaction } from '@/lib/sentry/scrub'
 
 // 브라우저엔 VERCEL_ENV 가 없다 — next.config 가 노출하는 NEXT_PUBLIC_VERCEL_ENV 사용
 const sentryEnvironment =
@@ -16,6 +16,7 @@ Sentry.init({
   debug: false,
   sendDefaultPii: false,
   beforeSend: scrubEvent,
+  beforeSendTransaction: scrubTransaction,
   beforeBreadcrumb: scrubBreadcrumb,
   ignoreErrors: IGNORE_ERRORS,
   replaysOnErrorSampleRate: 1.0,
