@@ -4,6 +4,7 @@ import { feedbackStorageUsedBytes } from '@/lib/feedback/usage'
 import { prisma } from '@/lib/prisma'
 import { FeedbackTable } from '@/components/admin/feedback-table'
 import { FEEDBACK_STATUSES, FEEDBACK_TYPES, storageCapBytes } from '@/lib/feedback/policy'
+import { submitterOf } from '@/lib/feedback/submitter'
 import type { UserFeedbackStatus } from '@/generated/prisma/enums'
 
 const PAGE_SIZE = 50
@@ -11,7 +12,7 @@ const PAGE_SIZE = 50
 export default async function AdminFeedbackPage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string; status?: string; page?: string }>
+  searchParams: Promise<{ type?: string; status?: string; source?: string; page?: string }>
 }) {
   const auth = await requireAdminPermission('FEEDBACK')
   if (!auth.ok) notFound()
@@ -19,7 +20,13 @@ export default async function AdminFeedbackPage({
   const sp = await searchParams
   const type = FEEDBACK_TYPES.find((t) => t === sp.type)
   const status = FEEDBACK_STATUSES.find((s) => s === sp.status)
-  const where = { type, status }
+  const source = sp.source === 'user' || sp.source === 'agent' ? sp.source : ''
+  const where = {
+    type,
+    status,
+    ...(source === 'agent' ? { agentLabel: { not: null } } : {}),
+    ...(source === 'user' ? { agentLabel: null } : {}),
+  }
   const total = await prisma.userFeedback.count({ where })
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const page = Math.min(pageCount, Math.max(1, Number.parseInt(sp.page ?? '1', 10) || 1))
@@ -36,6 +43,7 @@ export default async function AdminFeedbackPage({
         type: true,
         status: true,
         body: true,
+        agentLabel: true,
         user: { select: { email: true } },
         space: { select: { name: true } },
         _count: { select: { attachments: { where: { deletedAt: null } } } },
@@ -63,7 +71,7 @@ export default async function AdminFeedbackPage({
           type: r.type,
           status: r.status,
           body: r.body.slice(0, 200),
-          email: r.user.email,
+          submitter: submitterOf(r.agentLabel, r.user?.email),
           spaceName: r.space?.name ?? null,
           attachmentCount: r._count.attachments,
         }))}
@@ -74,6 +82,7 @@ export default async function AdminFeedbackPage({
         }}
         type={type ?? ''}
         status={status ?? ''}
+        source={source}
         page={page}
         pageCount={pageCount}
       />

@@ -24,6 +24,8 @@ export const SCOPES = [
   'hiring:read',
   'hiring:write',
   'inquiry:write',
+  // Workdeck 의견 접수(배포 2 도구). 업무 쓰기가 아니라 slack_post 자격에서 제외한다.
+  'feedback:write',
 ] as const
 
 /** 폐지된 scope — 저장값에서는 조용히 제거하고, 새 입력으로는 거부한다(2026-11-20). */
@@ -34,9 +36,9 @@ export const LEGACY_SCOPES: readonly string[] = [
   'browser:write',
 ]
 
-/** 업무 쓰기 scope(`*:write`, 비밀값 제외). 바로 실행·slack_post 권한의 기준. */
+/** 업무 쓰기 scope(`*:write`, 비밀값·의견 접수 제외). 바로 실행·slack_post 권한의 기준. */
 export function isDeckWriteScope(scope: string): boolean {
-  return scope.endsWith(':write') && !scope.startsWith('secret:')
+  return scope.endsWith(':write') && !scope.startsWith('secret:') && scope !== 'feedback:write'
 }
 
 export type Scope = (typeof SCOPES)[number]
