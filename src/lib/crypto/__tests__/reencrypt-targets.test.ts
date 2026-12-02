@@ -34,6 +34,7 @@ test('모델별 purpose 고정', () => {
     DelOrder: 'pii',
     HiringPosting: 'pii',
     MarketingLead: 'pii',
+    OpeningMigrationJob: 'pii',
     HiringApplication: 'pii',
     HiringMigrationRecord: 'pii',
     HiringBlacklist: 'pii',
