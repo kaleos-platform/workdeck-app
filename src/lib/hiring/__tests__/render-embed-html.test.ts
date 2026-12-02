@@ -330,3 +330,26 @@ it.each(['text', 'button', 'image'])(
     }
   }
 )
+
+describe('외부 공고 HTML 래퍼', () => {
+  it('마지막 블록 margin 이 밖으로 새지 않도록 flow-root·하단 여백을 둔다', () => {
+    const { html } = renderPostingEmbed({
+      origin: 'https://workdeck.test',
+      posting: {
+        uuid: 'test',
+        positions: [],
+        contents: [
+          {
+            contentType: 'button',
+            imagePath: null,
+            data: { title: '간편 지원하기', linkType: 'form' },
+          },
+        ],
+      },
+    })
+    const root = new DOMParser().parseFromString(html, 'text/html').body
+      .firstElementChild as HTMLElement
+    expect(root.style.display).toBe('flow-root')
+    expect(root.style.paddingBottom).toBe('32px')
+  })
+})

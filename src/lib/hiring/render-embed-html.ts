@@ -276,7 +276,9 @@ export function renderPostingEmbed({ posting, origin }: EmbedParams): {
       severity: 'error',
       message: '복사할 공고 내용이 없습니다. 내용을 작성하고 저장하세요.',
     })
-  const html = `<div style="max-width:640px;margin:0 auto;font-family:system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;line-height:1.6;color:#18181b;font-size:15px">${parts.join('')}</div>`
+  // flow-root 로 마지막 블록의 margin 이 래퍼 밖으로 새지 않게 하고, 하단 여유를 둔다 —
+  // 외부 채용 사이트가 붙여 넣은 HTML 높이를 짧게 재서 맨 아래 버튼이 잘리던 문제 방지.
+  const html = `<div style="display:flow-root;padding-bottom:32px;max-width:640px;margin:0 auto;font-family:system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;line-height:1.6;color:#18181b;font-size:15px">${parts.join('')}</div>`
   return { html, issues, usesFormLink }
 }
 
