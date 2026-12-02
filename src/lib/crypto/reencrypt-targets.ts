@@ -68,6 +68,11 @@ export const REENCRYPT_TARGETS: ReadonlyArray<{
   },
   { model: 'HiringBlacklist', purpose: 'pii', pairs: [['phoneEnc', 'phoneIv']] },
   {
+    model: 'OpeningMigrationJob',
+    purpose: 'pii',
+    pairs: [['contactHitsEnc', 'contactHitsIv']],
+  },
+  {
     model: 'InquiryConversation',
     purpose: 'pii',
     pairs: [
