@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { buildAppUrl } from '@/lib/domain'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -29,6 +29,14 @@ import { leadInviteSchema } from '@/lib/validations/lead-invite'
 
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 import {
   Select,
   SelectContent,
@@ -187,10 +195,13 @@ function LeadInviteDialog({ lead, runningDecks }: { lead: Lead; runningDecks: st
   )
 }
 
-function LeadRow({ lead, runningDecks }: { lead: Lead; runningDecks: string[] }) {
+// 표 행과 모바일 Sheet 가 같은 저장 로직(PATCH)을 쓴다.
+function useLeadEditor(lead: Lead) {
   const router = useRouter()
   const [memo, setMemo] = useState(lead.memo)
   const [saving, setSaving] = useState(false)
+  // 표 행과 모바일 행이 같은 lead 로 각각 상태를 가진다 — 한쪽 저장 후 서버 값으로 다시 맞춘다.
+  useEffect(() => setMemo(lead.memo), [lead.memo])
 
   async function save(patch: { status?: Status; memo?: string }) {
     setSaving(true)
@@ -209,6 +220,12 @@ function LeadRow({ lead, runningDecks }: { lead: Lead; runningDecks: string[] })
       setSaving(false)
     }
   }
+
+  return { memo, setMemo, saving, save }
+}
+
+function LeadRow({ lead, runningDecks }: { lead: Lead; runningDecks: string[] }) {
+  const { memo, setMemo, saving, save } = useLeadEditor(lead)
 
   return (
     <tr className="border-b align-top">
@@ -293,13 +310,7 @@ function LeadRow({ lead, runningDecks }: { lead: Lead; runningDecks: string[] })
         </Button>
       </td>
       <td className="p-2">
-        {!lead.hasLink && lead.status !== 'DROPPED' ? (
-          <p className="text-xs text-muted-foreground">준비중 업무 · 가입 링크 없음</p>
-        ) : lead.joinedAt && lead.status !== 'DROPPED' ? (
-          <p className="text-xs text-muted-foreground">이미 가입 · 가입 링크 없음</p>
-        ) : (
-          <LeadInviteDialog lead={lead} runningDecks={runningDecks} />
-        )}
+        <LeadInviteSlot lead={lead} runningDecks={runningDecks} />
         {lead.invitedAt ? (
           <p className="mt-1 text-xs text-muted-foreground">
             마지막 발송
@@ -309,6 +320,124 @@ function LeadRow({ lead, runningDecks }: { lead: Lead; runningDecks: string[] })
         ) : null}
       </td>
     </tr>
+  )
+}
+
+function LeadInviteSlot({ lead, runningDecks }: { lead: Lead; runningDecks: string[] }) {
+  return !lead.hasLink && lead.status !== 'DROPPED' ? (
+    <p className="text-xs text-muted-foreground">준비중 업무 · 가입 링크 없음</p>
+  ) : lead.joinedAt && lead.status !== 'DROPPED' ? (
+    <p className="text-xs text-muted-foreground">이미 가입 · 가입 링크 없음</p>
+  ) : (
+    <LeadInviteDialog lead={lead} runningDecks={runningDecks} />
+  )
+}
+
+// 모바일(sm 미만) 행: 누르면 Sheet 에서 표 행과 같은 컨트롤을 쓴다.
+function LeadMobileRow({ lead, runningDecks }: { lead: Lead; runningDecks: string[] }) {
+  const { memo, setMemo, saving, save } = useLeadEditor(lead)
+  const deckName = DECK_META[lead.deck as keyof typeof DECK_META]?.name ?? lead.deck
+  return (
+    <li>
+      <Sheet>
+        <SheetTrigger asChild>
+          <button
+            type="button"
+            className="flex min-h-11 w-full flex-col gap-1 rounded-md border p-3 text-left text-sm"
+          >
+            <span className="font-medium">{lead.companyName}</span>
+            <span className="text-xs text-muted-foreground">
+              {deckName} · {employeeCountLabel(lead.employeeCount)}
+            </span>
+            <span className="text-xs">
+              {lead.name} · {STATUS_LABELS[lead.status]}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {new Date(lead.createdAt).toLocaleString('ko-KR')} ·{' '}
+              {lead.joinedAt
+                ? `가입함(${new Date(lead.joinedAt).toLocaleDateString('ko-KR')})`
+                : '미가입'}
+            </span>
+          </button>
+        </SheetTrigger>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader>
+            <SheetTitle>{lead.companyName}</SheetTitle>
+            <SheetDescription>
+              {deckName} · {employeeCountLabel(lead.employeeCount)}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="flex flex-col gap-4 px-4 pb-4 text-sm">
+            <div>
+              <div>
+                {lead.name} <span className="text-xs text-muted-foreground">{lead.position}</span>
+              </div>
+              <div className="text-xs">{lead.phone}</div>
+              <div className="text-xs break-all">{lead.email}</div>
+              {lead.applicationCount >= 2 ? (
+                <div className="mt-1 text-xs text-muted-foreground">
+                  같은 이메일 신청 {lead.applicationCount}회
+                </div>
+              ) : null}
+            </div>
+            <div className="text-xs">
+              <p className="text-muted-foreground">유입 경로</p>
+              <p className="break-all">{signupSourceLabel(lead.source)}</p>
+            </div>
+            <div className="flex flex-col gap-1">
+              <p className="text-xs text-muted-foreground">상태</p>
+              <Select
+                value={lead.status}
+                onValueChange={(v) => {
+                  void save({ status: v as Status })
+                }}
+              >
+                <SelectTrigger
+                  className="w-full data-[size=default]:h-11"
+                  disabled={saving}
+                  aria-label={`${lead.companyName} 상태`}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(STATUS_LABELS) as Status[]).map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {STATUS_LABELS[s]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <p className="text-xs text-muted-foreground">메모</p>
+              <Textarea
+                value={memo}
+                onChange={(e) => setMemo(e.target.value)}
+                rows={4}
+                maxLength={2000}
+                aria-label={`${lead.companyName} 메모`}
+              />
+              <Button
+                variant="outline"
+                className="h-11"
+                disabled={saving || memo === lead.memo}
+                onClick={() => save({ memo })}
+              >
+                메모 저장
+              </Button>
+            </div>
+            <div className="flex flex-col gap-1">
+              <LeadInviteSlot lead={lead} runningDecks={runningDecks} />
+              {lead.invitedAt ? (
+                <p className="text-xs text-muted-foreground">
+                  마지막 발송 {new Date(lead.invitedAt).toLocaleString('ko-KR')}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </li>
   )
 }
 
@@ -330,7 +459,10 @@ export function LeadsTable({
         value={status || ALL}
         onValueChange={(v) => router.push(v === ALL ? '/admin/leads' : `/admin/leads?status=${v}`)}
       >
-        <SelectTrigger className="w-36" aria-label="도입 신청 상태 필터">
+        <SelectTrigger
+          className="w-36 data-[size=default]:h-11 sm:data-[size=default]:h-9"
+          aria-label="도입 신청 상태 필터"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -342,7 +474,17 @@ export function LeadsTable({
           ))}
         </SelectContent>
       </Select>
-      <div className="overflow-x-auto">
+      <ul className="flex flex-col gap-2 sm:hidden">
+        {leads.map((l) => (
+          <LeadMobileRow key={l.id} lead={l} runningDecks={runningDecks} />
+        ))}
+        {leads.length === 0 ? (
+          <li className="rounded-md border p-4 text-center text-sm text-muted-foreground">
+            접수된 신청이 없습니다
+          </li>
+        ) : null}
+      </ul>
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full min-w-[1490px] table-fixed text-left">
           <thead className="border-b text-xs text-muted-foreground">
             <tr>

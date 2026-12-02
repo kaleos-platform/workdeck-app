@@ -1,0 +1,278 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "e1",
+   "x": 0,
+   "y": -30,
+   "text": "현재 — 도입 신청 390 (코드 기준, dev 데이터 없음)",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e2",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "e3",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 185,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "헤더 185px",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e4",
+   "x": 32,
+   "y": 217,
+   "width": 326,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "전체 상태 — Select",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e5",
+   "x": 32,
+   "y": 270,
+   "width": 326,
+   "height": 300,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "Table 8열 폭 합 ~1390px\n보이는 칸: 접수 · 회사(sticky)\n담당자·상태·메모·가입 링크는\n가로로 밀어야 보임 (326/1490)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e6",
+   "x": 32,
+   "y": 590,
+   "text": "오류 목록도 같은 문제: 7열 + 동작 열\n상세 Sheet 폭 w-3/4 = 292px",
+   "fontSize": 12,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "text",
+   "id": "e7",
+   "x": 460,
+   "y": -30,
+   "text": "A안 — 자주 쓰는 목록은 행 목록 (sm 미만)",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e8",
+   "x": 460,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "e9",
+   "x": 460,
+   "y": 0,
+   "width": 390,
+   "height": 56,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "≡ 운영 어드민 · 도입 신청",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e10",
+   "x": 476,
+   "y": 72,
+   "width": 358,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "① 상태 Select + 검색 Input 한 줄",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e11",
+   "x": 476,
+   "y": 124,
+   "width": 358,
+   "height": 100,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "② 행 목록 — 행 전체가 버튼\n주식회사 예시상사 · 김예시     [신규 Badge]\n유입 opening · 12/02 14:10\n[가입 링크 보내기] (동작 1개만, h-11)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e12",
+   "x": 476,
+   "y": 232,
+   "width": 358,
+   "height": 100,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "(주)샘플커머스 · 이샘플        [연락함 Badge]\n유입 workdeck.work · 12/01 09:30\n메모 한 줄 미리보기…",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e13",
+   "x": 476,
+   "y": 340,
+   "width": 358,
+   "height": 100,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "③ 오류 목록 행 예:\n[P1] TypeError: x is undefined\nworkdeck-app · 34회 · 2시간 전 · 처리 중",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e14",
+   "x": 476,
+   "y": 452,
+   "width": 358,
+   "height": 120,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "④ 행 누르면 상세 Sheet 전체 폭(w-full)\n메모 편집·상태 변경은 Sheet 안에서",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e15",
+   "x": 476,
+   "y": 590,
+   "text": "대상: 사용자·도입 신청·의견·오류 (4개)\n나머지 표는 B안 방식",
+   "fontSize": 12,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "text",
+   "id": "e16",
+   "x": 920,
+   "y": -30,
+   "text": "B안 — 표 유지 + 고정 열 정리",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e17",
+   "x": 920,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "e18",
+   "x": 920,
+   "y": 0,
+   "width": 390,
+   "height": 56,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "≡ 운영 어드민 · 도입 신청",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e19",
+   "x": 936,
+   "y": 72,
+   "width": 358,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "상태 Select",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e20",
+   "x": 936,
+   "y": 124,
+   "width": 358,
+   "height": 300,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑤ Table 가로 스크롤 유지\n식별 열 sticky + 불투명 배경 (§3.2)\n여백 p-4로 보이는 폭 326→358px\n스크롤 힌트: 오른쪽 그림자",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e21",
+   "x": 936,
+   "y": 440,
+   "text": "모든 표(14개 파일)에 같은 규칙만 적용\n새 행 목록 컴포넌트 없음",
+   "fontSize": 12,
+   "strokeColor": "#1f2937"
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

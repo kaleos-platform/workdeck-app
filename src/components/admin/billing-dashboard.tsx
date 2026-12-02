@@ -191,7 +191,9 @@ export function BillingDashboard() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>이름</TableHead>
+                <TableHead className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-card">
+                  이름
+                </TableHead>
                 <TableHead>공개</TableHead>
                 <TableHead>과금 모드</TableHead>
                 <TableHead>월 공급가</TableHead>
@@ -201,7 +203,7 @@ export function BillingDashboard() {
             <TableBody>
               {data.products.map((p) => (
                 <TableRow key={p.id}>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-medium max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-card">
                     {p.name}
                     <span className="ml-2 text-xs text-muted-foreground">{p.id}</span>
                   </TableCell>
@@ -269,7 +271,9 @@ export function BillingDashboard() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Space</TableHead>
+                <TableHead className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-card">
+                  Space
+                </TableHead>
                 <TableHead>주문번호</TableHead>
                 <TableHead>금액</TableHead>
                 <TableHead>상태</TableHead>
@@ -281,7 +285,9 @@ export function BillingDashboard() {
             <TableBody>
               {data.recentCharges.map((c) => (
                 <TableRow key={c.id}>
-                  <TableCell>{c.space.name}</TableCell>
+                  <TableCell className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-card">
+                    {c.space.name}
+                  </TableCell>
                   <TableCell className="font-mono text-xs">{c.orderId}</TableCell>
                   <TableCell>{formatKrw(c.amount)}</TableCell>
                   <TableCell>{c.status}</TableCell>

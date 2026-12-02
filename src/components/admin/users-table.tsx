@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { signupSourceLabel, type SignupSource } from '@/lib/marketing/signup-source'
 import { Input } from '@/components/ui/input'
@@ -192,18 +193,23 @@ export function UsersTable() {
       <div className="flex flex-wrap gap-2">
         <Input
           placeholder="이메일 또는 이름으로 검색"
+          aria-label="이메일 또는 이름으로 검색"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          className="max-w-sm"
+          className="h-11 max-w-sm sm:h-9"
         />
         <Input
           placeholder="가입 경로 (utm_source, 예: opening)"
+          aria-label="가입 경로"
           value={source}
           onChange={(e) => setSource(e.target.value)}
-          className="max-w-xs"
+          className="h-11 max-w-xs sm:h-9"
         />
         <Select value={role} onValueChange={setRole}>
-          <SelectTrigger className="w-32">
+          <SelectTrigger
+            className="w-32 data-[size=default]:h-11 sm:data-[size=default]:h-9"
+            aria-label="권한 필터"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -215,7 +221,10 @@ export function UsersTable() {
           </SelectContent>
         </Select>
         <Select value={spaces} onValueChange={setSpaces}>
-          <SelectTrigger className="w-36">
+          <SelectTrigger
+            className="w-36 data-[size=default]:h-11 sm:data-[size=default]:h-9"
+            aria-label="Space 소속 필터"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -225,7 +234,10 @@ export function UsersTable() {
           </SelectContent>
         </Select>
         <Select value={mfa} onValueChange={setMfa}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger
+            className="w-40 data-[size=default]:h-11 sm:data-[size=default]:h-9"
+            aria-label="2단계 인증 필터"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -236,7 +248,80 @@ export function UsersTable() {
         </Select>
       </div>
 
-      <div className="rounded-md border">
+      <div className="flex gap-2 sm:hidden">
+        <Select
+          value={sort}
+          onValueChange={(v) => {
+            setSort(v as SortKey)
+            // 헤더 정렬과 같은 기본 방향
+            setDir(v === 'createdAt' || v === 'spaces' ? 'desc' : 'asc')
+          }}
+        >
+          <SelectTrigger className="flex-1 data-[size=default]:h-11" aria-label="정렬 기준">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="createdAt">가입일</SelectItem>
+            <SelectItem value="email">이메일</SelectItem>
+            <SelectItem value="name">이름</SelectItem>
+            <SelectItem value="spaces">소속</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={dir} onValueChange={(v) => setDir(v as SortDir)}>
+          <SelectTrigger className="w-32 data-[size=default]:h-11" aria-label="정렬 방향">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="asc">오름차순</SelectItem>
+            <SelectItem value="desc">내림차순</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <ul className="flex flex-col gap-2 sm:hidden">
+        {users.length === 0 && !loading && (
+          <li className="rounded-md border p-4 text-center text-sm text-muted-foreground">
+            결과가 없습니다
+          </li>
+        )}
+        {users.map((u) => (
+          <li key={u.id}>
+            <Link
+              href={`/admin/users/${u.id}`}
+              className="flex min-h-11 flex-col gap-1 rounded-md border p-3 text-sm"
+            >
+              <span className="font-medium break-all">{u.email}</span>
+              <span className="text-muted-foreground">{u.name ?? '-'}</span>
+              {u.spaceMemberships.length > 0 ? (
+                <span className="flex flex-col">
+                  {u.spaceMemberships.map((m) => (
+                    <span key={m.spaceId} className="truncate">
+                      {m.spaceName} · {ROLE_LABEL[m.role] ?? m.role}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <span className="text-muted-foreground">소속 없음</span>
+              )}
+              <span className="text-xs text-muted-foreground">
+                {u.isOperator && <span className="font-medium text-foreground">운영자 · </span>}
+                가입 경로 {signupSourceLabel(u.signupSource)} ·{' '}
+                {new Date(u.createdAt).toLocaleDateString('ko-KR')}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                2단계 인증{' '}
+                {u.isOperator || u.mfaRequired
+                  ? `필수 · ${
+                      u.totpEnrolled === null ? '—' : u.totpEnrolled ? '인증 앱 등록' : '미등록'
+                    }`
+                  : '꺼짐'}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden rounded-md border sm:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -305,7 +390,12 @@ export function UsersTable() {
       </div>
 
       {nextOffset !== null && (
-        <Button variant="outline" onClick={loadMore} disabled={loadingMore} className="self-center">
+        <Button
+          variant="outline"
+          onClick={loadMore}
+          disabled={loadingMore}
+          className="h-11 self-center sm:h-9"
+        >
           {loadingMore ? '불러오는 중...' : '더 보기'}
         </Button>
       )}

@@ -187,6 +187,70 @@ const ATTENTION_CHIP = `${ATTENTION} hover:bg-amber-100 hover:text-amber-800 dar
 const isStale = (r: ErrorRow) =>
   (r.autofix.kind === 'running' || r.autofix.kind === 'analyzing') && isUntilPassed(r.autofix)
 
+// 처리 단계 표시 — 표 셀(linked: PR·이슈 링크)과 모바일 행(링크 없음, 행 전체가 버튼)이 공유한다.
+function StageBadge({ row: r, linked = false }: { row: ErrorRow; linked?: boolean }) {
+  const stale = isStale(r)
+  const pr = r.stage === 'pr' && r.autofix.prUrl
+  const issue = r.stage === 'analyzed' && r.autofix.issueNumber
+  const prBadge = pr ? (
+    <Badge variant="secondary">PR #{r.autofix.prUrl!.split('/').pop()} ↗</Badge>
+  ) : null
+  const issueBadge = issue ? (
+    <Badge variant="secondary">
+      {VERDICT_LABELS[r.autofix.verdict ?? 'watch']} · 이슈 #{r.autofix.issueNumber} ↗
+    </Badge>
+  ) : null
+  if (pr) {
+    return linked ? (
+      <a
+        href={r.autofix.prUrl!}
+        target="_blank"
+        rel="noreferrer"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {prBadge}
+      </a>
+    ) : (
+      prBadge
+    )
+  }
+  if (issue) {
+    return linked ? (
+      <a
+        href={analysisIssueUrl(r.autofix.issueNumber!)}
+        target="_blank"
+        rel="noreferrer"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {issueBadge}
+      </a>
+    ) : (
+      issueBadge
+    )
+  }
+  if (r.stage === 'unjudged') return <>—</>
+  return (
+    <Badge
+      variant={r.stage === 'failed' ? 'destructive' : 'secondary'}
+      className={
+        r.stage === 'approval' || r.stage === 'confirm' || r.stage === 'unfixable'
+          ? ATTENTION
+          : undefined
+      }
+    >
+      {stale
+        ? r.stage === 'analyzing'
+          ? '분석 중(만료)'
+          : '진행 중(만료)'
+        : r.stage === 'approval' && !isApprovable(r.autofix)
+          ? '검증 실패'
+          : r.stage === 'unfixable'
+            ? `${STAGE_LABELS.unfixable} · ${UNFIXABLE_REASONS[r.autofix.reason!].short}`
+            : STAGE_LABELS[r.stage]}
+    </Badge>
+  )
+}
+
 function actionsFor(r: ErrorRow, inSheet = false): { action: Action; label: string }[] {
   const request = { action: 'request' as const, label: '수정 요청' }
   const skip = { action: 'skip' as const, label: '제외' }
@@ -244,11 +308,12 @@ function ActionButtons({
   const list = actionsFor(row, inSheet)
   if (list.length === 0) return null
   return (
-    <div className="flex gap-2">
+    <div className={inSheet ? 'flex flex-wrap gap-2' : 'flex gap-2'}>
       {list.map((a) => (
         <Button
           key={a.action}
           size="sm"
+          className={inSheet ? 'h-11 sm:h-8' : undefined}
           variant={a.action === 'approve' || a.action === 'analyze' ? 'default' : 'outline'}
           disabled={busy}
           onClick={(e) => {
@@ -443,7 +508,10 @@ export function ErrorsTable({
           </TabsList>
         </Tabs>
         <Select value={stage} onValueChange={(v) => go({ stage: v })}>
-          <SelectTrigger className="w-40" aria-label="처리 단계">
+          <SelectTrigger
+            className="w-40 data-[size=default]:h-11 sm:data-[size=default]:h-9"
+            aria-label="처리 단계"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -457,130 +525,153 @@ export function ErrorsTable({
         </Select>
       </div>
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <SortHead label="우선순위" k="priority" sort={sort} dir={dir} onSort={onSort} />
-            <SortHead label="오류" k="title" sort={sort} dir={dir} onSort={onSort} />
-            <SortHead label="서비스" k="service" sort={sort} dir={dir} onSort={onSort} />
-            <SortHead
-              label="발생"
-              k="count"
-              sort={sort}
-              dir={dir}
-              onSort={onSort}
-              className="text-right"
-            />
-            <SortHead
-              label="사용자"
-              k="userCount"
-              sort={sort}
-              dir={dir}
-              onSort={onSort}
-              className="text-right"
-            />
-            <SortHead label="마지막" k="lastSeen" sort={sort} dir={dir} onSort={onSort} />
-            <SortHead label="처리 단계" k="stage" sort={sort} dir={dir} onSort={onSort} />
-            <TableHead>동작</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.length === 0 ? (
+      <div className="flex gap-2 sm:hidden">
+        <Select
+          value={sort ?? 'default'}
+          onValueChange={(v) => {
+            if (v === 'default') setSort(null)
+            else {
+              setSort(v as SortKey)
+              setDir(DESC_FIRST.includes(v as SortKey) ? 'desc' : 'asc')
+            }
+          }}
+        >
+          <SelectTrigger className="flex-1 data-[size=default]:h-11" aria-label="정렬 기준">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="default">기본 순서</SelectItem>
+            <SelectItem value="priority">우선순위</SelectItem>
+            <SelectItem value="title">오류</SelectItem>
+            <SelectItem value="service">서비스</SelectItem>
+            <SelectItem value="count">발생</SelectItem>
+            <SelectItem value="userCount">사용자</SelectItem>
+            <SelectItem value="lastSeen">마지막</SelectItem>
+            <SelectItem value="stage">처리 단계</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={dir} onValueChange={(v) => setDir(v as SortDir)} disabled={!sort}>
+          <SelectTrigger className="w-32 data-[size=default]:h-11" aria-label="정렬 방향">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="asc">오름차순</SelectItem>
+            <SelectItem value="desc">내림차순</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <ul className="flex flex-col gap-2 sm:hidden">
+        {rows.length === 0 ? (
+          <li className="rounded-md border p-4 text-center text-sm text-muted-foreground">
+            미해결 오류 없음
+          </li>
+        ) : (
+          sorted.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                onClick={() => setOpenId(r.id)}
+                className="flex min-h-11 w-full flex-col gap-1.5 rounded-md border p-3 text-left text-sm"
+              >
+                <span className="flex items-center gap-2">
+                  <PriorityBadge triage={r.triage} />
+                  <StageBadge row={r} />
+                </span>
+                <span className="font-medium break-words">{r.title}</span>
+                <span className="text-xs text-muted-foreground" suppressHydrationWarning>
+                  {r.service === 'web' ? '웹' : '워커'} · 발생 {r.count} · 사용자 {r.userCount} ·{' '}
+                  {relativeTime(r.lastSeen)}
+                </span>
+              </button>
+            </li>
+          ))
+        )}
+      </ul>
+
+      <div className="hidden sm:block">
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={8} className="py-8 text-center text-sm text-muted-foreground">
-                미해결 오류 없음
-              </TableCell>
+              <SortHead label="우선순위" k="priority" sort={sort} dir={dir} onSort={onSort} />
+              <SortHead label="오류" k="title" sort={sort} dir={dir} onSort={onSort} />
+              <SortHead label="서비스" k="service" sort={sort} dir={dir} onSort={onSort} />
+              <SortHead
+                label="발생"
+                k="count"
+                sort={sort}
+                dir={dir}
+                onSort={onSort}
+                className="text-right"
+              />
+              <SortHead
+                label="사용자"
+                k="userCount"
+                sort={sort}
+                dir={dir}
+                onSort={onSort}
+                className="text-right"
+              />
+              <SortHead label="마지막" k="lastSeen" sort={sort} dir={dir} onSort={onSort} />
+              <SortHead label="처리 단계" k="stage" sort={sort} dir={dir} onSort={onSort} />
+              <TableHead>동작</TableHead>
             </TableRow>
-          ) : (
-            sorted.map((r) => {
-              const stale = isStale(r)
-              return (
-                <TableRow key={r.id} className="cursor-pointer" onClick={() => setOpenId(r.id)}>
-                  <TableCell>
-                    <PriorityBadge triage={r.triage} />
-                  </TableCell>
-                  <TableCell className="max-w-md">
-                    <a
-                      href={r.permalink}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="block truncate font-medium hover:underline"
-                    >
-                      {r.title}
-                    </a>
-                    {r.triage && (
+          </TableHeader>
+          <TableBody>
+            {rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8} className="py-8 text-center text-sm text-muted-foreground">
+                  미해결 오류 없음
+                </TableCell>
+              </TableRow>
+            ) : (
+              sorted.map((r) => {
+                return (
+                  <TableRow key={r.id} className="cursor-pointer" onClick={() => setOpenId(r.id)}>
+                    <TableCell>
+                      <PriorityBadge triage={r.triage} />
+                    </TableCell>
+                    <TableCell className="max-w-md">
+                      <a
+                        href={r.permalink}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="block truncate font-medium hover:underline"
+                      >
+                        {r.title}
+                      </a>
+                      {r.triage && (
+                        <div className="truncate text-xs text-muted-foreground">
+                          {triageReason(r.triage, r)}
+                        </div>
+                      )}
                       <div className="truncate text-xs text-muted-foreground">
-                        {triageReason(r.triage, r)}
+                        {[r.culprit, r.shortId].filter(Boolean).join(' · ')}
                       </div>
-                    )}
-                    <div className="truncate text-xs text-muted-foreground">
-                      {[r.culprit, r.shortId].filter(Boolean).join(' · ')}
-                    </div>
-                  </TableCell>
-                  <TableCell>{r.service === 'web' ? '웹' : '워커'}</TableCell>
-                  <TableCell className="text-right tabular-nums">{r.count}</TableCell>
-                  <TableCell className="text-right tabular-nums">{r.userCount}</TableCell>
-                  <TableCell className="whitespace-nowrap" suppressHydrationWarning>
-                    {relativeTime(r.lastSeen)}
-                  </TableCell>
-                  <TableCell>
-                    {r.stage === 'pr' && r.autofix.prUrl ? (
-                      <a
-                        href={r.autofix.prUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Badge variant="secondary">PR #{r.autofix.prUrl.split('/').pop()} ↗</Badge>
-                      </a>
-                    ) : r.stage === 'analyzed' && r.autofix.issueNumber ? (
-                      <a
-                        href={analysisIssueUrl(r.autofix.issueNumber)}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Badge variant="secondary">
-                          {VERDICT_LABELS[r.autofix.verdict ?? 'watch']} · 이슈 #
-                          {r.autofix.issueNumber} ↗
-                        </Badge>
-                      </a>
-                    ) : r.stage === 'unjudged' ? (
-                      '—'
-                    ) : (
-                      <Badge
-                        variant={r.stage === 'failed' ? 'destructive' : 'secondary'}
-                        className={
-                          r.stage === 'approval' || r.stage === 'confirm' || r.stage === 'unfixable'
-                            ? ATTENTION
-                            : undefined
-                        }
-                      >
-                        {stale
-                          ? r.stage === 'analyzing'
-                            ? '분석 중(만료)'
-                            : '진행 중(만료)'
-                          : r.stage === 'approval' && !isApprovable(r.autofix)
-                            ? '검증 실패'
-                            : r.stage === 'unfixable'
-                              ? `${STAGE_LABELS.unfixable} · ${UNFIXABLE_REASONS[r.autofix.reason!].short}`
-                              : STAGE_LABELS[r.stage]}
-                      </Badge>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <ActionButtons row={r} busy={pendingId === r.id} onAct={act} />
-                  </TableCell>
-                </TableRow>
-              )
-            })
-          )}
-        </TableBody>
-      </Table>
+                    </TableCell>
+                    <TableCell>{r.service === 'web' ? '웹' : '워커'}</TableCell>
+                    <TableCell className="text-right tabular-nums">{r.count}</TableCell>
+                    <TableCell className="text-right tabular-nums">{r.userCount}</TableCell>
+                    <TableCell className="whitespace-nowrap" suppressHydrationWarning>
+                      {relativeTime(r.lastSeen)}
+                    </TableCell>
+                    <TableCell>
+                      <StageBadge row={r} linked />
+                    </TableCell>
+                    <TableCell>
+                      <ActionButtons row={r} busy={pendingId === r.id} onAct={act} />
+                    </TableCell>
+                  </TableRow>
+                )
+              })
+            )}
+          </TableBody>
+        </Table>
+      </div>
 
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpenId(null)}>
-        <SheetContent className="overflow-y-auto sm:max-w-md">
+        <SheetContent className="w-full overflow-y-auto sm:w-3/4 sm:max-w-md">
           {open && (
             <>
               <SheetHeader>
@@ -598,6 +689,16 @@ export function ErrorsTable({
                 >
                   Sentry에서 보기 ↗
                 </a>
+                {open.stage === 'pr' && open.autofix.prUrl && (
+                  <a
+                    href={open.autofix.prUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-primary hover:underline"
+                  >
+                    PR #{open.autofix.prUrl.split('/').pop()} ↗
+                  </a>
+                )}
                 <section className="flex flex-col gap-2">
                   <h3 className="font-semibold">AI 판단</h3>
                   {open.triage ? (

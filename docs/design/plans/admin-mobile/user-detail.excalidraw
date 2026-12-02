@@ -1,0 +1,231 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "e1",
+   "x": 0,
+   "y": -30,
+   "text": "현재 — 사용자 상세 390",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e2",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "e3",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 185,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "헤더 185px",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e4",
+   "x": 32,
+   "y": 200,
+   "width": 326,
+   "height": 60,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "이메일 제목 2줄 줄바꿈 + 운영자 Badge 오른쪽 끝",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e5",
+   "x": 32,
+   "y": 270,
+   "width": 326,
+   "height": 180,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "기본 정보 Card 2열 — 날짜가 2줄로 깨짐\n2단계 인증 안내 링크 좁은 칸에 갇힘",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e6",
+   "x": 32,
+   "y": 460,
+   "width": 326,
+   "height": 140,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "Space 멤버십 표 — 7열 중 앞 3열만 보임(276/684)\n추가 폼 Input·Select·Button 가로 배치",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e7",
+   "x": 32,
+   "y": 610,
+   "width": 326,
+   "height": 150,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#dc2626",
+   "label": {
+    "text": "위험 구역 — 설명 문구와 Switch가 겹침\n[계정 삭제] 버튼이 문구 옆에 끼어 있음",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e8",
+   "x": 460,
+   "y": -30,
+   "text": "제안 — 사용자 상세 390",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e9",
+   "x": 460,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "e10",
+   "x": 460,
+   "y": 0,
+   "width": 390,
+   "height": 56,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "≡ 운영 어드민 · 사용자",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e11",
+   "x": 476,
+   "y": 64,
+   "width": 358,
+   "height": 64,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "① ← 사용자 목록\n이메일 break-all 한 줄 + Badge는 아래 줄",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e12",
+   "x": 476,
+   "y": 136,
+   "width": 358,
+   "height": 150,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "② 기본 정보 1열(sm 미만)\n이름 · 가입일 · 최근 로그인 · 계정 상태\n2단계 인증 + 안내 문구 전체 폭",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e13",
+   "x": 476,
+   "y": 294,
+   "width": 358,
+   "height": 140,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "③ 멤버십 행 목록\n의식주의 · 조직    역할 [ADMIN ▾]\n추가 폼: Input / Select / Button 세로 전체 폭",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e14",
+   "x": 476,
+   "y": 442,
+   "width": 358,
+   "height": 170,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#dc2626",
+   "label": {
+    "text": "④ 위험 구역: 행마다\n제목 → 설명(전체 폭) → 조작 아래 줄\n계정 정지 Switch (44px 줄)\n[계정 삭제] 전체 폭 destructive",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e15",
+   "x": 476,
+   "y": 620,
+   "width": 358,
+   "height": 90,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑤ Dialog 하단 버튼: 모바일 세로 전체 폭\n(취소/저장/운영자 해제 줄바꿈 정리)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e16",
+   "x": 476,
+   "y": 718,
+   "width": 358,
+   "height": 70,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑥ 템플릿 상세: 블록 도구줄 가로 넘침(413px)\n아이콘 버튼 묶음 줄바꿈 + 44px",
+    "fontSize": 12
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

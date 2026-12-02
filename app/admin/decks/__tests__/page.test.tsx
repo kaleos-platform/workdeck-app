@@ -20,6 +20,7 @@ jest.mock('next/navigation', () => ({
 }))
 jest.mock('@/components/theme-toggle', () => ({ ThemeToggle: () => null }))
 jest.mock('@/components/admin/admin-user-menu', () => ({ AdminUserMenu: () => null }))
+jest.mock('@/components/admin/admin-mobile-nav', () => ({ AdminMobileNav: () => null }))
 jest.mock('@/lib/admin/metrics', () => ({ getAdminMetrics: jest.fn().mockResolvedValue({}) }))
 jest.mock('@/components/admin/metric-cards', () => ({ MetricCards: () => null }))
 

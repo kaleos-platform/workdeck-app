@@ -1,0 +1,340 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "e1",
+   "x": 0,
+   "y": -30,
+   "text": "현재 — 대시보드 390",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e2",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "e3",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 185,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "헤더 185px (화면 22%)\n제목 + 메뉴 13개 3줄 줄바꿈(링크 높이 20px)\n+ 이메일 메뉴 + 테마 버튼",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e4",
+   "x": 32,
+   "y": 217,
+   "width": 326,
+   "height": 90,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "main p-8 → 쓸 폭 326px\nCard 신규 가입자 0명",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e5",
+   "x": 32,
+   "y": 323,
+   "width": 326,
+   "height": 90,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "Card 전체 사용자 11명",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e6",
+   "x": 32,
+   "y": 429,
+   "width": 326,
+   "height": 90,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "Card … KPI 6장 세로로 1장씩",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e7",
+   "x": 32,
+   "y": 535,
+   "width": 326,
+   "height": 280,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "바로가기 카드 6장 (스크롤 2화면 이상)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e8",
+   "x": 460,
+   "y": -30,
+   "text": "제안 — 대시보드 + 메뉴 390",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e9",
+   "x": 460,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "e10",
+   "x": 460,
+   "y": 0,
+   "width": 390,
+   "height": 56,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "① ≡ 메뉴 Button | 운영 어드민 · 대시보드 |  계정 아이콘 · 테마",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e11",
+   "x": 476,
+   "y": 72,
+   "width": 358,
+   "height": 30,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "label": {
+    "text": "② main 여백 p-4 (sm 이상은 p-8 유지) → 쓸 폭 358px",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e12",
+   "x": 476,
+   "y": 114,
+   "width": 175,
+   "height": 80,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "③ KPI 2열 grid\n신규 가입자 0명",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e13",
+   "x": 659,
+   "y": 114,
+   "width": 175,
+   "height": 80,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "전체 사용자 11명",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e14",
+   "x": 476,
+   "y": 202,
+   "width": 175,
+   "height": 80,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "누적 유료 0명",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e15",
+   "x": 659,
+   "y": 202,
+   "width": 175,
+   "height": 80,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "신규 결제 0원",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e16",
+   "x": 476,
+   "y": 290,
+   "width": 175,
+   "height": 80,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "MRR 0원",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e17",
+   "x": 659,
+   "y": 290,
+   "width": 175,
+   "height": 80,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "ARR 0원",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e18",
+   "x": 476,
+   "y": 382,
+   "width": 358,
+   "height": 220,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "바로가기 6개 — 한 줄 목록(제목+설명)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e19",
+   "x": 920,
+   "y": -30,
+   "text": "제안 — ≡ 누르면 Sheet(왼쪽)",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e20",
+   "x": 920,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "e21",
+   "x": 920,
+   "y": 0,
+   "width": 300,
+   "height": 844,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "text",
+   "id": "e22",
+   "x": 936,
+   "y": 20,
+   "text": "워크덱 운영 어드민",
+   "fontSize": 16,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "e23",
+   "x": 936,
+   "y": 56,
+   "width": 268,
+   "height": 560,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "④ SheetContent side=left\n(mobile-navigation.tsx 패턴 재사용)\n\n대시보드 · 사용자 · 구독 현황 · 결제\n업무 관리 · 도입 신청 · 의견 · 템플릿\n오프닝 이전 · 플랫폼 연동 · 복구 관리\n오류 · 운영자 권한\n\n항목 높이 44px, 현재 화면 강조\n권한 있는 메뉴만(visibleAdminNav)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e24",
+   "x": 936,
+   "y": 632,
+   "width": 268,
+   "height": 90,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑤ 하단: 이메일 · 계정 설정 · 로그아웃\n(AdminUserMenu 내용)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e25",
+   "x": 1330,
+   "y": 0,
+   "text": "md 이상은 지금 가로 네비 유지",
+   "fontSize": 12,
+   "strokeColor": "#1f2937"
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
