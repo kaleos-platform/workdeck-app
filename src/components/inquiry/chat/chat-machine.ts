@@ -1,4 +1,5 @@
 // 문의 대화 화면의 순수 상태 기계 — 네트워크 호출은 컴포넌트가 하고 결과만 이벤트로 넣는다.
+import { asGapReason } from '@/lib/inquiry/intake-gap'
 import type { PublicInquiryForm } from '@/lib/inquiry/public-form'
 import {
   INQUIRY_BODY_MAX,
@@ -36,6 +37,8 @@ export type ChatState = {
   customerMessages: string[]
   bodyOverride: string | null
   faqTurns: FaqTurn[]
+  /** 마지막 FAQ 결과가 접수로 넘어간 사유(answer 면 null) */
+  lastIntakeReason: string | null
   loading: boolean
   asks: Ask[]
   cursor: number
@@ -99,6 +102,7 @@ export function initialChatState(
     customerMessages: [],
     bodyOverride: null,
     faqTurns: [],
+    lastIntakeReason: null,
     loading: false,
     asks: [],
     cursor: 0,
@@ -322,13 +326,14 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
             awaitingQuestion: false,
             step: 'answered',
             faqTurns: [...s.faqTurns, turn].slice(-3),
+            lastIntakeReason: null,
           },
           e.result.text,
           true
         )
       }
       return startCollect(
-        { ...s, loading: false },
+        { ...s, loading: false, lastIntakeReason: e.result.reason ?? null },
         e.result.reason === 'pii' ? PII_NOTICE : INTAKE_NOTICE,
         e.result.reason === 'pii'
       )
@@ -404,7 +409,9 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
 export function buildSubmission(
   s: ChatState,
   website = ''
-): PublicInquirySubmission & { chat: { chatId: string; faqTurns: FaqTurn[] } } {
+): PublicInquirySubmission & {
+  chat: { chatId: string; faqTurns: FaqTurn[]; intakeReason?: string }
+} {
   const followup = s.asks
     .filter((a) => a.kind === 'followup' && s.followupAnswers[a.key])
     .map((a) => ({ id: a.key, answer: s.followupAnswers[a.key]! }))
@@ -420,7 +427,11 @@ export function buildSubmission(
     ...(s.categoryKey ? { categoryKey: s.categoryKey } : {}),
     ...(s.source ? { source: s.source } : {}),
     consent: true,
-    chat: { chatId: s.chatId, faqTurns: s.faqTurns.slice(-3) },
+    chat: {
+      chatId: s.chatId,
+      faqTurns: s.faqTurns.slice(-3),
+      ...(asGapReason(s.lastIntakeReason) ? { intakeReason: s.lastIntakeReason! } : {}),
+    },
     website,
     token: s.token,
   }

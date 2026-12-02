@@ -38,6 +38,7 @@ import {
   type InquiryFormFields,
   type PublicInquirySubmission,
 } from '@/lib/validations/inquiry'
+import { asGapReason, type IntakeGapReason } from '@/lib/inquiry/intake-gap'
 import type { InquiryConversationStatus, Prisma } from '@/generated/prisma/client'
 
 export const INQUIRY_DECK_ID = 'inquiry'
@@ -56,11 +57,13 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const isStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max
 
 /** 위젯이 보낸 chat 메타 파싱 — 형식이 깨졌으면 null(접수는 계속한다). 턴 하나라도 깨지면 chat 메타 전체를 버리는 건 의도다 */
-export function parseChatMeta(
-  raw: unknown
-): { chatId: string; faqTurns: { q: string; a: string; sig: string }[] } | null {
+export function parseChatMeta(raw: unknown): {
+  chatId: string
+  faqTurns: { q: string; a: string; sig: string }[]
+  intakeReason: IntakeGapReason | null
+} | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
-  const { chatId, faqTurns } = raw as Record<string, unknown>
+  const { chatId, faqTurns, intakeReason } = raw as Record<string, unknown>
   if (typeof chatId !== 'string' || !UUID_RE.test(chatId)) return null
   if (!Array.isArray(faqTurns) || faqTurns.length > 3) return null
   const turns: { q: string; a: string; sig: string }[] = []
@@ -70,7 +73,8 @@ export function parseChatMeta(
     if (!isStr(q, 1000) || !isStr(a, 2000) || !isStr(sig, 200)) return null
     turns.push({ q, a, sig })
   }
-  return { chatId, faqTurns: turns }
+  // 허용 밖 사유(pii·policy 등)는 메타를 버리지 않고 null 로만 본다
+  return { chatId, faqTurns: turns, intakeReason: asGapReason(intakeReason) }
 }
 
 /**
@@ -297,6 +301,7 @@ export async function submitInquiry(args: {
       })
       if (dup) faqTurns = []
     }
+    const gapReason = spamReason ? null : (chatMeta?.intakeReason ?? null)
     // 스팸 의심 건은 추가 답·회사명을 저장하지 않는다
     const aiMeta: Prisma.InputJsonObject = spamReason
       ? {}
@@ -305,9 +310,9 @@ export async function submitInquiry(args: {
           answers: checked.answers,
           ...(followup.length ? { followup } : {}),
           ...(customerCategory ? { customerCategory } : {}),
-          ...(faqTurns.length
-            ? { chatId: chatMeta!.chatId, faqTurns: faqTurns.map(({ q, a }) => ({ q, a })) }
-            : {}),
+          ...(chatMeta ? { chatId: chatMeta.chatId } : {}),
+          ...(faqTurns.length ? { faqTurns: faqTurns.map(({ q, a }) => ({ q, a })) } : {}),
+          ...(gapReason ? { intakeReason: gapReason } : {}),
           ...(overHourlyCap ? { aiSkipped: 'form_hourly_cap' } : {}),
         }
 
@@ -324,6 +329,7 @@ export async function submitInquiry(args: {
         ipHash,
         userAgent,
         consentAt: now,
+        ...(gapReason ? { knowledgeGapAt: now } : {}),
         // 스팸 의심·상한 초과분은 AI 대상이 아니다 — 재처리 cron 이 집지 않도록 DONE
         triageState: spamReason || overHourlyCap ? 'DONE' : 'PENDING',
         createdAt: now,

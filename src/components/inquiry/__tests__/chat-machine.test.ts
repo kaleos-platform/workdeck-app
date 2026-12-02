@@ -246,3 +246,65 @@ it('접수 400 → 요약으로 복귀(입력 유지)·오류 표시, 동의 카
   )
   expect(s500.step).toBe('consent')
 })
+
+describe('intakeReason 전달', () => {
+  const submitAfter = (...results: { q: string; result: object }[]) => {
+    let s = init()
+    for (const { q, result } of results) {
+      s = run(
+        s,
+        { type: 'send', text: q },
+        { type: 'faqResult', chatId: CID, q, result: result as never }
+      )
+    }
+    if (s.step === 'answered') s = run(s, { type: 'leave' })
+    s = run(s, { type: 'followupLoaded', questions: [] })
+    s = run(
+      s,
+      { type: 'input', value: '홍길동' },
+      { type: 'input', value: 'Hong@X.com' },
+      { type: 'skip' }
+    )
+    s = run(s, { type: 'toConsent' }, { type: 'consent', agree: true })
+    return buildSubmission(s)
+  }
+  const ans = { kind: 'answer', text: '답', sig: 's' }
+
+  it.each(['unknown', 'low_confidence', 'unavailable'])(
+    '%s 는 chat.intakeReason 으로 보낸다',
+    (r) => {
+      const sub = submitAfter({ q: '질문', result: { kind: 'intake', reason: r } })
+      expect(sub.chat.intakeReason).toBe(r)
+    }
+  )
+
+  it.each(['pii', 'promise', 'policy'])('%s 는 보내지 않는다', (r) => {
+    const sub = submitAfter({ q: '질문', result: { kind: 'intake', reason: r } })
+    expect(sub.chat.intakeReason).toBeUndefined()
+  })
+
+  it('이전 intake 뒤 answer 로 이어지면 사유를 비운다', () => {
+    const s = run(
+      init(),
+      { type: 'send', text: '질문1' },
+      { type: 'faqResult', chatId: CID, q: '질문1', result: { kind: 'intake', reason: 'unknown' } }
+    )
+    expect(s.lastIntakeReason).toBe('unknown')
+    const back = { ...s, loading: true }
+    const after = chatReducer(back, {
+      type: 'faqResult',
+      chatId: CID,
+      q: '질문2',
+      result: ans as never,
+    })
+    expect(after.lastIntakeReason).toBeNull()
+  })
+
+  it('answer 를 받은 뒤 다시 물어 intake 로 넘어가면 마지막 사유를 보낸다', () => {
+    const sub = submitAfter(
+      { q: '질문1', result: ans },
+      { q: '질문2', result: { kind: 'intake', reason: 'low_confidence' } }
+    )
+    expect(sub.chat.intakeReason).toBe('low_confidence')
+  })
+})

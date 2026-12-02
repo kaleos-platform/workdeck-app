@@ -14,6 +14,7 @@ import {
   linkKnowledgeOf,
 } from '@/lib/inquiry/ai-triage'
 import { loadBrandSetting } from '@/lib/inquiry/brand-setting'
+import { loadKnowledgeItems, knowledgeTexts, syncKnowledgeGap } from '@/lib/inquiry/knowledge'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import { proposeInquiryReply } from '@/lib/inquiry/reply'
 import { sha256Hex } from '@/lib/inquiry/reply-rules'
@@ -147,7 +148,7 @@ export async function sendWebReply(
 
   // ② 새 초안 메시지(본문 그대로) — 수치 대조는 응대 지식 기준
   const brand = await loadBrandSetting(spaceId, conv.brandId)
-  const knowledge = brand?.knowledgeMd ?? ''
+  const knowledge = knowledgeTexts(await loadKnowledgeItems(spaceId, conv.brandId)).allMd
   // 사람이 직접 쓴 본문이라 경고는 표시용 — 웹 발송은 webReviewed 라 막히지 않는다(실행 시 재계산과 같은 값이 aiMeta 에 남는다)
   const inbound = await prisma.inquiryMessage.findFirst({
     where: { conversationId: id, direction: 'INBOUND' },
@@ -162,7 +163,14 @@ export async function sendWebReply(
     : ''
   const warnings = [
     ...findUnsupportedFigures(body, knowledge, customerText),
-    ...findUnsupportedLinks(body, linkKnowledgeOf(brand)),
+    ...findUnsupportedLinks(
+      body,
+      linkKnowledgeOf(
+        brand
+          ? { ...brand, knowledgeMd: knowledge }
+          : { knowledgeMd: knowledge, replyTemplateMd: '', signatureMd: '' }
+      )
+    ),
   ]
   const message = await prisma
     .$transaction(async (tx) => {
@@ -176,6 +184,13 @@ export async function sendWebReply(
         where: { id, status: 'NEEDS_REPLY' },
         data: { status: 'DRAFT_READY' },
       })
+      await syncKnowledgeGap(
+        tx,
+        id,
+        warnings,
+        (inbound?.aiMeta ?? {}) as Record<string, unknown>,
+        new Date()
+      )
       return tx.inquiryMessage.create({
         data: {
           conversationId: id,

@@ -2,7 +2,9 @@
  * 응대 지식 항목 — 로더·프롬프트 조립·FAQ 인용 사용 횟수.
  * 공개(PUBLIC)는 FAQ 답변 프롬프트, 내부(INTERNAL)는 접수 후 AI 보조에만 쓴다.
  */
+import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
+import { asGapReason } from '@/lib/inquiry/intake-gap'
 
 export type KnowledgeItemLite = {
   id: string
@@ -32,6 +34,23 @@ export async function loadKnowledgeItems(
     orderBy: [{ brandId: { sort: 'asc', nulls: 'first' } }, { createdAt: 'asc' }],
     select: { id: true, brandId: true, visibility: true, question: true, answer: true },
   })
+}
+
+// 공개 대화창용 — 공개 항목만, 필요한 칼럼만 읽는다
+export async function loadPublicKnowledgeItems(
+  spaceId: string,
+  brandId: string | null
+): Promise<KnowledgeItemLite[]> {
+  const rows = await prisma.inquiryKnowledgeItem.findMany({
+    where: {
+      spaceId,
+      visibility: 'PUBLIC',
+      ...(brandId ? { OR: [{ brandId }, { brandId: null }] } : { brandId: null }),
+    },
+    orderBy: [{ brandId: { sort: 'asc', nulls: 'first' } }, { createdAt: 'asc' }],
+    select: { id: true, question: true, answer: true },
+  })
+  return rows.map((r) => ({ ...r, brandId: null, visibility: 'PUBLIC' as const }))
 }
 
 export const assembleKnowledge = (items: KnowledgeItemLite[]): string =>
@@ -88,4 +107,26 @@ export function knowledgeTotalsOk(
     }
   }
   return { ok: true }
+}
+
+// 초안 저장 직후 「답 못한 질문」 표시 동기화 — 필요 정보가 있으면 켜고, 없고 접수 사유도 없으면 끈다.
+// knowledgeGapHandledAt 은 건드리지 않는다.
+export async function syncKnowledgeGap(
+  tx: Pick<Prisma.TransactionClient, 'inquiryConversation'>,
+  conversationId: string,
+  missingInfo: unknown[],
+  inboundMeta: Record<string, unknown>,
+  now: Date
+): Promise<void> {
+  if (missingInfo.length > 0) {
+    await tx.inquiryConversation.updateMany({
+      where: { id: conversationId, knowledgeGapAt: null },
+      data: { knowledgeGapAt: now },
+    })
+  } else if (!asGapReason(inboundMeta.intakeReason)) {
+    await tx.inquiryConversation.updateMany({
+      where: { id: conversationId, knowledgeGapAt: { not: null } },
+      data: { knowledgeGapAt: null },
+    })
+  }
 }
