@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { sendEmail } from '@/lib/email/send'
-import { notifyApplicant, notifyEmail } from '../lead-notify'
+import { notifyApplicant, notifyEmail, notifyRegisteredApplicant } from '../lead-notify'
 
 jest.mock('server-only', () => ({}))
 jest.mock('@/lib/email/send', () => ({ sendEmail: jest.fn(async () => true) }))
@@ -63,6 +63,80 @@ describe('신청자 접수 확인 메일', () => {
     expect(arg.subject).toContain('재무 관리 출시 알림 신청이 접수됐습니다')
     expect(arg.html).toContain('출시되면')
     expect(arg.html).not.toContain('바로 시작하기')
+  })
+
+  it('준비중 업무 본문: 링크+운영 중 업무면 가입 안내, 링크 없음·운영 업무 없음은 기존 본문, 공개는 바로 시작', async () => {
+    const finance = { ...lead, deck: 'finance', deckName: '재무 관리' }
+    const url = 'https://app.test/signup?lead=id.signature'
+    const send = async (l: typeof lead, opts: Parameters<typeof notifyApplicant>[1]) => {
+      ;(sendEmail as jest.Mock).mockClear()
+      await notifyApplicant(l, opts)
+      return (sendEmail as jest.Mock).mock.calls[0][0]
+    }
+    const noInput = (part: string) => {
+      for (const bad of ['홍', 'evil.example', '의식주의', '01012345678', 'ceo@brand.kr'])
+        expect(part).not.toContain(bad)
+    }
+    const invite = await send(finance, {
+      released: false,
+      signupUrl: url,
+      runningDecks: ['모집 관리'],
+    })
+    expect(invite.subject).toContain('재무 관리 출시 알림 신청이 접수됐습니다')
+    for (const part of [invite.html, invite.text]) {
+      expect(part).toContain(url)
+      expect(part).toContain('운영 중인 업무(모집 관리)')
+      expect(part).toContain('이용할 수 있게 되면')
+      expect(part).toContain('신청한 이 이메일로 가입해 주세요.')
+      noInput(part)
+    }
+    expect(invite.html).toContain('가입하기')
+    const multi = await send(finance, {
+      released: false,
+      signupUrl: url,
+      runningDecks: ['모집 관리', '문의 관리'],
+    })
+    expect(multi.html).toContain('(모집 관리·문의 관리)')
+    for (const opts of [
+      { released: false, runningDecks: ['모집 관리'] }, // 링크 없음(가입자·조회 실패)
+      { released: false, signupUrl: url, runningDecks: [] }, // 운영 중 업무 없음
+    ]) {
+      const arg = await send(finance, opts)
+      for (const part of [arg.html, arg.text]) {
+        expect(part).toContain('업무가 출시되면 이 메일 주소로 가장 먼저 알려드립니다.')
+        expect(part).not.toContain('운영 중인 업무')
+        expect(part).not.toContain(url)
+        noInput(part)
+      }
+      expect(arg.html).not.toContain('가입하기')
+    }
+    const open = await send(lead, { released: true, signupUrl: url, runningDecks: ['모집 관리'] })
+    for (const part of [open.html, open.text]) {
+      expect(part).toContain(url)
+      expect(part).not.toContain('운영 중인 업무')
+      expect(part).not.toContain('이용할 수 있게 되면')
+      noInput(part)
+    }
+    expect(open.html).toContain('바로 시작하기')
+  })
+
+  it('가입자 로그인 안내: 제목·본문·로그인 버튼·접수 메일과 같은 멱등 키·입력값 미포함', async () => {
+    await notifyRegisteredApplicant(lead, { now: new Date('2026-11-16T03:00:00Z') })
+    const arg = (sendEmail as jest.Mock).mock.calls[0][0]
+    expect(arg.subject).toContain('모집 관리 도입 신청을 확인했습니다')
+    expect(arg.to).toBe('ceo@brand.kr')
+    expect(arg.replyTo).toBe('hello@workdeck.work')
+    expect(arg.idempotencyKey).toBe('lead-confirm:recruiting:ceo@brand.kr:2026-11-16')
+    for (const part of [arg.html, arg.text]) {
+      expect(part).toContain('이미 워크덱에 가입돼 있어요')
+      expect(part).toContain('로그인하기')
+      expect(part).toContain('/login?redirectTo=%2Fmy-deck')
+      expect(part).not.toContain('가입하기')
+      expect(part).not.toContain('홍')
+      expect(part).not.toContain('evil.example')
+      expect(part).not.toContain('의식주의')
+      expect(part).not.toContain('01012345678')
+    }
   })
 
   it('신청자가 입력한 글(이름·회사명·연락처·이메일)은 본문에 한 글자도 넣지 않는다', async () => {
@@ -130,7 +204,7 @@ describe('notifySlack 버튼 알림', () => {
 
   it('운영 + 채널 + 설치 → 봇이 버튼 블록으로 발송, 웹훅 없음', async () => {
     const { notifySlack, postMessage, findUnique } = await load()
-    await notifySlack(input, { released: true })
+    await notifySlack(input, { canResend: true })
     expect(findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { spaceId: 'ops' } }))
     const [token, args] = postMessage.mock.calls[0]
     expect(token).toBe('xoxb')
@@ -152,7 +226,7 @@ describe('notifySlack 버튼 알림', () => {
 
   it('준비중 업무 신청 알림은 버튼 없이 웹훅 텍스트로만 보낸다', async () => {
     const { notifySlack, postMessage, findUnique } = await load()
-    await notifySlack(input, { released: false })
+    await notifySlack(input, { canResend: false })
     expect(postMessage).not.toHaveBeenCalled()
     expect(findUnique).not.toHaveBeenCalled()
     expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -162,7 +236,7 @@ describe('notifySlack 버튼 알림', () => {
   it('채널 env 없음 → 웹훅 폴백', async () => {
     delete process.env.LEAD_SLACK_CHANNEL_ID
     const { notifySlack, postMessage } = await load()
-    await notifySlack(input, { released: true })
+    await notifySlack(input, { canResend: true })
     expect(postMessage).not.toHaveBeenCalled()
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
@@ -170,7 +244,7 @@ describe('notifySlack 버튼 알림', () => {
   it('운영이 아니면 → 웹훅 폴백', async () => {
     process.env.VERCEL_ENV = 'preview'
     const { notifySlack, postMessage } = await load()
-    await notifySlack(input, { released: true })
+    await notifySlack(input, { canResend: true })
     expect(postMessage).not.toHaveBeenCalled()
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
@@ -184,7 +258,7 @@ describe('notifySlack 버튼 알림', () => {
       fetchMock.mockClear()
       jest.resetModules()
       const { notifySlack } = await load(opts)
-      await notifySlack(input, { released: true })
+      await notifySlack(input, { canResend: true })
       expect(fetchMock).toHaveBeenCalledTimes(1)
     }
   })

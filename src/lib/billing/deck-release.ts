@@ -111,6 +111,20 @@ export async function getReleasedDeckIds(): Promise<string[]> {
   return (await getMarketingDeckStatus()).releasedIds
 }
 
+/**
+ * 운영 중(활성+공개) 업무 id — fallback 없는 직접 조회. 실패하면 예외를 그대로 던진다
+ * (준비중 단정·링크 발급 같은 판정에는 시드 폴백을 쓰지 않는다).
+ */
+export async function listReleasedDeckIdsStrict(
+  db: Prisma.TransactionClient = prisma
+): Promise<string[]> {
+  const rows = await db.billingDeckProduct.findMany({
+    where: { isActive: true, released: true },
+    select: { id: true },
+  })
+  return rows.map((r) => r.id)
+}
+
 export function invalidateDeckReleaseCache(): void {
   revalidateTag(DECK_RELEASE_TAG, { expire: 0 })
 }

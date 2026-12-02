@@ -8,6 +8,7 @@ const OUR_BLOCK_IDS = ['lead_info', 'lead_status', 'lead_actions']
 const MESSAGES = {
   alreadySent: '오늘 이미 가입 링크를 보냈습니다.',
   notReleased: '준비중 업무 신청이라 가입 링크를 보낼 수 없습니다.',
+  alreadyJoined: '이미 가입한 이메일이라 가입 링크를 보내지 않습니다.',
   notFound: '도입 신청을 찾을 수 없습니다.',
   linkError: '가입 링크를 만들 수 없습니다. 잠시 후 다시 시도해 주세요.',
   mailDisabled: '메일 발송 설정을 확인해 주세요. 발송되지 않았습니다.',

@@ -20,7 +20,8 @@ const RELEASE_NOTIFY_FORM: DeckLandingLeadForm = {
   headline: '출시 알림 받기',
   subcopy:
     '이 업무는 출시를 준비하고 있습니다. 정보를 남겨 주시면 출시되는 대로 이메일로 알려드립니다.',
-  doneMessage: '출시 알림 신청이 완료되었습니다. 출시되는 대로 이메일로 알려드릴게요.',
+  doneMessage:
+    '출시 알림 신청이 접수됐어요. 출시되면 이메일로 알려드릴게요. 접수 안내 메일도 확인해 주세요(스팸함 포함).',
 }
 
 /**
