@@ -25,7 +25,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { fetchWithMfa, redirectIfMfaRequired } from '@/lib/auth/mfa-client'
-import { SCOPES } from '@/lib/agent/identity/principal'
+import { SCOPES, isDeckWriteScope } from '@/lib/agent/identity/principal'
 import { flaggedTokenExpiry } from '@/lib/integrations/attention'
 import { CopyCodeBlock } from './copy-code-block'
 import { CLAUDE_CODE_CMD, MCP_URL } from './mcp-guide-card'
@@ -64,6 +64,7 @@ const DECK_ROWS = [
   { key: 'sc', label: '세일즈 콘텐츠' },
   { key: 'hiring', label: '모집 관리' },
   { key: 'inquiry', label: '문의 관리' },
+  { key: 'feedback', label: 'Workdeck 의견 보내기' }, // 쓰기만
 ]
 const WRITE_LABEL = '쓰기(워크덱 안 작업은 바로 실행, 외부 반영은 승인)'
 const SAVE_NOTICE =
@@ -254,10 +255,10 @@ export function AgentTokensCard({
                 </Badge>
               ))}
             </div>
-            {a.scopes.some((x) => x.endsWith(':write') && !x.startsWith('secret:')) && (
+            {a.scopes.some((x) => isDeckWriteScope(x)) && (
               <ul className="space-y-0.5 text-xs text-muted-foreground">
                 {a.scopes
-                  .filter((x) => x.endsWith(':write') && !x.startsWith('secret:'))
+                  .filter((x) => isDeckWriteScope(x))
                   .map((x) => (
                     <li key={x}>
                       <span className="font-mono">{x}</span> · {grantNote(a, x)}
@@ -448,6 +449,7 @@ function AgentDialog({
                           onCheckedChange={(v) => flip(write, v === true)}
                         />
                         {!creating &&
+                          isDeckWriteScope(write) &&
                           target.agent.scopes.includes(write) &&
                           scopes.includes(write) && (
                             <span className="text-xs text-muted-foreground">

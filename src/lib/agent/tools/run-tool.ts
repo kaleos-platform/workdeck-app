@@ -174,9 +174,17 @@ export function toolErrorMessage(err: unknown): string {
 /** 모든 도구 호출의 단일 관문: scope 검사 → 입력 검증 → 감사 행 생성 → 실행 → 결과 기록. */
 export async function runTool(
   def: ToolDefinition,
-  ctx: McpToolContext,
-  args: Record<string, unknown>
+  rawCtx: McpToolContext,
+  rawArgs: Record<string, unknown>
 ): Promise<unknown> {
+  // 요청자 무시 도구: 어떤 감사 경로(거부·오류 포함)보다 먼저 요청자를 비운다.
+  let ctx = rawCtx
+  let args = rawArgs
+  if (def.ignoreRequester) {
+    ctx = { ...rawCtx, requesterUserId: null, requesterSlackUserId: null }
+    const { requesterSlackUserId: _drop, ...rest } = rawArgs
+    args = rest
+  }
   const base = {
     spaceId: ctx.spaceId,
     workId: ctx.workId,
