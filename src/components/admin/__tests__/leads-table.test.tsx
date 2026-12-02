@@ -15,29 +15,50 @@ const lead: Lead = {
   createdAt: '2026-01-01T00:00:00Z',
   source: { landing: 'lead', utm_source: 'google' },
   applicationCount: 2,
-  joinedAt: '2026-02-01T00:00:00Z',
+  joinedAt: null,
   invitedAt: null,
   signupUrl: 'https://app.test/signup?lead=id.signed',
-  released: true,
+  hasReleasedLead: true,
+  hasLink: true,
 }
 const table = (row = lead) => (
-  <LeadsTable leads={[row]} status="" statuses={['NEW', 'CONTACTED', 'CONVERTED', 'DROPPED']} />
+  <LeadsTable
+    leads={[row]}
+    runningDecks={['모집 관리']}
+    status=""
+    statuses={['NEW', 'CONTACTED', 'CONVERTED', 'DROPPED']}
+  />
 )
 it('출처·중복 문의·가입 정보를 표시하고 종료 신청 발송은 막는다', () => {
   const { rerender } = render(table())
   expect(screen.getByText('도입 문의 · google')).toBeInTheDocument()
   expect(screen.getByText('같은 이메일 신청 2회')).toBeInTheDocument()
-  expect(screen.getByText('가입함')).toBeInTheDocument()
   rerender(table({ ...lead, status: 'DROPPED', applicationCount: 1 }))
   expect(screen.getByRole('button', { name: '가입 링크 재발송' })).toBeDisabled()
   expect(screen.queryByText('같은 이메일 신청 1회')).not.toBeInTheDocument()
 })
 it('준비중 업무 신청 행은 버튼 대신 안내 문구를 보인다', () => {
-  const { rerender } = render(table({ ...lead, released: false, signupUrl: null }))
+  const { rerender } = render(
+    table({ ...lead, hasReleasedLead: false, hasLink: false, signupUrl: null })
+  )
   expect(screen.getByText('준비중 업무 · 가입 링크 없음')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: '가입 링크 재발송' })).not.toBeInTheDocument()
-  rerender(table({ ...lead, released: false, signupUrl: null, status: 'DROPPED' }))
+  rerender(
+    table({ ...lead, hasReleasedLead: false, hasLink: false, signupUrl: null, status: 'DROPPED' })
+  )
   expect(screen.getByRole('button', { name: '가입 링크 재발송' })).toBeDisabled()
+})
+it('가입한 주소는 공개 리드가 있어도 버튼 대신 「이미 가입」, 미가입 준비중 신청은 버튼+운영 중 업무 안내 미리보기', () => {
+  const joined = { ...lead, joinedAt: '2026-02-01T00:00:00Z' }
+  const { rerender } = render(table(joined))
+  expect(screen.getByText('가입함')).toBeInTheDocument()
+  expect(screen.getByText('이미 가입 · 가입 링크 없음')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: '가입 링크 재발송' })).not.toBeInTheDocument()
+  rerender(table({ ...lead, hasReleasedLead: false }))
+  fireEvent.click(screen.getByRole('button', { name: '가입 링크 재발송' }))
+  expect(screen.getByTitle('재발송 메일 미리보기').getAttribute('srcdoc')).toContain(
+    '운영 중인 업무(모집 관리)'
+  )
 })
 it('메일 발송 뒤 refresh가 바꾼 상태를 즉시 표시한다', () => {
   const { rerender } = render(table())

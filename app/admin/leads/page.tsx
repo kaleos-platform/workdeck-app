@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import { requireAdminPermission } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
+import { listReleasedDeckIdsStrict } from '@/lib/billing/deck-release'
+import { DECK_META } from '@/lib/deck-meta'
 import { decryptPii } from '@/lib/del/encryption'
 import { leadSignupSource, leadSignupUrl } from '@/lib/marketing/lead-signup'
 import { LeadsTable } from '@/components/admin/leads-table'
@@ -26,7 +28,7 @@ export default async function AdminLeadsPage({
   })
   const emails = [...new Set(rows.map((r) => r.email.trim().toLowerCase()))]
   // 공개 판정은 fallback 없는 직접 조회 — 실패하면 준비중으로 단정하지 않고 페이지 오류로 둔다.
-  const [sameEmailLeads, users, releasedProducts] = emails.length
+  const [sameEmailLeads, users, releasedIdList] = emails.length
     ? await Promise.all([
         prisma.marketingLead.findMany({
           where: { email: { in: emails, mode: 'insensitive' } },
@@ -37,20 +39,28 @@ export default async function AdminLeadsPage({
           where: { email: { in: emails, mode: 'insensitive' } },
           select: { email: true, createdAt: true },
         }),
-        prisma.billingDeckProduct.findMany({
-          where: { isActive: true, released: true },
-          select: { id: true },
-        }),
+        listReleasedDeckIdsStrict(),
       ])
-    : [[], [], []]
+    : [[], [], [] as string[]]
   const counts = new Map<string, number>()
-  const releasedIds = new Set(releasedProducts.map((p) => p.id))
+  const releasedIds = new Set(releasedIdList)
+  const runningDecks = releasedIdList.flatMap((id) =>
+    id in DECK_META ? [DECK_META[id as keyof typeof DECK_META].name] : []
+  )
   const firstActive = new Map<string, string>()
+  const releasedLeadEmails = new Set<string>()
   for (const lead of sameEmailLeads) {
     const email = lead.email.trim().toLowerCase()
     counts.set(email, (counts.get(email) ?? 0) + 1)
-    if (lead.status !== 'DROPPED' && releasedIds.has(lead.deck) && !firstActive.has(email))
+    if (lead.status === 'DROPPED') continue
+    // 링크 대상: 공개 업무 리드 우선, 없으면(운영 중 업무가 있을 때) 첫 활성 리드
+    const isReleasedLead = releasedIds.has(lead.deck)
+    if (isReleasedLead && !releasedLeadEmails.has(email)) {
+      releasedLeadEmails.add(email)
       firstActive.set(email, lead.id)
+    } else if (!isReleasedLead && runningDecks.length > 0 && !firstActive.has(email)) {
+      firstActive.set(email, lead.id)
+    }
   }
   const joinedAt = new Map(
     users.map((u) => [u.email.trim().toLowerCase(), u.createdAt.toISOString()])
@@ -60,7 +70,8 @@ export default async function AdminLeadsPage({
     const email = r.email.trim().toLowerCase()
     let signupUrl: string | null = null
     const firstId = firstActive.get(email)
-    if (firstId) {
+    // 가입자 행에는 재발송 링크를 만들지 않는다
+    if (firstId && !joinedAt.has(email)) {
       try {
         signupUrl = leadSignupUrl(firstId, '/my-deck')
       } catch (err) {
@@ -85,7 +96,8 @@ export default async function AdminLeadsPage({
       joinedAt: joinedAt.get(email) ?? null,
       invitedAt: r.invitedAt?.toISOString() ?? null,
       signupUrl,
-      released: firstActive.has(email),
+      hasReleasedLead: releasedLeadEmails.has(email),
+      hasLink: firstActive.has(email),
     }
   })
   if (linkErrors.length) console.error('[admin/leads] 가입 링크 생성 실패:', linkErrors[0])
@@ -98,7 +110,12 @@ export default async function AdminLeadsPage({
           마케팅 랜딩에서 접수된 도입 신청 (최근 200건)
         </p>
       </div>
-      <LeadsTable leads={leads} status={filter ?? ''} statuses={STATUSES} />
+      <LeadsTable
+        leads={leads}
+        runningDecks={runningDecks}
+        status={filter ?? ''}
+        statuses={STATUSES}
+      />
     </div>
   )
 }

@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto'
 import { writeAuditLog } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/lib/email/send'
+import { listReleasedDeckIdsStrict } from '@/lib/billing/deck-release'
+import { DECK_META } from '@/lib/deck-meta'
 import { leadSignupUrl } from '@/lib/marketing/lead-signup'
 import {
   LEAD_INVITE_TITLE,
@@ -15,6 +17,7 @@ export type SendLeadInviteResult =
   | { kind: 'notFound' }
   | { kind: 'dropped' }
   | { kind: 'notReleased' }
+  | { kind: 'alreadyJoined' }
   | { kind: 'linkError' }
   | { kind: 'mailDisabled' }
   | { kind: 'conflict' }
@@ -40,18 +43,27 @@ export async function sendLeadInvite(input: {
   const email = lead.email.trim().toLowerCase()
   // 같은 주소의 중복 신청도 동일한 링크를 쓴다. 동일 메시지 재시도 시 Resend 본문 충돌을 막는다.
   // 공개 판정은 fallback 없는 직접 조회 — 실패하면 예외가 올라가 발송되지 않는다.
-  const released = await prisma.billingDeckProduct.findMany({
-    where: { isActive: true, released: true },
-    select: { id: true },
-  })
-  const releasedIds = new Set(released.map((p) => p.id))
+  const releasedIds = new Set(await listReleasedDeckIdsStrict())
+  // 「운영 중 업무 있음」은 공개 API 와 같게 DECK_META 에 있는 업무만 센다
+  const runningNames = [...releasedIds].flatMap((id) =>
+    id in DECK_META ? [DECK_META[id as keyof typeof DECK_META].name] : []
+  )
   const activeLeads = await prisma.marketingLead.findMany({
     where: { email: { equals: email, mode: 'insensitive' }, status: { not: 'DROPPED' } },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
   })
   if (activeLeads.length === 0) return { kind: 'dropped' }
-  const firstLead = activeLeads.find((l) => releasedIds.has(l.deck))
+  const releasedLead = activeLeads.find((l) => releasedIds.has(l.deck))
+  // 공개 업무 리드가 없으면 준비중 신청자에게도 보낸다(운영 중 업무가 있을 때만, 미가입자만).
+  const firstLead = releasedLead ?? (runningNames.length > 0 ? activeLeads[0] : undefined)
   if (!firstLead) return { kind: 'notReleased' }
+  // 가입자에게는 공개 업무 리드가 있어도 가입 링크를 보내지 않는다.
+  const joined = await prisma.user.findFirst({
+    where: { email: { equals: email, mode: 'insensitive' } },
+    select: { id: true },
+  })
+  if (joined) return { kind: 'alreadyJoined' }
+  const runningDecks = releasedLead ? undefined : runningNames
   let signupUrl: string
   try {
     signupUrl = leadSignupUrl(firstLead.id, '/my-deck')
@@ -73,8 +85,8 @@ export async function sendLeadInvite(input: {
       to: email,
       replyTo: process.env.LEAD_NOTIFY_TO ?? 'hello@workdeck.work',
       subject: `[워크덱] ${LEAD_INVITE_TITLE}`,
-      html: renderLeadInviteEmail(message, signupUrl),
-      text: leadInviteText(message, signupUrl),
+      html: renderLeadInviteEmail(message, signupUrl, { runningDecks }),
+      text: leadInviteText(message, signupUrl, { runningDecks }),
       idempotencyKey: `lead-invite:${recipientHash}:${date}`,
     })
     if (!sent) return { kind: 'mailDisabled' }
