@@ -340,6 +340,17 @@ describe('POST resolve', () => {
     expect(await status(await resolve('markSent', 1))).toBe('SENT')
   })
 
+  it('발송 중 행의 「안 보낸 것으로 처리」는 10분 지나야 허용(늦게 끝난 원래 시도가 보냈을 수 있음)', async () => {
+    jest.mocked(sendEmail).mockImplementation(() => new Promise(() => undefined))
+    void send()
+    await new Promise((r) => setTimeout(r, 20))
+    reply().attemptAt = new Date(Date.now() - 3 * 60_000)
+    expect((await resolve('markFailed', 1)).status).toBe(409)
+    expect(reply().status).toBe('SENDING')
+    reply().attemptAt = new Date(Date.now() - 11 * 60_000)
+    expect(await status(await resolve('markFailed', 1))).toBe('FAILED')
+  })
+
   it('UNKNOWN → markSent: 행의 markDone 스냅샷대로 DONE·closedAt 반영, 감사 기록', async () => {
     jest.mocked(sendEmail).mockRejectedValueOnce(err(500))
     await send({ markDone: true })

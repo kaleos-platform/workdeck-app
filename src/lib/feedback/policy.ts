@@ -86,6 +86,8 @@ export const REPLY_DEFAULT_BODY = '안녕하세요, 워크덱입니다.\n\n'
 export const REPLY_RETRY_WINDOW_MS = 23 * 3_600_000
 /** 이보다 오래 SENDING 이면 결과 불명으로 본다 */
 export const REPLY_STALE_SENDING_MS = 2 * 60_000
+/** 「안 보낸 것으로 처리」는 발송 중 행이 이만큼 지나야 허용 — 늦게 끝난 원래 시도가 실제로 보냈을 수 있어서 */
+export const REPLY_MANUAL_FAIL_SENDING_MS = 10 * 60_000
 
 export const replyInputSchema = z.object({
   clientKey: z.string().uuid(),

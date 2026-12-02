@@ -2,6 +2,7 @@ import 'server-only'
 import { writeAuditLog } from '@/lib/admin/auth'
 import { formatFrom, sendEmail } from '@/lib/email/send'
 import {
+  REPLY_MANUAL_FAIL_SENDING_MS,
   REPLY_RETRY_WINDOW_MS,
   REPLY_STALE_SENDING_MS,
   nextClosedAt,
@@ -32,11 +33,14 @@ const normalize = (email: string) => email.trim().toLowerCase()
 const replyToAddress = () =>
   process.env.FEEDBACK_REPLY_TO ?? process.env.LEAD_NOTIFY_TO ?? 'hello@workdeck.work'
 
-/** 결과 불명으로 보는 행: UNKNOWN 이거나 2분 넘게 SENDING */
-const pendingWhere = (now: Date): Prisma.UserFeedbackReplyWhereInput => ({
+/** 결과 불명으로 보는 행: UNKNOWN 이거나 staleMs 넘게 SENDING */
+const pendingWhere = (
+  now: Date,
+  staleMs = REPLY_STALE_SENDING_MS
+): Prisma.UserFeedbackReplyWhereInput => ({
   OR: [
     { status: 'UNKNOWN' },
-    { status: 'SENDING', attemptAt: { lt: new Date(now.getTime() - REPLY_STALE_SENDING_MS) } },
+    { status: 'SENDING', attemptAt: { lt: new Date(now.getTime() - staleMs) } },
   ],
 })
 
@@ -99,6 +103,8 @@ async function deliver(actorId: string, reply: ReplyRow) {
   if (reply.attempt >= 2 && outcome.status === 'FAILED') outcome = { ...outcome, status: 'UNKNOWN' }
 
   return prisma.$transaction(async (tx) => {
+    // markDone 이 운영자의 상태 수정(PATCH)과 겹쳐 덮어쓰지 않게 의견 행을 잠근다
+    await lockFeedback(tx, reply.feedbackId)
     const res = await tx.userFeedbackReply.updateMany({
       where: { id: reply.id, status: 'SENDING', attempt: reply.attempt },
       data: {
@@ -244,7 +250,10 @@ export async function resolveReply(
 
     const sent = action === 'markSent'
     const res = await tx.userFeedbackReply.updateMany({
-      where,
+      // 안 보낸 것으로 처리는 발송 중 행이 10분 지나야 — 늦게 끝난 원래 시도가 보냈을 수 있다
+      where: sent
+        ? where
+        : { id: replyId, attempt, ...pendingWhere(now, REPLY_MANUAL_FAIL_SENDING_MS) },
       data: sent
         ? { status: 'SENT', sentAt: now, errorCode: null }
         : { status: 'FAILED', errorCode: 'manual' },

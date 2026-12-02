@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -59,7 +59,12 @@ const fmt = (iso: string) => new Date(iso).toLocaleString('ko-KR')
 
 export function FeedbackReplySection({ feedbackId, feedback, recipient, replyTo, replies }: Props) {
   const router = useRouter()
-  const [now] = useState(() => Date.now())
+  // 결과 불명(2분 넘은 발송 중)·재확인 시간(23시간) 판정이 열어 둔 화면에서도 갱신되게 30초마다 다시 계산한다
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30_000)
+    return () => clearInterval(t)
+  }, [])
   const [body, setBody] = useState(REPLY_DEFAULT_BODY)
   const [markDone, setMarkDone] = useState(true)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -89,6 +94,10 @@ export function FeedbackReplySection({ feedbackId, feedback, recipient, replyTo,
         toast.error('메일을 보내지 못했습니다. 내용을 확인한 뒤 다시 쓰세요')
       else if (status === 'UNKNOWN')
         toast.warning('발송 결과를 확인하지 못했습니다. 아래에서 결과를 확인해 주세요')
+      else if (status === 'SENDING')
+        toast.warning(
+          '발송 중이거나 결과를 아직 확인하지 못했습니다. 2분 뒤 아래에서 확인해 주세요'
+        )
       setConfirmOpen(false)
       router.refresh()
       return json?.reply as FeedbackReplyView | undefined
