@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { AgentTokensCard } from '../agent-tokens-card'
 
 // fetchWithMfa 는 실제 구현을 쓰고, 단계 인증 다이얼로그·세션만 대체한다.
@@ -142,9 +142,9 @@ it('권한 수정은 업무별 읽기/쓰기 + 비밀값만 보이고 초안 바
       '저장하면 체크된 쓰기 권한이 바로 실행으로 동작하고 저장한 분 이름으로 기록됩니다.'
     )
   ).toBeInTheDocument()
-  expect(screen.getByRole('checkbox', { name: 'sellerhub:write' })).toBeInTheDocument()
-  expect(screen.getByRole('checkbox', { name: 'secret:read' })).toBeInTheDocument()
-  expect(screen.getByRole('checkbox', { name: 'secret:env' })).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: '브랜드 운영 쓰기' })).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: '비밀값 읽기' })).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: '개발 키(wd run)' })).toBeInTheDocument()
   expect(screen.queryByText(/초안 바로 만들기/)).not.toBeInTheDocument()
   for (const gone of ['draft:create', 'slack:write', 'browser:read', 'browser:write'])
     expect(screen.queryByRole('checkbox', { name: gone })).not.toBeInTheDocument()
@@ -167,7 +167,7 @@ it('연동 계정에는 secret:env 선택을 보이지 않는다', async () => {
   await screen.findByText('테스트 에이전트')
   fireEvent.click(screen.getByRole('button', { name: '권한 수정' }))
   await screen.findByText('비밀값')
-  expect(screen.queryByRole('checkbox', { name: 'secret:env' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('checkbox', { name: '개발 키(wd run)' })).not.toBeInTheDocument()
 })
 
 it('Workdeck 의견 보내기는 쓰기만 있고, 저장된 feedback:write 는 업무 쓰기 안내에 섞이지 않는다', async () => {
@@ -177,7 +177,22 @@ it('Workdeck 의견 보내기는 쓰기만 있고, 저장된 feedback:write 는 
   expect(screen.queryByText(/다시 저장하면 바로 실행으로 바뀝니다/)).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '권한 수정' }))
   expect(await screen.findByText('Workdeck 의견 보내기')).toBeInTheDocument()
-  expect(screen.getByRole('checkbox', { name: 'feedback:write' })).toBeChecked()
-  expect(screen.queryByRole('checkbox', { name: 'feedback:read' })).not.toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'Workdeck 의견 보내기 쓰기' })).toBeChecked()
+  expect(
+    screen.queryByRole('checkbox', { name: 'Workdeck 의견 보내기 읽기' })
+  ).not.toBeInTheDocument()
   expect(screen.queryByText(/다시 저장하면 바로 실행으로 바뀝니다/)).not.toBeInTheDocument()
+})
+
+it('모바일 표시 문구 「쓰기」 를 눌러도 해당 업무 쓰기 권한이 저장된다', async () => {
+  render(<AgentTokensCard />)
+  await screen.findByText('테스트 에이전트')
+  fireEvent.click(screen.getByRole('button', { name: '권한 수정' }))
+  const box = await screen.findByRole('checkbox', { name: '브랜드 운영 쓰기' })
+  fireEvent.click(within(box.closest('label')!).getByText('쓰기'))
+  expect(box).toBeChecked()
+  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+  await waitFor(() => expect(fetchMock.mock.calls.some((c) => c[1]?.method === 'PATCH')).toBe(true))
+  const patch = fetchMock.mock.calls.find((c) => c[1]?.method === 'PATCH')!
+  expect(JSON.parse(patch[1].body).scopes).toContain('sellerhub:write')
 })
