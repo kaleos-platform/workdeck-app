@@ -33,10 +33,12 @@ export default async function SignupPage({
   const verified =
     gateEnabled && typeof token === 'string' ? await verifyLeadToken(token).catch(() => null) : null
   const lead = verified?.lead ?? null
-  // 가입 여부는 v2 링크(서명에 리드 이메일 포함)에서만 알려 준다 — v1 은 오라클이 된다.
+  // 가입 여부는 유효한 v2 링크(서명에 리드 이메일 포함)에서만 알려 준다 — v1 은 오라클이 되고,
+  // 만료·폐기된 링크는 가입자여도 C(새 링크 받기)로 보낸다(재발송 쪽이 가입자에게 로그인 안내 메일).
   // 조회 실패(null)면 바로 가입을 열지 않고 기존 인증 메일 폼으로 보낸다.
   const joinedState =
-    lead && verified?.version === 2
+    // 긴급 차단(off)이면 C 화면이 없으니 만료 링크도 예전처럼 조회해 가입자는 B 로 보낸다.
+    lead && verified?.version === 2 && (!verified.expired || !isInstantSignupEnabled())
       ? await isEmailJoined(lead.email).then(
           (j) => j,
           () => null
@@ -46,7 +48,7 @@ export default async function SignupPage({
   const instant = Boolean(
     verified && verified.version === 2 && isInstantSignupEnabled() && joinedState !== null
   )
-  const expired = Boolean(instant && verified?.expired && !joined)
+  const expired = Boolean(instant && verified?.expired)
   const restricted = gateEnabled && !lead
   const isBlocked = blocked === 'lead'
   // 준비중 업무는 구독 확인을 열지 않는다 — 조회 실패도 닫는다

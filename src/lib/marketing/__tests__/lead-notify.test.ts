@@ -139,6 +139,22 @@ describe('신청자 접수 확인 메일', () => {
     }
   })
 
+  it('resend: 만료 링크 재발송을 누른 가입자에게는 가입 링크 대신 로그인 안내(별도 멱등 키)', async () => {
+    await notifyRegisteredApplicant(lead, {
+      now: new Date('2026-11-16T03:00:00Z'),
+      resend: true,
+    })
+    const arg = (sendEmail as jest.Mock).mock.calls[0][0]
+    expect(arg.subject).toContain('워크덱에 이미 가입한 이메일입니다')
+    expect(arg.idempotencyKey).toBe('lead-login:ceo@brand.kr:2026-11-16')
+    for (const part of [arg.html, arg.text]) {
+      expect(part).toContain('새 가입 링크를 요청하셨는데')
+      expect(part).toContain('/login?redirectTo=%2Fmy-deck')
+      expect(part).not.toContain('가입하기')
+      expect(part).not.toContain('signup')
+    }
+  })
+
   it('신청자가 입력한 글(이름·회사명·연락처·이메일)은 본문에 한 글자도 넣지 않는다', async () => {
     await notifyApplicant(lead, {
       released: true,

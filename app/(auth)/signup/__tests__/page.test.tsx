@@ -192,11 +192,20 @@ describe('v2 가입 링크 상태', () => {
       `/login?redirectTo=${encodeURIComponent('/my-deck?subscribe=recruiting')}`
     )
   })
-  it('B: 만료된 v2 여도 가입자면 B', async () => {
+  it.each([
+    ['만료', { expired: true }],
+    ['재발송으로 폐기', { expired: true, revoked: true }],
+  ])('C: %s된 v2 는 가입자여도 B 가 아니라 새 링크 받기(가입 여부 조회 없음)', async (_, state) => {
     jest.mocked(isEmailJoined).mockResolvedValue(true)
-    jest.mocked(verifyLeadToken).mockResolvedValue(v2(recruitingLead, true))
+    jest.mocked(verifyLeadToken).mockResolvedValue({
+      lead: recruitingLead,
+      version: 2,
+      ...state,
+    } as never)
     await render2()
-    expect(screen.getByText('이미 가입한 이메일입니다')).toBeInTheDocument()
+    expect(screen.getByText('가입 링크가 만료되었습니다')).toBeInTheDocument()
+    expect(screen.queryByText('이미 가입한 이메일입니다')).not.toBeInTheDocument()
+    expect(isEmailJoined).not.toHaveBeenCalled()
   })
   it('v1 은 가입자여도 B 를 보여 주지 않고 가입 여부를 조회하지 않는다(오라클 방지)', async () => {
     jest.mocked(isEmailJoined).mockResolvedValue(true)
@@ -243,6 +252,13 @@ describe('v2 가입 링크 상태', () => {
     jest.mocked(verifyLeadToken).mockResolvedValue(null)
     await render2()
     expect(screen.getByRole('link', { name: '도입 문의하기' })).toBeInTheDocument()
+  })
+  it('긴급 차단 off 면 만료된 v2 라도 가입자는 B(C 화면이 없으므로)', async () => {
+    jest.mocked(isInstantSignupEnabled).mockReturnValue(false)
+    jest.mocked(isEmailJoined).mockResolvedValue(true)
+    jest.mocked(verifyLeadToken).mockResolvedValue(v2(recruitingLead, true))
+    await render2()
+    expect(screen.getByText('이미 가입한 이메일입니다')).toBeInTheDocument()
   })
   it('긴급 차단 스위치 off 면 v2 도 기존 인증 메일 폼(만료여도)으로 보여준다', async () => {
     jest.mocked(isInstantSignupEnabled).mockReturnValue(false)
