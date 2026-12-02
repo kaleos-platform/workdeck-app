@@ -36,6 +36,16 @@ describe('isDeckWriteScope / canPostSlack', () => {
     expect(isDeckWriteScope('secret:write')).toBe(false)
     expect(isDeckWriteScope('secret:env')).toBe(false)
   })
+  it('feedback:write 는 업무 쓰기가 아니라 slack_post 를 열지 않는다', () => {
+    expect(parseStoredScopes(['feedback:write', 'ads:read'])).toEqual([
+      'feedback:write',
+      'ads:read',
+    ])
+    expect(isDeckWriteScope('feedback:write')).toBe(false)
+    const only = ['feedback:write'] as const
+    expect(canPostSlack({ actor: { type: 'agent', id: 'a' }, scopes: only })).toBe(false)
+    expect(canPostSlack({ actor: { type: 'integration', id: 'a' }, scopes: only })).toBe(false)
+  })
   it('agent·integration·user + 업무 쓰기 scope 만 허용, system 은 거부', () => {
     const w = ['ads:write'] as const
     expect(canPostSlack({ actor: { type: 'agent', id: 'a' }, scopes: w })).toBe(true)
