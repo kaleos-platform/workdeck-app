@@ -136,7 +136,7 @@ export async function submitFeedback(req: Request, user: User): Promise<NextResp
     notifyFeedbackSlack({
       id: fb.id,
       type: parsed.data.type,
-      userEmail: user.email ?? '(이메일 없음)',
+      submitter: { kind: 'user', label: user.email ?? '(이메일 없음)' },
       spaceName: space?.name ?? null,
       pagePath,
       body: parsed.data.body,

@@ -27,6 +27,8 @@ export type AggregateUserFeedback = {
 export type UserFeedbackMinAggregateOutputType = {
   id: string | null
   userId: string | null
+  agentId: string | null
+  agentLabel: string | null
   spaceId: string | null
   type: $Enums.UserFeedbackType | null
   body: string | null
@@ -42,6 +44,8 @@ export type UserFeedbackMinAggregateOutputType = {
 export type UserFeedbackMaxAggregateOutputType = {
   id: string | null
   userId: string | null
+  agentId: string | null
+  agentLabel: string | null
   spaceId: string | null
   type: $Enums.UserFeedbackType | null
   body: string | null
@@ -57,6 +61,8 @@ export type UserFeedbackMaxAggregateOutputType = {
 export type UserFeedbackCountAggregateOutputType = {
   id: number
   userId: number
+  agentId: number
+  agentLabel: number
   spaceId: number
   type: number
   body: number
@@ -74,6 +80,8 @@ export type UserFeedbackCountAggregateOutputType = {
 export type UserFeedbackMinAggregateInputType = {
   id?: true
   userId?: true
+  agentId?: true
+  agentLabel?: true
   spaceId?: true
   type?: true
   body?: true
@@ -89,6 +97,8 @@ export type UserFeedbackMinAggregateInputType = {
 export type UserFeedbackMaxAggregateInputType = {
   id?: true
   userId?: true
+  agentId?: true
+  agentLabel?: true
   spaceId?: true
   type?: true
   body?: true
@@ -104,6 +114,8 @@ export type UserFeedbackMaxAggregateInputType = {
 export type UserFeedbackCountAggregateInputType = {
   id?: true
   userId?: true
+  agentId?: true
+  agentLabel?: true
   spaceId?: true
   type?: true
   body?: true
@@ -191,7 +203,9 @@ export type UserFeedbackGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 
 export type UserFeedbackGroupByOutputType = {
   id: string
-  userId: string
+  userId: string | null
+  agentId: string | null
+  agentLabel: string | null
   spaceId: string | null
   type: $Enums.UserFeedbackType
   body: string
@@ -227,7 +241,9 @@ export type UserFeedbackWhereInput = {
   OR?: Prisma.UserFeedbackWhereInput[]
   NOT?: Prisma.UserFeedbackWhereInput | Prisma.UserFeedbackWhereInput[]
   id?: Prisma.StringFilter<"UserFeedback"> | string
-  userId?: Prisma.StringFilter<"UserFeedback"> | string
+  userId?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
+  agentId?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
+  agentLabel?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
   spaceId?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
   type?: Prisma.EnumUserFeedbackTypeFilter<"UserFeedback"> | $Enums.UserFeedbackType
   body?: Prisma.StringFilter<"UserFeedback"> | string
@@ -238,14 +254,17 @@ export type UserFeedbackWhereInput = {
   closedAt?: Prisma.DateTimeNullableFilter<"UserFeedback"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"UserFeedback"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserFeedback"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  agent?: Prisma.XOR<Prisma.SpaceAgentNullableScalarRelationFilter, Prisma.SpaceAgentWhereInput> | null
   space?: Prisma.XOR<Prisma.SpaceNullableScalarRelationFilter, Prisma.SpaceWhereInput> | null
   attachments?: Prisma.UserFeedbackAttachmentListRelationFilter
 }
 
 export type UserFeedbackOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  agentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  agentLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   spaceId?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   body?: Prisma.SortOrder
@@ -257,6 +276,7 @@ export type UserFeedbackOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  agent?: Prisma.SpaceAgentOrderByWithRelationInput
   space?: Prisma.SpaceOrderByWithRelationInput
   attachments?: Prisma.UserFeedbackAttachmentOrderByRelationAggregateInput
 }
@@ -266,7 +286,9 @@ export type UserFeedbackWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.UserFeedbackWhereInput | Prisma.UserFeedbackWhereInput[]
   OR?: Prisma.UserFeedbackWhereInput[]
   NOT?: Prisma.UserFeedbackWhereInput | Prisma.UserFeedbackWhereInput[]
-  userId?: Prisma.StringFilter<"UserFeedback"> | string
+  userId?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
+  agentId?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
+  agentLabel?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
   spaceId?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
   type?: Prisma.EnumUserFeedbackTypeFilter<"UserFeedback"> | $Enums.UserFeedbackType
   body?: Prisma.StringFilter<"UserFeedback"> | string
@@ -277,14 +299,17 @@ export type UserFeedbackWhereUniqueInput = Prisma.AtLeast<{
   closedAt?: Prisma.DateTimeNullableFilter<"UserFeedback"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"UserFeedback"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserFeedback"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  agent?: Prisma.XOR<Prisma.SpaceAgentNullableScalarRelationFilter, Prisma.SpaceAgentWhereInput> | null
   space?: Prisma.XOR<Prisma.SpaceNullableScalarRelationFilter, Prisma.SpaceWhereInput> | null
   attachments?: Prisma.UserFeedbackAttachmentListRelationFilter
 }, "id">
 
 export type UserFeedbackOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  agentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  agentLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   spaceId?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   body?: Prisma.SortOrder
@@ -305,7 +330,9 @@ export type UserFeedbackScalarWhereWithAggregatesInput = {
   OR?: Prisma.UserFeedbackScalarWhereWithAggregatesInput[]
   NOT?: Prisma.UserFeedbackScalarWhereWithAggregatesInput | Prisma.UserFeedbackScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"UserFeedback"> | string
-  userId?: Prisma.StringWithAggregatesFilter<"UserFeedback"> | string
+  userId?: Prisma.StringNullableWithAggregatesFilter<"UserFeedback"> | string | null
+  agentId?: Prisma.StringNullableWithAggregatesFilter<"UserFeedback"> | string | null
+  agentLabel?: Prisma.StringNullableWithAggregatesFilter<"UserFeedback"> | string | null
   spaceId?: Prisma.StringNullableWithAggregatesFilter<"UserFeedback"> | string | null
   type?: Prisma.EnumUserFeedbackTypeWithAggregatesFilter<"UserFeedback"> | $Enums.UserFeedbackType
   body?: Prisma.StringWithAggregatesFilter<"UserFeedback"> | string
@@ -320,6 +347,7 @@ export type UserFeedbackScalarWhereWithAggregatesInput = {
 
 export type UserFeedbackCreateInput = {
   id?: string
+  agentLabel?: string | null
   type: $Enums.UserFeedbackType
   body: string
   pagePath?: string | null
@@ -329,14 +357,17 @@ export type UserFeedbackCreateInput = {
   closedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutFeedbacksInput
+  user?: Prisma.UserCreateNestedOneWithoutFeedbacksInput
+  agent?: Prisma.SpaceAgentCreateNestedOneWithoutFeedbacksInput
   space?: Prisma.SpaceCreateNestedOneWithoutFeedbacksInput
   attachments?: Prisma.UserFeedbackAttachmentCreateNestedManyWithoutFeedbackInput
 }
 
 export type UserFeedbackUncheckedCreateInput = {
   id?: string
-  userId: string
+  userId?: string | null
+  agentId?: string | null
+  agentLabel?: string | null
   spaceId?: string | null
   type: $Enums.UserFeedbackType
   body: string
@@ -352,6 +383,7 @@ export type UserFeedbackUncheckedCreateInput = {
 
 export type UserFeedbackUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
   pagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -361,14 +393,17 @@ export type UserFeedbackUpdateInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutFeedbacksNestedInput
+  user?: Prisma.UserUpdateOneWithoutFeedbacksNestedInput
+  agent?: Prisma.SpaceAgentUpdateOneWithoutFeedbacksNestedInput
   space?: Prisma.SpaceUpdateOneWithoutFeedbacksNestedInput
   attachments?: Prisma.UserFeedbackAttachmentUpdateManyWithoutFeedbackNestedInput
 }
 
 export type UserFeedbackUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
@@ -384,7 +419,9 @@ export type UserFeedbackUncheckedUpdateInput = {
 
 export type UserFeedbackCreateManyInput = {
   id?: string
-  userId: string
+  userId?: string | null
+  agentId?: string | null
+  agentLabel?: string | null
   spaceId?: string | null
   type: $Enums.UserFeedbackType
   body: string
@@ -399,6 +436,7 @@ export type UserFeedbackCreateManyInput = {
 
 export type UserFeedbackUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
   pagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -412,7 +450,9 @@ export type UserFeedbackUpdateManyMutationInput = {
 
 export type UserFeedbackUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
@@ -438,6 +478,8 @@ export type UserFeedbackOrderByRelationAggregateInput = {
 export type UserFeedbackCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  agentId?: Prisma.SortOrder
+  agentLabel?: Prisma.SortOrder
   spaceId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   body?: Prisma.SortOrder
@@ -453,6 +495,8 @@ export type UserFeedbackCountOrderByAggregateInput = {
 export type UserFeedbackMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  agentId?: Prisma.SortOrder
+  agentLabel?: Prisma.SortOrder
   spaceId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   body?: Prisma.SortOrder
@@ -468,6 +512,8 @@ export type UserFeedbackMaxOrderByAggregateInput = {
 export type UserFeedbackMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  agentId?: Prisma.SortOrder
+  agentLabel?: Prisma.SortOrder
   spaceId?: Prisma.SortOrder
   type?: Prisma.SortOrder
   body?: Prisma.SortOrder
@@ -569,6 +615,48 @@ export type UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput = {
   deleteMany?: Prisma.UserFeedbackScalarWhereInput | Prisma.UserFeedbackScalarWhereInput[]
 }
 
+export type UserFeedbackCreateNestedManyWithoutAgentInput = {
+  create?: Prisma.XOR<Prisma.UserFeedbackCreateWithoutAgentInput, Prisma.UserFeedbackUncheckedCreateWithoutAgentInput> | Prisma.UserFeedbackCreateWithoutAgentInput[] | Prisma.UserFeedbackUncheckedCreateWithoutAgentInput[]
+  connectOrCreate?: Prisma.UserFeedbackCreateOrConnectWithoutAgentInput | Prisma.UserFeedbackCreateOrConnectWithoutAgentInput[]
+  createMany?: Prisma.UserFeedbackCreateManyAgentInputEnvelope
+  connect?: Prisma.UserFeedbackWhereUniqueInput | Prisma.UserFeedbackWhereUniqueInput[]
+}
+
+export type UserFeedbackUncheckedCreateNestedManyWithoutAgentInput = {
+  create?: Prisma.XOR<Prisma.UserFeedbackCreateWithoutAgentInput, Prisma.UserFeedbackUncheckedCreateWithoutAgentInput> | Prisma.UserFeedbackCreateWithoutAgentInput[] | Prisma.UserFeedbackUncheckedCreateWithoutAgentInput[]
+  connectOrCreate?: Prisma.UserFeedbackCreateOrConnectWithoutAgentInput | Prisma.UserFeedbackCreateOrConnectWithoutAgentInput[]
+  createMany?: Prisma.UserFeedbackCreateManyAgentInputEnvelope
+  connect?: Prisma.UserFeedbackWhereUniqueInput | Prisma.UserFeedbackWhereUniqueInput[]
+}
+
+export type UserFeedbackUpdateManyWithoutAgentNestedInput = {
+  create?: Prisma.XOR<Prisma.UserFeedbackCreateWithoutAgentInput, Prisma.UserFeedbackUncheckedCreateWithoutAgentInput> | Prisma.UserFeedbackCreateWithoutAgentInput[] | Prisma.UserFeedbackUncheckedCreateWithoutAgentInput[]
+  connectOrCreate?: Prisma.UserFeedbackCreateOrConnectWithoutAgentInput | Prisma.UserFeedbackCreateOrConnectWithoutAgentInput[]
+  upsert?: Prisma.UserFeedbackUpsertWithWhereUniqueWithoutAgentInput | Prisma.UserFeedbackUpsertWithWhereUniqueWithoutAgentInput[]
+  createMany?: Prisma.UserFeedbackCreateManyAgentInputEnvelope
+  set?: Prisma.UserFeedbackWhereUniqueInput | Prisma.UserFeedbackWhereUniqueInput[]
+  disconnect?: Prisma.UserFeedbackWhereUniqueInput | Prisma.UserFeedbackWhereUniqueInput[]
+  delete?: Prisma.UserFeedbackWhereUniqueInput | Prisma.UserFeedbackWhereUniqueInput[]
+  connect?: Prisma.UserFeedbackWhereUniqueInput | Prisma.UserFeedbackWhereUniqueInput[]
+  update?: Prisma.UserFeedbackUpdateWithWhereUniqueWithoutAgentInput | Prisma.UserFeedbackUpdateWithWhereUniqueWithoutAgentInput[]
+  updateMany?: Prisma.UserFeedbackUpdateManyWithWhereWithoutAgentInput | Prisma.UserFeedbackUpdateManyWithWhereWithoutAgentInput[]
+  deleteMany?: Prisma.UserFeedbackScalarWhereInput | Prisma.UserFeedbackScalarWhereInput[]
+}
+
+export type UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput = {
+  create?: Prisma.XOR<Prisma.UserFeedbackCreateWithoutAgentInput, Prisma.UserFeedbackUncheckedCreateWithoutAgentInput> | Prisma.UserFeedbackCreateWithoutAgentInput[] | Prisma.UserFeedbackUncheckedCreateWithoutAgentInput[]
+  connectOrCreate?: Prisma.UserFeedbackCreateOrConnectWithoutAgentInput | Prisma.UserFeedbackCreateOrConnectWithoutAgentInput[]
+  upsert?: Prisma.UserFeedbackUpsertWithWhereUniqueWithoutAgentInput | Prisma.UserFeedbackUpsertWithWhereUniqueWithoutAgentInput[]
+  createMany?: Prisma.UserFeedbackCreateManyAgentInputEnvelope
+  set?: Prisma.UserFeedbackWhereUniqueInput | Prisma.UserFeedbackWhereUniqueInput[]
+  disconnect?: Prisma.UserFeedbackWhereUniqueInput | Prisma.UserFeedbackWhereUniqueInput[]
+  delete?: Prisma.UserFeedbackWhereUniqueInput | Prisma.UserFeedbackWhereUniqueInput[]
+  connect?: Prisma.UserFeedbackWhereUniqueInput | Prisma.UserFeedbackWhereUniqueInput[]
+  update?: Prisma.UserFeedbackUpdateWithWhereUniqueWithoutAgentInput | Prisma.UserFeedbackUpdateWithWhereUniqueWithoutAgentInput[]
+  updateMany?: Prisma.UserFeedbackUpdateManyWithWhereWithoutAgentInput | Prisma.UserFeedbackUpdateManyWithWhereWithoutAgentInput[]
+  deleteMany?: Prisma.UserFeedbackScalarWhereInput | Prisma.UserFeedbackScalarWhereInput[]
+}
+
 export type EnumUserFeedbackTypeFieldUpdateOperationsInput = {
   set?: $Enums.UserFeedbackType
 }
@@ -593,6 +681,7 @@ export type UserFeedbackUpdateOneRequiredWithoutAttachmentsNestedInput = {
 
 export type UserFeedbackCreateWithoutUserInput = {
   id?: string
+  agentLabel?: string | null
   type: $Enums.UserFeedbackType
   body: string
   pagePath?: string | null
@@ -602,12 +691,15 @@ export type UserFeedbackCreateWithoutUserInput = {
   closedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  agent?: Prisma.SpaceAgentCreateNestedOneWithoutFeedbacksInput
   space?: Prisma.SpaceCreateNestedOneWithoutFeedbacksInput
   attachments?: Prisma.UserFeedbackAttachmentCreateNestedManyWithoutFeedbackInput
 }
 
 export type UserFeedbackUncheckedCreateWithoutUserInput = {
   id?: string
+  agentId?: string | null
+  agentLabel?: string | null
   spaceId?: string | null
   type: $Enums.UserFeedbackType
   body: string
@@ -652,7 +744,9 @@ export type UserFeedbackScalarWhereInput = {
   OR?: Prisma.UserFeedbackScalarWhereInput[]
   NOT?: Prisma.UserFeedbackScalarWhereInput | Prisma.UserFeedbackScalarWhereInput[]
   id?: Prisma.StringFilter<"UserFeedback"> | string
-  userId?: Prisma.StringFilter<"UserFeedback"> | string
+  userId?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
+  agentId?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
+  agentLabel?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
   spaceId?: Prisma.StringNullableFilter<"UserFeedback"> | string | null
   type?: Prisma.EnumUserFeedbackTypeFilter<"UserFeedback"> | $Enums.UserFeedbackType
   body?: Prisma.StringFilter<"UserFeedback"> | string
@@ -667,6 +761,7 @@ export type UserFeedbackScalarWhereInput = {
 
 export type UserFeedbackCreateWithoutSpaceInput = {
   id?: string
+  agentLabel?: string | null
   type: $Enums.UserFeedbackType
   body: string
   pagePath?: string | null
@@ -676,13 +771,16 @@ export type UserFeedbackCreateWithoutSpaceInput = {
   closedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutFeedbacksInput
+  user?: Prisma.UserCreateNestedOneWithoutFeedbacksInput
+  agent?: Prisma.SpaceAgentCreateNestedOneWithoutFeedbacksInput
   attachments?: Prisma.UserFeedbackAttachmentCreateNestedManyWithoutFeedbackInput
 }
 
 export type UserFeedbackUncheckedCreateWithoutSpaceInput = {
   id?: string
-  userId: string
+  userId?: string | null
+  agentId?: string | null
+  agentLabel?: string | null
   type: $Enums.UserFeedbackType
   body: string
   pagePath?: string | null
@@ -721,8 +819,9 @@ export type UserFeedbackUpdateManyWithWhereWithoutSpaceInput = {
   data: Prisma.XOR<Prisma.UserFeedbackUpdateManyMutationInput, Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceInput>
 }
 
-export type UserFeedbackCreateWithoutAttachmentsInput = {
+export type UserFeedbackCreateWithoutAgentInput = {
   id?: string
+  agentLabel?: string | null
   type: $Enums.UserFeedbackType
   body: string
   pagePath?: string | null
@@ -732,13 +831,76 @@ export type UserFeedbackCreateWithoutAttachmentsInput = {
   closedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutFeedbacksInput
+  user?: Prisma.UserCreateNestedOneWithoutFeedbacksInput
+  space?: Prisma.SpaceCreateNestedOneWithoutFeedbacksInput
+  attachments?: Prisma.UserFeedbackAttachmentCreateNestedManyWithoutFeedbackInput
+}
+
+export type UserFeedbackUncheckedCreateWithoutAgentInput = {
+  id?: string
+  userId?: string | null
+  agentLabel?: string | null
+  spaceId?: string | null
+  type: $Enums.UserFeedbackType
+  body: string
+  pagePath?: string | null
+  userAgent?: string | null
+  status?: $Enums.UserFeedbackStatus
+  memo?: string | null
+  closedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attachments?: Prisma.UserFeedbackAttachmentUncheckedCreateNestedManyWithoutFeedbackInput
+}
+
+export type UserFeedbackCreateOrConnectWithoutAgentInput = {
+  where: Prisma.UserFeedbackWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserFeedbackCreateWithoutAgentInput, Prisma.UserFeedbackUncheckedCreateWithoutAgentInput>
+}
+
+export type UserFeedbackCreateManyAgentInputEnvelope = {
+  data: Prisma.UserFeedbackCreateManyAgentInput | Prisma.UserFeedbackCreateManyAgentInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserFeedbackUpsertWithWhereUniqueWithoutAgentInput = {
+  where: Prisma.UserFeedbackWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserFeedbackUpdateWithoutAgentInput, Prisma.UserFeedbackUncheckedUpdateWithoutAgentInput>
+  create: Prisma.XOR<Prisma.UserFeedbackCreateWithoutAgentInput, Prisma.UserFeedbackUncheckedCreateWithoutAgentInput>
+}
+
+export type UserFeedbackUpdateWithWhereUniqueWithoutAgentInput = {
+  where: Prisma.UserFeedbackWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserFeedbackUpdateWithoutAgentInput, Prisma.UserFeedbackUncheckedUpdateWithoutAgentInput>
+}
+
+export type UserFeedbackUpdateManyWithWhereWithoutAgentInput = {
+  where: Prisma.UserFeedbackScalarWhereInput
+  data: Prisma.XOR<Prisma.UserFeedbackUpdateManyMutationInput, Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentInput>
+}
+
+export type UserFeedbackCreateWithoutAttachmentsInput = {
+  id?: string
+  agentLabel?: string | null
+  type: $Enums.UserFeedbackType
+  body: string
+  pagePath?: string | null
+  userAgent?: string | null
+  status?: $Enums.UserFeedbackStatus
+  memo?: string | null
+  closedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutFeedbacksInput
+  agent?: Prisma.SpaceAgentCreateNestedOneWithoutFeedbacksInput
   space?: Prisma.SpaceCreateNestedOneWithoutFeedbacksInput
 }
 
 export type UserFeedbackUncheckedCreateWithoutAttachmentsInput = {
   id?: string
-  userId: string
+  userId?: string | null
+  agentId?: string | null
+  agentLabel?: string | null
   spaceId?: string | null
   type: $Enums.UserFeedbackType
   body: string
@@ -769,6 +931,7 @@ export type UserFeedbackUpdateToOneWithWhereWithoutAttachmentsInput = {
 
 export type UserFeedbackUpdateWithoutAttachmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
   pagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -778,13 +941,16 @@ export type UserFeedbackUpdateWithoutAttachmentsInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutFeedbacksNestedInput
+  user?: Prisma.UserUpdateOneWithoutFeedbacksNestedInput
+  agent?: Prisma.SpaceAgentUpdateOneWithoutFeedbacksNestedInput
   space?: Prisma.SpaceUpdateOneWithoutFeedbacksNestedInput
 }
 
 export type UserFeedbackUncheckedUpdateWithoutAttachmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
@@ -799,6 +965,8 @@ export type UserFeedbackUncheckedUpdateWithoutAttachmentsInput = {
 
 export type UserFeedbackCreateManyUserInput = {
   id?: string
+  agentId?: string | null
+  agentLabel?: string | null
   spaceId?: string | null
   type: $Enums.UserFeedbackType
   body: string
@@ -813,6 +981,7 @@ export type UserFeedbackCreateManyUserInput = {
 
 export type UserFeedbackUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
   pagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -822,12 +991,15 @@ export type UserFeedbackUpdateWithoutUserInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  agent?: Prisma.SpaceAgentUpdateOneWithoutFeedbacksNestedInput
   space?: Prisma.SpaceUpdateOneWithoutFeedbacksNestedInput
   attachments?: Prisma.UserFeedbackAttachmentUpdateManyWithoutFeedbackNestedInput
 }
 
 export type UserFeedbackUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
@@ -843,6 +1015,8 @@ export type UserFeedbackUncheckedUpdateWithoutUserInput = {
 
 export type UserFeedbackUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
@@ -857,7 +1031,9 @@ export type UserFeedbackUncheckedUpdateManyWithoutUserInput = {
 
 export type UserFeedbackCreateManySpaceInput = {
   id?: string
-  userId: string
+  userId?: string | null
+  agentId?: string | null
+  agentLabel?: string | null
   type: $Enums.UserFeedbackType
   body: string
   pagePath?: string | null
@@ -871,6 +1047,7 @@ export type UserFeedbackCreateManySpaceInput = {
 
 export type UserFeedbackUpdateWithoutSpaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
   pagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -880,13 +1057,16 @@ export type UserFeedbackUpdateWithoutSpaceInput = {
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutFeedbacksNestedInput
+  user?: Prisma.UserUpdateOneWithoutFeedbacksNestedInput
+  agent?: Prisma.SpaceAgentUpdateOneWithoutFeedbacksNestedInput
   attachments?: Prisma.UserFeedbackAttachmentUpdateManyWithoutFeedbackNestedInput
 }
 
 export type UserFeedbackUncheckedUpdateWithoutSpaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
   pagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -901,7 +1081,75 @@ export type UserFeedbackUncheckedUpdateWithoutSpaceInput = {
 
 export type UserFeedbackUncheckedUpdateManyWithoutSpaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  pagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserFeedbackStatusFieldUpdateOperationsInput | $Enums.UserFeedbackStatus
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type UserFeedbackCreateManyAgentInput = {
+  id?: string
+  userId?: string | null
+  agentLabel?: string | null
+  spaceId?: string | null
+  type: $Enums.UserFeedbackType
+  body: string
+  pagePath?: string | null
+  userAgent?: string | null
+  status?: $Enums.UserFeedbackStatus
+  memo?: string | null
+  closedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserFeedbackUpdateWithoutAgentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  pagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserFeedbackStatusFieldUpdateOperationsInput | $Enums.UserFeedbackStatus
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutFeedbacksNestedInput
+  space?: Prisma.SpaceUpdateOneWithoutFeedbacksNestedInput
+  attachments?: Prisma.UserFeedbackAttachmentUpdateManyWithoutFeedbackNestedInput
+}
+
+export type UserFeedbackUncheckedUpdateWithoutAgentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  pagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserFeedbackStatusFieldUpdateOperationsInput | $Enums.UserFeedbackStatus
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attachments?: Prisma.UserFeedbackAttachmentUncheckedUpdateManyWithoutFeedbackNestedInput
+}
+
+export type UserFeedbackUncheckedUpdateManyWithoutAgentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  agentLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumUserFeedbackTypeFieldUpdateOperationsInput | $Enums.UserFeedbackType
   body?: Prisma.StringFieldUpdateOperationsInput | string
   pagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -947,6 +1195,8 @@ export type UserFeedbackCountOutputTypeCountAttachmentsArgs<ExtArgs extends runt
 export type UserFeedbackSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  agentId?: boolean
+  agentLabel?: boolean
   spaceId?: boolean
   type?: boolean
   body?: boolean
@@ -957,7 +1207,8 @@ export type UserFeedbackSelect<ExtArgs extends runtime.Types.Extensions.Internal
   closedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserFeedback$userArgs<ExtArgs>
+  agent?: boolean | Prisma.UserFeedback$agentArgs<ExtArgs>
   space?: boolean | Prisma.UserFeedback$spaceArgs<ExtArgs>
   attachments?: boolean | Prisma.UserFeedback$attachmentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserFeedbackCountOutputTypeDefaultArgs<ExtArgs>
@@ -966,6 +1217,8 @@ export type UserFeedbackSelect<ExtArgs extends runtime.Types.Extensions.Internal
 export type UserFeedbackSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  agentId?: boolean
+  agentLabel?: boolean
   spaceId?: boolean
   type?: boolean
   body?: boolean
@@ -976,13 +1229,16 @@ export type UserFeedbackSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   closedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserFeedback$userArgs<ExtArgs>
+  agent?: boolean | Prisma.UserFeedback$agentArgs<ExtArgs>
   space?: boolean | Prisma.UserFeedback$spaceArgs<ExtArgs>
 }, ExtArgs["result"]["userFeedback"]>
 
 export type UserFeedbackSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  agentId?: boolean
+  agentLabel?: boolean
   spaceId?: boolean
   type?: boolean
   body?: boolean
@@ -993,13 +1249,16 @@ export type UserFeedbackSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   closedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserFeedback$userArgs<ExtArgs>
+  agent?: boolean | Prisma.UserFeedback$agentArgs<ExtArgs>
   space?: boolean | Prisma.UserFeedback$spaceArgs<ExtArgs>
 }, ExtArgs["result"]["userFeedback"]>
 
 export type UserFeedbackSelectScalar = {
   id?: boolean
   userId?: boolean
+  agentId?: boolean
+  agentLabel?: boolean
   spaceId?: boolean
   type?: boolean
   body?: boolean
@@ -1012,32 +1271,38 @@ export type UserFeedbackSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserFeedbackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "spaceId" | "type" | "body" | "pagePath" | "userAgent" | "status" | "memo" | "closedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["userFeedback"]>
+export type UserFeedbackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "agentId" | "agentLabel" | "spaceId" | "type" | "body" | "pagePath" | "userAgent" | "status" | "memo" | "closedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["userFeedback"]>
 export type UserFeedbackInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserFeedback$userArgs<ExtArgs>
+  agent?: boolean | Prisma.UserFeedback$agentArgs<ExtArgs>
   space?: boolean | Prisma.UserFeedback$spaceArgs<ExtArgs>
   attachments?: boolean | Prisma.UserFeedback$attachmentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserFeedbackCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserFeedbackIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserFeedback$userArgs<ExtArgs>
+  agent?: boolean | Prisma.UserFeedback$agentArgs<ExtArgs>
   space?: boolean | Prisma.UserFeedback$spaceArgs<ExtArgs>
 }
 export type UserFeedbackIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserFeedback$userArgs<ExtArgs>
+  agent?: boolean | Prisma.UserFeedback$agentArgs<ExtArgs>
   space?: boolean | Prisma.UserFeedback$spaceArgs<ExtArgs>
 }
 
 export type $UserFeedbackPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "UserFeedback"
   objects: {
-    user: Prisma.$UserPayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs> | null
+    agent: Prisma.$SpaceAgentPayload<ExtArgs> | null
     space: Prisma.$SpacePayload<ExtArgs> | null
     attachments: Prisma.$UserFeedbackAttachmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    userId: string
+    userId: string | null
+    agentId: string | null
+    agentLabel: string | null
     spaceId: string | null
     type: $Enums.UserFeedbackType
     body: string
@@ -1442,7 +1707,8 @@ readonly fields: UserFeedbackFieldRefs;
  */
 export interface Prisma__UserFeedbackClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserFeedback$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserFeedback$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  agent<T extends Prisma.UserFeedback$agentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserFeedback$agentArgs<ExtArgs>>): Prisma.Prisma__SpaceAgentClient<runtime.Types.Result.GetResult<Prisma.$SpaceAgentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   space<T extends Prisma.UserFeedback$spaceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserFeedback$spaceArgs<ExtArgs>>): Prisma.Prisma__SpaceClient<runtime.Types.Result.GetResult<Prisma.$SpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   attachments<T extends Prisma.UserFeedback$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserFeedback$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserFeedbackAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1476,6 +1742,8 @@ export interface Prisma__UserFeedbackClient<T, Null = never, ExtArgs extends run
 export interface UserFeedbackFieldRefs {
   readonly id: Prisma.FieldRef<"UserFeedback", 'String'>
   readonly userId: Prisma.FieldRef<"UserFeedback", 'String'>
+  readonly agentId: Prisma.FieldRef<"UserFeedback", 'String'>
+  readonly agentLabel: Prisma.FieldRef<"UserFeedback", 'String'>
   readonly spaceId: Prisma.FieldRef<"UserFeedback", 'String'>
   readonly type: Prisma.FieldRef<"UserFeedback", 'UserFeedbackType'>
   readonly body: Prisma.FieldRef<"UserFeedback", 'String'>
@@ -1879,6 +2147,44 @@ export type UserFeedbackDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many UserFeedbacks to delete.
    */
   limit?: number
+}
+
+/**
+ * UserFeedback.user
+ */
+export type UserFeedback$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * UserFeedback.agent
+ */
+export type UserFeedback$agentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SpaceAgent
+   */
+  select?: Prisma.SpaceAgentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SpaceAgent
+   */
+  omit?: Prisma.SpaceAgentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SpaceAgentInclude<ExtArgs> | null
+  where?: Prisma.SpaceAgentWhereInput
 }
 
 /**

@@ -786,8 +786,9 @@ model SpaceAgent {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  space  Space        @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  tokens AgentToken[]
+  space     Space          @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  tokens    AgentToken[]
+  feedbacks UserFeedback[]
 
   @@unique([spaceId, name])
   @@map("SpaceAgentIdentity")
@@ -5324,8 +5325,11 @@ enum UserFeedbackStatus {
 
 model UserFeedback {
   id          String                   @id @default(cuid())
-  userId      String // 제출자 (탈퇴 시 Cascade)
-  user        User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String? // 사용자 접수 제출자 (탈퇴 시 Cascade). 에이전트 접수는 null
+  user        User?                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agentId     String? // 에이전트 접수 시 SpaceAgent (삭제되면 SetNull, agentLabel 은 남는다)
+  agent       SpaceAgent?              @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  agentLabel  String? // 에이전트 접수 시점의 에이전트 이름 스냅샷. 출처 배타 CHECK 는 SQL 마이그레이션에 있다
   spaceId     String? // 제출 당시 작업 공간(없을 수 있음)
   space       Space?                   @relation(fields: [spaceId], references: [id], onDelete: SetNull)
   type        UserFeedbackType
@@ -5343,6 +5347,7 @@ model UserFeedback {
   @@index([status, closedAt])
   @@index([userId])
   @@index([spaceId])
+  @@index([spaceId, agentLabel, createdAt])
 }
 
 model UserFeedbackAttachment {

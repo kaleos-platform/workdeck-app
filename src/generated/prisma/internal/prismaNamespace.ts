@@ -18092,6 +18092,8 @@ export type HiringCompanyProfileScalarFieldEnum = (typeof HiringCompanyProfileSc
 export const UserFeedbackScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  agentId: 'agentId',
+  agentLabel: 'agentLabel',
   spaceId: 'spaceId',
   type: 'type',
   body: 'body',

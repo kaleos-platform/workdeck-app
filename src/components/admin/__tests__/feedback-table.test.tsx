@@ -9,15 +9,11 @@ const row: FeedbackRow = {
   type: 'BUG',
   status: 'NEW',
   body: '재고 현황에서 엑셀 업로드하면 멈춰요',
-  email: 'qa@example.com',
+  submitter: { kind: 'user', label: 'qa@example.com', email: 'qa@example.com' },
   spaceName: '크림드',
   attachmentCount: 2,
 }
-const summary = {
-  counts: { NEW: 4, IN_PROGRESS: 2, DONE: 11, ON_HOLD: 3 },
-  totalBytes: 38.24 * 1048576,
-  capBytes: 500 * 1048576,
-}
+const summary = { counts: { NEW: 4, IN_PROGRESS: 2, DONE: 11, ON_HOLD: 3 }, totalBytes: 38.24 * 1048576, capBytes: 500 * 1048576 }
 const base = { rows: [row], summary, type: '', status: '', page: 1, pageCount: 1 }
 
 it('모바일 카드는 상세 링크이고 날짜·제출자·첨부 수를 보여준다', () => {
@@ -45,22 +41,33 @@ it('상태별 건수와 총 용량(MB 소수 1자리)을 요약한다', () => {
 
 it('행은 상세 링크이고 화면 경로는 링크가 아니다', () => {
   render(<FeedbackTable {...base} />)
-  expect(screen.getAllByRole('link', { name: /재고 현황에서/ })[0]).toHaveAttribute(
-    'href',
-    '/admin/feedback/fb-1'
-  )
+  expect(screen.getAllByRole('link', { name: /재고 현황에서/ })[0]).toHaveAttribute('href', '/admin/feedback/fb-1')
 })
 
 it('필터 값이 선택기에 반영되고 페이지 링크가 필터를 유지한다', () => {
   render(<FeedbackTable {...base} type="BUG" status="IN_PROGRESS" page={2} pageCount={3} />)
   expect(screen.getByRole('combobox', { name: '유형 필터' })).toHaveTextContent('서비스 오류')
   expect(screen.getByRole('combobox', { name: '상태 필터' })).toHaveTextContent('확인 중')
-  expect(screen.getByRole('link', { name: '이전' })).toHaveAttribute(
-    'href',
-    '/admin/feedback?type=BUG&status=IN_PROGRESS'
-  )
-  expect(screen.getByRole('link', { name: '다음' })).toHaveAttribute(
-    'href',
-    '/admin/feedback?type=BUG&status=IN_PROGRESS&page=3'
-  )
+  expect(screen.getByRole('link', { name: '이전' })).toHaveAttribute('href', '/admin/feedback?type=BUG&status=IN_PROGRESS')
+  expect(screen.getByRole('link', { name: '다음' })).toHaveAttribute('href', '/admin/feedback?type=BUG&status=IN_PROGRESS&page=3')
+})
+
+it('userId 가 null 인 에이전트 접수 행은 에이전트 배지·이름·Space 를 보여준다', () => {
+  const agentRow: FeedbackRow = {
+    ...row,
+    id: 'fb-2',
+    submitter: { kind: 'agent', label: '에밀리' },
+    spaceName: '의식주',
+  }
+  const { container } = render(<FeedbackTable {...base} rows={[agentRow]} />)
+  const table = container.querySelector('table')!
+  expect(table).toHaveTextContent('에이전트')
+  expect(table).toHaveTextContent('에밀리')
+  expect(table).toHaveTextContent('의식주')
+})
+
+it('출처 필터 값이 선택기에 반영되고 페이지 링크가 유지한다', () => {
+  render(<FeedbackTable {...base} source="agent" page={1} pageCount={2} />)
+  expect(screen.getByRole('combobox', { name: '출처 필터' })).toHaveTextContent('에이전트')
+  expect(screen.getByRole('link', { name: '다음' })).toHaveAttribute('href', '/admin/feedback?source=agent&page=2')
 })
