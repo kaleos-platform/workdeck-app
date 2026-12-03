@@ -232,43 +232,72 @@
  * 운영 어드민 모바일 터치 영역(app/admin/layout.tsx 의 <main class="admin-touch">).
  * 어드민은 size="sm"(32px)·icon-sm 버튼과 Switch(18px)를 많이 써서 화면마다 고치지 않고
  * sm(40rem) 미만에서만 최소 44px 로 맞춘다. sm 이상은 손대지 않는다.
- * 포털로 뜨는 Dialog·Sheet 안은 main 밖이라 적용되지 않는다.
+ * 포털로 뜨는 Dialog·Sheet·메뉴는 main 밖(body)이라 .admin-touch 가 화면에 있을 때만
+ * data-slot 으로 함께 잡는다. 앱 화면에는 .admin-touch 가 없어 영향이 없다.
  */
 @media (width < 40rem) {
-  .admin-touch
-    :is(
-      [data-slot='button'],
-      [data-slot='select-trigger'],
-      [data-slot='dropdown-menu-trigger'],
-      button[aria-pressed],
-      button[aria-expanded]
-    ) {
-    min-height: 2.75rem;
-  }
-  .admin-touch [data-slot='button'][data-size^='icon'] {
-    min-width: 2.75rem;
-  }
-  /* Switch 는 모양을 유지하고 누르는 영역만 넓힌다(세로 18px + 16px×2 = 50px. 가로는 옆 칸 조작을 가리지 않게 6px만). */
-  .admin-touch [data-slot='switch'] {
-    position: relative;
-  }
-  .admin-touch [data-slot='switch']::after {
-    content: '';
-    position: absolute;
-    inset: -16px -6px;
-  }
-  /* 체크박스를 감싼 라벨(누르는 영역이 라벨 전체) */
-  .admin-touch label:has(> [data-slot='checkbox']) {
-    min-height: 2.75rem;
-  }
-  /* 표 안 이름 링크(템플릿·구독 등) */
-  .admin-touch :is(td, [data-slot='table-cell']) a:not(.truncate) {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-  }
-  /* 말줄임 링크는 display 를 바꾸면 truncate 가 풀려서 줄 높이로 키운다. */
-  .admin-touch :is(td, [data-slot='table-cell']) a.truncate {
-    line-height: 2.75rem;
+  :is(
+    .admin-touch,
+    :root:has(.admin-touch)
+      :is(
+        [data-slot='dialog-content'],
+        [data-slot='sheet-content'],
+        [data-slot='alert-dialog-content'],
+        [data-slot='popover-content'],
+        [data-slot='dropdown-menu-content'],
+        [data-slot='select-content']
+      )
+  ) {
+    & :is(
+        [data-slot='button'],
+        /* asChild 트리거는 data-slot 이 덮여 data-size 로 잡는다. */
+        button[data-size],
+        [data-slot='select-trigger'],
+        [data-slot='dropdown-menu-trigger'],
+        button[aria-pressed],
+        button[aria-expanded]
+      ) {
+      min-height: 2.75rem;
+    }
+    & button[data-size^='icon'],
+    & [data-slot='button'][data-size^='icon'] {
+      min-width: 2.75rem;
+    }
+    /* Switch 는 모양을 유지하고 누르는 영역만 넓힌다(세로 18px + 16px×2 = 50px. 가로는 옆 칸 조작을 가리지 않게 6px만). */
+    & [data-slot='switch'] {
+      position: relative;
+    }
+    & [data-slot='switch']::after {
+      content: '';
+      position: absolute;
+      inset: -16px -6px;
+    }
+    /* 체크박스를 감싼 라벨(누르는 영역이 라벨 전체) */
+    & label:has(> [data-slot='checkbox']) {
+      min-height: 2.75rem;
+    }
+    /* 표 안 이름 링크(템플릿·구독 등) */
+    & :is(td, [data-slot='table-cell']) a:not(.truncate) {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+    }
+    /* 말줄임 링크는 display 를 바꾸면 truncate 가 풀려서 줄 높이로 키운다. */
+    & :is(td, [data-slot='table-cell']) a.truncate {
+      line-height: 2.75rem;
+    }
+    /* 템플릿 디자인 블록의 캔버스 높이 입력을 옆 「적용」 버튼에 맞춘다. 컴포넌트는 앱과 공용이고
+       앱의 「적용」은 32px 이라 여기(어드민)에서만 맞춘다. */
+    & #canvas-height {
+      min-height: 2.75rem;
+    }
+    /* AlertDialog 의 확인·취소는 data-slot·data-size 가 없다. */
+    &[data-slot='alert-dialog-content'] button {
+      min-height: 2.75rem;
+    }
+    /* 드롭다운·셀렉트 메뉴 항목 */
+    & :is([data-slot^='dropdown-menu'][data-slot$='item'], [data-slot='select-item']) {
+      min-height: 2.75rem;
+    }
   }
 }
