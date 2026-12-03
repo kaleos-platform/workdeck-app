@@ -77,12 +77,13 @@ function PermissionGrid({
   lockReason: (key: AdminPermission) => string | null
 }) {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-3 max-sm:gap-y-0">
       {ADMIN_PERMISSIONS.map(({ key, label }) => {
         const reason = lockReason(key)
         return (
           <div key={key} className="space-y-0.5">
-            <div className="flex items-center gap-2">
+            {/* 라벨이 체크박스를 감싸 행 전체가 누르는 영역(모바일 44px 은 globals.css .admin-touch). */}
+            <Label htmlFor={`perm-${key}`} className="text-sm">
               <Checkbox
                 id={`perm-${key}`}
                 aria-label={label}
@@ -90,10 +91,8 @@ function PermissionGrid({
                 disabled={!!reason}
                 onCheckedChange={() => onToggle(key)}
               />
-              <Label htmlFor={`perm-${key}`} className="text-sm">
-                {label}
-              </Label>
-            </div>
+              <span className="peer-disabled:opacity-50">{label}</span>
+            </Label>
             {reason && <p className="pl-6 text-xs text-muted-foreground">{reason}</p>}
           </div>
         )
@@ -234,7 +233,7 @@ export function OperatorsTable({
       </div>
 
       <Dialog open={!!target} onOpenChange={(o) => !o && close()}>
-        <DialogContent>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>권한 수정</DialogTitle>
             <DialogDescription>{target?.email}</DialogDescription>
@@ -309,7 +308,7 @@ export function OperatorsTable({
       </AlertDialog>
 
       <Dialog open={adding} onOpenChange={(o) => !o && close()}>
-        <DialogContent>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>운영자 추가</DialogTitle>
             <DialogDescription>
