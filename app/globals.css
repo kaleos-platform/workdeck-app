@@ -286,6 +286,11 @@
     & :is(td, [data-slot='table-cell']) a.truncate {
       line-height: 2.75rem;
     }
+    /* 템플릿 디자인 블록의 캔버스 높이 입력을 옆 「적용」 버튼에 맞춘다. 컴포넌트는 앱과 공용이고
+       앱의 「적용」은 32px 이라 여기(어드민)에서만 맞춘다. */
+    & #canvas-height {
+      min-height: 2.75rem;
+    }
     /* AlertDialog 의 확인·취소는 data-slot·data-size 가 없다. */
     &[data-slot='alert-dialog-content'] button {
       min-height: 2.75rem;
