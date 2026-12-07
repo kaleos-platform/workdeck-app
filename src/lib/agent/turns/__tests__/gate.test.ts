@@ -87,6 +87,31 @@ describe('gate', () => {
     expect(r[0].scopes).toEqual(['hiring:read'])
   })
 
+  it('loadMessengerAgents: 불량 scope 행은 건너뛰고 나머지 반환', async () => {
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {})
+    mockFindMany.mockResolvedValueOnce([
+      { ...ag('bad', 'x'), scopes: ['bogus'] },
+      { ...ag('good', 'y'), scopes: ['hiring:read'] },
+    ])
+    const r = await loadMessengerAgents('s1')
+    expect(r.map((a) => a.id)).toEqual(['good'])
+    expect(err).toHaveBeenCalled()
+    err.mockRestore()
+  })
+
+  it('loadMessengerAgents: 알 수 없는 executor 는 fail closed 로 제외', async () => {
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {})
+    mockFindMany.mockResolvedValueOnce([
+      { ...ag('h', 'a'), executor: 'hermes' },
+      { ...ag('w', 'b'), executor: 'workdeck' },
+      { ...ag('z', 'c'), executor: 'zzz' },
+    ])
+    const r = await loadMessengerAgents('s1')
+    expect(r.map((a) => a.id)).toEqual(['h', 'w'])
+    expect(err).toHaveBeenCalled()
+    err.mockRestore()
+  })
+
   it('hasCallWordCandidate', async () => {
     mockFindMany.mockResolvedValueOnce([{ id: 'em', callWord: '에밀리' }])
     expect(await hasCallWordCandidate('T1', '에밀리 안녕')).toBe(true)

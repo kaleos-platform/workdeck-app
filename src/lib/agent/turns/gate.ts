@@ -67,11 +67,24 @@ export async function loadMessengerAgents(spaceId: string): Promise<MessengerAge
       scopes: true,
     },
   })
-  return rows.map((r) => ({
-    ...r,
-    executor: r.executor as ExecutorKind,
-    scopes: parseStoredScopes(r.scopes),
-  }))
+  const agents: MessengerAgent[] = []
+  for (const r of rows) {
+    // fail closed: 알 수 없는 executor 는 프로세스 안에서 돌리지 않고 제외한다.
+    if (r.executor !== 'workdeck' && r.executor !== 'hermes') {
+      console.error(`[messenger] 알 수 없는 executor 라 에이전트 제외: ${r.id}`)
+      continue
+    }
+    try {
+      agents.push({
+        ...r,
+        executor: r.executor as ExecutorKind,
+        scopes: parseStoredScopes(r.scopes),
+      })
+    } catch {
+      console.error(`[messenger] 저장된 scope 가 올바르지 않아 에이전트 제외: ${r.id}`)
+    }
+  }
+  return agents
 }
 
 export async function loadChannelDefaultAgentId(
