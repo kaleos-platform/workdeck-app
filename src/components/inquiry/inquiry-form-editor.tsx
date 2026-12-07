@@ -952,7 +952,9 @@ function PreviewPane({
     chat: {
       enabled: true,
       greeting:
-        draft.greeting.trim() || `안녕하세요, ${title}입니다. 궁금한 점을 편하게 물어보세요.`,
+        draft.greeting.trim() ||
+        (draft.intro.trim().length <= 300 ? draft.intro.trim() : '') ||
+        `안녕하세요, ${title}입니다. 궁금한 점을 편하게 물어보세요.`,
       chips,
       fallbackContact,
     },

@@ -77,12 +77,14 @@ export const loadPublicInquiryForm = cache(
       name: form.name,
       brand: form.brand,
       fields: fields.data,
-      hasPublicFaq: publicFaqCount > 0,
+      hasPublicFaq: publicFaqCount > 0 && settings.aiEnabled,
       retentionMonths: settings.rawRetentionMonths,
       chat: {
         enabled: chat?.enabled ?? false,
         greeting:
           chat?.greeting ||
+          // 편집기 「첫 안내 문구」 한 칸이 intro 를 보여 주는 경우와 맞춘다(표시용 대체, 저장 안 함)
+          (f.intro?.trim() && f.intro.trim().length <= 300 ? f.intro.trim() : '') ||
           `안녕하세요, ${form.brand?.name ?? form.name}입니다. 궁금한 점을 편하게 물어보세요.`,
         chips: (chat?.chips ?? []).map((c) => ({
           label: c.label,
