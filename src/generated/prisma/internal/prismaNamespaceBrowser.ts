@@ -215,6 +215,9 @@ export const ModelName = {
   BillingCharge: 'BillingCharge',
   AdminAuditLog: 'AdminAuditLog',
   WorkerToken: 'WorkerToken',
+  AgentTurn: 'AgentTurn',
+  AgentTurnCredential: 'AgentTurnCredential',
+  SlackEventInbox: 'SlackEventInbox',
   KeywordRankSnapshot: 'KeywordRankSnapshot',
   MarketingLead: 'MarketingLead',
   ScNotionConnection: 'ScNotionConnection',
@@ -540,7 +543,14 @@ export const SpaceAgentScalarFieldEnum = {
   writeGrants: 'writeGrants',
   scopesVersion: 'scopesVersion',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  executor: 'executor',
+  persona: 'persona',
+  model: 'model',
+  callWord: 'callWord',
+  iconUrl: 'iconUrl',
+  restrictMembers: 'restrictMembers',
+  allowedUserIds: 'allowedUserIds'
 } as const
 
 export type SpaceAgentScalarFieldEnum = (typeof SpaceAgentScalarFieldEnum)[keyof typeof SpaceAgentScalarFieldEnum]
@@ -704,7 +714,8 @@ export const SpaceSlackChannelScalarFieldEnum = {
   channelId: 'channelId',
   channelName: 'channelName',
   kind: 'kind',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  defaultAgentId: 'defaultAgentId'
 } as const
 
 export type SpaceSlackChannelScalarFieldEnum = (typeof SpaceSlackChannelScalarFieldEnum)[keyof typeof SpaceSlackChannelScalarFieldEnum]
@@ -3054,10 +3065,72 @@ export const WorkerTokenScalarFieldEnum = {
   createdAt: 'createdAt',
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',
-  lastUsedAt: 'lastUsedAt'
+  lastUsedAt: 'lastUsedAt',
+  agentId: 'agentId'
 } as const
 
 export type WorkerTokenScalarFieldEnum = (typeof WorkerTokenScalarFieldEnum)[keyof typeof WorkerTokenScalarFieldEnum]
+
+
+export const AgentTurnScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  agentId: 'agentId',
+  executor: 'executor',
+  status: 'status',
+  channelId: 'channelId',
+  threadTs: 'threadTs',
+  messageTs: 'messageTs',
+  requesterUserId: 'requesterUserId',
+  requesterSlackUserId: 'requesterSlackUserId',
+  workId: 'workId',
+  input: 'input',
+  untrustedContext: 'untrustedContext',
+  resultText: 'resultText',
+  error: 'error',
+  deadlineAt: 'deadlineAt',
+  claimedBy: 'claimedBy',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  createdAt: 'createdAt',
+  replyStatus: 'replyStatus',
+  replyText: 'replyText',
+  replyTs: 'replyTs',
+  replyAttempts: 'replyAttempts',
+  replyLeaseUntil: 'replyLeaseUntil'
+} as const
+
+export type AgentTurnScalarFieldEnum = (typeof AgentTurnScalarFieldEnum)[keyof typeof AgentTurnScalarFieldEnum]
+
+
+export const AgentTurnCredentialScalarFieldEnum = {
+  id: 'id',
+  turnId: 'turnId',
+  agentId: 'agentId',
+  secretHash: 'secretHash',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AgentTurnCredentialScalarFieldEnum = (typeof AgentTurnCredentialScalarFieldEnum)[keyof typeof AgentTurnCredentialScalarFieldEnum]
+
+
+export const SlackEventInboxScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  teamId: 'teamId',
+  kind: 'kind',
+  event: 'event',
+  status: 'status',
+  attempts: 'attempts',
+  leaseUntil: 'leaseUntil',
+  error: 'error',
+  createdAt: 'createdAt',
+  processedAt: 'processedAt'
+} as const
+
+export type SlackEventInboxScalarFieldEnum = (typeof SlackEventInboxScalarFieldEnum)[keyof typeof SlackEventInboxScalarFieldEnum]
 
 
 export const KeywordRankSnapshotScalarFieldEnum = {

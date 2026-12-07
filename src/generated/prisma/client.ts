@@ -862,6 +862,21 @@ export type AdminAuditLog = Prisma.AdminAuditLogModel
  */
 export type WorkerToken = Prisma.WorkerTokenModel
 /**
+ * Model AgentTurn
+ * 
+ */
+export type AgentTurn = Prisma.AgentTurnModel
+/**
+ * Model AgentTurnCredential
+ * 
+ */
+export type AgentTurnCredential = Prisma.AgentTurnCredentialModel
+/**
+ * Model SlackEventInbox
+ * 
+ */
+export type SlackEventInbox = Prisma.SlackEventInboxModel
+/**
  * Model KeywordRankSnapshot
  * 
  */

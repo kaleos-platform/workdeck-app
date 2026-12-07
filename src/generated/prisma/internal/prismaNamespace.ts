@@ -548,6 +548,9 @@ export const ModelName = {
   BillingCharge: 'BillingCharge',
   AdminAuditLog: 'AdminAuditLog',
   WorkerToken: 'WorkerToken',
+  AgentTurn: 'AgentTurn',
+  AgentTurnCredential: 'AgentTurnCredential',
+  SlackEventInbox: 'SlackEventInbox',
   KeywordRankSnapshot: 'KeywordRankSnapshot',
   MarketingLead: 'MarketingLead',
   ScNotionConnection: 'ScNotionConnection',
@@ -595,7 +598,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "workspace" | "reportUpload" | "adRecord" | "campaignMeta" | "keywordStatus" | "campaignTarget" | "productStatus" | "dailyMemo" | "space" | "spaceMember" | "spaceInvitation" | "agentPendingAction" | "browserWriteJob" | "spaceAgentSetting" | "spaceAgent" | "toolAuditLog" | "usageEvent" | "platformCredential" | "spaceCredential" | "spaceSecret" | "agentToken" | "agentLlmUsage" | "agentConversation" | "slackInstallation" | "spaceSlackChannel" | "deckApp" | "deckInstance" | "coupangCredential" | "coupangApiCredential" | "coupangSourceSetting" | "coupangProductItem" | "coupangWriteJob" | "collectionSchedule" | "coupangBackfillJob" | "collectionRun" | "analysisReport" | "executionTask" | "safetyLimits" | "analysisRule" | "analysisSchedule" | "businessAgent" | "agentLog" | "workerHeartbeat" | "cronRun" | "inventoryUpload" | "inventoryRecord" | "inventoryExcludedProduct" | "inventoryAnalysis" | "invProductGroup" | "invProduct" | "adCampaignProductMap" | "productExtractionJob" | "productExtractionSource" | "invProductOption" | "invStorageLocation" | "invMovement" | "invStockLevel" | "invReorderConfig" | "invImportHistory" | "invReconciliation" | "invLocationProductMap" | "invReconExcludedCode" | "invLocationProductMapItem" | "invSettings" | "delShippingMethod" | "delShippingMethodLabel" | "delBatch" | "delOrder" | "delOrderItem" | "channelProductAlias" | "channelProductAliasFulfillment" | "delColumnMappingPreset" | "delIntegrationHistory" | "brand" | "channelTypeDef" | "channel" | "channelFeeRate" | "productionRun" | "productionRunItem" | "productionRunSet" | "productionRunCost" | "pricingScenario" | "pricingScenarioChannel" | "pricingScenarioItem" | "productPricingSettings" | "spaceOptionCodeAlias" | "spaceAtomicWord" | "productListing" | "productListingItem" | "channelStockMovement" | "delOrderItemFulfillment" | "channelProduct" | "keywordMaster" | "keywordMasterLink" | "channelKeywordRule" | "keywordChangeLog" | "product" | "productPersona" | "persona" | "brandProfile" | "salesContentOnboarding" | "scOnboardingResource" | "spaceAiSetting" | "workspaceAiCredit" | "imageGenerationLog" | "textGenerationLog" | "template" | "salesContentChannel" | "content" | "contentDeployment" | "contentClickEvent" | "channelCredential" | "deploymentMetric" | "salesContentJob" | "contentVersion" | "contentAsset" | "ideation" | "ideationProduct" | "improvementRule" | "reorderPlan" | "reorderPlanSet" | "reorderPlanItem" | "reorderPlanAccuracy" | "finAccount" | "finLiability" | "finCategory" | "finClassRule" | "finMappingPreset" | "finImport" | "finStagedRow" | "finTransaction" | "finBalanceSnapshot" | "finLiabilitySnapshot" | "hiringStore" | "hiringPosition" | "hiringPosting" | "hiringPostingMailSetting" | "hiringDailyDigestLog" | "hiringPostingPosition" | "hiringPostingStore" | "hiringPostingManager" | "hiringContent" | "hiringDetailTemplate" | "hiringApplication" | "hiringApplicationStore" | "hiringUploadSession" | "hiringUploadCleanup" | "hiringCleanupCursor" | "hiringMigrationRecord" | "hiringApplicationFile" | "hiringComment" | "hiringApplicationNotification" | "hiringBlacklist" | "hiringMessageTemplate" | "hiringMessageSeed" | "billingDeckProduct" | "spaceDeckAccess" | "spaceSubscription" | "subscriptionItem" | "billingMethod" | "billingCharge" | "adminAuditLog" | "workerToken" | "keywordRankSnapshot" | "marketingLead" | "scNotionConnection" | "scDriveConnection" | "scSource" | "scSourceVersion" | "scMedia" | "scPublishRequest" | "scMediaCopy" | "openingMigrationJob" | "channelFulfillmentSetting" | "channelOrderLine" | "channelOrderScanLine" | "pipelineOperation" | "hiringFileDeletion" | "hiringCompanyProfile" | "userFeedback" | "userFeedbackReply" | "userFeedbackAttachment" | "feedbackFileDeletion" | "inquiryForm" | "inquirySettings" | "inquiryBrandSetting" | "inquiryFollowupLog" | "inquiryChatDailyStat" | "inquiryMailbox" | "inquiryConversation" | "inquiryKnowledgeItem" | "inquiryMessage" | "inquirySlackTombstone" | "trialNoticeLog" | "deckDataPurge"
+    modelProps: "user" | "workspace" | "reportUpload" | "adRecord" | "campaignMeta" | "keywordStatus" | "campaignTarget" | "productStatus" | "dailyMemo" | "space" | "spaceMember" | "spaceInvitation" | "agentPendingAction" | "browserWriteJob" | "spaceAgentSetting" | "spaceAgent" | "toolAuditLog" | "usageEvent" | "platformCredential" | "spaceCredential" | "spaceSecret" | "agentToken" | "agentLlmUsage" | "agentConversation" | "slackInstallation" | "spaceSlackChannel" | "deckApp" | "deckInstance" | "coupangCredential" | "coupangApiCredential" | "coupangSourceSetting" | "coupangProductItem" | "coupangWriteJob" | "collectionSchedule" | "coupangBackfillJob" | "collectionRun" | "analysisReport" | "executionTask" | "safetyLimits" | "analysisRule" | "analysisSchedule" | "businessAgent" | "agentLog" | "workerHeartbeat" | "cronRun" | "inventoryUpload" | "inventoryRecord" | "inventoryExcludedProduct" | "inventoryAnalysis" | "invProductGroup" | "invProduct" | "adCampaignProductMap" | "productExtractionJob" | "productExtractionSource" | "invProductOption" | "invStorageLocation" | "invMovement" | "invStockLevel" | "invReorderConfig" | "invImportHistory" | "invReconciliation" | "invLocationProductMap" | "invReconExcludedCode" | "invLocationProductMapItem" | "invSettings" | "delShippingMethod" | "delShippingMethodLabel" | "delBatch" | "delOrder" | "delOrderItem" | "channelProductAlias" | "channelProductAliasFulfillment" | "delColumnMappingPreset" | "delIntegrationHistory" | "brand" | "channelTypeDef" | "channel" | "channelFeeRate" | "productionRun" | "productionRunItem" | "productionRunSet" | "productionRunCost" | "pricingScenario" | "pricingScenarioChannel" | "pricingScenarioItem" | "productPricingSettings" | "spaceOptionCodeAlias" | "spaceAtomicWord" | "productListing" | "productListingItem" | "channelStockMovement" | "delOrderItemFulfillment" | "channelProduct" | "keywordMaster" | "keywordMasterLink" | "channelKeywordRule" | "keywordChangeLog" | "product" | "productPersona" | "persona" | "brandProfile" | "salesContentOnboarding" | "scOnboardingResource" | "spaceAiSetting" | "workspaceAiCredit" | "imageGenerationLog" | "textGenerationLog" | "template" | "salesContentChannel" | "content" | "contentDeployment" | "contentClickEvent" | "channelCredential" | "deploymentMetric" | "salesContentJob" | "contentVersion" | "contentAsset" | "ideation" | "ideationProduct" | "improvementRule" | "reorderPlan" | "reorderPlanSet" | "reorderPlanItem" | "reorderPlanAccuracy" | "finAccount" | "finLiability" | "finCategory" | "finClassRule" | "finMappingPreset" | "finImport" | "finStagedRow" | "finTransaction" | "finBalanceSnapshot" | "finLiabilitySnapshot" | "hiringStore" | "hiringPosition" | "hiringPosting" | "hiringPostingMailSetting" | "hiringDailyDigestLog" | "hiringPostingPosition" | "hiringPostingStore" | "hiringPostingManager" | "hiringContent" | "hiringDetailTemplate" | "hiringApplication" | "hiringApplicationStore" | "hiringUploadSession" | "hiringUploadCleanup" | "hiringCleanupCursor" | "hiringMigrationRecord" | "hiringApplicationFile" | "hiringComment" | "hiringApplicationNotification" | "hiringBlacklist" | "hiringMessageTemplate" | "hiringMessageSeed" | "billingDeckProduct" | "spaceDeckAccess" | "spaceSubscription" | "subscriptionItem" | "billingMethod" | "billingCharge" | "adminAuditLog" | "workerToken" | "agentTurn" | "agentTurnCredential" | "slackEventInbox" | "keywordRankSnapshot" | "marketingLead" | "scNotionConnection" | "scDriveConnection" | "scSource" | "scSourceVersion" | "scMedia" | "scPublishRequest" | "scMediaCopy" | "openingMigrationJob" | "channelFulfillmentSetting" | "channelOrderLine" | "channelOrderScanLine" | "pipelineOperation" | "hiringFileDeletion" | "hiringCompanyProfile" | "userFeedback" | "userFeedbackReply" | "userFeedbackAttachment" | "feedbackFileDeletion" | "inquiryForm" | "inquirySettings" | "inquiryBrandSetting" | "inquiryFollowupLog" | "inquiryChatDailyStat" | "inquiryMailbox" | "inquiryConversation" | "inquiryKnowledgeItem" | "inquiryMessage" | "inquirySlackTombstone" | "trialNoticeLog" | "deckDataPurge"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -12735,6 +12738,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AgentTurn: {
+      payload: Prisma.$AgentTurnPayload<ExtArgs>
+      fields: Prisma.AgentTurnFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgentTurnFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgentTurnFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload>
+        }
+        findFirst: {
+          args: Prisma.AgentTurnFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgentTurnFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload>
+        }
+        findMany: {
+          args: Prisma.AgentTurnFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload>[]
+        }
+        create: {
+          args: Prisma.AgentTurnCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload>
+        }
+        createMany: {
+          args: Prisma.AgentTurnCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AgentTurnCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload>[]
+        }
+        delete: {
+          args: Prisma.AgentTurnDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload>
+        }
+        update: {
+          args: Prisma.AgentTurnUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload>
+        }
+        deleteMany: {
+          args: Prisma.AgentTurnDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgentTurnUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AgentTurnUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload>[]
+        }
+        upsert: {
+          args: Prisma.AgentTurnUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnPayload>
+        }
+        aggregate: {
+          args: Prisma.AgentTurnAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgentTurn>
+        }
+        groupBy: {
+          args: Prisma.AgentTurnGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentTurnGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgentTurnCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentTurnCountAggregateOutputType> | number
+        }
+      }
+    }
+    AgentTurnCredential: {
+      payload: Prisma.$AgentTurnCredentialPayload<ExtArgs>
+      fields: Prisma.AgentTurnCredentialFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgentTurnCredentialFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgentTurnCredentialFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload>
+        }
+        findFirst: {
+          args: Prisma.AgentTurnCredentialFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgentTurnCredentialFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload>
+        }
+        findMany: {
+          args: Prisma.AgentTurnCredentialFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload>[]
+        }
+        create: {
+          args: Prisma.AgentTurnCredentialCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload>
+        }
+        createMany: {
+          args: Prisma.AgentTurnCredentialCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AgentTurnCredentialCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload>[]
+        }
+        delete: {
+          args: Prisma.AgentTurnCredentialDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload>
+        }
+        update: {
+          args: Prisma.AgentTurnCredentialUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload>
+        }
+        deleteMany: {
+          args: Prisma.AgentTurnCredentialDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgentTurnCredentialUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AgentTurnCredentialUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload>[]
+        }
+        upsert: {
+          args: Prisma.AgentTurnCredentialUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentTurnCredentialPayload>
+        }
+        aggregate: {
+          args: Prisma.AgentTurnCredentialAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgentTurnCredential>
+        }
+        groupBy: {
+          args: Prisma.AgentTurnCredentialGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentTurnCredentialGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgentTurnCredentialCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentTurnCredentialCountAggregateOutputType> | number
+        }
+      }
+    }
+    SlackEventInbox: {
+      payload: Prisma.$SlackEventInboxPayload<ExtArgs>
+      fields: Prisma.SlackEventInboxFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SlackEventInboxFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SlackEventInboxFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload>
+        }
+        findFirst: {
+          args: Prisma.SlackEventInboxFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SlackEventInboxFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload>
+        }
+        findMany: {
+          args: Prisma.SlackEventInboxFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload>[]
+        }
+        create: {
+          args: Prisma.SlackEventInboxCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload>
+        }
+        createMany: {
+          args: Prisma.SlackEventInboxCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SlackEventInboxCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload>[]
+        }
+        delete: {
+          args: Prisma.SlackEventInboxDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload>
+        }
+        update: {
+          args: Prisma.SlackEventInboxUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload>
+        }
+        deleteMany: {
+          args: Prisma.SlackEventInboxDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SlackEventInboxUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SlackEventInboxUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload>[]
+        }
+        upsert: {
+          args: Prisma.SlackEventInboxUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlackEventInboxPayload>
+        }
+        aggregate: {
+          args: Prisma.SlackEventInboxAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSlackEventInbox>
+        }
+        groupBy: {
+          args: Prisma.SlackEventInboxGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlackEventInboxGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SlackEventInboxCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlackEventInboxCountAggregateOutputType> | number
+        }
+      }
+    }
     KeywordRankSnapshot: {
       payload: Prisma.$KeywordRankSnapshotPayload<ExtArgs>
       fields: Prisma.KeywordRankSnapshotFieldRefs
@@ -15417,7 +15642,14 @@ export const SpaceAgentScalarFieldEnum = {
   writeGrants: 'writeGrants',
   scopesVersion: 'scopesVersion',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  executor: 'executor',
+  persona: 'persona',
+  model: 'model',
+  callWord: 'callWord',
+  iconUrl: 'iconUrl',
+  restrictMembers: 'restrictMembers',
+  allowedUserIds: 'allowedUserIds'
 } as const
 
 export type SpaceAgentScalarFieldEnum = (typeof SpaceAgentScalarFieldEnum)[keyof typeof SpaceAgentScalarFieldEnum]
@@ -15581,7 +15813,8 @@ export const SpaceSlackChannelScalarFieldEnum = {
   channelId: 'channelId',
   channelName: 'channelName',
   kind: 'kind',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  defaultAgentId: 'defaultAgentId'
 } as const
 
 export type SpaceSlackChannelScalarFieldEnum = (typeof SpaceSlackChannelScalarFieldEnum)[keyof typeof SpaceSlackChannelScalarFieldEnum]
@@ -17931,10 +18164,72 @@ export const WorkerTokenScalarFieldEnum = {
   createdAt: 'createdAt',
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',
-  lastUsedAt: 'lastUsedAt'
+  lastUsedAt: 'lastUsedAt',
+  agentId: 'agentId'
 } as const
 
 export type WorkerTokenScalarFieldEnum = (typeof WorkerTokenScalarFieldEnum)[keyof typeof WorkerTokenScalarFieldEnum]
+
+
+export const AgentTurnScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  agentId: 'agentId',
+  executor: 'executor',
+  status: 'status',
+  channelId: 'channelId',
+  threadTs: 'threadTs',
+  messageTs: 'messageTs',
+  requesterUserId: 'requesterUserId',
+  requesterSlackUserId: 'requesterSlackUserId',
+  workId: 'workId',
+  input: 'input',
+  untrustedContext: 'untrustedContext',
+  resultText: 'resultText',
+  error: 'error',
+  deadlineAt: 'deadlineAt',
+  claimedBy: 'claimedBy',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  createdAt: 'createdAt',
+  replyStatus: 'replyStatus',
+  replyText: 'replyText',
+  replyTs: 'replyTs',
+  replyAttempts: 'replyAttempts',
+  replyLeaseUntil: 'replyLeaseUntil'
+} as const
+
+export type AgentTurnScalarFieldEnum = (typeof AgentTurnScalarFieldEnum)[keyof typeof AgentTurnScalarFieldEnum]
+
+
+export const AgentTurnCredentialScalarFieldEnum = {
+  id: 'id',
+  turnId: 'turnId',
+  agentId: 'agentId',
+  secretHash: 'secretHash',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AgentTurnCredentialScalarFieldEnum = (typeof AgentTurnCredentialScalarFieldEnum)[keyof typeof AgentTurnCredentialScalarFieldEnum]
+
+
+export const SlackEventInboxScalarFieldEnum = {
+  id: 'id',
+  eventId: 'eventId',
+  teamId: 'teamId',
+  kind: 'kind',
+  event: 'event',
+  status: 'status',
+  attempts: 'attempts',
+  leaseUntil: 'leaseUntil',
+  error: 'error',
+  createdAt: 'createdAt',
+  processedAt: 'processedAt'
+} as const
+
+export type SlackEventInboxScalarFieldEnum = (typeof SlackEventInboxScalarFieldEnum)[keyof typeof SlackEventInboxScalarFieldEnum]
 
 
 export const KeywordRankSnapshotScalarFieldEnum = {
@@ -20383,6 +20678,9 @@ export type GlobalOmitConfig = {
   billingCharge?: Prisma.BillingChargeOmit
   adminAuditLog?: Prisma.AdminAuditLogOmit
   workerToken?: Prisma.WorkerTokenOmit
+  agentTurn?: Prisma.AgentTurnOmit
+  agentTurnCredential?: Prisma.AgentTurnCredentialOmit
+  slackEventInbox?: Prisma.SlackEventInboxOmit
   keywordRankSnapshot?: Prisma.KeywordRankSnapshotOmit
   marketingLead?: Prisma.MarketingLeadOmit
   scNotionConnection?: Prisma.ScNotionConnectionOmit

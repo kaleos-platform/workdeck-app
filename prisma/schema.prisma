@@ -215,8 +215,8 @@ model User {
   reorderPlans ReorderPlan[]
 
   // 의견 남기기 (탈퇴 시 함께 삭제)
-  feedbacks            UserFeedback[]
-  feedbackRepliesSent  UserFeedbackReply[] @relation("FeedbackReplySender")
+  feedbacks           UserFeedback[]
+  feedbackRepliesSent UserFeedbackReply[] @relation("FeedbackReplySender")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -607,7 +607,8 @@ model Space {
   agentLlmUsages AgentLlmUsage[]
 
   // ─── 에이전트 신원 (AX ①) ───
-  agents SpaceAgent[]
+  agents     SpaceAgent[]
+  agentTurns AgentTurn[]
 
   // ─── 워커 토큰 (Space 범위) ───
   workerTokens WorkerToken[]
@@ -709,6 +710,7 @@ model AgentPendingAction {
   @@index([spaceId, status, createdAt])
   @@index([status, expiresAt])
   @@index([workId])
+  @@index([actorTokenId])
 }
 
 // 승인 접수와 외부 저장 결과를 분리한다. RUNNING 작업은 자동 재실행하지 않는다.
@@ -792,7 +794,22 @@ model SpaceAgent {
   tokens    AgentToken[]
   feedbacks UserFeedback[]
 
+  // 메신저 게이트웨이: 실행기·페르소나·호출어·대화 허용 구성원
+  executor        String   @default("workdeck") // "workdeck" | 외부 실행기 이름
+  persona         String?
+  model           String?
+  callWord        String? // Space 안 유일. null 은 여러 개 허용
+  iconUrl         String?
+  restrictMembers Boolean  @default(false)
+  allowedUserIds  String[] @default([])
+
+  turns              AgentTurn[]
+  turnCredentials    AgentTurnCredential[]
+  workerTokens       WorkerToken[]
+  defaultForChannels SpaceSlackChannel[]
+
   @@unique([spaceId, name])
+  @@unique([spaceId, callWord])
   @@map("SpaceAgentIdentity")
 }
 
@@ -988,7 +1005,11 @@ model SpaceSlackChannel {
   kind        String   @default("approvals") // approvals·notifications는 Space당 1개(registerSpaceChannel), agent는 여러 개
   createdAt   DateTime @default(now())
 
+  // kind="agent" 행에만 둔다. (spaceId, kind, channelId) unique 라 채널당 하나.
+  defaultAgentId String?
+
   installation SlackInstallation @relation(fields: [spaceId], references: [spaceId], onDelete: Cascade)
+  defaultAgent SpaceAgent?       @relation(fields: [defaultAgentId], references: [id], onDelete: SetNull)
 
   @@unique([spaceId, kind, channelId])
   @@index([channelId])
@@ -4864,10 +4885,91 @@ model WorkerToken {
   expiresAt  DateTime // 만료 — 지나면 401. 발급 TTL 기본 90일, 최대 365일(만료 없는 토큰은 만들지 않는다)
   revokedAt  DateTime?
   lastUsedAt DateTime?
+  // 특정 에이전트 전용 토큰이면 그 에이전트. null = Space 공용
+  agentId    String?
 
-  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  space Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  agent SpaceAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
 
   @@index([spaceId])
+  @@index([agentId])
+}
+
+// 메신저(Slack) 메시지 1건 = 에이전트 작업 1건. 큐 + 결과 + 답글 발신함.
+model AgentTurn {
+  id       String @id @default(cuid())
+  spaceId  String
+  agentId  String
+  executor String
+  status   String @default("QUEUED") // QUEUED | RUNNING | DONE | FAILED
+
+  channelId String
+  threadTs  String
+  messageTs String
+
+  requesterUserId      String?
+  requesterSlackUserId String
+  workId               String  @unique
+  input                Json
+  untrustedContext     Boolean
+
+  resultText String?
+  error      String?
+
+  deadlineAt DateTime
+  claimedBy  String?
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  // 답글 발신함: NONE | PENDING | POSTING | UNKNOWN | NEEDS_REVIEW | POSTED | FAILED
+  replyStatus     String    @default("NONE")
+  replyText       String?
+  replyTs         String?
+  replyAttempts   Int       @default(0)
+  replyLeaseUntil DateTime?
+
+  space      Space                @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  agent      SpaceAgent           @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  credential AgentTurnCredential?
+
+  @@unique([spaceId, channelId, messageTs])
+  @@index([spaceId, channelId, threadTs, status])
+  @@index([agentId, status, createdAt])
+  @@index([status, deadlineAt])
+  @@index([replyStatus, replyLeaseUntil])
+}
+
+// 작업 1건 전용 자격. 승인 대기 제안의 actorTokenId='turn:<id>' 재확인에 쓰이므로
+// 작업 행 정리(Cascade)는 승인 대기 제안 보존 조건을 지켜야 한다.
+model AgentTurnCredential {
+  id         String    @id @default(cuid())
+  turnId     String    @unique
+  agentId    String
+  secretHash String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  turn  AgentTurn  @relation(fields: [turnId], references: [id], onDelete: Cascade)
+  agent SpaceAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+}
+
+// Slack 이벤트 수신함 — 즉시 200 응답 후 비동기 처리용. 필요한 필드만 저장한다.
+model SlackEventInbox {
+  id          String    @id @default(cuid())
+  eventId     String    @unique
+  teamId      String
+  kind        String // mention | message
+  event       Json
+  status      String    @default("RECEIVED") // RECEIVED | PROCESSING | DONE | FAILED | IGNORED
+  attempts    Int       @default(0)
+  leaseUntil  DateTime?
+  error       String?
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([status, createdAt])
 }
 
 // ─── 키워드 검색 순위 (Seller Hub) ────────────────────────────────────────────
