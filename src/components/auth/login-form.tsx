@@ -15,6 +15,7 @@ import { emailConfirmRedirect, resolveRedirectPath } from '@/lib/auth-redirect'
 import { loginSchema, type LoginInput } from '@/lib/validations/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
@@ -342,9 +343,9 @@ export function LoginForm({
                 <FormItem id="login-password-field">
                   <FormLabel>비밀번호</FormLabel>
                   <FormControl>
-                    <Input
+                    <PasswordInput
                       placeholder="••••••••"
-                      type="password"
+                      autoComplete="current-password"
                       disabled={isAnyLoading}
                       {...field}
                     />
