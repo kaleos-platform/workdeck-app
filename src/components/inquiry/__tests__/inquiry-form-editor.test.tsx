@@ -52,6 +52,8 @@ it('칩 6개면 추가 버튼 비활성', async () => {
 it('필드가 깨진 기존 폼은 대화 시작이 꺼진 채로 열린다', async () => {
   mockApi({ broken: true })
   render(<InquiryFormEditor formId="f1" canAdmin />)
+  await screen.findByLabelText('폼 이름')
+  fireEvent.mouseDown(screen.getAllByRole('tab', { name: '대화창' })[0]!, { button: 0 })
   const sw = await screen.findByRole('switch', { name: /대화로 먼저 안내하기/ })
   expect(sw.getAttribute('aria-checked')).toBe('false')
 })
@@ -168,12 +170,72 @@ describe('미리보기·삽입 코드', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
-  it('대화 시작이 꺼져 있으면 탭 없이 폼만 보인다', async () => {
+  it('대화 시작이 꺼져 있으면 폼 탭이 기본이고 대화창 탭에는 안내만 보인다', async () => {
     mockApi({ broken: true })
     render(<InquiryFormEditor formId="f1" canAdmin />)
     await screen.findByLabelText('폼 이름')
     const preview = within(screen.getByRole('complementary', { name: '미리보기' }))
-    expect(preview.queryByRole('tab')).toBeNull()
+    expect(preview.getByRole('tab', { name: '폼' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.mouseDown(preview.getByRole('tab', { name: '대화창' }), { button: 0 })
+    expect(preview.getAllByText('꺼져 있으면 방문자는 폼을 바로 봅니다.').length).toBeGreaterThan(0)
+    expect(screen.queryByLabelText('인사말')).toBeNull()
+  })
+
+  it('탭을 바꾸면 왼쪽 입력과 미리보기가 같이 바뀐다', async () => {
+    mockApi()
+    render(<InquiryFormEditor formId={null} canAdmin />)
+    const preview = within(screen.getByRole('complementary', { name: '미리보기' }))
+    expect(screen.getByLabelText('인사말')).toBeTruthy()
+    expect(screen.queryByLabelText('머리말 (폼 위에 표시)')).toBeNull()
+    fireEvent.mouseDown(preview.getByRole('tab', { name: '폼' }), { button: 0 })
+    expect(screen.queryByLabelText('인사말')).toBeNull()
+    expect(screen.getByLabelText('머리말 (폼 위에 표시)')).toBeTruthy()
+    expect(preview.queryByLabelText('메시지 입력')).toBeNull()
+    // 왼쪽 탭도 같은 상태
+    fireEvent.mouseDown(screen.getAllByRole('tab', { name: '대화창' })[0]!, { button: 0 })
+    expect(screen.getByLabelText('인사말')).toBeTruthy()
+    expect(preview.getByLabelText('메시지 입력')).toBeTruthy()
+  })
+
+  it('읽기 전용에서도 탭은 눌리고 입력은 비활성이다', async () => {
+    mockApi()
+    render(<InquiryFormEditor formId={null} canAdmin={false} />)
+    const tab = screen.getAllByRole('tab', { name: '폼' })[0] as HTMLButtonElement
+    expect(tab.disabled).toBe(false)
+    expect(screen.getByLabelText('인사말').matches(':disabled')).toBe(true)
+    fireEvent.mouseDown(tab, { button: 0 })
+    expect(screen.getByLabelText('머리말 (폼 위에 표시)').matches(':disabled')).toBe(true)
+  })
+
+  it('추가 질문이 미완성이어도 대화창 미리보기는 사라지지 않는다', async () => {
+    mockApi()
+    render(<InquiryFormEditor formId={null} canAdmin />)
+    fireEvent.change(screen.getByLabelText('완료 문구 (접수 후 안내)'), {
+      target: { value: '초안 완료 문구' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: '질문 추가' }))
+    const preview = within(screen.getByRole('complementary', { name: '미리보기' }))
+    // 폼 미리보기는 안내 문구, 대화창 미리보기는 그대로 유지
+    fireEvent.mouseDown(preview.getByRole('tab', { name: '폼' }), { button: 0 })
+    expect(preview.getByText(/질문 문구와 선택지를 모두 입력하면/)).toBeTruthy()
+    fireEvent.mouseDown(preview.getByRole('tab', { name: '대화창' }), { button: 0 })
+    expect(preview.getByLabelText('메시지 입력')).toBeTruthy()
+  })
+
+  it('미완성 질문 저장은 입력 옆 오류를 남기고 저장 요청을 보내지 않으며, 고치면 사라진다', async () => {
+    mockApi()
+    render(<InquiryFormEditor formId={null} canAdmin />)
+    fireEvent.change(screen.getByLabelText('폼 이름'), { target: { value: '새 폼' } })
+    fireEvent.click(screen.getByRole('button', { name: '질문 추가' }))
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    const input = screen.getByLabelText('질문 1 문구')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByRole('alert').textContent).toContain('질문 문구를 입력해 주세요.')
+    expect(document.activeElement).toBe(input)
+    expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'POST')).toBe(false)
+    fireEvent.change(input, { target: { value: '궁금한 점' } })
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(input.getAttribute('aria-invalid')).toBe('false')
   })
 
   it('삽입 코드는 접힌 한 줄에서 복사되고, 고른 방식·출처가 접어도 반영된다', async () => {
