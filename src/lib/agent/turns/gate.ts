@@ -1,0 +1,100 @@
+import { prisma } from '@/lib/prisma'
+import { parseStoredScopes } from '@/lib/agent/identity/principal'
+import { AGENT_CHANNEL_KIND } from '@/lib/slack/tenant'
+import type { ExecutorKind, MessengerAgent } from './types'
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** 호출어가 앞쪽 경계(시작·공백·구두점)에서 나온 가장 앞 위치의 에이전트 id. 같은 위치면 긴 호출어. */
+export function matchCallWord(
+  text: string,
+  agents: { id: string; callWord: string | null }[]
+): string | null {
+  const t = text
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/`[^`]*`/g, ' ')
+    .toLowerCase()
+  let best: { id: string; pos: number; len: number } | null = null
+  for (const a of agents) {
+    const w = a.callWord?.trim().toLowerCase()
+    if (!w) continue
+    const m = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(w)}`, 'u').exec(t)
+    if (!m) continue
+    if (!best || m.index < best.pos || (m.index === best.pos && w.length > best.len)) {
+      best = { id: a.id, pos: m.index, len: w.length }
+    }
+  }
+  return best?.id ?? null
+}
+
+/** 우선순위: 호출어 > (멘션) 채널 기본 > (멘션) 내장 봇 > 무시. */
+export function selectAgent(i: {
+  text: string
+  isMention: boolean
+  defaultAgentId: string | null
+  agents: MessengerAgent[]
+}): { kind: 'agent'; agent: MessengerAgent } | { kind: 'builtin' } | { kind: 'ignore' } {
+  const called = matchCallWord(i.text, i.agents)
+  const byCall = called && i.agents.find((a) => a.id === called)
+  if (byCall) return { kind: 'agent', agent: byCall }
+  if (!i.isMention) return { kind: 'ignore' }
+  const byDefault = i.defaultAgentId && i.agents.find((a) => a.id === i.defaultAgentId)
+  if (byDefault) return { kind: 'agent', agent: byDefault }
+  return { kind: 'builtin' }
+}
+
+/** restrictMembers=true 이고 목록이 비면 아무도 못 쓴다(전체 허용 아님). */
+export function canUseAgent(
+  a: Pick<MessengerAgent, 'restrictMembers' | 'allowedUserIds'>,
+  userId: string
+): boolean {
+  return !a.restrictMembers || a.allowedUserIds.includes(userId)
+}
+
+export async function loadMessengerAgents(spaceId: string): Promise<MessengerAgent[]> {
+  const rows = await prisma.spaceAgent.findMany({
+    where: { spaceId, status: 'ACTIVE', kind: 'agent' },
+    select: {
+      id: true,
+      name: true,
+      callWord: true,
+      executor: true,
+      persona: true,
+      model: true,
+      iconUrl: true,
+      restrictMembers: true,
+      allowedUserIds: true,
+      scopes: true,
+    },
+  })
+  return rows.map((r) => ({
+    ...r,
+    executor: r.executor as ExecutorKind,
+    scopes: parseStoredScopes(r.scopes),
+  }))
+}
+
+export async function loadChannelDefaultAgentId(
+  spaceId: string,
+  channelId: string
+): Promise<string | null> {
+  const row = await prisma.spaceSlackChannel.findFirst({
+    where: { spaceId, channelId, kind: AGENT_CHANNEL_KIND },
+    select: { defaultAgentId: true },
+  })
+  return row?.defaultAgentId ?? null
+}
+
+/** 동기 경로용 1쿼리: 그 team 설치 Space 들의 활성 호출어 중 text 에 걸리는 게 있는지. */
+export async function hasCallWordCandidate(teamId: string, text: string): Promise<boolean> {
+  const rows = await prisma.spaceAgent.findMany({
+    where: {
+      status: 'ACTIVE',
+      kind: 'agent',
+      callWord: { not: null },
+      space: { slackInstallation: { teamId } },
+    },
+    select: { id: true, callWord: true },
+  })
+  return matchCallWord(text, rows) !== null
+}
