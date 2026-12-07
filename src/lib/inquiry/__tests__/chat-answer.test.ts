@@ -62,6 +62,7 @@ jest.mock('@/lib/prisma', () => {
         }),
       },
       inquiryKnowledgeItem: {
+        count: async () => (state.faq.trim() ? 1 : 0),
         findMany: (...a: unknown[]) => {
           kmFind(...a)
           const w = (a[0] as { where: { visibility?: string } }).where
@@ -241,10 +242,11 @@ describe('FAQ 답변', () => {
     model({ answer: '샘플은 3만원에 보내드려요.', quotes: ['샘플은 신청하시면 보내드려요.'] })
     expect(await ask('샘플 되나요?')).toMatchObject({ kind: 'intake' })
   })
-  test('공개 항목 0개 → AI 호출 없이 unavailable', async () => {
+  test('공개 항목 0개 → AI 호출·예산 예약 없이 unavailable', async () => {
     state.faq = '  '
     expect(await ask('샘플 되나요?')).toEqual(intakeOf('unavailable'))
     expect(generate).not.toHaveBeenCalled()
+    expect(state.logs).toHaveLength(0)
   })
   test('aiEnabled false → unavailable', async () => {
     state.aiEnabled = false
