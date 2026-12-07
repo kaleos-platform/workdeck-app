@@ -85,6 +85,27 @@ d('AgentTurn 큐 (실 DB)', () => {
     )
   })
 
+  it('같은 맨 앞 작업을 동시에 두 번 startTurn → 하나만 RUNNING', async () => {
+    const a = await mk('1.5')
+    const rs = await Promise.all([startTurn(a), startTurn(a)])
+    expect(rs.filter(Boolean)).toHaveLength(1)
+    expect(await prisma.agentTurn.count({ where: { spaceId: SPACE_ID, status: 'RUNNING' } })).toBe(
+      1
+    )
+    expect(await prisma.agentTurnCredential.count({ where: { turnId: a } })).toBe(1)
+  })
+
+  it('이미 FAILED 로 정리된 작업은 claim 해도 null 이고 행이 그대로', async () => {
+    const a = await mk('1.6')
+    await prisma.agentTurn.update({
+      where: { id: a },
+      data: { status: 'FAILED', replyStatus: 'PENDING', replyText: TURN_TIMEOUT_NOTICE },
+    })
+    expect(await startTurn(a)).toBeNull()
+    const row = await prisma.agentTurn.findUniqueOrThrow({ where: { id: a } })
+    expect([row.status, row.startedAt]).toEqual(['FAILED', null])
+  })
+
   it('createTurn 같은 messageTs → created:false', async () => {
     const base = {
       spaceId: SPACE_ID,
@@ -141,6 +162,20 @@ d('AgentTurn 큐 (실 DB)', () => {
     expect(await claimHermesTurn(HERMES_ID, 'w3')).not.toBeNull()
   })
 
+  it('스레드 A RUNNING 1 + QUEUED 21 이어도 스레드 B 작업을 가져간다', async () => {
+    const a1 = await mk('9.1', HERMES_ID, 'hermes')
+    await startTurn(a1)
+    for (let i = 0; i < 21; i++) await mk('9.1', HERMES_ID, 'hermes')
+    const b = await mk('9.2', HERMES_ID, 'hermes')
+    expect((await claimHermesTurn(HERMES_ID, 'w'))?.id).toBe(b)
+  })
+
+  it('claim 은 같은 스레드 맨 앞이 동시에 오면 하나만 성공(동시 3개)', async () => {
+    await mk('9.3', HERMES_ID, 'hermes')
+    const rs = await Promise.all([1, 2, 3].map((n) => claimHermesTurn(HERMES_ID, `w${n}`)))
+    expect(rs.filter(Boolean)).toHaveLength(1)
+  })
+
   it('finishTurn 두 번째 → false, 자격 revokedAt 설정', async () => {
     const a = await mk('6.0')
     await startTurn(a)
@@ -166,15 +201,14 @@ d('AgentTurn 큐 (실 DB)', () => {
   })
 
   it('stalledThreads: oldestQueuedAt 오름차순, RUNNING 스레드·hermes 제외', async () => {
-    const t1 = await mk('8.1')
+    await mk('8.1')
     await new Promise((r) => setTimeout(r, 15))
-    const t2 = await mk('8.2')
+    await mk('8.2')
     const busy = await mk('8.3')
     await startTurn(busy)
     await mk('8.4', HERMES_ID, 'hermes')
     const s = await stalledThreads()
     expect(s.map((x) => x.threadTs)).toEqual(['8.1', '8.2'])
     expect(s[0].oldestQueuedAt.getTime()).toBeLessThanOrEqual(s[1].oldestQueuedAt.getTime())
-    expect([t1, t2]).toHaveLength(2)
   })
 })

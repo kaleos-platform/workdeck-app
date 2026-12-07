@@ -2,6 +2,7 @@
 import { RUNNING_TTL_MS } from '../queue'
 
 const store: Array<{ id: string; executor: string; status: string; createdAt: number }> = []
+const state = { loseClaim: false }
 const find = (status: string) => store.find((t) => t.status === status) ?? null
 
 jest.mock('@/lib/prisma', () => {
@@ -25,10 +26,12 @@ jest.mock('@/lib/prisma', () => {
       )
     }),
     findMany: jest.fn(async () => []),
-    update: jest.fn(async ({ where }: { where: { id: string } }) => {
+    updateMany: jest.fn(async ({ where }: { where: { id?: string; status?: string } }) => {
+      if (where.status !== 'QUEUED') return { count: 1 }
+      if (state.loseClaim) return { count: 0 }
       store.find((x) => x.id === where.id)!.status = 'RUNNING'
+      return { count: 1 }
     }),
-    updateMany: jest.fn(async () => ({ count: 1 })),
   }
   const tx = {
     agentTurn,
@@ -46,7 +49,9 @@ jest.mock('@/lib/agent/identity/turn-credential', () => ({
   revokeTurnCredential: jest.fn(),
 }))
 
-import { drainThread } from '../queue'
+import { issueTurnCredential } from '@/lib/agent/identity/turn-credential'
+import { prisma } from '@/lib/prisma'
+import { drainThread, startTurn } from '../queue'
 
 const key = { spaceId: 's', channelId: 'c', threadTs: 't' }
 const seed = (n: number) => {
@@ -58,6 +63,10 @@ const seed = (n: number) => {
 describe('drainThread 공유 마감', () => {
   let now = 1_000_000
   beforeEach(() => {
+    state.loseClaim = false
+    jest
+      .mocked(issueTurnCredential)
+      .mockResolvedValue({ credentialId: 'c', token: 'tok', expiresAt: new Date() })
     now = 1_000_000
     jest.spyOn(Date, 'now').mockImplementation(() => now)
   })
@@ -80,5 +89,45 @@ describe('drainThread 공유 마감', () => {
     await drainThread(key, { endsAt: now + budget }, run)
     expect(run.mock.calls.length).toBeLessThanOrEqual(Math.floor(budget / RUNNING_TTL_MS.workdeck))
     expect(run.mock.calls.length).toBeGreaterThan(0)
+  })
+
+  it('경계: 150_001ms 면 시작, 150_000ms 면 시작 안 함', async () => {
+    seed(1)
+    const run = jest.fn(async (t: { id: string }) => {
+      store.find((x) => x.id === t.id)!.status = 'DONE'
+    })
+    await drainThread(key, { endsAt: now + RUNNING_TTL_MS.workdeck }, run)
+    expect(run).not.toHaveBeenCalled()
+    await drainThread(key, { endsAt: now + RUNNING_TTL_MS.workdeck + 1 }, run)
+    expect(run).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('startTurn 실패 경로', () => {
+  beforeEach(() => {
+    state.loseClaim = false
+    jest.clearAllMocks()
+  })
+
+  it('QUEUED→RUNNING 조건부 전환을 잃으면(이미 FAILED) null, 덮어쓰지 않는다', async () => {
+    seed(1)
+    state.loseClaim = true
+    expect(await startTurn('t0')).toBeNull()
+    expect(store[0].status).toBe('QUEUED') // 가짜 DB 는 건드리지 않았다
+  })
+
+  it('자격 발급 실패 → null, FAILED+PENDING+일반 실패 안내', async () => {
+    seed(1)
+    jest.mocked(issueTurnCredential).mockRejectedValue(new Error('boom'))
+    expect(await startTurn('t0')).toBeNull()
+    const calls = jest
+      .mocked(prisma.agentTurn.updateMany)
+      .mock.calls.map((c) => c[0] as { data: Record<string, unknown> })
+    const fail = calls.find((c) => c.data.status === 'FAILED')!
+    expect(fail.data).toMatchObject({
+      status: 'FAILED',
+      replyStatus: 'PENDING',
+      replyText: '죄송해요, 지금은 답변을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+    })
   })
 })

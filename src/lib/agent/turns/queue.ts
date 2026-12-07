@@ -149,10 +149,12 @@ async function claimTurn(turnId: string, claimedBy?: string) {
     if (first?.id !== turnId) return null
     const executor = turn.executor as ExecutorKind
     const deadlineAt = new Date(now.getTime() + RUNNING_TTL_MS[executor])
-    await tx.agentTurn.update({
-      where: { id: turnId },
+    // 조건부 전환: reapExpired 등이 먼저 FAILED 로 바꿨다면 덮어쓰지 않는다.
+    const { count } = await tx.agentTurn.updateMany({
+      where: { id: turnId, status: 'QUEUED' },
       data: { status: 'RUNNING', startedAt: now, deadlineAt, ...(claimedBy ? { claimedBy } : {}) },
     })
+    if (count !== 1) return null
     return { ...turn, executor, deadlineAt }
   })
   if (!claimed) return null
@@ -244,12 +246,18 @@ export async function claimHermesTurn(
   agentId: string,
   workerId: string
 ): Promise<StartedTurn | null> {
-  const candidates = await prisma.agentTurn.findMany({
-    where: { agentId, executor: 'hermes', status: 'QUEUED', deadlineAt: { gt: new Date() } },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    select: { id: true },
-    take: 20,
-  })
+  // 스레드마다 맨 앞 QUEUED 만, RUNNING 이 있는 스레드는 건너뛴다(스레드 하나가 줄을 막지 않게).
+  const candidates = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM (
+      SELECT DISTINCT ON ("spaceId", "channelId", "threadTs") id, "createdAt"
+      FROM "AgentTurn" t
+      WHERE t."agentId" = ${agentId} AND t.executor = 'hermes' AND t.status = 'QUEUED'
+        AND t."deadlineAt" > now()
+        AND NOT EXISTS (
+          SELECT 1 FROM "AgentTurn" r WHERE r.status = 'RUNNING' AND r."spaceId" = t."spaceId"
+            AND r."channelId" = t."channelId" AND r."threadTs" = t."threadTs")
+      ORDER BY "spaceId", "channelId", "threadTs", "createdAt", id
+    ) q ORDER BY "createdAt" LIMIT 20`
   for (const c of candidates) {
     const t = await claimTurn(c.id, workerId)
     if (t) return t
@@ -268,8 +276,11 @@ export async function reapExpired(deadline: Deadline, limit = 50): Promise<Reape
   const reaped: ReapedTurn[] = []
   for (const r of rows) {
     if (remainingMs(deadline) <= 0) break
-    if (await prisma.$transaction((tx) => expireOne(tx, r.id, now)))
-      reaped.push({ ...r, replyText: TURN_TIMEOUT_NOTICE })
+    const done = await prisma.$transaction(async (tx) => {
+      await lockThread(tx, r) // claimTurn 과 같은 잠금 규율
+      return expireOne(tx, r.id, now)
+    })
+    if (done) reaped.push({ ...r, replyText: TURN_TIMEOUT_NOTICE })
   }
   return reaped
 }
