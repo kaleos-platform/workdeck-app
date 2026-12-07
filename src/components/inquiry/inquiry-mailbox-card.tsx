@@ -52,8 +52,13 @@ function SendAsEditor({ mailbox, onSaved }: { mailbox: Mailbox; onSaved: () => P
         body: JSON.stringify({ sendAsAddress: value.trim() || null }),
       })
       if (await redirectIfMfaRequired(res)) return
-      const body = (await res.json().catch(() => null)) as { message?: string } | null
+      const body = (await res.json().catch(() => null)) as {
+        message?: string
+        sendAsAddress?: string | null
+      } | null
       if (!res.ok) return void setError(body?.message ?? '발신 주소를 저장하지 못했습니다')
+      // 서버가 연결 계정 주소와 같으면 비워 저장한다 — 입력칸도 저장된 값으로 맞춘다
+      setValue(body?.sendAsAddress ?? '')
       toast.success('발신 주소를 저장했습니다')
       await onSaved()
     } catch {
@@ -332,7 +337,8 @@ export function InquiryMailboxCard() {
             <li>
               OAuth 동의 화면을 설정합니다. Google Workspace 계정이면 「내부(Internal)」를
               권장합니다(앱 검증이 필요 없고 토큰이 7일 만에 만료되지 않습니다). 외부라면 게시
-              상태를 「프로덕션」으로 바꿔야 합니다.
+              상태를 「프로덕션」으로 바꿔야 합니다. 데이터 액세스 범위에 gmail.send 와 (발신 주소를
+              쓸 때) gmail.settings.basic 을 추가합니다.
             </li>
             <li>
               사용자 인증 정보에서 OAuth 클라이언트 ID(웹 애플리케이션)를 만들고, 위 승인된 리디렉션
