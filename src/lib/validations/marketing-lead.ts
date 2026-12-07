@@ -20,6 +20,9 @@ const utmValue = z.string().max(300).refine(noControl, CONTROL_MSG).optional()
 export const employeeCountLabel = (value: string) =>
   EMPLOYEE_COUNT_OPTIONS.find((o) => o.value === value)?.label ?? value
 
+/** 휴대폰 입력칸 전용 — 붙여넣기·자동 완성의 하이픈·공백·+82 를 010 숫자열로 바꾼다(길이는 자르지 않는다) */
+export const normalizeLeadPhone = (raw: string) => raw.replace(/\D/g, '').replace(/^82(?=10)/, '0')
+
 export const marketingLeadSchema = z.object({
   name: required('이름', 50),
   phone: z.string().regex(/^010\d{8}$/, '휴대폰 번호는 010으로 시작하는 숫자 11자리입니다'),

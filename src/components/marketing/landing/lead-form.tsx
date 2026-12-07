@@ -21,6 +21,7 @@ import {
 import {
   EMPLOYEE_COUNT_OPTIONS,
   marketingLeadSchema,
+  normalizeLeadPhone,
   type MarketingLeadInput,
 } from '@/lib/validations/marketing-lead'
 
@@ -134,9 +135,9 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
             inputMode="numeric"
             autoComplete="tel-national"
             placeholder="01012345678"
-            maxLength={11}
+            maxLength={20}
             {...register('phone', {
-              onChange: (e) => setValue('phone', e.target.value.replace(/\D/g, '')),
+              onChange: (e) => setValue('phone', normalizeLeadPhone(e.target.value)),
             })}
           />
           {err(errors.phone?.message)}
