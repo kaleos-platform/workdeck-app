@@ -279,3 +279,22 @@ test('마운트 정리: 10분 이내 unverified 는 남기고 오래된 unverifi
   await waitFor(() => expect(mfa.unenroll).toHaveBeenCalledWith({ factorId: 'u-old' }))
   expect(mfa.unenroll).toHaveBeenCalledTimes(1)
 })
+
+test('코드 칸에서 Enter 는 6자리일 때만 확인한다', async () => {
+  const mfa = mockAuth([])
+  render(<MfaStepUp />)
+  await screen.findByAltText('TOTP QR 코드')
+  const input = screen.getByLabelText('인증 코드')
+
+  fireEvent.change(input, { target: { value: '12345' } })
+  await act(async () => {
+    fireEvent.keyDown(input, { key: 'Enter' })
+  })
+  expect(mfa.challengeAndVerify).not.toHaveBeenCalled()
+
+  fireEvent.change(input, { target: { value: '123456' } })
+  await act(async () => {
+    fireEvent.keyDown(input, { key: 'Enter' })
+  })
+  expect(mfa.challengeAndVerify).toHaveBeenCalledWith({ factorId: 'f-new', code: '123456' })
+})

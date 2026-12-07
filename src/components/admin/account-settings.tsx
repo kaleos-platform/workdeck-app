@@ -404,6 +404,13 @@ function MfaSection() {
                 id="mfa-code"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
+                onKeyDown={(e) =>
+                  e.key === 'Enter' &&
+                  !e.nativeEvent.isComposing &&
+                  !busy &&
+                  code.length === 6 &&
+                  void verifyEnroll()
+                }
                 placeholder="000000"
                 maxLength={6}
               />
