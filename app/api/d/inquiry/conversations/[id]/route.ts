@@ -156,7 +156,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     id
       ? prisma.inquiryMailbox.findFirst({
           where: { id, spaceId: resolved.space.id },
-          select: { emailAddress: true, status: true },
+          select: { emailAddress: true, sendAsAddress: true, status: true },
         })
       : null
   const senderMailbox = await findMailbox(mailboxId)

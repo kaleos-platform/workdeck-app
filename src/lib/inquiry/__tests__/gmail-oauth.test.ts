@@ -87,6 +87,9 @@ it('정상 — Space 락 안에서 주소(소문자)로 space-secret 암호화 u
     'rt-secret'
   )
   expect(JSON.stringify(arg)).not.toContain('"rt-secret"')
+  // 재연결은 발신 주소(별칭)를 건드리지 않는다
+  expect(arg.update).not.toHaveProperty('sendAsAddress')
+  expect(arg.create).not.toHaveProperty('sendAsAddress')
 })
 
 it('운영 환경 흉내(VERCEL_ENV=production·쓰기 버전 미설정)에서도 refresh token 은 v1', async () => {

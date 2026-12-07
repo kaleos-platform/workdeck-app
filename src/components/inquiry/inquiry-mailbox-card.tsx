@@ -25,8 +25,83 @@ import { fetchWithMfa, redirectIfMfaRequired } from '@/lib/auth/mfa-client'
 export type Mailbox = {
   id: string
   emailAddress: string
+  sendAsAddress?: string | null
   status: 'ACTIVE' | 'REAUTH_REQUIRED'
   lastError: string | null
+}
+
+/** 메일함 표시 이름 — 발신 주소가 있으면 `발신 주소 (연결 계정 주소 계정)`, 없으면 연결 계정 주소 */
+export function mailboxLabel(m: { emailAddress: string; sendAsAddress?: string | null }): string {
+  return m.sendAsAddress ? `${m.sendAsAddress} (${m.emailAddress} 계정)` : m.emailAddress
+}
+
+/** 메일함별 발신 주소(답장 From 별칭) 입력·저장 — 서버가 Gmail 에 등록·인증된 주소인지 확인한다 */
+function SendAsEditor({ mailbox, onSaved }: { mailbox: Mailbox; onSaved: () => Promise<void> }) {
+  const [value, setValue] = useState(mailbox.sendAsAddress ?? '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const id = `send-as-${mailbox.id}`
+
+  async function save() {
+    setSaving(true)
+    setError(null)
+    try {
+      const res = await fetchWithMfa(`/api/d/inquiry/mailboxes/${mailbox.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sendAsAddress: value.trim() || null }),
+      })
+      if (await redirectIfMfaRequired(res)) return
+      const body = (await res.json().catch(() => null)) as { message?: string } | null
+      if (!res.ok) return void setError(body?.message ?? '발신 주소를 저장하지 못했습니다')
+      toast.success('발신 주소를 저장했습니다')
+      await onSaved()
+    } catch {
+      setError('네트워크 연결을 확인한 뒤 다시 시도해 주세요.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="space-y-1">
+      <Label htmlFor={id} className="text-xs">
+        발신 주소
+      </Label>
+      <div className="flex gap-2">
+        <Input
+          id={id}
+          type="email"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder={mailbox.emailAddress}
+          autoComplete="off"
+          className="h-8"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={saving || value.trim().toLowerCase() === (mailbox.sendAsAddress ?? '')}
+          aria-label={`${mailbox.emailAddress} 발신 주소 저장`}
+          onClick={() => void save()}
+        >
+          {saving && <Loader2 className="animate-spin" aria-hidden />}
+          저장
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
+      <p className="text-xs text-muted-foreground">
+        연결한 Google 계정의 Gmail 「다른 주소에서 메일 보내기」에 등록·인증된 주소만 쓸 수
+        있습니다. 비우면 연결 계정 주소로 보냅니다. 이미 연결된 메일함은 「다시 연결」을 한 번 해야
+        확인할 수 있습니다.
+      </p>
+    </div>
+  )
 }
 
 /** lastError 는 사유 코드만 저장된다 — 사람이 읽을 문구로 바꾼다 */
@@ -315,6 +390,11 @@ export function InquiryMailboxCard() {
                       )}
                     </div>
                     {err && <p className="text-xs text-muted-foreground">{err}</p>}
+                    <SendAsEditor
+                      key={`${m.id}:${m.sendAsAddress ?? ''}`}
+                      mailbox={m}
+                      onSaved={load}
+                    />
                   </div>
                   <div className="flex gap-2">
                     <Button
