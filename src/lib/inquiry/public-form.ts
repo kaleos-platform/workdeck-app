@@ -56,7 +56,7 @@ export const loadPublicInquiryForm = cache(
       '이름',
       '이메일',
       ...(f.phone.enabled ? ['연락처'] : []),
-      ...(f.company.enabled ? ['회사·기관명'] : []),
+      ...(f.company.enabled ? ['소속(학교·기관·회사)'] : []),
       '문의 내용(대화 포함)',
       ...(f.questions.length > 0 ? ['추가 질문 답'] : []),
     ]
