@@ -16,7 +16,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { InquiryBrandHeader } from '@/components/inquiry/inquiry-brand-header'
 import { LinkMarkdown } from '@/components/inquiry/link-markdown'
+import { newChatId } from '@/components/inquiry/public-inquiry-chat'
 import { buildConsentText, buildInquiryClientSchema } from '@/lib/inquiry/form-client'
 import { cn } from '@/lib/utils'
 import type { InquiryFormFields } from '@/lib/validations/inquiry'
@@ -40,11 +42,22 @@ type Props = {
   /** 편집 화면 미리보기 — 실제로 접수하지 않는다 */
   preview: boolean
   source?: string
-  /** 단독 페이지 머리: 브랜드·폼 이름 */
-  header?: { brandName: string | null; logoUrl: string | null; formName: string }
+  /** 공통 머리글 — formName 이 없으면 그리지 않는다 */
+  brand?: { name: string; logoUrl: string | null } | null
+  formName?: string
+  /** 문의 유형(= chat.chips). 있으면 선택 입력이 생기고 categoryKey 로 제출된다 */
+  chips?: { label: string; categoryKey: string | null }[]
+  fallbackContact?: string | null
+  /** 공개 FAQ 가 있을 때만 「다음」에서 FAQ 확인 단계를 둔다 */
+  hasPublicFaq?: boolean
 }
 
 type FollowupQuestion = { id: string; question: string }
+type FaqCard = { q: string; text: string; sig: string }
+type FaqResult = { kind: 'answer'; text: string; sig: string } | { kind: 'intake'; reason?: string }
+const FAQ_TIMEOUT_MS = 10000
+// answer API 질문 상한(publicChatAnswerSchema.question) — 넘으면 FAQ 단계를 건너뛴다
+const FAQ_QUERY_MAX = 1000
 // 서버 AI 타임아웃(5초)보다 조금 길게 — 그 뒤에는 질문 없이 진행한다
 const FOLLOWUP_TIMEOUT_MS = 6000
 
@@ -68,7 +81,11 @@ export function PublicInquiryForm({
   embed,
   preview,
   source,
-  header,
+  brand = null,
+  formName,
+  chips = [],
+  fallbackContact = null,
+  hasPublicFaq = false,
 }: Props) {
   const schema = useMemo(() => buildInquiryClientSchema(fields), [fields])
   const {
@@ -86,12 +103,23 @@ export function PublicInquiryForm({
   const [consentOpen, setConsentOpen] = useState(false)
   const [website, setWebsite] = useState('')
   // 단계: write(작성) → loading(질문 만드는 중) → followup(보충 질문) → 제출
-  const [step, setStep] = useState<'write' | 'loading' | 'followup'>('write')
+  const [step, setStep] = useState<'write' | 'loading' | 'faq' | 'followup'>('write')
+  const [loadingKind, setLoadingKind] = useState<'faq' | 'followup'>('followup')
+  const [typeIdx, setTypeIdx] = useState('')
+  const selectedChip = typeIdx === '' ? undefined : chips[Number(typeIdx)]
+  const [faqCard, setFaqCard] = useState<FaqCard | null>(null)
+  const [resolved, setResolved] = useState(false)
   const [questions, setQuestions] = useState<FollowupQuestion[]>([])
   const [followupAnswers, setFollowupAnswers] = useState<Record<string, string>>({})
   const [sending, setSending] = useState(false)
   const pendingRef = useRef<FormValues | null>(null)
   const lastBodyRef = useRef<string | null>(null)
+  // FAQ 확인 — 대화창과 같은 chatId·faqTurns(sig)·이벤트 계약. 같은 질의는 한 번만 호출한다
+  const chatIdRef = useRef<string | null>(null)
+  const faqCacheRef = useRef<Map<string, FaqResult>>(new Map())
+  const faqTurnsRef = useRef<{ q: string; a: string; sig: string }[]>([])
+  const intakeReasonRef = useRef<string | null>(null)
+  const intakeSentRef = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -138,22 +166,52 @@ export function PublicInquiryForm({
     }
   }
 
-  // 단계 1 → 보충 질문이 있으면 단계 2, 없으면 바로 제출
-  async function onNext(values: FormValues) {
-    setFormError(null)
-    if (preview) {
-      setFormError('미리보기에서는 문의를 보낼 수 없습니다.')
-      return
+  function sendEvent(type: 'resolved' | 'intake_started') {
+    if (!chatIdRef.current) return
+    void fetch(`/api/inquiry-public/forms/${formUuid}/chat-event`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, chatId: chatIdRef.current }),
+    }).catch(() => {})
+  }
+
+  // FAQ 질문 — 실패·429·시간 초과는 모두 intake(기존 접수 흐름)로 본다
+  async function fetchFaq(question: string): Promise<FaqResult> {
+    const ctrl = new AbortController()
+    abortRef.current = ctrl
+    const timer = setTimeout(() => ctrl.abort(), FAQ_TIMEOUT_MS)
+    chatIdRef.current ??= newChatId()
+    try {
+      const res = await fetch(`/api/inquiry-public/forms/${formUuid}/answer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId: chatIdRef.current, token, question }),
+        signal: ctrl.signal,
+      })
+      if (res.ok) {
+        const d = (await res.json()) as FaqResult
+        if (d.kind === 'answer' && d.text && d.sig) return d
+        if (d.kind === 'intake') return d
+      }
+    } catch {
+      /* intake */
+    } finally {
+      clearTimeout(timer)
+      abortRef.current = null
     }
-    pendingRef.current = values
-    // 본문이 그대로이고 이미 받은 질문이 있으면 다시 만들지 않는다([이전]으로 돌아온 경우)
-    if (lastBodyRef.current === values.body && questions.length > 0) {
-      setStep('followup')
-      return
+    return { kind: 'intake', reason: 'unavailable' }
+  }
+
+  // 보충 질문 단계 → 질문이 있으면 단계 2, 없으면 바로 제출
+  async function proceed(values: FormValues, key: string) {
+    if (chatIdRef.current && !intakeSentRef.current) {
+      intakeSentRef.current = true
+      sendEvent('intake_started')
     }
+    setLoadingKind('followup')
     setStep('loading')
     const qs = await fetchQuestions(values.body)
-    lastBodyRef.current = values.body
+    lastBodyRef.current = key
     setQuestions(qs)
     setFollowupAnswers({})
     if (qs.length === 0) {
@@ -161,6 +219,44 @@ export function PublicInquiryForm({
     } else {
       setStep('followup')
     }
+  }
+
+  // 단계 1 → (공개 FAQ 가 있으면) FAQ 확인 → 보충 질문 → 제출
+  async function onNext(values: FormValues) {
+    setFormError(null)
+    if (preview) {
+      setFormError('미리보기에서는 문의를 보낼 수 없습니다.')
+      return
+    }
+    pendingRef.current = values
+    const key = `${typeIdx}|${values.body}`
+    // 같은 내용이고 이미 받은 질문이 있으면 다시 만들지 않는다([이전]으로 돌아온 경우)
+    if (lastBodyRef.current === key && questions.length > 0) {
+      setStep('followup')
+      return
+    }
+    // 질의 = 유형 라벨 + 문의 내용만 (이름·이메일 등 다른 입력은 보내지 않는다)
+    const query = [selectedChip?.label, values.body.trim()].filter(Boolean).join(' ')
+    if (hasPublicFaq && query.length <= FAQ_QUERY_MAX) {
+      setFormError(null)
+      setLoadingKind('faq')
+      setStep('loading')
+      const cached = faqCacheRef.current.get(query)
+      const result = cached ?? (await fetchFaq(query))
+      faqCacheRef.current.set(query, result)
+      if (result.kind === 'answer') {
+        faqTurnsRef.current = [
+          ...faqTurnsRef.current.filter((t) => t.q !== query),
+          { q: query, a: result.text, sig: result.sig },
+        ].slice(-3)
+        intakeReasonRef.current = null
+        setFaqCard({ q: query, text: result.text, sig: result.sig })
+        setStep('faq')
+        return
+      }
+      intakeReasonRef.current = result.reason ?? null
+    }
+    await proceed(values, key)
   }
 
   async function submitInquiry(values: FormValues, followup: { id: string; answer: string }[]) {
@@ -188,6 +284,16 @@ export function PublicInquiryForm({
           body: values.body,
           ...(fields.phone.enabled && values.phone ? { phone: values.phone } : {}),
           ...(fields.company.enabled && values.company ? { company: values.company } : {}),
+          ...(selectedChip?.categoryKey ? { categoryKey: selectedChip.categoryKey } : {}),
+          ...(chatIdRef.current
+            ? {
+                chat: {
+                  chatId: chatIdRef.current,
+                  faqTurns: faqTurnsRef.current,
+                  ...(intakeReasonRef.current ? { intakeReason: intakeReasonRef.current } : {}),
+                },
+              }
+            : {}),
           answers,
           ...(followup.length > 0 ? { followup } : {}),
           consent: true,
@@ -239,21 +345,16 @@ export function PublicInquiryForm({
         ref={rootRef}
         className={cn('mx-auto w-full max-w-xl', embed ? 'p-1' : 'px-4 py-8 sm:py-12')}
       >
-        {!embed && header && (
-          <div className="mb-4 flex items-center gap-3">
-            {header.logoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={header.logoUrl} alt="" className="size-10 rounded object-contain" />
-            )}
-            <div className="min-w-0">
-              {header.brandName && (
-                <p className="truncate text-xs text-muted-foreground">{header.brandName}</p>
-              )}
-              <h1 className="truncate text-lg font-semibold">{header.formName}</h1>
-            </div>
+        {formName && <InquiryBrandHeader brand={brand} formName={formName} className="mb-4" />}
+        {resolved ? (
+          <div
+            role="status"
+            className="flex flex-col items-start gap-3 rounded-lg border bg-card p-5 text-sm"
+          >
+            <CheckCircle2 className="size-6 text-emerald-600 dark:text-emerald-400" aria-hidden />
+            <p>도움이 되었다니 다행입니다.</p>
           </div>
-        )}
-        {done ? (
+        ) : done ? (
           <div
             role="status"
             className="flex flex-col items-start gap-3 rounded-lg border bg-card p-5 text-sm"
@@ -278,7 +379,11 @@ export function PublicInquiryForm({
 
             {step === 'loading' && (
               <div role="status" aria-live="polite" className="space-y-3">
-                <p className="text-muted-foreground">추가로 확인할 내용이 있는지 보고 있습니다…</p>
+                <p className="text-muted-foreground">
+                  {loadingKind === 'faq'
+                    ? '자주 묻는 질문에서 답을 찾고 있습니다…'
+                    : '추가로 확인할 내용이 있는지 보고 있습니다…'}
+                </p>
                 <div className="space-y-2" aria-hidden>
                   <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
                   <div className="h-9 w-full animate-pulse rounded bg-muted" />
@@ -288,8 +393,44 @@ export function PublicInquiryForm({
                   onClick={() => abortRef.current?.abort()}
                   className="text-sm text-muted-foreground underline underline-offset-2"
                 >
-                  건너뛰고 보내기
+                  {loadingKind === 'faq' ? '건너뛰고 계속하기' : '건너뛰고 보내기'}
                 </button>
+              </div>
+            )}
+
+            {step === 'faq' && faqCard && (
+              <div className="space-y-3">
+                <div className="space-y-2 rounded-lg bg-muted px-3.5 py-3">
+                  <LinkMarkdown text={faqCard.text} className="space-y-1" />
+                  <p className="text-xs text-muted-foreground">자동 답변 · 틀릴 수 있어요</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      sendEvent('resolved')
+                      setResolved(true)
+                    }}
+                  >
+                    해결됐어요
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() =>
+                      pendingRef.current &&
+                      proceed(pendingRef.current, `${typeIdx}|${pendingRef.current.body}`)
+                    }
+                  >
+                    그래도 문의 남기기
+                  </Button>
+                </div>
+                {fallbackContact && (
+                  <LinkMarkdown
+                    text={fallbackContact}
+                    className="space-y-1 text-xs text-muted-foreground"
+                  />
+                )}
               </div>
             )}
 
@@ -317,8 +458,30 @@ export function PublicInquiryForm({
 
             {/* 작성 단계 입력칸 — 다른 단계에서도 값을 잃지 않도록 숨기기만 한다 */}
             <div className={cn('space-y-5', step !== 'write' && 'hidden')}>
-              {fields.intro?.trim() && (
-                <LinkMarkdown text={fields.intro} className="space-y-1 text-muted-foreground" />
+              {/* 머리말이 비어 있으면 대화창 인사말을 표시만 한다(저장 값은 그대로) */}
+              {(fields.intro?.trim() || fields.chat?.greeting?.trim()) && (
+                <LinkMarkdown
+                  text={fields.intro?.trim() ? fields.intro : (fields.chat?.greeting ?? '')}
+                  className="space-y-1 text-muted-foreground"
+                />
+              )}
+
+              {chips.length > 0 && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="inq-type">문의 유형</Label>
+                  <Select value={typeIdx} onValueChange={setTypeIdx}>
+                    <SelectTrigger id="inq-type" className="w-full">
+                      <SelectValue placeholder="선택해 주세요 (선택 사항)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {chips.map((c, i) => (
+                        <SelectItem key={`${i}-${c.label}`} value={String(i)}>
+                          {c.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               )}
 
               <div className="space-y-1.5">
@@ -477,6 +640,10 @@ export function PublicInquiryForm({
                   aria-describedby="inq-body-err"
                   {...register('body')}
                 />
+                <p className="text-xs text-muted-foreground">
+                  개인정보(전화번호 등)는 문의 내용에 적지 말아 주세요
+                  {hasPublicFaq && ' · 자동 답변을 위해 문의 내용이 AI로 처리돼요'}
+                </p>
                 <FieldError id="inq-body-err" message={errors.body?.message} />
               </div>
 
@@ -560,6 +727,12 @@ export function PublicInquiryForm({
                 {isSubmitting && <Loader2 className="animate-spin" aria-hidden />}
                 다음
               </Button>
+            )}
+            {step === 'write' && fallbackContact && (
+              <LinkMarkdown
+                text={fallbackContact}
+                className="space-y-1 text-xs text-muted-foreground"
+              />
             )}
             {step === 'followup' && (
               <div className="flex flex-col-reverse gap-2 sm:flex-row">

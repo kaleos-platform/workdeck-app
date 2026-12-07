@@ -2,7 +2,13 @@
 import { loadPublicInquiryForm } from '../public-form'
 
 type Row = Record<string, unknown>
-const state: { form: Row | null; settings: Row | null; brandSetting: Row | null } = {
+const state: {
+  form: Row | null
+  settings: Row | null
+  brandSetting: Row | null
+  faqCount: number
+} = {
+  faqCount: 0,
   form: null,
   settings: null,
   brandSetting: null,
@@ -14,6 +20,7 @@ jest.mock('@/lib/prisma', () => ({
     inquiryForm: { findUnique: async () => state.form },
     deckInstance: { findUnique: async () => ({ isActive: true }) },
     inquirySettings: { findUnique: async () => state.settings },
+    inquiryKnowledgeItem: { count: async () => state.faqCount },
     inquiryBrandSetting: { findMany: async () => (state.brandSetting ? [state.brandSetting] : []) },
   },
 }))
@@ -49,6 +56,7 @@ beforeEach(() => {
     ],
   }
   state.form = makeForm(base)
+  state.faqCount = 0
 })
 
 it('chat 없는 폼 → enabled false', async () => {
@@ -108,4 +116,10 @@ it('consentItems가 켜진 필드 + 문의 내용(대화 포함)', async () => {
 it('retentionMonths 3 설정이면 3', async () => {
   state.settings = { ...state.settings, rawRetentionMonths: 3 }
   expect((await loadPublicInquiryForm('u1'))?.retentionMonths).toBe(3)
+})
+
+it('hasPublicFaq: 공개 응대 지식 개수로 정해진다', async () => {
+  expect((await loadPublicInquiryForm('u1'))?.hasPublicFaq).toBe(false)
+  state.faqCount = 2
+  expect((await loadPublicInquiryForm('u1'))?.hasPublicFaq).toBe(true)
 })
