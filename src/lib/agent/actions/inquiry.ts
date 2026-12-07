@@ -173,11 +173,11 @@ async function inquirySlackDetail(
   const mailbox = params.mailboxId
     ? await prisma.inquiryMailbox.findFirst({
         where: { id: params.mailboxId, spaceId: ctx.spaceId },
-        select: { emailAddress: true },
+        select: { emailAddress: true, sendAsAddress: true },
       })
     : null
   const senderLine = mailbox
-    ? `${escapeMrkdwn(mailbox.emailAddress)} 에서 발송`
+    ? `${escapeMrkdwn(mailbox.sendAsAddress ? `${mailbox.sendAsAddress} (${mailbox.emailAddress} 계정)` : mailbox.emailAddress)} 에서 발송`
     : '발신 메일함 미연결'
   blocks.push(
     section(

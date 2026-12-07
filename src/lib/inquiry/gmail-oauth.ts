@@ -23,7 +23,9 @@ export const GMAIL_NONCE_COOKIE = 'inquiry_gmail_nonce'
 export const GMAIL_COOKIE_PATH = '/api/d/inquiry/gmail'
 export const GMAIL_CALLBACK_PATH = '/api/d/inquiry/gmail/callback'
 export const GMAIL_SEND_SCOPE = 'https://www.googleapis.com/auth/gmail.send'
-const GMAIL_SCOPES = ['openid', 'email', GMAIL_SEND_SCOPE]
+// settings.basic 은 발신 주소(send-as) 확인용 — 연결 성공 조건은 아니다(없으면 발신 주소 저장 때 재연결 안내)
+export const GMAIL_SETTINGS_SCOPE = 'https://www.googleapis.com/auth/gmail.settings.basic'
+const GMAIL_SCOPES = ['openid', 'email', GMAIL_SEND_SCOPE, GMAIL_SETTINGS_SCOPE]
 const USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo'
 
 export type GmailOutcome =

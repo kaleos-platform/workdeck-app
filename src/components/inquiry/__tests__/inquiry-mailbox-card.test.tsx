@@ -1,6 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { toast } from 'sonner'
-import { InquiryMailboxCard, gmailNav, mailboxErrorText } from '../inquiry-mailbox-card'
+import {
+  InquiryMailboxCard,
+  gmailNav,
+  mailboxErrorText,
+  mailboxLabel,
+} from '../inquiry-mailbox-card'
 
 const replace = jest.fn()
 let search = ''
@@ -162,4 +167,30 @@ it('?gmail= 결과를 토스트로 보여 주고 주소에서 지운다', async 
   render(<InquiryMailboxCard />)
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith('메일 보내기 권한을 허용해 주세요'))
   expect(replace).toHaveBeenCalledWith('/d/inquiry/settings?tab=general')
+})
+
+it('발신 주소 저장 — PATCH 로 보내고, 서버 오류 문구는 입력 아래에 보여 준다', async () => {
+  render(<InquiryMailboxCard />)
+  const input = (await screen.findAllByLabelText('발신 주소'))[0]
+  fireEvent.change(input, { target: { value: 'cs@x.kr' } })
+  fetchWithMfa.mockResolvedValueOnce(
+    json(400, {
+      message: 'Gmail 「다른 주소에서 메일 보내기」에 등록·인증된 주소만 쓸 수 있습니다',
+    })
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'a@x.kr 발신 주소 저장' }))
+  expect(await screen.findByRole('alert')).toHaveProperty(
+    'textContent',
+    'Gmail 「다른 주소에서 메일 보내기」에 등록·인증된 주소만 쓸 수 있습니다'
+  )
+  const [url, init] = fetchWithMfa.mock.calls.find(([, i]) => i?.method === 'PATCH')!
+  expect(url).toBe('/api/d/inquiry/mailboxes/m1')
+  expect(JSON.parse(init.body)).toEqual({ sendAsAddress: 'cs@x.kr' })
+})
+
+it('mailboxLabel — 발신 주소가 있으면 `주소 (계정 주소 계정)`', () => {
+  expect(mailboxLabel({ emailAddress: 'a@x.kr', sendAsAddress: 'cs@x.kr' })).toBe(
+    'cs@x.kr (a@x.kr 계정)'
+  )
+  expect(mailboxLabel({ emailAddress: 'a@x.kr', sendAsAddress: null })).toBe('a@x.kr')
 })

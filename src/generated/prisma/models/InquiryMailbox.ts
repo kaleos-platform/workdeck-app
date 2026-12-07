@@ -34,6 +34,7 @@ export type InquiryMailboxMinAggregateOutputType = {
   connectedByUserId: string | null
   status: $Enums.InquiryMailboxStatus | null
   lastError: string | null
+  sendAsAddress: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +49,7 @@ export type InquiryMailboxMaxAggregateOutputType = {
   connectedByUserId: string | null
   status: $Enums.InquiryMailboxStatus | null
   lastError: string | null
+  sendAsAddress: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,6 +64,7 @@ export type InquiryMailboxCountAggregateOutputType = {
   connectedByUserId: number
   status: number
   lastError: number
+  sendAsAddress: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -78,6 +81,7 @@ export type InquiryMailboxMinAggregateInputType = {
   connectedByUserId?: true
   status?: true
   lastError?: true
+  sendAsAddress?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -92,6 +96,7 @@ export type InquiryMailboxMaxAggregateInputType = {
   connectedByUserId?: true
   status?: true
   lastError?: true
+  sendAsAddress?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +111,7 @@ export type InquiryMailboxCountAggregateInputType = {
   connectedByUserId?: true
   status?: true
   lastError?: true
+  sendAsAddress?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -193,6 +199,7 @@ export type InquiryMailboxGroupByOutputType = {
   connectedByUserId: string
   status: $Enums.InquiryMailboxStatus
   lastError: string | null
+  sendAsAddress: string | null
   createdAt: Date
   updatedAt: Date
   _count: InquiryMailboxCountAggregateOutputType | null
@@ -228,6 +235,7 @@ export type InquiryMailboxWhereInput = {
   connectedByUserId?: Prisma.StringFilter<"InquiryMailbox"> | string
   status?: Prisma.EnumInquiryMailboxStatusFilter<"InquiryMailbox"> | $Enums.InquiryMailboxStatus
   lastError?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
+  sendAsAddress?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryMailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquiryMailbox"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -244,6 +252,7 @@ export type InquiryMailboxOrderByWithRelationInput = {
   connectedByUserId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
+  sendAsAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
@@ -264,6 +273,7 @@ export type InquiryMailboxWhereUniqueInput = Prisma.AtLeast<{
   connectedByUserId?: Prisma.StringFilter<"InquiryMailbox"> | string
   status?: Prisma.EnumInquiryMailboxStatusFilter<"InquiryMailbox"> | $Enums.InquiryMailboxStatus
   lastError?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
+  sendAsAddress?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryMailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquiryMailbox"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -280,6 +290,7 @@ export type InquiryMailboxOrderByWithAggregationInput = {
   connectedByUserId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastError?: Prisma.SortOrderInput | Prisma.SortOrder
+  sendAsAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.InquiryMailboxCountOrderByAggregateInput
@@ -300,6 +311,7 @@ export type InquiryMailboxScalarWhereWithAggregatesInput = {
   connectedByUserId?: Prisma.StringWithAggregatesFilter<"InquiryMailbox"> | string
   status?: Prisma.EnumInquiryMailboxStatusWithAggregatesFilter<"InquiryMailbox"> | $Enums.InquiryMailboxStatus
   lastError?: Prisma.StringNullableWithAggregatesFilter<"InquiryMailbox"> | string | null
+  sendAsAddress?: Prisma.StringNullableWithAggregatesFilter<"InquiryMailbox"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InquiryMailbox"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"InquiryMailbox"> | Date | string
 }
@@ -313,6 +325,7 @@ export type InquiryMailboxCreateInput = {
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
+  sendAsAddress?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryMailboxesInput
@@ -329,6 +342,7 @@ export type InquiryMailboxUncheckedCreateInput = {
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
+  sendAsAddress?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   brandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutMailboxInput
@@ -343,6 +357,7 @@ export type InquiryMailboxUpdateInput = {
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAsAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryMailboxesNestedInput
@@ -359,6 +374,7 @@ export type InquiryMailboxUncheckedUpdateInput = {
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAsAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   brandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutMailboxNestedInput
@@ -374,6 +390,7 @@ export type InquiryMailboxCreateManyInput = {
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
+  sendAsAddress?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -387,6 +404,7 @@ export type InquiryMailboxUpdateManyMutationInput = {
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAsAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -401,6 +419,7 @@ export type InquiryMailboxUncheckedUpdateManyInput = {
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAsAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -435,6 +454,7 @@ export type InquiryMailboxCountOrderByAggregateInput = {
   connectedByUserId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
+  sendAsAddress?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -449,6 +469,7 @@ export type InquiryMailboxMaxOrderByAggregateInput = {
   connectedByUserId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
+  sendAsAddress?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -463,6 +484,7 @@ export type InquiryMailboxMinOrderByAggregateInput = {
   connectedByUserId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   lastError?: Prisma.SortOrder
+  sendAsAddress?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -538,6 +560,7 @@ export type InquiryMailboxCreateWithoutSpaceInput = {
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
+  sendAsAddress?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   brandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutMailboxInput
@@ -552,6 +575,7 @@ export type InquiryMailboxUncheckedCreateWithoutSpaceInput = {
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
+  sendAsAddress?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   brandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutMailboxInput
@@ -596,6 +620,7 @@ export type InquiryMailboxScalarWhereInput = {
   connectedByUserId?: Prisma.StringFilter<"InquiryMailbox"> | string
   status?: Prisma.EnumInquiryMailboxStatusFilter<"InquiryMailbox"> | $Enums.InquiryMailboxStatus
   lastError?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
+  sendAsAddress?: Prisma.StringNullableFilter<"InquiryMailbox"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryMailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquiryMailbox"> | Date | string
 }
@@ -609,6 +634,7 @@ export type InquiryMailboxCreateWithoutBrandSettingsInput = {
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
+  sendAsAddress?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryMailboxesInput
@@ -624,6 +650,7 @@ export type InquiryMailboxUncheckedCreateWithoutBrandSettingsInput = {
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
+  sendAsAddress?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -653,6 +680,7 @@ export type InquiryMailboxUpdateWithoutBrandSettingsInput = {
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAsAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryMailboxesNestedInput
@@ -668,6 +696,7 @@ export type InquiryMailboxUncheckedUpdateWithoutBrandSettingsInput = {
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAsAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -681,6 +710,7 @@ export type InquiryMailboxCreateManySpaceInput = {
   connectedByUserId: string
   status?: $Enums.InquiryMailboxStatus
   lastError?: string | null
+  sendAsAddress?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -694,6 +724,7 @@ export type InquiryMailboxUpdateWithoutSpaceInput = {
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAsAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   brandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutMailboxNestedInput
@@ -708,6 +739,7 @@ export type InquiryMailboxUncheckedUpdateWithoutSpaceInput = {
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAsAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   brandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutMailboxNestedInput
@@ -722,6 +754,7 @@ export type InquiryMailboxUncheckedUpdateManyWithoutSpaceInput = {
   connectedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumInquiryMailboxStatusFieldUpdateOperationsInput | $Enums.InquiryMailboxStatus
   lastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAsAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -767,6 +800,7 @@ export type InquiryMailboxSelect<ExtArgs extends runtime.Types.Extensions.Intern
   connectedByUserId?: boolean
   status?: boolean
   lastError?: boolean
+  sendAsAddress?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -784,6 +818,7 @@ export type InquiryMailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   connectedByUserId?: boolean
   status?: boolean
   lastError?: boolean
+  sendAsAddress?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -799,6 +834,7 @@ export type InquiryMailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   connectedByUserId?: boolean
   status?: boolean
   lastError?: boolean
+  sendAsAddress?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -814,11 +850,12 @@ export type InquiryMailboxSelectScalar = {
   connectedByUserId?: boolean
   status?: boolean
   lastError?: boolean
+  sendAsAddress?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InquiryMailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "emailAddress" | "refreshTokenEnc" | "refreshTokenIv" | "issuedClientId" | "connectedByUserId" | "status" | "lastError" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiryMailbox"]>
+export type InquiryMailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "emailAddress" | "refreshTokenEnc" | "refreshTokenIv" | "issuedClientId" | "connectedByUserId" | "status" | "lastError" | "sendAsAddress" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiryMailbox"]>
 export type InquiryMailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   brandSettings?: boolean | Prisma.InquiryMailbox$brandSettingsArgs<ExtArgs>
@@ -847,6 +884,7 @@ export type $InquiryMailboxPayload<ExtArgs extends runtime.Types.Extensions.Inte
     connectedByUserId: string
     status: $Enums.InquiryMailboxStatus
     lastError: string | null
+    sendAsAddress: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["inquiryMailbox"]>
@@ -1283,6 +1321,7 @@ export interface InquiryMailboxFieldRefs {
   readonly connectedByUserId: Prisma.FieldRef<"InquiryMailbox", 'String'>
   readonly status: Prisma.FieldRef<"InquiryMailbox", 'InquiryMailboxStatus'>
   readonly lastError: Prisma.FieldRef<"InquiryMailbox", 'String'>
+  readonly sendAsAddress: Prisma.FieldRef<"InquiryMailbox", 'String'>
   readonly createdAt: Prisma.FieldRef<"InquiryMailbox", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"InquiryMailbox", 'DateTime'>
 }

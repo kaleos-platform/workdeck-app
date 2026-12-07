@@ -39,6 +39,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { INQUIRY_SETTINGS_PATH } from '@/lib/deck-routes'
 import { SLACK_ALREADY_APPROVED } from '@/lib/inquiry/slack-approved'
+import { mailboxLabel } from './inquiry-mailbox-card'
 import { SPAM_REASON_LABELS, type InquiryStatus } from './inquiry-status'
 
 export type DraftInfo = {
@@ -61,9 +62,17 @@ export type DraftConversation = {
   /** 결과 불명 복구용 — 서버가 준 값을 그대로 되돌려 보낸다 */
   sendAttemptAt: string | null
   sendLockActionId: string | null
-  senderMailbox: { emailAddress: string; status: 'ACTIVE' | 'REAUTH_REQUIRED' } | null
+  senderMailbox: {
+    emailAddress: string
+    sendAsAddress?: string | null
+    status: 'ACTIVE' | 'REAUTH_REQUIRED'
+  } | null
   /** 웹 발송이 지금 설정으로 실제 쓰는 메일함 — 발송 확인창·발신 줄에 쓴다 */
-  replyMailbox: { emailAddress: string; status: 'ACTIVE' | 'REAUTH_REQUIRED' } | null
+  replyMailbox: {
+    emailAddress: string
+    sendAsAddress?: string | null
+    status: 'ACTIVE' | 'REAUTH_REQUIRED'
+  } | null
   brand: { id: string; name: string } | null
   messages: { id: string; direction: string; bodyText: string }[]
   latestDraft: DraftInfo | null
@@ -94,7 +103,7 @@ function SenderLine({ c }: { c: DraftConversation }) {
   }
   return (
     <>
-      {brand} · {c.replyMailbox.emailAddress}에서 {c.recipientMasked}에게 발송
+      {brand} · {mailboxLabel(c.replyMailbox)}에서 {c.recipientMasked}에게 발송
     </>
   )
 }
@@ -118,7 +127,7 @@ function UnknownSendAlert({
   const waitMs = c.sendAttemptAt ? new Date(c.sendAttemptAt).getTime() + RELEASE_WAIT_MS - now : 0
   const waitMin = Math.max(0, Math.ceil(waitMs / 60000))
   const noAction = c.sendLockActionId === null
-  const where = c.senderMailbox?.emailAddress ?? '발신 메일함'
+  const where = c.senderMailbox ? mailboxLabel(c.senderMailbox) : '발신 메일함'
 
   return (
     <Alert variant="destructive">
