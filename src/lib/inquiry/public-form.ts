@@ -10,6 +10,8 @@ export type PublicInquiryForm = {
   name: string
   brand: { name: string; logoUrl: string | null } | null
   fields: InquiryFormFields
+  /** 공개 응대 지식(FAQ)이 1개 이상 — 없으면 폼은 FAQ 확인 단계를 건너뛴다 */
+  hasPublicFaq: boolean
   retentionMonths: number
   chat: {
     enabled: boolean
@@ -38,13 +40,23 @@ export const loadPublicInquiryForm = cache(
       },
     })
     if (!form || !form.isActive) return null
-    const [instance, settings, requiredInfo] = await Promise.all([
+    const [instance, settings, requiredInfo, publicFaqCount] = await Promise.all([
       prisma.deckInstance.findUnique({
         where: { spaceId_deckAppId: { spaceId: form.spaceId, deckAppId: INQUIRY_DECK_ID } },
         select: { isActive: true },
       }),
       getInquirySettings(form.spaceId),
       loadRequiredInfo(form.spaceId, form.brandId),
+      // chat-answer 의 loadPublicKnowledgeItems 와 같은 범위
+      prisma.inquiryKnowledgeItem.count({
+        where: {
+          spaceId: form.spaceId,
+          visibility: 'PUBLIC',
+          ...(form.brandId
+            ? { OR: [{ brandId: form.brandId }, { brandId: null }] }
+            : { brandId: null }),
+        },
+      }),
     ])
     if (!instance?.isActive) return null
     const fields = inquiryFormFieldsSchema.safeParse(form.fields)
@@ -65,6 +77,7 @@ export const loadPublicInquiryForm = cache(
       name: form.name,
       brand: form.brand,
       fields: fields.data,
+      hasPublicFaq: publicFaqCount > 0,
       retentionMonths: settings.rawRetentionMonths,
       chat: {
         enabled: chat?.enabled ?? false,

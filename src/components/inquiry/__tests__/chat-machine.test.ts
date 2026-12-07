@@ -20,6 +20,7 @@ function makeForm(over: Partial<PublicInquiryForm> = {}): PublicInquiryForm {
       company: { enabled: false, required: false },
       questions: [],
     },
+    hasPublicFaq: true,
     retentionMonths: 12,
     chat: {
       enabled: true,
