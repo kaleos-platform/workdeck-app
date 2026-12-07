@@ -13,7 +13,14 @@ export async function GET() {
   const mailboxes = await prisma.inquiryMailbox.findMany({
     where: { spaceId: resolved.space.id },
     orderBy: { createdAt: 'asc' },
-    select: { id: true, emailAddress: true, status: true, lastError: true, updatedAt: true },
+    select: {
+      id: true,
+      emailAddress: true,
+      sendAsAddress: true,
+      status: true,
+      lastError: true,
+      updatedAt: true,
+    },
   })
   return NextResponse.json({ mailboxes })
 }
