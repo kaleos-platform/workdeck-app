@@ -3512,6 +3512,7 @@ export const InquiryMailboxScalarFieldEnum = {
   connectedByUserId: 'connectedByUserId',
   status: 'status',
   lastError: 'lastError',
+  sendAsAddress: 'sendAsAddress',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
