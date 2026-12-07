@@ -18,6 +18,7 @@ import { PENDING_EMAIL_KEY } from '@/components/auth/login-form'
 import { signupSchema, type SignupInput } from '@/lib/validations/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Separator } from '@/components/ui/separator'
 import {
   Form,
@@ -277,9 +278,9 @@ export function SignupForm({
                     <FormItem id="signup-password-field">
                       <FormLabel>비밀번호</FormLabel>
                       <FormControl>
-                        <Input
+                        <PasswordInput
                           placeholder="••••••••"
-                          type="password"
+                          autoComplete="new-password"
                           disabled={isAnyLoading}
                           {...field}
                         />
@@ -296,9 +297,9 @@ export function SignupForm({
                     <FormItem id="signup-confirm-password-field">
                       <FormLabel>비밀번호 확인</FormLabel>
                       <FormControl>
-                        <Input
+                        <PasswordInput
                           placeholder="••••••••"
-                          type="password"
+                          autoComplete="new-password"
                           disabled={isAnyLoading}
                           {...field}
                         />
