@@ -1,9 +1,13 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
 import type { AdminMetrics } from '@/lib/admin/metrics'
 
-// 대시보드 KPI 카드 6개(가입자 2 · 매출·유료 4) — 서버 컴포넌트, 프레젠테이션 전용 (패턴: billing-dashboard.tsx)
+// 대시보드 KPI 카드 6개(가입자 2 · 매출·유료 고객 4) — 서버 컴포넌트, 프레젠테이션 전용 (패턴: billing-dashboard.tsx)
 function formatKrw(n: number) {
   return `${n.toLocaleString('ko-KR')}원`
+}
+
+function formatSigned(n: number) {
+  return n > 0 ? `+${n}` : `${n}`
 }
 
 export function MetricCards({
@@ -33,6 +37,11 @@ export function MetricCards({
               <CardDescription>전체 사용자</CardDescription>
               <CardTitle className="text-2xl tabular-nums">{metrics.totalUsers}명</CardTitle>
             </CardHeader>
+            <CardContent className="pt-0">
+              <p className="text-xs break-keep text-muted-foreground">
+                가입한 모든 계정(운영자·테스트·정지 포함, 삭제 제외)
+              </p>
+            </CardContent>
           </Card>
         </>
       )}
@@ -41,15 +50,20 @@ export function MetricCards({
         <>
           <Card>
             <CardHeader className="pb-2">
-              <CardDescription>누적 유료 사용자</CardDescription>
+              <CardDescription>유료 고객</CardDescription>
               <CardTitle className="text-2xl tabular-nums">
-                {metrics.paidUsersCumulative}명
+                {metrics.paidCustomers.current}곳
               </CardTitle>
             </CardHeader>
-            <CardContent className="pt-0">
-              <p className="text-xs text-muted-foreground">
-                유료 결제 이력이 있는 Space 소속(탈퇴자 제외) · 현재 유료 {metrics.paidUsersCurrent}
-                명
+            <CardContent className="space-y-0.5 pt-0 break-keep">
+              <p className="text-xs text-muted-foreground tabular-nums">
+                지난달 말 대비 {formatSigned(metrics.paidCustomers.delta)}
+              </p>
+              <p className="text-xs text-muted-foreground tabular-nums">
+                신규 {metrics.paidCustomers.newCount} · 해지 {metrics.paidCustomers.churnedCount}
+              </p>
+              <p className="text-xs text-muted-foreground tabular-nums">
+                소속 사용자 {metrics.paidCustomers.users}명 · 결제 기간 기준
               </p>
             </CardContent>
           </Card>
