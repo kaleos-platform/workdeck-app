@@ -229,6 +229,18 @@ export async function answerChatQuestion(args: {
     return intake('unavailable')
   }
 
+  // 공개 FAQ가 없으면 예산을 쓰지 않고, 한도 초과일 때는 답변 본문을 읽지 않는다.
+  const faqCount = await prisma.inquiryKnowledgeItem.count({
+    where: {
+      spaceId: form.spaceId,
+      visibility: 'PUBLIC',
+      ...(form.brandId
+        ? { OR: [{ brandId: form.brandId }, { brandId: null }] }
+        : { brandId: null }),
+    },
+  })
+  if (!faqCount) return intake('unavailable')
+
   const reservation = await reserve(form, inquiryIpHash(args.headers), nowMs)
   if (reservation === 'IP_LIMIT') return { ok: false, reason: 'RATE_LIMITED' }
   if (reservation === 'BUDGET') return intake('unavailable')

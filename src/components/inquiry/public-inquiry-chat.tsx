@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { InquiryBrandHeader } from '@/components/inquiry/inquiry-brand-header'
 import { LinkMarkdown } from '@/components/inquiry/link-markdown'
 import {
   bodyText,
@@ -33,7 +34,7 @@ export function maskEmail(email: string): string {
   return `${local.slice(0, 1)}***@${domain}`
 }
 
-function newChatId(): string {
+export function newChatId(): string {
   try {
     return crypto.randomUUID()
   } catch {
@@ -89,11 +90,12 @@ type ChatProps = {
 function ChatPreview({ form }: { form: PublicInquiryForm }) {
   return (
     <div className="mx-auto flex h-[560px] w-full max-w-xl flex-col bg-background text-sm text-foreground">
-      <header className="flex shrink-0 items-center gap-3 border-b px-4 py-5 sm:py-6">
-        <h2 className="min-w-0 flex-1 truncate text-base font-semibold">
-          {form.brand?.name ?? form.name}
-        </h2>
-      </header>
+      <InquiryBrandHeader
+        as="h2"
+        brand={form.brand}
+        formName={form.name}
+        className="shrink-0 border-b px-4 py-5 sm:py-6"
+      />
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
         <Bubble role="bot">
           <LinkMarkdown text={form.chat.greeting} className="space-y-1" />
@@ -283,14 +285,11 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
 
   return (
     <div className="mx-auto flex h-dvh w-full max-w-xl flex-col bg-background text-sm text-foreground">
-      <header className="flex shrink-0 items-center gap-3 border-b px-4 py-5 sm:py-6">
-        {form.brand?.logoUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={form.brand.logoUrl} alt="" className="size-8 rounded object-contain" />
-        )}
-        <h1 className="min-w-0 flex-1 truncate text-base font-semibold">
-          {form.brand?.name ?? form.name}
-        </h1>
+      <InquiryBrandHeader
+        brand={form.brand}
+        formName={form.name}
+        className="shrink-0 border-b px-4 py-5 sm:py-6"
+      >
         {launcher && (
           <Button
             type="button"
@@ -302,7 +301,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
             <X aria-hidden />
           </Button>
         )}
-      </header>
+      </InquiryBrandHeader>
 
       <div
         role="log"

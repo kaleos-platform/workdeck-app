@@ -48,11 +48,11 @@ export default async function PublicInquiryPage({ params, searchParams }: Props)
         embed={embed === '1'}
         preview={false}
         source={safeSource}
-        header={{
-          brandName: form.brand?.name ?? null,
-          logoUrl: form.brand?.logoUrl ?? null,
-          formName: form.name,
-        }}
+        brand={form.brand}
+        formName={form.name}
+        chips={form.chat.chips}
+        fallbackContact={form.chat.fallbackContact}
+        hasPublicFaq={form.hasPublicFaq}
       />
     </div>
   )
