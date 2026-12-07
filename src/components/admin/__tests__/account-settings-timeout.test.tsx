@@ -70,3 +70,30 @@ test('계정 설정 — 비밀번호 변경이 무응답이면 로딩을 풀고 
   expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/응답이 지연/))
   expect(screen.getByRole('button', { name: '비밀번호 변경' })).toBeEnabled()
 })
+
+test('어드민 — MFA 코드 칸에서 Enter 는 6자리일 때만 확인한다', async () => {
+  auth.mfa.listFactors.mockResolvedValue({ data: { all: [] }, error: null })
+  auth.mfa.enroll.mockResolvedValue({
+    data: { id: 'f-new', totp: { qr_code: 'data:,', secret: 'S' } },
+    error: null,
+  })
+  auth.mfa.challengeAndVerify.mockResolvedValue({ data: {}, error: null })
+  render(<AccountSettings email="op@workdeck.work" />)
+  await wait(0)
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: '등록하기' }))
+  })
+  const input = screen.getByLabelText('인증 앱의 6자리 코드')
+
+  fireEvent.change(input, { target: { value: '12345' } })
+  await act(async () => {
+    fireEvent.keyDown(input, { key: 'Enter' })
+  })
+  expect(auth.mfa.challengeAndVerify).not.toHaveBeenCalled()
+
+  fireEvent.change(input, { target: { value: '123456' } })
+  await act(async () => {
+    fireEvent.keyDown(input, { key: 'Enter' })
+  })
+  expect(auth.mfa.challengeAndVerify).toHaveBeenCalledWith({ factorId: 'f-new', code: '123456' })
+})
