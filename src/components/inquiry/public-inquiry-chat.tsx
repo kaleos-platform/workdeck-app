@@ -400,7 +400,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
             {!ask.required && (
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={() => dispatch({ type: 'skip' })}
               >
