@@ -68,3 +68,18 @@ it('준비중 업무는 전달된 완료 문구를 그대로 쓴다', async () =
   fireEvent.submit(screen.getByLabelText('이름').closest('form')!)
   await waitFor(() => expect(screen.getByText('출시 알림 신청 완료')).toBeInTheDocument())
 })
+
+it.each([
+  ['010-1234-5678', '01012345678'],
+  ['+82 10-1234-5678', '01012345678'],
+  ['010-1234-56789', '010123456789'], // 11자리를 넘으면 자르지 않고 오류가 나게 둔다
+])('휴대폰 칸에 %s 를 붙여넣으면 %s', async (raw, expected) => {
+  const user = userEvent.setup()
+  render(<LeadForm deck="recruiting" />)
+  const phone = screen.getByLabelText('휴대폰 번호')
+  // user-event 는 type="tel" 에 maxLength 를 적용하지 않는다 — 브라우저가 원문을 자르지 않는지는 속성으로 본다
+  expect((phone as HTMLInputElement).maxLength).toBeGreaterThanOrEqual(raw.length)
+  await user.click(phone)
+  await user.paste(raw)
+  expect(phone).toHaveValue(expected)
+})
