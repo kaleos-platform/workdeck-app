@@ -6,14 +6,20 @@
 import 'server-only'
 import { prisma } from '@/lib/prisma'
 import { calcAmounts } from '@/lib/billing/pricing'
+import { kstMonthStart, paidCustomerDelta, RENEWAL_GRACE_MS } from '@/lib/admin/paid-customers'
 
 export interface AdminMetrics {
   newUsers7d: number
   totalUsers: number
-  // 유료 결제 이력(PAID BillingCharge 1건 이상)이 있는 Space에 현재 소속된 사용자 distinct 수. 탈퇴자는 제외됨.
-  paidUsersCumulative: number
-  // 현재 구독 ACTIVE && 면제 아님인 Space에 소속된 사용자 distinct 수.
-  paidUsersCurrent: number
+  // 유료 고객 = 결제 기간이 걸친 PAID 청구가 있는 Space(정의: paid-customers.ts). 지난달 말(KST) 대비 증감.
+  paidCustomers: {
+    current: number
+    previous: number
+    newCount: number
+    churnedCount: number
+    delta: number
+    users: number // 현재 유료 Space 소속 사용자 distinct
+  }
   // 최근 7일 PAID 청구 합 — VAT 포함액(BillingCharge.amount 원본).
   newRevenue7dAmount: number
   mrr: {
@@ -31,9 +37,11 @@ export interface AdminMetrics {
 }
 
 export async function getAdminMetrics(): Promise<AdminMetrics> {
-  const since7d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+  const now = new Date()
+  const since7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+  const lastMonthEnd = new Date(kstMonthStart(now).getTime() - 1)
 
-  const [newUsers7d, totalUsers, newRevenue7d, activeMrrAgg, activeDeckCounts, currentPaidSubs] =
+  const [newUsers7d, totalUsers, newRevenue7d, activeMrrAgg, activeDeckCounts, paidCharges, subs] =
     await Promise.all([
       prisma.user.count({ where: { createdAt: { gte: since7d } } }),
       prisma.user.count(),
@@ -56,30 +64,38 @@ export async function getAdminMetrics(): Promise<AdminMetrics> {
         where: { isActive: true },
         _count: { _all: true },
       }),
-      // 현재 유료 사용자: 구독 ACTIVE && 면제 아님인 Space
-      prisma.spaceSubscription.findMany({
+      // 유료 고객 판정용: 지난달 말·지금을 덮거나 갱신 유예 후보인 PAID 청구만(상·하한)
+      prisma.billingCharge.findMany({
         where: {
-          status: 'ACTIVE',
-          exemptFlag: false,
-          items: { some: { status: { not: 'ENDED' }, awaitingTrialEnd: false } },
+          status: 'PAID',
+          amount: { gt: 0 },
+          periodStart: { lte: now },
+          periodEnd: { gt: new Date(lastMonthEnd.getTime() - RENEWAL_GRACE_MS) },
         },
-        select: { spaceId: true },
+        select: { spaceId: true, periodStart: true, periodEnd: true },
+      }),
+      // 갱신 유예 후보(ACTIVE·PAST_DUE) + 면제(상태 무관) 구독
+      prisma.spaceSubscription.findMany({
+        where: { OR: [{ status: { in: ['ACTIVE', 'PAST_DUE'] } }, { exemptFlag: true }] },
+        select: {
+          spaceId: true,
+          status: true,
+          exemptFlag: true,
+          currentPeriodEnd: true,
+          items: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
+        },
       }),
     ])
 
-  // 누적 유료 사용자 — PAID 이력 있는 Space → 멤버 distinct (순차 의존, 확인 결과 in: [] 은 0행 정상 반환)
-  const paidSpaces = await prisma.billingCharge.groupBy({
-    by: ['spaceId'],
-    where: { status: 'PAID' },
-  })
+  const paid = paidCustomerDelta(
+    now,
+    paidCharges,
+    subs.map(({ items, ...s }) => ({ ...s, hasActiveItem: items.length > 0 }))
+  )
+  // in: [] 은 0행 정상 반환
   const paidMembers = await prisma.spaceMember.groupBy({
     by: ['userId'],
-    where: { spaceId: { in: paidSpaces.map((s) => s.spaceId) } },
-  })
-
-  const currentPaidMembers = await prisma.spaceMember.groupBy({
-    by: ['userId'],
-    where: { spaceId: { in: currentPaidSubs.map((s) => s.spaceId) } },
+    where: { spaceId: { in: paid.currentSpaceIds } },
   })
 
   const activeProducts = await prisma.billingDeckProduct.findMany({
@@ -99,8 +115,14 @@ export async function getAdminMetrics(): Promise<AdminMetrics> {
   return {
     newUsers7d,
     totalUsers,
-    paidUsersCumulative: paidMembers.length,
-    paidUsersCurrent: currentPaidMembers.length,
+    paidCustomers: {
+      current: paid.currentSpaceIds.length,
+      previous: paid.previousCount,
+      newCount: paid.newCount,
+      churnedCount: paid.churnedCount,
+      delta: paid.delta,
+      users: paidMembers.length,
+    },
     newRevenue7dAmount: newRevenue7d._sum.amount ?? 0,
     mrr: {
       actualSupply: actualMrr.supplyAmount,
