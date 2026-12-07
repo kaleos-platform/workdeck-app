@@ -42,6 +42,26 @@ export function readAuthExtra(
     }
     if (typeof e.requesterUserId === 'string') principal.requesterUserId = e.requesterUserId
     if (typeof e.tokenId === 'string') principal.tokenId = e.tokenId
+    if (e.turn !== undefined) {
+      const t = e.turn as Record<string, unknown> | null
+      if (
+        !t ||
+        typeof t.id !== 'string' ||
+        typeof t.workId !== 'string' ||
+        typeof t.requesterUserId !== 'string' ||
+        typeof t.requesterSlackUserId !== 'string' ||
+        typeof t.untrustedContext !== 'boolean'
+      ) {
+        return { ok: false, reason: '인증 정보가 없습니다' }
+      }
+      principal.turn = {
+        id: t.id,
+        workId: t.workId,
+        requesterUserId: t.requesterUserId,
+        requesterSlackUserId: t.requesterSlackUserId,
+        untrustedContext: t.untrustedContext,
+      }
+    }
     return { ok: true, principal }
   } catch {
     return { ok: false, reason: '인증 정보가 없습니다' }
@@ -52,6 +72,21 @@ export function buildToolContext(
   principal: McpPrincipal,
   meta: { workId?: string }
 ): McpToolContext {
+  // 작업 자격: 작업 정보는 서버가 정한 값만 쓴다(meta.workId 무시). authenticatedUserId 는 넣지 않아
+  // 연동 계정 결정자 경로를 피하고, 바로 실행은 tokenId(turn:<id>) + writeGrants 로만 열린다.
+  if (principal.turn) {
+    return {
+      spaceId: principal.spaceId,
+      actor: principal.actor,
+      scopes: principal.scopes,
+      workId: principal.turn.workId,
+      requesterUserId: principal.turn.requesterUserId || null,
+      requesterSlackUserId: principal.turn.requesterSlackUserId,
+      untrustedContext: principal.turn.untrustedContext,
+      ...(principal.tokenId ? { actorTokenId: principal.tokenId } : {}),
+      decryptedCredentialIds: [],
+    }
+  }
   return {
     spaceId: principal.spaceId,
     actor: principal.actor,
@@ -197,6 +232,13 @@ export async function runTool(
   if (def.scope && !ctx.scopes.includes(def.scope)) {
     const err = new ToolScopeError(def.scope)
     // 거부는 실행이 없으므로 기록 실패가 거부 결과를 바꾸지 않는다.
+    await startToolAudit({ ...base, outcome: 'denied', error: err.message }).catch(() => undefined)
+    throw err
+  }
+
+  // 승인 큐를 거치지 않는 쓰기는 신뢰할 수 없는 맥락에서 쓰지 못한다(scope 거부와 같은 감사 경로).
+  if (ctx.untrustedContext && def.directWrite) {
+    const err = new ToolUserError('신뢰할 수 없는 대화 맥락에서는 이 도구를 쓸 수 없습니다')
     await startToolAudit({ ...base, outcome: 'denied', error: err.message }).catch(() => undefined)
     throw err
   }

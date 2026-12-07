@@ -36,9 +36,12 @@ function toInputSchema(def: ToolDefinition): Record<string, unknown> {
 function buildAnthropicTools(ctx: McpToolContext): Anthropic.Tool[] {
   return (
     toolDefinitions
+      // slack_post 의 canPostSlack 은 untrusted 에서도 막는다(MCP 경로) — 아래 directWrite 필터와 겹친다.
       .filter((def) =>
         def.scope ? ctx.scopes.includes(def.scope) : def.name !== 'slack_post' || canPostSlack(ctx)
       )
+      // 신뢰할 수 없는 맥락에서는 승인 큐를 거치지 않는 쓰기 도구를 모델에 보이지 않는다(runTool 도 거부).
+      .filter((def) => !(ctx.untrustedContext && def.directWrite))
       // feedback_submit 은 에이전트·연동 계정 전용 — 내장 에이전트(system)에 노출하면 항상 거부된다.
       .filter((def) => def.name !== 'feedback_submit' || ctx.actor.type !== 'system')
       .map((def) => ({

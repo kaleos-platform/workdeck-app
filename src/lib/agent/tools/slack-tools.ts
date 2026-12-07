@@ -41,6 +41,7 @@ export const slackPostTool: ToolDefinition = {
       .optional(),
   },
   mode: 'write',
+  directWrite: true,
   scope: null, // 업무 쓰기 scope 보유는 아래 canPostSlack 이 검사한다
   async execute(ctx, params) {
     if (!canPostSlack(ctx)) {

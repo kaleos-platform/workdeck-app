@@ -259,6 +259,14 @@ async function proposerStillActive(
   )
     return false
   if (!actorTokenId) return true
+  // 작업 자격: 작업 종료로 생긴 revokedAt 은 승인을 막지 않는다 — 행 존재와 소유 에이전트만 본다(긴급 차단은 위의 ACTIVE 검사).
+  if (actorTokenId.startsWith('turn:')) {
+    const cred = await prisma.agentTurnCredential.findUnique({
+      where: { id: actorTokenId.slice('turn:'.length) },
+      select: { agentId: true },
+    })
+    return !!cred && cred.agentId === actor.id
+  }
   // 제안에 쓴 토큰이 폐기·만료됐으면 승인해도 실행하지 않는다.
   const tok = await prisma.agentToken.findUnique({
     where: { id: actorTokenId },
