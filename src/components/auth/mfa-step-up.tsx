@@ -249,6 +249,14 @@ export function MfaStepUp() {
           className="h-11 sm:h-9"
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+          onKeyDown={(e) =>
+            e.key === 'Enter' &&
+            !e.nativeEvent.isComposing &&
+            !busy &&
+            factorId &&
+            code.length === 6 &&
+            void verify()
+          }
         />
       </div>
       {error && (

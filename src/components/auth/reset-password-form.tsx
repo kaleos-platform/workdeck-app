@@ -11,7 +11,7 @@ import { createClient } from '@/lib/supabase/client'
 import { AUTH_TIMEOUT_MESSAGE, isAuthServerError, withAuthTimeout } from '@/lib/auth/auth-timeout'
 import { resetPasswordSchema, type ResetPasswordInput } from '@/lib/validations/auth'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
   Form,
@@ -78,7 +78,12 @@ export function ResetPasswordForm() {
               <FormItem>
                 <FormLabel>새 비밀번호</FormLabel>
                 <FormControl>
-                  <Input placeholder="••••••••" type="password" disabled={isLoading} {...field} />
+                  <PasswordInput
+                    placeholder="••••••••"
+                    autoComplete="new-password"
+                    disabled={isLoading}
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -92,7 +97,12 @@ export function ResetPasswordForm() {
               <FormItem>
                 <FormLabel>비밀번호 확인</FormLabel>
                 <FormControl>
-                  <Input placeholder="••••••••" type="password" disabled={isLoading} {...field} />
+                  <PasswordInput
+                    placeholder="••••••••"
+                    autoComplete="new-password"
+                    disabled={isLoading}
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
