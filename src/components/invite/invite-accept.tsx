@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { createClient } from '@/lib/supabase/client'
 import { AUTH_TIMEOUT_MESSAGE, withAuthTimeout } from '@/lib/auth/auth-timeout'
 import { signupSchema } from '@/lib/validations/auth'
@@ -219,8 +220,7 @@ export function InviteAccept({
   return (
     <div className="space-y-3">
       {view === 'needs_password' && !passwordDone && (
-        <Input
-          type="password"
+        <PasswordInput
           autoComplete="new-password"
           placeholder="사용할 비밀번호(8자 이상)"
           value={password}
