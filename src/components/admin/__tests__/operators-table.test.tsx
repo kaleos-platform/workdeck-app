@@ -47,10 +47,13 @@ it('권한 요약: 전체(12) / 라벨 Badge / 4개 초과 시 외 N', () => {
     other(['USERS', 'BILLING']),
     other(['USERS', 'BILLING', 'DECKS', 'LEADS', 'FEEDBACK', 'ERRORS'], 'o2'),
   ])
-  expect(screen.getByText('전체(12)')).toBeInTheDocument()
-  expect(screen.getAllByText('결제')).toHaveLength(2)
-  expect(screen.getByText('외 2')).toBeInTheDocument()
-  expect(screen.getByText('me@x.com (나)')).toBeInTheDocument()
+  // 모바일 행 목록과 데스크톱 표가 같은 내용을 그린다 — 표 기준으로 확인, 행 목록은 같은 수만큼
+  const table = within(screen.getByRole('table'))
+  expect(table.getByText('전체(12)')).toBeInTheDocument()
+  expect(table.getAllByText('결제')).toHaveLength(2)
+  expect(table.getByText('외 2')).toBeInTheDocument()
+  expect(table.getByText('me@x.com (나)')).toBeInTheDocument()
+  expect(screen.getAllByText('me@x.com (나)')).toHaveLength(2)
 })
 
 it('내 행: 운영자 권한 체크박스 잠금+사유, 해제 버튼 없음', () => {
