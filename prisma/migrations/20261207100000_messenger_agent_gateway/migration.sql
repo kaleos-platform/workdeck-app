@@ -26,7 +26,7 @@ CREATE TABLE "AgentTurn" (
     "channelId" TEXT NOT NULL,
     "threadTs" TEXT NOT NULL,
     "messageTs" TEXT NOT NULL,
-    "requesterUserId" TEXT,
+    "requesterUserId" TEXT NOT NULL,
     "requesterSlackUserId" TEXT NOT NULL,
     "workId" TEXT NOT NULL,
     "input" JSONB NOT NULL,

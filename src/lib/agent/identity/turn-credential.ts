@@ -48,7 +48,7 @@ export function turnPrincipalOf(
   turn: {
     id: string
     workId: string
-    requesterUserId: string | null
+    requesterUserId: string
     requesterSlackUserId: string
     untrustedContext: boolean
   },
@@ -59,12 +59,12 @@ export function turnPrincipalOf(
     spaceId: agent.spaceId,
     actor: { type: 'agent', id: agent.id },
     scopes: turnScopes(agent.scopes, turn.untrustedContext),
-    ...(turn.requesterUserId ? { requesterUserId: turn.requesterUserId } : {}),
+    requesterUserId: turn.requesterUserId,
     ...(turn.untrustedContext ? {} : { tokenId: `turn:${credentialId}` }),
     turn: {
       id: turn.id,
       workId: turn.workId,
-      requesterUserId: turn.requesterUserId ?? '',
+      requesterUserId: turn.requesterUserId,
       requesterSlackUserId: turn.requesterSlackUserId,
       untrustedContext: turn.untrustedContext,
     },
@@ -89,6 +89,7 @@ export async function verifyTurnCredential(
         select: {
           id: true,
           agentId: true,
+          spaceId: true,
           status: true,
           deadlineAt: true,
           workId: true,
@@ -106,6 +107,8 @@ export async function verifyTurnCredential(
   if (row.turn.status !== 'RUNNING' || row.turn.deadlineAt <= now) return null
   if (row.agent.status !== 'ACTIVE' || row.agent.kind !== 'agent') return null
   if (row.turn.agentId !== row.agent.id || row.agentId !== row.agent.id) return null
+  // 방어 심층: 작업과 에이전트의 Space 가 같아야 한다.
+  if (row.turn.spaceId !== row.agent.spaceId) return null
   return turnPrincipalOf(
     row.turn,
     { id: row.agent.id, spaceId: row.agent.spaceId, scopes: parseStoredScopes(row.agent.scopes) },

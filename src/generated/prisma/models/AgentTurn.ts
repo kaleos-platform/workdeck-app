@@ -304,7 +304,7 @@ export type AgentTurnGroupByOutputType = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: runtime.JsonValue
@@ -355,7 +355,7 @@ export type AgentTurnWhereInput = {
   channelId?: Prisma.StringFilter<"AgentTurn"> | string
   threadTs?: Prisma.StringFilter<"AgentTurn"> | string
   messageTs?: Prisma.StringFilter<"AgentTurn"> | string
-  requesterUserId?: Prisma.StringNullableFilter<"AgentTurn"> | string | null
+  requesterUserId?: Prisma.StringFilter<"AgentTurn"> | string
   requesterSlackUserId?: Prisma.StringFilter<"AgentTurn"> | string
   workId?: Prisma.StringFilter<"AgentTurn"> | string
   input?: Prisma.JsonFilter<"AgentTurn">
@@ -386,7 +386,7 @@ export type AgentTurnOrderByWithRelationInput = {
   channelId?: Prisma.SortOrder
   threadTs?: Prisma.SortOrder
   messageTs?: Prisma.SortOrder
-  requesterUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requesterUserId?: Prisma.SortOrder
   requesterSlackUserId?: Prisma.SortOrder
   workId?: Prisma.SortOrder
   input?: Prisma.SortOrder
@@ -422,7 +422,7 @@ export type AgentTurnWhereUniqueInput = Prisma.AtLeast<{
   channelId?: Prisma.StringFilter<"AgentTurn"> | string
   threadTs?: Prisma.StringFilter<"AgentTurn"> | string
   messageTs?: Prisma.StringFilter<"AgentTurn"> | string
-  requesterUserId?: Prisma.StringNullableFilter<"AgentTurn"> | string | null
+  requesterUserId?: Prisma.StringFilter<"AgentTurn"> | string
   requesterSlackUserId?: Prisma.StringFilter<"AgentTurn"> | string
   input?: Prisma.JsonFilter<"AgentTurn">
   untrustedContext?: Prisma.BoolFilter<"AgentTurn"> | boolean
@@ -452,7 +452,7 @@ export type AgentTurnOrderByWithAggregationInput = {
   channelId?: Prisma.SortOrder
   threadTs?: Prisma.SortOrder
   messageTs?: Prisma.SortOrder
-  requesterUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  requesterUserId?: Prisma.SortOrder
   requesterSlackUserId?: Prisma.SortOrder
   workId?: Prisma.SortOrder
   input?: Prisma.SortOrder
@@ -488,7 +488,7 @@ export type AgentTurnScalarWhereWithAggregatesInput = {
   channelId?: Prisma.StringWithAggregatesFilter<"AgentTurn"> | string
   threadTs?: Prisma.StringWithAggregatesFilter<"AgentTurn"> | string
   messageTs?: Prisma.StringWithAggregatesFilter<"AgentTurn"> | string
-  requesterUserId?: Prisma.StringNullableWithAggregatesFilter<"AgentTurn"> | string | null
+  requesterUserId?: Prisma.StringWithAggregatesFilter<"AgentTurn"> | string
   requesterSlackUserId?: Prisma.StringWithAggregatesFilter<"AgentTurn"> | string
   workId?: Prisma.StringWithAggregatesFilter<"AgentTurn"> | string
   input?: Prisma.JsonWithAggregatesFilter<"AgentTurn">
@@ -514,7 +514,7 @@ export type AgentTurnCreateInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -545,7 +545,7 @@ export type AgentTurnUncheckedCreateInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -572,7 +572,7 @@ export type AgentTurnUpdateInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -603,7 +603,7 @@ export type AgentTurnUncheckedUpdateInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -632,7 +632,7 @@ export type AgentTurnCreateManyInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -658,7 +658,7 @@ export type AgentTurnUpdateManyMutationInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -686,7 +686,7 @@ export type AgentTurnUncheckedUpdateManyInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -921,7 +921,7 @@ export type AgentTurnCreateWithoutSpaceInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -950,7 +950,7 @@ export type AgentTurnUncheckedCreateWithoutSpaceInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1008,7 +1008,7 @@ export type AgentTurnScalarWhereInput = {
   channelId?: Prisma.StringFilter<"AgentTurn"> | string
   threadTs?: Prisma.StringFilter<"AgentTurn"> | string
   messageTs?: Prisma.StringFilter<"AgentTurn"> | string
-  requesterUserId?: Prisma.StringNullableFilter<"AgentTurn"> | string | null
+  requesterUserId?: Prisma.StringFilter<"AgentTurn"> | string
   requesterSlackUserId?: Prisma.StringFilter<"AgentTurn"> | string
   workId?: Prisma.StringFilter<"AgentTurn"> | string
   input?: Prisma.JsonFilter<"AgentTurn">
@@ -1034,7 +1034,7 @@ export type AgentTurnCreateWithoutAgentInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1063,7 +1063,7 @@ export type AgentTurnUncheckedCreateWithoutAgentInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1116,7 +1116,7 @@ export type AgentTurnCreateWithoutCredentialInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1146,7 +1146,7 @@ export type AgentTurnUncheckedCreateWithoutCredentialInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1188,7 +1188,7 @@ export type AgentTurnUpdateWithoutCredentialInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1218,7 +1218,7 @@ export type AgentTurnUncheckedUpdateWithoutCredentialInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1245,7 +1245,7 @@ export type AgentTurnCreateManySpaceInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1271,7 +1271,7 @@ export type AgentTurnUpdateWithoutSpaceInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1300,7 +1300,7 @@ export type AgentTurnUncheckedUpdateWithoutSpaceInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1328,7 +1328,7 @@ export type AgentTurnUncheckedUpdateManyWithoutSpaceInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1355,7 +1355,7 @@ export type AgentTurnCreateManyAgentInput = {
   channelId: string
   threadTs: string
   messageTs: string
-  requesterUserId?: string | null
+  requesterUserId: string
   requesterSlackUserId: string
   workId: string
   input: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1381,7 +1381,7 @@ export type AgentTurnUpdateWithoutAgentInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1410,7 +1410,7 @@ export type AgentTurnUncheckedUpdateWithoutAgentInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1438,7 +1438,7 @@ export type AgentTurnUncheckedUpdateManyWithoutAgentInput = {
   channelId?: Prisma.StringFieldUpdateOperationsInput | string
   threadTs?: Prisma.StringFieldUpdateOperationsInput | string
   messageTs?: Prisma.StringFieldUpdateOperationsInput | string
-  requesterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterUserId?: Prisma.StringFieldUpdateOperationsInput | string
   requesterSlackUserId?: Prisma.StringFieldUpdateOperationsInput | string
   workId?: Prisma.StringFieldUpdateOperationsInput | string
   input?: Prisma.JsonNullValueInput | runtime.InputJsonValue
@@ -1609,7 +1609,7 @@ export type $AgentTurnPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     channelId: string
     threadTs: string
     messageTs: string
-    requesterUserId: string | null
+    requesterUserId: string
     requesterSlackUserId: string
     workId: string
     input: runtime.JsonValue

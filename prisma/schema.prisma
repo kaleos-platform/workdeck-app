@@ -4907,7 +4907,7 @@ model AgentTurn {
   threadTs  String
   messageTs String
 
-  requesterUserId      String?
+  requesterUserId      String
   requesterSlackUserId String
   workId               String  @unique
   input                Json

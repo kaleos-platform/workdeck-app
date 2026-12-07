@@ -20,6 +20,7 @@ const tool = toolDefinitions.find((t) => t.name === 'sellerhub_propose_keyword_u
 
 d('작업 자격·신뢰할 수 없는 맥락 (실 DB)', () => {
   let channelId: string
+  let createdDeckApp = false
   let seq = 0
 
   async function cleanup() {
@@ -46,11 +47,11 @@ d('작업 자격·신뢰할 수 없는 맥락 (실 DB)', () => {
     await prisma.spaceMember.create({
       data: { spaceId: SPACE_ID, userId: USER_ID, role: 'OWNER' },
     })
-    await prisma.deckApp.upsert({
-      where: { id: 'seller-hub' },
-      update: {},
-      create: { id: 'seller-hub', name: 'Seller Hub' },
-    })
+    // dev DB 에 시드가 없으면 이 테스트가 만들고, 끝에 지운다.
+    if (!(await prisma.deckApp.findUnique({ where: { id: 'seller-hub' } }))) {
+      await prisma.deckApp.create({ data: { id: 'seller-hub', name: 'Seller Hub' } })
+      createdDeckApp = true
+    }
     await prisma.deckInstance.create({
       data: { spaceId: SPACE_ID, deckAppId: 'seller-hub', isActive: true },
     })
@@ -84,6 +85,7 @@ d('작업 자격·신뢰할 수 없는 맥락 (실 DB)', () => {
 
   afterAll(async () => {
     await cleanup()
+    if (createdDeckApp) await prisma.deckApp.delete({ where: { id: 'seller-hub' } })
     await prisma.$disconnect()
   })
 
@@ -166,7 +168,7 @@ d('작업 자격·신뢰할 수 없는 맥락 (실 DB)', () => {
     expect(row?.status).toBe('PENDING')
   })
 
-  it('execute autoGate: 직접 호출해도 다른 에이전트의 turn 자격이면 거부', async () => {
+  it('execute autoGate: 없는 turn 자격 → 거부', async () => {
     const { ctx } = await makeTurn(true)
     const r = await call(ctx, '새키워드D')
     const out = await approveAndExecute(r.actionId, USER_ID, {
@@ -178,5 +180,56 @@ d('작업 자격·신뢰할 수 없는 맥락 (실 DB)', () => {
       },
     })
     expect(out).toMatchObject({ ok: false, status: 'BLOCKED' })
+  })
+
+  it('execute autoGate: 다른 에이전트에게 발급된 실제 turn 자격 → 바로 실행 안 함', async () => {
+    const OTHER_AGENT = 'e2eturnagent000000other8'
+    await prisma.spaceAgent.create({
+      data: {
+        id: OTHER_AGENT,
+        spaceId: SPACE_ID,
+        name: 'E2E 다른 에이전트',
+        kind: 'agent',
+        scopes: ['sellerhub:write'],
+      },
+    })
+    const { ctx } = await makeTurn(true)
+    const r = await call(ctx, '새키워드E')
+    const otherTurn = await prisma.agentTurn.create({
+      data: {
+        spaceId: SPACE_ID,
+        agentId: OTHER_AGENT,
+        executor: 'workdeck',
+        status: 'RUNNING',
+        channelId: 'C0E2ETURN',
+        threadTs: '1.0',
+        messageTs: `2.${++seq}`,
+        requesterUserId: USER_ID,
+        requesterSlackUserId: 'U0E2ETURN',
+        workId: `wk_e2e_turn_other_${seq}`,
+        input: {},
+        untrustedContext: false,
+        deadlineAt: new Date(Date.now() + 10 * 60_000),
+      },
+    })
+    const otherCred = await prisma.agentTurnCredential.create({
+      data: {
+        turnId: otherTurn.id,
+        agentId: OTHER_AGENT,
+        secretHash: 'h',
+        expiresAt: new Date(Date.now() + 10 * 60_000),
+      },
+    })
+    const out = await approveAndExecute(r.actionId, USER_ID, {
+      autoGate: {
+        kind: 'agent',
+        agentId: AGENT_ID,
+        tokenId: `turn:${otherCred.id}`,
+        requiredScope: 'sellerhub:write',
+      },
+    })
+    expect(out).toMatchObject({ ok: false, status: 'BLOCKED' })
+    const row = await prisma.agentPendingAction.findUnique({ where: { id: r.actionId } })
+    expect(row?.status).toBe('PENDING')
   })
 })

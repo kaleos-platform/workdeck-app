@@ -38,6 +38,7 @@ function row(over: Record<string, unknown> = {}, turnOver: Record<string, unknow
     turn: {
       id: 't1',
       agentId: 'ag1',
+      spaceId: 'sp1',
       status: 'RUNNING',
       deadlineAt: new Date(NOW.getTime() + 60_000),
       workId: 'wk_t1',
@@ -113,6 +114,8 @@ describe('turn-credential', () => {
     )
     expect(await verifyTurnCredential(RAW, NOW)).toBeNull()
     p.agentTurnCredential.findUnique.mockResolvedValue(row({}, { agentId: 'other' }))
+    expect(await verifyTurnCredential(RAW, NOW)).toBeNull()
+    p.agentTurnCredential.findUnique.mockResolvedValue(row({}, { spaceId: 'other-space' }))
     expect(await verifyTurnCredential(RAW, NOW)).toBeNull()
   })
 

@@ -80,7 +80,7 @@ export function buildToolContext(
       actor: principal.actor,
       scopes: principal.scopes,
       workId: principal.turn.workId,
-      requesterUserId: principal.turn.requesterUserId || null,
+      requesterUserId: principal.turn.requesterUserId,
       requesterSlackUserId: principal.turn.requesterSlackUserId,
       untrustedContext: principal.turn.untrustedContext,
       ...(principal.tokenId ? { actorTokenId: principal.tokenId } : {}),

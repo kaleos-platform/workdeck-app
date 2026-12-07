@@ -17,6 +17,7 @@ async function makeTurn(agentId: string, messageTs: string, workId: string) {
       channelId: 'C1',
       threadTs: messageTs,
       messageTs,
+      requesterUserId: 'u-e2e',
       requesterSlackUserId: 'U1',
       workId,
       input: { text: 'hi' },
