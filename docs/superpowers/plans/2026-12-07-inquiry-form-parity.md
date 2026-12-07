@@ -120,3 +120,9 @@
 - 스크린샷(로컬 임시 artifact): `/tmp/inquiry-parity-desktop.png`, `/tmp/inquiry-parity-mobile.png`, `/tmp/inquiry-parity-chat-mobile.png`.
 - 위 화면 검증은 초기 화면 렌더링 범위다. 운영/미리보기의 실제 AI 응답·실제 문의 저장·운영 Gmail/Space 설정은 검증하거나 변경하지 않았다. 사용량을 소비하는 answer API 호출도 하지 않았다.
 - 홈페이지 노출 위치는 별도 결정이 필요하며, 기존 도입 문의·출시 알림 흐름은 유지한다.
+
+### 최신 develop 통합
+
+- `fd839d26`(#1813, 공개 채팅 회신 정보 안내 개선) 위로 rebase했다. 공통 머리글을 적용하면서 upstream의 `shrink-0`, `py-5 sm:py-6`, preview 본문 `min-h-0`를 보존했다.
+- 통합 후 동일 8 suites / 166 tests 통과. 독립 검토에서 회신 정보 안내·스크롤·launcher 닫기 기능 보존을 재확인했다.
+- 위 로컬 스크린샷은 rebase 전 머리글 간격 기준이며, 최종 간격의 배포 미리보기 QA는 별도로 남긴다.
