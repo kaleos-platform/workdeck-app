@@ -89,12 +89,12 @@ type ChatProps = {
 function ChatPreview({ form }: { form: PublicInquiryForm }) {
   return (
     <div className="mx-auto flex h-[560px] w-full max-w-xl flex-col bg-background text-sm text-foreground">
-      <header className="flex items-center gap-3 border-b px-4 py-3">
+      <header className="flex shrink-0 items-center gap-3 border-b px-4 py-5 sm:py-6">
         <h2 className="min-w-0 flex-1 truncate text-base font-semibold">
           {form.brand?.name ?? form.name}
         </h2>
       </header>
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
         <Bubble role="bot">
           <LinkMarkdown text={form.chat.greeting} className="space-y-1" />
         </Bubble>
@@ -106,7 +106,7 @@ function ChatPreview({ form }: { form: PublicInquiryForm }) {
           ))}
         </div>
       </div>
-      <div className="space-y-2 border-t bg-background px-4 py-3">
+      <div className="shrink-0 space-y-2 border-t bg-background px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pt-5 sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
         <p className="text-xs text-muted-foreground">미리보기에서는 대화가 진행되지 않습니다</p>
         <div className="flex items-center gap-2">
           <Input
@@ -283,7 +283,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
 
   return (
     <div className="mx-auto flex h-dvh w-full max-w-xl flex-col bg-background text-sm text-foreground">
-      <header className="flex items-center gap-3 border-b px-4 py-3">
+      <header className="flex shrink-0 items-center gap-3 border-b px-4 py-5 sm:py-6">
         {form.brand?.logoUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={form.brand.logoUrl} alt="" className="size-8 rounded object-contain" />
@@ -308,7 +308,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
         role="log"
         aria-live="polite"
         aria-label="문의 대화"
-        className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
       >
         <Bubble role="bot">
           <LinkMarkdown text={form.chat.greeting} className="space-y-1" />
@@ -470,7 +470,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
                       : a.kind === 'email'
                         ? '이메일'
                         : a.kind === 'company'
-                          ? '회사·기관명'
+                          ? '소속(학교·기관·회사)'
                           : a.kind === 'phone'
                             ? '연락처'
                             : a.label
@@ -507,6 +507,9 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
                 보관 기간: 문의 처리 완료일(미처리 시 접수일)부터 {form.retentionMonths}개월 뒤 파기
               </li>
             </ul>
+            <p className="text-muted-foreground">
+              동의를 거부할 수 있으며, 거부하면 문의를 접수할 수 없어요.
+            </p>
             <ConsentCheck
               onAgree={(agree) => dispatch({ type: 'consent', agree })}
               onBack={() => dispatch({ type: 'backToSummary' })}
@@ -587,7 +590,10 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
       </div>
 
       {showComposer && (
-        <form onSubmit={submitDraft} className="space-y-2 border-t bg-background px-4 py-3">
+        <form
+          onSubmit={submitDraft}
+          className="shrink-0 space-y-2 border-t bg-background px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pt-5 sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+        >
           {messageMode && (
             <div className="space-y-0.5 text-xs text-muted-foreground">
               <p>개인정보(전화번호 등)는 아직 적지 말아 주세요</p>
