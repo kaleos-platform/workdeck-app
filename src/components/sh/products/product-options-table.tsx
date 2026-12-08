@@ -111,7 +111,11 @@ export function ProductOptionsTable({
   const [bulkCostVat, setBulkCostVat] = useState(false)
   const [bulkRetail, setBulkRetail] = useState('')
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string
+    name: string
+    stock: number
+  } | null>(null)
   const [bulkDeleteConfirmOpen, setBulkDeleteConfirmOpen] = useState(false)
   const [productionCost, setProductionCost] = useState<ProductionCostInfo | null>(null)
   const [useProductionCost, setUseProductionCost] = useState(false)
@@ -121,8 +125,8 @@ export function ProductOptionsTable({
   const activeSavePromiseRef = useRef<Promise<void> | null>(null)
   const dirtyIdsRef = useRef<Set<string>>(new Set())
 
+  // loading 은 초기값(true)만 쓴다 — 삭제·일괄 수정 뒤 재조회에서 표 전체가 깜빡이지 않게
   const load = useCallback(async () => {
-    setLoading(true)
     try {
       const res = await fetch(`/api/sh/products/${productId}`)
       if (!res.ok) return
@@ -246,7 +250,7 @@ export function ProductOptionsTable({
               return null
             }
             const updated = (data?.option ?? data) as OptionRow
-            return { id, updated }
+            return { id, updated, sent: d }
           } catch (err) {
             failures.push(err instanceof Error ? err.message : '저장 실패')
             return null
@@ -254,7 +258,9 @@ export function ProductOptionsTable({
         })
       )
       // 응답으로 받은 옵션을 options에 머지 (전체 reload 대신)
-      const updates = responses.filter((r): r is { id: string; updated: OptionRow } => !!r)
+      const updates = responses.filter(
+        (r): r is { id: string; updated: OptionRow; sent: OptionDraft } => !!r
+      )
       if (updates.length > 0) {
         setOptions((prev) =>
           prev.map((o) => {
@@ -262,10 +268,20 @@ export function ProductOptionsTable({
             return u ? { ...o, ...u.updated } : o
           })
         )
-        // drafts도 새 원본값으로 동기화
+        // drafts도 새 원본값으로 동기화 — 단, 저장 중 사용자가 그 행을 더 고쳤으면 입력을 유지
+        // (dirty 로 남아 아래 재스케줄로 다시 저장된다)
         setDrafts((prev) => {
           const next = { ...prev }
           for (const u of updates) {
+            const cur = prev[u.id]
+            if (
+              cur &&
+              (cur.sku !== u.sent.sku ||
+                cur.costPrice !== u.sent.costPrice ||
+                cur.retailPrice !== u.sent.retailPrice ||
+                cur.costVatIncluded !== u.sent.costVatIncluded)
+            )
+              continue
             next[u.id] = {
               sku: u.updated.sku ?? '',
               costPrice: rowToString(u.updated.costPrice),
@@ -275,7 +291,8 @@ export function ProductOptionsTable({
           }
           return next
         })
-        onChanged?.()
+        // onChanged 는 부르지 않는다 — 부모가 키를 올려 패널을 리마운트하면 입력 포커스가 날아간다.
+        // sku·원가·소비자가는 다른 패널이 쓰지 않는다.
       }
       if (failures.length > 0) {
         onError?.(failures[0])
@@ -287,7 +304,7 @@ export function ProductOptionsTable({
     })()
     activeSavePromiseRef.current = promise
     await promise
-  }, [dirtyIds, drafts, productId, autoSaving, onError, onChanged])
+  }, [dirtyIds, drafts, productId, autoSaving, onError])
 
   const runAutoSaveRef = useRef(runAutoSave)
   runAutoSaveRef.current = runAutoSave
@@ -331,15 +348,22 @@ export function ProductOptionsTable({
 
   async function confirmDeleteOption() {
     if (!deleteTarget) return
-    const { id: optionId } = deleteTarget
+    const target = deleteTarget
     setDeleteConfirmOpen(false)
     setDeleteTarget(null)
     try {
-      const res = await fetch(`/api/sh/products/${productId}/options/${optionId}`, {
-        method: 'DELETE',
-      })
+      const res = await fetch(
+        `/api/sh/products/${productId}/options/${target.id}${target.stock !== 0 ? '?zeroStock=1' : ''}`,
+        { method: 'DELETE' }
+      )
       if (!res.ok) {
         const d = await res.json().catch(() => ({}))
+        // 화면 재고가 오래돼 0으로 보였는데 실제로 남아 있으면 수량을 보여 주고 다시 확인받는다
+        if (res.status === 409 && typeof d?.remaining === 'number') {
+          setDeleteTarget({ ...target, stock: d.remaining })
+          setDeleteConfirmOpen(true)
+          return
+        }
         throw new Error(d?.message ?? '삭제 실패')
       }
       toast.success('옵션이 삭제되었습니다')
@@ -519,16 +543,20 @@ export function ProductOptionsTable({
     setBulkSaving(true)
     try {
       const results = await Promise.all(
-        Array.from(selected).map(async (id) => {
-          const res = await fetch(`/api/sh/products/${productId}/options/${id}`, {
-            method: 'DELETE',
+        options
+          .filter((o) => selected.has(o.id))
+          .map(async ({ id, totalStock }) => {
+            // 확인 팝업에서 수량을 보여 준 옵션만 0으로 조정하고 삭제한다
+            const res = await fetch(
+              `/api/sh/products/${productId}/options/${id}${totalStock !== 0 ? '?zeroStock=1' : ''}`,
+              { method: 'DELETE' }
+            )
+            if (!res.ok) {
+              const d = await res.json().catch(() => ({}))
+              return { id, error: d?.message ?? '삭제 실패' }
+            }
+            return { id, error: null }
           })
-          if (!res.ok) {
-            const d = await res.json().catch(() => ({}))
-            return { id, error: d?.message ?? '삭제 실패' }
-          }
-          return { id, error: null }
-        })
       )
       const failed = results.filter((r) => r.error)
       const succeeded = results.filter((r) => !r.error)
@@ -579,6 +607,7 @@ export function ProductOptionsTable({
   const derivedCostStr = costLocked ? String(Math.round(productionCost.unitCost)) : null
 
   const allChecked = options.length > 0 && selected.size === options.length
+  const bulkStocked = options.filter((o) => selected.has(o.id) && o.totalStock !== 0)
   const attrNames = attributes.map((a) => a.name)
   const colSpan = 1 + attrNames.length + 7 // 체크박스 + 속성 + sku/공급원가/소비자가/마진율/재고/상태/액션
 
@@ -905,7 +934,7 @@ export function ProductOptionsTable({
                         size="icon"
                         className="h-7 w-7"
                         onClick={() => {
-                          setDeleteTarget({ id: opt.id, name: opt.name })
+                          setDeleteTarget({ id: opt.id, name: opt.name, stock: opt.totalStock })
                           setDeleteConfirmOpen(true)
                         }}
                         aria-label={`${opt.name} 삭제`}
@@ -931,7 +960,14 @@ export function ProductOptionsTable({
             </DialogTitle>
             <DialogDescription>
               <span className="font-medium">{deleteTarget?.name}</span> 옵션을 삭제하시겠습니까?
-              연결된 재고 기록도 함께 삭제됩니다.
+              {deleteTarget && deleteTarget.stock !== 0 ? (
+                <span className="mt-2 block font-medium text-destructive">
+                  재고 {deleteTarget.stock.toLocaleString('ko-KR')}개를 0으로 조정하고 삭제합니다.
+                  (재고 조정 기록이 남습니다)
+                </span>
+              ) : (
+                ' 연결된 재고 기록도 함께 삭제됩니다.'
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -957,6 +993,23 @@ export function ProductOptionsTable({
               선택한 {selected.size}개 옵션을 삭제하시겠습니까? 연결된 재고 기록도 함께 삭제됩니다.
             </DialogDescription>
           </DialogHeader>
+          {bulkStocked.length > 0 && (
+            <div className="space-y-1 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
+              <p className="font-medium text-destructive">
+                아래 옵션은 재고를 0으로 조정하고 삭제합니다. (재고 조정 기록이 남습니다)
+              </p>
+              <ul className="max-h-40 space-y-0.5 overflow-y-auto">
+                {bulkStocked.map((o) => (
+                  <li key={o.id} className="flex justify-between gap-2">
+                    <span className="truncate">{o.name}</span>
+                    <span className="shrink-0 tabular-nums">
+                      {o.totalStock.toLocaleString('ko-KR')}개 → 0
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setBulkDeleteConfirmOpen(false)}>
               취소
