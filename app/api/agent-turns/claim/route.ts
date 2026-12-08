@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { claimHermesTurn, finishTurn } from '@/lib/agent/turns/queue'
 import { loadMessengerAgents, requesterStillAllowed } from '@/lib/agent/turns/gate'
-import { NOT_ALLOWED } from '@/lib/agent/turns/inbound'
+import { NOT_ALLOWED, replyTextFor, type ExecutorResult } from '@/lib/agent/turns/types'
 import { formatTurnPrompt } from '@/lib/agent/turns/context'
 import { requireAgentWorker } from '@/lib/agent/turns/worker'
 
@@ -20,9 +20,24 @@ export async function GET(request: NextRequest) {
   const t = await claimHermesTurn(worker.agentId, workerId)
   if (!t) return NextResponse.json({ turn: null }, { headers: NO_STORE })
   // 대기 중 허용 목록·구성원이 바뀌었을 수 있어 claim 직후 다시 확인한다(답글은 tick 이 게시한다).
-  const agent = (await loadMessengerAgents(t.spaceId)).find((a) => a.id === t.agentId)
-  if (!agent || !(await requesterStillAllowed(agent, t.spaceId, t.requesterUserId))) {
-    await finishTurn(t.id, { ok: false, error: 'requester no longer allowed' }, NOT_ALLOWED)
+  // 확인이 실패하면 자격이 발급된 채 RUNNING 으로 남지 않게 FAILED 로 닫는다.
+  const fail = (error: string, replyText?: string) => {
+    const r: ExecutorResult = { ok: false, error }
+    return finishTurn(t.id, r, replyText ?? replyTextFor(r))
+  }
+  try {
+    const agent = (await loadMessengerAgents(t.spaceId)).find((a) => a.id === t.agentId)
+    if (!agent || agent.executor !== t.executor) {
+      await fail('agent unavailable')
+      return NextResponse.json({ turn: null }, { headers: NO_STORE })
+    }
+    if (!(await requesterStillAllowed(agent, t.spaceId, t.requesterUserId))) {
+      await fail('requester no longer allowed', NOT_ALLOWED)
+      return NextResponse.json({ turn: null }, { headers: NO_STORE })
+    }
+  } catch (e) {
+    console.error('[agent-turns] claim 재확인 실패:', e instanceof Error ? e.name : 'unknown')
+    await fail('claim recheck failed')
     return NextResponse.json({ turn: null }, { headers: NO_STORE })
   }
   // requesterUserId·url_private 등 커넥터가 몰라도 되는 값은 내보내지 않는다.

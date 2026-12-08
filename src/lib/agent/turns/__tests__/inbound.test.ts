@@ -1,5 +1,6 @@
 /** @jest-environment node */
-import { handleInbound, NOT_LINKED, NOT_ALLOWED, type InboundEvent } from '../inbound'
+import { handleInbound, NOT_LINKED, type InboundEvent } from '../inbound'
+import { NOT_ALLOWED } from '../types'
 import { resolveEventSpace } from '@/lib/slack/tenant'
 import { resolveSlackMember } from '@/lib/slack/member-link'
 import { routeAgentMessage } from '@/lib/agent/router'

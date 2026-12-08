@@ -15,7 +15,13 @@ import {
 import { createTurn, drainThread } from './queue'
 import { deliverReply, postGateNotice } from './reply'
 import { runAndFinishTurn } from './workdeck-executor'
-import { turnThreadTs, type Deadline, type TurnHistoryMessage, type TurnInput } from './types'
+import {
+  NOT_ALLOWED,
+  turnThreadTs,
+  type Deadline,
+  type TurnHistoryMessage,
+  type TurnInput,
+} from './types'
 
 export interface InboundEvent {
   teamId: string
@@ -32,8 +38,6 @@ export const UNMAPPED_CHANNEL_HINT =
   '이 채널은 워크덱에 등록되어 있지 않아 응답할 수 없습니다. 워크덱 설정 → 연동에서 이 채널을 승인·알림 채널로 등록한 뒤 불러 주세요.'
 export const NOT_LINKED =
   'Slack 계정이 워크덱 계정과 연결되어 있지 않아 에이전트를 쓸 수 없어요. 워크덱에서 Slack 계정을 연결한 뒤 다시 불러 주세요.'
-export const NOT_ALLOWED =
-  '이 에이전트를 사용할 권한이 없어요. 워크스페이스 관리자에게 문의해 주세요.'
 
 // "<@U123> 안녕" → "안녕". 특정 봇 멘션과 임의 멘션 토큰을 모두 제거한다.
 function stripMention(text: string, botUserId: string): string {
