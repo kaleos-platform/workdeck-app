@@ -1,0 +1,82 @@
+import http from 'node:http'
+import https from 'node:https'
+import { timingSafeEqual } from 'node:crypto'
+
+// RFC 9110 hop-by-hop 헤더. host·authorization·비밀 헤더는 따로 바꾼다.
+const HOP_BY_HOP = new Set([
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'te',
+  'trailer',
+  'transfer-encoding',
+  'upgrade',
+])
+const DROP_REQUEST = new Set([...HOP_BY_HOP, 'host', 'authorization', 'x-relay-secret'])
+
+function secretMatches(given: string | string[] | undefined, secret: string): boolean {
+  if (typeof given !== 'string') return false
+  const a = Buffer.from(given)
+  const b = Buffer.from(secret)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+/**
+ * Hermes 의 MCP 클라이언트 → Workdeck `/api/mcp/*` 중계. Hermes 는 정적 헤더만 보낼 수 있어,
+ * 활성 작업의 자격을 여기서 붙인다. 활성 작업이 없으면 409 라 자격 없이는 아무것도 전달되지 않는다.
+ */
+export function createMcpRelay(o: {
+  upstreamOrigin: string
+  secret: string
+  getActive: () => { credential: string } | null
+}): http.Server {
+  const upstream = new URL(o.upstreamOrigin)
+  const client = upstream.protocol === 'https:' ? https : http
+  return http.createServer((req, res) => {
+    const reply = (status: number, message: string) => {
+      res.writeHead(status, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ message }))
+    }
+    if (!secretMatches(req.headers['x-relay-secret'], o.secret)) return reply(401, 'unauthorized')
+    // 점 세그먼트를 먼저 정규화해 /api/mcp/../ 우회를 막는다.
+    const url = new URL(req.url ?? '/', 'http://relay.invalid')
+    if (!url.pathname.startsWith('/api/mcp/')) return reply(404, 'not found')
+    const active = o.getActive()
+    if (!active) return reply(409, 'no active turn')
+
+    const headers: http.OutgoingHttpHeaders = {}
+    for (const [k, v] of Object.entries(req.headers)) if (!DROP_REQUEST.has(k)) headers[k] = v
+    headers.authorization = `Bearer ${active.credential}`
+    const up = client.request(
+      {
+        protocol: upstream.protocol,
+        hostname: upstream.hostname,
+        port: upstream.port,
+        method: req.method,
+        path: url.pathname + url.search,
+        headers,
+      },
+      (ur) => {
+        const out: http.OutgoingHttpHeaders = {}
+        for (const [k, v] of Object.entries(ur.headers)) if (!HOP_BY_HOP.has(k)) out[k] = v
+        res.writeHead(ur.statusCode ?? 502, out)
+        ur.pipe(res)
+      }
+    )
+    up.on('error', () => {
+      if (!res.headersSent) reply(502, 'upstream error')
+      else res.destroy()
+    })
+    res.on('close', () => up.destroy())
+    req.pipe(up)
+  })
+}
+
+/** 중계는 같은 네트워크 네임스페이스의 Hermes 만 닿도록 루프백에만 바인드한다. */
+export function startRelay(server: http.Server, port: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(port, '127.0.0.1', () => resolve())
+  })
+}

@@ -9,7 +9,8 @@
     "collect": "tsx src/collect-once.ts",
     "sc": "tsx src/sc/index.ts",
     "backfill-sales": "tsx src/backfill-sales-vendor.ts",
-    "api-verify": "tsx src/coupang-api/verify.ts"
+    "api-verify": "tsx src/coupang-api/verify.ts",
+    "hermes-connector": "tsx src/hermes-connector/index.ts"
   },
   "dependencies": {
     "@sentry/node": "^10.78.0",

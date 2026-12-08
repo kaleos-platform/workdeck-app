@@ -1,0 +1,90 @@
+/** @jest-environment node */
+import { createHermesClient, HermesUnreachableError } from '../hermes-client'
+
+const mk = (impl: (url: string, init: RequestInit) => Promise<Response>) => {
+  const calls: Array<{ url: string; init: RequestInit }> = []
+  const fetchImpl = jest.fn(async (url: string, init: RequestInit) => {
+    calls.push({ url, init })
+    return impl(url, init)
+  })
+  const client = createHermesClient({
+    baseUrl: 'http://127.0.0.1:8642',
+    apiKey: 'key1',
+    fetchImpl: fetchImpl as unknown as typeof fetch,
+  })
+  return { client, calls }
+}
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+
+describe('hermes-client', () => {
+  it('start: 키·세션·본문을 /v1/runs 로 보내고 run_id 를 돌려준다', async () => {
+    const { client, calls } = mk(async () => json({ run_id: 'run_1', status: 'started' }, 202))
+    const id = await client.start({
+      sessionId: 'turn:t1',
+      idempotencyKey: 't1',
+      prompt: 'hi',
+      images: [],
+    })
+    expect(id).toBe('run_1')
+    expect(calls[0].url).toBe('http://127.0.0.1:8642/v1/runs')
+    const h = calls[0].init.headers as Record<string, string>
+    expect(h.Authorization).toBe('Bearer key1')
+    expect(h['Idempotency-Key']).toBe('t1')
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({ input: 'hi', session_id: 'turn:t1' })
+  })
+
+  it('start: 이미지는 같은 입력에서 같은 본문(재전송 지문 일치)으로 content 파트가 된다', async () => {
+    const { client, calls } = mk(async () => json({ run_id: 'run_1' }, 202))
+    const i = {
+      sessionId: 'turn:t1',
+      idempotencyKey: 't1',
+      prompt: 'hi',
+      images: [{ mediaType: 'image/png', base64: 'AAA' }],
+    }
+    await client.start(i)
+    await client.start(i)
+    expect(calls[0].init.body).toBe(calls[1].init.body)
+    expect(JSON.parse(calls[0].init.body as string).input[0].content).toEqual([
+      { type: 'text', text: 'hi' },
+      { type: 'image_url', image_url: { url: 'data:image/png;base64,AAA' } },
+    ])
+  })
+
+  it('status: 진행 중 상태들은 running, 종료 상태는 그대로, output·error 전달', async () => {
+    const seq = ['queued', 'stopping', 'waiting_for_approval', 'completed', 'failed']
+    const { client } = mk(async () => {
+      const s = seq.shift()!
+      return json({
+        run_id: 'r',
+        status: s,
+        output: s === 'completed' ? 'ok' : undefined,
+        error: s === 'failed' ? 'bad' : undefined,
+      })
+    })
+    expect((await client.status('r')).state).toBe('running')
+    expect((await client.status('r')).state).toBe('running')
+    expect((await client.status('r')).state).toBe('running')
+    expect(await client.status('r')).toEqual({ state: 'completed', output: 'ok', error: undefined })
+    expect(await client.status('r')).toMatchObject({ state: 'failed', error: 'bad' })
+  })
+
+  it('stop: POST /stop, 409(run_not_active)는 무시', async () => {
+    const { client, calls } = mk(async () => json({ error: 'x' }, 409))
+    await expect(client.stop('r')).resolves.toBeUndefined()
+    expect(calls[0].url).toBe('http://127.0.0.1:8642/v1/runs/r/stop')
+    expect(calls[0].init.method).toBe('POST')
+  })
+
+  it('네트워크 실패는 HermesUnreachableError, HTTP 오류는 일반 Error', async () => {
+    const down = mk(async () => {
+      throw new TypeError('fetch failed')
+    })
+    await expect(down.client.status('r')).rejects.toBeInstanceOf(HermesUnreachableError)
+    await expect(down.client.ping()).rejects.toBeInstanceOf(HermesUnreachableError)
+    const bad = mk(async () => json({}, 500))
+    const e = await bad.client.status('r').catch((x) => x)
+    expect(e).toBeInstanceOf(Error)
+    expect(e).not.toBeInstanceOf(HermesUnreachableError)
+  })
+})

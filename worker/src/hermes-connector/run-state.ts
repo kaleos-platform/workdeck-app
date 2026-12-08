@@ -1,0 +1,45 @@
+import fs from 'node:fs'
+import path from 'node:path'
+
+/**
+ * 진행 중 run 기록. start 요청 전에 runId:null 로 먼저 쓰고 run_id 를 받으면 채운다.
+ * start 입력을 함께 저장하는 이유: runId 를 모른 채 죽었을 때 같은 키·같은 본문으로 재전송해야
+ * Hermes 가 같은 run 으로 돌려준다(본문이 다르면 409).
+ */
+export interface ActiveRun {
+  turnId: string
+  idempotencyKey: string
+  runId: string | null
+  start: { sessionId: string; prompt: string; images: Array<{ mediaType: string; base64: string }> }
+}
+
+export interface RunState {
+  read(): ActiveRun | null
+  write(r: ActiveRun): void
+  clear(): void
+}
+
+export function createRunState(dir: string): RunState {
+  const file = path.join(dir, 'active-run.json')
+  return {
+    read() {
+      if (!fs.existsSync(file)) return null
+      // 읽지 못하는 파일은 던진다 — 모르는 채로 다음 작업을 받지 않는다.
+      return JSON.parse(fs.readFileSync(file, 'utf8')) as ActiveRun
+    },
+    write(r) {
+      const tmp = `${file}.tmp`
+      const fd = fs.openSync(tmp, 'w', 0o600)
+      try {
+        fs.writeSync(fd, JSON.stringify(r))
+        fs.fsyncSync(fd)
+      } finally {
+        fs.closeSync(fd)
+      }
+      fs.renameSync(tmp, file)
+    },
+    clear() {
+      fs.rmSync(file, { force: true })
+    },
+  }
+}
