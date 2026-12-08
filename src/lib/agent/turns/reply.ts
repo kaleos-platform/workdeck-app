@@ -184,7 +184,8 @@ export async function deliverReply(turnId: string, deadline: Deadline): Promise<
     }
     if (found.kind === 'unsearchable') {
       // 게시할 시간이 없으면 사람에게 넘기지 말고 다음 tick 에 다시 찾는다.
-      if (remainingMs(budget) < CALL_NEEDS_MS) return release()
+      // NEEDS_REVIEW 커밋이 여유를 깎아도 게시 검사를 통과하도록 1초를 더 요구한다.
+      if (remainingMs(budget) < CALL_NEEDS_MS + 1_000) return release()
       // 먼저 커밋한 점유자만 1회 더 게시한다. NEEDS_REVIEW 는 점유·크론 대상이 아니라 중단돼도 재게시는 없다.
       // 점유 시각은 유지해 이후 전이도 같은 점유자만 적용한다.
       const moved = await prisma.agentTurn.updateMany({

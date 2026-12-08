@@ -250,4 +250,41 @@ d('deliverReply (실 DB)', () => {
     const id = await mk('POSTED', { replyTs: '1.1' })
     expect(await deliverReply(id, { endsAt: Date.now() + 100 })).toBe('skipped')
   })
+
+  it('경계: unsearchable 에서 남은 시간이 게시 여유(+1s)보다 적으면 NEEDS_REVIEW 로 넘기지 않고 복원', async () => {
+    const id = await mk('UNKNOWN')
+    get.mockResolvedValue({ ok: false, error: 'missing_scope' })
+    expect(await deliverReply(id, { endsAt: Date.now() + 6600 })).toBe('retry')
+    expect((await row(id)).replyStatus).toBe('UNKNOWN')
+    expect(api).not.toHaveBeenCalled()
+  })
+
+  it('release: 검색 중 점유를 잃었으면 복원하지 않는다(행 불변)', async () => {
+    const id = await mk('UNKNOWN', { replyAttempts: 1 })
+    const other = new Date(Date.now() + 120_000)
+    get.mockImplementation(async () => {
+      await sleep(300)
+      await prisma.agentTurn.update({ where: { id }, data: { replyLeaseUntil: other } })
+      await sleep(1200)
+      return { ok: true, messages: [], response_metadata: { next_cursor: 'more' } }
+    })
+    expect(await deliverReply(id, { endsAt: Date.now() + 7000 })).toBe('retry')
+    expect(await row(id)).toMatchObject({
+      replyStatus: 'POSTING',
+      replyLeaseUntil: other,
+      replyAttempts: 2,
+    })
+  })
+
+  it('NEEDS_REVIEW 전환: 점유를 잃었으면 count 0 → skipped, 행 불변, 게시 없음', async () => {
+    const id = await mk('UNKNOWN')
+    const other = new Date(Date.now() + 120_000)
+    get.mockImplementation(async () => {
+      await prisma.agentTurn.update({ where: { id }, data: { replyLeaseUntil: other } })
+      return { ok: false, error: 'missing_scope' }
+    })
+    expect(await deliverReply(id, dl())).toBe('skipped')
+    expect(await row(id)).toMatchObject({ replyStatus: 'POSTING', replyLeaseUntil: other })
+    expect(api).not.toHaveBeenCalled()
+  })
 })
