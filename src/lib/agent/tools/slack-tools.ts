@@ -2,14 +2,11 @@ import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { postMessage } from '@/lib/slack/client'
-import { escapeMrkdwn } from '@/lib/slack/mrkdwn'
+import { escapeMrkdwn, MASS_MENTION_RE } from '@/lib/slack/mrkdwn'
 import { isAgentChannelOfSpace } from '@/lib/slack/tenant'
 import { canPostSlack } from '@/lib/agent/identity/principal'
 import { ToolUserError } from './errors'
 import type { McpToolContext, ToolDefinition } from './types'
-
-// <!channel>, <!here|here>, <!EVERYONE>, 사용자 그룹 <!subteam^S…|@team> 등 대량 멘션(라벨 변형·대소문자 포함)
-const MASS_MENTION_RE = /<!(channel|here|everyone|subteam\^[^>|]*)(\|[^>]*)?>/i
 
 async function actorPrefix(ctx: McpToolContext): Promise<string> {
   if (ctx.actor.type === 'agent' || ctx.actor.type === 'integration') {
