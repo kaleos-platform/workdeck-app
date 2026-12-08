@@ -1,5 +1,5 @@
 // 외부 서비스 연결 화면의 정적 목록 — 서버(상태 조회)와 클라이언트(그리드)가 같이 쓴다.
-import { Bot, KeyRound, LockKeyhole, Plug, type LucideIcon } from 'lucide-react'
+import { Bot, KeyRound, LockKeyhole, Mail, Plug, type LucideIcon } from 'lucide-react'
 import { COUPANG_ADS_SETTINGS_PATH, SELLER_HUB_SETTINGS_PATH } from '@/lib/deck-routes'
 
 export type IntegrationGroup = '판매 채널' | '광고·마케팅' | '협업 도구' | 'AI·에이전트' | '기타'
@@ -21,6 +21,7 @@ export type IntegrationId =
   | 'google-marketing'
   | 'naver-searchad'
   | 'slack'
+  | 'gmail'
   | 'notion'
   | 'google-drive'
   | 'workdeck-agent'
@@ -159,6 +160,17 @@ export const INTEGRATIONS: IntegrationService[] = [
     logo: { src: '/brand/slack.svg' },
     kind: 'dialog',
     adminOnly: true,
+  },
+  {
+    id: 'gmail',
+    group: '협업 도구',
+    name: 'Gmail',
+    description: '문의 답장을 내 Gmail 주소로 보냅니다.',
+    logo: { icon: Mail },
+    kind: 'dialog',
+    requiredDeck: 'inquiry',
+    adminOnly: true,
+    hiddenForMember: true,
   },
   {
     id: 'notion',

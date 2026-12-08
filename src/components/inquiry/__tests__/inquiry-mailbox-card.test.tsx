@@ -162,11 +162,9 @@ it('lastError invalid_client·client_changed 는 사람 문구로 바뀐다', ()
   )
 })
 
-it('?gmail= 결과를 토스트로 보여 주고 주소에서 지운다', async () => {
-  search = 'tab=general&gmail=scope_missing'
-  render(<InquiryMailboxCard />)
+it('gmailResult prop 을 토스트로 보여 준다', async () => {
+  render(<InquiryMailboxCard gmailResult="scope_missing" />)
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith('메일 보내기 권한을 허용해 주세요'))
-  expect(replace).toHaveBeenCalledWith('/d/inquiry/settings?tab=general')
 })
 
 it('발신 주소 저장 — PATCH 로 보내고, 서버 오류 문구는 입력 아래에 보여 준다', async () => {

@@ -44,7 +44,7 @@ export async function loadIntegrationStatuses(
 ): Promise<{ statuses: IntegrationStatuses; attention: AttentionItem[] }> {
   const isAdmin = hasRole(role, 'ADMIN')
 
-  const [slack, creds, notion, drive, agentSetting] = await Promise.all([
+  const [slack, creds, notion, drive, agentSetting, mailboxes] = await Promise.all([
     safe('slack', () =>
       prisma.slackInstallation.findUnique({ where: { spaceId }, select: { teamName: true } })
     ),
@@ -73,6 +73,11 @@ export async function loadIntegrationStatuses(
     safe('agent-setting', () =>
       prisma.spaceAgentSetting.findUnique({ where: { spaceId }, select: { isActive: true } })
     ),
+    isAdmin
+      ? safe('gmail', () =>
+          prisma.inquiryMailbox.groupBy({ by: ['status'], where: { spaceId }, _count: true })
+        )
+      : Promise.resolve(null),
   ])
 
   const withError = (found: boolean, error: string | null | undefined, ok: string) =>
@@ -178,6 +183,16 @@ export async function loadIntegrationStatuses(
     agentCount === undefined ? UNKNOWN : flag(agentCount > 0, `${agentCount}개 사용 중`)
   statuses.secrets =
     secretCount === undefined ? UNKNOWN : flag(secretCount > 0, `${secretCount}개 등록`)
+
+  // 정상과 재연결 필요가 섞이면 장애가 가려지지 않게 REAUTH_REQUIRED를 먼저 본다. 메일 주소는 요약에 넣지 않는다.
+  if (mailboxes === undefined) statuses.gmail = UNKNOWN
+  else if (mailboxes) {
+    const n = (status: string) => mailboxes.find((g) => g.status === status)?._count ?? 0
+    statuses.gmail =
+      n('REAUTH_REQUIRED') > 0
+        ? { state: 'attention', summary: '다시 연결 필요' }
+        : flag(n('ACTIVE') > 0, `메일함 ${n('ACTIVE')}개`)
+  }
 
   for (const item of attention) {
     statuses[item.id] = { state: 'attention', summary: '확인 필요' }
