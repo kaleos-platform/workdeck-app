@@ -311,6 +311,7 @@ export async function sendInquiryReply(
           contactPhoneEnc: true,
           contactPhoneIv: true,
           brand: { select: { name: true } },
+          space: { select: { name: true } },
         },
       },
     },
@@ -321,7 +322,8 @@ export async function sendInquiryReply(
   if (!recipient) throw new InquirySendPreRequestError('수신자 정보가 없습니다')
   if (!isSingleAddress(recipient))
     throw new InquirySendPreRequestError('수신자 주소 형식이 올바르지 않습니다')
-  const brandName = msg.conversation.brand?.name ?? null
+  // 보낸 사람 이름·제목 머리 — 브랜드가 없으면(공통) 작업 공간 이름. 둘 다 없으면 주소만 보인다.
+  const brandName = msg.conversation.brand?.name || msg.conversation.space?.name || null
 
   let attempted = false // Gmail 요청을 실제로 시작했는가 — 이 뒤의 오류는 모두 결과 불명
   let result: TxResult
