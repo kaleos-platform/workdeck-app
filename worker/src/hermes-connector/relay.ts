@@ -13,7 +13,13 @@ const HOP_BY_HOP = new Set([
   'transfer-encoding',
   'upgrade',
 ])
-const DROP_REQUEST = new Set([...HOP_BY_HOP, 'host', 'authorization', 'x-relay-secret'])
+const DROP_REQUEST = new Set([
+  ...HOP_BY_HOP,
+  'host',
+  'authorization',
+  'x-relay-secret',
+  'x-vercel-protection-bypass',
+])
 
 function secretMatches(given: string | string[] | undefined, secret: string): boolean {
   if (typeof given !== 'string') return false
@@ -30,6 +36,8 @@ export function createMcpRelay(o: {
   upstreamOrigin: string
   secret: string
   getActive: () => { credential: string } | null
+  /** Vercel 미리보기 SSO 우회 값. 있으면 upstream 요청에만 붙인다(클라이언트 값은 항상 버린다). */
+  protectionBypass?: string
 }): http.Server {
   const upstream = new URL(o.upstreamOrigin)
   const client = upstream.protocol === 'https:' ? https : http
@@ -55,6 +63,7 @@ export function createMcpRelay(o: {
     for (const [k, v] of Object.entries(req.headers))
       if (!DROP_REQUEST.has(k) && !named.includes(k)) headers[k] = v
     headers.authorization = `Bearer ${active.credential}`
+    if (o.protectionBypass) headers['x-vercel-protection-bypass'] = o.protectionBypass
     const up = client.request(
       {
         protocol: upstream.protocol,

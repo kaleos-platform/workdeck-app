@@ -33,13 +33,19 @@ export interface WorkdeckClient {
 export function createWorkdeckClient(o: {
   baseUrl: string
   token: string
+  /** Vercel 미리보기 SSO 우회 값. 없으면 헤더를 보내지 않는다. */
+  protectionBypass?: string
   fetchImpl?: typeof fetch
 }): WorkdeckClient {
   const f = o.fetchImpl ?? fetch
   const call = (path: string, init: RequestInit = {}) =>
     f(o.baseUrl + path, {
       ...init,
-      headers: { 'x-worker-api-key': o.token, ...(init.headers as object) },
+      headers: {
+        ...(init.headers as object),
+        'x-worker-api-key': o.token,
+        ...(o.protectionBypass ? { 'x-vercel-protection-bypass': o.protectionBypass } : {}),
+      },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
   return {

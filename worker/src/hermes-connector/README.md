@@ -10,7 +10,7 @@
 cd worker && npm run hermes-connector   # tsx src/hermes-connector/index.ts
 ```
 
-환경 변수: `WORKDECK_API_URL`, `HERMES_CONNECTOR_TOKEN`(에이전트에 묶인 `wdw_`), `HERMES_API_URL`(기본 `http://127.0.0.1:8642`), `HERMES_API_KEY`, `RELAY_PORT`(기본 18765, 바인드는 `127.0.0.1` 고정), `RELAY_SECRET`(32바이트 이상, 아니면 시작 실패), `HERMES_CONNECTOR_WORKER_ID`, `STATE_DIR`(기본 `/state`, 영속 볼륨).
+환경 변수: `WORKDECK_API_URL`, `HERMES_CONNECTOR_TOKEN`(에이전트에 묶인 `wdw_`), `HERMES_API_URL`(기본 `http://127.0.0.1:8642`), `HERMES_API_KEY`, `RELAY_PORT`(기본 18765, 바인드는 `127.0.0.1` 고정), `RELAY_SECRET`(32바이트 이상, 아니면 시작 실패), `HERMES_CONNECTOR_WORKER_ID`, `STATE_DIR`(기본 `/state`, 영속 볼륨), `WORKDECK_PROTECTION_BYPASS`(선택 — Vercel 미리보기 SSO 우회. 있으면 Workdeck 호출과 중계 upstream 요청에 `x-vercel-protection-bypass` 로 붙인다. 클라이언트가 보낸 같은 헤더는 버린다).
 
 실행기: 소스가 `.js` 확장자로 import 하므로 Node 의 strip-types(`--experimental-strip-types`)로는 돌지 않는다. `tsx` 가 필요하다(`node:22-alpine` 에 tsx 를 어떻게 넣을지는 Step 4 통합 때 정한다).
 

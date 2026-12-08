@@ -111,6 +111,31 @@ describe('relay', () => {
     expect(seen[0].headers['x-keep']).toBe('1')
   })
 
+  it('protectionBypass: upstream 에 붙고, 클라이언트가 보낸 같은 헤더는 대체되며 응답에 되돌리지 않는다', async () => {
+    const bypassRelay = createMcpRelay({
+      upstreamOrigin: `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`,
+      secret: SECRET,
+      getActive: () => ({ credential: 'wdk_turn_abc' }),
+      protectionBypass: 'bypass-1',
+    })
+    const port = await listen(bypassRelay)
+    const r = await call(port, '/api/mcp/mcp', {
+      'x-relay-secret': SECRET,
+      'x-vercel-protection-bypass': 'client-supplied',
+    })
+    bypassRelay.close()
+    expect(r.status).toBe(200)
+    expect(seen[0].headers['x-vercel-protection-bypass']).toBe('bypass-1')
+    expect(r.body).not.toContain('bypass-1')
+    // 설정이 없으면 클라이언트가 보낸 값도 전달하지 않는다.
+    active = { credential: 'wdk_turn_abc' }
+    await call(relayPort, '/api/mcp/mcp', {
+      'x-relay-secret': SECRET,
+      'x-vercel-protection-bypass': 'client-supplied',
+    })
+    expect(seen[1].headers['x-vercel-protection-bypass']).toBeUndefined()
+  })
+
   it('/api/mcp 밖 경로(점 세그먼트 우회 포함) → 404, upstream 미호출', async () => {
     active = { credential: 'wdk_turn_abc' }
     const h = { 'x-relay-secret': SECRET }

@@ -25,6 +25,7 @@ export interface Config {
   relaySecret: string
   workerId: string
   stateDir: string
+  protectionBypass?: string
 }
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
@@ -45,6 +46,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     relaySecret,
     workerId: need('HERMES_CONNECTOR_WORKER_ID'),
     stateDir: env.STATE_DIR ?? '/state',
+    protectionBypass: env.WORKDECK_PROTECTION_BYPASS || undefined,
   }
 }
 
@@ -244,6 +246,7 @@ async function main(): Promise<void> {
     upstreamOrigin: new URL(cfg.workdeckApiUrl).origin,
     secret: cfg.relaySecret,
     getActive: () => active,
+    protectionBypass: cfg.protectionBypass,
   })
   await startRelay(relay, cfg.relayPort)
   let stop = false
@@ -256,7 +259,11 @@ async function main(): Promise<void> {
   process.on('SIGINT', onSignal)
   const log = (m: string) => console.log(`[hermes-connector] ${new Date().toISOString()} ${m}`)
   const deps: Deps = {
-    workdeck: createWorkdeckClient({ baseUrl: cfg.workdeckApiUrl, token: cfg.connectorToken }),
+    workdeck: createWorkdeckClient({
+      baseUrl: cfg.workdeckApiUrl,
+      token: cfg.connectorToken,
+      protectionBypass: cfg.protectionBypass,
+    }),
     hermes: createHermesClient({ baseUrl: cfg.hermesApiUrl, apiKey: cfg.hermesApiKey }),
     state: createRunState(cfg.stateDir),
     setActive: (credential) => (active = credential ? { credential } : null),

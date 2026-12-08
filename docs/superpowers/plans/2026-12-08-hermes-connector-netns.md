@@ -20,6 +20,7 @@
   - 시작 시 파일이 있으면: runId 가 있으면 그 run 의 종료를 확인한다. runId 가 없으면 같은 Idempotency-Key 로 `/v1/runs` 를 다시 보내 같은 run_id 를 돌려받는지로 확정한다 — Hermes 가 키 재사용을 같은 run 으로 처리하는지는 구현 때 `api_server_runs.py` 로 확인하고, 아니면 이 경로는 아래 "확정 불가" 로 간다.
   - 확정 불가(Hermes 응답 없음, run 을 특정할 수 없음): claim 을 멈추고 중계를 비활성으로 둔 채 로그만 남긴다. 복구는 README 절차: 메신저 Hermes·연결기를 함께 재생성(Hermes 재시작 시 run 은 사라진다) → 파일 삭제. 연결기가 스스로 파일을 지우지 않는다.
 - **중계는 run 과 결합하지 않는다**: Hermes MCP 헤더는 정적이라 run 별 자격을 줄 수 없다. 대신 전용 컨테이너 + 직렬 1개 + 위 fail-closed 로 "활성 자격을 쓰는 run 은 항상 그 작업의 run" 을 보장한다. 활성 작업이 없을 때 중계는 409.
+- **메신저 Hermes 모델 인증**: 운영 에밀리와 같은 provider(openai-codex)를 쓰되 **별도 ChatGPT 로그인**으로 한다(메신저 Hermes 홈의 `auth.json`, 기기 코드 로그인). 운영 `auth.json` 공유·프로필 fallback 은 금지 — refresh 토큰이 1회용이고 프로필/root 잠금 대상이 달라 갱신이 겹치면 운영 에밀리가 로그아웃될 수 있다(Hermes 소스 `hermes_cli/auth_codex.py:145`, `agent/credential_pool.py:1382` 근거). Orca 대체는 검토 후 제외(봇 결과 API·MCP 전용 도구 제한 문서가 없고 슬랙이 Orca Cloud 를 경유한다).
 - Hermes 코드는 고치지 않는다. `~/aml` 설정·compose 만 추가한다.
 
 ## 선행 수정 (Workdeck, PR #1834 최종 리뷰 보류 항목)
@@ -116,7 +117,7 @@
   it('runOnce: submit 네트워크 실패 → 같은 본문 최대 3회')
   ```
 - [ ] **Step 3: 구현** → `npx jest worker/src/hermes-connector` 통과, `(cd worker && npx tsc --noEmit -p tsconfig.json)` 오류 0.
-- [ ] **Step 4: 통합 확인 (맥미니, 검증용 에이전트만)** — 각 결과를 README 에 붙인다. 캡처·로그 없는 항목은 미확인.
+- [ ] **Step 4: 통합 확인 (맥미니, 검증용 에이전트만)** — 각 결과를 README 에 붙인다. 캡처·로그 없는 항목은 미확인. 0. 통합 확인 대상은 Vercel 미리보기(dev Supabase, QA Space)다. SSO 보호는 연결기 환경 변수 `WORKDECK_PROTECTION_BYPASS` 로 우회한다(Workdeck 호출과 중계 upstream 에 헤더로 붙는다).
   1. 운영 아닌 검증용 SpaceAgent(executor=hermes)와 그 에이전트에 묶인 토큰만 발급. 운영 에밀리 에이전트 토큰은 발급하지 않는다(연결기는 그 에이전트 작업만 claim 할 수 있다).
   2. 메신저 Hermes + 연결기 기동. 운영 `emily-hermes` 컨테이너·슬랙 봇 상태가 기동 전후 같은지(컨테이너 재시작 없음, 슬랙 접속 1개).
   3. 격리: 운영 에밀리·다른 컨테이너·호스트에서 `127.0.0.1:18765`·메신저 컨테이너 IP:18765·8642 → 실패. 메신저 컨테이너 안에서 비밀 없이 → 401.
