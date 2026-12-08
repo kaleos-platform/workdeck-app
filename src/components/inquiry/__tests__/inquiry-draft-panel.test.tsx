@@ -105,7 +105,8 @@ it('발송 문구에 브랜드·발신 메일함·마스킹 수신자를 보여 
   expect(screen.getByText('미닝랩 · sales@meaninglab.kr에서 k***@gmail.com에게 발송')).toBeTruthy()
   unmount()
   render(<InquiryDraftPanel c={{ ...base, replyMailbox: null }} onChanged={jest.fn()} />)
-  expect(screen.getByRole('link', { name: '응대 설정에서 연결' })).toBeTruthy()
+  const link = screen.getByRole('link', { name: '브랜드별 응대에서 선택' })
+  expect(link.getAttribute('href')).toMatch(/\?tab=brand$/)
 })
 
 it('메일함이 다시 연결 필요 상태면 경고를 보여 준다', () => {
