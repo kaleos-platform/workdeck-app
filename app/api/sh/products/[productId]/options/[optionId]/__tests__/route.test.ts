@@ -9,6 +9,7 @@ const tx = {
   invMovement: { create: jest.fn() },
   invProductOption: { update: jest.fn(), delete: jest.fn() },
   channelProductAliasFulfillment: { deleteMany: jest.fn() },
+  channelProductAlias: { deleteMany: jest.fn() },
 }
 const none = () => ({ findFirst: jest.fn().mockResolvedValue(null) })
 const mockPrisma = {
@@ -85,6 +86,11 @@ describe('DELETE option', () => {
       data: { deletedAt: expect.any(Date) },
     })
     expect(tx.invProductOption.delete).not.toHaveBeenCalled()
+    // 하드 삭제였다면 지워졌을 별칭 매핑도 정리
+    expect(tx.channelProductAliasFulfillment.deleteMany).toHaveBeenCalledWith({
+      where: { optionId: 'opt-1' },
+    })
+    expect(tx.channelProductAlias.deleteMany).toHaveBeenCalledWith({ where: { optionId: 'opt-1' } })
   })
 
   it('재고 0 → 플래그 없이도 기존처럼 완전삭제(204)', async () => {

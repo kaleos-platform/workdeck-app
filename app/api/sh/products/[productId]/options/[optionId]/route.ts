@@ -195,6 +195,12 @@ export async function DELETE(
     // 재고를 0으로 조정했으면 그 기록(과 이동 이력)이 cascade로 사라지지 않게 역시 소프트삭제.
     // 목록/피커는 deletedAt: null 필터로 이 옵션을 제외한다.
     if (blockers.length > 0 || adjusted) {
+      if (blockers.length === 0) {
+        // 조정 때문에 soft 로 돌린 경우 — 하드 삭제였다면 지워졌을 주문 별칭 매핑을 똑같이 지운다.
+        // 남겨 두면 주문 매칭(resolve-order-items)이 deletedAt 을 안 봐서 숨은 옵션 재고를 다시 깎는다.
+        await tx.channelProductAliasFulfillment.deleteMany({ where: { optionId } })
+        await tx.channelProductAlias.deleteMany({ where: { optionId } })
+      }
       await tx.invProductOption.update({
         where: { id: optionId },
         data: { deletedAt: new Date() },
