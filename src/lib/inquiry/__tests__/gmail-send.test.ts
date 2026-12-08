@@ -286,6 +286,18 @@ describe('sendInquiryReply', () => {
     expect(fromOf()).toMatch(/<cs@meaninglab\.kr>$/)
   })
 
+  it('브랜드 없는(공통) 문의는 작업 공간 이름을 보낸 사람 이름·제목에 쓴다', async () => {
+    db.inquiryMessage.findFirst.mockResolvedValue({
+      bodyText: '답변 본문',
+      conversation: { rawPurgedAt: null, brand: null, space: { name: '워크덱' } },
+    })
+    await sendInquiryReply(input)
+    const raw = decodeRaw(JSON.parse(fetchMock.mock.calls.at(-1)![1].body).raw)
+    const from = raw.match(/^From: (.*) <cs@meaninglab\.kr>$/m)![1]
+    const b64 = from.match(/^=\?UTF-8\?B\?(.+)\?=$/)![1]
+    expect(Buffer.from(b64, 'base64').toString('utf8')).toBe('워크덱')
+  })
+
   it('메일함 없음(삭제됨) → PreRequest, 대체 메일함 조회 없음·발송 없음', async () => {
     db.inquiryMailbox.findFirst.mockResolvedValue(null)
     await expect(sendInquiryReply(input)).rejects.toBeInstanceOf(InquirySendPreRequestError)
