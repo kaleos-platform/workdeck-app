@@ -112,6 +112,12 @@ export function ProductAttributesEditor({ productId, onSaved }: Props) {
 
     setSaving(true)
     try {
+      // 부분 성공(추가 후 삭제 실패) 뒤 재시도해도 중복 추가하지 않게 서버의 최신 옵션으로 차이를 계산한다.
+      const freshRes = await fetch(`/api/sh/products/${productId}`)
+      if (!freshRes.ok) throw new Error('옵션 조회 실패')
+      const freshJson = await freshRes.json()
+      const current: ProductResp = freshJson.product ?? freshJson
+
       // 1. optionAttributes PATCH (상품 단위 속성 정의 저장)
       const patchRes = await fetch(`/api/sh/products/${productId}`, {
         method: 'PATCH',
@@ -130,7 +136,7 @@ export function ProductAttributesEditor({ productId, onSaved }: Props) {
 
       // 2. 옵션 동기화 (add/delete)
       const existingByCombKey = new Map(
-        product.options.map((o) => {
+        current.options.map((o) => {
           const av = o.attributeValues ?? {}
           const comb = validAttrs.map((a) => String(av[a.name] ?? ''))
           return [comb.join('|'), o]
@@ -185,7 +191,7 @@ export function ProductAttributesEditor({ productId, onSaved }: Props) {
 
       // 사라진 옵션 삭제 — 재고가 남은 옵션은 서버가 409(remaining)로 막는다. 모아서 확인받는다.
       const stocked: StockedOptionTarget[] = []
-      for (const existing of product.options) {
+      for (const existing of current.options) {
         const av = existing.attributeValues ?? {}
         const comb = validAttrs.map((a) => String(av[a.name] ?? ''))
         if (targetCombKeys.has(comb.join('|'))) continue
@@ -207,7 +213,7 @@ export function ProductAttributesEditor({ productId, onSaved }: Props) {
         setStockedTargets(stocked)
         return
       }
-      const preHad = (product.options?.length ?? 0) > 0
+      const preHad = (current.options?.length ?? 0) > 0
       await finishApply(
         preHad ? '옵션 리스트가 동기화되었습니다' : `${combinations.length}개 옵션이 생성되었습니다`
       )

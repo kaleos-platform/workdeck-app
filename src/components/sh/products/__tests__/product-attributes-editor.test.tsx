@@ -3,13 +3,26 @@ import { toast } from 'sonner'
 import { ProductAttributesEditor } from '../product-attributes-editor'
 
 jest.mock('sonner', () => ({ toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() } }))
-// 조합 편집기는 "모든 조합 제거" 버튼으로 대체 — 기존 옵션 'o' 가 삭제 대상이 된다.
+// 조합 편집기는 버튼으로 대체 — 「조합 제거」는 기존 옵션 'o' 삭제, 「파랑만」은 'o' 삭제 + 파랑 추가.
 jest.mock('../product-option-attributes-editor', () => ({
   ProductOptionAttributesEditor: ({
     onCombinationsChange,
   }: {
     onCombinationsChange: (v: unknown[]) => void
-  }) => <button onClick={() => onCombinationsChange([])}>조합 제거</button>,
+  }) => (
+    <>
+      <button onClick={() => onCombinationsChange([])}>조합 제거</button>
+      <button
+        onClick={() =>
+          onCombinationsChange([
+            { combination: ['파랑'], sku: '', skuManual: false, costPrice: '', retailPrice: '' },
+          ])
+        }
+      >
+        파랑만
+      </button>
+    </>
+  ),
 }))
 
 const product = {
@@ -99,4 +112,29 @@ it('409 가 아닌 삭제 실패는 조용히 넘기지 않고 오류를 알린�
   fireEvent.click(screen.getByText('계속'))
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith('서버 오류'))
   expect(toast.success).not.toHaveBeenCalled()
+})
+
+it('삭제 실패 뒤 다시 적용해도 이미 추가된 조합을 중복 추가하지 않는다', async () => {
+  // 서버 상태: 첫 적용에서 'n' 이 추가된 뒤로는 조회에 'n' 이 포함된다.
+  let options = [...product.options]
+  const added = { ...product.options[0], id: 'n', name: '파랑', attributeValues: { 색상: '파랑' } }
+  fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') {
+      options = [...options, added]
+      return { ok: true, status: 201, json: async () => ({}) }
+    }
+    if (init?.method === 'DELETE') {
+      return { ok: false, status: 500, json: async () => ({ message: '서버 오류' }) }
+    }
+    return { ok: true, status: 200, json: async () => ({ product: { ...product, options } }) }
+  })
+  render(<ProductAttributesEditor productId="p" />)
+  fireEvent.click(await screen.findByText('옵션 속성 수정'))
+  fireEvent.click(screen.getByText('파랑만'))
+  fireEvent.click(screen.getByText('옵션 적용'))
+  fireEvent.click(screen.getByText('계속'))
+  await waitFor(() => expect(toast.error).toHaveBeenCalledWith('서버 오류'))
+  fireEvent.click(screen.getByText('계속'))
+  await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(2))
+  expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1)
 })
