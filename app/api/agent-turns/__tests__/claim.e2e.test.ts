@@ -72,6 +72,7 @@ d('Hermes 큐 API (실 DB)', () => {
     await prisma.workerToken.deleteMany({ where: { spaceId: SPACE_ID } })
     await prisma.slackInstallation.deleteMany({ where: { spaceId: SPACE_ID } })
     await prisma.spaceAgent.deleteMany({ where: { spaceId: SPACE_ID } })
+    await prisma.spaceMember.deleteMany({ where: { spaceId: SPACE_ID } })
     await prisma.space.deleteMany({ where: { id: SPACE_ID } })
     await prisma.user.deleteMany({ where: { id: USER_ID } })
   }
@@ -80,6 +81,9 @@ d('Hermes 큐 API (실 DB)', () => {
     await cleanup()
     await prisma.user.create({ data: { id: USER_ID, email: 'e2e-api@throwaway.test', name: 'A' } })
     await prisma.space.create({ data: { id: SPACE_ID, name: 'E2E API', type: 'PERSONAL' } })
+    await prisma.spaceMember.create({
+      data: { spaceId: SPACE_ID, userId: USER_ID, role: 'MEMBER' },
+    })
     for (const [id, executor] of [
       [HERMES_A, 'hermes'],
       [HERMES_B, 'hermes'],
@@ -161,6 +165,19 @@ d('Hermes 큐 API (실 DB)', () => {
     expect(after).toMatchObject({ status: 'DONE', replyStatus: 'PENDING', replyText: '첫 답' })
     expect(afterMock).toHaveBeenCalledTimes(1)
     expect(await verifyTurnCredential(turn.credential)).toBeNull()
+  })
+
+  it('M3: claim 시점에 요청자가 구성원이 아니면 turn:null, 작업은 FAILED·답장 PENDING', async () => {
+    const id = await mk(HERMES_A, 'hermes')
+    await prisma.spaceMember.deleteMany({ where: { spaceId: SPACE_ID } })
+    try {
+      expect(await (await claimAs(tokens.a)).json()).toEqual({ turn: null })
+    } finally {
+      await prisma.spaceMember.create({
+        data: { spaceId: SPACE_ID, userId: USER_ID, role: 'MEMBER' },
+      })
+    }
+    expect(await row(id)).toMatchObject({ status: 'FAILED', replyStatus: 'PENDING' })
   })
 
   it('files: 다른 에이전트 작업 404, 정상은 원본 바이트·image content-type', async () => {

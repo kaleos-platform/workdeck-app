@@ -246,13 +246,14 @@ export async function claimHermesTurn(
   agentId: string,
   workerId: string
 ): Promise<StartedTurn | null> {
+  const now = new Date()
   // 스레드마다 맨 앞 QUEUED 만, RUNNING 이 있는 스레드는 건너뛴다(스레드 하나가 줄을 막지 않게).
   const candidates = await prisma.$queryRaw<Array<{ id: string }>>`
     SELECT id FROM (
       SELECT DISTINCT ON ("spaceId", "channelId", "threadTs") id, "createdAt"
       FROM "AgentTurn" t
       WHERE t."agentId" = ${agentId} AND t.executor = 'hermes' AND t.status = 'QUEUED'
-        AND t."deadlineAt" > now()
+        AND t."deadlineAt" > ${now}
         AND NOT EXISTS (
           SELECT 1 FROM "AgentTurn" r WHERE r.status = 'RUNNING' AND r."spaceId" = t."spaceId"
             AND r."channelId" = t."channelId" AND r."threadTs" = t."threadTs")

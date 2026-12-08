@@ -6,6 +6,7 @@ import { claimHermesTurn, drainThread, finishTurn } from '@/lib/agent/turns/queu
 import { deliverReply } from '@/lib/agent/turns/reply'
 import { downloadSlackImage } from '@/lib/agent/turns/context'
 import { requireAgentWorker } from '@/lib/agent/turns/worker'
+import { loadMessengerAgents, requesterStillAllowed } from '@/lib/agent/turns/gate'
 import { GET as claim } from '../claim/route'
 import { GET as getFile } from '../[turnId]/files/[fileId]/route'
 import { POST as postResult } from '../[turnId]/result/route'
@@ -44,6 +45,10 @@ jest.mock('@/lib/agent/turns/queue', () => ({
   finishTurn: jest.fn(),
   drainThread: jest.fn(),
 }))
+jest.mock('@/lib/agent/turns/gate', () => ({
+  loadMessengerAgents: jest.fn(),
+  requesterStillAllowed: jest.fn(),
+}))
 jest.mock('@/lib/agent/turns/reply', () => ({ deliverReply: jest.fn() }))
 jest.mock('@/lib/agent/turns/workdeck-executor', () => ({ runAndFinishTurn: jest.fn() }))
 jest.mock('@/lib/agent/turns/context', () => ({
@@ -76,6 +81,8 @@ beforeEach(() => {
   jest.resetAllMocks()
   auth.mockResolvedValue({ scope: space })
   findAgent.mockResolvedValue({ id: 'ag1' })
+  ;(loadMessengerAgents as jest.Mock).mockResolvedValue([{ id: 'ag1' }])
+  ;(requesterStillAllowed as jest.Mock).mockResolvedValue(true)
 })
 
 describe('requireAgentWorker', () => {
@@ -121,6 +128,8 @@ describe('GET claim', () => {
     claimMock.mockResolvedValue({
       id: 't1',
       workId: 'wk1',
+      spaceId: 'sp1',
+      untrustedContext: false,
       agentId: 'ag1',
       channelId: 'C1',
       threadTs: '1.1',
@@ -147,10 +156,46 @@ describe('GET claim', () => {
     const body = (await res.json()) as { turn: Record<string, unknown> }
     expect(claimMock).toHaveBeenCalledWith('ag1', 'w1')
     expect(body.turn.credential).toBe('wdk_turn_abc')
-    expect(body.turn.sessionKey).toBe('wd:ag1:C1:1.1')
+    expect(body.turn.sessionKey).toBe('wd:ag1:C1:1.1:t')
+    expect(body.turn.untrustedContext).toBe(false)
     expect(body.turn.files).toEqual([{ id: 'F1', name: 'a.png', mimetype: 'image/png', size: 3 }])
     expect(JSON.stringify(body)).not.toMatch(/u-secret|requesterUserId|files\.slack\.com/)
     expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+  it('I1: untrusted 작업은 untrustedContext=true, sessionKey 접미사 u', async () => {
+    claimMock.mockResolvedValue({
+      id: 't1',
+      workId: 'wk1',
+      spaceId: 'sp1',
+      untrustedContext: true,
+      agentId: 'ag1',
+      channelId: 'C1',
+      threadTs: '1.1',
+      requesterUserId: 'u1',
+      credential: 'wdk_turn_abc',
+      deadlineAt: new Date('2026-12-08T00:00:00Z'),
+      input: { text: 'hi', history: [], historySource: 'none', files: [], notes: [] },
+    })
+    const body = (await (await claim(req())).json()) as { turn: Record<string, unknown> }
+    expect(body.turn.untrustedContext).toBe(true)
+    expect(body.turn.sessionKey).toBe('wd:ag1:C1:1.1:u')
+  })
+  it('M3: claim 직후 요청자가 허용 목록·구성원에서 빠졌으면 FAILED 처리하고 { turn: null }', async () => {
+    claimMock.mockResolvedValue({
+      id: 't1',
+      spaceId: 'sp1',
+      agentId: 'ag1',
+      requesterUserId: 'u1',
+      input: { text: 'hi', history: [], historySource: 'none', files: [], notes: [] },
+    })
+    ;(requesterStillAllowed as jest.Mock).mockResolvedValue(false)
+    const res = await claim(req())
+    expect(await res.json()).toEqual({ turn: null })
+    expect(finish).toHaveBeenCalledWith(
+      't1',
+      expect.objectContaining({ ok: false }),
+      expect.any(String)
+    )
   })
   it('workerId 없음 → 400', async () => {
     const res = await claim(req('http://x/api/agent-turns/claim'))
