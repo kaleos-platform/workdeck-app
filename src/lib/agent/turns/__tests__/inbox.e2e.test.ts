@@ -166,4 +166,22 @@ d('SlackEventInbox (실 DB)', () => {
     })
     expect(await pendingInboxIds(10)).toContain(r.id)
   })
+
+  it('lease 만료 PROCESSING 이 시도 3회에 도달 → 다시 집지 않고 FAILED 로 닫는다', async () => {
+    const r = await recordInboxEvent({
+      eventId: 'Ev_exhausted',
+      teamId: TEAM,
+      kind: 'message',
+      event: { ...ev, ts: '400.004' },
+    })
+    await prisma.slackEventInbox.update({
+      where: { id: r.id },
+      data: { status: 'PROCESSING', attempts: 3, leaseUntil: new Date(Date.now() - 1000) },
+    })
+    expect(await pendingInboxIds(10)).not.toContain(r.id)
+    await processInbox(r.id, dl())
+    const row = await prisma.slackEventInbox.findUniqueOrThrow({ where: { id: r.id } })
+    expect(row).toMatchObject({ status: 'FAILED', attempts: 3 })
+    expect(await prisma.agentTurn.count({ where: { messageTs: '400.004' } })).toBe(0)
+  })
 })

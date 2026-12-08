@@ -38,6 +38,7 @@ export async function processInbox(id: string, deadline: Deadline): Promise<void
   const claimed = await prisma.slackEventInbox.updateMany({
     where: {
       id,
+      attempts: { lt: MAX_ATTEMPTS },
       OR: [{ status: 'RECEIVED' }, { status: 'PROCESSING', leaseUntil: { lt: now } }],
     },
     data: {
@@ -80,11 +81,16 @@ export async function processInbox(id: string, deadline: Deadline): Promise<void
   }
 }
 
-/** 크론용: 60초 넘게 RECEIVED 이거나 점유가 만료된 PROCESSING, 오래된 순. */
+/** 크론용: 60초 넘게 RECEIVED 이거나 점유가 만료된 PROCESSING(시도 3회 미만), 오래된 순. 시도를 다 쓴 만료 행은 FAILED 로 닫는다. */
 export async function pendingInboxIds(limit: number): Promise<string[]> {
   const now = new Date()
+  await prisma.slackEventInbox.updateMany({
+    where: { status: 'PROCESSING', leaseUntil: { lt: now }, attempts: { gte: MAX_ATTEMPTS } },
+    data: { status: 'FAILED', leaseUntil: null, error: 'attempts exhausted (lease expired)' },
+  })
   const rows = await prisma.slackEventInbox.findMany({
     where: {
+      attempts: { lt: MAX_ATTEMPTS },
       OR: [
         { status: 'RECEIVED', createdAt: { lt: new Date(now.getTime() - RECEIVED_GRACE_MS) } },
         { status: 'PROCESSING', leaseUntil: { lt: now } },
