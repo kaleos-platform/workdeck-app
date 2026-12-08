@@ -28,6 +28,12 @@ jest.mock('../slack-connect-card', () => ({
 jest.mock('../ad-credential-form', () => ({
   AdCredentialForm: ({ provider }: { provider: string }) => <p>{provider}-body</p>,
 }))
+jest.mock('@/components/inquiry/inquiry-mailbox-card', () => ({
+  ...jest.requireActual('@/components/inquiry/inquiry-mailbox-card'),
+  InquiryMailboxCard: ({ gmailResult }: { gmailResult: string | null }) => (
+    <p>gmail-body:{gmailResult ?? ''}</p>
+  ),
+}))
 jest.mock('../coupang-api-card', () => ({ CoupangApiCard: () => <p>coupang-body</p> }))
 jest.mock('../cafe24-connect-card', () => ({ Cafe24ConnectCard: () => <p>cafe24-body</p> }))
 jest.mock('../agent-toggle-card', () => ({ AgentToggleCard: () => <p>toggle-body</p> }))
@@ -38,7 +44,7 @@ jest.mock('@/components/sc/settings/osmu-connections', () => ({
   OsmuConnections: ({ only }: { only: string }) => <p>{only}-body</p>,
 }))
 
-const DECKS = ['coupang-ads', 'seller-hub', 'sales-content']
+const DECKS = ['coupang-ads', 'seller-hub', 'sales-content', 'inquiry']
 const statuses: IntegrationStatuses = {
   slack: { state: 'connected', summary: '크림드' },
   'meta-ads': { state: 'connected' },
@@ -100,6 +106,25 @@ describe('IntegrationsGrid', () => {
     query = ''
     setup()
     expect(screen.queryByRole('button', { name: '준비 중' })).toBeNull()
+  })
+
+  it('Gmail 타일은 inquiry 업무가 켜진 Space의 ADMIN에게만 보이고 팝업이 열린다', () => {
+    query = 'open=gmail&gmail=connected'
+    const { unmount } = setup()
+    expect(screen.getByRole('dialog', { name: 'Gmail' })).toBeInTheDocument()
+    expect(screen.getByText('gmail-body:connected')).toBeInTheDocument()
+    expect(replace).toHaveBeenCalledWith('/settings/integrations?open=gmail', { scroll: false })
+    unmount()
+    setup({ activeDeckIds: ['seller-hub'] })
+    expect(screen.queryByRole('heading', { name: 'Gmail' })).toBeNull()
+  })
+
+  it('MEMBER는 Gmail 타일이 없고 ?open=gmail 로 와도 안 열리며, ?gmail= 결과 문구가 위에 보인다', () => {
+    query = 'open=gmail&gmail=forbidden'
+    setup({ role: 'MEMBER' })
+    expect(screen.queryByRole('heading', { name: 'Gmail' })).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText('관리자만 메일함을 연결할 수 있습니다')).toBeInTheDocument()
   })
 
   it('타일 버튼은 open만 바꾸고 다른 query를 보존한다', () => {

@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ChevronDown, Copy, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -124,7 +123,7 @@ export function mailboxErrorText(code: string | null): string | null {
 }
 
 // ?gmail=<결과> 안내 문구
-const OUTCOME: Record<string, { ok: boolean; text: string }> = {
+export const GMAIL_OUTCOME: Record<string, { ok: boolean; text: string }> = {
   connected: { ok: true, text: 'Gmail 메일함을 연결했습니다' },
   denied: { ok: false, text: 'Gmail 연결을 취소했습니다' },
   error: { ok: false, text: 'Gmail 연결에 실패했습니다. 잠시 뒤 다시 시도해 주세요' },
@@ -139,11 +138,8 @@ export type GmailClientInfo = { clientId: string; hasSecret: boolean }
 /** 화면 이동 — jsdom 의 location 은 가로챌 수 없어 테스트에서 이 함수를 대체한다 */
 export const gmailNav = { go: (url: string) => window.location.assign(url) }
 
-/** 응대 설정 공통 탭 — 발송 메일함(고객사 Gmail) 목록·연결·해제 */
-export function InquiryMailboxCard() {
-  const router = useRouter()
-  const pathname = usePathname()
-  const params = useSearchParams()
+/** 외부 서비스 연결 화면의 Gmail 팝업 — 발송 메일함(고객사 Gmail) 목록·연결·해제. gmailResult=콜백 복귀 결과(?gmail=) */
+export function InquiryMailboxCard({ gmailResult = null }: { gmailResult?: string | null }) {
   const [mailboxes, setMailboxes] = useState<Mailbox[] | null>(null)
   const [state, setState] = useState<'ok' | 'forbidden' | 'error'>('ok')
   const [busy, setBusy] = useState<string | null>(null)
@@ -184,18 +180,11 @@ export function InquiryMailboxCard() {
     void load()
   }, [load])
 
-  // 연결 결과 토스트 — 한 번 보여 주고 주소에서 지운다
-  const outcome = params.get('gmail')
+  // 연결 결과 토스트 — 한 번 보여 준다(주소에서 지우는 일은 연결 화면이 한다)
   useEffect(() => {
-    if (!outcome) return
-    const o = OUTCOME[outcome]
+    const o = gmailResult ? GMAIL_OUTCOME[gmailResult] : null
     if (o) (o.ok ? toast.success : toast.error)(o.text)
-    const next = new URLSearchParams(params.toString())
-    next.delete('gmail')
-    const qs = next.toString()
-    router.replace(qs ? `${pathname}?${qs}` : pathname)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- outcome 이 바뀔 때만
-  }, [outcome])
+  }, [gmailResult])
 
   async function connect(key: string) {
     setBusy(key)

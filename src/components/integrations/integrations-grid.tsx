@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { GMAIL_OUTCOME, InquiryMailboxCard } from '@/components/inquiry/inquiry-mailbox-card'
 import { OsmuConnections } from '@/components/sc/settings/osmu-connections'
 import { SETTINGS_ACCOUNT_PATH } from '@/lib/deck-routes'
 import { hasRole, type Role } from '@/lib/auth/roles'
@@ -95,6 +96,7 @@ export function IntegrationsGrid({
   const [initialCafe24Result] = useState(() => searchParams.get('cafe24'))
   const [initialCafe24Mall] = useState(() => searchParams.get('mall'))
   const [initialGoogleResult] = useState(() => searchParams.get('google'))
+  const [initialGmailResult] = useState(() => searchParams.get('gmail'))
 
   const hasLegacy = searchParams.has('tab') || searchParams.has('slack')
   const urlOpen = searchParams.get('open')
@@ -122,6 +124,12 @@ export function IntegrationsGrid({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 마운트 때 한 번만
   }, [])
 
+  // 연결 결과(?gmail=)는 첫 렌더에서 읽었으니 주소에서는 지운다 — 새로고침해도 다시 안내하지 않게.
+  useEffect(() => {
+    if (initialGmailResult) replace((params) => params.delete('gmail'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 마운트 때 한 번만
+  }, [])
+
   const openDialog = (id: IntegrationId) => replace((params) => params.set('open', id))
   const closeDialog = () => {
     replace((params) => params.delete('open'))
@@ -134,8 +142,14 @@ export function IntegrationsGrid({
     if (state && state !== 'unknown') counts[state]++
   }
 
+  // Gmail 팝업을 열 수 없으면(권한 회수·업무 꺼짐) 카드의 토스트도 없으니 결과 문구를 여기서 보여 준다.
+  const gmailNotice = openable.some((s) => s.id === 'gmail')
+    ? null
+    : (GMAIL_OUTCOME[initialGmailResult ?? '']?.text ?? null)
+
   const bodies: Partial<Record<IntegrationId, ReactNode>> = {
     slack: <SlackConnectCard embedded slackStatus={initialSlackStatus} />,
+    gmail: <InquiryMailboxCard gmailResult={initialGmailResult} />,
     cafe24: (
       <Cafe24ConnectCard
         embedded
@@ -204,6 +218,11 @@ export function IntegrationsGrid({
             </span>
           )}
         </p>
+        {gmailNotice && (
+          <Alert>
+            <AlertDescription>{gmailNotice}</AlertDescription>
+          </Alert>
+        )}
         {isAdmin && attention.length > 0 && (
           <Alert>
             <AlertTitle>확인 필요 {attention.length}건</AlertTitle>
