@@ -17,6 +17,10 @@ import {
   type CombinationRow,
   type OptionAttribute,
 } from '@/components/sh/products/product-option-attributes-editor'
+import {
+  StockedOptionsWarning,
+  type StockedOptionTarget,
+} from '@/components/sh/products/stocked-options-warning'
 import { normalizeOptionAttributes } from '@/lib/sh/option-code'
 
 type Props = {
@@ -53,6 +57,7 @@ export function ProductAttributesEditor({ productId, onSaved }: Props) {
   const [combinations, setCombinations] = useState<CombinationRow[]>([])
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
+  const [stockedTargets, setStockedTargets] = useState<StockedOptionTarget[]>([])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -178,31 +183,73 @@ export function ProductAttributesEditor({ productId, onSaved }: Props) {
         }
       }
 
-      // 사라진 옵션 삭제
+      // 사라진 옵션 삭제 — 재고가 남은 옵션은 서버가 409(remaining)로 막는다. 모아서 확인받는다.
+      const stocked: StockedOptionTarget[] = []
       for (const existing of product.options) {
         const av = existing.attributeValues ?? {}
         const comb = validAttrs.map((a) => String(av[a.name] ?? ''))
-        if (!targetCombKeys.has(comb.join('|'))) {
-          await fetch(`/api/sh/products/${productId}/options/${existing.id}`, {
-            method: 'DELETE',
-          }).catch(() => null)
+        if (targetCombKeys.has(comb.join('|'))) continue
+        const res = await fetch(`/api/sh/products/${productId}/options/${existing.id}`, {
+          method: 'DELETE',
+        })
+        if (res.ok) continue
+        const data = await res.json().catch(() => ({}))
+        if (res.status === 409 && typeof data?.remaining === 'number') {
+          stocked.push({ id: existing.id, name: existing.name, totalStock: data.remaining })
+          continue
         }
+        throw new Error(data?.message ?? `「${existing.name}」 옵션 삭제 실패`)
       }
 
-      const preHad = (product.options?.length ?? 0) > 0
-      if (!preHad) {
-        toast.success(`${combinations.length}개 옵션이 생성되었습니다`)
-      } else {
-        toast.success('옵션 리스트가 동기화되었습니다')
-      }
       setConfirmOpen(false)
-      setIsEditing(false)
-      await load()
-      onSaved?.()
+      if (stocked.length > 0) {
+        // 편집 모드를 유지한 채 확인 팝업 — 결정 후 handleStockedDecision 이 마무리한다.
+        setStockedTargets(stocked)
+        return
+      }
+      const preHad = (product.options?.length ?? 0) > 0
+      await finishApply(
+        preHad ? '옵션 리스트가 동기화되었습니다' : `${combinations.length}개 옵션이 생성되었습니다`
+      )
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '동기화 실패')
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function finishApply(successMessage?: string) {
+    if (successMessage) toast.success(successMessage)
+    setIsEditing(false)
+    await load()
+    onSaved?.()
+  }
+
+  // 재고 남은 옵션 삭제 확인 결과 — 확인: 재고 0 조정 후 삭제, 취소: 해당 옵션만 보존
+  async function handleStockedDecision(confirmed: boolean) {
+    const targets = stockedTargets
+    if (targets.length === 0 || saving) return
+    if (!confirmed) {
+      setStockedTargets([])
+      toast.info(`재고가 남은 옵션 ${targets.length}개는 삭제하지 않고 보존했습니다`)
+      await finishApply()
+      return
+    }
+    setSaving(true)
+    const failed: string[] = []
+    for (const t of targets) {
+      const res = await fetch(`/api/sh/products/${productId}/options/${t.id}?zeroStock=1`, {
+        method: 'DELETE',
+      }).catch(() => null)
+      if (!res?.ok) failed.push(t.name)
+    }
+    setSaving(false)
+    setStockedTargets([])
+    if (failed.length > 0) {
+      toast.error(`옵션 ${failed.length}개 삭제 실패: ${failed.join(', ')}`)
+      await finishApply()
+    } else {
+      await finishApply(`재고를 0으로 조정하고 옵션 ${targets.length}개를 삭제했습니다`)
     }
   }
 
@@ -349,6 +396,44 @@ export function ProductAttributesEditor({ productId, onSaved }: Props) {
             <Button onClick={handleApplyOptions} disabled={saving}>
               {saving && <Loader2 className="mr-2 h-3 w-3 animate-spin" />}
               계속
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={stockedTargets.length > 0}
+        onOpenChange={(open) => {
+          if (!open) void handleStockedDecision(false)
+        }}
+      >
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-destructive" />
+              재고가 남은 옵션 삭제
+            </DialogTitle>
+            <DialogDescription>
+              속성 변경으로 사라지는 옵션 중 재고가 남은 옵션입니다. 취소하면 이 옵션들만 남기고
+              나머지 변경은 그대로 적용됩니다.
+            </DialogDescription>
+          </DialogHeader>
+          <StockedOptionsWarning options={stockedTargets} />
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => void handleStockedDecision(false)}
+              disabled={saving}
+            >
+              취소
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => void handleStockedDecision(true)}
+              disabled={saving}
+            >
+              {saving && <Loader2 className="mr-2 h-3 w-3 animate-spin" />}
+              삭제
             </Button>
           </DialogFooter>
         </DialogContent>
