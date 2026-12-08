@@ -51,6 +51,20 @@ export function canUseAgent(
   return !a.restrictMembers || a.allowedUserIds.includes(userId)
 }
 
+/** 실행 직전 재확인: 허용 목록에 있고 아직 그 Space 구성원인가. */
+export async function requesterStillAllowed(
+  a: Pick<MessengerAgent, 'restrictMembers' | 'allowedUserIds'>,
+  spaceId: string,
+  userId: string
+): Promise<boolean> {
+  if (!canUseAgent(a, userId)) return false
+  const m = await prisma.spaceMember.findUnique({
+    where: { spaceId_userId: { spaceId, userId } },
+    select: { id: true },
+  })
+  return m !== null
+}
+
 export async function loadMessengerAgents(spaceId: string): Promise<MessengerAgent[]> {
   const rows = await prisma.spaceAgent.findMany({
     where: { spaceId, status: 'ACTIVE', kind: 'agent' },

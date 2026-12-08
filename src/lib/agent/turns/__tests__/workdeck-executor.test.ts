@@ -8,8 +8,11 @@ import { runAgentLoop } from '@/lib/agent/llm/agent-loop'
 import { appendConversation, loadConversation } from '@/lib/agent/llm/conversation'
 import { checkAndIncrementUsage, recordTokens } from '@/lib/agent/llm/usage'
 import { prisma } from '@/lib/prisma'
+import { downloadSlackImage } from '../context'
 
-jest.mock('@/lib/prisma', () => ({ prisma: { slackInstallation: { findUnique: jest.fn() } } }))
+jest.mock('@/lib/prisma', () => ({
+  prisma: { slackInstallation: { findUnique: jest.fn() }, spaceMember: { findUnique: jest.fn() } },
+}))
 jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb-test' }))
 jest.mock('@/lib/agent/llm/agent-loop')
 jest.mock('@/lib/agent/llm/conversation', () => ({
@@ -17,7 +20,11 @@ jest.mock('@/lib/agent/llm/conversation', () => ({
   appendConversation: jest.fn(),
 }))
 jest.mock('@/lib/agent/llm/usage')
-jest.mock('../queue', () => ({ EXECUTOR_TIMEOUT_MS: { workdeck: 120_000 }, finishTurn: jest.fn() }))
+jest.mock('../queue', () => ({
+  EXECUTOR_TIMEOUT_MS: { workdeck: 120_000 },
+  TURN_TIMEOUT_NOTICE: '시간 초과 안내',
+  finishTurn: jest.fn(),
+}))
 jest.mock('../reply', () => ({ deliverReply: jest.fn() }))
 jest.mock('../gate', () => ({
   ...jest.requireActual('../gate'),
@@ -54,7 +61,7 @@ const turn = (untrustedContext: boolean): StartedTurn => ({
   untrustedContext,
   credentialId: 'cred1',
   credential: 'tok',
-  deadlineAt: new Date(),
+  deadlineAt: new Date(Date.now() + 150_000),
 })
 const dl = { endsAt: Date.now() + 280_000 }
 const loop = runAgentLoop as jest.Mock
@@ -62,6 +69,7 @@ const loop = runAgentLoop as jest.Mock
 beforeEach(() => {
   jest.clearAllMocks()
   ;(checkAndIncrementUsage as jest.Mock).mockResolvedValue({ allowed: true })
+  ;(prisma.spaceMember.findUnique as jest.Mock).mockResolvedValue({ id: 'sm1' })
   loop.mockResolvedValue({ text: '답변', usage: { inputTokens: 3, outputTokens: 4 }, model: 'm' })
 })
 
@@ -149,5 +157,55 @@ describe('runAndFinishTurn', () => {
     expect(loop).not.toHaveBeenCalled()
     expect((finishTurn as jest.Mock).mock.calls[0][1].ok).toBe(false)
     expect(deliverReply).toHaveBeenCalled()
+  })
+
+  const withInst = () =>
+    (prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+
+  it('M3: 요청자가 더 이상 SpaceMember 가 아니면 FAILED, 루프 미실행', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    withInst()
+    ;(prisma.spaceMember.findUnique as jest.Mock).mockResolvedValue(null)
+    await runAndFinishTurn(turn(false), dl)
+    expect(loop).not.toHaveBeenCalled()
+    expect((finishTurn as jest.Mock).mock.calls[0][1].ok).toBe(false)
+  })
+
+  it('M7: 에이전트 executor 가 작업과 다르면 FAILED, 루프 미실행', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([{ ...agent, executor: 'hermes' }])
+    withInst()
+    await runAndFinishTurn(turn(false), dl)
+    expect(loop).not.toHaveBeenCalled()
+    expect((finishTurn as jest.Mock).mock.calls[0][1].ok).toBe(false)
+  })
+
+  it('M1: 이미지 다운로드와 루프가 같은 신호(작업 기한 - 10초 이내)를 쓴다', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    withInst()
+    const t = turn(false)
+    t.deadlineAt = new Date(Date.now() + 40_000)
+    t.input.files = [{ id: 'F1', name: 'a.png', mimetype: 'image/png', size: 1, url: 'u' }]
+    ;(downloadSlackImage as jest.Mock).mockResolvedValue(null)
+    await runAndFinishTurn(t, dl)
+    const sig = loop.mock.calls[0][0].signal as AbortSignal
+    expect((downloadSlackImage as jest.Mock).mock.calls[0][2]).toBe(sig)
+    expect(sig.aborted).toBe(false)
+  })
+
+  it('M1: 남은 예산이 없으면 루프·다운로드 없이 FAILED + 시간 초과 안내', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    withInst()
+    const t = turn(false)
+    t.deadlineAt = new Date(Date.now() + 5_000)
+    await runAndFinishTurn(t, dl)
+    expect(loop).not.toHaveBeenCalled()
+    expect(finishTurn).toHaveBeenCalledWith(
+      'T1',
+      expect.objectContaining({ ok: false }),
+      '시간 초과 안내'
+    )
   })
 })

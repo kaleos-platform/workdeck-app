@@ -91,7 +91,8 @@ export function extractFiles(files: SlackFileRef[] | undefined): {
 /** Slack 파일 호스트만, 리다이렉트는 따라가지 않는다(토큰 유출 방지). 선언 size 가 아니라 실제 바이트로 제한한다. */
 export async function downloadSlackImage(
   token: string,
-  f: TurnFile
+  f: TurnFile,
+  signal?: AbortSignal
 ): Promise<{ mediaType: ImageType; bytes: Buffer } | null> {
   try {
     const url = new URL(f.url)
@@ -103,7 +104,7 @@ export async function downloadSlackImage(
       const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
         redirect: 'manual',
-        signal: ctrl.signal,
+        signal: signal ? AbortSignal.any([ctrl.signal, signal]) : ctrl.signal,
       })
       const type = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
       if (!res.ok || !res.body || !(IMAGE_TYPES as readonly string[]).includes(type)) return null

@@ -6,10 +6,15 @@ import { runAgentLoop } from '@/lib/agent/llm/agent-loop'
 import { appendConversation } from '@/lib/agent/llm/conversation'
 import { checkAndIncrementUsage, recordTokens } from '@/lib/agent/llm/usage'
 import { downloadSlackImage, formatTurnPrompt } from './context'
-import { canUseAgent, loadMessengerAgents } from './gate'
-import { EXECUTOR_TIMEOUT_MS, finishTurn, type StartedTurn } from './queue'
+import { loadMessengerAgents, requesterStillAllowed } from './gate'
+import { EXECUTOR_TIMEOUT_MS, TURN_TIMEOUT_NOTICE, finishTurn, type StartedTurn } from './queue'
 import { deliverReply } from './reply'
 import { replyTextFor, type Deadline, type ExecutorResult, type MessengerAgent } from './types'
+
+const DEADLINE_MARGIN_MS = 10_000
+/** 실행 예산: 실행기 제한과 (작업 기한 - 여유) 중 작은 쪽. 0 이하이면 시작하지 않는다. */
+const budgetMs = (t: StartedTurn) =>
+  Math.min(EXECUTOR_TIMEOUT_MS.workdeck, t.deadlineAt.getTime() - Date.now() - DEADLINE_MARGIN_MS)
 
 /**
  * 프로세스 안에서 도는 workdeck 실행기. 작업 자격(turnPrincipalOf)이 외부 실행기와 같은 규칙을 쓴다.
@@ -25,12 +30,17 @@ export async function runWorkdeckTurn(
     {}
   )
 
+  const budget = budgetMs(t)
+  if (budget <= 0) return { ok: false, error: 'deadline budget exhausted' }
+  // 이미지 다운로드와 루프가 같은 예산을 나눠 쓴다.
+  const signal = AbortSignal.timeout(budget)
+
   const usage = await checkAndIncrementUsage(t.spaceId)
   if (!usage.allowed) return { ok: true, text: usage.reason ?? '오늘 AI 응답 한도에 도달했습니다.' }
 
   const images: Array<{ mediaType: string; base64: string }> = []
   for (const f of t.input.files) {
-    const img = await downloadSlackImage(botToken, f)
+    const img = await downloadSlackImage(botToken, f, signal)
     if (img) images.push({ mediaType: img.mediaType, base64: img.bytes.toString('base64') })
   }
 
@@ -44,7 +54,7 @@ export async function runWorkdeckTurn(
       persona: agent.persona,
       model: agent.model,
       images,
-      signal: AbortSignal.timeout(EXECUTOR_TIMEOUT_MS.workdeck),
+      signal,
     })
   } catch (err) {
     return { ok: false, error: `agent loop: ${String(err)}` }
@@ -77,7 +87,15 @@ export async function runAndFinishTurn(t: StartedTurn, deadline: Deadline): Prom
   const agent = (await loadMessengerAgents(t.spaceId)).find((a) => a.id === t.agentId)
   if (!agent) return fail('agent missing or inactive')
   // 대기 중 허용 목록이 바뀌었을 수 있어 실행 시점에 다시 확인한다.
-  if (!canUseAgent(agent, t.requesterUserId)) return fail('requester no longer allowed')
+  if (agent.executor !== t.executor) return fail('executor mismatch')
+  if (!(await requesterStillAllowed(agent, t.spaceId, t.requesterUserId)))
+    return fail('requester no longer allowed')
+  if (budgetMs(t) <= 0) {
+    const r: ExecutorResult = { ok: false, error: 'deadline budget exhausted' }
+    await finishTurn(t.id, r, TURN_TIMEOUT_NOTICE)
+    await deliverReply(t.id, deadline)
+    return
+  }
   const inst = await prisma.slackInstallation.findUnique({
     where: { spaceId: t.spaceId },
     select: { botToken: true, botTokenIv: true },
