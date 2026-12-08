@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { productOptionSchema } from '@/lib/sh/schemas'
+import { lockStockLevel, setStockLevel } from '@/lib/inv/movement-processor'
+import { getTodayStrKst } from '@/lib/date-range'
 
 export async function GET(
   _req: NextRequest,
@@ -97,17 +99,20 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ productId: string; optionId: string }> }
 ) {
   const resolved = await resolveDeckContext('seller-hub', { write: true })
   if ('error' in resolved) return resolved.error
+  const spaceId = resolved.space.id
 
   const { productId, optionId } = await params
+  // 재고가 남은 옵션은 사용자가 「0으로 조정하고 삭제」를 확인했을 때만 지운다
+  const zeroStock = req.nextUrl.searchParams.get('zeroStock') === '1'
 
   // 상품이 이 Space에 속하는지 확인
   const product = await prisma.invProduct.findFirst({
-    where: { id: productId, spaceId: resolved.space.id },
+    where: { id: productId, spaceId },
     select: { id: true },
   })
   if (!product) return errorResponse('상품을 찾을 수 없습니다', 404)
@@ -119,17 +124,18 @@ export async function DELETE(
   })
   if (!existing) return errorResponse('옵션을 찾을 수 없습니다', 404)
 
-  // 재고가 남은 옵션은 삭제 금지 — soft-delete 경로로 빠지면 재고 현황·대조에서 옵션이
-  // 사라지면서 그 수량만 장부에 떠돌게 된다. 먼저 재고 조정으로 0을 만들게 한다.
+  // 재고가 남은 옵션을 그냥 지우면 soft-delete 경로에서 재고 현황·대조에서 옵션이
+  // 사라지면서 그 수량만 장부에 떠돌게 된다. 플래그가 없으면 남은 수량을 알려 UI가 확인을 받게 한다.
   const stock = await prisma.invStockLevel.aggregate({
     where: { optionId },
     _sum: { quantity: true },
   })
   const remaining = stock._sum.quantity ?? 0
-  if (remaining !== 0) {
+  if (remaining !== 0 && !zeroStock) {
     return errorResponse(
-      `재고가 ${remaining.toLocaleString('ko-KR')}개 남아 있어 삭제할 수 없습니다. 재고 조정으로 0으로 맞춘 뒤 삭제하세요`,
-      409
+      `재고가 ${remaining.toLocaleString('ko-KR')}개 남아 있습니다. 재고를 0으로 조정하고 삭제할지 확인하세요`,
+      409,
+      { remaining }
     )
   }
 
@@ -153,22 +159,55 @@ export async function DELETE(
   if (fulfillment) blockers.push('배송주문 이행 기록')
   if (reorderItem || reorderAccuracy) blockers.push('발주 계획')
 
-  if (blockers.length > 0) {
+  const result = await prisma.$transaction(async (tx) => {
+    let adjusted = false
+    if (zeroStock) {
+      // 위치별로 0을 만든다 — 합계가 0이어도 +/- 가 섞인 위치는 각각 조정.
+      // 화면 「조정」(movement-processor ADJUSTMENT)과 같은 잠금·기록 형태. 교착 방지로 위치 순 정렬.
+      const levels = await tx.invStockLevel.findMany({
+        where: { optionId, quantity: { not: 0 } },
+        select: { locationId: true },
+        orderBy: { locationId: 'asc' },
+      })
+      const movementDate = new Date(getTodayStrKst())
+      for (const { locationId } of levels) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${optionId} || ':' || ${locationId}))`
+        await lockStockLevel(tx, optionId, locationId)
+        const { before } = await setStockLevel(tx, spaceId, optionId, locationId, 0)
+        if (before === 0) continue
+        await tx.invMovement.create({
+          data: {
+            spaceId,
+            optionId,
+            locationId,
+            type: 'ADJUSTMENT',
+            quantity: -before,
+            movementDate,
+            reason: '옵션 삭제',
+          },
+        })
+        adjusted = true
+      }
+    }
+
     // 생산 차수·발주 등 연결 기록이 있는 옵션은 완전삭제 시 FK Restrict로 막힌다.
     // 대신 소프트삭제(deletedAt) 처리하여 연결 기록에는 옵션 값이 계속 표시되도록 보존한다.
+    // 재고를 0으로 조정했으면 그 기록(과 이동 이력)이 cascade로 사라지지 않게 역시 소프트삭제.
     // 목록/피커는 deletedAt: null 필터로 이 옵션을 제외한다.
-    await prisma.invProductOption.update({
-      where: { id: optionId },
-      data: { deletedAt: new Date() },
-    })
-    return NextResponse.json({ ok: true, softDeleted: true })
-  }
+    if (blockers.length > 0 || adjusted) {
+      await tx.invProductOption.update({
+        where: { id: optionId },
+        data: { deletedAt: new Date() },
+      })
+      return 'soft' as const
+    }
 
-  // 연결 기록 없음 — 완전삭제 (ChannelProductAliasFulfillment 먼저 삭제)
-  await prisma.$transaction([
-    prisma.channelProductAliasFulfillment.deleteMany({ where: { optionId } }),
-    prisma.invProductOption.delete({ where: { id: optionId } }),
-  ])
+    // 연결 기록 없음 — 완전삭제 (ChannelProductAliasFulfillment 먼저 삭제)
+    await tx.channelProductAliasFulfillment.deleteMany({ where: { optionId } })
+    await tx.invProductOption.delete({ where: { id: optionId } })
+    return 'hard' as const
+  })
 
+  if (result === 'soft') return NextResponse.json({ ok: true, softDeleted: true })
   return new NextResponse(null, { status: 204 })
 }
