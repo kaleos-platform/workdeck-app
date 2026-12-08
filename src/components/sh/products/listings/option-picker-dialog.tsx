@@ -300,12 +300,13 @@ export function OptionPickerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[80vh] max-w-2xl">
+      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col">
         <DialogHeader>
           <DialogTitle>{titleText}</DialogTitle>
           <DialogDescription>{descText}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
+        {/* 키워드·안내가 길어져도 목록만 줄어들고 하단 버튼은 팝업 안에 남게 */}
+        <div className="flex min-h-0 flex-1 flex-col gap-3">
           {(contextValue || secondaryContextValue) && (
             <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm">
               {contextValue && (
@@ -412,7 +413,7 @@ export function OptionPickerDialog({
             </div>
           )}
 
-          <div className="max-h-[50vh] overflow-y-auto rounded-md border">
+          <div className="min-h-[160px] flex-1 overflow-y-auto rounded-md border">
             {loading && page === 1 ? (
               <div className="p-8 text-center text-sm text-muted-foreground">검색 중...</div>
             ) : showProductStep ? (
