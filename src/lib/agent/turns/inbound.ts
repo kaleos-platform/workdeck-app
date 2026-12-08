@@ -43,6 +43,15 @@ function stripMention(text: string, botUserId: string): string {
     .trim()
 }
 
+// 안내·내장 봇 답글은 최선 노력이다: 게시 뒤 실패(타임아웃·5xx)로 수신함이 재시도하면 중복 게시되므로 삼킨다.
+async function bestEffort(label: string, fn: () => Promise<unknown>): Promise<void> {
+  try {
+    await fn()
+  } catch (e) {
+    console.error(`[messenger] ${label} 게시 실패(무시):`, e)
+  }
+}
+
 export async function handleInbound(
   ev: InboundEvent,
   deadline: Deadline
@@ -55,12 +64,13 @@ export async function handleInbound(
   if (route.status === 'not_installed') return 'ignored'
   if (route.status === 'unmapped') {
     if (!isMention) return 'ignored'
-    const hintToken = decryptBotToken(route.botToken, route.botTokenIv)
-    await postMessage(hintToken, {
-      channel: ev.channel,
-      text: UNMAPPED_CHANNEL_HINT,
-      thread_ts: threadTs,
-    })
+    await bestEffort('미등록 채널 안내', () =>
+      postMessage(decryptBotToken(route.botToken, route.botTokenIv), {
+        channel: ev.channel,
+        text: UNMAPPED_CHANNEL_HINT,
+        thread_ts: threadTs,
+      })
+    )
     return 'handled'
   }
   const installation = route.installation
@@ -78,8 +88,16 @@ export async function handleInbound(
   if (sel.kind === 'ignore') return 'ignored'
 
   const getBotToken = () => decryptBotToken(installation.botToken, installation.botTokenIv)
-  const notice = (text: string) =>
-    postGateNotice({ botToken: getBotToken(), channel: ev.channel, user: ev.user, threadTs, text })
+  const notice = (label: string, text: string) =>
+    bestEffort(label, () =>
+      postGateNotice({
+        botToken: getBotToken(),
+        channel: ev.channel,
+        user: ev.user,
+        threadTs,
+        text,
+      })
+    )
 
   // 4. Slack 사용자 → 워크덱 구성원
   const member = await resolveSlackMember({
@@ -89,7 +107,9 @@ export async function handleInbound(
     getBotToken,
   })
   if (!member) {
-    await notice(NOT_LINKED)
+    // 호출어만 부른 일반 메시지는 조용히 넘긴다(멘션일 때만 안내).
+    if (!isMention) return 'ignored'
+    await notice('미연결 안내', NOT_LINKED)
     return 'handled'
   }
 
@@ -103,14 +123,17 @@ export async function handleInbound(
       threadTs,
       text: cleanText,
     })
-    await postMessage(getBotToken(), { channel: ev.channel, text, thread_ts: threadTs })
+    await bestEffort('내장 봇 답글', () =>
+      postMessage(getBotToken(), { channel: ev.channel, text, thread_ts: threadTs })
+    )
     return 'handled'
   }
 
   // 6. 사용 권한
   const agent = sel.agent
   if (!canUseAgent(agent, member.userId)) {
-    await notice(NOT_ALLOWED)
+    if (!isMention) return 'ignored'
+    await notice('권한 없음 안내', NOT_ALLOWED)
     return 'handled'
   }
 

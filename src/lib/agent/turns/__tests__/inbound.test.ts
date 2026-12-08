@@ -100,9 +100,9 @@ describe('handleInbound', () => {
     )
   })
 
-  it('사용 권한이 없으면 NOT_ALLOWED', async () => {
+  it('사용 권한이 없으면 NOT_ALLOWED (멘션)', async () => {
     ;(loadMessengerAgents as jest.Mock).mockResolvedValue([{ ...agent, restrictMembers: true }])
-    await handleInbound(ev(), dl)
+    await handleInbound(ev({ kind: 'mention', text: '<@UBOT> 에밀리' }), dl)
     expect(postGateNotice).toHaveBeenCalledWith(expect.objectContaining({ text: NOT_ALLOWED }))
     expect(createTurn).not.toHaveBeenCalled()
   })
@@ -163,5 +163,41 @@ describe('handleInbound', () => {
     await handleInbound(ev(), dl)
     expect(createTurn).toHaveBeenCalled()
     expect(drainThread).not.toHaveBeenCalled()
+  })
+
+  it('M5: 호출어만 부른 message — 미연결/권한 없음은 안내 없이 ignored', async () => {
+    ;(resolveSlackMember as jest.Mock).mockResolvedValueOnce(null)
+    expect(await handleInbound(ev(), dl)).toBe('ignored')
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([{ ...agent, restrictMembers: true }])
+    expect(await handleInbound(ev(), dl)).toBe('ignored')
+    expect(postGateNotice).not.toHaveBeenCalled()
+    expect(createTurn).not.toHaveBeenCalled()
+  })
+
+  it('M4: 안내·내장 봇 답글·미등록 채널 힌트 게시 에러는 삼킨다(수신함 재시도 중복 방지)', async () => {
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {})
+    ;(postGateNotice as jest.Mock).mockRejectedValue(new Error('slack 5xx'))
+    ;(resolveSlackMember as jest.Mock).mockResolvedValueOnce(null)
+    await expect(handleInbound(ev({ kind: 'mention', text: '<@UBOT> x' }), dl)).resolves.toBe(
+      'handled'
+    )
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([{ ...agent, restrictMembers: true }])
+    await expect(handleInbound(ev({ kind: 'mention', text: '<@UBOT> 에밀리' }), dl)).resolves.toBe(
+      'handled'
+    )
+    ;(postMessage as jest.Mock).mockRejectedValue(new Error('timeout'))
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    await expect(handleInbound(ev({ kind: 'mention', text: '<@UBOT> 도움' }), dl)).resolves.toBe(
+      'handled'
+    )
+    ;(resolveEventSpace as jest.Mock).mockResolvedValue({
+      status: 'unmapped',
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    await expect(handleInbound(ev({ kind: 'mention', text: '<@UBOT> x' }), dl)).resolves.toBe(
+      'handled'
+    )
+    err.mockRestore()
   })
 })
