@@ -71,16 +71,22 @@ export async function POST(req: NextRequest) {
   }
 
   let kind: InboundEvent['kind']
-  if (ev.type === 'app_mention') {
-    kind = 'mention'
-  } else if (
-    ev.type === 'message' &&
-    (ev.subtype === undefined || ev.subtype === 'file_share') &&
-    (await hasCallWordCandidate(teamId, ev.text ?? ''))
-  ) {
-    kind = 'message'
-  } else {
-    return NextResponse.json({ ok: true })
+  try {
+    if (ev.type === 'app_mention') {
+      kind = 'mention'
+    } else if (
+      ev.type === 'message' &&
+      (ev.subtype === undefined || ev.subtype === 'file_share') &&
+      (await hasCallWordCandidate(teamId, ev.text ?? ''))
+    ) {
+      kind = 'message'
+    } else {
+      return NextResponse.json({ ok: true })
+    }
+  } catch (err) {
+    // 후보 조회 실패도 기록 실패와 같이 500 으로 Slack 재시도를 유도한다(이벤트 유실 방지).
+    console.error('[slack] 호출어 후보 조회 실패:', err)
+    return NextResponse.json({ ok: false }, { status: 500 })
   }
 
   try {

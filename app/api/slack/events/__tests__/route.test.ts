@@ -92,4 +92,11 @@ describe('POST /api/slack/events', () => {
     await POST(req(msg, { 'x-slack-retry-num': '1' }))
     expect(afterMock).toHaveBeenCalledTimes(1)
   })
+
+  it('호출어 후보 조회 DB 예외 → 500 (Slack 재시도 유도)', async () => {
+    candidate.mockRejectedValue(new Error('db down'))
+    const res = await POST(req(msg))
+    expect(res.status).toBe(500)
+    expect(record).not.toHaveBeenCalled()
+  })
 })

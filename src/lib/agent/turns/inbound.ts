@@ -172,6 +172,7 @@ export async function handleInbound(
     await drainThread({ spaceId, channelId: ev.channel, threadTs }, deadline, (t) =>
       runAndFinishTurn(t, deadline)
     )
+    // 안전망: drain 이 마감으로 멈췄거나 이 작업을 건너뛴 경우에도 답글이 PENDING 이면 게시를 시도한다(멱등).
     await deliverReply(turn.id, deadline)
   }
   return 'handled'

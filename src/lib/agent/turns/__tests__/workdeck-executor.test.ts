@@ -5,7 +5,7 @@ import { finishTurn } from '../queue'
 import { deliverReply } from '../reply'
 import { loadMessengerAgents } from '../gate'
 import { runAgentLoop } from '@/lib/agent/llm/agent-loop'
-import { appendConversation } from '@/lib/agent/llm/conversation'
+import { appendConversation, loadConversation } from '@/lib/agent/llm/conversation'
 import { checkAndIncrementUsage, recordTokens } from '@/lib/agent/llm/usage'
 import { prisma } from '@/lib/prisma'
 
@@ -19,7 +19,10 @@ jest.mock('@/lib/agent/llm/conversation', () => ({
 jest.mock('@/lib/agent/llm/usage')
 jest.mock('../queue', () => ({ EXECUTOR_TIMEOUT_MS: { workdeck: 120_000 }, finishTurn: jest.fn() }))
 jest.mock('../reply', () => ({ deliverReply: jest.fn() }))
-jest.mock('../gate', () => ({ loadMessengerAgents: jest.fn() }))
+jest.mock('../gate', () => ({
+  ...jest.requireActual('../gate'),
+  loadMessengerAgents: jest.fn(),
+}))
 jest.mock('../context', () => ({
   downloadSlackImage: jest.fn(),
   formatTurnPrompt: (i: { text: string }) => i.text,
@@ -101,7 +104,34 @@ describe('runWorkdeckTurn', () => {
   })
 })
 
+describe('runWorkdeckTurn 맥락', () => {
+  it.each(['none', 'thread'] as const)(
+    'historySource=%s → loadConversation 미호출, loop history=[]',
+    async (src) => {
+      const t = turn(false)
+      t.input.historySource = src
+      await runWorkdeckTurn(t, agent, 'xoxb')
+      expect(loadConversation).not.toHaveBeenCalled()
+      expect(loop.mock.calls[0][0].history).toEqual([])
+    }
+  )
+})
+
 describe('runAndFinishTurn', () => {
+  it('실행 시점에 허용 목록에서 빠진 요청자 → FAILED, 루프 미실행', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([
+      { ...agent, restrictMembers: true, allowedUserIds: [] },
+    ])
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    await runAndFinishTurn(turn(false), dl)
+    expect(loop).not.toHaveBeenCalled()
+    expect((finishTurn as jest.Mock).mock.calls[0][1].ok).toBe(false)
+    expect(deliverReply).toHaveBeenCalled()
+  })
+
   it('작업의 agentId 로 에이전트를 찾아 실행·기록·게시', async () => {
     ;(loadMessengerAgents as jest.Mock).mockResolvedValue([{ ...agent, id: 'other' }, agent])
     ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({

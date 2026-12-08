@@ -3,10 +3,10 @@ import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { buildToolContext } from '@/lib/agent/tools/run-tool'
 import { turnPrincipalOf } from '@/lib/agent/identity/turn-credential'
 import { runAgentLoop } from '@/lib/agent/llm/agent-loop'
-import { appendConversation, loadConversation } from '@/lib/agent/llm/conversation'
+import { appendConversation } from '@/lib/agent/llm/conversation'
 import { checkAndIncrementUsage, recordTokens } from '@/lib/agent/llm/usage'
 import { downloadSlackImage, formatTurnPrompt } from './context'
-import { loadMessengerAgents } from './gate'
+import { canUseAgent, loadMessengerAgents } from './gate'
 import { EXECUTOR_TIMEOUT_MS, finishTurn, type StartedTurn } from './queue'
 import { deliverReply } from './reply'
 import { replyTextFor, type Deadline, type ExecutorResult, type MessengerAgent } from './types'
@@ -34,18 +34,13 @@ export async function runWorkdeckTurn(
     if (img) images.push({ mediaType: img.mediaType, base64: img.bytes.toString('base64') })
   }
 
-  // 저장 대화로 대체된 경우(historySource=stored)는 프롬프트에 이미 들어 있어 따로 싣지 않는다.
-  const history =
-    t.input.historySource === 'stored'
-      ? []
-      : await loadConversation(t.spaceId, t.channelId, t.threadTs, agent.id)
-
   let result
   try {
     result = await runAgentLoop({
       ctx,
       userText: formatTurnPrompt(t.input),
-      history,
+      // 모델이 보는 맥락은 신뢰 판정을 거친 t.input 뿐이다(스레드·요청자 전체 대화를 따로 싣지 않는다).
+      history: [],
       persona: agent.persona,
       model: agent.model,
       images,
@@ -81,6 +76,8 @@ export async function runAndFinishTurn(t: StartedTurn, deadline: Deadline): Prom
   }
   const agent = (await loadMessengerAgents(t.spaceId)).find((a) => a.id === t.agentId)
   if (!agent) return fail('agent missing or inactive')
+  // 대기 중 허용 목록이 바뀌었을 수 있어 실행 시점에 다시 확인한다.
+  if (!canUseAgent(agent, t.requesterUserId)) return fail('requester no longer allowed')
   const inst = await prisma.slackInstallation.findUnique({
     where: { spaceId: t.spaceId },
     select: { botToken: true, botTokenIv: true },
