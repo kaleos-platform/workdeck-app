@@ -17,6 +17,7 @@ export type FindResult =
   | { kind: 'found'; ts: string }
   | { kind: 'not_found' }
   | { kind: 'unsearchable' }
+  | { kind: 'deadline' }
 
 export const hasCustomizeScope = (scope: string | null) =>
   (scope ?? '').split(',').some((s) => s.trim() === 'chat:write.customize')
@@ -48,11 +49,13 @@ export async function findPostedReply(
   token: string,
   channel: string,
   threadTs: string,
-  turnId: string
+  turnId: string,
+  deadline?: Deadline
 ): Promise<FindResult> {
   try {
     let cursor: string | undefined
     for (let page = 0; page < MAX_FIND_PAGES; page++) {
+      if (deadline && remainingMs(deadline) < CALL_NEEDS_MS) return { kind: 'deadline' }
       const res = await slackGet(token, 'conversations.replies', {
         channel,
         ts: threadTs,
@@ -69,7 +72,7 @@ export async function findPostedReply(
       }
       cursor =
         (res.response_metadata as { next_cursor?: string } | undefined)?.next_cursor || undefined
-      if (!cursor) return { kind: 'not_found' }
+      if (!cursor) return res.has_more === true ? { kind: 'unsearchable' } : { kind: 'not_found' }
     }
     return { kind: 'unsearchable' }
   } catch {
@@ -87,7 +90,7 @@ export function buildPostBody(
   return {
     channel: turn.channelId,
     thread_ts: turn.threadTs,
-    text: text.slice(0, MAX_TEXT),
+    text: Array.from(text).slice(0, MAX_TEXT).join(''),
     metadata: { event_type: EVENT_TYPE, event_payload: { turn_id: turn.id } },
     ...(customize
       ? { username: agent.name, ...(agent.iconUrl ? { icon_url: agent.iconUrl } : {}) }
@@ -112,7 +115,6 @@ async function post(token: string, body: Record<string, unknown>): Promise<PostO
  * 다시 보내기 전에 메타데이터 turn_id 로 찾아본다.
  */
 export async function deliverReply(turnId: string, deadline: Deadline): Promise<DeliverResult> {
-  if (remainingMs(deadline) < CALL_NEEDS_MS) return 'retry'
   const turn = await prisma.agentTurn.findUnique({
     where: { id: turnId },
     include: { agent: { select: { name: true, iconUrl: true } } },
@@ -125,22 +127,26 @@ export async function deliverReply(turnId: string, deadline: Deadline): Promise<
     prev === 'UNKNOWN' ||
     (prev === 'POSTING' && turn.replyLeaseUntil !== null && turn.replyLeaseUntil < now)
   if (!claimable) return 'skipped'
+  if (remainingMs(deadline) < CALL_NEEDS_MS) return 'retry'
 
   // 점유: 읽은 상태·점유 시각이 그대로일 때만(동시 호출 중 하나만 성공)
+  const myLease = new Date(now.getTime() + LEASE_MS)
   const claimed = await prisma.agentTurn.updateMany({
     where: { id: turnId, replyStatus: prev, replyLeaseUntil: turn.replyLeaseUntil },
-    data: {
-      replyStatus: 'POSTING',
-      replyLeaseUntil: new Date(now.getTime() + LEASE_MS),
-      replyAttempts: { increment: 1 },
-    },
+    data: { replyStatus: 'POSTING', replyLeaseUntil: myLease, replyAttempts: { increment: 1 } },
   })
   if (claimed.count === 0) return 'skipped'
-  const attempts = turn.replyAttempts + 1
+  // 점유를 이긴 쪽만 여기 오므로 이 재조회는 자기 증가분을 포함한다(처음 읽은 값은 낡을 수 있다).
+  const attempts =
+    (await prisma.agentTurn.findUnique({ where: { id: turnId }, select: { replyAttempts: true } }))
+      ?.replyAttempts ?? turn.replyAttempts + 1
+  // 마감·점유 만료 중 빠른 쪽까지만 Slack 호출을 시작한다.
+  const budget: Deadline = { endsAt: Math.min(deadline.endsAt, myLease.getTime()) }
 
+  // 모든 전이는 자기 점유(myLease)일 때만 적용된다 — 점유가 넘어갔으면 count 0 으로 아무것도 안 바꾼다.
   const release = async (): Promise<DeliverResult> => {
     await prisma.agentTurn.updateMany({
-      where: { id: turnId, replyStatus: 'POSTING' },
+      where: { id: turnId, replyStatus: 'POSTING', replyLeaseUntil: myLease },
       data: {
         replyStatus: prev,
         replyLeaseUntil: turn.replyLeaseUntil,
@@ -151,7 +157,7 @@ export async function deliverReply(turnId: string, deadline: Deadline): Promise<
   }
   const finish = (from: string, data: Record<string, unknown>) =>
     prisma.agentTurn.updateMany({
-      where: { id: turnId, replyStatus: from },
+      where: { id: turnId, replyStatus: from, replyLeaseUntil: myLease },
       data: { replyLeaseUntil: null, ...data },
     })
 
@@ -170,20 +176,27 @@ export async function deliverReply(turnId: string, deadline: Deadline): Promise<
 
   let from = 'POSTING'
   if (prev === 'UNKNOWN' || prev === 'POSTING') {
-    const found = await findPostedReply(token, turn.channelId, turn.threadTs, turn.id)
+    const found = await findPostedReply(token, turn.channelId, turn.threadTs, turn.id, budget)
+    if (found.kind === 'deadline') return release()
     if (found.kind === 'found') {
       await finish('POSTING', { replyStatus: 'POSTED', replyTs: found.ts })
       return 'posted'
     }
     if (found.kind === 'unsearchable') {
+      // 게시할 시간이 없으면 사람에게 넘기지 말고 다음 tick 에 다시 찾는다.
+      if (remainingMs(budget) < CALL_NEEDS_MS) return release()
       // 먼저 커밋한 점유자만 1회 더 게시한다. NEEDS_REVIEW 는 점유·크론 대상이 아니라 중단돼도 재게시는 없다.
-      const moved = await finish('POSTING', { replyStatus: 'NEEDS_REVIEW' })
+      // 점유 시각은 유지해 이후 전이도 같은 점유자만 적용한다.
+      const moved = await prisma.agentTurn.updateMany({
+        where: { id: turnId, replyStatus: 'POSTING', replyLeaseUntil: myLease },
+        data: { replyStatus: 'NEEDS_REVIEW' },
+      })
       if (moved.count === 0) return 'skipped'
       from = 'NEEDS_REVIEW'
     }
   }
 
-  if (remainingMs(deadline) < CALL_NEEDS_MS) return from === 'POSTING' ? release() : 'needs_review'
+  if (remainingMs(budget) < CALL_NEEDS_MS) return from === 'POSTING' ? release() : 'needs_review'
 
   const customize = hasCustomizeScope(install!.scope)
   let out = await post(token, buildPostBody(turn, turn.agent, customize))
@@ -191,7 +204,7 @@ export async function deliverReply(turnId: string, deadline: Deadline): Promise<
     out.kind === 'definite' &&
     out.error === 'missing_scope' &&
     customize &&
-    remainingMs(deadline) >= CALL_NEEDS_MS
+    remainingMs(budget) >= CALL_NEEDS_MS
   ) {
     out = await post(token, buildPostBody(turn, turn.agent, false))
   }

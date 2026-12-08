@@ -204,4 +204,50 @@ d('deliverReply (실 DB)', () => {
     expect(api).not.toHaveBeenCalled()
     expect(await row(id)).toMatchObject({ replyStatus: 'PENDING', replyAttempts: 0 })
   })
+
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+  it('검색 중 마감이 가까워지면 deadline → 상태·시도 복원, 게시 없음', async () => {
+    const id = await mk('UNKNOWN', { replyAttempts: 1 })
+    get.mockImplementation(async () => {
+      await sleep(1500)
+      return { ok: true, messages: [], response_metadata: { next_cursor: 'more' } }
+    })
+    expect(await deliverReply(id, { endsAt: Date.now() + 7000 })).toBe('retry')
+    expect(await row(id)).toMatchObject({ replyStatus: 'UNKNOWN', replyAttempts: 1 })
+    expect(api).not.toHaveBeenCalled()
+  })
+
+  it('unsearchable 이어도 마감이 부족하면 NEEDS_REVIEW 로 넘기지 않고 복원', async () => {
+    const id = await mk('UNKNOWN')
+    get.mockImplementation(async () => {
+      await sleep(1500)
+      return { ok: false, error: 'missing_scope' }
+    })
+    expect(await deliverReply(id, { endsAt: Date.now() + 7000 })).toBe('retry')
+    expect((await row(id)).replyStatus).toBe('UNKNOWN')
+    expect(api).not.toHaveBeenCalled()
+  })
+
+  it('점유를 잃은 뒤(다른 점유자) 응답이 와도 덮어쓰지 않는다', async () => {
+    const id = await mk('PENDING')
+    let resolve!: (v: unknown) => void
+    api.mockImplementationOnce(() => new Promise((r) => (resolve = r)))
+    const p = deliverReply(id, dl())
+    await sleep(300)
+    const other = new Date(Date.now() + 120_000)
+    await prisma.agentTurn.update({ where: { id }, data: { replyLeaseUntil: other } })
+    resolve({ ok: true, ts: '4.4' })
+    await p
+    expect(await row(id)).toMatchObject({
+      replyStatus: 'POSTING',
+      replyTs: null,
+      replyLeaseUntil: other,
+    })
+  })
+
+  it('이미 POSTED 이고 마감이 가까워도 skipped', async () => {
+    const id = await mk('POSTED', { replyTs: '1.1' })
+    expect(await deliverReply(id, { endsAt: Date.now() + 100 })).toBe('skipped')
+  })
 })

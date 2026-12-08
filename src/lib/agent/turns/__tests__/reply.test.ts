@@ -63,6 +63,19 @@ describe('findPostedReply', () => {
   })
 })
 
+describe('findPostedReply 추가', () => {
+  it('next_cursor 없이 has_more true → unsearchable', async () => {
+    get.mockResolvedValue({ ok: true, messages: [], has_more: true })
+    expect(await findPostedReply('t', 'C', '1.0', 'T1')).toEqual({ kind: 'unsearchable' })
+  })
+  it('마감이 가까우면 호출 없이 deadline', async () => {
+    expect(await findPostedReply('t', 'C', '1.0', 'T1', { endsAt: Date.now() + 100 })).toEqual({
+      kind: 'deadline',
+    })
+    expect(get).not.toHaveBeenCalled()
+  })
+})
+
 describe('buildPostBody', () => {
   const t = { id: 'T1', channelId: 'C', threadTs: '1.0', replyText: 'hi <!channel> there' }
   it('customize 있으면 username·icon_url·metadata, <!channel> 제거', () => {
@@ -86,5 +99,14 @@ describe('buildPostBody', () => {
     expect(b.text.length).toBeLessThanOrEqual(39000)
     expect(b).not.toHaveProperty('username')
     expect(b.metadata).toBeDefined()
+  })
+})
+
+describe('buildPostBody 코드포인트', () => {
+  it('39,000 경계에서 서로게이트 쌍을 자르지 않는다', () => {
+    const t = { id: 'T', channelId: 'C', threadTs: '1.0', replyText: '😀'.repeat(40000) }
+    const b = buildPostBody(t, { name: 'a', iconUrl: null }, true)
+    expect(Array.from(b.text)).toHaveLength(39000)
+    expect(b.text).not.toMatch(/[\uD800-\uDBFF]$/)
   })
 })
