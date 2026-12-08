@@ -13,10 +13,10 @@ Slack 에서 호출어로 SpaceAgent 를 부르는 기능이다. 설계는 `docs
 4. 신뢰 판정(`context.ts`). 아래는 모두 untrusted 다.
    - 요청자가 아닌 메시지가 하나라도 있다. 에이전트 자신의 이전 답장도 포함한다.
    - 첨부가 있다.
-   - 스레드 이력을 읽지 못했다(권한·타임아웃·쪽수 초과).
+   - 스레드 이력을 읽지 못했다(권한·타임아웃·쪽수 초과). 재설치 전처럼 스레드 이력을 읽을 수 없으면 저장된 대화를 대신 넘기고(`historySource=stored`), 이 작업은 untrusted 다.
    - untrusted 이면 쓰기는 모두 승인 대기열로 가고, `secret:*`·`slack_post`·`directWrite` 도구는 막힌다.
    - 최상위 호출은 채널 이력을 넘기지 않는다. 첨부가 없으면 trusted 다.
-5. 실행기가 답을 만든다. 실행기가 보는 맥락은 신뢰 판정을 거친 이번 턴 입력뿐이다. 저장된 대화는 쓰지 않는다.
+5. 실행기가 답을 만든다. 실행기가 보는 맥락은 신뢰 판정을 거친 이번 턴 입력뿐이다. 저장된 대화는 이력을 읽을 수 없을 때 그 입력에 담겨 들어오는 것만 쓰고, 실행기가 따로 불러오지 않는다.
    - `executor=workdeck`: 서버가 직접 모델을 부른다(120초 제한).
    - `executor=hermes`: 큐에 두고 연결기가 `app/api/agent-turns/claim` 으로 가져간다. 결과는 `[turnId]/result`, 이미지는 `[turnId]/files/[fileId]` 로 주고받는다(20분 제한).
 6. 답장은 outbox 로 게시한다. `replyStatus`:
@@ -50,6 +50,21 @@ SELECT "spaceId", scope FROM "SlackInstallation";
 - 호출어로 부를 수 있다. 멘션이 없어도 된다.
 - 재설치 전에는 답장에 `[이름]` 접두사가 붙고, 스레드 이력·이미지는 넘기지 않는다.
 - 다른 사람 글이나 첨부가 섞인 요청의 쓰기는 항상 승인을 거친다.
+- 내장 봇도 이제 Slack 계정이 워크덱 계정에 연결된 사람만 쓸 수 있다.
+- `SpaceAgentSetting.isActive` 는 내장 봇만 켜고 끈다. 메신저 에이전트는 `SpaceAgent.status` 로만 게이트한다.
+- 라틴 문자 호출어는 접두 일치다(예: `max` 가 `maximum` 에도 걸린다). 호출어는 한글을 권장한다.
+- 호출어만 부른 일반 메시지(멘션 없음)에서 미연결·권한 없음이면 안내 없이 무시한다. 멘션이면 안내한다.
+- 설정 화면에서는 Hermes 연결기 설치 전까지 실행기로 `hermes` 를 고를 수 없다(서버는 runbook 용으로 받는다).
+
+## 롤백 경고
+
+이 릴리스를 되돌리기 전에 에이전트에 묶인 WorkerToken 을 모두 폐기한다. 이전 코드는 이 토큰을 Space 공용 worker 토큰으로 취급해 권한이 넓어진다.
+
+```sql
+UPDATE "WorkerToken" SET "revokedAt" = now() WHERE "agentId" IS NOT NULL AND "revokedAt" IS NULL;
+```
+
+Task 8(연결기) 전에는 에이전트 토큰을 발급하지 않는다.
 
 ## 4. Hermes 설정·연결기 설치
 
@@ -78,6 +93,11 @@ npx tsx scripts/security/worker-token.ts issue --space <spaceId> --name <이름>
 
 - 중계를 internal 서브넷의 인터페이스 주소 하나에만 바인드한다. 호스트 포트는 없다. 주소가 없으면 시작하지 않고 `0.0.0.0` 은 거부한다.
 - 분기 A 가 안 되거나 다른 컨테이너가 닿으면 이쪽으로 간다.
+
+연결기 계약(claim 응답):
+
+- 응답에 `untrustedContext: boolean` 이 있다. 연결기는 `true` 인 작업을 Hermes 기본 도구(터미널·파일·웹 등) 없이 실행해야 한다(MUST). Workdeck MCP 도구만 쓴다.
+- `sessionKey` 는 `wd:<agentId>:<channelId>:<threadTs>:<u|t>` 다. 마지막 `u`(untrusted)·`t`(trusted)로 세션이 갈려, trusted 작업이 untrusted Hermes 세션을 이어받지 않는다.
 
 연결기는 에이전트당 작업 하나씩 직렬로 처리한다. 같은 Hermes 의 다른 api_server 클라이언트가 활성 작업 중에 `workdeck_turn` 을 부르면 그 작업의 자격을 쓰게 된다. 그래서 api_server 를 전용으로 둔다.
 
