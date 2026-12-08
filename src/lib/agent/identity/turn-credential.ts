@@ -121,10 +121,8 @@ export async function revokeTurnCredential(
   turnId: string,
   tx?: Prisma.TransactionClient
 ): Promise<void> {
-  // 유니언 (tx ?? prisma) 는 TS2321(타입 비교 스택 초과)을 낸다 — 한 타입으로 좁힌다.
-  const db: Prisma.TransactionClient = tx ?? prisma
-  await db.agentTurnCredential.updateMany({
-    where: { turnId, revokedAt: null },
-    data: { revokedAt: new Date() },
-  })
+  // PrismaClient 와 TransactionClient 를 섞으면(유니언·대입) TS2321(타입 비교 스택 초과)이 난다 — 분기로 나눈다.
+  const args = { where: { turnId, revokedAt: null }, data: { revokedAt: new Date() } }
+  if (tx) await tx.agentTurnCredential.updateMany(args)
+  else await prisma.agentTurnCredential.updateMany(args)
 }
