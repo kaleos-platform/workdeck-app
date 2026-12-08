@@ -104,12 +104,19 @@ export function AgentMessengerSettings({
               </SelectTrigger>
               <SelectContent>
                 {Object.entries(EXECUTOR_LABEL).map(([v, l]) => (
-                  <SelectItem key={v} value={v}>
+                  <SelectItem
+                    key={v}
+                    value={v}
+                    disabled={v === 'hermes' && agent.executor !== 'hermes'}
+                  >
                     {l}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            <p className="text-xs text-muted-foreground">
+              Hermes 연결기 설치 후 사용할 수 있습니다
+            </p>
             {hermes && (
               <p className="text-xs text-muted-foreground">
                 Hermes 설정 사용 — 페르소나와 모델은 Hermes 에서 정합니다.

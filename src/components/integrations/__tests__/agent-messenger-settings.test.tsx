@@ -76,11 +76,23 @@ it('탈퇴한 구성원 id 는 허용 목록에서 빼고 보낸다(저장이 40
   expect(onSave).toHaveBeenCalledWith({ restrictMembers: true, allowedUserIds: ['u1', 'u2'] })
 })
 
-it('hermes 로 바꿔 저장하면 페르소나·모델은 body 에서 뺀다', () => {
-  const onSave = setup({ persona: '옛 페르소나', model: 'claude-sonnet-4-5' })
-  fireEvent.change(screen.getByLabelText('페르소나'), { target: { value: '바꾼 값' } })
+const NOTICE = 'Hermes 연결기 설치 후 사용할 수 있습니다'
+
+it('I3: workdeck 에이전트는 Hermes 를 고를 수 없고 안내가 보인다', () => {
+  const onSave = setup({ persona: '옛 페르소나' })
+  expect(screen.getByText(NOTICE)).toBeInTheDocument()
   fireEvent.click(screen.getByRole('combobox', { name: '실행기' }))
-  fireEvent.click(screen.getByRole('option', { name: 'Hermes' }))
+  const opt = screen.getByRole('option', { name: 'Hermes' })
+  expect(opt).toHaveAttribute('aria-disabled', 'true')
+  fireEvent.click(opt)
+  fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' })
+  fireEvent.change(screen.getByLabelText('페르소나'), { target: { value: '바꾼 값' } })
   fireEvent.click(screen.getByRole('button', { name: '저장' }))
-  expect(onSave).toHaveBeenCalledWith({ executor: 'hermes' })
+  expect(onSave).toHaveBeenCalledWith({ persona: '바꾼 값' })
+})
+
+it('I3: 이미 hermes 인 에이전트는 선택된 채 같은 안내를 보여 준다', () => {
+  setup({ executor: 'hermes' })
+  expect(screen.getByText(NOTICE)).toBeInTheDocument()
+  expect(screen.getByRole('combobox', { name: '실행기' })).toHaveTextContent('Hermes')
 })
