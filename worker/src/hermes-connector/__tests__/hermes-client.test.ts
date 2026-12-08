@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { createHermesClient, HermesUnreachableError } from '../hermes-client'
+import { createHermesClient, HermesRejectedError, HermesUnreachableError } from '../hermes-client'
 
 const mk = (impl: (url: string, init: RequestInit) => Promise<Response>) => {
   const calls: Array<{ url: string; init: RequestInit }> = []
@@ -82,9 +82,37 @@ describe('hermes-client', () => {
     })
     await expect(down.client.status('r')).rejects.toBeInstanceOf(HermesUnreachableError)
     await expect(down.client.ping()).rejects.toBeInstanceOf(HermesUnreachableError)
-    const bad = mk(async () => json({}, 500))
+    const bad = mk(async () => json({}, 404))
     const e = await bad.client.status('r').catch((x) => x)
     expect(e).toBeInstanceOf(Error)
     expect(e).not.toBeInstanceOf(HermesUnreachableError)
+  })
+
+  it('start: 400·413·422 는 HermesRejectedError(run 이 만들어지지 않음), 409·5xx 는 확정 불가', async () => {
+    for (const code of [400, 413, 422]) {
+      const { client } = mk(async () => json({}, code))
+      await expect(
+        client.start({ sessionId: 's', idempotencyKey: 'k', prompt: 'p', images: [] })
+      ).rejects.toBeInstanceOf(HermesRejectedError)
+    }
+    for (const code of [409, 500, 503]) {
+      const { client } = mk(async () => json({}, code))
+      const e = await client
+        .start({ sessionId: 's', idempotencyKey: 'k', prompt: 'p', images: [] })
+        .catch((x) => x)
+      expect(e).not.toBeInstanceOf(HermesRejectedError)
+    }
+  })
+
+  it('5xx(status·ping·stop)는 연결 실패처럼 HermesUnreachableError 로 센다', async () => {
+    const { client } = mk(async () => json({}, 503))
+    await expect(client.status('r')).rejects.toBeInstanceOf(HermesUnreachableError)
+    await expect(client.ping()).rejects.toBeInstanceOf(HermesUnreachableError)
+    await expect(client.stop('r')).rejects.toBeInstanceOf(HermesUnreachableError)
+  })
+
+  it('ping 이 4xx(키 불일치 등)여도 조용히 멈추지 않고 HermesUnreachableError', async () => {
+    const { client } = mk(async () => json({}, 401))
+    await expect(client.ping()).rejects.toBeInstanceOf(HermesUnreachableError)
   })
 })

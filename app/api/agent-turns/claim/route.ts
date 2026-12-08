@@ -25,41 +25,47 @@ export async function GET(request: NextRequest) {
     const r: ExecutorResult = { ok: false, error }
     return finishTurn(t.id, r, replyText ?? replyTextFor(r))
   }
+  const none = () => NextResponse.json({ turn: null }, { headers: NO_STORE })
   try {
     const agent = (await loadMessengerAgents(t.spaceId)).find((a) => a.id === t.agentId)
     if (!agent || agent.executor !== t.executor) {
       await fail('agent unavailable')
-      return NextResponse.json({ turn: null }, { headers: NO_STORE })
+      return none()
     }
     if (!(await requesterStillAllowed(agent, t.spaceId, t.requesterUserId))) {
       await fail('requester no longer allowed', NOT_ALLOWED)
-      return NextResponse.json({ turn: null }, { headers: NO_STORE })
+      return none()
     }
+    // requesterUserId·url_private 등 커넥터가 몰라도 되는 값은 내보내지 않는다.
+    return NextResponse.json(
+      {
+        turn: {
+          id: t.id,
+          workId: t.workId,
+          // 신뢰 여부를 세션 키에 넣어 trusted 작업이 untrusted Hermes 세션을 이어받지 않게 한다.
+          sessionKey: `wd:${t.agentId}:${t.channelId}:${t.threadTs}:${t.untrustedContext ? 'u' : 't'}`,
+          untrustedContext: t.untrustedContext,
+          prompt: formatTurnPrompt(t.input),
+          files: t.input.files.map((f) => ({
+            id: f.id,
+            name: f.name,
+            mimetype: f.mimetype,
+            size: f.size,
+          })),
+          credential: t.credential,
+          deadlineAt: t.deadlineAt.toISOString(),
+        },
+      },
+      { headers: NO_STORE }
+    )
   } catch (e) {
     console.error('[agent-turns] claim 재확인 실패:', e instanceof Error ? e.name : 'unknown')
-    await fail('claim recheck failed')
-    return NextResponse.json({ turn: null }, { headers: NO_STORE })
+    // 닫기까지 실패해도 500 을 주지 않는다(남은 RUNNING 은 기한 정리가 닫는다).
+    try {
+      await fail('claim recheck failed')
+    } catch (e2) {
+      console.error('[agent-turns] 실패 처리 오류:', e2 instanceof Error ? e2.name : 'unknown')
+    }
+    return none()
   }
-  // requesterUserId·url_private 등 커넥터가 몰라도 되는 값은 내보내지 않는다.
-  return NextResponse.json(
-    {
-      turn: {
-        id: t.id,
-        workId: t.workId,
-        // 신뢰 여부를 세션 키에 넣어 trusted 작업이 untrusted Hermes 세션을 이어받지 않게 한다.
-        sessionKey: `wd:${t.agentId}:${t.channelId}:${t.threadTs}:${t.untrustedContext ? 'u' : 't'}`,
-        untrustedContext: t.untrustedContext,
-        prompt: formatTurnPrompt(t.input),
-        files: t.input.files.map((f) => ({
-          id: f.id,
-          name: f.name,
-          mimetype: f.mimetype,
-          size: f.size,
-        })),
-        credential: t.credential,
-        deadlineAt: t.deadlineAt.toISOString(),
-      },
-    },
-    { headers: NO_STORE }
-  )
 }

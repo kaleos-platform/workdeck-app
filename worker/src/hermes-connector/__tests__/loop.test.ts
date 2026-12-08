@@ -1,8 +1,8 @@
 /** @jest-environment node */
 import { runLoop, runOnce, type Deps } from '../index'
-import { HermesUnreachableError, type HermesClient } from '../hermes-client'
+import { HermesRejectedError, HermesUnreachableError, type HermesClient } from '../hermes-client'
 import type { ActiveRun, RunState } from '../run-state'
-import type { ClaimedTurn, WorkdeckClient } from '../workdeck-client'
+import { WorkdeckHttpError, type ClaimedTurn, type WorkdeckClient } from '../workdeck-client'
 
 const turn = (over: Partial<ClaimedTurn> = {}): ClaimedTurn => ({
   id: 't1',
@@ -59,6 +59,7 @@ function setup(init: { state?: ActiveRun | null; now?: () => number } = {}) {
     }),
     now: init.now ?? (() => t),
     pollMs: 10,
+    graceMs: 5000,
     maxHermesFailures: 3,
     log: jest.fn(),
   }
@@ -119,7 +120,7 @@ describe('runOnce', () => {
     })
     s.workdeck.submit.mockImplementation(async () => {
       // 제출 시점에는 종료가 확인돼 있어야 하고, 그 뒤에야 state 가 지워진다.
-      expect(polls).toBe(3)
+      expect(polls).toBeGreaterThanOrEqual(3)
       expect(s.state.clear).not.toHaveBeenCalled()
     })
     await runOnce(s.deps)
@@ -241,6 +242,93 @@ describe('runOnce', () => {
     const bodies = s.workdeck.submit.mock.calls.map((c) => JSON.stringify(c))
     expect(new Set(bodies).size).toBe(1)
     expect(s.state.clear).toHaveBeenCalled() // run 은 이미 종료 확인됨
+  })
+})
+
+describe('runOnce (보강)', () => {
+  const old = {
+    turnId: 'old',
+    idempotencyKey: 'old',
+    runId: null,
+    start: { sessionId: 'turn:old', prompt: 'p', images: [] },
+  }
+  it('start 가 400 류로 거절되면 run 이 없으므로 실패 제출 + state 삭제 후 계속', async () => {
+    const s = setup()
+    s.hermes.start.mockRejectedValue(new HermesRejectedError('hermes start 422'))
+    expect(await runOnce(s.deps)).toBe('worked')
+    expect(s.workdeck.submit).toHaveBeenCalledWith('t1', { ok: false, error: expect.any(String) })
+    expect(s.state.clear).toHaveBeenCalled()
+    expect(s.setActive).toHaveBeenLastCalledWith(null)
+  })
+
+  it('recover 의 재전송이 400 류로 거절돼도 같은 처리', async () => {
+    const s = setup({ state: { ...old } })
+    s.hermes.start.mockRejectedValue(new HermesRejectedError('hermes start 400'))
+    expect(await runOnce(s.deps)).toBe('worked')
+    expect(s.workdeck.submit).toHaveBeenCalledWith('old', { ok: false, error: expect.any(String) })
+    expect(s.state.clear).toHaveBeenCalled()
+  })
+
+  it('recover 실패 제출 문구는 재시작 때문이라고 단정하지 않는다', async () => {
+    const s = setup({ state: { ...old, runId: 'r' } })
+    s.hermes.status.mockResolvedValue({ state: 'failed' })
+    await runOnce(s.deps)
+    const body = (
+      s.workdeck.submit.mock.calls as unknown as Array<[string, { error: string }]>
+    )[0][1]
+    expect(body.error).not.toMatch(/restart/)
+  })
+
+  it('중단·실패로 끝난 run 은 5초 유예 뒤 한 번 더 확인하고 나서 제출한다', async () => {
+    const s = setup()
+    s.hermes.status.mockResolvedValue({ state: 'cancelled' })
+    await runOnce(s.deps)
+    expect(s.deps.sleep).toHaveBeenCalledWith(5000)
+    expect(s.hermes.status).toHaveBeenCalledTimes(2)
+    // 유예 중 다시 진행 중으로 보이면 계속 기다린다.
+    const s2 = setup()
+    const seq = ['failed', 'running', 'failed', 'failed']
+    s2.hermes.status.mockImplementation(async () => ({ state: seq.shift() as 'failed' }))
+    await runOnce(s2.deps)
+    expect(s2.workdeck.submit).toHaveBeenCalledTimes(1)
+    expect(s2.hermes.status.mock.calls.length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('failed 의 error 가 빈 문자열이면 state 이름을 쓴다', async () => {
+    const s = setup()
+    s.hermes.status.mockResolvedValue({ state: 'failed', error: '' })
+    await runOnce(s.deps)
+    expect(s.workdeck.submit).toHaveBeenCalledWith('t1', { ok: false, error: 'failed' })
+  })
+
+  it('submit 이 4xx 면 재시도하지 않는다(5xx·네트워크만 재시도)', async () => {
+    const s = setup()
+    s.workdeck.submit.mockRejectedValue(new WorkdeckHttpError(403, 'submit 403'))
+    await runOnce(s.deps)
+    expect(s.workdeck.submit).toHaveBeenCalledTimes(1)
+    expect(s.state.clear).toHaveBeenCalled()
+    const s2 = setup()
+    s2.workdeck.submit.mockRejectedValue(new WorkdeckHttpError(503, 'submit 503'))
+    await runOnce(s2.deps)
+    expect(s2.workdeck.submit).toHaveBeenCalledTimes(3)
+  })
+
+  it('deadlineAt 이 잘못된 값이어도 즉시 stop 하지 않는다(now+20분으로 대체)', async () => {
+    const s = setup()
+    s.workdeck.claim.mockResolvedValue(turn({ deadlineAt: 'garbage' }))
+    const seq: Array<'running' | 'completed'> = ['running', 'completed']
+    s.hermes.status.mockImplementation(async () => ({ state: seq.shift()!, output: 'x' }))
+    await runOnce(s.deps)
+    expect(s.hermes.stop).not.toHaveBeenCalled()
+    expect(s.workdeck.submit).toHaveBeenCalledWith('t1', { ok: true, text: 'x' })
+  })
+
+  it('status 5xx 도 연속 N회면 exhausted 로 던진다', async () => {
+    const s = setup()
+    s.hermes.status.mockRejectedValue(new HermesUnreachableError('hermes status 503'))
+    const e = await runOnce(s.deps).catch((x) => x)
+    expect(e).toBeInstanceOf(HermesUnreachableError)
+    expect(e.exhausted).toBe(true)
   })
 })
 

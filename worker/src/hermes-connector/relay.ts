@@ -41,12 +41,19 @@ export function createMcpRelay(o: {
     if (!secretMatches(req.headers['x-relay-secret'], o.secret)) return reply(401, 'unauthorized')
     // 점 세그먼트를 먼저 정규화해 /api/mcp/../ 우회를 막는다.
     const url = new URL(req.url ?? '/', 'http://relay.invalid')
-    if (!url.pathname.startsWith('/api/mcp/')) return reply(404, 'not found')
+    // 인코딩된 슬래시·역슬래시는 upstream 이 경로를 다르게 풀 수 있어 거부한다.
+    if (!url.pathname.startsWith('/api/mcp/') || /%2f|%5c/i.test(url.pathname))
+      return reply(404, 'not found')
     const active = o.getActive()
     if (!active) return reply(409, 'no active turn')
 
     const headers: http.OutgoingHttpHeaders = {}
-    for (const [k, v] of Object.entries(req.headers)) if (!DROP_REQUEST.has(k)) headers[k] = v
+    // Connection 헤더에 이름이 적힌 헤더도 hop-by-hop 이다(RFC 9110 7.6.1).
+    const named = String(req.headers.connection ?? '')
+      .split(',')
+      .map((t) => t.trim().toLowerCase())
+    for (const [k, v] of Object.entries(req.headers))
+      if (!DROP_REQUEST.has(k) && !named.includes(k)) headers[k] = v
     headers.authorization = `Bearer ${active.credential}`
     const up = client.request(
       {

@@ -37,9 +37,17 @@ export function createRunState(dir: string): RunState {
         fs.closeSync(fd)
       }
       fs.renameSync(tmp, file)
+      // rename 자체도 디렉터리 항목이라 디렉터리를 fsync 해야 전원 손실 뒤에도 남는다.
+      const dfd = fs.openSync(dir, 'r')
+      try {
+        fs.fsyncSync(dfd)
+      } finally {
+        fs.closeSync(dfd)
+      }
     },
     clear() {
       fs.rmSync(file, { force: true })
+      fs.rmSync(`${file}.tmp`, { force: true })
     },
   }
 }

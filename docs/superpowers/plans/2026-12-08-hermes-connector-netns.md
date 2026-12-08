@@ -14,7 +14,7 @@
 
 ## 결정
 
-- **세션은 작업마다 새로**: Hermes `session_id` = `turn:<turnId>`. claim 의 `sessionKey`(스레드 단위 재사용)를 Hermes 세션으로 쓰지 않는다. runbook 의 "실행기는 이번 turn 입력 외 저장 대화를 불러오지 않는다" 계약을 지키고, 이전 작업의 지시·도구 결과가 다시 들어오지 않게 한다. `sessionKey` 는 로그 상관용 헤더로만 보낸다.
+- **세션은 작업마다 새로**: Hermes `session_id` = `turn:<turnId>`. claim 의 `sessionKey`(스레드 단위 재사용)를 Hermes 세션으로 쓰지 않는다. runbook 의 "실행기는 이번 turn 입력 외 저장 대화를 불러오지 않는다" 계약을 지키고, 이전 작업의 지시·도구 결과가 다시 들어오지 않게 한다. `sessionKey` 는 로그에만 쓴다(`X-Hermes-Session-Key` 로 보내지 않는다 — 장기 기억 범위가 묶이고 Idempotency 지문이 바뀐다).
 - **실패 시 닫힘(fail-closed)**: 진행 중 run 이 끝났음(completed/failed/cancelled/interrupted)을 확인하기 전에는 다음 작업을 claim 하지 않는다. deadline 경과 → stop 요청 → 종료 상태가 될 때까지 계속 폴링(작업은 FAILED 제출, 중계는 비활성).
   - 상태 파일(`/state/active-run.json`)은 **`start` 요청 전에** `{turnId, idempotencyKey, runId: null}` 로 먼저 쓰고(fsync), run_id 를 받으면 채운다. 그래서 run 생성 직후 연결기가 죽거나 응답이 유실돼도 파일이 남는다.
   - 시작 시 파일이 있으면: runId 가 있으면 그 run 의 종료를 확인한다. runId 가 없으면 같은 Idempotency-Key 로 `/v1/runs` 를 다시 보내 같은 run_id 를 돌려받는지로 확정한다 — Hermes 가 키 재사용을 같은 run 으로 처리하는지는 구현 때 `api_server_runs.py` 로 확인하고, 아니면 이 경로는 아래 "확정 불가" 로 간다.
@@ -63,9 +63,7 @@
       prompt: string
       images: Array<{ mediaType: string; base64: string }>
     }): Promise<string> // run_id
-    status(
-      runId: string
-    ): Promise<{
+    status(runId: string): Promise<{
       state: 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted'
       output?: string
     }>
@@ -89,7 +87,7 @@
 - `config/hermes-messenger/config.yaml`: 모델 설정은 운영 에밀리와 같게, `platforms`: api_server 만(host 127.0.0.1, 키), `mcp_servers.workdeck_turn: { url: http://127.0.0.1:18765/api/mcp/mcp, headers: { X-Relay-Secret } }`, `platform_toolsets.api_server: [workdeck_turn]`. 크론 없음.
 - 페르소나 파일(SOUL 등)은 운영 홈에서 읽기 전용 마운트. 정확한 파일 목록은 구현 때 Hermes 홈 구조를 보고 정한다.
 - `.env.hermes-messenger`: 모델 API 키와 api_server 키만. **슬랙 등 플랫폼 토큰을 넣지 않는다**(넣으면 같은 슬랙 봇이 두 곳에서 접속해 이벤트가 갈린다). 비밀 파일이라 커밋하지 않는다.
-- compose 에 서비스 2개(`emily-hermes-messenger`, `emily-hermes-connector`) 추가. 연결기: `depends_on`, `restart: unless-stopped`, 소스 읽기 전용 마운트, `/state` 볼륨.
+- compose 에 서비스 2개(`emily-hermes-messenger`, `emily-hermes-connector`) 추가. 연결기: `depends_on`, `restart: unless-stopped`, 소스 읽기 전용 마운트, `/state` 볼륨, `stop_grace_period: 22m`(작업 deadline 20분 + 여유 — 짧으면 compose stop 의 SIGKILL 이 SIGTERM drain 을 끊는다).
 - **재시작 운영 절차**(README): 메신저 Hermes 를 재시작·재생성할 때는 항상 두 서비스를 함께 `docker compose -f docker-compose.hermes.yml up -d --force-recreate emily-hermes-messenger emily-hermes-connector`. 연결기만 재시작하는 것은 허용.
 - 운영 `emily-hermes` 서비스·`config/hermes`·크론은 건드리지 않는다. `~/aml` 의 기존 미커밋 변경(`config/hermes/cron/jobs.json`, 다른 작업)도 건드리지 않는다.
 

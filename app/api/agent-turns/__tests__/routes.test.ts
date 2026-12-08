@@ -232,6 +232,21 @@ describe('GET claim', () => {
       expect(await res.json()).toEqual({ turn: null })
       expect(finish).toHaveBeenCalledWith('t1', expect.objectContaining({ ok: false }), GENERIC)
     })
+    it('formatTurnPrompt 가 던져도 FAILED 처리하고 { turn: null }', async () => {
+      claimMock.mockResolvedValue({ ...t, input: undefined, deadlineAt: new Date() })
+      const res = await claim(req())
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ turn: null })
+      expect(finish).toHaveBeenCalledWith('t1', expect.objectContaining({ ok: false }), GENERIC)
+    })
+    it('FAILED 처리(finishTurn)까지 실패해도 500 이 아니라 { turn: null }', async () => {
+      claimMock.mockResolvedValue(t)
+      ;(loadMessengerAgents as jest.Mock).mockRejectedValue(new Error('db down'))
+      finish.mockRejectedValue(new Error('db down too'))
+      const res = await claim(req())
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ turn: null })
+    })
     it('에이전트가 없거나 비활성이면 권한 없음이 아니라 일반 실패 문구', async () => {
       claimMock.mockResolvedValue(t)
       ;(loadMessengerAgents as jest.Mock).mockResolvedValue([])

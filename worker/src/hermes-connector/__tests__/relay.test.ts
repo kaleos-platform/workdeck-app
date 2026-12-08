@@ -99,12 +99,27 @@ describe('relay', () => {
     expect(h['x-custom']).toBe('keep')
   })
 
+  it('Connection 헤더에 이름이 적힌 헤더도 전달하지 않는다', async () => {
+    active = { credential: 'wdk_turn_abc' }
+    await call(relayPort, '/api/mcp/mcp', {
+      'x-relay-secret': SECRET,
+      connection: 'close, x-drop-me',
+      'x-drop-me': '1',
+      'x-keep': '1',
+    })
+    expect(seen[0].headers['x-drop-me']).toBeUndefined()
+    expect(seen[0].headers['x-keep']).toBe('1')
+  })
+
   it('/api/mcp 밖 경로(점 세그먼트 우회 포함) → 404, upstream 미호출', async () => {
     active = { credential: 'wdk_turn_abc' }
     const h = { 'x-relay-secret': SECRET }
     expect((await call(relayPort, '/api/other', h)).status).toBe(404)
     expect((await call(relayPort, '/api/mcp/../agent-turns/claim', h)).status).toBe(404)
     expect((await call(relayPort, '/', h)).status).toBe(404)
+    expect((await call(relayPort, '/api/mcp/..%2fagent-turns/claim', h)).status).toBe(404)
+    expect((await call(relayPort, '/api/mcp/..%5Cx', h)).status).toBe(404)
+    expect((await call(relayPort, '/api/mcp/a%2Fb', h)).status).toBe(404)
     expect(seen).toHaveLength(0)
   })
 })

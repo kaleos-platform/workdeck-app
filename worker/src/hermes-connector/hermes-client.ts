@@ -13,6 +13,14 @@ export class HermesUnreachableError extends Error {
   }
 }
 
+/** start 가 400·413·422 로 거절됨 — run 이 만들어지지 않았다고 확정할 수 있다. */
+export class HermesRejectedError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'HermesRejectedError'
+  }
+}
+
 export interface StartInput {
   sessionId: string
   idempotencyKey: string
@@ -39,8 +47,9 @@ export function createHermesClient(o: {
 }): HermesClient {
   const f = o.fetchImpl ?? fetch
   const call = async (path: string, init: RequestInit = {}): Promise<Response> => {
+    let res: Response
     try {
-      return await f(o.baseUrl + path, {
+      res = await f(o.baseUrl + path, {
         ...init,
         headers: { Authorization: `Bearer ${o.apiKey}`, ...(init.headers as object) },
         signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -48,11 +57,15 @@ export function createHermesClient(o: {
     } catch (e) {
       throw new HermesUnreachableError(e instanceof Error ? e.message : 'fetch failed')
     }
+    // 5xx 는 연결 실패와 같이 센다(계속 이러면 연결기를 재시작해 상태를 다시 맞춘다).
+    if (res.status >= 500) throw new HermesUnreachableError(`hermes ${res.status}`)
+    return res
   }
   return {
     async ping() {
       const res = await call('/health')
-      if (!res.ok) throw new Error(`hermes health ${res.status}`)
+      // /health 는 api_server.py 에 있다. 키 불일치 같은 4xx 도 조용히 멈추지 않게 같은 실패로 센다.
+      if (!res.ok) throw new HermesUnreachableError(`hermes health ${res.status}`)
     },
     async start(i) {
       const input =
@@ -75,6 +88,8 @@ export function createHermesClient(o: {
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': i.idempotencyKey },
         body: JSON.stringify({ input, session_id: i.sessionId }),
       })
+      if ([400, 413, 422].includes(res.status))
+        throw new HermesRejectedError(`hermes start ${res.status}`)
       if (!res.ok) throw new Error(`hermes start ${res.status}`)
       const body = (await res.json()) as { run_id?: unknown }
       if (typeof body.run_id !== 'string') throw new Error('hermes start: run_id 없음')

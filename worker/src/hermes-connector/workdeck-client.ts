@@ -1,6 +1,16 @@
 // Workdeck `app/api/agent-turns/*` 클라이언트. 에이전트에 묶인 worker 토큰(`x-worker-api-key`)으로 인증한다.
 const TIMEOUT_MS = 30_000
 
+export class WorkdeckHttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string
+  ) {
+    super(message)
+    this.name = 'WorkdeckHttpError'
+  }
+}
+
 export interface ClaimedTurn {
   id: string
   workId: string
@@ -35,14 +45,14 @@ export function createWorkdeckClient(o: {
   return {
     async claim(workerId) {
       const res = await call(`/api/agent-turns/claim?workerId=${encodeURIComponent(workerId)}`)
-      if (!res.ok) throw new Error(`claim ${res.status}`)
+      if (!res.ok) throw new WorkdeckHttpError(res.status, `claim ${res.status}`)
       return ((await res.json()) as { turn: ClaimedTurn | null }).turn
     },
     async file(turnId, fileId) {
       const res = await call(
         `/api/agent-turns/${encodeURIComponent(turnId)}/files/${encodeURIComponent(fileId)}`
       )
-      if (!res.ok) throw new Error(`file ${res.status}`)
+      if (!res.ok) throw new WorkdeckHttpError(res.status, `file ${res.status}`)
       return {
         mediaType: res.headers.get('content-type') ?? 'application/octet-stream',
         base64: Buffer.from(await res.arrayBuffer()).toString('base64'),
@@ -54,7 +64,7 @@ export function createWorkdeckClient(o: {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
-      if (!res.ok) throw new Error(`submit ${res.status}`)
+      if (!res.ok) throw new WorkdeckHttpError(res.status, `submit ${res.status}`)
     },
   }
 }

@@ -1,14 +1,20 @@
-import { isTerminal, createHermesClient, HermesUnreachableError } from './hermes-client.js'
+import {
+  isTerminal,
+  createHermesClient,
+  HermesRejectedError,
+  HermesUnreachableError,
+} from './hermes-client.js'
 import type { HermesClient, RunState as HermesRunState } from './hermes-client.js'
 import { createMcpRelay, startRelay } from './relay.js'
 import { createRunState } from './run-state.js'
 import type { ActiveRun, RunState } from './run-state.js'
-import { createWorkdeckClient } from './workdeck-client.js'
+import { createWorkdeckClient, WorkdeckHttpError } from './workdeck-client.js'
 import type { TurnResult, WorkdeckClient } from './workdeck-client.js'
 
 const MAX_TEXT = 40_000 // result 라우트 한도
 const MAX_ERROR = 2_000
 const SUBMIT_ATTEMPTS = 3
+const DEFAULT_RUN_MS = 20 * 60_000 // RUNNING_TTL_MS.hermes 와 같은 값. deadlineAt 이 깨졌을 때 대체.
 
 export interface Config {
   workdeckApiUrl: string
@@ -52,6 +58,8 @@ export interface Deps {
   sleep: (ms: number) => Promise<void>
   now: () => number
   pollMs: number
+  /** 중단·실패로 끝난 run 이 정말 정리됐는지 다시 보기 전에 기다리는 시간. */
+  graceMs: number
   /** Hermes 에 연속으로 닿지 않을 때 포기하는 횟수. */
   maxHermesFailures: number
   log: (msg: string) => void
@@ -65,6 +73,8 @@ async function submit(d: Deps, turnId: string, body: TurnResult): Promise<void> 
       d.log(
         `submit 실패(${i}/${SUBMIT_ATTEMPTS}): turn=${turnId} ${e instanceof Error ? e.message : e}`
       )
+      // 4xx 는 같은 본문으로 다시 보내도 같다. 네트워크·5xx 만 재시도한다.
+      if (e instanceof WorkdeckHttpError && e.status < 500) return
       if (i < SUBMIT_ATTEMPTS) await d.sleep(1000 * i)
     }
   }
@@ -79,17 +89,31 @@ async function recover(d: Deps, rec: ActiveRun): Promise<boolean> {
   let runId = rec.runId
   if (!runId) {
     // run_id 를 모른다. 같은 키·같은 본문으로 재전송하면 Hermes 가 같은 run 을 돌려준다.
-    runId = await d.hermes.start({ ...rec.start, idempotencyKey: rec.idempotencyKey })
+    // ponytail: 원래 요청이 Hermes 에 닿지 않았거나 예약이 만료(24시간)됐다면 새 run 이 생긴다.
+    // 자격·도구가 없어 무해하고 토큰만 쓴다. 곧바로 stop 한다.
+    try {
+      runId = await d.hermes.start({ ...rec.start, idempotencyKey: rec.idempotencyKey })
+    } catch (e) {
+      if (!(e instanceof HermesRejectedError)) throw e
+      // 거절됨 = run 이 만들어지지 않았다.
+      await submit(d, rec.turnId, { ok: false, error: 'hermes rejected the request' })
+      d.state.clear()
+      return true
+    }
     d.state.write({ ...rec, runId })
   }
-  const st = await d.hermes.status(runId)
+  let st = await d.hermes.status(runId)
+  if (isTerminal(st.state) && st.state !== 'completed') {
+    await d.sleep(d.graceMs)
+    st = await d.hermes.status(runId)
+  }
   if (!isTerminal(st.state)) {
     await d.hermes.stop(runId)
     d.log(`남은 run 종료 대기: turn=${rec.turnId} run=${runId}`)
     return false
   }
   // 자격이 사라진 뒤라 결과는 믿지 않고 실패로 닫는다.
-  await submit(d, rec.turnId, { ok: false, error: 'connector restarted' })
+  await submit(d, rec.turnId, { ok: false, error: 'connector could not resume this turn' })
   d.state.clear()
   return true
 }
@@ -97,6 +121,7 @@ async function recover(d: Deps, rec: ActiveRun): Promise<boolean> {
 /** 종료 상태까지 폴링한다. deadline 이 지나면 stop 을 요청하고 종료가 확인될 때까지 계속 본다. */
 async function waitForRun(d: Deps, runId: string, deadlineMs: number) {
   let stopped = false
+  let graced = false
   let fails = 0
   for (;;) {
     let st: Awaited<ReturnType<HermesClient['status']>> | undefined
@@ -107,7 +132,14 @@ async function waitForRun(d: Deps, runId: string, deadlineMs: number) {
       if (!(e instanceof HermesUnreachableError)) throw e
       if (++fails >= d.maxHermesFailures) throw new HermesUnreachableError(e.message, true)
     }
-    if (st && isTerminal(st.state)) return { ...st, timedOut: stopped }
+    if (st && isTerminal(st.state)) {
+      if (st.state === 'completed' || graced) return { ...st, timedOut: stopped }
+      // 중단·실패 상태가 에이전트 작업이 실제로 끝난 뒤에 기록되는지 확신할 수 없어 한 번 더 본다.
+      graced = true
+      await d.sleep(d.graceMs)
+      continue
+    }
+    graced = false
     if (st && !stopped && d.now() >= deadlineMs) {
       await d.hermes.stop(runId)
       stopped = true
@@ -123,7 +155,7 @@ const toResult = (r: {
   timedOut: boolean
 }): TurnResult => {
   if (r.timedOut) return { ok: false, error: 'deadline exceeded' }
-  if (r.state !== 'completed') return { ok: false, error: (r.error ?? r.state).slice(0, MAX_ERROR) }
+  if (r.state !== 'completed') return { ok: false, error: (r.error || r.state).slice(0, MAX_ERROR) }
   const text = (r.output ?? '').trim()
   return text ? { ok: true, text: text.slice(0, MAX_TEXT) } : { ok: false, error: 'empty output' }
 }
@@ -147,15 +179,27 @@ export async function runOnce(d: Deps): Promise<'worked' | 'idle' | 'blocked'> {
   }
 
   d.log(`작업 시작: turn=${turn.id} session=${turn.sessionKey}`)
+  const deadlineMs = Number.isFinite(Date.parse(turn.deadlineAt))
+    ? Date.parse(turn.deadlineAt)
+    : d.now() + DEFAULT_RUN_MS
   const start = { sessionId: `turn:${turn.id}`, prompt: turn.prompt, images }
   const rec: ActiveRun = { turnId: turn.id, idempotencyKey: turn.id, runId: null, start }
   d.state.write(rec) // start 요청 전에 먼저 — 응답을 잃거나 죽어도 기록이 남는다.
   let result: TurnResult
   d.setActive(turn.credential)
   try {
-    const runId = await d.hermes.start({ ...start, idempotencyKey: turn.id })
+    let runId: string
+    try {
+      runId = await d.hermes.start({ ...start, idempotencyKey: turn.id })
+    } catch (e) {
+      if (!(e instanceof HermesRejectedError)) throw e
+      // 거절됨 = run 이 만들어지지 않았다. 닫고 다음 작업으로 간다.
+      await submit(d, turn.id, { ok: false, error: 'hermes rejected the request' })
+      d.state.clear()
+      return 'worked'
+    }
     d.state.write({ ...rec, runId })
-    result = toResult(await waitForRun(d, runId, Date.parse(turn.deadlineAt)))
+    result = toResult(await waitForRun(d, runId, deadlineMs))
   } finally {
     d.setActive(null)
   }
@@ -203,8 +247,13 @@ async function main(): Promise<void> {
   })
   await startRelay(relay, cfg.relayPort)
   let stop = false
-  process.on('SIGTERM', () => (stop = true))
-  process.on('SIGINT', () => (stop = true))
+  // 첫 신호는 진행 중 작업을 마치고 종료(drain), 두 번째는 즉시 종료.
+  const onSignal = () => {
+    if (stop) process.exit(130)
+    stop = true
+  }
+  process.on('SIGTERM', onSignal)
+  process.on('SIGINT', onSignal)
   const log = (m: string) => console.log(`[hermes-connector] ${new Date().toISOString()} ${m}`)
   const deps: Deps = {
     workdeck: createWorkdeckClient({ baseUrl: cfg.workdeckApiUrl, token: cfg.connectorToken }),
@@ -215,6 +264,7 @@ async function main(): Promise<void> {
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     now: Date.now,
     pollMs: 3000,
+    graceMs: 5000,
     maxHermesFailures: 10,
     log,
   }

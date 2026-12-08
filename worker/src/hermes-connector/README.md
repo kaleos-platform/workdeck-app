@@ -30,9 +30,15 @@ cd worker && npm run hermes-connector   # tsx src/hermes-connector/index.ts
 - `STATE_DIR/active-run.json` 은 `start` 요청 **전에** `runId:null` 로 쓰고(fsync) run_id 를 받으면 채운다. 시작 시 남아 있으면: runId 가 없으면 같은 키·본문으로 재전송해 run 을 확정 → stop → 종료 확인 → 작업을 실패로 제출 → 파일 삭제. 확정하지 못하면(Hermes 응답 없음) claim 하지 않고 로그만 남긴다. 연결기가 스스로 파일을 지우는 경우는 종료를 확인했을 때뿐이다.
 - Hermes 에 연속 10회(약 30초) 닿지 않으면 exit(1) — 메신저 Hermes 가 재생성돼 네임스페이스가 바뀐 경우 연결기가 옛 네임스페이스에 남지 않는다.
 - SIGTERM: 새 claim 중단, 진행 중 작업은 제출 후 종료(롤백 drain).
+- 중단·실패로 끝난 run 은 5초 유예 뒤 상태를 한 번 더 확인하고 나서 제출·다음 claim 을 한다(Hermes 가 종료 상태를 에이전트 작업이 완전히 끝난 뒤에 기록하는지 확신할 수 없다. `_execute_run` 은 executor 반환 뒤에 기록하지만 CancelledError 경로는 스레드가 남을 수 있다).
+- start 가 400·413·422 로 거절되면 run 이 없으므로 작업을 실패로 제출하고 state 를 지우고 계속한다. 409·5xx 는 확정 불가라 state 를 남긴다. status·stop·health 의 5xx 와 health 의 4xx 는 연결 실패와 같이 센다.
 - 폴링 3초. submit 은 네트워크 실패 시 같은 본문으로 최대 3회.
 
 ## 운영 절차
+
+- compose 의 `emily-hermes-connector` 에는 `stop_grace_period: 22m` 가 필요하다(작업 deadline 20분 + 여유). 기본 10초면 `docker compose stop` 이 SIGKILL 로 SIGTERM drain 을 끊는다.
+- 복구 재전송(runId 없는 state)은 원래 요청이 Hermes 에 닿지 않았거나 예약이 24시간을 넘겨 만료됐으면 새 run 을 만든다. 자격·도구가 없어 무해하고 곧바로 stop 하지만 모델 토큰은 쓴다.
+- 두 번째 SIGTERM/SIGINT 는 drain 을 포기하고 즉시 종료(130)한다.
 
 - 메신저 Hermes 를 재시작·재생성할 때는 항상 두 서비스를 함께: `docker compose -f docker-compose.hermes.yml up -d --force-recreate emily-hermes-messenger emily-hermes-connector`. 연결기만 재시작하는 것은 허용.
 - 확정 불가 복구: 두 서비스를 함께 재생성(Hermes 재시작 시 run 은 사라진다) → `STATE_DIR/active-run.json` 삭제.
