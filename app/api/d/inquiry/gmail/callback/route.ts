@@ -1,11 +1,12 @@
 /**
  * GET /api/d/inquiry/gmail/callback
  * Google 동의 후 돌아오는 콜백 — 검증·저장은 completeGmailConnect(코어).
- * 결과: /d/inquiry/settings?tab=general&gmail=<connected|denied|error|scope_missing|mfa_required|forbidden|expired>
+ * 결과: /settings/integrations?open=gmail&gmail=<connected|denied|error|scope_missing|mfa_required|forbidden|expired>
  * 토큰·응답 본문은 기록하지 않는다. nonce 쿠키는 결과와 상관없이 지운다(재사용 차단).
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { buildAppUrl } from '@/lib/domain'
+import { SETTINGS_INTEGRATIONS_PATH } from '@/lib/deck-routes'
 import {
   GMAIL_COOKIE_PATH,
   GMAIL_NONCE_COOKIE,
@@ -16,8 +17,8 @@ import {
 export const runtime = 'nodejs'
 
 function done(outcome: GmailOutcome): NextResponse {
-  const q = new URLSearchParams({ tab: 'general', gmail: outcome })
-  const res = NextResponse.redirect(buildAppUrl(`/d/inquiry/settings?${q.toString()}`))
+  const q = new URLSearchParams({ open: 'gmail', gmail: outcome })
+  const res = NextResponse.redirect(buildAppUrl(`${SETTINGS_INTEGRATIONS_PATH}?${q.toString()}`))
   res.cookies.set(GMAIL_NONCE_COOKIE, '', { path: GMAIL_COOKIE_PATH, maxAge: 0 })
   return res
 }

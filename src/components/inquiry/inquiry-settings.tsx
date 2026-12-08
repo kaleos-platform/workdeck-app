@@ -30,7 +30,7 @@ import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SETTINGS_INTEGRATIONS_PATH } from '@/lib/deck-routes'
-import { InquiryMailboxCard } from './inquiry-mailbox-card'
+import { InquiryMailboxSummary } from './inquiry-mailbox-summary'
 import { InquiryBrandSettings } from './inquiry-settings-brand'
 
 export type SettingsData = {
@@ -120,7 +120,7 @@ export function InquirySettings() {
       <TabsContent value="general" className="max-w-xl pt-2">
         <GeneralTab data={data} onSaved={setData} />
         <Separator className="my-6" />
-        <InquiryMailboxCard />
+        <InquiryMailboxSummary />
       </TabsContent>
       <TabsContent value="categories" className="max-w-xl pt-2">
         <CategoriesTab data={data} onSaved={setData} />
