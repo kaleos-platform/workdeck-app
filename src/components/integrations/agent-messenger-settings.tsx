@@ -62,7 +62,9 @@ export function AgentMessengerSettings({
   const [callWord, setCallWord] = useState(agent.callWord ?? '')
   const [iconUrl, setIconUrl] = useState(agent.iconUrl ?? '')
   const [restrict, setRestrict] = useState(agent.restrictMembers)
-  const [allowed, setAllowed] = useState<string[]>(agent.allowedUserIds)
+  // 탈퇴한 구성원 id 가 남아 있으면 저장이 400 이므로 현재 구성원만 남긴다.
+  const initialAllowed = agent.allowedUserIds.filter((id) => members.some((m) => m.userId === id))
+  const [allowed, setAllowed] = useState<string[]>(initialAllowed)
   const hermes = executor === 'hermes'
   const nobody = restrict && allowed.length === 0
 
@@ -70,11 +72,12 @@ export function AgentMessengerSettings({
   function submit() {
     const body: Record<string, unknown> = {}
     if (executor !== agent.executor) body.executor = executor
-    if (persona !== (agent.persona ?? '')) body.persona = orNull(persona)
-    if (model !== (agent.model ?? '')) body.model = orNull(model)
+    // hermes 는 페르소나·모델을 Hermes 에서 정하므로 보내지 않는다.
+    if (!hermes && persona !== (agent.persona ?? '')) body.persona = orNull(persona)
+    if (!hermes && model !== (agent.model ?? '')) body.model = orNull(model)
     if (callWord !== (agent.callWord ?? '')) body.callWord = orNull(callWord)
     if (iconUrl !== (agent.iconUrl ?? '')) body.iconUrl = orNull(iconUrl)
-    const same = [...allowed].sort().join() === [...agent.allowedUserIds].sort().join()
+    const same = [...allowed].sort().join() === [...initialAllowed].sort().join()
     if (restrict !== agent.restrictMembers || !same) {
       body.restrictMembers = restrict
       body.allowedUserIds = allowed

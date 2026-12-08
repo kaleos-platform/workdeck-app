@@ -65,3 +65,22 @@ it('hermes 면 페르소나·모델 칸을 끄고 안내를 보여 준다', () =
   expect(screen.getByLabelText('페르소나')).toBeDisabled()
   expect(screen.getByLabelText('모델')).toBeDisabled()
 })
+
+it('탈퇴한 구성원 id 는 허용 목록에서 빼고 보낸다(저장이 400 나지 않게)', () => {
+  const onSave = setup({ restrictMembers: true, allowedUserIds: ['u1', 'gone'] })
+  // 바꾼 게 없으면(걸러낸 목록 기준) 아무것도 보내지 않고 닫는다
+  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+  expect(onSave).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByLabelText('b@x.com'))
+  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+  expect(onSave).toHaveBeenCalledWith({ restrictMembers: true, allowedUserIds: ['u1', 'u2'] })
+})
+
+it('hermes 로 바꿔 저장하면 페르소나·모델은 body 에서 뺀다', () => {
+  const onSave = setup({ persona: '옛 페르소나', model: 'claude-sonnet-4-5' })
+  fireEvent.change(screen.getByLabelText('페르소나'), { target: { value: '바꾼 값' } })
+  fireEvent.click(screen.getByRole('combobox', { name: '실행기' }))
+  fireEvent.click(screen.getByRole('option', { name: 'Hermes' }))
+  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+  expect(onSave).toHaveBeenCalledWith({ executor: 'hermes' })
+})

@@ -594,6 +594,22 @@ describe('/api/spaces/[spaceId]/agents', () => {
       expect(res.status).toBe(409)
     })
 
+    it('P2002 meta.target 이 callWord 면 호출어 409 메시지', async () => {
+      p.spaceAgent.findFirst.mockResolvedValue({ id: 'ag1', kind: 'agent' })
+      p.spaceAgent.update.mockRejectedValue(
+        Object.assign(new Error('dup'), {
+          code: 'P2002',
+          meta: { target: ['spaceId', 'callWord'] },
+        })
+      )
+      const res = await patchAgent(
+        json({ callWord: 'max' }, 'PATCH'),
+        params({ spaceId: 'sp1', agentId: 'ag1' })
+      )
+      expect(res.status).toBe(409)
+      expect((await res.json()).message).toContain('호출어')
+    })
+
     it('persona 만 변경은 aal2 불필요, model·iconUrl 형식 검증', async () => {
       expect((await call({ persona: '친절하게', model: 'claude-sonnet-4-5' })).status).toBe(200)
       expect(aal2).not.toHaveBeenCalled()

@@ -92,6 +92,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (agent.kind !== 'agent' && MESSENGER_KEYS.some((k) => parsed.data[k] !== undefined)) {
     return errorResponse('메신저 설정은 에이전트에만 할 수 있습니다', 400)
   }
+  // restrictMembers·allowedUserIds 는 하나만 보내면 다른 쪽 값은 그대로 유지된다(undefined 는 갱신 제외).
   // 허용 구성원은 이 Space 구성원만, 중복 제거.
   let allowedUserIds = parsed.data.allowedUserIds
   if (allowedUserIds) {
