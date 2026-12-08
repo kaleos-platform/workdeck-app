@@ -46,6 +46,7 @@ const spaceA: WorkerScope = {
   tokenId: 't1',
   spaceId: 'space-a',
   workspaceId: 'ws-a',
+  agentId: null,
 }
 
 beforeEach(() => {
@@ -60,6 +61,7 @@ describe('authenticateWorker', () => {
     mock.workerToken.findUnique.mockResolvedValue({
       id: 't1',
       spaceId: 'space-a',
+      agentId: null,
       revokedAt: null,
       expiresAt: FUTURE,
       lastUsedAt: null,
@@ -67,10 +69,26 @@ describe('authenticateWorker', () => {
     resolveWs.mockResolvedValue(null)
     const result = await authenticateWorker(h('wdw_read_only'), { touchLastUsed: false })
     expect(result).toEqual({
-      scope: { kind: 'space', tokenId: 't1', spaceId: 'space-a', workspaceId: null },
+      scope: { kind: 'space', tokenId: 't1', spaceId: 'space-a', workspaceId: null, agentId: null },
     })
     expect(mock.workerToken.update).not.toHaveBeenCalled()
   })
+  test('에이전트 전용 토큰은 기본 거부(403), allowAgentBound 일 때만 통과하고 agentId 를 싣는다', async () => {
+    mock.workerToken.findUnique.mockResolvedValue({
+      id: 't1',
+      spaceId: 'space-a',
+      agentId: 'agent-1',
+      revokedAt: null,
+      expiresAt: FUTURE,
+      lastUsedAt: null,
+    })
+    resolveWs.mockResolvedValue(null)
+    const denied = await authenticateWorker(h('wdw_agent'))
+    expect('error' in denied && denied.error.status).toBe(403)
+    const ok = await authenticateWorker(h('wdw_agent'), { allowAgentBound: true })
+    expect(ok).toEqual({ scope: expect.objectContaining({ kind: 'space', agentId: 'agent-1' }) })
+  })
+
   test('헤더 없음 → 401', async () => {
     const r = await authenticateWorker(h())
     expect('error' in r && r.error.status).toBe(401)
@@ -83,6 +101,7 @@ describe('authenticateWorker', () => {
     mock.workerToken.findUnique.mockResolvedValue({
       id: 't1',
       spaceId: 'space-a',
+      agentId: null,
       revokedAt: null,
       expiresAt: FUTURE,
       lastUsedAt: null,
@@ -101,6 +120,7 @@ describe('authenticateWorker', () => {
     mock.workerToken.findUnique.mockResolvedValue({
       id: 't1',
       spaceId: 'space-a',
+      agentId: null,
       revokedAt: new Date(),
       expiresAt: FUTURE,
       lastUsedAt: null,
@@ -113,6 +133,7 @@ describe('authenticateWorker', () => {
     mock.workerToken.findUnique.mockResolvedValue({
       id: 't1',
       spaceId: 'space-a',
+      agentId: null,
       revokedAt: null,
       expiresAt: new Date(Date.now() - 1000),
       lastUsedAt: null,
@@ -140,6 +161,7 @@ describe('authenticateWorker', () => {
       mock.workerToken.findUnique.mockResolvedValue({
         id: 't1',
         spaceId: 'space-a',
+        agentId: null,
         revokedAt: null,
         expiresAt: new Date(now),
         lastUsedAt: null,
@@ -159,6 +181,7 @@ describe('authenticateWorker', () => {
       {
         id: 't1',
         spaceId: 'space-a',
+        agentId: null,
         revokedAt: null,
         expiresAt: new Date(Date.now() - 1000),
         lastUsedAt: null,
@@ -180,6 +203,7 @@ describe('authenticateWorker', () => {
     mock.workerToken.findUnique.mockResolvedValue({
       id: 't1',
       spaceId: 'space-a',
+      agentId: null,
       revokedAt: null,
       expiresAt: FUTURE,
       lastUsedAt: null,
@@ -206,6 +230,7 @@ describe('authenticateWorker', () => {
     mock.workerToken.findUnique.mockResolvedValue({
       id: 't1',
       spaceId: 'space-a',
+      agentId: null,
       revokedAt: null,
       expiresAt: FUTURE,
       lastUsedAt: new Date(),

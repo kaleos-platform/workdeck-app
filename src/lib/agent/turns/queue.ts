@@ -298,3 +298,24 @@ export async function stalledThreads(
       ORDER BY "spaceId", "channelId", "threadTs", "createdAt", id
     ) q WHERE executor = 'workdeck' ORDER BY "createdAt" LIMIT ${limit}`
 }
+
+export const TURN_RETENTION_MS = 30 * 24 * 3600_000
+
+/**
+ * 정리해도 되는 종료 작업: 끝난 지 30일이 지났고, 그 작업 자격('turn:<credId>')으로 만든 제안 중
+ * 아직 끝나지 않은 것(APPROVED, 또는 만료 전 PENDING)이 없을 때. 작업 삭제는 자격을 Cascade 로 지우고
+ * 승인 시점 재확인(actorTokenId)을 불가능하게 하므로 그 전에는 남긴다.
+ */
+export async function purgeableTurnIds(now: Date, limit = 500): Promise<string[]> {
+  const cutoff = new Date(now.getTime() - TURN_RETENTION_MS)
+  const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT t.id FROM "AgentTurn" t
+    WHERE t.status IN ('DONE', 'FAILED') AND t."finishedAt" < ${cutoff}
+      AND NOT EXISTS (
+        SELECT 1 FROM "AgentTurnCredential" c
+        JOIN "AgentPendingAction" a ON a."actorTokenId" = 'turn:' || c.id
+        WHERE c."turnId" = t.id
+          AND (a.status::text = 'APPROVED' OR (a.status::text = 'PENDING' AND a."expiresAt" > ${now})))
+    ORDER BY t."finishedAt" LIMIT ${limit}`
+  return rows.map((r) => r.id)
+}

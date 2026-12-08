@@ -1,6 +1,6 @@
 /**
  * 워커 토큰 발급·폐기·목록. 평문 토큰은 발급 시 1회만 출력한다.
- *   npx tsx scripts/security/worker-token.ts issue --space <spaceId> --name macmini-uisikjuui [--ttl-days 90]
+ *   npx tsx scripts/security/worker-token.ts issue --space <spaceId> --name macmini-uisikjuui [--ttl-days 90] [--agent <hermes 에이전트 id>]
  *   npx tsx scripts/security/worker-token.ts revoke --id <tokenId>
  *   npx tsx scripts/security/worker-token.ts list --space <spaceId>
  * 필요 env: DATABASE_URL
@@ -36,12 +36,20 @@ async function main() {
     const ttlDays = rest.includes('--ttl-days')
       ? Number(arg('ttl-days'))
       : WORKER_TOKEN_DEFAULT_TTL_DAYS
+    const agentId = rest.includes('--agent') ? arg('agent') : undefined
     const expiresAt = workerTokenExpiry(ttlDays)
     const space = await prisma.space.findUnique({ where: { id: spaceId }, select: { name: true } })
     if (!space) throw new Error('Space 없음')
+    if (agentId) {
+      const agent = await prisma.spaceAgent.findFirst({
+        where: { id: agentId, spaceId, kind: 'agent', executor: 'hermes' },
+        select: { id: true },
+      })
+      if (!agent) throw new Error('같은 Space 의 kind=agent·executor=hermes 에이전트가 아님')
+    }
     const { token, tokenHash } = generateWorkerToken()
     const row = await prisma.workerToken.create({
-      data: { spaceId, name, tokenHash, expiresAt },
+      data: { spaceId, name, tokenHash, expiresAt, ...(agentId ? { agentId } : {}) },
       select: { id: true },
     })
     console.log(`발급: ${row.id} (${space.name}), 만료 ${expiresAt.toISOString()}`)

@@ -44,7 +44,13 @@ it('레거시 전역 worker key는 claim과 report 모두 거부한다', async (
 })
 it('body의 Space 대신 인증된 Space와 token ID로만 claim한다', async () => {
   auth.mockResolvedValue({
-    scope: { kind: 'space', spaceId: 'trusted-space', tokenId: 'trusted-token', workspaceId: null },
+    scope: {
+      kind: 'space',
+      spaceId: 'trusted-space',
+      tokenId: 'trusted-token',
+      workspaceId: null,
+      agentId: null,
+    },
   })
   jest.mocked(claimBrowserWrite).mockResolvedValue(null)
   const request = new NextRequest('https://workdeck.test/api/browser/write-jobs/claim', {
@@ -70,7 +76,13 @@ it('복구도 세션·전역 키는 거부하고 Space WorkerToken만 받는다'
 })
 it('복구는 인증된 Space·토큰과 claimId만 전달한다', async () => {
   auth.mockResolvedValue({
-    scope: { kind: 'space', spaceId: 'trusted-space', tokenId: 'trusted-token', workspaceId: null },
+    scope: {
+      kind: 'space',
+      spaceId: 'trusted-space',
+      tokenId: 'trusted-token',
+      workspaceId: null,
+      agentId: null,
+    },
   })
   jest
     .mocked(recoverUnstartedBrowserWrite)
@@ -90,14 +102,14 @@ it.each([
   { claimId: 'c', expiresAt: '2099' },
 ])('추가 필드·손상된 복구 입력은 거부한다: %j', async (body) => {
   auth.mockResolvedValue({
-    scope: { kind: 'space', spaceId: 's', tokenId: 't', workspaceId: null },
+    scope: { kind: 'space', spaceId: 's', tokenId: 't', workspaceId: null, agentId: null },
   })
   expect((await recover(recoveryRequest(body), context)).status).toBe(400)
   expect(recoverUnstartedBrowserWrite).not.toHaveBeenCalled()
 })
 it('복구 충돌은 409이며 내부 오류는 500이다', async () => {
   auth.mockResolvedValue({
-    scope: { kind: 'space', spaceId: 's', tokenId: 't', workspaceId: null },
+    scope: { kind: 'space', spaceId: 's', tokenId: 't', workspaceId: null, agentId: null },
   })
   const { ToolUserError } = await import('@/lib/agent/tools/errors')
   jest
