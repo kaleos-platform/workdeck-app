@@ -7,6 +7,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertTitle } from '@/components/ui/alert'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { CheckCircle2, Slack, XCircle } from 'lucide-react'
 import type { SlackChannelKind, SlackChannelsResponse } from './types'
 
@@ -19,6 +26,8 @@ const KIND_HINT: Record<SlackChannelKind, string> = {
   approvals: '에이전트가 실행 전 승인을 요청할 때 이 채널로 메시지를 보냅니다.',
   notifications: '작업 완료·오류 등 일반 알림을 이 채널로 보냅니다.',
 }
+
+const NONE = 'none'
 
 const SLACK_TOAST_MESSAGE: Record<string, { title: string; variant: 'default' | 'destructive' }> = {
   connected: { title: 'Slack 연동이 완료되었습니다', variant: 'default' },
@@ -137,10 +146,12 @@ function ChannelRow({
 // 에이전트가 slack_post로 글을 올릴 수 있는 채널(여러 개). 승인·알림 채널에는 보내지 않는다.
 function AgentChannels({
   channels,
+  agents,
   spaceId,
   onSaved,
 }: {
   channels: SlackChannelsResponse['channels']
+  agents: NonNullable<SlackChannelsResponse['agents']>
   spaceId: string | undefined
   onSaved: () => void
 }) {
@@ -176,6 +187,17 @@ function AgentChannels({
       },
       '채널을 추가하지 못했습니다'
     )
+  // 기본 에이전트 — 호출어 없이 이 채널에서 말을 걸면 답하는 에이전트.
+  const handleDefaultAgent = (id: string, agentId: string) =>
+    run(
+      withSpace('/api/slack/channels', spaceId),
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channelId: id, defaultAgentId: agentId === NONE ? null : agentId }),
+      },
+      '기본 에이전트를 저장하지 못했습니다'
+    )
   const handleRemove = (id: string) =>
     run(
       withSpace(`/api/slack/channels?kind=agent&channelId=${encodeURIComponent(id)}`, spaceId),
@@ -191,6 +213,29 @@ function AgentChannels({
           {channels.map((c) => (
             <li key={c.id} className="flex items-center gap-2 text-sm">
               <span className="font-mono">{c.channelName ?? c.channelId}</span>
+              {agents.length > 0 && (
+                <Select
+                  value={c.defaultAgentId ?? NONE}
+                  onValueChange={(v) => handleDefaultAgent(c.channelId, v)}
+                  disabled={saving}
+                >
+                  <SelectTrigger
+                    size="sm"
+                    className="w-40"
+                    aria-label={`${c.channelName ?? c.channelId} 기본 에이전트`}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>기본 에이전트 없음</SelectItem>
+                    {agents.map((a) => (
+                      <SelectItem key={a.id} value={a.id}>
+                        {a.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
               <Button
                 size="sm"
                 variant="ghost"
@@ -353,6 +398,7 @@ export function SlackConnectCard({
             </div>
             <AgentChannels
               channels={data.channels.filter((c) => c.kind === 'agent')}
+              agents={data.agents ?? []}
               spaceId={spaceId}
               onSaved={load}
             />

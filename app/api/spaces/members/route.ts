@@ -14,6 +14,7 @@ export async function GET(req: NextRequest) {
       where: { spaceId: ctx.space.id },
       select: {
         id: true,
+        userId: true,
         role: true,
         slackUserId: true,
         user: { select: { email: true, name: true } },

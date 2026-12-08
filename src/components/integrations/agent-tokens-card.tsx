@@ -28,6 +28,11 @@ import { fetchWithMfa, redirectIfMfaRequired } from '@/lib/auth/mfa-client'
 import { SCOPES, isDeckWriteScope } from '@/lib/agent/identity/principal'
 import { flaggedTokenExpiry } from '@/lib/integrations/attention'
 import { CopyCodeBlock } from './copy-code-block'
+import {
+  AgentMessengerSettings,
+  type MessengerAgent,
+  type MessengerMember,
+} from './agent-messenger-settings'
 import { CLAUDE_CODE_CMD, MCP_URL } from './mcp-guide-card'
 
 type Token = {
@@ -46,7 +51,7 @@ type Agent = {
   // 쓰기 scope 별 부여자 — 바로 실행 게이트의 근거. 없으면 아직 부여자 기록이 없는 기존 쓰기 권한.
   writeGrants?: Record<string, { userId: string; at: string; name: string | null }>
   tokens: Token[]
-}
+} & Partial<Omit<MessengerAgent, 'id' | 'name'>>
 // 발급 직후 한 번만 보여 줄 토큰 — 대화상자를 닫으면 버린다.
 type Issued = { agentId: string; token: string | null }
 type EditTarget = { mode: 'create' } | { mode: 'scopes'; agent: Agent }
@@ -105,6 +110,8 @@ export function AgentTokensCard({
   const [pending, setPending] = useState(false)
   const [edit, setEdit] = useState<EditTarget | null>(null)
   const [issue, setIssue] = useState<Issued | null>(null)
+  const [messenger, setMessenger] = useState<Agent | null>(null)
+  const [members, setMembers] = useState<MessengerMember[]>([])
   // 쓰기 대상(spaceId)과 같은 응답의 이름 — 다른 탭에서 전환해도 표시와 대상이 어긋나지 않는다.
   const [spaceName, setSpaceName] = useState<string | null>(null)
 
@@ -116,6 +123,7 @@ export function AgentTokensCard({
       if (!res.ok) return setError(body?.message ?? '에이전트 목록을 불러오지 못했습니다')
       setSpaceId(body.spaceId)
       setSpaceName(body.spaceName ?? null)
+      setMembers(body.members ?? [])
       const ar = await fetch(`/api/spaces/${body.spaceId}/agents`)
       const ab = await ar.json().catch(() => null)
       if (!ar.ok) return setError(ab?.message ?? '에이전트 목록을 불러오지 못했습니다')
@@ -192,6 +200,18 @@ export function AgentTokensCard({
           )
     if (!ok) return
     setEdit(null)
+    await refresh()
+  }
+
+  async function saveMessenger(body: Record<string, unknown>) {
+    if (!messenger) return
+    const ok = await mutate(
+      `/${messenger.id}`,
+      { method: 'PATCH', body: JSON.stringify(body) },
+      '메신저 설정을 저장하지 못했습니다'
+    )
+    if (!ok) return
+    setMessenger(null)
     await refresh()
   }
 
@@ -278,6 +298,18 @@ export function AgentTokensCard({
               >
                 권한 수정
               </Button>
+              {a.kind === 'agent' && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setError(null)
+                    setMessenger(a)
+                  }}
+                >
+                  메신저 설정
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"
@@ -349,6 +381,27 @@ export function AgentTokensCard({
           pending={pending}
           onClose={() => setEdit(null)}
           onSave={saveAgent}
+        />
+      )}
+      {messenger && (
+        <AgentMessengerSettings
+          key={messenger.id}
+          agent={{
+            id: messenger.id,
+            name: messenger.name,
+            executor: messenger.executor ?? 'workdeck',
+            persona: messenger.persona ?? null,
+            model: messenger.model ?? null,
+            callWord: messenger.callWord ?? null,
+            iconUrl: messenger.iconUrl ?? null,
+            restrictMembers: messenger.restrictMembers ?? false,
+            allowedUserIds: messenger.allowedUserIds ?? [],
+          }}
+          members={members}
+          pending={pending}
+          error={error}
+          onClose={() => setMessenger(null)}
+          onSave={saveMessenger}
         />
       )}
       {issue && (

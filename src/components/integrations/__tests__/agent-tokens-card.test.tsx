@@ -196,3 +196,30 @@ it('모바일 표시 문구 「쓰기」 를 눌러도 해당 업무 쓰기 권�
   const patch = fetchMock.mock.calls.find((c) => c[1]?.method === 'PATCH')!
   expect(JSON.parse(patch[1].body).scopes).toContain('sellerhub:write')
 })
+
+it('에이전트 카드의 메신저 설정을 PATCH 로 저장한다(integration 에는 버튼 없음)', async () => {
+  const base = fetchMock.getMockImplementation()!
+  fetchMock.mockImplementation((url: string, init?: RequestInit) =>
+    url.startsWith('/api/spaces/members')
+      ? res({
+          spaceId: 'sp-1',
+          members: [{ userId: 'u1', user: { name: '가나', email: 'a@x.com' } }],
+        })
+      : url === '/api/spaces/sp-1/agents' && !init?.method
+        ? res({ agents: [agent, { ...agent, id: 'in1', name: '연동', kind: 'integration' }] })
+        : url === '/api/spaces/sp-1/agents/ag1' && init?.method === 'PATCH'
+          ? res({ agent: {} })
+          : base(url, init)
+  )
+  render(<AgentTokensCard />)
+  await screen.findByText('테스트 에이전트')
+  expect(screen.getAllByRole('button', { name: '메신저 설정' })).toHaveLength(1)
+  fireEvent.click(screen.getByRole('button', { name: '메신저 설정' }))
+  fireEvent.change(await screen.findByLabelText('호출어'), { target: { value: 'max' } })
+  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+  await waitFor(() =>
+    expect(JSON.parse(fetchMock.mock.calls.find((c) => c[1]?.method === 'PATCH')[1].body)).toEqual({
+      callWord: 'max',
+    })
+  )
+})

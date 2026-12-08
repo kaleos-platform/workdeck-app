@@ -114,3 +114,26 @@ it('승인 채널 해제도 보이는 Space 로 보낸다', async () => {
     ])
   )
 })
+
+it('에이전트 채널의 기본 에이전트 칸은 에이전트가 있을 때만 보인다', async () => {
+  const body = {
+    installed: true,
+    installation: { teamName: 'T', createdAt: '2026-10-01' },
+    channels: [
+      {
+        id: 'a1',
+        channelId: 'CA1',
+        channelName: null,
+        kind: 'agent',
+        defaultAgentId: 'ag1',
+        createdAt: '2026-10-01',
+      },
+    ],
+    agents: [{ id: 'ag1', name: '맥스' }],
+    space: { id: 'sp-a', name: 'Space A' },
+  }
+  fetchMock.mockResolvedValue(res(200, body))
+  render(<SlackConnectCard slackStatus={null} />)
+  const trigger = await screen.findByRole('combobox', { name: 'CA1 기본 에이전트' })
+  expect(trigger.textContent).toBe('맥스')
+})

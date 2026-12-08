@@ -33,6 +33,13 @@ const AGENT_SELECT = {
   status: true,
   oauthClientId: true,
   writeGrants: true,
+  executor: true,
+  persona: true,
+  model: true,
+  callWord: true,
+  iconUrl: true,
+  restrictMembers: true,
+  allowedUserIds: true,
   createdAt: true,
   tokens: {
     select: { id: true, expiresAt: true, revokedAt: true, lastUsedAt: true, createdAt: true },

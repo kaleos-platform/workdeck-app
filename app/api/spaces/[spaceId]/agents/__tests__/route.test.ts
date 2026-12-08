@@ -20,11 +20,13 @@ jest.mock('@/lib/prisma', () => {
     update: jest.fn(),
   }
   const user = { findMany: jest.fn() }
+  const spaceMember = { count: jest.fn() }
   const tx = { $queryRaw: jest.fn(), spaceAgent, spaceMember: { findMany: jest.fn() } }
   return {
     prisma: {
       spaceAgent,
       user,
+      spaceMember,
       $transaction: jest.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
       tx,
     },
@@ -49,6 +51,7 @@ const mfaRes = () => new Response(JSON.stringify({ code: 'MFA_REQUIRED' }), { st
 const p = prisma as unknown as {
   spaceAgent: Record<string, jest.Mock>
   user: Record<string, jest.Mock>
+  spaceMember: { count: jest.Mock }
   tx: { $queryRaw: jest.Mock; spaceMember: { findMany: jest.Mock } }
 }
 const params = <T>(v: T) => ({ params: Promise.resolve(v) })
@@ -547,6 +550,92 @@ describe('/api/spaces/[spaceId]/agents', () => {
       )
       expect(res.status).toBe(200)
       expect(consent).not.toHaveBeenCalled()
+    })
+  })
+  describe('메신저 설정', () => {
+    const call = (body: unknown, kind = 'agent') => {
+      p.spaceAgent.findFirst.mockResolvedValue({ id: 'ag1', kind })
+      p.spaceAgent.update.mockResolvedValue({ id: 'ag1', scopes: [], status: 'ACTIVE' })
+      return patchAgent(json(body, 'PATCH'), params({ spaceId: 'sp1', agentId: 'ag1' }))
+    }
+    beforeEach(() => {
+      admin.mockResolvedValue({ userId: 'u1' })
+      p.spaceMember.count.mockResolvedValue(0)
+    })
+
+    it('integration 에 callWord 등 메신저 필드는 400', async () => {
+      const res = await call({ callWord: 'max' }, 'integration')
+      expect(res.status).toBe(400)
+      expect(p.spaceAgent.update).not.toHaveBeenCalled()
+    })
+
+    it.each([[' '], ['a b'], ['<@U1>'], ['@max'], ['ma`x'], ['x'.repeat(21)], ['']])(
+      'callWord %p 는 400',
+      async (callWord) => {
+        expect((await call({ callWord })).status).toBe(400)
+        expect(p.spaceAgent.update).not.toHaveBeenCalled()
+      }
+    )
+
+    it('callWord "Max" → "max" 로 정규화해 저장, 변경 없으면 aal2 불필요', async () => {
+      const res = await call({ callWord: ' Max ' })
+      expect(res.status).toBe(200)
+      expect(p.spaceAgent.update.mock.calls[0][0].data.callWord).toBe('max')
+      expect(aal2).not.toHaveBeenCalled()
+    })
+
+    it('callWord 중복(P2002)은 409', async () => {
+      p.spaceAgent.findFirst.mockResolvedValue({ id: 'ag1', kind: 'agent' })
+      p.spaceAgent.update.mockRejectedValue(Object.assign(new Error('dup'), { code: 'P2002' }))
+      const res = await patchAgent(
+        json({ callWord: 'max' }, 'PATCH'),
+        params({ spaceId: 'sp1', agentId: 'ag1' })
+      )
+      expect(res.status).toBe(409)
+    })
+
+    it('persona 만 변경은 aal2 불필요, model·iconUrl 형식 검증', async () => {
+      expect((await call({ persona: '친절하게', model: 'claude-sonnet-4-5' })).status).toBe(200)
+      expect(aal2).not.toHaveBeenCalled()
+      expect((await call({ model: 'gpt-4' })).status).toBe(400)
+      expect((await call({ iconUrl: 'http://x.com/a.png' })).status).toBe(400)
+      expect((await call({ iconUrl: 'https://x.com/a.png' })).status).toBe(200)
+      expect((await call({ executor: 'other' })).status).toBe(400)
+    })
+
+    it.each([[{ executor: 'hermes' }], [{ restrictMembers: true }], [{ allowedUserIds: [] }]])(
+      '%p 변경은 aal2 필요',
+      async (body) => {
+        aal2.mockResolvedValueOnce(mfaRes())
+        const res = await call(body)
+        expect(res.status).toBe(403)
+        expect(p.spaceAgent.update).not.toHaveBeenCalled()
+      }
+    )
+
+    it('allowedUserIds: 다른 Space 사용자가 섞이면 400, 중복은 제거해 저장', async () => {
+      p.spaceMember.count.mockResolvedValueOnce(1)
+      expect((await call({ allowedUserIds: ['u1', 'u2'] })).status).toBe(400)
+      expect(p.spaceAgent.update).not.toHaveBeenCalled()
+      p.spaceMember.count.mockResolvedValueOnce(2)
+      const res = await call({ restrictMembers: true, allowedUserIds: ['u1', 'u2', 'u1'] })
+      expect(res.status).toBe(200)
+      expect(p.spaceMember.count).toHaveBeenLastCalledWith({
+        where: { spaceId: 'sp1', userId: { in: ['u1', 'u2'] } },
+      })
+      expect(p.spaceAgent.update.mock.calls[0][0].data).toMatchObject({
+        restrictMembers: true,
+        allowedUserIds: ['u1', 'u2'],
+      })
+    })
+
+    it('모두 해제(restrictMembers true + [])도 저장된다', async () => {
+      const res = await call({ restrictMembers: true, allowedUserIds: [] })
+      expect(res.status).toBe(200)
+      expect(p.spaceAgent.update.mock.calls[0][0].data).toMatchObject({
+        restrictMembers: true,
+        allowedUserIds: [],
+      })
     })
   })
 })
