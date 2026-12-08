@@ -52,8 +52,8 @@ function buildAnthropicTools(ctx: McpToolContext): Anthropic.Tool[] {
   )
 }
 
-function buildSystemPrompt(): string {
-  return [
+function buildSystemPrompt(persona?: string | null): string {
+  const base = [
     '당신은 워크덱(Workdeck) 비즈니스 어시스턴트입니다. 사용자는 Slack에서 당신을 멘션해 질문합니다.',
     '워크덱은 재무 관리·브랜드 운영(재고/발주)·쿠팡 광고 등 여러 업무 카드(deck)를 제공합니다.',
     '사용 가능한 데이터와 기능은 제공된 도구(tool)로 파악하세요. 어떤 카드가 활성화됐는지 확실치 않으면 whoami 도구로 확인하세요.',
@@ -62,6 +62,8 @@ function buildSystemPrompt(): string {
     '변경 요청 도구를 사용하면 결과에 승인 대기 상태와 승인 URL(approvalUrl)이 포함됩니다. 이 경우 "승인 대기 큐에 등록했으며 관리자 승인 후 반영된다"는 점과 승인 URL을 사용자에게 안내하세요.',
     '금액은 원 단위로, 날짜는 이해하기 쉽게 표기하세요. 데이터가 없으면 없다고 솔직히 답하세요.',
   ].join('\n')
+  const p = persona?.trim()
+  return p ? `${p}\n\n${base}` : base
 }
 
 export interface AgentLoopResult {
@@ -74,6 +76,10 @@ export interface RunAgentLoopArgs {
   ctx: McpToolContext // 도구 실행 컨텍스트(spaceId·actor·scopes)
   userText: string
   history: ConversationTurn[]
+  persona?: string | null // 시스템 프롬프트 앞에 붙는 에이전트 페르소나
+  model?: string | null // 에이전트별 모델(없으면 env/기본값)
+  images?: Array<{ mediaType: string; base64: string }> // 이번 발화에 첨부된 이미지
+  signal?: AbortSignal
 }
 
 // name → ToolDefinition 조회맵.
@@ -85,25 +91,43 @@ const toolByName = new Map<string, ToolDefinition>(toolDefinitions.map((d) => [d
  */
 export async function runAgentLoop(args: RunAgentLoopArgs): Promise<AgentLoopResult> {
   const client = new Anthropic() // ANTHROPIC_API_KEY 환경변수 사용
-  const model = resolveModel()
+  const model = args.model?.trim() || resolveModel()
   const tools = buildAnthropicTools(args.ctx)
 
   const messages: Anthropic.MessageParam[] = [
     ...args.history.map((t) => ({ role: t.role, content: t.content })),
-    { role: 'user' as const, content: args.userText },
+    {
+      role: 'user' as const,
+      content: args.images?.length
+        ? [
+            ...args.images.map((im) => ({
+              type: 'image' as const,
+              source: {
+                type: 'base64' as const,
+                media_type: im.mediaType as 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp',
+                data: im.base64,
+              },
+            })),
+            { type: 'text' as const, text: args.userText },
+          ]
+        : args.userText,
+    },
   ]
 
   let inputTokens = 0
   let outputTokens = 0
 
   for (let i = 0; i < MAX_ITERATIONS; i++) {
-    const response = await client.messages.create({
-      model,
-      max_tokens: MAX_TOKENS,
-      system: buildSystemPrompt(),
-      tools,
-      messages,
-    })
+    const response = await client.messages.create(
+      {
+        model,
+        max_tokens: MAX_TOKENS,
+        system: buildSystemPrompt(args.persona),
+        tools,
+        messages,
+      },
+      { signal: args.signal }
+    )
     inputTokens += response.usage.input_tokens
     outputTokens += response.usage.output_tokens
 
