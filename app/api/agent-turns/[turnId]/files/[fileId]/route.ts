@@ -31,12 +31,19 @@ export async function GET(
     (f) => f.id === fileId
   )
   if (!turn || !file) return notFound()
-  const inst = await prisma.slackInstallation.findUnique({
-    where: { spaceId: worker.spaceId },
-    select: { botToken: true, botTokenIv: true },
-  })
-  if (!inst) return notFound()
-  const img = await downloadSlackImage(decryptBotToken(inst.botToken, inst.botTokenIv), file)
+  let img: Awaited<ReturnType<typeof downloadSlackImage>>
+  try {
+    const inst = await prisma.slackInstallation.findUnique({
+      where: { spaceId: worker.spaceId },
+      select: { botToken: true, botTokenIv: true },
+    })
+    if (!inst) return notFound()
+    img = await downloadSlackImage(decryptBotToken(inst.botToken, inst.botTokenIv), file)
+  } catch (e) {
+    // 토큰·요청 URL 이 메시지에 섞이지 않게 오류 종류만 남긴다.
+    console.error('[agent-turns] 파일 내려받기 실패:', e instanceof Error ? e.name : 'unknown')
+    return notFound()
+  }
   if (!img) return notFound()
   return new NextResponse(new Uint8Array(img.bytes), {
     headers: { 'Content-Type': img.mediaType, 'Cache-Control': 'no-store' },

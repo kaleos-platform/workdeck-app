@@ -34,7 +34,7 @@ jest.mock('next/server', () => {
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     spaceAgent: { findFirst: jest.fn() },
-    agentTurn: { findFirst: jest.fn() },
+    agentTurn: { findFirst: jest.fn(), findUnique: jest.fn() },
     slackInstallation: { findUnique: jest.fn() },
   },
 }))
@@ -187,6 +187,18 @@ describe('GET files', () => {
     expect(res.headers.get('Content-Type')).toBe('image/png')
     expect(Array.from((res as unknown as { body: Uint8Array }).body)).toEqual([1, 2, 3])
   })
+  it('복호화·다운로드 예외 → 404, 로그에 토큰 없음', async () => {
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {})
+    findTurn.mockResolvedValue({ input: { files: [{ id: 'F1' }] } })
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'b',
+      botTokenIv: 'i',
+    })
+    download.mockRejectedValue(new Error('boom'))
+    expect((await getFile(req(), p('t1', 'F1'))).status).toBe(404)
+    expect(JSON.stringify(err.mock.calls)).not.toContain('xoxb')
+    err.mockRestore()
+  })
   it('다운로드 실패(크기 초과 등) → 404', async () => {
     findTurn.mockResolvedValue({ input: { files: [{ id: 'F1' }] } })
     ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
@@ -220,6 +232,20 @@ describe('POST result', () => {
     await afterMock.mock.calls[0][0]()
     expect(deliver).toHaveBeenCalledTimes(1)
     expect(drain).toHaveBeenCalledTimes(1)
+  })
+  it('늦은 제출(이미 FAILED)은 {duplicate, status} 와 경고, 정상 중복(DONE)은 경고 없음', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const status = prisma.agentTurn.findUnique as jest.Mock
+    finish.mockResolvedValue(false)
+    status.mockResolvedValueOnce({ status: 'FAILED' })
+    const late = await postResult(req('http://x', { ok: true, text: 'a' }), p)
+    expect(await late.json()).toEqual({ duplicate: true, status: 'FAILED' })
+    expect(warn).toHaveBeenCalledTimes(1)
+    status.mockResolvedValueOnce({ status: 'DONE' })
+    const dup = await postResult(req('http://x', { ok: true, text: 'a' }), p)
+    expect(await dup.json()).toEqual({ duplicate: true, status: 'DONE' })
+    expect(warn).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
   })
   it('실패 제출은 사용자에게 내부 오류를 노출하지 않는 문구로 답한다', async () => {
     finish.mockResolvedValue(true)

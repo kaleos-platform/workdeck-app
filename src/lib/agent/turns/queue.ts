@@ -311,6 +311,7 @@ export async function purgeableTurnIds(now: Date, limit = 500): Promise<string[]
   const rows = await prisma.$queryRaw<Array<{ id: string }>>`
     SELECT t.id FROM "AgentTurn" t
     WHERE t.status IN ('DONE', 'FAILED') AND t."finishedAt" < ${cutoff}
+      AND t."replyStatus" <> 'NEEDS_REVIEW' -- 사람 확인 대기 기록은 남긴다
       AND NOT EXISTS (
         SELECT 1 FROM "AgentTurnCredential" c
         JOIN "AgentPendingAction" a ON a."actorTokenId" = 'turn:' || c.id

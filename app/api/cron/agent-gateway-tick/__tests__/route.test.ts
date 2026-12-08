@@ -128,3 +128,13 @@ it('하나의 deadline 을 모든 단계에 넘긴다', async () => {
   expect(reap.mock.calls[0][0]).toBe(d)
   expect(drain.mock.calls[0][1]).toBe(d)
 })
+
+it('남은 시간 부족 → reap 단계도 건너뛰고 skippedForBudget 에 센다', async () => {
+  inboxIds.mockImplementation(async () => {
+    skew = 270_000
+    return []
+  })
+  const body = await (await call()).json()
+  expect(reap).not.toHaveBeenCalled()
+  expect(body.skippedForBudget).toBeGreaterThan(0)
+})

@@ -156,7 +156,7 @@ d('Hermes 큐 API (실 DB)', () => {
     const first = await postResult(post(url, tokens.a, { ok: true, text: '첫 답' }), p)
     expect(first.status).toBe(200)
     const dup = await postResult(post(url, tokens.a, { ok: true, text: '두 번째' }), p)
-    expect(await dup.json()).toEqual({ duplicate: true })
+    expect(await dup.json()).toEqual({ duplicate: true, status: 'DONE' })
     const after = await row(id)
     expect(after).toMatchObject({ status: 'DONE', replyStatus: 'PENDING', replyText: '첫 답' })
     expect(afterMock).toHaveBeenCalledTimes(1)
@@ -227,6 +227,12 @@ d('Hermes 큐 API (실 DB)', () => {
       const got = await ids()
       expect(got).toContain(old.id)
       expect(got).not.toContain(fresh)
+    })
+    it('replyStatus NEEDS_REVIEW 작업은 제외(사람 확인 기록 보존)', async () => {
+      const a = await oldDone()
+      expect(await ids()).toContain(a.id)
+      await prisma.agentTurn.update({ where: { id: a.id }, data: { replyStatus: 'NEEDS_REVIEW' } })
+      expect(await ids()).not.toContain(a.id)
     })
     it('PENDING 제안이 expiresAt=now+1s 면 제외, now-1s 면 포함, APPROVED 면 제외', async () => {
       const a = await oldDone()

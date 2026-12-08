@@ -56,7 +56,15 @@ export async function POST(
   if (!turn) return NextResponse.json({ message: '작업을 찾을 수 없습니다' }, { status: 404 })
 
   if (!(await finishTurn(turn.id, result, replyTextFor(result)))) {
-    return NextResponse.json({ duplicate: true })
+    // 정상 중복(DONE)과 늦은 제출(기한 정리로 FAILED, 미시작 QUEUED)을 구분할 수 있게 상태를 알린다.
+    const cur = await prisma.agentTurn.findUnique({
+      where: { id: turn.id },
+      select: { status: true },
+    })
+    if (cur?.status === 'FAILED' || cur?.status === 'QUEUED') {
+      console.warn(`[agent-turns] 늦은 결과 제출 무시: turn=${turn.id} status=${cur.status}`)
+    }
+    return NextResponse.json({ duplicate: true, status: cur?.status })
   }
   const deadline = { endsAt: start + PROCESS_BUDGET_MS }
   after(() =>

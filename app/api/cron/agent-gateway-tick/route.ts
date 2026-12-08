@@ -32,7 +32,9 @@ export const GET = withCronRun('/api/cron/agent-gateway-tick', async () => {
     inbox++
   }
 
-  const reaped = (await reapExpired(deadline)).length
+  let reaped = 0
+  if (remainingMs(deadline) < MIN_STEP_MS) skippedForBudget++
+  else reaped = (await reapExpired(deadline)).length
 
   // 상태로 고른다 — 점유 시각만으로 고르면 NEEDS_REVIEW(사람 확인 대기)까지 집어 든다.
   const now = new Date()
