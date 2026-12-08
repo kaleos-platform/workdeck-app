@@ -220,6 +220,53 @@ export function classifyGmailSendError(status: number | null, body: unknown): Gm
   }
 }
 
+// ── 발신 주소(send-as) 확인 ──────────────────────────────────────────
+
+export const GMAIL_SENDAS_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/settings/sendAs'
+
+export type SendAsCheck = 'ok' | 'not_found' | 'reconnect' | 'error'
+
+/**
+ * 메일함 토큰으로 Gmail send-as 목록을 읽어 address 가 쓸 수 있는 발신 주소인지 확인한다(저장 시점 1회).
+ * 기본 주소이거나 verificationStatus 가 accepted 일 때만 ok. 권한 부족·토큰 문제는 reconnect.
+ */
+export async function checkSendAsAddress(
+  spaceId: string,
+  mailbox: {
+    refreshTokenEnc: string
+    refreshTokenIv: string
+    issuedClientId: string | null
+  },
+  address: string
+): Promise<SendAsCheck> {
+  const client = await gmailClientForSpace(spaceId)
+  if (!client) return 'error'
+  if (mailbox.issuedClientId !== client.clientId) return 'reconnect'
+  try {
+    const accessToken = await refreshGoogleAccessToken({
+      clientId: client.clientId,
+      clientSecret: client.clientSecret,
+      refreshToken: decryptField('space-secret', mailbox.refreshTokenEnc, mailbox.refreshTokenIv),
+    })
+    const res = await fetch(GMAIL_SENDAS_URL, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    })
+    if (res.status === 401 || res.status === 403) return 'reconnect'
+    if (!res.ok) return 'error'
+    const body = (await res.json().catch(() => null)) as {
+      sendAs?: { sendAsEmail?: unknown; isPrimary?: unknown; verificationStatus?: unknown }[]
+    } | null
+    const hit = body?.sendAs?.find(
+      (a) => typeof a.sendAsEmail === 'string' && a.sendAsEmail.toLowerCase() === address
+    )
+    if (!hit) return 'not_found'
+    return hit.isPrimary === true || hit.verificationStatus === 'accepted' ? 'ok' : 'not_found'
+  } catch (err) {
+    return err instanceof GoogleOAuthError && err.code === 'invalid_grant' ? 'reconnect' : 'error'
+  }
+}
+
 // ── 발송 ─────────────────────────────────────────────────────────────
 
 type TxResult =
@@ -289,6 +336,7 @@ export async function sendInquiryReply(
           select: {
             id: true,
             emailAddress: true,
+            sendAsAddress: true,
             status: true,
             lastError: true,
             updatedAt: true,
@@ -349,7 +397,7 @@ export async function sendInquiryReply(
 
         const raw = buildGmailRaw({
           fromName: brandName,
-          fromAddress: mailbox.emailAddress,
+          fromAddress: mailbox.sendAsAddress ?? mailbox.emailAddress,
           to: recipient,
           subject: brandName
             ? `[${brandName}] 문의하신 내용에 답변드립니다`

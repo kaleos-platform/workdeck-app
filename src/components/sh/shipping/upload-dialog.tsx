@@ -17,6 +17,7 @@ import {
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -944,9 +945,8 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
           >
             <div className="space-y-1.5">
               <Label htmlFor="xlsx-password">비밀번호</Label>
-              <Input
+              <PasswordInput
                 id="xlsx-password"
-                type="password"
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
                 autoFocus

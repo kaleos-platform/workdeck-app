@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ChevronDown, Copy, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -25,8 +24,88 @@ import { fetchWithMfa, redirectIfMfaRequired } from '@/lib/auth/mfa-client'
 export type Mailbox = {
   id: string
   emailAddress: string
+  sendAsAddress?: string | null
   status: 'ACTIVE' | 'REAUTH_REQUIRED'
   lastError: string | null
+}
+
+/** 메일함 표시 이름 — 발신 주소가 있으면 `발신 주소 (연결 계정 주소 계정)`, 없으면 연결 계정 주소 */
+export function mailboxLabel(m: { emailAddress: string; sendAsAddress?: string | null }): string {
+  return m.sendAsAddress ? `${m.sendAsAddress} (${m.emailAddress} 계정)` : m.emailAddress
+}
+
+/** 메일함별 발신 주소(답장 From 별칭) 입력·저장 — 서버가 Gmail 에 등록·인증된 주소인지 확인한다 */
+function SendAsEditor({ mailbox, onSaved }: { mailbox: Mailbox; onSaved: () => Promise<void> }) {
+  const [value, setValue] = useState(mailbox.sendAsAddress ?? '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const id = `send-as-${mailbox.id}`
+
+  async function save() {
+    setSaving(true)
+    setError(null)
+    try {
+      const res = await fetchWithMfa(`/api/d/inquiry/mailboxes/${mailbox.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sendAsAddress: value.trim() || null }),
+      })
+      if (await redirectIfMfaRequired(res)) return
+      const body = (await res.json().catch(() => null)) as {
+        message?: string
+        sendAsAddress?: string | null
+      } | null
+      if (!res.ok) return void setError(body?.message ?? '발신 주소를 저장하지 못했습니다')
+      // 서버가 연결 계정 주소와 같으면 비워 저장한다 — 입력칸도 저장된 값으로 맞춘다
+      setValue(body?.sendAsAddress ?? '')
+      toast.success('발신 주소를 저장했습니다')
+      await onSaved()
+    } catch {
+      setError('네트워크 연결을 확인한 뒤 다시 시도해 주세요.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="space-y-1">
+      <Label htmlFor={id} className="text-xs">
+        발신 주소
+      </Label>
+      <div className="flex gap-2">
+        <Input
+          id={id}
+          type="email"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder={mailbox.emailAddress}
+          autoComplete="off"
+          className="h-8"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={saving || value.trim().toLowerCase() === (mailbox.sendAsAddress ?? '')}
+          aria-label={`${mailbox.emailAddress} 발신 주소 저장`}
+          onClick={() => void save()}
+        >
+          {saving && <Loader2 className="animate-spin" aria-hidden />}
+          저장
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
+      <p className="text-xs text-muted-foreground">
+        연결한 Google 계정의 Gmail 「다른 주소에서 메일 보내기」에 등록·인증된 주소만 쓸 수
+        있습니다. 비우면 연결 계정 주소로 보냅니다. 이미 연결된 메일함은 「다시 연결」을 한 번 해야
+        확인할 수 있습니다.
+      </p>
+    </div>
+  )
 }
 
 /** lastError 는 사유 코드만 저장된다 — 사람이 읽을 문구로 바꾼다 */
@@ -44,7 +123,7 @@ export function mailboxErrorText(code: string | null): string | null {
 }
 
 // ?gmail=<결과> 안내 문구
-const OUTCOME: Record<string, { ok: boolean; text: string }> = {
+export const GMAIL_OUTCOME: Record<string, { ok: boolean; text: string }> = {
   connected: { ok: true, text: 'Gmail 메일함을 연결했습니다' },
   denied: { ok: false, text: 'Gmail 연결을 취소했습니다' },
   error: { ok: false, text: 'Gmail 연결에 실패했습니다. 잠시 뒤 다시 시도해 주세요' },
@@ -59,11 +138,8 @@ export type GmailClientInfo = { clientId: string; hasSecret: boolean }
 /** 화면 이동 — jsdom 의 location 은 가로챌 수 없어 테스트에서 이 함수를 대체한다 */
 export const gmailNav = { go: (url: string) => window.location.assign(url) }
 
-/** 응대 설정 공통 탭 — 발송 메일함(고객사 Gmail) 목록·연결·해제 */
-export function InquiryMailboxCard() {
-  const router = useRouter()
-  const pathname = usePathname()
-  const params = useSearchParams()
+/** 외부 서비스 연결 화면의 Gmail 팝업 — 발송 메일함(고객사 Gmail) 목록·연결·해제. gmailResult=콜백 복귀 결과(?gmail=) */
+export function InquiryMailboxCard({ gmailResult = null }: { gmailResult?: string | null }) {
   const [mailboxes, setMailboxes] = useState<Mailbox[] | null>(null)
   const [state, setState] = useState<'ok' | 'forbidden' | 'error'>('ok')
   const [busy, setBusy] = useState<string | null>(null)
@@ -104,18 +180,11 @@ export function InquiryMailboxCard() {
     void load()
   }, [load])
 
-  // 연결 결과 토스트 — 한 번 보여 주고 주소에서 지운다
-  const outcome = params.get('gmail')
+  // 연결 결과 토스트 — 한 번 보여 준다(주소에서 지우는 일은 연결 화면이 한다)
   useEffect(() => {
-    if (!outcome) return
-    const o = OUTCOME[outcome]
+    const o = gmailResult ? GMAIL_OUTCOME[gmailResult] : null
     if (o) (o.ok ? toast.success : toast.error)(o.text)
-    const next = new URLSearchParams(params.toString())
-    next.delete('gmail')
-    const qs = next.toString()
-    router.replace(qs ? `${pathname}?${qs}` : pathname)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- outcome 이 바뀔 때만
-  }, [outcome])
+  }, [gmailResult])
 
   async function connect(key: string) {
     setBusy(key)
@@ -257,7 +326,8 @@ export function InquiryMailboxCard() {
             <li>
               OAuth 동의 화면을 설정합니다. Google Workspace 계정이면 「내부(Internal)」를
               권장합니다(앱 검증이 필요 없고 토큰이 7일 만에 만료되지 않습니다). 외부라면 게시
-              상태를 「프로덕션」으로 바꿔야 합니다.
+              상태를 「프로덕션」으로 바꿔야 합니다. 데이터 액세스 범위에 gmail.send 와 (발신 주소를
+              쓸 때) gmail.settings.basic 을 추가합니다.
             </li>
             <li>
               사용자 인증 정보에서 OAuth 클라이언트 ID(웹 애플리케이션)를 만들고, 위 승인된 리디렉션
@@ -315,6 +385,11 @@ export function InquiryMailboxCard() {
                       )}
                     </div>
                     {err && <p className="text-xs text-muted-foreground">{err}</p>}
+                    <SendAsEditor
+                      key={`${m.id}:${m.sendAsAddress ?? ''}`}
+                      mailbox={m}
+                      onSaved={load}
+                    />
                   </div>
                   <div className="flex gap-2">
                     <Button

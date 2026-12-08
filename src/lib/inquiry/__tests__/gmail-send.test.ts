@@ -42,6 +42,7 @@ import {
   InquirySendPreRequestError,
   buildGmailRaw,
   classifyGmailSendError,
+  checkSendAsAddress,
   encodeWords,
   sendInquiryReply,
 } from '../gmail-send'
@@ -219,6 +220,7 @@ describe('classifyGmailSendError', () => {
 const mailboxRow = (over: Record<string, unknown> = {}) => ({
   id: 'mb1',
   emailAddress: 'cs@meaninglab.kr',
+  sendAsAddress: null,
   status: 'ACTIVE',
   lastError: null,
   updatedAt: new Date('2026-11-30T00:00:00Z'),
@@ -269,6 +271,19 @@ describe('sendInquiryReply', () => {
     const [, init] = fetchMock.mock.calls[0]
     expect(init.headers.Authorization).toBe('Bearer access-token')
     expect(JSON.parse(init.body).raw).toEqual(expect.any(String))
+  })
+
+  it('발신 주소(sendAsAddress)가 있으면 From 으로 쓰고, 없으면 연결 계정 주소', async () => {
+    const fromOf = () =>
+      decodeRaw(JSON.parse(fetchMock.mock.calls.at(-1)![1].body).raw).match(/^From: .*$/m)![0]
+    db.inquiryMailbox.findFirst.mockResolvedValue(
+      mailboxRow({ sendAsAddress: 'support@workdeck.work' })
+    )
+    await sendInquiryReply(input)
+    expect(fromOf()).toMatch(/<support@workdeck\.work>$/)
+    db.inquiryMailbox.findFirst.mockResolvedValue(mailboxRow())
+    await sendInquiryReply(input)
+    expect(fromOf()).toMatch(/<cs@meaninglab\.kr>$/)
   })
 
   it('메일함 없음(삭제됨) → PreRequest, 대체 메일함 조회 없음·발송 없음', async () => {
@@ -449,5 +464,46 @@ describe('sendInquiryReply', () => {
       where: { id: 'mb1', status: 'ACTIVE' },
       data: { lastError: null },
     })
+  })
+})
+
+// ── 발신 주소(send-as) 확인 ──────────────────────────────────────────
+
+describe('checkSendAsAddress', () => {
+  const mb = { refreshTokenEnc: 'e', refreshTokenIv: 'i', issuedClientId: 'cid' }
+  const list = (sendAs: unknown[]) => fetchMock.mockResolvedValue(jsonRes(200, { sendAs }))
+
+  it('인증된(accepted) 별칭 → ok, 대소문자 무시·Bearer 토큰 사용', async () => {
+    list([{ sendAsEmail: 'Support@Workdeck.work', verificationStatus: 'accepted' }])
+    await expect(checkSendAsAddress('sp1', mb, 'support@workdeck.work')).resolves.toBe('ok')
+    expect(fetchMock.mock.calls[0][0]).toContain('/settings/sendAs')
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer access-token')
+  })
+  it('기본 주소(isPrimary)는 ok', async () => {
+    list([{ sendAsEmail: 'cs@meaninglab.kr', isPrimary: true }])
+    await expect(checkSendAsAddress('sp1', mb, 'cs@meaninglab.kr')).resolves.toBe('ok')
+  })
+  it('인증 대기(pending)·목록에 없음 → not_found', async () => {
+    list([{ sendAsEmail: 'support@workdeck.work', verificationStatus: 'pending' }])
+    await expect(checkSendAsAddress('sp1', mb, 'support@workdeck.work')).resolves.toBe('not_found')
+    list([])
+    await expect(checkSendAsAddress('sp1', mb, 'support@workdeck.work')).resolves.toBe('not_found')
+  })
+  it('403 → reconnect, 발급 클라이언트 불일치 → reconnect(요청 없음), 5xx·네트워크 → error', async () => {
+    fetchMock.mockResolvedValue(jsonRes(403, {}))
+    await expect(checkSendAsAddress('sp1', mb, 'a@b.co')).resolves.toBe('reconnect')
+    fetchMock.mockClear()
+    await expect(
+      checkSendAsAddress('sp1', { ...mb, issuedClientId: 'old' }, 'a@b.co')
+    ).resolves.toBe('reconnect')
+    expect(fetchMock).not.toHaveBeenCalled()
+    fetchMock.mockResolvedValue(jsonRes(500, {}))
+    await expect(checkSendAsAddress('sp1', mb, 'a@b.co')).resolves.toBe('error')
+    fetchMock.mockRejectedValue(new Error('net'))
+    await expect(checkSendAsAddress('sp1', mb, 'a@b.co')).resolves.toBe('error')
+  })
+  it('토큰 갱신 invalid_grant → reconnect', async () => {
+    refreshMock.mockRejectedValue(new GoogleOAuthError('토큰 갱신', 'invalid_grant' as never))
+    await expect(checkSendAsAddress('sp1', mb, 'a@b.co')).resolves.toBe('reconnect')
   })
 })

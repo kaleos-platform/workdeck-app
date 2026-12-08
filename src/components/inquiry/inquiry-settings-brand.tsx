@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { INQUIRY_KNOWLEDGE_PATH } from '@/lib/deck-routes'
+import { mailboxLabel } from './inquiry-mailbox-card'
 
 type InfoRow = { id?: string; kind: string; label: string; publicQuestion: string }
 type BrandSetting = {
@@ -44,7 +45,9 @@ const MAX_ROWS = 15
 export function InquiryBrandSettings() {
   const [brands, setBrands] = useState<{ id: string; name: string }[]>([])
   const [settings, setSettings] = useState<BrandSetting[] | null>(null)
-  const [mailboxes, setMailboxes] = useState<{ id: string; emailAddress: string }[]>([])
+  const [mailboxes, setMailboxes] = useState<
+    { id: string; emailAddress: string; sendAsAddress?: string | null }[]
+  >([])
   const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState(COMMON)
   // 현재 편집 내용이 저장본과 다른지(BrandForm 이 알려 준다) / 확인을 기다리는 전환 대상
@@ -160,7 +163,7 @@ function BrandForm({
   brandId: string | null
   initial: BrandSetting | null
   dirtyRef: { current: boolean }
-  mailboxes: { id: string; emailAddress: string }[]
+  mailboxes: { id: string; emailAddress: string; sendAsAddress?: string | null }[]
   onSaved: (s: BrandSetting) => void
 }) {
   const [template, setTemplate] = useState(initial?.replyTemplateMd ?? '')
@@ -303,7 +306,7 @@ function BrandForm({
             </SelectItem>
             {mailboxes.map((m) => (
               <SelectItem key={m.id} value={m.id}>
-                {m.emailAddress}
+                {mailboxLabel(m)}
               </SelectItem>
             ))}
           </SelectContent>

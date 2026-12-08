@@ -77,6 +77,9 @@ export function ProductDetailTabs({ productId }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [refreshKey, setRefreshKey] = useState(0)
+  // 옵션 표 전용 키 — 속성·제품코드 저장(옵션 구성·SKU 기준이 바뀜) 때만 올린다.
+  // 옵션 표 자신의 저장이나 기본 정보 저장으로 리마운트하면 입력 중인 값·포커스가 날아간다.
+  const [optionsKey, setOptionsKey] = useState(0)
   const [active, setActive] = useState<SectionKey>('basic')
   const [duplicating, setDuplicating] = useState(false)
   // 자동 저장 상태 — BasicForm + CodeField + OptionsTable 합산.
@@ -127,6 +130,7 @@ export function ProductDetailTabs({ productId }: Props) {
   const handleCodeSaved = useCallback(() => {
     if (optionsDirty > 0) return
     setRefreshKey((k) => k + 1)
+    setOptionsKey((k) => k + 1)
   }, [optionsDirty])
 
   const handleDuplicate = useCallback(async () => {
@@ -308,10 +312,13 @@ export function ProductDetailTabs({ productId }: Props) {
         <ProductAttributesEditor
           key={`attrs-${refreshKey}`}
           productId={productId}
-          onSaved={() => setRefreshKey((k) => k + 1)}
+          onSaved={() => {
+            setRefreshKey((k) => k + 1)
+            setOptionsKey((k) => k + 1)
+          }}
         />
         <ProductOptionsTable
-          key={`opts-${refreshKey}`}
+          key={`opts-${optionsKey}`}
           productId={productId}
           onChanged={() => setRefreshKey((k) => k + 1)}
           onDirtyChange={setOptionsDirty}

@@ -193,13 +193,27 @@ export function OperatorsTable({
           <Plus /> 운영자 추가
         </Button>
       </div>
-      <div className="rounded-md border">
+      <ul className="flex flex-col gap-2 sm:hidden">
+        {operators.map((op) => (
+          <li key={op.id} className="space-y-2 rounded-md border p-3">
+            <p className="text-sm font-medium break-all">
+              {op.id === currentUserId ? `${op.email} (나)` : op.email}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {op.name ?? '-'} · 2단계 인증 {op.mfaEnrolled ? '등록됨' : '미등록'}
+            </p>
+            <PermissionSummary permissions={op.permissions} />
+            <Button variant="outline" className="w-full" onClick={() => open(op)}>
+              권한 수정
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden rounded-md border sm:block">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background">
-                이메일
-              </TableHead>
+              <TableHead>이메일</TableHead>
               <TableHead>이름</TableHead>
               <TableHead>2단계 인증</TableHead>
               <TableHead>권한</TableHead>
@@ -209,9 +223,7 @@ export function OperatorsTable({
           <TableBody>
             {operators.map((op) => (
               <TableRow key={op.id}>
-                <TableCell className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background">
-                  {op.id === currentUserId ? `${op.email} (나)` : op.email}
-                </TableCell>
+                <TableCell>{op.id === currentUserId ? `${op.email} (나)` : op.email}</TableCell>
                 <TableCell>{op.name ?? '-'}</TableCell>
                 <TableCell>
                   <Badge variant={op.mfaEnrolled ? 'secondary' : 'outline'}>

@@ -147,17 +147,22 @@ function baseAsks(form: PublicInquiryForm): Ask[] {
     qtype: q.type,
     options: q.type === 'select' ? q.options : undefined,
   }))
-  asks.push(
-    { kind: 'name', key: 'name', label: '성함을 알려 주세요', required: true },
-    { kind: 'email', key: 'email', label: '답장 받을 이메일을 알려 주세요', required: true }
-  )
+  asks.push({ kind: 'name', key: 'name', label: '성함을 알려 주세요', required: true })
   if (fields.company.enabled)
     asks.push({
       kind: 'company',
       key: 'company',
-      label: '회사·기관명을 알려 주세요',
+      label: fields.company.required
+        ? '소속(학교·기관·회사)을 알려 주세요'
+        : '소속(학교·기관·회사)을 알려 주세요 (선택)',
       required: fields.company.required,
     })
+  asks.push({
+    kind: 'email',
+    key: 'email',
+    label: '답장 받을 이메일을 알려 주세요',
+    required: true,
+  })
   if (fields.phone.enabled)
     asks.push({
       kind: 'phone',
@@ -189,7 +194,7 @@ function startCollect(s: ChatState, notice: string, skipFollowup = false): ChatS
   // 동의 전 개인정보가 섞인 본문은 보충 질문 AI 로 보내지 않는다
   const pending = !skipFollowup && s.form.requiredInfo.length > 0
   const base: ChatState = {
-    ...bot(s, notice),
+    ...bot(s, `${notice} 답변을 보내 드리려면 몇 가지만 여쭐게요.`),
     step: 'collect',
     asks: baseAsks(s.form),
     cursor: 0,
@@ -290,7 +295,7 @@ function clear(s: ChatState, ask: Ask): ChatState {
   return { ...s, values: { ...s.values, [ask.kind]: '' } }
 }
 
-const INTAKE_NOTICE = '정확히 안내드려야 해서 문의로 접수해 드릴게요. 몇 가지만 여쭐게요.'
+const INTAKE_NOTICE = '정확히 안내드려야 해서 문의로 접수해 드릴게요.'
 const PII_NOTICE = '개인정보는 접수 단계에서 받을게요. 문의로 접수해 드릴게요.'
 
 // ─── reducer ───────────────────────────────────────────────────────────────────
@@ -343,7 +348,7 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
       return bot({ ...s, step: 'done', resolved: true }, '도움이 되어 다행이에요')
     case 'leave':
       if (s.step !== 'answered' || s.customerMessages.length === 0) return s
-      return startCollect(s, '문의로 접수해 드릴게요. 몇 가지만 여쭐게요.')
+      return startCollect(s, '문의로 접수해 드릴게요.')
     case 'followupLoaded': {
       if (!s.followupPending) return s
       const fq: Ask[] = e.questions.slice(0, 3).map((q) => ({

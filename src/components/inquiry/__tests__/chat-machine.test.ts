@@ -20,6 +20,7 @@ function makeForm(over: Partial<PublicInquiryForm> = {}): PublicInquiryForm {
       company: { enabled: false, required: false },
       questions: [],
     },
+    hasPublicFaq: true,
     retentionMonths: 12,
     chat: {
       enabled: true,
@@ -308,3 +309,60 @@ describe('intakeReason 전달', () => {
     expect(sub.chat.intakeReason).toBe('low_confidence')
   })
 })
+
+it('추가 질문 뒤 회신 목적을 밝히고 선택 소속을 이메일보다 먼저 묻는다', () => {
+  let s = intake(
+    init({
+      fields: {
+        phone: { enabled: false, required: false },
+        company: { enabled: true, required: false },
+        questions: [],
+      },
+      requiredInfo: [{ id: 'ri1', publicQuestion: '수량은?' }],
+    })
+  )
+  s = run(
+    s,
+    { type: 'followupLoaded', questions: [{ id: 'ri1', question: '수량은?' }] },
+    { type: 'input', value: '500개' }
+  )
+  expect(s.current?.kind).toBe('name')
+  expect(s.messages.filter((m) => m.text.includes('답변을 보내 드리려면'))).toHaveLength(1)
+  expect(s.messages.at(-1)?.text).toBe('성함을 알려 주세요')
+  s = chatReducer(s, { type: 'input', value: '홍길동' })
+  expect(s.current).toMatchObject({
+    kind: 'company',
+    required: false,
+    label: '소속(학교·기관·회사)을 알려 주세요 (선택)',
+  })
+  s = chatReducer(s, { type: 'skip' })
+  expect(s.current?.kind).toBe('email')
+  s = chatReducer(s, { type: 'input', value: 'hong@x.com' })
+  expect(buildSubmission(s).company).toBeUndefined()
+})
+
+it.each(['unknown', 'pii', 'leave'])(
+  '%s 접수 안내와 회신 목적을 한 말풍선으로 표시한다',
+  (path) => {
+    let s = run(init(), { type: 'send', text: '상담 문의' })
+    s = chatReducer(s, {
+      type: 'faqResult',
+      chatId: CID,
+      q: '상담 문의',
+      result:
+        path === 'leave'
+          ? { kind: 'answer', text: '답변', sig: 'sig' }
+          : { kind: 'intake', reason: path },
+    })
+    if (path === 'leave') s = chatReducer(s, { type: 'leave' })
+    const notices = s.messages.filter(
+      (m) =>
+        m.role === 'bot' &&
+        (m.text.includes('접수해 드릴게요') || m.text.includes('답변을 보내 드리려면'))
+    )
+    expect(notices).toHaveLength(1)
+    expect(notices[0].text).toContain('접수해 드릴게요')
+    expect(notices[0].text).toContain('답변을 보내 드리려면 몇 가지만 여쭐게요')
+    expect(s.current?.kind).toBe('name')
+  }
+)

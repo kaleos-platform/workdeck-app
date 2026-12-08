@@ -18,6 +18,7 @@ const form: PublicInquiryForm = {
     company: { enabled: false, required: false },
     questions: [],
   },
+  hasPublicFaq: true,
   retentionMonths: 3,
   chat: {
     enabled: true,

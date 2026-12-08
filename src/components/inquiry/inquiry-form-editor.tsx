@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, Loader2, Plus, Trash2 } from 'lucide-react'
@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Switch } from '@/components/ui/switch'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
@@ -70,8 +70,13 @@ type Draft = {
 }
 
 const MAX_CHIPS = 6
+// 폼 머리말·대화창 인사말을 한 입력으로 합칠 수 있는 상한(인사말 스키마 상한)
+const GREETING_MAX = 300
+
+type View = 'chat' | 'form'
 
 const NO_BRAND = '__none__'
+const QUESTION_LABEL_ERROR = '질문 문구를 입력해 주세요.'
 const TYPE_LABELS: Record<InquiryQuestion['type'], string> = {
   short: '단답',
   number: '숫자',
@@ -153,15 +158,34 @@ export function InquiryFormEditor({
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [uuid, setUuid] = useState<string | null>(null)
   const [categories, setCategories] = useState<{ key: string; label: string }[]>([])
-  const [brands, setBrands] = useState<{ id: string; name: string }[]>([])
+  const [brands, setBrands] = useState<{ id: string; name: string; logoUrl: string | null }[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [source, setSource] = useState('')
   const [embedMode, setEmbedMode] = useState<EmbedMode>('launcher')
   const [embedOpen, setEmbedOpen] = useState(false)
   const [origin, setOrigin] = useState('')
+  // 미리보기 머리 토글로 방문자 화면과 다른 쪽을 고른 경우만 값이 있다(null = 방문자 화면을 따름)
+  const [previewOverride, setPreviewOverride] = useState<View | null>(null)
+  // 불러온 인사말·머리말이 서로 다르거나 머리말이 길어 한 입력으로 합칠 수 없으면 두 입력을 그대로 보인다
+  const [splitIntro, setSplitIntro] = useState(false)
+  // 저장 검증에 걸린 추가 질문 id → 안내 문구. 해당 질문을 고치면 지운다
+  const [questionErrors, setQuestionErrors] = useState<Record<string, string>>({})
+  const barRef = useRef<HTMLDivElement>(null)
+  const [barH, setBarH] = useState(56)
+  const ready = draft !== null
 
   useEffect(() => setOrigin(window.location.origin), [])
+
+  // 상단 고정 줄은 좁은 폭에서 줄바꿈으로 높이가 변하므로 실측해 미리보기 sticky 오프셋에 쓴다
+  useEffect(() => {
+    const el = barRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setBarH(el.offsetHeight))
+    ro.observe(el)
+    setBarH(el.offsetHeight)
+    return () => ro.disconnect()
+  }, [ready])
 
   const dirty = draft !== null && baseline !== null && JSON.stringify(draft) !== baseline
   useEffect(() => {
@@ -177,7 +201,9 @@ export function InquiryFormEditor({
   useEffect(() => {
     fetch('/api/d/inquiry/brands')
       .then((r) => (r.ok ? r.json() : { brands: [] }))
-      .then((d: { brands: { id: string; name: string }[] }) => setBrands(d.brands))
+      .then((d: { brands: { id: string; name: string; logoUrl: string | null }[] }) =>
+        setBrands(d.brands)
+      )
       .catch(() => setBrands([]))
   }, [])
 
@@ -218,6 +244,9 @@ export function InquiryFormEditor({
         )
         setUuid(form.uuid)
         setDraft(loaded)
+        const g = loaded.greeting.trim()
+        const i = loaded.intro.trim()
+        setSplitIntro((!!g && !!i && g !== i) || loaded.intro.length > GREETING_MAX)
         setBaseline(JSON.stringify(loaded))
       })
       .catch(() => alive && setLoadError('폼을 불러오지 못했습니다.'))
@@ -255,12 +284,21 @@ export function InquiryFormEditor({
   }
 
   const set = (patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d))
-  const setQuestion = (i: number, patch: Record<string, unknown>) =>
+  const setQuestion = (i: number, patch: Record<string, unknown>) => {
+    const qid = draft.questions[i]?.id
+    if (qid && questionErrors[qid]) {
+      setQuestionErrors((prev) => {
+        const next = { ...prev }
+        delete next[qid]
+        return next
+      })
+    }
     set({
       questions: draft.questions.map((q, j) =>
         j === i ? ({ ...q, ...patch } as Draft['questions'][number]) : q
       ),
     })
+  }
   const move = (i: number, dir: -1 | 1) => {
     const qs = [...draft.questions]
     const [item] = qs.splice(i, 1)
@@ -287,9 +325,23 @@ export function InquiryFormEditor({
     }
     const check = (formId ? updateInquiryFormSchema : createInquiryFormSchema).safeParse(payload)
     if (!check.success) {
-      const badIndex = payload.fields.questions.findIndex(
-        (q) => !inquiryQuestionSchema.safeParse(q).success
-      )
+      const errors: Record<string, string> = {}
+      payload.fields.questions.forEach((q) => {
+        if (inquiryQuestionSchema.safeParse(q).success) return
+        errors[q.id] = !q.label.trim()
+          ? QUESTION_LABEL_ERROR
+          : '선택지는 서로 다른 값 2개 이상이어야 합니다.'
+      })
+      setQuestionErrors(errors)
+      const badIndex = payload.fields.questions.findIndex((q) => errors[q.id])
+      if (badIndex >= 0) {
+        const bad = payload.fields.questions[badIndex]!
+        const target = document.getElementById(
+          errors[bad.id] === QUESTION_LABEL_ERROR ? `q-${bad.id}-label` : `q-${bad.id}-options`
+        )
+        target?.focus({ preventScroll: true })
+        target?.scrollIntoView({ block: 'center' })
+      }
       toast.error(
         badIndex >= 0
           ? `추가 질문 ${badIndex + 1}번을 확인해 주세요. 질문 문구는 비울 수 없고, 선택지는 서로 다른 값 2개 이상이어야 합니다.`
@@ -328,10 +380,19 @@ export function InquiryFormEditor({
 
   const validSource = source === '' || inquirySourceSchema.safeParse(source).success
   const readOnly = !canAdmin
+  const visitorView: View = draft.chatEnabled ? 'chat' : 'form'
+  const view: View = previewOverride ?? visitorView
+  const selectedBrand = brands.find((b) => b.id === draft.brandId)
+  const previewBrand = selectedBrand
+    ? { name: selectedBrand.name, logoUrl: selectedBrand.logoUrl }
+    : null
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-background py-2">
+      <div
+        ref={barRef}
+        className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-background py-2"
+      >
         {back}
         <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">
           {formId ? '폼 설정' : '새 폼'}
@@ -419,328 +480,415 @@ export function InquiryFormEditor({
         </Collapsible>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
-        <fieldset disabled={readOnly || saving} className="min-w-0 space-y-6">
-          <section className="space-y-3" aria-label="기본 정보">
-            <h2 className="text-sm font-medium">기본 정보</h2>
-            <div className="space-y-1.5">
-              <Label htmlFor="form-name">폼 이름</Label>
-              <Input
-                id="form-name"
-                value={draft.name}
-                maxLength={100}
-                onChange={(e) => set({ name: e.target.value })}
-              />
+      <div
+        className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]"
+        style={{ '--editor-bar-h': `${barH}px` } as React.CSSProperties}
+      >
+        <div className="min-w-0 space-y-6">
+          <fieldset disabled={readOnly || saving} className="min-w-0 space-y-6">
+            <div className="space-y-1">
+              <h2 className="text-base font-semibold">문의 폼 설정</h2>
+              <p className="text-xs text-muted-foreground">
+                여기 입력한 내용은 대화창과 폼 모두에 적용됩니다. 방문자에게 보이는 화면만 다릅니다.
+              </p>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="form-brand">브랜드</Label>
-              <Select
-                value={draft.brandId || NO_BRAND}
-                onValueChange={(v) => set({ brandId: v === NO_BRAND ? '' : v })}
-              >
-                <SelectTrigger id="form-brand" className="w-full sm:w-64">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_BRAND}>브랜드 없음(공통)</SelectItem>
-                  {brands.map((b) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      {b.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {formId && (
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="form-active"
-                  checked={draft.isActive}
-                  onCheckedChange={(v) => set({ isActive: v })}
+            <section className="space-y-3" aria-label="기본 정보">
+              <h2 className="text-sm font-medium">기본 정보</h2>
+              <div className="space-y-1.5">
+                <Label htmlFor="form-name">폼 이름</Label>
+                <Input
+                  id="form-name"
+                  value={draft.name}
+                  maxLength={100}
+                  onChange={(e) => set({ name: e.target.value })}
                 />
-                <Label htmlFor="form-active">사용 중 (끄면 공개 주소가 열리지 않습니다)</Label>
               </div>
-            )}
-          </section>
-
-          <section className="space-y-3" aria-label="항목">
-            <h2 className="text-sm font-medium">항목</h2>
-            <p className="text-xs text-muted-foreground">
-              이름·이메일·문의 내용·동의는 항상 들어갑니다.
-            </p>
-            {(
-              [
-                ['phone', '연락처'],
-                ['company', '회사·기관명'],
-              ] as const
-            ).map(([key, label]) => (
-              <div key={key} className="flex items-center gap-4">
-                <div className="flex w-40 items-center gap-2">
-                  <Switch
-                    id={`field-${key}`}
-                    checked={draft[key].enabled}
-                    onCheckedChange={(v) =>
-                      set({ [key]: { enabled: v, required: v && draft[key].required } })
-                    }
-                  />
-                  <Label htmlFor={`field-${key}`}>{label}</Label>
-                </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="form-brand">브랜드</Label>
+                <Select
+                  value={draft.brandId || NO_BRAND}
+                  onValueChange={(v) => set({ brandId: v === NO_BRAND ? '' : v })}
+                >
+                  <SelectTrigger id="form-brand" className="w-full sm:w-64">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NO_BRAND}>브랜드 없음(공통)</SelectItem>
+                    {brands.map((b) => (
+                      <SelectItem key={b.id} value={b.id}>
+                        {b.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {formId && (
                 <div className="flex items-center gap-2">
-                  <Checkbox
-                    id={`field-${key}-req`}
-                    checked={draft[key].required}
-                    disabled={!draft[key].enabled}
-                    onCheckedChange={(v) => set({ [key]: { ...draft[key], required: v === true } })}
+                  <Switch
+                    id="form-active"
+                    checked={draft.isActive}
+                    onCheckedChange={(v) => set({ isActive: v })}
                   />
-                  <Label htmlFor={`field-${key}-req`} className="font-normal">
-                    필수
-                  </Label>
+                  <Label htmlFor="form-active">사용 중 (끄면 공개 주소가 열리지 않습니다)</Label>
                 </div>
-              </div>
-            ))}
+              )}
+            </section>
 
-            <div className="space-y-2 pt-1">
+            <section className="space-y-2" aria-label="방문자 화면">
+              <h2 className="text-sm font-medium" id="visitor-screen-label">
+                방문자 화면
+              </h2>
+              <div role="radiogroup" aria-labelledby="visitor-screen-label" className="flex gap-6">
+                {(
+                  [
+                    [true, '대화창'],
+                    [false, '폼'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <div key={label} className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      id={`visitor-${value ? 'chat' : 'form'}`}
+                      name="visitor-screen"
+                      className="size-4 accent-primary"
+                      checked={draft.chatEnabled === value}
+                      onChange={() => {
+                        set({ chatEnabled: value })
+                        setPreviewOverride(null)
+                      }}
+                    />
+                    <Label htmlFor={`visitor-${value ? 'chat' : 'form'}`} className="font-normal">
+                      {label}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {draft.chatEnabled
+                  ? '대화로 먼저 안내합니다. 공개 FAQ로 답하고, 해결 안 되면 접수로 이어집니다.'
+                  : '입력 폼을 바로 보여 줍니다. 공개 FAQ가 있으면 「다음」에서 먼저 답을 확인합니다.'}
+              </p>
+            </section>
+
+            <section className="space-y-3" aria-label="첫 안내 문구">
+              <h2 className="text-sm font-medium">첫 안내 문구</h2>
+              {splitIntro ? (
+                <>
+                  <p role="note" className="text-xs text-muted-foreground">
+                    두 화면 문구가 다릅니다. 지금은 각각 따로 고칠 수 있고, 저장해도 그대로
+                    유지됩니다.
+                  </p>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="chat-greeting">대화창 인사말</Label>
+                    <Textarea
+                      id="chat-greeting"
+                      rows={2}
+                      maxLength={GREETING_MAX}
+                      value={draft.greeting}
+                      onChange={(e) => set({ greeting: e.target.value })}
+                      placeholder="비워 두면 「안녕하세요, 브랜드명입니다. 궁금한 점을 편하게 물어보세요.」가 표시됩니다."
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="form-intro">폼 머리말</Label>
+                    <Textarea
+                      id="form-intro"
+                      rows={3}
+                      maxLength={1000}
+                      value={draft.intro}
+                      onChange={(e) => set({ intro: e.target.value })}
+                    />
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-1.5">
+                  <Label htmlFor="first-intro">첫 안내 문구</Label>
+                  <Textarea
+                    id="first-intro"
+                    rows={2}
+                    maxLength={GREETING_MAX}
+                    // 고치기 전에는 저장 값을 바꾸지 않는다 — 고칠 때만 대화창·폼 양쪽에 같은 값을 쓴다
+                    value={draft.greeting.trim() ? draft.greeting : draft.intro}
+                    onChange={(e) => set({ greeting: e.target.value, intro: e.target.value })}
+                    placeholder="비워 두면 대화창은 「안녕하세요, 브랜드명입니다. 궁금한 점을 편하게 물어보세요.」가 표시됩니다."
+                  />
+                </div>
+              )}
+            </section>
+
+            <section className="space-y-2" aria-label="문의 유형">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-medium">
-                  추가 질문{' '}
+                <h2 className="text-sm font-medium">
+                  문의 유형{' '}
                   <span className="text-xs font-normal text-muted-foreground tabular-nums">
-                    {draft.questions.length}/{MAX_INQUIRY_QUESTIONS}
+                    {draft.chips.length}/{MAX_CHIPS}
                   </span>
-                </h3>
+                </h2>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={addQuestion}
-                  disabled={draft.questions.length >= MAX_INQUIRY_QUESTIONS}
+                  disabled={draft.chips.length >= MAX_CHIPS}
+                  onClick={() => set({ chips: [...draft.chips, { label: '', categoryKey: null }] })}
                 >
-                  <Plus aria-hidden /> 질문 추가
+                  <Plus aria-hidden /> 유형 추가
                 </Button>
               </div>
-              {draft.questions.map((q, i) => (
-                <div key={q.id} className="space-y-2 rounded-md border p-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Input
-                      value={q.label}
-                      maxLength={100}
-                      onChange={(e) => setQuestion(i, { label: e.target.value })}
-                      placeholder="질문 문구"
-                      aria-label={`질문 ${i + 1} 문구`}
-                      className="min-w-40 flex-1"
-                    />
-                    <Select
-                      value={q.type}
-                      onValueChange={(v) =>
-                        setQuestion(i, {
-                          type: v,
-                          ...(v === 'select'
-                            ? { optionsText: q.type === 'select' ? q.optionsText : '' }
-                            : {}),
-                        })
-                      }
-                    >
-                      <SelectTrigger className="w-32" aria-label={`질문 ${i + 1} 유형`}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {Object.entries(TYPE_LABELS).map(([v, l]) => (
-                          <SelectItem key={v} value={v}>
-                            {l}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <div className="flex items-center gap-1.5">
-                      <Checkbox
-                        id={`q-${q.id}-req`}
-                        checked={q.required}
-                        onCheckedChange={(v) => setQuestion(i, { required: v === true })}
-                      />
-                      <Label htmlFor={`q-${q.id}-req`} className="font-normal">
-                        필수
-                      </Label>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      onClick={() => move(i, -1)}
-                      disabled={i === 0}
-                      aria-label={`질문 ${i + 1} 위로`}
-                    >
-                      <ArrowUp aria-hidden />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      onClick={() => move(i, 1)}
-                      disabled={i === draft.questions.length - 1}
-                      aria-label={`질문 ${i + 1} 아래로`}
-                    >
-                      <ArrowDown aria-hidden />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      onClick={() => set({ questions: draft.questions.filter((_, j) => j !== i) })}
-                      aria-label={`질문 ${i + 1} 삭제`}
-                    >
-                      <Trash2 aria-hidden />
-                    </Button>
-                  </div>
-                  {q.type === 'select' && (
-                    <Textarea
-                      value={q.optionsText ?? ''}
-                      onChange={(e) => setQuestion(i, { optionsText: e.target.value })}
-                      rows={3}
-                      placeholder="선택지를 한 줄에 하나씩 (2개 이상)"
-                      aria-label={`질문 ${i + 1} 선택지`}
-                    />
-                  )}
+              <p className="text-xs text-muted-foreground">
+                대화창에서는 추천 질문 칩, 폼에서는 「문의 유형」 선택으로 보입니다.
+              </p>
+              {draft.chips.map((c, i) => (
+                <div key={i} className="flex flex-wrap items-center gap-2">
+                  <Input
+                    value={c.label}
+                    maxLength={20}
+                    onChange={(e) => setChip(i, { label: e.target.value })}
+                    placeholder="유형 이름 (20자 이내)"
+                    aria-label={`유형 ${i + 1} 이름`}
+                    className="min-w-40 flex-1"
+                  />
+                  <Select
+                    value={c.categoryKey ?? NO_BRAND}
+                    onValueChange={(v) => setChip(i, { categoryKey: v === NO_BRAND ? null : v })}
+                  >
+                    <SelectTrigger className="w-36" aria-label={`유형 ${i + 1} 분류`}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NO_BRAND}>분류 없음</SelectItem>
+                      {categories.map((cat) => (
+                        <SelectItem key={cat.key} value={cat.key}>
+                          {cat.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    onClick={() => set({ chips: draft.chips.filter((_, j) => j !== i) })}
+                    aria-label={`유형 ${i + 1} 삭제`}
+                  >
+                    <Trash2 aria-hidden />
+                  </Button>
                 </div>
               ))}
-            </div>
-          </section>
+            </section>
 
-          <section className="space-y-3" aria-label="대화 시작">
-            <h2 className="text-sm font-medium">대화 시작</h2>
-            <div className="flex items-center gap-2">
-              <Switch
-                id="chat-enabled"
-                checked={draft.chatEnabled}
-                onCheckedChange={(v) => set({ chatEnabled: v })}
-              />
-              <Label htmlFor="chat-enabled">
-                대화로 먼저 안내하기 (공개 FAQ로 답하고, 해결 안 되면 접수로 이어집니다)
-              </Label>
-            </div>
-            {draft.chatEnabled && (
-              <>
-                <div className="space-y-1.5">
-                  <Label htmlFor="chat-greeting">인사말</Label>
-                  <Textarea
-                    id="chat-greeting"
-                    rows={2}
-                    maxLength={300}
-                    value={draft.greeting}
-                    onChange={(e) => set({ greeting: e.target.value })}
-                    placeholder="비워 두면 「안녕하세요, 브랜드명입니다. 궁금한 점을 편하게 물어보세요.」가 표시됩니다."
-                  />
-                </div>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-medium">
-                      추천 질문 칩{' '}
-                      <span className="text-xs font-normal text-muted-foreground tabular-nums">
-                        {draft.chips.length}/{MAX_CHIPS}
-                      </span>
-                    </h3>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={draft.chips.length >= MAX_CHIPS}
-                      onClick={() =>
-                        set({ chips: [...draft.chips, { label: '', categoryKey: null }] })
+            <section className="space-y-3" aria-label="접수 항목">
+              <h2 className="text-sm font-medium">접수 항목</h2>
+              <p className="text-xs text-muted-foreground">
+                이름·이메일·문의 내용·동의는 항상 들어갑니다. 대화창은 이 항목들을 대화로 묻습니다.
+              </p>
+              {(
+                [
+                  ['phone', '연락처'],
+                  ['company', '회사·기관명'],
+                ] as const
+              ).map(([key, label]) => (
+                <div key={key} className="flex items-center gap-4">
+                  <div className="flex w-40 items-center gap-2">
+                    <Switch
+                      id={`field-${key}`}
+                      checked={draft[key].enabled}
+                      onCheckedChange={(v) =>
+                        set({ [key]: { enabled: v, required: v && draft[key].required } })
                       }
-                    >
-                      <Plus aria-hidden /> 칩 추가
-                    </Button>
+                    />
+                    <Label htmlFor={`field-${key}`}>{label}</Label>
                   </div>
-                  {draft.chips.map((c, i) => (
-                    <div key={i} className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id={`field-${key}-req`}
+                      checked={draft[key].required}
+                      disabled={!draft[key].enabled}
+                      onCheckedChange={(v) =>
+                        set({ [key]: { ...draft[key], required: v === true } })
+                      }
+                    />
+                    <Label htmlFor={`field-${key}-req`} className="font-normal">
+                      필수
+                    </Label>
+                  </div>
+                </div>
+              ))}
+
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-medium">
+                    추가 질문{' '}
+                    <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                      {draft.questions.length}/{MAX_INQUIRY_QUESTIONS}
+                    </span>
+                  </h3>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={addQuestion}
+                    disabled={draft.questions.length >= MAX_INQUIRY_QUESTIONS}
+                  >
+                    <Plus aria-hidden /> 질문 추가
+                  </Button>
+                </div>
+                {draft.questions.map((q, i) => (
+                  <div key={q.id} className="space-y-2 rounded-md border p-3">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Input
-                        value={c.label}
-                        maxLength={20}
-                        onChange={(e) => setChip(i, { label: e.target.value })}
-                        placeholder="칩 문구 (20자 이내)"
-                        aria-label={`칩 ${i + 1} 문구`}
+                        id={`q-${q.id}-label`}
+                        value={q.label}
+                        maxLength={100}
+                        onChange={(e) => setQuestion(i, { label: e.target.value })}
+                        placeholder="질문 문구"
+                        aria-label={`질문 ${i + 1} 문구`}
+                        aria-invalid={questionErrors[q.id] === QUESTION_LABEL_ERROR}
                         className="min-w-40 flex-1"
                       />
                       <Select
-                        value={c.categoryKey ?? NO_BRAND}
+                        value={q.type}
                         onValueChange={(v) =>
-                          setChip(i, { categoryKey: v === NO_BRAND ? null : v })
+                          setQuestion(i, {
+                            type: v,
+                            ...(v === 'select'
+                              ? { optionsText: q.type === 'select' ? q.optionsText : '' }
+                              : {}),
+                          })
                         }
                       >
-                        <SelectTrigger className="w-36" aria-label={`칩 ${i + 1} 분류`}>
+                        <SelectTrigger className="w-32" aria-label={`질문 ${i + 1} 유형`}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value={NO_BRAND}>분류 없음</SelectItem>
-                          {categories.map((cat) => (
-                            <SelectItem key={cat.key} value={cat.key}>
-                              {cat.label}
+                          {Object.entries(TYPE_LABELS).map(([v, l]) => (
+                            <SelectItem key={v} value={v}>
+                              {l}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
+                      <div className="flex items-center gap-1.5">
+                        <Checkbox
+                          id={`q-${q.id}-req`}
+                          checked={q.required}
+                          onCheckedChange={(v) => setQuestion(i, { required: v === true })}
+                        />
+                        <Label htmlFor={`q-${q.id}-req`} className="font-normal">
+                          필수
+                        </Label>
+                      </div>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
                         className="size-8"
-                        onClick={() => set({ chips: draft.chips.filter((_, j) => j !== i) })}
-                        aria-label={`칩 ${i + 1} 삭제`}
+                        onClick={() => move(i, -1)}
+                        disabled={i === 0}
+                        aria-label={`질문 ${i + 1} 위로`}
+                      >
+                        <ArrowUp aria-hidden />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-8"
+                        onClick={() => move(i, 1)}
+                        disabled={i === draft.questions.length - 1}
+                        aria-label={`질문 ${i + 1} 아래로`}
+                      >
+                        <ArrowDown aria-hidden />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-8"
+                        onClick={() =>
+                          set({ questions: draft.questions.filter((_, j) => j !== i) })
+                        }
+                        aria-label={`질문 ${i + 1} 삭제`}
                       >
                         <Trash2 aria-hidden />
                       </Button>
                     </div>
-                  ))}
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="chat-fallback">대체 연락처 (AI가 답하지 못할 때 안내)</Label>
-                  <Textarea
-                    id="chat-fallback"
-                    rows={2}
-                    maxLength={500}
-                    value={draft.fallbackContact}
-                    onChange={(e) => set({ fallbackContact: e.target.value })}
-                    placeholder="예: 급한 문의는 070-0000-0000 으로 연락 주세요."
-                  />
-                </div>
-              </>
-            )}
-          </section>
+                    {q.type === 'select' && (
+                      <Textarea
+                        id={`q-${q.id}-options`}
+                        value={q.optionsText ?? ''}
+                        onChange={(e) => setQuestion(i, { optionsText: e.target.value })}
+                        rows={3}
+                        placeholder="선택지를 한 줄에 하나씩 (2개 이상)"
+                        aria-label={`질문 ${i + 1} 선택지`}
+                        aria-invalid={
+                          !!questionErrors[q.id] && questionErrors[q.id] !== QUESTION_LABEL_ERROR
+                        }
+                      />
+                    )}
+                    {questionErrors[q.id] && (
+                      <p role="alert" className="text-xs text-destructive">
+                        {questionErrors[q.id]}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
 
-          <section className="space-y-3" aria-label="안내 문구">
-            <h2 className="text-sm font-medium">머리말·완료 문구</h2>
-            <div className="space-y-1.5">
-              <Label htmlFor="form-intro">머리말 (폼 위에 표시)</Label>
+            <section className="space-y-1.5" aria-label="대체 연락처">
+              <h2 className="text-sm font-medium">대체 연락처</h2>
+              <Label htmlFor="chat-fallback" className="font-normal">
+                AI가 답하지 못하거나 접수를 원하지 않을 때 안내합니다
+              </Label>
               <Textarea
-                id="form-intro"
-                rows={3}
-                maxLength={1000}
-                value={draft.intro}
-                onChange={(e) => set({ intro: e.target.value })}
+                id="chat-fallback"
+                rows={2}
+                maxLength={500}
+                value={draft.fallbackContact}
+                onChange={(e) => set({ fallbackContact: e.target.value })}
                 placeholder="예: 급한 문의는 070-0000-0000 으로 연락 주세요."
               />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="form-completion">완료 문구</Label>
-              <Textarea
-                id="form-completion"
-                rows={3}
-                maxLength={2000}
-                value={draft.completion}
-                onChange={(e) => set({ completion: e.target.value })}
-                placeholder="비워 두면 기본 문구가 표시됩니다. 링크는 [글자](https://주소) 형식으로 씁니다."
-              />
-            </div>
-          </section>
-        </fieldset>
+            </section>
 
-        <aside className="space-y-2" aria-label="미리보기">
-          <h2 className="text-sm font-medium">미리보기</h2>
-          <PreviewPane
-            draft={draft}
-            brandName={brands.find((b) => b.id === draft.brandId)?.name ?? null}
-          />
+            <section className="space-y-3" aria-label="완료 문구">
+              <h2 className="text-sm font-medium">완료 문구</h2>
+              <div className="space-y-1.5">
+                <Label htmlFor="form-completion">완료 문구 (접수 후 안내)</Label>
+                <Textarea
+                  id="form-completion"
+                  rows={3}
+                  maxLength={2000}
+                  value={draft.completion}
+                  onChange={(e) => set({ completion: e.target.value })}
+                  placeholder="비워 두면 기본 문구가 표시됩니다. 링크는 [글자](https://주소) 형식으로 씁니다."
+                />
+              </div>
+            </section>
+          </fieldset>
+        </div>
+
+        <aside
+          className="space-y-2 lg:sticky lg:top-[var(--editor-bar-h)] lg:flex lg:max-h-[calc(100dvh-3.75rem-var(--editor-bar-h)-1rem)] lg:flex-col lg:self-start"
+          aria-label="미리보기"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-medium">미리보기</h2>
+            <Tabs value={view} onValueChange={(v) => setPreviewOverride(v as View)}>
+              <TabsList>
+                <TabsTrigger value="chat">대화창</TabsTrigger>
+                <TabsTrigger value="form">폼</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+          {view !== visitorView && (
+            <p className="text-xs text-muted-foreground">
+              방문자에게는 {visitorView === 'chat' ? '대화창' : '폼'}이 보입니다.
+            </p>
+          )}
+          <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+            <PreviewPane draft={draft} view={view} brand={previewBrand} />
+          </div>
           <p className="text-xs text-muted-foreground">
             편집 중인 설정이 바로 반영됩니다. 미리보기에서는 문의가 접수되지 않습니다.
           </p>
@@ -750,59 +898,72 @@ export function InquiryFormEditor({
   )
 }
 
-/** 편집 중인 초안을 실제 공개 컴포넌트로 그린다. 대화 시작이 켜져 있으면 「대화창 | 폼」 탭, 꺼져 있으면 폼만. */
-function PreviewPane({ draft, brandName }: { draft: Draft; brandName: string | null }) {
+/** 편집 중인 초안을 실제 공개 컴포넌트로 그린다. view 는 미리보기 머리의 「대화창 | 폼」 선택. */
+function PreviewPane({
+  draft,
+  view,
+  brand,
+}: {
+  draft: Draft
+  view: View
+  brand: { name: string; logoUrl: string | null } | null
+}) {
   const parsed = useMemo(() => inquiryFormFieldsSchema.safeParse(toFields(draft)), [draft])
-  const [tab, setTab] = useState('chat')
-  const formPreview = !parsed.success ? (
-    <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-      질문 문구와 선택지를 모두 입력하면 미리보기가 나타납니다.
-    </p>
-  ) : (
-    <div className="rounded-md border bg-background p-3" style={{ colorScheme: 'light' }}>
-      <PublicInquiryForm
-        // 질문 구성이 바뀌면 폼 상태를 초기화한다
-        key={JSON.stringify(parsed.data.questions)}
-        formUuid="preview"
-        fields={parsed.data}
-        retentionMonths={12}
-        token=""
-        embed
-        preview
-      />
-    </div>
-  )
-  if (!draft.chatEnabled) return formPreview
+  const chips = draft.chips.filter((c) => c.label.trim())
+  const fallbackContact = draft.fallbackContact.trim() || null
+  if (view === 'form') {
+    return !parsed.success ? (
+      <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+        질문 문구와 선택지를 모두 입력하면 미리보기가 나타납니다.
+      </p>
+    ) : (
+      <div className="rounded-md border bg-background p-3" style={{ colorScheme: 'light' }}>
+        <PublicInquiryForm
+          // 질문 구성이 바뀌면 폼 상태를 초기화한다
+          key={JSON.stringify(parsed.data.questions)}
+          formUuid="preview"
+          fields={parsed.data}
+          retentionMonths={12}
+          token=""
+          embed
+          preview
+          brand={brand}
+          formName={draft.name}
+          chips={chips}
+          fallbackContact={fallbackContact}
+        />
+      </div>
+    )
+  }
 
-  const title = brandName ?? draft.name
+  const title = brand?.name ?? draft.name
+  // 추가 질문이 미완성이어도 초안의 나머지 값은 그대로 쓰고, 완성된 질문만 보여 준다
+  const draftFields = toFields(draft)
   const chatForm: PublicInquiryFormData = {
     uuid: 'preview',
     name: draft.name,
-    brand: brandName ? { name: brandName, logoUrl: null } : null,
-    fields: parsed.success ? parsed.data : { ...DEFAULT_INQUIRY_FIELDS, questions: [] },
+    brand,
+    fields: {
+      ...draftFields,
+      questions: draftFields.questions.filter((q) => inquiryQuestionSchema.safeParse(q).success),
+    },
+    hasPublicFaq: false,
     retentionMonths: 12,
     chat: {
       enabled: true,
       greeting:
-        draft.greeting.trim() || `안녕하세요, ${title}입니다. 궁금한 점을 편하게 물어보세요.`,
-      chips: draft.chips.filter((c) => c.label.trim()),
-      fallbackContact: draft.fallbackContact.trim() || null,
+        draft.greeting.trim() ||
+        (draft.intro.trim().length <= 300 ? draft.intro.trim() : '') ||
+        `안녕하세요, ${title}입니다. 궁금한 점을 편하게 물어보세요.`,
+      chips,
+      fallbackContact,
     },
     requiredInfo: [],
     consentItems: [],
   }
   return (
-    <Tabs value={tab} onValueChange={setTab}>
-      <TabsList>
-        <TabsTrigger value="chat">대화창</TabsTrigger>
-        <TabsTrigger value="form">폼</TabsTrigger>
-      </TabsList>
-      <TabsContent value="chat">
-        <div className="rounded-md border bg-background" style={{ colorScheme: 'light' }}>
-          <PublicInquiryChat form={chatForm} token="" embed preview />
-        </div>
-      </TabsContent>
-      <TabsContent value="form">{formPreview}</TabsContent>
-    </Tabs>
+    <div className="rounded-md border bg-background" style={{ colorScheme: 'light' }}>
+      <PublicInquiryChat form={chatForm} token="" embed preview />
+    </div>
   )
 }

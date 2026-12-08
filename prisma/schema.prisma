@@ -5653,6 +5653,7 @@ model InquiryMailbox {
   connectedByUserId String
   status            InquiryMailboxStatus @default(ACTIVE)
   lastError         String?
+  sendAsAddress     String? // 답장 From 별칭 — Gmail send-as 에 등록·인증된 주소만. null 이면 emailAddress
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @updatedAt
 

@@ -69,7 +69,13 @@ function StepUpDialog({
             autoFocus
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-            onKeyDown={(e) => e.key === 'Enter' && code.length === 6 && !busy && void verify()}
+            onKeyDown={(e) =>
+              e.key === 'Enter' &&
+              !e.nativeEvent.isComposing &&
+              !busy &&
+              code.length === 6 &&
+              void verify()
+            }
           />
         </div>
         {error && (

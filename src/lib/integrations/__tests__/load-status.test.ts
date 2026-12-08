@@ -15,6 +15,7 @@ jest.mock('@/lib/prisma', () => ({
     spaceSecret: { count: jest.fn() },
     coupangApiCredential: { findUnique: jest.fn() },
     coupangCredential: { findUnique: jest.fn() },
+    inquiryMailbox: { groupBy: jest.fn() },
   },
 }))
 jest.mock('../load-attention', () => ({ loadIntegrationAttention: jest.fn() }))
@@ -47,6 +48,7 @@ describe('loadIntegrationStatuses', () => {
     db.spaceSecret.count.mockResolvedValue(0)
     db.coupangApiCredential.findUnique.mockResolvedValue({ isActive: true })
     db.coupangCredential.findUnique.mockResolvedValue(null)
+    db.inquiryMailbox.groupBy.mockResolvedValue([])
     ;(loadIntegrationAttention as jest.Mock).mockResolvedValue([
       { id: 'agent-tokens', message: '토큰 만료 — Claude 공용' },
     ])
@@ -95,6 +97,24 @@ describe('loadIntegrationStatuses', () => {
     expect(statuses.secrets).toBeUndefined()
     expect(statuses['coupang-api']).toBeUndefined()
     expect(JSON.stringify(statuses)).not.toContain('크림드')
+  })
+
+  it('Gmail: 메일함 없음=연결 필요, ACTIVE=연결됨, REAUTH가 하나라도 있으면 확인 필요, 조회 실패=unknown, MEMBER는 조회 안 함', async () => {
+    const gmail = async (role: 'ADMIN' | 'MEMBER' = 'ADMIN') =>
+      (await loadIntegrationStatuses('s1', 'u1', role)).statuses.gmail
+    expect(await gmail()).toEqual({ state: 'not_connected' })
+    db.inquiryMailbox.groupBy.mockResolvedValue([{ status: 'ACTIVE', _count: 2 }])
+    expect(await gmail()).toEqual({ state: 'connected', summary: '메일함 2개' })
+    db.inquiryMailbox.groupBy.mockResolvedValue([
+      { status: 'ACTIVE', _count: 1 },
+      { status: 'REAUTH_REQUIRED', _count: 1 },
+    ])
+    expect((await gmail())?.state).toBe('attention')
+    db.inquiryMailbox.groupBy.mockRejectedValue(new Error('x'))
+    expect(await gmail()).toEqual({ state: 'unknown' })
+    db.inquiryMailbox.groupBy.mockClear()
+    expect(await gmail('MEMBER')).toBeUndefined()
+    expect(db.inquiryMailbox.groupBy).not.toHaveBeenCalled()
   })
 
   it('드라이브는 루트 폴더까지 등록해야 연결됨이다', async () => {

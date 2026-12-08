@@ -38,6 +38,9 @@ it('정상 — 동의 주소(gmail.send·offline)와 일회용 nonce 쿠키', as
   const u = new URL(url)
   expect(u.searchParams.get('client_id')).toBe('cid')
   expect(u.searchParams.get('scope')).toContain('https://www.googleapis.com/auth/gmail.send')
+  expect(u.searchParams.get('scope')).toContain(
+    'https://www.googleapis.com/auth/gmail.settings.basic'
+  )
   expect(u.searchParams.get('access_type')).toBe('offline')
   expect(u.searchParams.get('include_granted_scopes')).toBeNull()
   expect(u.searchParams.get('redirect_uri')).toBe('https://app.test/api/d/inquiry/gmail/callback')

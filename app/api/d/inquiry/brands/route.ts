@@ -11,7 +11,7 @@ export async function GET() {
   const brands = await prisma.brand.findMany({
     where: { spaceId: resolved.space.id },
     orderBy: { name: 'asc' },
-    select: { id: true, name: true },
+    select: { id: true, name: true, logoUrl: true },
   })
   return NextResponse.json({ brands })
 }
