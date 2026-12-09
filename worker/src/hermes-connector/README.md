@@ -42,3 +42,20 @@ cd worker && npm run hermes-connector   # tsx src/hermes-connector/index.ts
 
 - 메신저 Hermes 를 재시작·재생성할 때는 항상 두 서비스를 함께: `docker compose -f docker-compose.hermes.yml up -d --force-recreate emily-hermes-messenger emily-hermes-connector`. 연결기만 재시작하는 것은 허용.
 - 확정 불가 복구: 두 서비스를 함께 재생성(Hermes 재시작 시 run 은 사라진다) → `STATE_DIR/active-run.json` 삭제.
+
+## 통합 확인 결과 (2026-12-09, 맥미니 · Vercel 미리보기 · dev QA Space 검증 에이전트)
+
+| 항목                      | 결과                                                                                                                                          |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 운영 에밀리 영향          | 없음 — `emily-hermes` 시작 시각 변화 없음(재시작 0회), 운영 config·auth 미변경                                                                |
+| 모델 인증                 | 메신저 Hermes 홈에 별도 ChatGPT 기기 코드 로그인(`openai-codex`, label `messenger`)                                                           |
+| 격리                      | 호스트·운영 에밀리·같은 네트워크·다른 네트워크 컨테이너에서 중계(18765)·Hermes API(8642) 모두 연결 거부. 메신저 컨테이너 안에서 비밀 없이 401 |
+| MCP 유휴 연결             | 목록 전용 인증 적용 전: 유휴 409 → `workdeck_turn` 5분마다 parked. 적용 후: parked 0건                                                        |
+| 작업 1건                  | claim → run → submit → DONE. `whoami` 감사 행(actor=검증 에이전트, requester=QA 사용자, outcome ok), 작업 자격 폐기됨                         |
+| 세션 분리                 | 같은 스레드 두 번째 작업이 첫 작업 내용을 모름                                                                                                |
+| fail-closed               | 긴 작업 중 `docker kill` → 재시작 후 남은 run stop·종료 확인 → 그 작업 FAILED, 상태 파일 삭제 → 그 뒤에야 대기 작업 claim(DONE)               |
+| drain                     | 작업 중 `docker compose stop` → 작업 DONE 제출 후 19초 만에 종료                                                                              |
+| 메신저 Hermes 단독 재생성 | 연결기 exit(1) 후 옛 네임스페이스라 자동 재시작 안 됨 → 운영 절차(두 서비스 함께 `--force-recreate`)로 복구, 도구 작업 DONE                   |
+
+미확인: 이미지 첨부의 `/v1/runs` 통과(슬랙 파일이 필요해 미리보기에서 못 함), start 직후 강제 종료(runId 없는 상태 — 단위 테스트만), 맥미니 재부팅 후 자동 기동, untrusted 작업(서버 쪽 차단은 PR #1834 테스트로 확인됨).
+후속: 연결기 이미지에 tsx 를 미리 넣어 기동 시간을 줄인다(지금은 기동마다 `npm i -g tsx`, 약 30초 — 그동안 Hermes MCP 초기 연결이 실패하면 5분 뒤 재연결).
