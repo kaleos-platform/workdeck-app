@@ -7,6 +7,7 @@ let cookieBridge: {
   ) => void
 }
 jest.mock('@supabase/ssr', () => ({
+  ...jest.requireActual('@supabase/ssr'),
   createServerClient: jest.fn((_url, _key, options) => {
     cookieBridge = options.cookies
     return { auth }
