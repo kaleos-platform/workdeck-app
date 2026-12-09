@@ -12,7 +12,8 @@ export const runtime = 'nodejs'
 
 // manifest(docs/agent/slack-app-manifest.yml)의 bot scope와 반드시 동기 유지 —
 // OAuth 설치 시 실제 부여되는 scope는 이 목록이다(manifest는 앱 설정일 뿐).
-const SLACK_SCOPES = 'chat:write,channels:read,app_mentions:read,users:read,users:read.email'
+const SLACK_SCOPES =
+  'chat:write,channels:read,app_mentions:read,users:read,users:read.email,chat:write.customize,channels:history,groups:history,files:read'
 
 export async function GET(req: NextRequest) {
   const user = await getUser()
