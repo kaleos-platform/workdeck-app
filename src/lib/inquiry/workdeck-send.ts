@@ -13,7 +13,11 @@ import { InquirySendPreRequestError, isSingleAddress } from '@/lib/inquiry/gmail
 import { renderReplyMail, type ReplyMailContext } from '@/lib/inquiry/reply-mail'
 import { sha256Hex } from '@/lib/inquiry/reply-rules'
 import { recordReplySent } from '@/lib/inquiry/reply-sent'
-import { WORKDECK_DAILY_LIMIT, workdeckFromAddress } from '@/lib/inquiry/workdeck-config'
+import {
+  WORKDECK_DAILY_LIMIT,
+  workdeckFromAddress,
+  workdeckResendApiKey,
+} from '@/lib/inquiry/workdeck-config'
 import { DELIVERY_TAG, alertOps, reconcileEvents } from '@/lib/inquiry/workdeck-events'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -221,12 +225,13 @@ export async function sendInquiryReplyViaWorkdeck(
   if ('message' in reserved) throw new InquirySendPreRequestError(reserved.message)
 
   // ⑤ 발송 — 트랜잭션 밖
-  const res = await sendEmailWithId(email)
+  const res = await sendEmailWithId(email, workdeckResendApiKey())
   if (res.ok) {
     await markSent(reserved.id, res.id)
     return { sentMessageId: res.id }
   }
   const cls = classifyResendFailure(res.status, res.code)
+  console.error('[workdeck-send] Resend 거부', { status: res.status, code: res.code, cls })
   if (cls === 'UNKNOWN') throw new Error('워크덱 기본 발송 결과를 확인하지 못했습니다')
   // 확정 실패 — 행을 FAILED 로(한도에서 빠지고 같은 행을 다시 쓴다). 기록 실패여도 발송 안 됨은 확정이다.
   await prisma.inquiryReplyDelivery
@@ -432,7 +437,7 @@ async function confirmOne(
     return
   }
 
-  const res = await sendEmailWithId(email)
+  const res = await sendEmailWithId(email, workdeckResendApiKey())
   if (res.ok) {
     await markSent(row.id, res.id)
     if (msg.pendingActionId) {
