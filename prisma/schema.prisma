@@ -5508,6 +5508,8 @@ model InquiryBrandSetting {
   requiredInfo    Json     @default("[]") // [{id, kind, label, publicQuestion}]
   replyTemplateMd String   @default("") @db.Text
   signatureMd     String   @default("") @db.Text
+  mailFooterNote  String   @default("") @db.Text // 답장 메일 하단 안내 문구
+  mailFooterShow  Json? // { logo, contact, links } — null 이면 공통 → 기본값
   publicFaqMd     String   @default("") @db.Text // 공개 대화 위젯 AI 가 쓰는 FAQ(고객에게 보여도 되는 내용만)
   mailboxId       String?
   slackChannelId  String?

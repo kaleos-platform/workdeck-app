@@ -3,7 +3,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
-import { parseRequiredInfo, type RequiredInfoItem } from '@/lib/inquiry/brand-setting'
+import { Prisma } from '@/generated/prisma/client'
+import {
+  loadReplyMailIdentity,
+  parseMailShow,
+  parseRequiredInfo,
+  type RequiredInfoItem,
+} from '@/lib/inquiry/brand-setting'
 import { mailboxLockKey } from '@/lib/inquiry/gmail-config'
 import { isSpaceBrand } from '@/lib/sc/brand-profile'
 import { updateBrandSettingSchema } from '@/lib/validations/inquiry'
@@ -13,6 +19,8 @@ const select = {
   brandId: true,
   replyTemplateMd: true,
   signatureMd: true,
+  mailFooterNote: true,
+  mailFooterShow: true,
   requiredInfo: true,
   mailboxId: true,
   updatedAt: true,
@@ -30,10 +38,29 @@ export async function GET() {
     orderBy: { createdAt: 'asc' },
     select,
   })
+  // 답장 메일 미리보기용 발신자 정보 — 'common' 과 브랜드 id 별(브랜드 값 → 회사 값 순으로 채워진 것)
+  const brands = await prisma.brand.findMany({
+    where: { spaceId: resolved.space.id },
+    select: { id: true },
+  })
+  const identities = Object.fromEntries(
+    await Promise.all(
+      [null, ...brands.map((b) => b.id)].map(
+        async (id) => [id ?? 'common', await loadReplyMailIdentity(resolved.space.id, id)] as const
+      )
+    )
+  )
   return NextResponse.json({
-    settings: rows.map((r) => ({ ...r, requiredInfo: parseRequiredInfo(r.requiredInfo) })),
+    settings: rows.map(serialize),
+    mailPreview: { identities },
   })
 }
+
+const serialize = <T extends { requiredInfo: unknown; mailFooterShow: unknown }>(r: T) => ({
+  ...r,
+  requiredInfo: parseRequiredInfo(r.requiredInfo),
+  mailFooterShow: parseMailShow(r.mailFooterShow),
+})
 
 // brandId(또는 null=공통)별 upsert — ADMIN 이상. 보낸 필드만 바꾼다.
 export async function PUT(req: NextRequest) {
@@ -60,7 +87,7 @@ export async function PUT(req: NextRequest) {
   if (!parsed.success) {
     return errorResponse('invalid input', 400, { errors: parsed.error.flatten() })
   }
-  const { brandId, requiredInfo: inputInfo, mailboxId, ...texts } = parsed.data
+  const { brandId, requiredInfo: inputInfo, mailboxId, mailFooterShow, ...texts } = parsed.data
   if (brandId && !(await isSpaceBrand(spaceId, brandId))) {
     return errorResponse('브랜드를 찾을 수 없습니다', 404)
   }
@@ -101,6 +128,9 @@ export async function PUT(req: NextRequest) {
         ...texts,
         ...(requiredInfo ? { requiredInfo } : {}),
         ...(mailboxId !== undefined ? { mailboxId } : {}),
+        ...(mailFooterShow !== undefined
+          ? { mailFooterShow: mailFooterShow ?? Prisma.DbNull }
+          : {}),
       }
       return current
         ? tx.inquiryBrandSetting.update({ where: { id: current.id }, data, select })
@@ -110,7 +140,5 @@ export async function PUT(req: NextRequest) {
     { timeout: 45_000, maxWait: 10_000 }
   )
   if (!saved) return errorResponse('메일함을 찾을 수 없습니다', 404)
-  return NextResponse.json({
-    setting: { ...saved, requiredInfo: parseRequiredInfo(saved.requiredInfo) },
-  })
+  return NextResponse.json({ setting: serialize(saved) })
 }

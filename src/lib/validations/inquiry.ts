@@ -170,6 +170,13 @@ export const updateBrandSettingSchema = z.object({
   brandId: z.string().min(1).max(64).nullable(),
   replyTemplateMd: z.string().max(5_000).optional(),
   signatureMd: z.string().max(1_000).optional(),
+  // 답장 메일 하단 안내 문구·표시 선택 — show 는 null 이면 공통 값을 쓴다
+  mailFooterNote: z.string().max(500).optional(),
+  mailFooterShow: z
+    .object({ logo: z.boolean(), contact: z.boolean(), links: z.boolean() })
+    .strict()
+    .nullable()
+    .optional(),
   // 발신 메일함 — null 은 해제(공통 설정으로 대체), 생략은 변경 없음. 같은 Space 메일함인지는 라우트가 검증
   mailboxId: z.string().min(1).max(64).nullable().optional(),
   // id 는 기존 항목만 보낼 수 있고, 없으면 서버가 만든다
