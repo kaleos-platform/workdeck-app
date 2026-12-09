@@ -53,6 +53,7 @@ describe('relay', () => {
       upstreamOrigin: `http://127.0.0.1:${upPort}`,
       secret: SECRET,
       getActive: () => active,
+      idleCredential: 'wdw_connector',
     })
     relayPort = await listen(relay)
   })
@@ -71,10 +72,26 @@ describe('relay', () => {
     expect(seen).toHaveLength(0)
   })
 
-  it('비밀 맞음 + 활성 작업 없음 → 409, upstream 미호출', async () => {
-    const r = await call(relayPort, '/api/mcp/mcp', { 'x-relay-secret': SECRET })
-    expect(r.status).toBe(409)
-    expect(seen).toHaveLength(0)
+  it('비밀 맞음 + 활성 작업 없음 → 409 가 아니라 연결기 토큰 bearer 로 upstream 전달(목록 전용)', async () => {
+    const r = await call(relayPort, '/api/mcp/mcp', {
+      'x-relay-secret': SECRET,
+      authorization: 'Bearer hermes-supplied',
+    })
+    expect(r.status).toBe(200)
+    expect(seen).toHaveLength(1)
+    expect(seen[0].headers.authorization).toBe('Bearer wdw_connector')
+    expect(seen[0].headers['x-relay-secret']).toBeUndefined()
+  })
+
+  it('idleCredential 이 없으면 활성 작업이 없을 때 409', async () => {
+    const bare = createMcpRelay({
+      upstreamOrigin: 'http://127.0.0.1:1',
+      secret: SECRET,
+      getActive: () => null,
+    })
+    const port = await listen(bare)
+    expect((await call(port, '/api/mcp/mcp', { 'x-relay-secret': SECRET })).status).toBe(409)
+    bare.close()
   })
 
   it('활성 작업 → authorization 교체, 비밀 헤더 제거, hop-by-hop 없음', async () => {

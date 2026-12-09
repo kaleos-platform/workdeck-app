@@ -156,3 +156,23 @@
 - [critical] start 와 state 기록 사이 공백 → state 를 start 전에 기록, runId 없는 복구 경로·확정 불가 시 claim 중단, 강제 종료 통합 확인.
 - [high] 롤백 첫 단계가 진행 중 제출을 막음 → 연결기 SIGTERM drain → QUEUED 처리 → 그다음 실행기 변경·토큰 폐기.
 - [medium] Hermes 재생성 시 사이드카 복구 → Hermes 미도달 시 exit(1), 두 서비스 함께 재생성 운영 절차, 재생성·재부팅 통합 확인.
+
+## 추가 결정: MCP 목록 전용 인증 (2026-12-09, Step 4 실측 후)
+
+**실측:** 작업이 없을 때 중계가 409 를 주면 Hermes MCP 클라이언트는 `workdeck_turn` 을 parked 로 내려놓고 5분마다 재연결한다(`tools/mcp_tool.py` 초기 3회·재연결 5회·parked 300초). 재연결 시점도 대부분 유휴라 다시 409 → 계속 parked. Hermes 는 run 시작 때 도구 목록을 고정하므로(`tools/mcp_tool_agent.py` tools[] freeze) 작업이 와도 Workdeck 도구 없이 돈다. 외부에서 재연결을 요청하는 API 는 없다(`/reload-mcp` 는 메시징 슬래시 명령). 에디 결정: 목록 전용 인증 추가.
+
+**설계:**
+
+- Workdeck MCP 의 도구 목록은 인증 주체와 무관하게 `toolDefinitions` 전체이고 scope 는 실행 때만 본다(`app/api/mcp/[transport]/route.ts`). 그래서 목록 전용 주체는 "인증은 통과, 실행은 거절" 이면 된다.
+- `src/lib/mcp/auth.ts` `verifyToken`: bearer 가 `wdw_` 이면 `authenticateWorker(..., { allowAgentBound: true })` 와 같은 검증(폐기·만료·미존재 → 401)을 하고, **에이전트에 묶인 토큰(agentId != null)이고 그 에이전트가 ACTIVE·executor=hermes 일 때만** `{ scopes: [], extra: { authError: '진행 중인 작업이 없어 도구를 실행할 수 없습니다.' } }` 를 돌려준다. 묶이지 않은 worker 토큰·조건 불일치 → 401. 기존 `authError` 경로라 `tools/call` 은 그 문구로 isError 를 받고, `initialize`·`tools/list`·`ping` 은 통과한다.
+- 중계: 활성 작업이 없으면 409 대신 `authorization: Bearer <HERMES_CONNECTOR_TOKEN>` 로 upstream 에 보낸다(활성 작업이 있으면 지금처럼 turn 자격). Hermes 는 연결기 토큰을 보지 못한다(중계가 붙임). 그 밖 규칙(비밀 401, 경로 404, 헤더 정리)은 그대로.
+- 연결기 토큰은 이제 MCP 로도 "목록 전용"으로 통한다 — claim 권한이 있는 토큰이지만 MCP 경로에서는 실행 불가. 토큰은 연결기 env 에만 있다.
+
+**테스트:**
+
+- `auth.test.ts`: 에이전트 묶인 wdw*(ACTIVE hermes) → authError 주체(scopes []); 묶이지 않은 wdw* → 401; 폐기·만료 → 401; 에이전트 DISABLED·executor≠hermes → 401.
+- `mcp-route-turn.test.ts`(또는 새 라우트 테스트): 목록 전용 주체로 `tools/list` 성공, `tools/call` 은 isError + 거절 문구, ToolAuditLog 미기록.
+- relay: 활성 작업 없음 → upstream 에 연결기 토큰 bearer, 409 아님; 활성 작업 → turn 자격(기존).
+- 통합(Step 4-4 대체): 메신저 Hermes 재시작 후 유휴 상태에서 MCP 가 connected 로 남는지(로그에 parked 없음), 첫 작업에서 도구 호출이 turn 자격으로 감사되는지.
+
+**롤백:** 이 커밋 revert(verifyToken 분기 제거 → wdw\_ 는 다시 401). 연결기 토큰 폐기로도 즉시 차단.

@@ -246,6 +246,7 @@ async function main(): Promise<void> {
     upstreamOrigin: new URL(cfg.workdeckApiUrl).origin,
     secret: cfg.relaySecret,
     getActive: () => active,
+    idleCredential: cfg.connectorToken,
     protectionBypass: cfg.protectionBypass,
   })
   await startRelay(relay, cfg.relayPort)

@@ -30,12 +30,15 @@ function secretMatches(given: string | string[] | undefined, secret: string): bo
 
 /**
  * Hermes 의 MCP 클라이언트 → Workdeck `/api/mcp/*` 중계. Hermes 는 정적 헤더만 보낼 수 있어,
- * 활성 작업의 자격을 여기서 붙인다. 활성 작업이 없으면 409 라 자격 없이는 아무것도 전달되지 않는다.
+ * 활성 작업의 자격을 여기서 붙인다. 활성 작업이 없으면 idleCredential(연결기 토큰)을 붙인다 — Workdeck 은
+ * 그 토큰을 목록 전용으로만 받아 initialize·tools/list 는 통과, 도구 실행은 거절한다. idleCredential 이 없으면 409.
  */
 export function createMcpRelay(o: {
   upstreamOrigin: string
   secret: string
   getActive: () => { credential: string } | null
+  /** 활성 작업이 없을 때 붙일 목록 전용 자격(연결기 토큰). */
+  idleCredential?: string
   /** Vercel 미리보기 SSO 우회 값. 있으면 upstream 요청에만 붙인다(클라이언트 값은 항상 버린다). */
   protectionBypass?: string
 }): http.Server {
@@ -52,8 +55,8 @@ export function createMcpRelay(o: {
     // 인코딩된 슬래시·역슬래시는 upstream 이 경로를 다르게 풀 수 있어 거부한다.
     if (!url.pathname.startsWith('/api/mcp/') || /%2f|%5c/i.test(url.pathname))
       return reply(404, 'not found')
-    const active = o.getActive()
-    if (!active) return reply(409, 'no active turn')
+    const credential = o.getActive()?.credential ?? o.idleCredential
+    if (!credential) return reply(409, 'no active turn')
 
     const headers: http.OutgoingHttpHeaders = {}
     // Connection 헤더에 이름이 적힌 헤더도 hop-by-hop 이다(RFC 9110 7.6.1).
@@ -62,7 +65,7 @@ export function createMcpRelay(o: {
       .map((t) => t.trim().toLowerCase())
     for (const [k, v] of Object.entries(req.headers))
       if (!DROP_REQUEST.has(k) && !named.includes(k)) headers[k] = v
-    headers.authorization = `Bearer ${active.credential}`
+    headers.authorization = `Bearer ${credential}`
     if (o.protectionBypass) headers['x-vercel-protection-bypass'] = o.protectionBypass
     const up = client.request(
       {
