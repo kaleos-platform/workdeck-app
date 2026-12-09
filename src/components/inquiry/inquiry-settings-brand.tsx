@@ -47,6 +47,17 @@ type BrandSetting = {
   mailFooterShow: ReplyMailShow | null
   requiredInfo: InfoRow[]
   mailboxId: string | null
+  /** 'workdeck' = 워크덱 기본 발송(mailboxId 는 null) */
+  replyVia: 'workdeck' | null
+}
+
+/** 기본 발송 상태 — available=false 면 서버 env 가 없거나 이 작업 공간이 아직 켜지지 않았다(준비 중) */
+type WorkdeckSend = {
+  available: boolean
+  fromAddress: string | null
+  suspendedUntil: string | null
+  sentToday: number
+  dailyLimit: number
 }
 
 const SAMPLE_BODY = [
@@ -57,6 +68,8 @@ const SAMPLE_BODY = [
 
 const COMMON = '__common__'
 const NO_MAILBOX = '__none__'
+const WORKDECK = '__workdeck__'
+const DOMAIN_SOON = '__own_domain__'
 const MAX_ROWS = 15
 
 /** 브랜드별 응대 설정 — 공통(brandId null) + Space 브랜드. 브랜드 설정이 없으면 공통을 쓴다. */
@@ -67,6 +80,7 @@ export function InquiryBrandSettings() {
     { id: string; emailAddress: string; sendAsAddress?: string | null }[]
   >([])
   const [identities, setIdentities] = useState<Record<string, ReplyMailIdentity>>({})
+  const [workdeck, setWorkdeck] = useState<WorkdeckSend | null>(null)
   const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState(COMMON)
   // 현재 편집 내용이 저장본과 다른지(BrandForm 이 알려 준다) / 확인을 기다리는 전환 대상
@@ -84,8 +98,10 @@ export function InquiryBrandSettings() {
       const sj = (await s.json()) as {
         settings: BrandSetting[]
         mailPreview?: { identities: Record<string, ReplyMailIdentity> }
+        workdeckSend?: WorkdeckSend
       }
       setSettings(sj.settings)
+      setWorkdeck(sj.workdeckSend ?? null)
       setIdentities(sj.mailPreview?.identities ?? {})
       // 메일함 목록은 없어도 나머지 설정은 쓸 수 있다
       const m = await fetch('/api/d/inquiry/mailboxes').catch(() => null)
@@ -136,6 +152,7 @@ export function InquiryBrandSettings() {
         initial={current}
         dirtyRef={dirtyRef}
         mailboxes={mailboxes}
+        workdeck={workdeck}
         identity={identities[brandId ?? 'common'] ?? null}
         common={settings.find((x) => x.brandId === null) ?? null}
         onSaved={(saved) =>
@@ -172,6 +189,7 @@ const snapshot = (
     BrandSetting,
     'replyTemplateMd' | 'signatureMd' | 'requiredInfo' | 'mailFooterNote' | 'mailFooterShow'
   > & {
+    /** 발신 선택값 — 메일함 id·WORKDECK·null */
     mailboxId: string | null
   }
 ) =>
@@ -184,11 +202,55 @@ const snapshot = (
     s.mailboxId ?? NO_MAILBOX,
   ])
 
+function WorkdeckSenderNotice({
+  workdeck,
+  name,
+  replyTo,
+}: {
+  workdeck: WorkdeckSend | null
+  name: string | null
+  replyTo: string | null
+}) {
+  if (!workdeck?.available) {
+    return (
+      <p className="text-xs text-amber-700 dark:text-amber-400">
+        워크덱 기본 발송은 준비 중입니다.
+      </p>
+    )
+  }
+  return (
+    <div className="space-y-1 rounded-md border bg-muted/40 p-3 text-xs">
+      <p>
+        보낸 사람: {name ? `${name} ` : ''}&lt;{workdeck.fromAddress}&gt; ·{' '}
+        {replyTo ? `고객 회신은 ${replyTo}로 갑니다` : '고객 회신 주소가 아직 없습니다'}
+      </p>
+      {!replyTo && (
+        <p className="text-amber-700 dark:text-amber-400">
+          회신 주소가 없으면 답장을 보낼 수 없습니다.{' '}
+          <Link href={SETTINGS_COMPANY_PATH} className="underline underline-offset-2">
+            회사·브랜드에서 이메일 입력
+          </Link>
+        </p>
+      )}
+      {workdeck.suspendedUntil && (
+        <p className="text-destructive">
+          반송이 많아 {new Date(workdeck.suspendedUntil).toLocaleDateString('ko-KR')}까지 기본
+          발송이 멈췄습니다. Gmail을 연결하면 바로 보낼 수 있습니다.
+        </p>
+      )}
+      <p className="text-muted-foreground">
+        오늘 {workdeck.sentToday}통 / 하루 {workdeck.dailyLimit}통
+      </p>
+    </div>
+  )
+}
+
 function BrandForm({
   brandId,
   initial,
   dirtyRef,
   mailboxes,
+  workdeck,
   identity,
   common,
   onSaved,
@@ -197,6 +259,7 @@ function BrandForm({
   initial: BrandSetting | null
   dirtyRef: { current: boolean }
   mailboxes: { id: string; emailAddress: string; sendAsAddress?: string | null }[]
+  workdeck: WorkdeckSend | null
   /** 이 브랜드(또는 공통)로 나갈 발신자 정보 — 미리보기용. 없으면 미리보기를 숨긴다 */
   identity: ReplyMailIdentity | null
   common: BrandSetting | null
@@ -208,7 +271,9 @@ function BrandForm({
   const [show, setShow] = useState<ReplyMailShow | null>(initial?.mailFooterShow ?? null)
   const [importing, setImporting] = useState(false)
   const [rows, setRows] = useState<InfoRow[]>(initial?.requiredInfo ?? [])
-  const [mailboxId, setMailboxId] = useState(initial?.mailboxId ?? NO_MAILBOX)
+  const [mailboxId, setMailboxId] = useState(
+    initial?.replyVia === 'workdeck' ? WORKDECK : (initial?.mailboxId ?? NO_MAILBOX)
+  )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -228,7 +293,7 @@ function BrandForm({
       mailFooterNote: initial?.mailFooterNote ?? '',
       mailFooterShow: initial?.mailFooterShow ?? null,
       requiredInfo: initial?.requiredInfo ?? [],
-      mailboxId: initial?.mailboxId ?? null,
+      mailboxId: initial?.replyVia === 'workdeck' ? WORKDECK : (initial?.mailboxId ?? null),
     })
   useEffect(() => {
     dirtyRef.current = dirty
@@ -279,7 +344,8 @@ function BrandForm({
           mailFooterNote: footerNote,
           mailFooterShow: show,
           requiredInfo: rows,
-          mailboxId: mailboxId === NO_MAILBOX ? null : mailboxId,
+          mailboxId: mailboxId === NO_MAILBOX || mailboxId === WORKDECK ? null : mailboxId,
+          replyVia: mailboxId === WORKDECK ? 'workdeck' : null,
         }),
       })
       const data = (await res.json().catch(() => null)) as {
@@ -375,17 +441,31 @@ function BrandForm({
             <SelectItem value={NO_MAILBOX}>
               {brandId === null ? '선택 안 함' : '선택 안 함(공통 설정 사용)'}
             </SelectItem>
+            <SelectItem value={WORKDECK} disabled={!workdeck?.available}>
+              워크덱 기본 발송
+              {!workdeck?.available ? ' · 준비 중' : mailboxes.length === 0 ? ' · 추천' : ''}
+            </SelectItem>
             {mailboxes.map((m) => (
               <SelectItem key={m.id} value={m.id}>
                 {mailboxLabel(m)}
               </SelectItem>
             ))}
+            <SelectItem value={DOMAIN_SOON} disabled>
+              내 도메인으로 보내기 · 준비 중
+            </SelectItem>
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground">
-          이 브랜드 문의에 답장할 때 쓰는 Gmail입니다. 메일함 연결은 설정 → 외부 서비스 연결 →
+          이 브랜드 문의에 답장할 때 쓰는 보내는 방법입니다. Gmail 연결은 설정 → 외부 서비스 연결 →
           Gmail에서 합니다.
         </p>
+        {mailboxId === WORKDECK && (
+          <WorkdeckSenderNotice
+            workdeck={workdeck}
+            name={identity?.name || null}
+            replyTo={identity?.contactEmail ?? null}
+          />
+        )}
       </div>
 
       <p className="text-xs text-muted-foreground">

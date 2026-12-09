@@ -11,6 +11,7 @@ import {
   type RequiredInfoItem,
 } from '@/lib/inquiry/brand-setting'
 import { mailboxLockKey } from '@/lib/inquiry/gmail-config'
+import { workdeckFromAddress, WORKDECK_DAILY_LIMIT } from '@/lib/inquiry/workdeck-config'
 import { isSpaceBrand } from '@/lib/sc/brand-profile'
 import { updateBrandSettingSchema } from '@/lib/validations/inquiry'
 
@@ -23,6 +24,7 @@ const select = {
   mailFooterShow: true,
   requiredInfo: true,
   mailboxId: true,
+  replyVia: true,
   updatedAt: true,
 } as const
 
@@ -50,9 +52,34 @@ export async function GET() {
       )
     )
   )
+  // 워크덱 기본 발송 상태 — env 가 없거나 허용 Space 가 아니면 available=false(화면은 「준비 중」)
+  const fromAddress = workdeckFromAddress(resolved.space.id)
+  const [suspended, sentToday] = await Promise.all([
+    prisma.inquirySettings.findUnique({
+      where: { spaceId: resolved.space.id },
+      select: { workdeckSendSuspendedUntil: true },
+    }),
+    fromAddress
+      ? prisma.inquiryReplyDelivery.count({
+          where: {
+            spaceId: resolved.space.id,
+            createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+            status: { not: 'FAILED' },
+          },
+        })
+      : 0,
+  ])
+  const until = suspended?.workdeckSendSuspendedUntil
   return NextResponse.json({
     settings: rows.map(serialize),
     mailPreview: { identities },
+    workdeckSend: {
+      available: !!fromAddress,
+      fromAddress,
+      suspendedUntil: until && until > new Date() ? until : null,
+      sentToday,
+      dailyLimit: WORKDECK_DAILY_LIMIT,
+    },
   })
 }
 
@@ -87,9 +114,22 @@ export async function PUT(req: NextRequest) {
   if (!parsed.success) {
     return errorResponse('invalid input', 400, { errors: parsed.error.flatten() })
   }
-  const { brandId, requiredInfo: inputInfo, mailboxId, mailFooterShow, ...texts } = parsed.data
+  const {
+    brandId,
+    requiredInfo: inputInfo,
+    mailboxId,
+    replyVia,
+    mailFooterShow,
+    ...texts
+  } = parsed.data
   if (brandId && !(await isSpaceBrand(spaceId, brandId))) {
     return errorResponse('브랜드를 찾을 수 없습니다', 404)
+  }
+  // 기본 발송은 Gmail 메일함과 함께 고를 수 없고, 켜져 있는 Space 에서만 고를 수 있다(opt-in)
+  if (replyVia === 'workdeck') {
+    if (mailboxId)
+      return errorResponse('발신 메일함과 워크덱 기본 발송을 함께 고를 수 없습니다', 400)
+    if (!workdeckFromAddress(spaceId)) return errorResponse('워크덱 기본 발송은 준비 중입니다', 409)
   }
 
   const saved = await prisma.$transaction(
@@ -128,6 +168,9 @@ export async function PUT(req: NextRequest) {
         ...texts,
         ...(requiredInfo ? { requiredInfo } : {}),
         ...(mailboxId !== undefined ? { mailboxId } : {}),
+        // Gmail 메일함을 고르면 기본 발송은 해제, 기본 발송을 고르면 메일함을 비운다
+        ...(replyVia === 'workdeck' ? { replyVia: 'workdeck', mailboxId: null } : {}),
+        ...(mailboxId || replyVia === null ? { replyVia: null } : {}),
         ...(mailFooterShow !== undefined
           ? { mailFooterShow: mailFooterShow ?? Prisma.DbNull }
           : {}),

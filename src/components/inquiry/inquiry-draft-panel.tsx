@@ -37,7 +37,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { INQUIRY_SETTINGS_PATH } from '@/lib/deck-routes'
+import { INQUIRY_SETTINGS_PATH, SETTINGS_COMPANY_PATH } from '@/lib/deck-routes'
 import type { ReplyMailContext } from '@/lib/inquiry/reply-mail'
 import { SLACK_ALREADY_APPROVED } from '@/lib/inquiry/slack-approved'
 import { mailboxLabel } from './inquiry-mailbox-card'
@@ -75,6 +75,8 @@ export type DraftConversation = {
     sendAsAddress?: string | null
     status: 'ACTIVE' | 'REAUTH_REQUIRED'
   } | null
+  /** 워크덱 기본 발송을 쓰는 경우 — 회신 주소가 없거나 기능이 꺼져 있으면 발송을 막는다 */
+  workdeckSender: { fromAddress: string | null; replyTo: string | null; available: boolean } | null
   brand: { id: string; name: string } | null
   messages: { id: string; direction: string; bodyText: string }[]
   latestDraft: DraftInfo | null
@@ -95,6 +97,24 @@ type Notice = { tone: 'error' | 'info'; title: string; text: string }
 /** 발송 위치 문구 — 메일함이 없으면 응대 설정 링크 */
 function SenderLine({ c }: { c: DraftConversation }) {
   const brand = c.brand?.name ?? '공통'
+  if (c.workdeckSender) {
+    const w = c.workdeckSender
+    if (!w.available) return <>{brand} · 워크덱 기본 발송은 준비 중이라 지금은 보낼 수 없습니다</>
+    if (!w.replyTo)
+      return (
+        <>
+          {brand} · 회신 주소가 없어 보낼 수 없습니다 —{' '}
+          <Link href={SETTINGS_COMPANY_PATH} className="underline underline-offset-2">
+            회사·브랜드에서 이메일 입력
+          </Link>
+        </>
+      )
+    return (
+      <>
+        {brand} · 워크덱 기본 발송 · 회신: {w.replyTo} · {c.recipientMasked}에게 발송
+      </>
+    )
+  }
   if (!c.replyMailbox) {
     return (
       <>
@@ -328,7 +348,10 @@ export function InquiryDraftPanel({
     setBusy(null)
     setConfirmOpen(false)
     if (res?.ok && data?.outcome === 'SENT') {
-      toast.success('답장을 보냈습니다(Gmail 접수)', { description: DELIVERY_HINT })
+      toast.success(
+        c.workdeckSender ? '답장을 보냈습니다(워크덱 기본 발송)' : '답장을 보냈습니다(Gmail 접수)',
+        c.workdeckSender ? undefined : { description: DELIVERY_HINT }
+      )
     } else if (res?.ok) {
       setNotice({
         tone: 'error',
@@ -600,7 +623,12 @@ export function InquiryDraftPanel({
 
         <div className="sticky bottom-0 z-10 flex flex-col gap-2 border-t bg-card py-2 sm:flex-row sm:flex-wrap">
           <Button
-            disabled={locked || busy !== null || body.trim() === ''}
+            disabled={
+              locked ||
+              busy !== null ||
+              body.trim() === '' ||
+              (!!c.workdeckSender && (!c.workdeckSender.available || !c.workdeckSender.replyTo))
+            }
             onClick={() => setConfirmOpen(true)}
           >
             {busy === 'send' && <Loader2 className="animate-spin" aria-hidden />}
@@ -646,7 +674,7 @@ export function InquiryDraftPanel({
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-left">
                 <p>
-                  {c.replyMailbox ? (
+                  {c.replyMailbox || c.workdeckSender ? (
                     <>
                       <SenderLine c={c} />
                       합니다.

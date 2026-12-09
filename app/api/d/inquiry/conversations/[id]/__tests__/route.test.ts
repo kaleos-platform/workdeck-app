@@ -154,3 +154,55 @@ describe('상세 GET — replyMailbox(현재 설정) 와 senderMailbox(묶인 �
     expect(c.replyMailbox).toBeNull()
   })
 })
+
+describe('상세 GET — workdeckSender(워크덱 기본 발송)', () => {
+  const save = { ...process.env }
+  afterEach(() => {
+    process.env = { ...save }
+  })
+  const get = async () => {
+    p.inquiryConversation.findFirst.mockResolvedValue({
+      id: 'c1',
+      status: 'NEEDS_REPLY',
+      brandId: null,
+      contactEmailHash: null,
+      messages: [],
+      createdAt: new Date(),
+    })
+    p.inquirySettings.findUnique.mockResolvedValue(null)
+    p.agentPendingAction.findUnique.mockResolvedValue(null)
+    const res = await GET(new NextRequest('http://localhost/x'), {
+      params: Promise.resolve({ id: 'c1' }),
+    })
+    return JSON.parse(await res!.text()).conversation
+  }
+
+  it('기본 발송을 고른 설정이면 발신 주소·회신 주소·사용 가능 여부를 내려준다', async () => {
+    process.env.INQUIRY_REPLY_FROM_ADDRESS = 'reply@reply.workdeck.work'
+    process.env.RESEND_API_KEY = 're_x'
+    process.env.INQUIRY_WORKDECK_SEND_SPACES = 's1'
+    p.inquiryBrandSetting.findMany.mockResolvedValue([
+      { brandId: null, mailboxId: null, replyVia: 'workdeck' },
+    ])
+    p.companyProfile.findUnique.mockResolvedValueOnce({ contactEmail: 'cs@meaninglab.kr' } as never)
+    const c = await get()
+    expect(c.workdeckSender).toEqual({
+      fromAddress: 'reply@reply.workdeck.work',
+      replyTo: 'cs@meaninglab.kr',
+      available: true,
+    })
+    expect(c.replyMailbox).toBeNull()
+  })
+
+  it('env 가 없으면 available=false, Gmail 설정이면 workdeckSender=null', async () => {
+    delete process.env.INQUIRY_REPLY_FROM_ADDRESS
+    p.inquiryBrandSetting.findMany.mockResolvedValue([
+      { brandId: null, mailboxId: null, replyVia: 'workdeck' },
+    ])
+    expect((await get()).workdeckSender).toMatchObject({ available: false, fromAddress: null })
+    p.inquiryBrandSetting.findMany.mockResolvedValue([
+      { brandId: null, mailboxId: 'mb1', replyVia: null },
+    ])
+    expect((await get()).workdeckSender).toBeNull()
+  })
+})

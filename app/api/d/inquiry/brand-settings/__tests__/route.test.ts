@@ -68,3 +68,51 @@ it.each(['publicFaqMd', 'knowledgeMd'])(
     expect(p.$transaction).not.toHaveBeenCalled()
   }
 )
+
+describe('워크덱 기본 발송(replyVia)', () => {
+  const save = { ...process.env }
+  const enable = () => {
+    process.env.INQUIRY_REPLY_FROM_ADDRESS = 'reply@reply.workdeck.work'
+    process.env.RESEND_API_KEY = 're_x'
+    process.env.INQUIRY_WORKDECK_SEND_SPACES = 's1'
+  }
+  afterEach(() => {
+    process.env = { ...save }
+  })
+
+  it('env 가 없으면(꺼짐) 기본 발송을 고를 수 없다 — 409 준비 중, 저장 없음', async () => {
+    const res = await put({ brandId: null, replyVia: 'workdeck', mailboxId: null })
+    expect(res!.status).toBe(409)
+    expect(p.$transaction).not.toHaveBeenCalled()
+  })
+
+  it('허용 목록 밖 Space 도 409', async () => {
+    enable()
+    process.env.INQUIRY_WORKDECK_SEND_SPACES = 'other'
+    expect((await put({ brandId: null, replyVia: 'workdeck', mailboxId: null }))!.status).toBe(409)
+  })
+
+  it('켜져 있으면 replyVia=workdeck 저장 + mailboxId 를 비운다', async () => {
+    enable()
+    const res = await put({ brandId: null, replyVia: 'workdeck', mailboxId: null })
+    expect(res!.status).toBe(200)
+    expect(tx.inquiryBrandSetting.update.mock.calls[0][0].data).toMatchObject({
+      replyVia: 'workdeck',
+      mailboxId: null,
+    })
+  })
+
+  it('메일함과 기본 발송을 함께 고르면 400', async () => {
+    enable()
+    expect((await put({ brandId: null, replyVia: 'workdeck', mailboxId: 'mb1' }))!.status).toBe(400)
+  })
+
+  it('Gmail 메일함을 고르면 replyVia 가 해제된다', async () => {
+    tx.inquiryMailbox.findFirst.mockResolvedValue({ id: 'mb1' })
+    await put({ brandId: null, mailboxId: 'mb1' })
+    expect(tx.inquiryBrandSetting.update.mock.calls[0][0].data).toMatchObject({
+      mailboxId: 'mb1',
+      replyVia: null,
+    })
+  })
+})
