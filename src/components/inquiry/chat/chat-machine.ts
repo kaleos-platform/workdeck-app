@@ -295,7 +295,7 @@ function clear(s: ChatState, ask: Ask): ChatState {
   return { ...s, values: { ...s.values, [ask.kind]: '' } }
 }
 
-const INTAKE_NOTICE = '정확히 안내드려야 해서 문의로 접수해 드릴게요.'
+const INTAKE_NOTICE = '바로 답변드리기 어려운 내용이에요. 정확한 안내를 위해 문의 내용을 접수해 드릴게요.'
 const PII_NOTICE = '개인정보는 접수 단계에서 받을게요. 문의로 접수해 드릴게요.'
 
 // ─── reducer ───────────────────────────────────────────────────────────────────
