@@ -5,12 +5,14 @@
  * 오류 분류(계획 단계 3 메모 5): 요청 전 확정 실패(토큰 갱신 실패·Gmail 4xx)는 InquirySendPreRequestError,
  * 그 밖(5xx·타임아웃·네트워크·응답 해석 실패)은 일반 Error → 호출부가 UNKNOWN 으로 두고 자동 재발송하지 않는다.
  */
+import { randomBytes } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
 import { decryptField } from '@/lib/crypto/field-crypto'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
 import { mailboxLockKey } from '@/lib/inquiry/gmail-config'
 import { gmailClientForSpace } from '@/lib/inquiry/gmail-client'
 import { postInquiryChannelNote } from '@/lib/inquiry/notify'
+import { renderReplyMail, type ReplyMailContext } from '@/lib/inquiry/reply-mail'
 import {
   GoogleOAuthError,
   refreshGoogleAccessToken,
@@ -31,6 +33,11 @@ export interface InquirySendInput {
   actionId: string
   /** 승인 요청에 묶인 발신 메일함 — 실행 시 이 값만 쓴다(대체 없음) */
   mailboxId: string | null
+  /**
+   * 승인 요청에 묶여 실행 때 다시 검증된 메일 컨텍스트(머리·하단). 없으면(구버전 승인) 텍스트만 보낸다.
+   * 검증 뒤 다시 읽지 않고 이 값 그대로 그린다.
+   */
+  mail?: ReplyMailContext
 }
 
 export const GMAIL_SEND_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send'
@@ -86,28 +93,38 @@ function encodeBody(text: string): string {
   return (b64.match(/.{1,76}/g) ?? []).join('\r\n')
 }
 
-/** Gmail raw(base64url) 한 통. 주소가 한 개가 아니면 PreRequest. */
+/** Gmail raw(base64url) 한 통. html 이 있으면 multipart/alternative(텍스트 먼저). 주소가 한 개가 아니면 PreRequest. */
 export function buildGmailRaw(input: {
   fromName: string | null
   fromAddress: string
   to: string
   subject: string
   bodyText: string
+  html?: string
 }): string {
   if (!isSingleAddress(input.fromAddress) || !isSingleAddress(input.to)) {
     throw new InquirySendPreRequestError('수신자 또는 발신 주소 형식이 올바르지 않습니다')
   }
   const name = input.fromName ? stripHeaderControls(input.fromName) : ''
   const from = name ? `${encodeWords(name)} <${input.fromAddress}>` : `<${input.fromAddress}>`
+  const boundary = `wd_${randomBytes(16).toString('hex')}`
   const headers = [
     `From: ${from}`,
     `To: ${input.to}`,
     `Subject: ${encodeWords(input.subject)}`,
     'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
+    input.html === undefined
+      ? 'Content-Type: text/plain; charset=UTF-8'
+      : `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    ...(input.html === undefined ? ['Content-Transfer-Encoding: base64'] : []),
   ]
-  const message = `${headers.join('\r\n')}\r\n\r\n${encodeBody(input.bodyText)}\r\n`
+  const part = (type: string, text: string) =>
+    `--${boundary}\r\nContent-Type: ${type}; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${encodeBody(text)}\r\n`
+  const body =
+    input.html === undefined
+      ? `${encodeBody(input.bodyText)}\r\n`
+      : `${part('text/plain', input.bodyText)}${part('text/html', input.html)}--${boundary}--\r\n`
+  const message = `${headers.join('\r\n')}\r\n\r\n${body}`
   return Buffer.from(message, 'utf8').toString('base64url')
 }
 
@@ -224,24 +241,26 @@ export function classifyGmailSendError(status: number | null, body: unknown): Gm
 
 export const GMAIL_SENDAS_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/settings/sendAs'
 
-export type SendAsCheck = 'ok' | 'not_found' | 'reconnect' | 'error'
+export type SendAsEntry = {
+  sendAsEmail?: unknown
+  isPrimary?: unknown
+  verificationStatus?: unknown
+  signature?: unknown
+}
+type MailboxToken = {
+  refreshTokenEnc: string
+  refreshTokenIv: string
+  issuedClientId: string | null
+}
 
-/**
- * 메일함 토큰으로 Gmail send-as 목록을 읽어 address 가 쓸 수 있는 발신 주소인지 확인한다(저장 시점 1회).
- * 기본 주소이거나 verificationStatus 가 accepted 일 때만 ok. 권한 부족·토큰 문제는 reconnect.
- */
-export async function checkSendAsAddress(
+/** 메일함 토큰으로 Gmail send-as 목록을 읽는다 — 확인(checkSendAsAddress)·서명 불러오기가 같이 쓴다. */
+async function fetchSendAsList(
   spaceId: string,
-  mailbox: {
-    refreshTokenEnc: string
-    refreshTokenIv: string
-    issuedClientId: string | null
-  },
-  address: string
-): Promise<SendAsCheck> {
+  mailbox: MailboxToken
+): Promise<{ status: 'ok'; list: SendAsEntry[] } | { status: 'reconnect' | 'error' }> {
   const client = await gmailClientForSpace(spaceId)
-  if (!client) return 'error'
-  if (mailbox.issuedClientId !== client.clientId) return 'reconnect'
+  if (!client) return { status: 'error' }
+  if (mailbox.issuedClientId !== client.clientId) return { status: 'reconnect' }
   try {
     const accessToken = await refreshGoogleAccessToken({
       clientId: client.clientId,
@@ -252,19 +271,58 @@ export async function checkSendAsAddress(
       headers: { Authorization: `Bearer ${accessToken}` },
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     })
-    if (res.status === 401 || res.status === 403) return 'reconnect'
-    if (!res.ok) return 'error'
-    const body = (await res.json().catch(() => null)) as {
-      sendAs?: { sendAsEmail?: unknown; isPrimary?: unknown; verificationStatus?: unknown }[]
-    } | null
-    const hit = body?.sendAs?.find(
-      (a) => typeof a.sendAsEmail === 'string' && a.sendAsEmail.toLowerCase() === address
-    )
-    if (!hit) return 'not_found'
-    return hit.isPrimary === true || hit.verificationStatus === 'accepted' ? 'ok' : 'not_found'
+    if (res.status === 401 || res.status === 403) return { status: 'reconnect' }
+    if (!res.ok) return { status: 'error' }
+    const body = (await res.json().catch(() => null)) as { sendAs?: SendAsEntry[] } | null
+    return { status: 'ok', list: Array.isArray(body?.sendAs) ? body.sendAs : [] }
   } catch (err) {
-    return err instanceof GoogleOAuthError && err.code === 'invalid_grant' ? 'reconnect' : 'error'
+    return {
+      status:
+        err instanceof GoogleOAuthError && err.code === 'invalid_grant' ? 'reconnect' : 'error',
+    }
   }
+}
+
+const findSendAs = (list: SendAsEntry[], address: string) =>
+  list.find(
+    (a) =>
+      typeof a.sendAsEmail === 'string' && a.sendAsEmail.toLowerCase() === address.toLowerCase()
+  )
+
+export type SendAsCheck = 'ok' | 'not_found' | 'reconnect' | 'error'
+
+/**
+ * 메일함 토큰으로 Gmail send-as 목록을 읽어 address 가 쓸 수 있는 발신 주소인지 확인한다(저장 시점 1회).
+ * 기본 주소이거나 verificationStatus 가 accepted 일 때만 ok. 권한 부족·토큰 문제는 reconnect.
+ */
+export async function checkSendAsAddress(
+  spaceId: string,
+  mailbox: MailboxToken,
+  address: string
+): Promise<SendAsCheck> {
+  const r = await fetchSendAsList(spaceId, mailbox)
+  if (r.status !== 'ok') return r.status
+  const hit = findSendAs(r.list, address)
+  if (!hit) return 'not_found'
+  return hit.isPrimary === true || hit.verificationStatus === 'accepted' ? 'ok' : 'not_found'
+}
+
+export type GmailSignatureResult =
+  | { status: 'ok'; html: string }
+  | { status: 'no_signature' | 'reconnect' | 'error' }
+
+/** 발신 주소(sendAsAddress ?? emailAddress)에 해당하는 Gmail 서명(HTML)을 읽는다. 저장하지 않는다. */
+export async function fetchGmailSignature(
+  spaceId: string,
+  mailbox: MailboxToken,
+  address: string
+): Promise<GmailSignatureResult> {
+  const r = await fetchSendAsList(spaceId, mailbox)
+  if (r.status !== 'ok') return { status: r.status }
+  const sig = findSendAs(r.list, address)?.signature
+  return typeof sig === 'string' && sig.trim()
+    ? { status: 'ok', html: sig }
+    : { status: 'no_signature' }
 }
 
 // ── 발송 ─────────────────────────────────────────────────────────────
@@ -323,7 +381,21 @@ export async function sendInquiryReply(
   if (!isSingleAddress(recipient))
     throw new InquirySendPreRequestError('수신자 주소 형식이 올바르지 않습니다')
   // 보낸 사람 이름·제목 머리 — 브랜드가 없으면(공통) 작업 공간 이름. 둘 다 없으면 주소만 보인다.
-  const brandName = msg.conversation.brand?.name || msg.conversation.space?.name || null
+  const brandName =
+    input.mail?.identity.name ||
+    msg.conversation.brand?.name ||
+    msg.conversation.space?.name ||
+    null
+
+  // 메일 틀 렌더링 — 트랜잭션·락 밖에서 먼저 한다. 실패하면 요청 전 실패(잘못된 메일이 나가지 않는다).
+  let rendered: { html: string; text: string } | null = null
+  if (input.mail) {
+    try {
+      rendered = renderReplyMail({ ...input.mail, body: msg.bodyText })
+    } catch {
+      throw new InquirySendPreRequestError('메일 모양을 만들지 못해 발송하지 않았습니다')
+    }
+  }
 
   let attempted = false // Gmail 요청을 실제로 시작했는가 — 이 뒤의 오류는 모두 결과 불명
   let result: TxResult
@@ -404,7 +476,8 @@ export async function sendInquiryReply(
           subject: brandName
             ? `[${brandName}] 문의하신 내용에 답변드립니다`
             : '문의하신 내용에 답변드립니다',
-          bodyText: msg.bodyText,
+          bodyText: rendered?.text ?? msg.bodyText,
+          ...(rendered ? { html: rendered.html } : {}),
         })
 
         // 트랜잭션 시간 초과 뒤에도 콜백은 계속 돈다 — 발송 요청 전에
