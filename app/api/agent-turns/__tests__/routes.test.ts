@@ -38,6 +38,7 @@ jest.mock('@/lib/prisma', () => ({
     spaceAgent: { findFirst: jest.fn() },
     agentTurn: { findFirst: jest.fn(), findUnique: jest.fn() },
     slackInstallation: { findUnique: jest.fn() },
+    user: { findUnique: jest.fn() },
   },
 }))
 jest.mock('@/lib/worker-auth', () => ({ authenticateWorker: jest.fn() }))
@@ -84,6 +85,7 @@ beforeEach(() => {
   findAgent.mockResolvedValue({ id: 'ag1' })
   ;(loadMessengerAgents as jest.Mock).mockResolvedValue([{ id: 'ag1' }])
   ;(requesterStillAllowed as jest.Mock).mockResolvedValue(true)
+  ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({ name: '상원' })
 })
 
 describe('requireAgentWorker', () => {
@@ -161,6 +163,11 @@ describe('GET claim', () => {
     expect(body.turn.untrustedContext).toBe(false)
     expect(body.turn.files).toEqual([{ id: 'F1', name: 'a.png', mimetype: 'image/png', size: 3 }])
     expect(JSON.stringify(body)).not.toMatch(/u-secret|requesterUserId|files\.slack\.com/)
+    expect(body.turn.prompt).toContain('이 요청을 보낸 사람: 상원')
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { id: 'u-secret' },
+      select: { name: true },
+    })
     expect(res.headers.get('Cache-Control')).toBe('no-store')
   })
   it('I1: untrusted 작업은 untrustedContext=true, sessionKey 접미사 u', async () => {
