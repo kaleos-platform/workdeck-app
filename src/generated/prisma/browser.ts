@@ -930,10 +930,10 @@ export type PipelineOperation = Prisma.PipelineOperationModel
  */
 export type HiringFileDeletion = Prisma.HiringFileDeletionModel
 /**
- * Model HiringCompanyProfile
+ * Model CompanyProfile
  * 
  */
-export type HiringCompanyProfile = Prisma.HiringCompanyProfileModel
+export type CompanyProfile = Prisma.CompanyProfileModel
 /**
  * Model UserFeedback
  * 

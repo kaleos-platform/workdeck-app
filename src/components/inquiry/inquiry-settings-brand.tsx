@@ -312,7 +312,8 @@ function BrandForm({
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground">
-          이 브랜드 문의에 답장할 때 쓰는 Gmail입니다. 메일함 연결은 [공통] 탭에서 합니다.
+          이 브랜드 문의에 답장할 때 쓰는 Gmail입니다. 메일함 연결은 설정 → 외부 서비스 연결 →
+          Gmail에서 합니다.
         </p>
       </div>
 

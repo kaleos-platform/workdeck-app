@@ -39,6 +39,7 @@ import {
   type AttrCodeSpec,
 } from '@/lib/sh/option-code'
 import { costExVat, SUPPLY_VAT_RATE } from '@/lib/sh/cost'
+import { StockedOptionsWarning } from '@/components/sh/products/stocked-options-warning'
 
 type OptionRow = {
   id: string
@@ -993,23 +994,7 @@ export function ProductOptionsTable({
               선택한 {selected.size}개 옵션을 삭제하시겠습니까? 연결된 재고 기록도 함께 삭제됩니다.
             </DialogDescription>
           </DialogHeader>
-          {bulkStocked.length > 0 && (
-            <div className="space-y-1 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
-              <p className="font-medium text-destructive">
-                아래 옵션은 재고를 0으로 조정하고 삭제합니다. (재고 조정 기록이 남습니다)
-              </p>
-              <ul className="max-h-40 space-y-0.5 overflow-y-auto">
-                {bulkStocked.map((o) => (
-                  <li key={o.id} className="flex justify-between gap-2">
-                    <span className="truncate">{o.name}</span>
-                    <span className="shrink-0 tabular-nums">
-                      {o.totalStock.toLocaleString('ko-KR')}개 → 0
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <StockedOptionsWarning options={bulkStocked} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setBulkDeleteConfirmOpen(false)}>
               취소

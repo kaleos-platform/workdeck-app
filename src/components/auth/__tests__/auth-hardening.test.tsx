@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { LoginForm } from '../login-form'
+import { LoginForm, loginNav } from '../login-form'
 import { ForgotPasswordForm } from '../forgot-password-form'
 import { ResetPasswordForm } from '../reset-password-form'
 import { MfaStepUp } from '../mfa-step-up'
@@ -46,12 +46,15 @@ test('withAuthTimeout — 요청이 예외를 던져도(잠금 시간 초과 등
 
 test('로그인 성공 뒤 15초 안에 화면이 안 바뀌면 로딩을 풀고 바로가기 링크를 보여준다', async () => {
   auth.signInWithPassword.mockResolvedValue({ data: {}, error: null })
+  const go = jest.spyOn(loginNav, 'go').mockImplementation(() => {})
   render(<LoginForm redirectTo="/d/sales-content" />)
   fireEvent.change(screen.getByPlaceholderText('name@example.com'), {
     target: { value: 'user@example.com' },
   })
   fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'password1' } })
   await click('로그인')
+  // 전체 페이지 이동 — 클라이언트 라우터는 /login 으로 되돌아오면 폼 상태가 남아 멈춘 것처럼 보인다.
+  expect(go).toHaveBeenCalledWith('/d/sales-content')
   expect(screen.getByRole('button', { name: '로그인 중...' })).toBeDisabled()
 
   await wait(15_000)
@@ -62,6 +65,18 @@ test('로그인 성공 뒤 15초 안에 화면이 안 바뀌면 로딩을 풀고
     '/d/sales-content'
   )
   expect(screen.getByRole('button', { name: '로그인' })).toBeEnabled()
+})
+
+test('로그인 성공 이동은 외부 주소 redirectTo 를 기본 경로로 바꾼다', async () => {
+  auth.signInWithPassword.mockResolvedValue({ data: {}, error: null })
+  const go = jest.spyOn(loginNav, 'go').mockImplementation(() => {})
+  render(<LoginForm redirectTo="//evil.example.com" />)
+  fireEvent.change(screen.getByPlaceholderText('name@example.com'), {
+    target: { value: 'user@example.com' },
+  })
+  fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'password1' } })
+  await click('로그인')
+  expect(go).toHaveBeenCalledWith('/my-deck')
 })
 
 test('비밀번호 찾기 — 인증 서버 무응답이면 로딩을 풀고 지연 안내', async () => {

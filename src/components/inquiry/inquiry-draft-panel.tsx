@@ -94,9 +94,9 @@ function SenderLine({ c }: { c: DraftConversation }) {
   if (!c.replyMailbox) {
     return (
       <>
-        {brand} · 발신 메일함이 연결되지 않았습니다 —{' '}
-        <Link href={INQUIRY_SETTINGS_PATH} className="underline underline-offset-2">
-          응대 설정에서 연결
+        {brand} · 발신 메일함이 정해지지 않았습니다 —{' '}
+        <Link href={`${INQUIRY_SETTINGS_PATH}?tab=brand`} className="underline underline-offset-2">
+          브랜드별 응대에서 선택
         </Link>
       </>
     )

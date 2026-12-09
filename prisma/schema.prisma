@@ -596,7 +596,7 @@ model Space {
   hiringBlacklists       HiringBlacklist[]
   hiringMessageTemplates HiringMessageTemplate[]
   hiringMessageSeed      HiringMessageSeed?
-  hiringCompanyProfile   HiringCompanyProfile?
+  companyProfile         CompanyProfile?
 
   // ─── 에이전트 승인 큐 (Agent) ───
   agentPendingActions AgentPendingAction[]
@@ -2210,11 +2210,16 @@ model DelIntegrationHistory {
 
 // 브랜드 (상품에 연결, Space 단위)
 model Brand {
-  id      String  @id @default(cuid())
-  spaceId String
-  name    String
-  logoUrl String?
-  memo    String?
+  id           String  @id @default(cuid())
+  spaceId      String
+  name         String
+  logoUrl      String?
+  memo         String?
+  // 설정 → 회사·브랜드 — 비우면 회사 정보를 쓴다
+  accentColor  String?
+  homepageUrl  String?
+  contactEmail String?
+  contactPhone String?
 
   space                 Space                  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   products              InvProduct[]
@@ -5396,19 +5401,28 @@ model HiringFileDeletion {
   @@index([createdAt])
 }
 
-// 모집 관리 기업 정보 — 공간당 1개. 공개 공고 머리글·푸터에 표시(저장해야 반영).
-model HiringCompanyProfile {
-  spaceId      String   @id
-  companyName  String
-  intro        String?
-  homepageUrl  String?
-  blogUrl      String?
-  instagramUrl String?
-  youtubeUrl   String?
-  showIntro    Boolean  @default(true)
-  space        Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  updatedAt    DateTime @updatedAt
-  createdAt    DateTime @default(now())
+// 작업 공간 회사 정보 — 공간당 1개. 설정 → 회사·브랜드에서 관리하고 공개 공고·문의 답장이 함께 쓴다(저장해야 반영).
+// 테이블 이름은 모집 관리 시절 그대로 둔다(@@map).
+model CompanyProfile {
+  spaceId        String   @id
+  companyName    String
+  intro          String?
+  homepageUrl    String?
+  blogUrl        String?
+  instagramUrl   String?
+  youtubeUrl     String?
+  showIntro      Boolean  @default(true)
+  logoUrl        String?
+  accentColor    String?
+  contactEmail   String?
+  contactPhone   String?
+  address        String?
+  businessNumber String?
+  space          Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now())
+
+  @@map("HiringCompanyProfile")
 }
 
 // ─── 의견 남기기 (사용자 피드백) ─────────────────────────────────────────────
