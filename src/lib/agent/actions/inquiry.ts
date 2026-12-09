@@ -3,6 +3,9 @@ import type { ActionDefinition, ActionExecContext } from './types'
 import { prisma } from '@/lib/prisma'
 import { ToolUserError } from '@/lib/agent/tools/errors'
 import { InquirySendPreRequestError, sendInquiryReply } from '@/lib/inquiry/gmail-send'
+import { sendInquiryReplyViaWorkdeck } from '@/lib/inquiry/workdeck-send'
+import { recordReplySent } from '@/lib/inquiry/reply-sent'
+import { replyToHash, workdeckFromAddress } from '@/lib/inquiry/workdeck-config'
 import {
   REPLY_WEB_REVIEW_MAX_CHARS,
   computeRequiresWebReview,
@@ -15,7 +18,7 @@ import { getInquirySettings } from '@/lib/inquiry/categories'
 import {
   loadReplyMailContext,
   replyMailContextHash,
-  resolveReplyMailboxId,
+  resolveReplySender,
 } from '@/lib/inquiry/brand-setting'
 import type { ReplyMailContext } from '@/lib/inquiry/reply-mail'
 import { escapeMrkdwn } from '@/lib/slack/mrkdwn'
@@ -38,8 +41,28 @@ export const inquiryReplyParams = z
       .string()
       .regex(/^[0-9a-f]{64}$/)
       .optional(),
+    // 워크덱 기본 발송 — via 가 있을 때만 Resend 경로. 회신 주소 해시·발신 주소를 따로 묶는다
+    // (mailSha256 은 하단 연락처 표시 여부에 따라 이메일이 빠질 수 있어 Reply-To 를 보장하지 못한다)
+    via: z.literal('workdeck').optional(),
+    replyToSha256: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional(),
+    fromAddress: z.string().min(1).max(320).optional(),
   })
   .strict()
+  .superRefine((p, ctx) => {
+    if (p.via === 'workdeck') {
+      // 기본 발송은 메일 틀·회신 주소·발신 주소가 모두 묶여야 하고, Gmail 메일함과 함께 쓰지 않는다
+      if (!p.mailSha256 || !p.replyToSha256 || !p.fromAddress || p.mailboxId)
+        ctx.addIssue({
+          code: 'custom',
+          message: '워크덱 기본 발송 승인 요청 형식이 올바르지 않습니다',
+        })
+    } else if (p.replyToSha256 || p.fromAddress) {
+      ctx.addIssue({ code: 'custom', message: 'via 없이 발송 주소를 묶을 수 없습니다' })
+    }
+  })
 export type InquiryReplyParams = z.infer<typeof inquiryReplyParams>
 
 const BLOCKED_STATUS = ['SPAM_SUSPECTED', 'REPLIED', 'RESOLVED_NO_REPLY']
@@ -102,10 +125,16 @@ async function assertDraftMatches(
     computeRequiresWebReview(msg.bodyText, missingInfoOf(msg.aiMeta)) !== params.requiresWebReview
   )
     throw new ToolUserError('웹 확인 판정이 일치하지 않습니다')
-  // 생성 시점에만 — 서버가 결정한 발신 메일함과 같아야 한다. 실행 시점은 params 값만 쓰며(대체 없음),
-  // 메일함이 없어졌으면 발송 단계에서 요청 전 실패로 처리된다.
-  if (!opts.actionId) {
-    const resolved = await resolveReplyMailboxId(spaceId, conv.brandId)
+  // 발신 경로 — 생성 시점엔 서버가 결정한 값과 같아야 한다. Gmail 은 실행 시점에 params 값만 쓰며(대체 없음),
+  // 메일함이 없어졌으면 발송 단계에서 요청 전 실패로 처리된다. 기본 발송은 실행 시점에도 설정이 그대로여야 한다.
+  if (params.via === 'workdeck') {
+    if (!workdeckFromAddress(spaceId)) throw new ToolUserError('워크덱 기본 발송을 쓸 수 없습니다')
+    const sender = await resolveReplySender(spaceId, conv.brandId)
+    if (sender.kind !== 'workdeck')
+      throw new ToolUserError('발송 설정이 승인 요청 이후 바뀌었습니다. 다시 승인 요청해 주세요')
+  } else if (!opts.actionId) {
+    const sender = await resolveReplySender(spaceId, conv.brandId)
+    const resolved = sender.kind === 'gmail' ? sender.mailboxId : null
     if (resolved !== (params.mailboxId ?? null))
       throw new ToolUserError('발신 메일함이 응대 설정과 일치하지 않습니다')
   }
@@ -115,6 +144,15 @@ async function assertDraftMatches(
     throw new ToolUserError(
       '메일 머리·하단 설정이 승인 요청 이후 바뀌었습니다. 다시 승인 요청해 주세요'
     )
+  if (params.via === 'workdeck') {
+    const email = mail.identity.contactEmail
+    if (!email) throw new ToolUserError('회사·브랜드에 대표 이메일을 입력해 주세요')
+    if (
+      replyToHash(email) !== params.replyToSha256 ||
+      workdeckFromAddress(spaceId) !== params.fromAddress
+    )
+      throw new ToolUserError('발송 설정이 승인 요청 이후 바뀌었습니다. 다시 승인 요청해 주세요')
+  }
   return mail
 }
 
@@ -158,6 +196,7 @@ async function inquirySlackDetail(
           contactEmailIv: true,
           contactPhoneEnc: true,
           contactPhoneIv: true,
+          brandId: true,
           form: { select: { name: true } },
           brand: { select: { name: true } },
         },
@@ -195,9 +234,17 @@ async function inquirySlackDetail(
         select: { emailAddress: true, sendAsAddress: true },
       })
     : null
-  const senderLine = mailbox
+  let senderLine = mailbox
     ? `${escapeMrkdwn(mailbox.sendAsAddress ? `${mailbox.sendAsAddress} (${mailbox.emailAddress} 계정)` : mailbox.emailAddress)} 에서 발송`
     : '발신 메일함 미연결'
+  if (params.via === 'workdeck') {
+    // 표시값은 params 에 묶인 값에서 — 회신 주소는 해시만 묶여 있어 현재 값이 그 해시와 같을 때만 보여 준다
+    const replyTo = (await loadReplyMailContext(ctx.spaceId, conv.brandId)).identity.contactEmail
+    const bound = replyTo && replyToHash(replyTo) === params.replyToSha256 ? replyTo : null
+    senderLine = `발송: 워크덱 기본 발송 · 보낸 사람 ${escapeMrkdwn(params.fromAddress ?? '-')} · 회신 ${
+      bound ? escapeMrkdwn(bound) : '(승인 이후 바뀜 — 다시 승인 요청 필요)'
+    }`
+  }
   blocks.push(
     section(
       // 마스킹 주소의 *** 가 굵게(*…*) 구문을 깨므로 이 줄은 굵게 하지 않는다
@@ -251,54 +298,37 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
   if (gate.count !== 1) throw new Error('이미 발송 중이거나 응대 주기가 바뀌었습니다')
 
   try {
-    // ③ 발송 — 메일함은 params 에 묶인 값만 쓴다(대체 없음)
-    const sent = await sendInquiryReply({
+    // ③ 발송 — 메일함은 params 에 묶인 값만 쓴다(대체 없음). via=workdeck 만 Resend 경로
+    const sent =
+      params.via === 'workdeck' && mail && params.fromAddress
+        ? await sendInquiryReplyViaWorkdeck({
+            spaceId: ctx.spaceId,
+            conversationId: params.conversationId,
+            messageId: params.messageId,
+            actionId,
+            fromAddress: params.fromAddress,
+            bodySha256: params.bodySha256,
+            mail,
+          })
+        : await sendInquiryReply({
+            spaceId: ctx.spaceId,
+            conversationId: params.conversationId,
+            messageId: params.messageId,
+            actionId,
+            mailboxId: params.mailboxId ?? null,
+            bodySha256: params.bodySha256,
+            ...(mail ? { mail } : {}),
+          })
+    // 성공 기록 — 한 트랜잭션에서 대화 조건부 갱신이 1건일 때만 메시지를 OUTBOUND_SENT 로 바꾼다
+    await recordReplySent({
       spaceId: ctx.spaceId,
       conversationId: params.conversationId,
       messageId: params.messageId,
       actionId,
-      mailboxId: params.mailboxId ?? null,
-      bodySha256: params.bodySha256,
+      replyCycle: params.replyCycle,
+      sentMessageId: sent.sentMessageId,
       ...(mail ? { mail } : {}),
-    })
-    // 성공 기록 — 한 트랜잭션에서 대화 조건부 갱신이 1건일 때만 메시지를 OUTBOUND_SENT 로 바꾼다.
-    // 0건이면(sweep 이 UNKNOWN 으로 바꾼 뒤 이미 복구 처리됨) 메시지는 건드리지 않고 접수 id 만 aiMeta 에 남긴다.
-    const done = new Date()
-    await prisma.$transaction(async (tx) => {
-      const gateRow = await tx.inquiryConversation.updateMany({
-        where: {
-          id: params.conversationId,
-          spaceId: ctx.spaceId,
-          sendLockActionId: actionId,
-          replyCycle: params.replyCycle,
-          sendState: { in: ['SENDING', 'UNKNOWN'] },
-        },
-        data: { sendState: 'SENT', status: 'REPLIED', repliedAt: done, lastHandledAt: done },
-      })
-      const cur = await tx.inquiryMessage.findUnique({
-        where: { id: params.messageId },
-        select: { aiMeta: true },
-      })
-      // 실제로 나간 메일 모양(머리·하단) 스냅샷 — 본문은 bodyText 에 있어 그때의 html 을 다시 그릴 수 있다
-      const meta = {
-        ...((cur?.aiMeta as Record<string, unknown> | null) ?? {}),
-        ...(mail ? { sentMail: { v: 1, ...mail } } : {}),
-      }
-      if (gateRow.count === 1) {
-        await tx.inquiryMessage.update({
-          where: { id: params.messageId },
-          data: {
-            direction: 'OUTBOUND_SENT',
-            sentMessageId: sent.sentMessageId,
-            ...(mail ? { aiMeta: meta } : {}),
-          },
-        })
-        return
-      }
-      await tx.inquiryMessage.update({
-        where: { id: params.messageId },
-        data: { aiMeta: { ...meta, lateSentMessageId: sent.sentMessageId } },
-      })
+      ...(params.via ? { via: params.via } : {}),
     })
     return { conversationId: params.conversationId, messageId: params.messageId }
   } catch (err) {

@@ -256,6 +256,19 @@ export async function recoverUnknownSend(
       return fail(409, '발송 상태가 바뀌었습니다. 새로고침해 주세요')
     }
     if (input.resolution === 'RELEASE') {
+      // 워크덱 기본 발송은 서버가 같은 키로 결과를 확정한다 — 새 초안은 새 키라 원래 발송과 중복을 막을 수 없으니 그동안 막는다
+      const confirming = await tx.inquiryReplyDelivery.findFirst({
+        where: {
+          status: 'SENDING',
+          message: { conversationId: id, pendingActionId: input.actionId },
+        },
+        select: { id: true },
+      })
+      if (confirming)
+        return fail(
+          409,
+          '워크덱 기본 발송 결과를 자동으로 확인하는 중입니다. 잠시 뒤 다시 확인해 주세요'
+        )
       const waitMs =
         (conv.sendAttemptAt?.getTime() ?? now.getTime()) + SEND_RELEASE_WAIT_MS - now.getTime()
       if (waitMs > 0) {
