@@ -204,7 +204,8 @@ export async function purgeRecruitingBatch(
     await tx.hiringMessageTemplate.deleteMany({ where: { spaceId } })
   ).count
   await tx.hiringMessageSeed.deleteMany({ where: { spaceId } })
-  await tx.hiringCompanyProfile.deleteMany({ where: { spaceId } })
+  // 회사 정보는 작업 공간 공용(문의 답장 등)이라 지우지 않고, 모집 전용 표시 설정만 되돌린다.
+  await tx.companyProfile.updateMany({ where: { spaceId }, data: { showIntro: true } })
   deleted.pendingActions = (
     await tx.agentPendingAction.deleteMany({ where: { spaceId, deckKey: 'recruiting' } })
   ).count

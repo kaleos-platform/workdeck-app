@@ -25,6 +25,11 @@ async function requireSpaceRole(
   return { userId: user.id, role: member.role as Role }
 }
 
+/** 이 Space 의 구성원이면 누구나(읽기용). */
+export function requireSpaceMember(spaceId: string) {
+  return requireSpaceRole(spaceId, 'MEMBER')
+}
+
 /** ADMIN 이상(OWNER·ADMIN). */
 export function requireSpaceAdmin(spaceId: string) {
   return requireSpaceRole(spaceId, 'ADMIN')
