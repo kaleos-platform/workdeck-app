@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
+import { workdeckFromAddress } from '@/lib/inquiry/workdeck-config'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
 import {
   loadBrandSetting,
   loadReplyMailContext,
-  resolveReplyMailboxId,
+  resolveReplySender,
 } from '@/lib/inquiry/brand-setting'
 import { maskEmail } from '@/lib/inquiry/notify'
 import { getInquirySettings } from '@/lib/inquiry/categories'
@@ -147,7 +148,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
       }
     : null
   // 웹 발송이 실제로 쓰는 메일함 — 지금 응대 설정으로 결정되는 값
-  const replyMailboxId = await resolveReplyMailboxId(resolved.space.id, row.brandId)
+  const sender = await resolveReplySender(resolved.space.id, row.brandId)
+  const replyMailboxId = sender.kind === 'gmail' ? sender.mailboxId : null
   // 발신 메일함 — 승인 요청에 묶인 값, 없으면(초안만 있거나 요청 전) 현재 설정 값
   const boundMailboxId = (action?.payload as { mailboxId?: unknown } | null)?.mailboxId
   // 승인 요청이 있으면 실행과 같은 규칙(키 없음 = null = 미연결)으로 표시한다
@@ -171,6 +173,27 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const brandSetting = await loadBrandSetting(resolved.space.id, row.brandId)
   // 「메일 미리보기」용 — 지금 설정으로 발송될 머리·하단(본문은 화면이 편집 중인 값을 넣는다)
   const mailPreview = await loadReplyMailContext(resolved.space.id, row.brandId)
+  const fromAddress = workdeckFromAddress(resolved.space.id)
+  // 워크덱 기본 발송 — 웹 발송은 지금 설정으로 새 승인 요청을 만들어 실행하므로 현재 설정 기준. 회신 주소가 없으면 화면이 발송 버튼을 끈다
+  // 결과 불명 화면용 — 잠긴 action 의 워크덱 기본 발송 기록 상태(Gmail 이면 null)
+  const lockedDelivery =
+    row.sendState === 'UNKNOWN' && row.sendLockActionId
+      ? await prisma.inquiryReplyDelivery.findFirst({
+          where: {
+            spaceId: resolved.space.id,
+            message: { conversationId: row.id, pendingActionId: row.sendLockActionId },
+          },
+          select: { status: true },
+        })
+      : null
+  const workdeckSender =
+    sender.kind === 'workdeck'
+      ? {
+          fromAddress: fromAddress ?? null,
+          replyTo: mailPreview.identity.contactEmail,
+          available: !!fromAddress,
+        }
+      : null
 
   const conversation = {
     id: row.id,
@@ -190,6 +213,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
     sendLockActionId: row.sendLockActionId,
     senderMailbox,
     replyMailbox,
+    workdeckSender,
+    workdeckDelivery: lockedDelivery ? { status: lockedDelivery.status } : null,
     createdAt: row.createdAt,
     repliedAt: row.repliedAt,
     form: row.form,

@@ -179,6 +179,8 @@ export const updateBrandSettingSchema = z.object({
     .optional(),
   // 발신 메일함 — null 은 해제(공통 설정으로 대체), 생략은 변경 없음. 같은 Space 메일함인지는 라우트가 검증
   mailboxId: z.string().min(1).max(64).nullable().optional(),
+  // 'workdeck' = 워크덱 기본 발송(mailboxId 는 null 이어야 한다). null·생략: 기본 발송 아님/변경 없음
+  replyVia: z.literal('workdeck').nullable().optional(),
   // id 는 기존 항목만 보낼 수 있고, 없으면 서버가 만든다
   requiredInfo: z
     .array(

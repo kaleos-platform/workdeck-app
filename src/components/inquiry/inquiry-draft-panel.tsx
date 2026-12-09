@@ -37,7 +37,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { INQUIRY_SETTINGS_PATH } from '@/lib/deck-routes'
+import { INQUIRY_SETTINGS_PATH, SETTINGS_COMPANY_PATH } from '@/lib/deck-routes'
 import type { ReplyMailContext } from '@/lib/inquiry/reply-mail'
 import { SLACK_ALREADY_APPROVED } from '@/lib/inquiry/slack-approved'
 import { mailboxLabel } from './inquiry-mailbox-card'
@@ -75,6 +75,10 @@ export type DraftConversation = {
     sendAsAddress?: string | null
     status: 'ACTIVE' | 'REAUTH_REQUIRED'
   } | null
+  /** 결과 불명(UNKNOWN) 대화에서 잠긴 action 의 워크덱 기본 발송 기록 — Gmail 이면 null */
+  workdeckDelivery?: { status: string } | null
+  /** 워크덱 기본 발송을 쓰는 경우 — 회신 주소가 없거나 기능이 꺼져 있으면 발송을 막는다 */
+  workdeckSender: { fromAddress: string | null; replyTo: string | null; available: boolean } | null
   brand: { id: string; name: string } | null
   messages: { id: string; direction: string; bodyText: string }[]
   latestDraft: DraftInfo | null
@@ -95,6 +99,24 @@ type Notice = { tone: 'error' | 'info'; title: string; text: string }
 /** 발송 위치 문구 — 메일함이 없으면 응대 설정 링크 */
 function SenderLine({ c }: { c: DraftConversation }) {
   const brand = c.brand?.name ?? '공통'
+  if (c.workdeckSender) {
+    const w = c.workdeckSender
+    if (!w.available) return <>{brand} · 워크덱 기본 발송은 준비 중이라 지금은 보낼 수 없습니다</>
+    if (!w.replyTo)
+      return (
+        <>
+          {brand} · 회신 주소가 없어 보낼 수 없습니다 —{' '}
+          <Link href={SETTINGS_COMPANY_PATH} className="underline underline-offset-2">
+            회사·브랜드에서 이메일 입력
+          </Link>
+        </>
+      )
+    return (
+      <>
+        {brand} · 워크덱 기본 발송 · 회신: {w.replyTo} · {c.recipientMasked}에게 발송
+      </>
+    )
+  }
   if (!c.replyMailbox) {
     return (
       <>
@@ -132,6 +154,23 @@ function UnknownSendAlert({
   const waitMin = Math.max(0, Math.ceil(waitMs / 60000))
   const noAction = c.sendLockActionId === null
   const where = c.senderMailbox ? mailboxLabel(c.senderMailbox) : '발신 메일함'
+  // 워크덱 기본 발송은 서버가 발송 결과를 확정한다 — 보낸편지함 확인·수동 복구 대신 상태만 안내한다
+  const wd = c.workdeckDelivery?.status
+  if (wd) {
+    const text =
+      wd === 'SENDING'
+        ? '자동으로 발송 결과를 확인하는 중입니다. 잠시 뒤 새로고침해 주세요.'
+        : wd === 'FAILED_UNKNOWN'
+          ? '발송 결과를 확인하지 못해 운영팀 확인이 필요합니다.'
+          : '발송은 완료됐고 기록을 맞추는 중입니다. 잠시 뒤 새로고침해 주세요.'
+    return (
+      <Alert variant="destructive">
+        <AlertTriangle aria-hidden />
+        <AlertTitle>워크덱 기본 발송 결과</AlertTitle>
+        <AlertDescription>{text}</AlertDescription>
+      </Alert>
+    )
+  }
 
   return (
     <Alert variant="destructive">
@@ -328,7 +367,10 @@ export function InquiryDraftPanel({
     setBusy(null)
     setConfirmOpen(false)
     if (res?.ok && data?.outcome === 'SENT') {
-      toast.success('답장을 보냈습니다(Gmail 접수)', { description: DELIVERY_HINT })
+      toast.success(
+        c.workdeckSender ? '답장을 보냈습니다(워크덱 기본 발송)' : '답장을 보냈습니다(Gmail 접수)',
+        c.workdeckSender ? undefined : { description: DELIVERY_HINT }
+      )
     } else if (res?.ok) {
       setNotice({
         tone: 'error',
@@ -600,7 +642,12 @@ export function InquiryDraftPanel({
 
         <div className="sticky bottom-0 z-10 flex flex-col gap-2 border-t bg-card py-2 sm:flex-row sm:flex-wrap">
           <Button
-            disabled={locked || busy !== null || body.trim() === ''}
+            disabled={
+              locked ||
+              busy !== null ||
+              body.trim() === '' ||
+              (!!c.workdeckSender && (!c.workdeckSender.available || !c.workdeckSender.replyTo))
+            }
             onClick={() => setConfirmOpen(true)}
           >
             {busy === 'send' && <Loader2 className="animate-spin" aria-hidden />}
@@ -646,7 +693,7 @@ export function InquiryDraftPanel({
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-left">
                 <p>
-                  {c.replyMailbox ? (
+                  {c.replyMailbox || c.workdeckSender ? (
                     <>
                       <SenderLine c={c} />
                       합니다.

@@ -151,16 +151,37 @@ export async function loadRequiredInfo(
   return row ? parseRequiredInfo(row.requiredInfo) : []
 }
 
-/** 발신 메일함 결정 — 브랜드 응대 설정 → 없으면 공통 설정 순. 승인 요청 생성 시 params 에 묶는다. */
+export type ReplySender =
+  | { kind: 'gmail'; mailboxId: string }
+  | { kind: 'workdeck' }
+  | { kind: 'none' }
+
+/**
+ * 발신 경로 결정 — 브랜드 응대 설정 → 없으면 공통 설정 순(칸 단위 대체: 브랜드 행의 mailboxId·replyVia 둘 다 비어야 공통을 본다).
+ * 기본 발송은 replyVia='workdeck' 으로 명시 선택한 경우만 — Gmail 메일함이 지워져(SetNull) 둘 다 비면 'none'(발송 불가)이다.
+ */
+export async function resolveReplySender(
+  spaceId: string,
+  brandId: string | null
+): Promise<ReplySender> {
+  const rows = await prisma.inquiryBrandSetting.findMany({
+    where: { spaceId, OR: brandId ? [{ brandId }, { brandId: null }] : [{ brandId: null }] },
+    select: { brandId: true, mailboxId: true, replyVia: true },
+  })
+  const own = brandId ? rows.find((r) => r.brandId === brandId) : undefined
+  const common = rows.find((r) => r.brandId === null)
+  for (const row of [own, common]) {
+    if (row?.mailboxId) return { kind: 'gmail', mailboxId: row.mailboxId }
+    if (row?.replyVia === 'workdeck') return { kind: 'workdeck' }
+  }
+  return { kind: 'none' }
+}
+
+/** 발신 메일함 결정 — Gmail 경로의 메일함 id(기본 발송·미설정이면 null). 승인 요청 생성 시 params 에 묶는다. */
 export async function resolveReplyMailboxId(
   spaceId: string,
   brandId: string | null
 ): Promise<string | null> {
-  const rows = await prisma.inquiryBrandSetting.findMany({
-    where: { spaceId, OR: brandId ? [{ brandId }, { brandId: null }] : [{ brandId: null }] },
-    select: { brandId: true, mailboxId: true },
-  })
-  const own = brandId ? rows.find((r) => r.brandId === brandId) : undefined
-  const common = rows.find((r) => r.brandId === null)
-  return own?.mailboxId ?? common?.mailboxId ?? null
+  const sender = await resolveReplySender(spaceId, brandId)
+  return sender.kind === 'gmail' ? sender.mailboxId : null
 }

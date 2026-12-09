@@ -42,6 +42,7 @@ export type InquirySettingsMinAggregateOutputType = {
   gmailClientId: string | null
   gmailClientSecretEnc: string | null
   gmailClientSecretIv: string | null
+  workdeckSendSuspendedUntil: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +55,7 @@ export type InquirySettingsMaxAggregateOutputType = {
   gmailClientId: string | null
   gmailClientSecretEnc: string | null
   gmailClientSecretIv: string | null
+  workdeckSendSuspendedUntil: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -67,6 +69,7 @@ export type InquirySettingsCountAggregateOutputType = {
   gmailClientId: number
   gmailClientSecretEnc: number
   gmailClientSecretIv: number
+  workdeckSendSuspendedUntil: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -89,6 +92,7 @@ export type InquirySettingsMinAggregateInputType = {
   gmailClientId?: true
   gmailClientSecretEnc?: true
   gmailClientSecretIv?: true
+  workdeckSendSuspendedUntil?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -101,6 +105,7 @@ export type InquirySettingsMaxAggregateInputType = {
   gmailClientId?: true
   gmailClientSecretEnc?: true
   gmailClientSecretIv?: true
+  workdeckSendSuspendedUntil?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -114,6 +119,7 @@ export type InquirySettingsCountAggregateInputType = {
   gmailClientId?: true
   gmailClientSecretEnc?: true
   gmailClientSecretIv?: true
+  workdeckSendSuspendedUntil?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -214,6 +220,7 @@ export type InquirySettingsGroupByOutputType = {
   gmailClientId: string | null
   gmailClientSecretEnc: string | null
   gmailClientSecretIv: string | null
+  workdeckSendSuspendedUntil: Date | null
   createdAt: Date
   updatedAt: Date
   _count: InquirySettingsCountAggregateOutputType | null
@@ -250,6 +257,7 @@ export type InquirySettingsWhereInput = {
   gmailClientId?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
   gmailClientSecretEnc?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
   gmailClientSecretIv?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
+  workdeckSendSuspendedUntil?: Prisma.DateTimeNullableFilter<"InquirySettings"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -264,6 +272,7 @@ export type InquirySettingsOrderByWithRelationInput = {
   gmailClientId?: Prisma.SortOrderInput | Prisma.SortOrder
   gmailClientSecretEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   gmailClientSecretIv?: Prisma.SortOrderInput | Prisma.SortOrder
+  workdeckSendSuspendedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
@@ -281,6 +290,7 @@ export type InquirySettingsWhereUniqueInput = Prisma.AtLeast<{
   gmailClientId?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
   gmailClientSecretEnc?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
   gmailClientSecretIv?: Prisma.StringNullableFilter<"InquirySettings"> | string | null
+  workdeckSendSuspendedUntil?: Prisma.DateTimeNullableFilter<"InquirySettings"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquirySettings"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -295,6 +305,7 @@ export type InquirySettingsOrderByWithAggregationInput = {
   gmailClientId?: Prisma.SortOrderInput | Prisma.SortOrder
   gmailClientSecretEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   gmailClientSecretIv?: Prisma.SortOrderInput | Prisma.SortOrder
+  workdeckSendSuspendedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.InquirySettingsCountOrderByAggregateInput
@@ -316,6 +327,7 @@ export type InquirySettingsScalarWhereWithAggregatesInput = {
   gmailClientId?: Prisma.StringNullableWithAggregatesFilter<"InquirySettings"> | string | null
   gmailClientSecretEnc?: Prisma.StringNullableWithAggregatesFilter<"InquirySettings"> | string | null
   gmailClientSecretIv?: Prisma.StringNullableWithAggregatesFilter<"InquirySettings"> | string | null
+  workdeckSendSuspendedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"InquirySettings"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InquirySettings"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"InquirySettings"> | Date | string
 }
@@ -328,6 +340,7 @@ export type InquirySettingsCreateInput = {
   gmailClientId?: string | null
   gmailClientSecretEnc?: string | null
   gmailClientSecretIv?: string | null
+  workdeckSendSuspendedUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquirySettingsInput
@@ -342,6 +355,7 @@ export type InquirySettingsUncheckedCreateInput = {
   gmailClientId?: string | null
   gmailClientSecretEnc?: string | null
   gmailClientSecretIv?: string | null
+  workdeckSendSuspendedUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -354,6 +368,7 @@ export type InquirySettingsUpdateInput = {
   gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workdeckSendSuspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquirySettingsNestedInput
@@ -368,6 +383,7 @@ export type InquirySettingsUncheckedUpdateInput = {
   gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workdeckSendSuspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -381,6 +397,7 @@ export type InquirySettingsCreateManyInput = {
   gmailClientId?: string | null
   gmailClientSecretEnc?: string | null
   gmailClientSecretIv?: string | null
+  workdeckSendSuspendedUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -393,6 +410,7 @@ export type InquirySettingsUpdateManyMutationInput = {
   gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workdeckSendSuspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -406,6 +424,7 @@ export type InquirySettingsUncheckedUpdateManyInput = {
   gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workdeckSendSuspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -424,6 +443,7 @@ export type InquirySettingsCountOrderByAggregateInput = {
   gmailClientId?: Prisma.SortOrder
   gmailClientSecretEnc?: Prisma.SortOrder
   gmailClientSecretIv?: Prisma.SortOrder
+  workdeckSendSuspendedUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -440,6 +460,7 @@ export type InquirySettingsMaxOrderByAggregateInput = {
   gmailClientId?: Prisma.SortOrder
   gmailClientSecretEnc?: Prisma.SortOrder
   gmailClientSecretIv?: Prisma.SortOrder
+  workdeckSendSuspendedUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -452,6 +473,7 @@ export type InquirySettingsMinOrderByAggregateInput = {
   gmailClientId?: Prisma.SortOrder
   gmailClientSecretEnc?: Prisma.SortOrder
   gmailClientSecretIv?: Prisma.SortOrder
+  workdeckSendSuspendedUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -500,6 +522,7 @@ export type InquirySettingsCreateWithoutSpaceInput = {
   gmailClientId?: string | null
   gmailClientSecretEnc?: string | null
   gmailClientSecretIv?: string | null
+  workdeckSendSuspendedUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -512,6 +535,7 @@ export type InquirySettingsUncheckedCreateWithoutSpaceInput = {
   gmailClientId?: string | null
   gmailClientSecretEnc?: string | null
   gmailClientSecretIv?: string | null
+  workdeckSendSuspendedUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -540,6 +564,7 @@ export type InquirySettingsUpdateWithoutSpaceInput = {
   gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workdeckSendSuspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -552,6 +577,7 @@ export type InquirySettingsUncheckedUpdateWithoutSpaceInput = {
   gmailClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gmailClientSecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workdeckSendSuspendedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -567,6 +593,7 @@ export type InquirySettingsSelect<ExtArgs extends runtime.Types.Extensions.Inter
   gmailClientId?: boolean
   gmailClientSecretEnc?: boolean
   gmailClientSecretIv?: boolean
+  workdeckSendSuspendedUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -581,6 +608,7 @@ export type InquirySettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   gmailClientId?: boolean
   gmailClientSecretEnc?: boolean
   gmailClientSecretIv?: boolean
+  workdeckSendSuspendedUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -595,6 +623,7 @@ export type InquirySettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   gmailClientId?: boolean
   gmailClientSecretEnc?: boolean
   gmailClientSecretIv?: boolean
+  workdeckSendSuspendedUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -609,11 +638,12 @@ export type InquirySettingsSelectScalar = {
   gmailClientId?: boolean
   gmailClientSecretEnc?: boolean
   gmailClientSecretIv?: boolean
+  workdeckSendSuspendedUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InquirySettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "categories" | "rawRetentionMonths" | "aiEnabled" | "gmailClientId" | "gmailClientSecretEnc" | "gmailClientSecretIv" | "createdAt" | "updatedAt", ExtArgs["result"]["inquirySettings"]>
+export type InquirySettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "categories" | "rawRetentionMonths" | "aiEnabled" | "gmailClientId" | "gmailClientSecretEnc" | "gmailClientSecretIv" | "workdeckSendSuspendedUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["inquirySettings"]>
 export type InquirySettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
 }
@@ -638,6 +668,7 @@ export type $InquirySettingsPayload<ExtArgs extends runtime.Types.Extensions.Int
     gmailClientId: string | null
     gmailClientSecretEnc: string | null
     gmailClientSecretIv: string | null
+    workdeckSendSuspendedUntil: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["inquirySettings"]>
@@ -1072,6 +1103,7 @@ export interface InquirySettingsFieldRefs {
   readonly gmailClientId: Prisma.FieldRef<"InquirySettings", 'String'>
   readonly gmailClientSecretEnc: Prisma.FieldRef<"InquirySettings", 'String'>
   readonly gmailClientSecretIv: Prisma.FieldRef<"InquirySettings", 'String'>
+  readonly workdeckSendSuspendedUntil: Prisma.FieldRef<"InquirySettings", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"InquirySettings", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"InquirySettings", 'DateTime'>
 }

@@ -21,6 +21,8 @@ const p = {
     delete: jest.fn(),
   },
   inquiryMessage: { deleteMany: jest.fn() },
+  inquiryReplyDelivery: { deleteMany: jest.fn() },
+  resendWebhookEvent: { deleteMany: jest.fn() },
   toolAuditLog: { updateMany: jest.fn() },
   inquirySettings: { findUnique: jest.fn(), findMany: jest.fn() },
   agentPendingAction: { findMany: jest.fn(), updateMany: jest.fn(), update: jest.fn() },
@@ -409,7 +411,17 @@ describe('runInquiryRetentionSweep — 선정', () => {
     )
     p.inquirySettings.findUnique.mockResolvedValue({ rawRetentionMonths: 6 })
     p.slackInstallation.findUnique.mockResolvedValue(null)
+    p.inquiryReplyDelivery.deleteMany.mockResolvedValue({ count: 2 })
+    p.resendWebhookEvent.deleteMany.mockResolvedValue({ count: 3 })
     const out = await runInquiryRetentionSweep(NOW)
+    // 워크덱 기본 발송 원장 90일·웹훅 이벤트 30일 — 메시지·대화 파기와 별개로 지운다
+    expect(out).toMatchObject({ deliveriesDeleted: 2, webhookEventsDeleted: 3 })
+    expect(p.inquiryReplyDelivery.deleteMany.mock.calls[0][0].where.createdAt.lt).toEqual(
+      new Date(NOW.getTime() - 90 * 24 * 60 * 60 * 1000)
+    )
+    expect(p.resendWebhookEvent.deleteMany.mock.calls[0][0].where.createdAt.lt).toEqual(
+      new Date(NOW.getTime() - 30 * 24 * 60 * 60 * 1000)
+    )
     expect(out).toMatchObject({ expired: 1, spamDeleted: 1, oldDeleted: 1, skipped: 0 })
     // 삭제는 스팸·3년 행만, 원문 만료는 행 유지
     expect(p.inquiryConversation.delete.mock.calls.map((c) => c[0].where.id)).toEqual([

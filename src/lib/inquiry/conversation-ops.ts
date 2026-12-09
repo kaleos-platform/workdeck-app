@@ -256,6 +256,26 @@ export async function recoverUnknownSend(
       return fail(409, '발송 상태가 바뀌었습니다. 새로고침해 주세요')
     }
     if (input.resolution === 'RELEASE') {
+      // 워크덱 기본 발송은 서버가 같은 키로 결과를 확정한다 — 새 초안은 새 키라 원래 발송과 중복을 막을 수 없으니 그동안 막는다
+      const delivery = await tx.inquiryReplyDelivery.findFirst({
+        where: {
+          status: {
+            in: ['SENDING', 'SENT', 'DELIVERED', 'BOUNCED', 'COMPLAINED', 'FAILED_UNKNOWN'],
+          },
+          message: { conversationId: id, pendingActionId: input.actionId },
+        },
+        select: { status: true },
+      })
+      // 이미 나간 것으로 기록된 행(성공 기록만 못 남긴 경우)은 sweep 이 성공 기록을 맞춘다 — 다시 보내면 중복 발송
+      if (delivery?.status === 'FAILED_UNKNOWN')
+        return fail(409, '발송 결과를 확인하지 못했습니다. 운영 확인이 필요합니다')
+      if (delivery && delivery.status !== 'SENDING')
+        return fail(409, '이미 발송된 기록이 있어 다시 보낼 수 없습니다. 잠시 뒤 새로고침해 주세요')
+      if (delivery)
+        return fail(
+          409,
+          '워크덱 기본 발송 결과를 자동으로 확인하는 중입니다. 잠시 뒤 다시 확인해 주세요'
+        )
       const waitMs =
         (conv.sendAttemptAt?.getTime() ?? now.getTime()) + SEND_RELEASE_WAIT_MS - now.getTime()
       if (waitMs > 0) {

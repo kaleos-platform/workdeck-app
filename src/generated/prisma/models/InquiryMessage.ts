@@ -227,6 +227,7 @@ export type InquiryMessageWhereInput = {
   createdBy?: Prisma.StringNullableFilter<"InquiryMessage"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryMessage"> | Date | string
   conversation?: Prisma.XOR<Prisma.InquiryConversationScalarRelationFilter, Prisma.InquiryConversationWhereInput>
+  deliveries?: Prisma.InquiryReplyDeliveryListRelationFilter
 }
 
 export type InquiryMessageOrderByWithRelationInput = {
@@ -242,6 +243,7 @@ export type InquiryMessageOrderByWithRelationInput = {
   createdBy?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   conversation?: Prisma.InquiryConversationOrderByWithRelationInput
+  deliveries?: Prisma.InquiryReplyDeliveryOrderByRelationAggregateInput
 }
 
 export type InquiryMessageWhereUniqueInput = Prisma.AtLeast<{
@@ -260,6 +262,7 @@ export type InquiryMessageWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.StringNullableFilter<"InquiryMessage"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryMessage"> | Date | string
   conversation?: Prisma.XOR<Prisma.InquiryConversationScalarRelationFilter, Prisma.InquiryConversationWhereInput>
+  deliveries?: Prisma.InquiryReplyDeliveryListRelationFilter
 }, "id">
 
 export type InquiryMessageOrderByWithAggregationInput = {
@@ -308,6 +311,7 @@ export type InquiryMessageCreateInput = {
   createdBy?: string | null
   createdAt?: Date | string
   conversation: Prisma.InquiryConversationCreateNestedOneWithoutMessagesInput
+  deliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutMessageInput
 }
 
 export type InquiryMessageUncheckedCreateInput = {
@@ -322,6 +326,7 @@ export type InquiryMessageUncheckedCreateInput = {
   sentMessageId?: string | null
   createdBy?: string | null
   createdAt?: Date | string
+  deliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type InquiryMessageUpdateInput = {
@@ -336,6 +341,7 @@ export type InquiryMessageUpdateInput = {
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.InquiryConversationUpdateOneRequiredWithoutMessagesNestedInput
+  deliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutMessageNestedInput
 }
 
 export type InquiryMessageUncheckedUpdateInput = {
@@ -350,6 +356,7 @@ export type InquiryMessageUncheckedUpdateInput = {
   sentMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type InquiryMessageCreateManyInput = {
@@ -443,6 +450,11 @@ export type InquiryMessageMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
 }
 
+export type InquiryMessageNullableScalarRelationFilter = {
+  is?: Prisma.InquiryMessageWhereInput | null
+  isNot?: Prisma.InquiryMessageWhereInput | null
+}
+
 export type InquiryMessageCreateNestedManyWithoutConversationInput = {
   create?: Prisma.XOR<Prisma.InquiryMessageCreateWithoutConversationInput, Prisma.InquiryMessageUncheckedCreateWithoutConversationInput> | Prisma.InquiryMessageCreateWithoutConversationInput[] | Prisma.InquiryMessageUncheckedCreateWithoutConversationInput[]
   connectOrCreate?: Prisma.InquiryMessageCreateOrConnectWithoutConversationInput | Prisma.InquiryMessageCreateOrConnectWithoutConversationInput[]
@@ -493,6 +505,22 @@ export type EnumInquiryMessageChannelFieldUpdateOperationsInput = {
   set?: $Enums.InquiryMessageChannel
 }
 
+export type InquiryMessageCreateNestedOneWithoutDeliveriesInput = {
+  create?: Prisma.XOR<Prisma.InquiryMessageCreateWithoutDeliveriesInput, Prisma.InquiryMessageUncheckedCreateWithoutDeliveriesInput>
+  connectOrCreate?: Prisma.InquiryMessageCreateOrConnectWithoutDeliveriesInput
+  connect?: Prisma.InquiryMessageWhereUniqueInput
+}
+
+export type InquiryMessageUpdateOneWithoutDeliveriesNestedInput = {
+  create?: Prisma.XOR<Prisma.InquiryMessageCreateWithoutDeliveriesInput, Prisma.InquiryMessageUncheckedCreateWithoutDeliveriesInput>
+  connectOrCreate?: Prisma.InquiryMessageCreateOrConnectWithoutDeliveriesInput
+  upsert?: Prisma.InquiryMessageUpsertWithoutDeliveriesInput
+  disconnect?: Prisma.InquiryMessageWhereInput | boolean
+  delete?: Prisma.InquiryMessageWhereInput | boolean
+  connect?: Prisma.InquiryMessageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryMessageUpdateToOneWithWhereWithoutDeliveriesInput, Prisma.InquiryMessageUpdateWithoutDeliveriesInput>, Prisma.InquiryMessageUncheckedUpdateWithoutDeliveriesInput>
+}
+
 export type InquiryMessageCreateWithoutConversationInput = {
   id?: string
   direction: $Enums.InquiryMessageDirection
@@ -504,6 +532,7 @@ export type InquiryMessageCreateWithoutConversationInput = {
   sentMessageId?: string | null
   createdBy?: string | null
   createdAt?: Date | string
+  deliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutMessageInput
 }
 
 export type InquiryMessageUncheckedCreateWithoutConversationInput = {
@@ -517,6 +546,7 @@ export type InquiryMessageUncheckedCreateWithoutConversationInput = {
   sentMessageId?: string | null
   createdBy?: string | null
   createdAt?: Date | string
+  deliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutMessageInput
 }
 
 export type InquiryMessageCreateOrConnectWithoutConversationInput = {
@@ -562,6 +592,78 @@ export type InquiryMessageScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"InquiryMessage"> | Date | string
 }
 
+export type InquiryMessageCreateWithoutDeliveriesInput = {
+  id?: string
+  direction: $Enums.InquiryMessageDirection
+  channel?: $Enums.InquiryMessageChannel
+  bodyText: string
+  bodySha256: string
+  aiMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pendingActionId?: string | null
+  sentMessageId?: string | null
+  createdBy?: string | null
+  createdAt?: Date | string
+  conversation: Prisma.InquiryConversationCreateNestedOneWithoutMessagesInput
+}
+
+export type InquiryMessageUncheckedCreateWithoutDeliveriesInput = {
+  id?: string
+  conversationId: string
+  direction: $Enums.InquiryMessageDirection
+  channel?: $Enums.InquiryMessageChannel
+  bodyText: string
+  bodySha256: string
+  aiMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pendingActionId?: string | null
+  sentMessageId?: string | null
+  createdBy?: string | null
+  createdAt?: Date | string
+}
+
+export type InquiryMessageCreateOrConnectWithoutDeliveriesInput = {
+  where: Prisma.InquiryMessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.InquiryMessageCreateWithoutDeliveriesInput, Prisma.InquiryMessageUncheckedCreateWithoutDeliveriesInput>
+}
+
+export type InquiryMessageUpsertWithoutDeliveriesInput = {
+  update: Prisma.XOR<Prisma.InquiryMessageUpdateWithoutDeliveriesInput, Prisma.InquiryMessageUncheckedUpdateWithoutDeliveriesInput>
+  create: Prisma.XOR<Prisma.InquiryMessageCreateWithoutDeliveriesInput, Prisma.InquiryMessageUncheckedCreateWithoutDeliveriesInput>
+  where?: Prisma.InquiryMessageWhereInput
+}
+
+export type InquiryMessageUpdateToOneWithWhereWithoutDeliveriesInput = {
+  where?: Prisma.InquiryMessageWhereInput
+  data: Prisma.XOR<Prisma.InquiryMessageUpdateWithoutDeliveriesInput, Prisma.InquiryMessageUncheckedUpdateWithoutDeliveriesInput>
+}
+
+export type InquiryMessageUpdateWithoutDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumInquiryMessageDirectionFieldUpdateOperationsInput | $Enums.InquiryMessageDirection
+  channel?: Prisma.EnumInquiryMessageChannelFieldUpdateOperationsInput | $Enums.InquiryMessageChannel
+  bodyText?: Prisma.StringFieldUpdateOperationsInput | string
+  bodySha256?: Prisma.StringFieldUpdateOperationsInput | string
+  aiMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pendingActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversation?: Prisma.InquiryConversationUpdateOneRequiredWithoutMessagesNestedInput
+}
+
+export type InquiryMessageUncheckedUpdateWithoutDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumInquiryMessageDirectionFieldUpdateOperationsInput | $Enums.InquiryMessageDirection
+  channel?: Prisma.EnumInquiryMessageChannelFieldUpdateOperationsInput | $Enums.InquiryMessageChannel
+  bodyText?: Prisma.StringFieldUpdateOperationsInput | string
+  bodySha256?: Prisma.StringFieldUpdateOperationsInput | string
+  aiMeta?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  pendingActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type InquiryMessageCreateManyConversationInput = {
   id?: string
   direction: $Enums.InquiryMessageDirection
@@ -586,6 +688,7 @@ export type InquiryMessageUpdateWithoutConversationInput = {
   sentMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutMessageNestedInput
 }
 
 export type InquiryMessageUncheckedUpdateWithoutConversationInput = {
@@ -599,6 +702,7 @@ export type InquiryMessageUncheckedUpdateWithoutConversationInput = {
   sentMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutMessageNestedInput
 }
 
 export type InquiryMessageUncheckedUpdateManyWithoutConversationInput = {
@@ -615,6 +719,35 @@ export type InquiryMessageUncheckedUpdateManyWithoutConversationInput = {
 }
 
 
+/**
+ * Count Type InquiryMessageCountOutputType
+ */
+
+export type InquiryMessageCountOutputType = {
+  deliveries: number
+}
+
+export type InquiryMessageCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  deliveries?: boolean | InquiryMessageCountOutputTypeCountDeliveriesArgs
+}
+
+/**
+ * InquiryMessageCountOutputType without action
+ */
+export type InquiryMessageCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryMessageCountOutputType
+   */
+  select?: Prisma.InquiryMessageCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * InquiryMessageCountOutputType without action
+ */
+export type InquiryMessageCountOutputTypeCountDeliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InquiryReplyDeliveryWhereInput
+}
+
 
 export type InquiryMessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -629,6 +762,8 @@ export type InquiryMessageSelect<ExtArgs extends runtime.Types.Extensions.Intern
   createdBy?: boolean
   createdAt?: boolean
   conversation?: boolean | Prisma.InquiryConversationDefaultArgs<ExtArgs>
+  deliveries?: boolean | Prisma.InquiryMessage$deliveriesArgs<ExtArgs>
+  _count?: boolean | Prisma.InquiryMessageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inquiryMessage"]>
 
 export type InquiryMessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -678,6 +813,8 @@ export type InquiryMessageSelectScalar = {
 export type InquiryMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "direction" | "channel" | "bodyText" | "bodySha256" | "aiMeta" | "pendingActionId" | "sentMessageId" | "createdBy" | "createdAt", ExtArgs["result"]["inquiryMessage"]>
 export type InquiryMessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.InquiryConversationDefaultArgs<ExtArgs>
+  deliveries?: boolean | Prisma.InquiryMessage$deliveriesArgs<ExtArgs>
+  _count?: boolean | Prisma.InquiryMessageCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InquiryMessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.InquiryConversationDefaultArgs<ExtArgs>
@@ -690,6 +827,7 @@ export type $InquiryMessagePayload<ExtArgs extends runtime.Types.Extensions.Inte
   name: "InquiryMessage"
   objects: {
     conversation: Prisma.$InquiryConversationPayload<ExtArgs>
+    deliveries: Prisma.$InquiryReplyDeliveryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1098,6 +1236,7 @@ readonly fields: InquiryMessageFieldRefs;
 export interface Prisma__InquiryMessageClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   conversation<T extends Prisma.InquiryConversationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryConversationDefaultArgs<ExtArgs>>): Prisma.Prisma__InquiryConversationClient<runtime.Types.Result.GetResult<Prisma.$InquiryConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  deliveries<T extends Prisma.InquiryMessage$deliveriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryMessage$deliveriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryReplyDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1531,6 +1670,30 @@ export type InquiryMessageDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many InquiryMessages to delete.
    */
   limit?: number
+}
+
+/**
+ * InquiryMessage.deliveries
+ */
+export type InquiryMessage$deliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryReplyDelivery
+   */
+  select?: Prisma.InquiryReplyDeliverySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryReplyDelivery
+   */
+  omit?: Prisma.InquiryReplyDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryReplyDeliveryInclude<ExtArgs> | null
+  where?: Prisma.InquiryReplyDeliveryWhereInput
+  orderBy?: Prisma.InquiryReplyDeliveryOrderByWithRelationInput | Prisma.InquiryReplyDeliveryOrderByWithRelationInput[]
+  cursor?: Prisma.InquiryReplyDeliveryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InquiryReplyDeliveryScalarFieldEnum | Prisma.InquiryReplyDeliveryScalarFieldEnum[]
 }
 
 /**
