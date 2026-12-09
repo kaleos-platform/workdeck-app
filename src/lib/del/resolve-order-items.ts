@@ -67,10 +67,38 @@ export async function loadItemResolver(
     }
   }
 
+  // 별칭·구성이 가리키는 옵션 중 삭제(deletedAt)되지 않은 것만 — 삭제 옵션으로 재고가 깎이지 않게.
+  const targetOptionIds = (t: MatchTarget | undefined): string[] =>
+    t?.fulfillments && t.fulfillments.length > 0
+      ? t.fulfillments.map((f) => f.optionId)
+      : t?.listingId
+        ? (listingItemsMap.get(t.listingId) ?? []).map((li) => li.optionId)
+        : t?.optionId
+          ? [t.optionId]
+          : []
+  const referenced = Array.from(
+    new Set(lookups.flatMap((m) => Array.from(m.values()).flatMap(targetOptionIds)))
+  )
+  const activeOptionIds = new Set(
+    referenced.length > 0
+      ? (
+          await prisma.invProductOption.findMany({
+            where: { id: { in: referenced }, deletedAt: null, product: { spaceId } },
+            select: { id: true },
+          })
+        ).map((o) => o.id)
+      : []
+  )
+
   return (rawName, qty) => {
     const key = normalizeAlias(rawName)
     const target = lookups.map((m) => m.get(key)).find((t) => t !== undefined)
     const base = { name: rawName, quantity: qty, optionId: null, listingId: null }
+    // 삭제된 옵션이 하나라도 섞이면 품목 전체를 미매칭으로 — 일부만 차감하지 않는다.
+    // 앞 채널 별칭이 삭제 옵션을 가리켜도 뒤 채널로 넘어가지 않는다(우선순위 유지).
+    if (targetOptionIds(target).some((id) => !activeOptionIds.has(id))) {
+      return { ...base, fulfillments: [] }
+    }
     if (target?.fulfillments && target.fulfillments.length > 0) {
       // alias.quantity는 "1 주문당 perSet" → 주문 수량만큼 곱함
       return {
