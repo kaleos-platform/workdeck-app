@@ -201,4 +201,29 @@ describe('runAgentLoop', () => {
     const toolResultMsg = findToolResultMsg(mockCreate.mock.calls[1][0].messages)
     expect(toolResultMsg.content[0].is_error).toBe(true)
   })
+  it('persona 가 system 앞부분, 승인 안내 줄 유지; images 블록; model 우선; signal 전달', async () => {
+    mockCreate.mockResolvedValue({
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text: '끝' }],
+      usage: { input_tokens: 1, output_tokens: 1 },
+    })
+    const signal = new AbortController().signal
+    const r = await runAgentLoop({
+      ...baseArgs,
+      persona: '나는 에밀리',
+      model: 'claude-custom',
+      images: [{ mediaType: 'image/png', base64: 'AAA' }],
+      signal,
+    })
+    const [body, opts] = mockCreate.mock.calls[0]
+    expect(body.system.startsWith('나는 에밀리')).toBe(true)
+    expect(body.system).toContain('승인 대기 큐에 등록')
+    expect(body.model).toBe('claude-custom')
+    expect(r.model).toBe('claude-custom')
+    expect(body.messages[0].content).toEqual([
+      { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'AAA' } },
+      { type: 'text', text: '광고 상태 알려줘' },
+    ])
+    expect(opts).toEqual({ signal })
+  })
 })

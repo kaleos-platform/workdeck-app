@@ -58,6 +58,14 @@ export interface McpPrincipal {
   requesterUserId?: string
   /** 에이전트 토큰으로 들어온 경우 AgentToken.id — 제안(actorTokenId)에 남겨 승인 실행 때 폐기를 재확인한다. */
   tokenId?: string
+  /** 작업 실행 자격(wdk_turn_)으로 들어온 경우 — 요청자·workId·신뢰 여부는 서버가 정한 이 값이 이긴다. */
+  turn?: {
+    id: string
+    workId: string
+    requesterUserId: string
+    requesterSlackUserId: string
+    untrustedContext: boolean
+  }
 }
 
 /** 저장·입력된 scope 배열을 검증한다. 모르는 값이 하나라도 있으면 throw. */
@@ -81,8 +89,13 @@ export function parseStoredScopes(input: unknown): Scope[] {
  * slack_post 허용 — 업무 쓰기 scope(비밀값 제외)가 하나라도 있는 에이전트·연동 계정·인증된 구성원(user)만.
  * system(내장 에이전트)·미인증 컨텍스트는 거부한다(별도 scope 없이 행위자 종류로 막는다).
  */
-export function canPostSlack(ctx: { actor: Actor; scopes: readonly string[] }): boolean {
+export function canPostSlack(ctx: {
+  actor: Actor
+  scopes: readonly string[]
+  untrustedContext?: boolean
+}): boolean {
   return (
+    !ctx.untrustedContext &&
     (ctx.actor.type === 'agent' || ctx.actor.type === 'integration' || ctx.actor.type === 'user') &&
     ctx.scopes.some(isDeckWriteScope)
   )

@@ -29,10 +29,11 @@ const handler = createMcpHandler(
             return { content: [{ type: 'text', text: auth.reason }], isError: true }
           }
           const { meta, toolArgs } = splitMetaArgs((args ?? {}) as Record<string, unknown>)
-          const ctx = await withRequester(
-            buildToolContext(auth.principal, meta),
-            meta.requesterSlackUserId
-          )
+          // 작업 자격이면 요청자는 서버가 정한 값 — 모델이 넘긴 requesterSlackUserId 로 바꾸지 않는다.
+          const base = buildToolContext(auth.principal, meta)
+          const ctx = auth.principal.turn
+            ? base
+            : await withRequester(base, meta.requesterSlackUserId)
           try {
             const result = await runTool(def, ctx, toolArgs)
             const structuredContent: Record<string, unknown> =

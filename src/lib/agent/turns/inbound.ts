@@ -1,0 +1,206 @@
+import { decryptBotToken } from '@/lib/slack/token-crypto'
+import { postMessage } from '@/lib/slack/client'
+import { resolveEventSpace } from '@/lib/slack/tenant'
+import { resolveSlackMember } from '@/lib/slack/member-link'
+import { routeAgentMessage } from '@/lib/agent/router'
+import { loadConversation } from '@/lib/agent/llm/conversation'
+import { canUseAgent, loadChannelDefaultAgentId, loadMessengerAgents, selectAgent } from './gate'
+import {
+  HISTORY_LIMIT,
+  extractFiles,
+  fetchThreadHistory,
+  isUntrusted,
+  type SlackFileRef,
+} from './context'
+import { createTurn, drainThread } from './queue'
+import { deliverReply, postGateNotice } from './reply'
+import { runAndFinishTurn } from './workdeck-executor'
+import {
+  NOT_ALLOWED,
+  turnThreadTs,
+  type Deadline,
+  type TurnHistoryMessage,
+  type TurnInput,
+} from './types'
+
+export interface InboundEvent {
+  teamId: string
+  kind: 'mention' | 'message'
+  channel: string
+  user: string
+  text: string
+  ts: string
+  threadTs?: string
+  files?: SlackFileRef[]
+}
+
+export const UNMAPPED_CHANNEL_HINT =
+  '이 채널은 워크덱에 등록되어 있지 않아 응답할 수 없습니다. 워크덱 설정 → 연동에서 이 채널을 승인·알림 채널로 등록한 뒤 불러 주세요.'
+export const NOT_LINKED =
+  'Slack 계정이 워크덱 계정과 연결되어 있지 않아 에이전트를 쓸 수 없어요. 워크덱에서 Slack 계정을 연결한 뒤 다시 불러 주세요.'
+
+// "<@U123> 안녕" → "안녕". 특정 봇 멘션과 임의 멘션 토큰을 모두 제거한다.
+function stripMention(text: string, botUserId: string): string {
+  return text
+    .replace(new RegExp(`<@${botUserId}>`, 'g'), '')
+    .replace(/<@[A-Z0-9]+>/g, '')
+    .trim()
+}
+
+// 안내·내장 봇 답글은 최선 노력이다: 게시 뒤 실패(타임아웃·5xx)로 수신함이 재시도하면 중복 게시되므로 삼킨다.
+async function bestEffort(label: string, fn: () => Promise<unknown>): Promise<void> {
+  try {
+    await fn()
+  } catch (e) {
+    console.error(`[messenger] ${label} 게시 실패(무시):`, e)
+  }
+}
+
+export async function handleInbound(
+  ev: InboundEvent,
+  deadline: Deadline
+): Promise<'ignored' | 'handled'> {
+  const threadTs = turnThreadTs(ev)
+  const isMention = ev.kind === 'mention'
+
+  // 1. team + 채널 → Space. 등록된 채널에서만 응답한다.
+  const route = await resolveEventSpace(ev.teamId, ev.channel)
+  if (route.status === 'not_installed') return 'ignored'
+  if (route.status === 'unmapped') {
+    if (!isMention) return 'ignored'
+    await bestEffort('미등록 채널 안내', () =>
+      postMessage(decryptBotToken(route.botToken, route.botTokenIv), {
+        channel: ev.channel,
+        text: UNMAPPED_CHANNEL_HINT,
+        thread_ts: threadTs,
+      })
+    )
+    return 'handled'
+  }
+  const installation = route.installation
+  const spaceId = installation.spaceId
+
+  // 2. message 에 봇 멘션이 있으면 app_mention 이벤트가 따로 오므로 무시한다.
+  if (!isMention && ev.text.includes(`<@${installation.botUserId}>`)) return 'ignored'
+
+  // 3. 에이전트 선택
+  const [agents, defaultAgentId] = await Promise.all([
+    loadMessengerAgents(spaceId),
+    loadChannelDefaultAgentId(spaceId, ev.channel),
+  ])
+  const sel = selectAgent({ text: ev.text, isMention, defaultAgentId, agents })
+  if (sel.kind === 'ignore') return 'ignored'
+
+  const getBotToken = () => decryptBotToken(installation.botToken, installation.botTokenIv)
+  const notice = (label: string, text: string) =>
+    bestEffort(label, () =>
+      postGateNotice({
+        botToken: getBotToken(),
+        channel: ev.channel,
+        user: ev.user,
+        threadTs,
+        text,
+      })
+    )
+
+  // 4. Slack 사용자 → 워크덱 구성원
+  const member = await resolveSlackMember({
+    spaceId,
+    teamId: ev.teamId,
+    slackUserId: ev.user,
+    getBotToken,
+  })
+  if (!member) {
+    // 호출어만 부른 일반 메시지는 조용히 넘긴다(멘션일 때만 안내).
+    if (!isMention) return 'ignored'
+    await notice('미연결 안내', NOT_LINKED)
+    return 'handled'
+  }
+
+  // 5. 내장 봇
+  const cleanText = stripMention(ev.text, installation.botUserId)
+  if (sel.kind === 'builtin') {
+    const { text } = await routeAgentMessage({
+      spaceId,
+      requesterSlackUserId: ev.user,
+      channelId: ev.channel,
+      threadTs,
+      text: cleanText,
+    })
+    await bestEffort('내장 봇 답글', () =>
+      postMessage(getBotToken(), { channel: ev.channel, text, thread_ts: threadTs })
+    )
+    return 'handled'
+  }
+
+  // 6. 사용 권한
+  const agent = sel.agent
+  if (!canUseAgent(agent, member.userId)) {
+    if (!isMention) return 'ignored'
+    await notice('권한 없음 안내', NOT_ALLOWED)
+    return 'handled'
+  }
+
+  // 7. 맥락 수집
+  const botToken = getBotToken()
+  const thread = await fetchThreadHistory(botToken, {
+    channel: ev.channel,
+    ts: ev.ts,
+    threadTs: ev.threadTs,
+  })
+  let history = thread.history
+  let historySource: TurnInput['historySource'] = thread.historySource
+  if (historySource === 'unavailable') {
+    // 스레드 이력을 읽을 수 없으면(채널 이력 권한 없음 등) 저장된 대화로 대체한다. 항상 untrusted.
+    const stored = ev.threadTs
+      ? await loadConversation(spaceId, ev.channel, threadTs, agent.id)
+      : []
+    if (stored.length > 0) {
+      historySource = 'stored'
+      history = stored.map(
+        (t): TurnHistoryMessage => ({
+          slackUserId: null,
+          author: null,
+          text: t.content,
+          ts: '',
+          isBot: t.role === 'assistant',
+        })
+      )
+    }
+  }
+  const { files, notes } = extractFiles(ev.files)
+
+  // 8. 신뢰 판정은 자르기 전 전체 이력으로 한다.
+  const untrustedContext = isUntrusted({ history, historySource, files, notes }, ev.user)
+  const input: TurnInput = {
+    text: cleanText,
+    history: history.slice(-HISTORY_LIMIT),
+    historySource,
+    files,
+    notes,
+  }
+
+  // 9. 작업 생성(이미 있으면 이어서 진행)
+  const turn = await createTurn({
+    spaceId,
+    agentId: agent.id,
+    executor: agent.executor,
+    channelId: ev.channel,
+    threadTs,
+    messageTs: ev.ts,
+    requesterUserId: member.userId,
+    requesterSlackUserId: ev.user,
+    input,
+    untrustedContext,
+  })
+
+  // 10. workdeck 실행기는 여기서 돌린다(hermes 는 외부 워커가 가져간다).
+  if (agent.executor === 'workdeck') {
+    await drainThread({ spaceId, channelId: ev.channel, threadTs }, deadline, (t) =>
+      runAndFinishTurn(t, deadline)
+    )
+    // 안전망: drain 이 마감으로 멈췄거나 이 작업을 건너뛴 경우에도 답글이 PENDING 이면 게시를 시도한다(멱등).
+    await deliverReply(turn.id, deadline)
+  }
+  return 'handled'
+}

@@ -11,6 +11,7 @@ export function maskSecrets(text: string): string {
   return (
     text
       .replace(/wdk_agt_[^\s"'&]*/g, '[redacted]')
+      .replace(/wdk_turn_[^\s"'&]*/g, '[redacted]')
       .replace(/(Bearer\s+)[^\s"']+/gi, '$1[redacted]')
       // Google OAuth 액세스 토큰(ya29.)·리프레시 토큰(1//)·클라이언트 시크릿(GOCSPX-)·PEM 개인 키
       .replace(/ya29\.[\w.-]+/g, '[redacted]')

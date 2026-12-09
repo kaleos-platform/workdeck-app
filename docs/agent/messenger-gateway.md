@@ -1,0 +1,152 @@
+# 메신저 에이전트 게이트웨이 운영
+
+Slack 에서 호출어로 SpaceAgent 를 부르는 기능이다. 설계는 `docs/superpowers/specs/2026-12-07-messenger-agent-gateway-design.md`, 계획은 `docs/superpowers/plans/2026-12-07-messenger-agent-gateway-phase1.md` 를 본다.
+
+## 1. 흐름 요약
+
+1. Slack 이 `app/api/slack/events` 로 이벤트를 보낸다. 서명을 확인하고, 호출어 후보가 있는 message·app_mention 을 `SlackEventInbox`(event_id unique)에 기록한 뒤 200 을 준다. 기록에 실패하면 500 을 돌려 Slack 재시도를 받는다. 재시도는 멱등 no-op 이다.
+2. 발신자를 구성원으로 판정하고 에이전트를 고른다(`src/lib/agent/turns/gate.ts`, `inbound.ts`).
+   - 메신저 에이전트는 `SpaceAgent.status` 만 본다. 비활성이면 응답하지 않는다.
+   - `restrictMembers=true` 이고 `allowedUserIds` 가 비었으면 아무도 부를 수 없다.
+   - 연결 안 된 계정에는 본인에게만 안내가 간다.
+3. `AgentTurn` 을 만들고 스레드별로 줄 세운다. 같은 스레드의 새 요청은 앞 작업 뒤에 처리한다.
+4. 신뢰 판정(`context.ts`). 아래는 모두 untrusted 다.
+   - 요청자가 아닌 메시지가 하나라도 있다. 에이전트 자신의 이전 답장도 포함한다.
+   - 첨부가 있다.
+   - 스레드 이력을 읽지 못했다(권한·타임아웃·쪽수 초과). 재설치 전처럼 스레드 이력을 읽을 수 없으면 저장된 대화를 대신 넘기고(`historySource=stored`), 이 작업은 untrusted 다.
+   - untrusted 이면 쓰기는 모두 승인 대기열로 가고, `secret:*`·`slack_post`·`directWrite` 도구는 막힌다.
+   - 최상위 호출은 채널 이력을 넘기지 않는다. 첨부가 없으면 trusted 다.
+5. 실행기가 답을 만든다. 실행기가 보는 맥락은 신뢰 판정을 거친 이번 턴 입력뿐이다. 저장된 대화는 이력을 읽을 수 없을 때 그 입력에 담겨 들어오는 것만 쓰고, 실행기가 따로 불러오지 않는다.
+   - `executor=workdeck`: 서버가 직접 모델을 부른다(120초 제한).
+   - `executor=hermes`: 큐에 두고 연결기가 `app/api/agent-turns/claim` 으로 가져간다. 결과는 `[turnId]/result`, 이미지는 `[turnId]/files/[fileId]` 로 주고받는다(20분 제한).
+6. 답장은 outbox 로 게시한다. `replyStatus`:
+   - `PENDING`: 게시 전
+   - `POSTING`: 게시 중
+   - `UNKNOWN`: 게시됐는지 불확실(타임아웃·5xx). 다시 게시하기 전에 스레드를 검색한다.
+   - `NEEDS_REVIEW`: 검색할 수 없어 1회만 다시 게시했다. 사람이 확인한다. 최대 한 번 중복될 수 있다.
+   - `POSTED`: 게시 완료
+   - `FAILED`: 게시 실패
+7. `app/api/cron/agent-gateway-tick`(5분마다)이 수신함·점유 만료·답장 재시도·큐 처리를 이어 돈다. 공유 마감은 280초다.
+8. 정리: 수신함 `FAILED` 행은 남기고 `DONE`·`IGNORED` 는 7일 뒤 지운다. 턴은 30일 뒤 지운다. 연결된 승인이 열려 있거나 `NEEDS_REVIEW` 인 턴은 지우지 않는다(`agent-conversations-sweep`).
+9. 인증: `AgentTurnCredential`(`wdk_turn_` 접두사)은 최대 30분이고 작업 종료 때 폐기한다. 에이전트에 묶인 WorkerToken 은 `src/lib/worker-auth.ts` 에서 기존 worker 경로 전부가 거부한다.
+
+## 2. 재설치 절차와 확인
+
+매니페스트에 scope 4개(`chat:write.customize`, `channels:history`, `groups:history`, `files:read`)와 이벤트 2개(`message.channels`, `message.groups`)가 추가됐다. 재설치 전까지는 적용되지 않는다. scope 는 줄이지 않는다.
+
+1. Slack 앱 설정에서 매니페스트를 새 내용으로 바꾸고 저장한다. 이벤트 구독이 켜져 있는지 본다.
+2. 워크덱에서 `/api/slack/oauth/install`(ADMIN)로 다시 설치한다(에디 승인 필요).
+3. 설치 행의 `scope` 에 4개가 모두 있는지 확인한다.
+
+```sql
+SELECT "spaceId", scope FROM "SlackInstallation";
+```
+
+4. 비공개 채널은 앱을 초대해야 `message.groups` 가 온다.
+
+## 3. 릴리스 노트
+
+- 연결 안 된 계정이 부르면 본인에게만 안내가 간다.
+- 호출어로 부를 수 있다. 멘션이 없어도 된다.
+- 재설치 전에는 답장에 `[이름]` 접두사가 붙고, 스레드 이력·이미지는 넘기지 않는다.
+- 다른 사람 글이나 첨부가 섞인 요청의 쓰기는 항상 승인을 거친다.
+- 내장 봇도 이제 Slack 계정이 워크덱 계정에 연결된 사람만 쓸 수 있다.
+- `SpaceAgentSetting.isActive` 는 내장 봇만 켜고 끈다. 메신저 에이전트는 `SpaceAgent.status` 로만 게이트한다.
+- 라틴 문자 호출어는 접두 일치다(예: `max` 가 `maximum` 에도 걸린다). 호출어는 한글을 권장한다.
+- 호출어만 부른 일반 메시지(멘션 없음)에서 미연결·권한 없음이면 안내 없이 무시한다. 멘션이면 안내한다.
+- 설정 화면에서는 Hermes 연결기 설치 전까지 실행기로 `hermes` 를 고를 수 없다(서버는 runbook 용으로 받는다).
+
+## 롤백 경고
+
+이 릴리스를 되돌리기 전에 에이전트에 묶인 WorkerToken 을 모두 폐기한다. 이전 코드는 이 토큰을 Space 공용 worker 토큰으로 취급해 권한이 넓어진다.
+
+```sql
+UPDATE "WorkerToken" SET "revokedAt" = now() WHERE "agentId" IS NOT NULL AND "revokedAt" IS NULL;
+```
+
+Task 8(연결기) 전에는 에이전트 토큰을 발급하지 않는다.
+
+## 4. Hermes 설정·연결기 설치
+
+> Task 0(Hermes 네트워크 측정)은 아직 실행하지 않았다. 아래 두 분기 중 Task 0 측정 결과로 하나를 확정한다 — 아직 미확정.
+> 연결기(계획 Task 8)는 아직 구현되지 않았다. 1단계 후속 작업이다. 설치 명령은 구현 뒤 계획서(`docs/superpowers/plans/2026-12-07-messenger-agent-gateway-phase1.md` 의 Task 0, Task 8)에 맞춰 채운다. 이 문서에는 만들어지지 않은 명령을 적지 않는다.
+
+공통(에디 승인 필요):
+
+1. 에밀리용 WorkerToken 을 발급한다. 출력은 한 번만 보이므로 바로 안전한 곳에 둔다.
+
+```bash
+npx tsx scripts/security/worker-token.ts issue --space <spaceId> --name <이름> --agent <hermes 에이전트 id>
+```
+
+2. Hermes 에서 api_server 를 켠다. 원래 꺼져 있었다. 연결기 전용 키·전용 네트워크로만 연다.
+3. MCP 항목 `workdeck_turn` 을 추가하고, `platform_toolsets.api_server` 에만 넣는다. 다른 플랫폼에는 기존 `workdeck` 을 명시한다. 그렇지 않으면 MCP 가 자동으로 합류한다.
+4. Hermes 크론 작업마다 toolsets 를 점검한다. `workdeck_turn` 이 섞이면 안 된다.
+5. 노출 점검: 연결기 외의 클라이언트(다른 컨테이너·LAN)가 중계와 api_server 에 닿지 않는지 확인한다. 중계는 `X-Relay-Secret` 이 없으면 401, 활성 작업이 없으면 409 를 줘야 한다.
+
+분기 A: 호스트 루프백 중계 + pm2
+
+- 중계를 호스트 루프백에 열고, 연결기를 pm2 로 실행한다. Hermes 컨테이너는 `host.docker.internal` 로 닿는다.
+- 쓸 수 있는 조건: 다른 컨테이너와 LAN 에서 중계에 닿지 않는다(Task 0 측정).
+
+분기 B: internal Docker 네트워크 사이드카
+
+- 중계를 internal 서브넷의 인터페이스 주소 하나에만 바인드한다. 호스트 포트는 없다. 주소가 없으면 시작하지 않고 `0.0.0.0` 은 거부한다.
+- 분기 A 가 안 되거나 다른 컨테이너가 닿으면 이쪽으로 간다.
+
+연결기 계약(claim 응답):
+
+- 응답에 `untrustedContext: boolean` 이 있다. 연결기는 `true` 인 작업을 Hermes 기본 도구(터미널·파일·웹 등) 없이 실행해야 한다(MUST). Workdeck MCP 도구만 쓴다.
+- `sessionKey` 는 `wd:<agentId>:<channelId>:<threadTs>:<u|t>` 다. 마지막 `u`(untrusted)·`t`(trusted)로 세션이 갈려, trusted 작업이 untrusted Hermes 세션을 이어받지 않는다. 다만 Hermes 연결기는 이 값을 Hermes 세션으로 쓰지 않는다: 작업마다 새 세션(`session_id=turn:<turnId>`)으로 실행하고 `sessionKey` 는 로그에만 쓴다(`X-Hermes-Session-Key` 로 보내지 않음).
+
+활성 작업이 없을 때 연결기 중계는 연결기 토큰(`wdw_`)으로 MCP 를 전달한다. Workdeck 은 이 토큰을 목록 전용으로만 받아 `initialize`·`tools/list` 는 통과시키고 `tools/call` 은 "진행 중인 작업이 없어 도구를 실행할 수 없습니다" 로 거절한다(Hermes MCP 클라이언트가 유휴 때 `workdeck_turn` 을 parked 로 내리지 않게 하려는 것). 활성 작업이 있으면 그 작업의 `wdk_turn_` 자격을 쓴다.
+
+연결기는 에이전트당 작업 하나씩 직렬로 처리한다. 같은 Hermes 의 다른 api_server 클라이언트가 활성 작업 중에 `workdeck_turn` 을 부르면 그 작업의 자격을 쓰게 된다. 그래서 api_server 를 전용으로 둔다.
+
+## 5. 긴급 차단
+
+1. 에이전트를 `DISABLED` 로 바꾼다. 실행 자격 검증과 승인 재확인이 바로 막힌다.
+2. 대기 중인 승인을 거절한다.
+3. 연결기를 중지한다.
+4. 필요하면 `RELAY_SECRET` 을 교체한다.
+
+작업이 끝나면 실행 자격은 폐기되지만, 승인은 사람이 나중에 하므로 막히지 않는다. 그래서 1~2번이 필요하다.
+
+## 6. 에밀리 전환 runbook
+
+1. 에밀리 SpaceAgent 를 `executor=hermes`, `callWord=에밀리`, `restrictMembers=true`, `allowedUserIds=[상원님]` 으로 설정한다(에디 승인 필요).
+2. 4절 분기대로 Hermes 설정·연결기를 설치한다(에디 승인 필요). 크론이 장기 토큰으로 계속 도는지 `ToolAuditLog` 로 확인한다.
+3. 기존 에밀리 봇이 없는 검증 채널을 등록하고 기본 에이전트를 에밀리로 둔다(에디 승인 필요).
+4. 확인 항목:
+   - 호출어 답장
+   - 지정 안 된 구성원 거부, 미연결 계정 안내
+   - 스레드 이력·이미지 전달
+   - 다른 사람 글이 섞인 스레드의 쓰기 → 승인 대기
+   - 본인 단독 요청의 쓰기 → writeGrants 바로 실행
+   - 감사 행의 actor·requester·workId
+5. 운영 채널을 하나씩 옮긴다. Workdeck 봇을 등록하고 기본 에이전트를 둔 뒤, 기존 에밀리 봇을 내보낸다(채널마다 에디 승인 필요).
+6. 채널별 롤백: 기존 봇을 재초대하고 기본 에이전트·호출어를 해제한다. 연결기를 중지하고, Hermes 에서 `workdeck_turn` 을 지우고 `platform_toolsets` 를 되돌린 뒤 api_server 를 다시 끈다.
+
+## 7. 장애 확인
+
+```sql
+-- 수신함에서 막힌 행
+SELECT * FROM "SlackEventInbox" WHERE status NOT IN ('DONE','IGNORED') ORDER BY "createdAt" DESC LIMIT 50;
+-- 오래된 작업, 답장 상태
+SELECT id, status, "replyStatus", "createdAt" FROM "AgentTurn"
+WHERE status IN ('QUEUED','RUNNING') OR "replyStatus" IN ('UNKNOWN','NEEDS_REVIEW','FAILED')
+ORDER BY "createdAt" DESC LIMIT 50;
+```
+
+- tick 크론 결과는 `/api/cron/agent-gateway-tick` 실행 기록에서 본다. 5분마다 돌아야 한다.
+- 연결기 로그(구현 뒤)에서 claim·result 호출 실패를 본다.
+- `NEEDS_REVIEW` 는 스레드를 직접 보고 중복 답장이 있는지 확인한다.
+
+## 8. 남은 위험·결정 대기
+
+- 에이전트 자신의 답장도 요청자가 아닌 메시지로 본다. 그래서 에이전트가 한 번 답한 스레드의 후속 요청은 untrusted 가 되어 쓰기가 승인 대기로 간다. 2단계에서 완화할지 판단한다.
+- 최상위 호출은 이전 채널 메시지를 넘기지 않는다. 설계서는 "넘긴다"였으나 계획은 보안 때문에 0개로 정했다(에디 확인 대기).
+- `NEEDS_REVIEW` 는 최대 한 번 중복될 수 있다. 이력 scope 가 없는 Space 도 같다.
+- 내장 봇 경로는 수신함 재처리 때 한 번 중복될 수 있다.
+- Hermes 는 MCP 요청에 run·세션 id 를 싣지 않아 run 단위 자격 바인딩은 할 수 없다. api_server 전용 키·네트워크로 줄인다.
+- Task 0 측정과 Task 8 연결기가 끝나기 전에는 hermes 에이전트를 운영에 쓰지 않는다.

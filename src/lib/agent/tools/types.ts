@@ -21,6 +21,8 @@ export interface McpToolContext {
   decryptedCredentialIds: string[]
   // 에이전트 토큰 호출이면 AgentToken.id. 제안에 저장해 승인 실행 때 토큰 폐기를 재확인한다.
   actorTokenId?: string
+  // 신뢰할 수 없는 대화 맥락(외부 발신자·Slack Connect 등)의 작업 — directWrite 도구를 막고 쓰기는 승인 큐만 거친다.
+  untrustedContext?: boolean
 }
 
 /**
@@ -36,5 +38,7 @@ export interface ToolDefinition {
   scope: Scope | null // null은 whoami·slack_post(업무 쓰기 scope 보유 여부를 execute 가 검사)만 — scope-contract 테스트가 강제
   // true면 runTool 이 감사 행을 쓰기 전에 요청자(requesterUserId·requesterSlackUserId)를 비운다 — 위조 가능한 요청자 메타를 남기지 않는 도구(feedback_submit).
   ignoreRequester?: true
+  // true면 승인 큐를 거치지 않고 바로 쓰는 도구(slack_post·feedback_submit·sc_request_post) — 신뢰할 수 없는 맥락에서는 runTool 이 거부한다.
+  directWrite?: true
   execute: (ctx: McpToolContext, params: Record<string, unknown>) => Promise<unknown>
 }

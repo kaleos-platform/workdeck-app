@@ -213,9 +213,7 @@ export function OperatorsTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>
-                이메일
-              </TableHead>
+              <TableHead>이메일</TableHead>
               <TableHead>이름</TableHead>
               <TableHead>2단계 인증</TableHead>
               <TableHead>권한</TableHead>
@@ -225,9 +223,7 @@ export function OperatorsTable({
           <TableBody>
             {operators.map((op) => (
               <TableRow key={op.id}>
-                <TableCell>
-                  {op.id === currentUserId ? `${op.email} (나)` : op.email}
-                </TableCell>
+                <TableCell>{op.id === currentUserId ? `${op.email} (나)` : op.email}</TableCell>
                 <TableCell>{op.name ?? '-'}</TableCell>
                 <TableCell>
                   <Badge variant={op.mfaEnrolled ? 'secondary' : 'outline'}>
