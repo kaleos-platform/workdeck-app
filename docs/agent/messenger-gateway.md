@@ -68,31 +68,20 @@ Task 8(연결기) 전에는 에이전트 토큰을 발급하지 않는다.
 
 ## 4. Hermes 설정·연결기 설치
 
-> Task 0(Hermes 네트워크 측정)은 아직 실행하지 않았다. 아래 두 분기 중 Task 0 측정 결과로 하나를 확정한다 — 아직 미확정.
-> 연결기(계획 Task 8)는 아직 구현되지 않았다. 1단계 후속 작업이다. 설치 명령은 구현 뒤 계획서(`docs/superpowers/plans/2026-12-07-messenger-agent-gateway-phase1.md` 의 Task 0, Task 8)에 맞춰 채운다. 이 문서에는 만들어지지 않은 명령을 적지 않는다.
+측정(`docs/agent/spikes/2026-12-hermes-relay-network.md`)으로 대안 C 로 확정했다: 운영 에밀리와 분리한 **메신저 전용 Hermes** 컨테이너 + 그 네트워크 네임스페이스를 공유하는 **연결기 사이드카**. 맥미니 Docker 가 OrbStack 이라 호스트 루프백(A)·internal 네트워크(B)는 다른 컨테이너·호스트가 닿아 탈락했다. 계획: `docs/superpowers/plans/2026-12-08-hermes-connector-netns.md`, 연결기: `worker/src/hermes-connector/README.md`.
 
-공통(에디 승인 필요):
+설치 상태(2026-12-09, `~/aml` 커밋 b1e14c8):
 
-1. 에밀리용 WorkerToken 을 발급한다. 출력은 한 번만 보이므로 바로 안전한 곳에 둔다.
+- `emily-hermes-messenger`: 운영 에밀리와 같은 이미지, 별도 홈 `~/aml/config/hermes-messenger`(git 제외). api_server 만 켜고(127.0.0.1:8642), MCP 는 `workdeck_turn`(중계) 하나, Hermes 고유 도구·기억 없음, 페르소나 `SOUL.md` 만 읽기 전용 마운트. 슬랙 토큰 없음.
+- 모델 인증: 메신저 Hermes 홈에 **별도 ChatGPT 기기 코드 로그인**(`hermes auth add openai-codex --type oauth --no-browser`). 운영 `auth.json` 공유 금지(1회용 refresh 토큰, 홈별 잠금이라 갱신 경합 시 운영 에밀리 로그아웃 위험).
+- `emily-hermes-connector`: 이미지 `aml-hermes-connector`(`Dockerfile.hermes-connector`), `network_mode: service:emily-hermes-messenger`, 중계 127.0.0.1:18765, `stop_grace_period: 22m`, 상태 `~/aml/state/hermes-connector`. 비밀 `~/aml/.env.hermes-messenger`·`.env.hermes-connector`(git 제외).
+- 운영 에밀리(`emily-hermes`)의 설정·크론·플랫폼 도구는 바꾸지 않았다.
 
-```bash
-npx tsx scripts/security/worker-token.ts issue --space <spaceId> --name <이름> --agent <hermes 에이전트 id>
-```
+운영 절차:
 
-2. Hermes 에서 api_server 를 켠다. 원래 꺼져 있었다. 연결기 전용 키·전용 네트워크로만 연다.
-3. MCP 항목 `workdeck_turn` 을 추가하고, `platform_toolsets.api_server` 에만 넣는다. 다른 플랫폼에는 기존 `workdeck` 을 명시한다. 그렇지 않으면 MCP 가 자동으로 합류한다.
-4. Hermes 크론 작업마다 toolsets 를 점검한다. `workdeck_turn` 이 섞이면 안 된다.
-5. 노출 점검: 연결기 외의 클라이언트(다른 컨테이너·LAN)가 중계와 api_server 에 닿지 않는지 확인한다. 중계는 `X-Relay-Secret` 이 없으면 401, 활성 작업이 없으면 409 를 줘야 한다.
-
-분기 A: 호스트 루프백 중계 + pm2
-
-- 중계를 호스트 루프백에 열고, 연결기를 pm2 로 실행한다. Hermes 컨테이너는 `host.docker.internal` 로 닿는다.
-- 쓸 수 있는 조건: 다른 컨테이너와 LAN 에서 중계에 닿지 않는다(Task 0 측정).
-
-분기 B: internal Docker 네트워크 사이드카
-
-- 중계를 internal 서브넷의 인터페이스 주소 하나에만 바인드한다. 호스트 포트는 없다. 주소가 없으면 시작하지 않고 `0.0.0.0` 은 거부한다.
-- 분기 A 가 안 되거나 다른 컨테이너가 닿으면 이쪽으로 간다.
+- 메신저 Hermes 를 재시작·재생성할 때는 항상 두 서비스를 함께: `docker compose -f docker-compose.hermes.yml up -d --no-deps --force-recreate emily-hermes-messenger emily-hermes-connector`. 연결기만 재시작은 괜찮다.
+- 연결기 토큰 발급(에디 승인): `npx tsx scripts/security/worker-token.ts issue --space <spaceId> --name <이름> --agent <hermes 에이전트 id>` — 출력 토큰은 화면에 남기지 말고 `.env.hermes-connector` 에 바로 넣는다.
+- 정지(drain): `docker compose ... stop emily-hermes-connector` — 진행 중 작업을 제출하고 끝난다.
 
 연결기 계약(claim 응답):
 
@@ -115,7 +104,7 @@ npx tsx scripts/security/worker-token.ts issue --space <spaceId> --name <이름>
 ## 6. 에밀리 전환 runbook
 
 1. 에밀리 SpaceAgent 를 `executor=hermes`, `callWord=에밀리`, `restrictMembers=true`, `allowedUserIds=[상원님]` 으로 설정한다(에디 승인 필요).
-2. 4절 분기대로 Hermes 설정·연결기를 설치한다(에디 승인 필요). 크론이 장기 토큰으로 계속 도는지 `ToolAuditLog` 로 확인한다.
+2. 4절대로 메신저 전용 Hermes·연결기를 설치한다(에디 승인 필요). 2026-12-09 적용: 에밀리 `executor=hermes`·호출어 `에밀리`·허용 구성원 상원님만, 연결기 운영 주소·전용 토큰.
 3. 기존 에밀리 봇이 없는 검증 채널을 등록하고 기본 에이전트를 에밀리로 둔다(에디 승인 필요).
 4. 확인 항목:
    - 호출어 답장
@@ -125,7 +114,7 @@ npx tsx scripts/security/worker-token.ts issue --space <spaceId> --name <이름>
    - 본인 단독 요청의 쓰기 → writeGrants 바로 실행
    - 감사 행의 actor·requester·workId
 5. 운영 채널을 하나씩 옮긴다. Workdeck 봇을 등록하고 기본 에이전트를 둔 뒤, 기존 에밀리 봇을 내보낸다(채널마다 에디 승인 필요).
-6. 채널별 롤백: 기존 봇을 재초대하고 기본 에이전트·호출어를 해제한다. 연결기를 중지하고, Hermes 에서 `workdeck_turn` 을 지우고 `platform_toolsets` 를 되돌린 뒤 api_server 를 다시 끈다.
+6. 채널별 롤백: 기존 봇을 재초대하고 기본 에이전트·호출어를 해제한다. 전체 롤백은 에이전트 `executor=workdeck` 로 되돌리고, 연결기 drain 후 `emily-hermes-connector`·`emily-hermes-messenger` 를 내리고, 연결기 토큰 id 만 폐기한다(운영 에밀리 Hermes 는 바뀐 것이 없다).
 
 ## 7. 장애 확인
 
