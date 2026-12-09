@@ -78,8 +78,11 @@ export type SendEmailWithIdResult =
     }
 
 /** 발송 id·상태 코드를 돌려주는 변형 — 던지지 않고 결과를 분류할 수 있게 한다. 기존 sendEmail 동작은 그대로. */
-export async function sendEmailWithId(input: SendEmailInput): Promise<SendEmailWithIdResult> {
-  const key = process.env.RESEND_API_KEY
+export async function sendEmailWithId(
+  input: SendEmailInput,
+  apiKey: string | undefined = process.env.RESEND_API_KEY
+): Promise<SendEmailWithIdResult> {
+  const key = apiKey
   if (!key) return { ok: false, status: null, code: 'no_api_key' }
   let res: Response
   try {
