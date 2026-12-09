@@ -60,18 +60,21 @@ describe('DELETE option', () => {
   it('재고가 남았는데 플래그 없음 → 409 + remaining, 아무것도 바꾸지 않음', async () => {
     const res = await call()
     expect(res.status).toBe(409)
-    expect(await res.json()).toEqual(expect.objectContaining({ remaining: 21 }))
+    expect(await res.json()).toEqual(
+      expect.objectContaining({ remaining: -21, stockedLocations: 1 })
+    )
     expect(mockPrisma.$transaction).not.toHaveBeenCalled()
     expect(tx.invMovement.create).not.toHaveBeenCalled()
   })
 
-  it('합계 0이지만 위치별 상쇄 재고(+5/-5) → 409 + remaining=위치별 절대값 합', async () => {
+  it('합계 0이지만 보관 장소별 상쇄 재고(+5/-5) → 409 + remaining 0 + stockedLocations', async () => {
     mockPrisma.invStockLevel.findMany.mockResolvedValue([{ quantity: 5 }, { quantity: -5 }])
     const res = await call()
     expect(res.status).toBe(409)
     const body = await res.json()
-    expect(body.remaining).toBe(10)
-    expect(body.message).toContain('위치별')
+    expect(body.remaining).toBe(0)
+    expect(body.stockedLocations).toBe(2)
+    expect(body.message).toContain('보관 장소별')
     expect(mockPrisma.invStockLevel.findMany).toHaveBeenCalledWith({
       where: { optionId: 'opt-1', quantity: { not: 0 } },
       select: { quantity: true },

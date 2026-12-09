@@ -126,21 +126,20 @@ export async function DELETE(
 
   // 재고가 남은 옵션을 그냥 지우면 soft-delete 경로에서 재고 현황·대조에서 옵션이
   // 사라지면서 그 수량만 장부에 떠돌게 된다. 플래그가 없으면 남은 수량을 알려 UI가 확인을 받게 한다.
-  // 합계가 0이어도 위치별 +/- 가 상쇄된 재고가 있으면 막는다 — remaining 은 위치별 절대값 합
-  // (합계를 주면 0이 돼 UI가 zeroStock 없이 재시도 → 409 반복).
+  // 합계가 0이어도 보관 장소별 +/- 가 상쇄된 재고가 있으면 막는다. remaining 은 부호 있는 합계,
+  // stockedLocations 는 재고가 0이 아닌 보관 장소 수 — UI는 409+remaining 이면 확인 팝업을 띄운다.
   const levels = await prisma.invStockLevel.findMany({
     where: { optionId, quantity: { not: 0 } },
     select: { quantity: true },
   })
-  const remaining = levels.reduce((sum, l) => sum + Math.abs(l.quantity), 0)
-  if (remaining !== 0 && !zeroStock) {
-    const net = levels.reduce((sum, l) => sum + l.quantity, 0)
+  const remaining = levels.reduce((sum, l) => sum + l.quantity, 0)
+  if (levels.length > 0 && !zeroStock) {
     return errorResponse(
-      net === 0
-        ? `합계는 0개지만 위치별로 상쇄된 재고(${remaining.toLocaleString('ko-KR')}개)가 남아 있습니다. 위치별 재고를 0으로 조정하고 삭제할지 확인하세요`
+      remaining === 0
+        ? '보관 장소별 재고(합계 0)가 남아 있습니다. 보관 장소별 재고를 0으로 조정하고 삭제할지 확인하세요'
         : `재고가 ${remaining.toLocaleString('ko-KR')}개 남아 있습니다. 재고를 0으로 조정하고 삭제할지 확인하세요`,
       409,
-      { remaining }
+      { remaining, stockedLocations: levels.length }
     )
   }
 

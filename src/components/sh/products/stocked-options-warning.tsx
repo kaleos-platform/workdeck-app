@@ -13,7 +13,9 @@ export function StockedOptionsWarning({ options }: { options: StockedOptionTarge
           <li key={o.id} className="flex justify-between gap-2">
             <span className="truncate">{o.name}</span>
             <span className="shrink-0 tabular-nums">
-              {o.totalStock.toLocaleString('ko-KR')}개 → 0
+              {o.totalStock === 0
+                ? '보관 장소별 재고(합계 0) → 0'
+                : `${o.totalStock.toLocaleString('ko-KR')}개 → 0`}
             </span>
           </li>
         ))}
