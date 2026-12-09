@@ -63,3 +63,7 @@ ALTER TABLE "InquiryReplyDelivery" ADD CONSTRAINT "InquiryReplyDelivery_spaceId_
 -- AddForeignKey
 ALTER TABLE "InquiryReplyDelivery" ADD CONSTRAINT "InquiryReplyDelivery_messageId_fkey" FOREIGN KEY ("messageId") REFERENCES "InquiryMessage"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
+
+-- RLS: Supabase 공개 API 로 노출되지 않게 잠근다(서버는 Prisma 소유자 권한으로 접근)
+ALTER TABLE "InquiryReplyDelivery" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ResendWebhookEvent" ENABLE ROW LEVEL SECURITY;
