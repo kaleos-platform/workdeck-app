@@ -66,6 +66,13 @@ it('hermes 면 페르소나·모델 칸을 끄고 안내를 보여 준다', () =
   expect(screen.getByLabelText('모델')).toBeDisabled()
 })
 
+it('이미 hermes 인 에이전트를 저장하면 body 에 persona·model 이 없다', () => {
+  const onSave = setup({ executor: 'hermes', persona: '옛', model: 'm', callWord: 'old' })
+  fireEvent.change(screen.getByLabelText('호출어'), { target: { value: 'new' } })
+  fireEvent.click(screen.getByRole('button', { name: '저장' }))
+  expect(onSave).toHaveBeenCalledWith({ callWord: 'new' })
+})
+
 it('탈퇴한 구성원 id 는 허용 목록에서 빼고 보낸다(저장이 400 나지 않게)', () => {
   const onSave = setup({ restrictMembers: true, allowedUserIds: ['u1', 'gone'] })
   // 바꾼 게 없으면(걸러낸 목록 기준) 아무것도 보내지 않고 닫는다

@@ -5,23 +5,28 @@ jest.mock('@/lib/agent/identity/agent-token', () => ({
   AGENT_TOKEN_PREFIX: 'wdk_agt_',
   verifyAgentToken: jest.fn(),
 }))
+jest.mock('@/lib/worker-auth', () => ({
+  WORKER_TOKEN_PREFIX: 'wdw_',
+  authenticateWorker: jest.fn(),
+}))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     $queryRaw: jest.fn(),
     user: { findUnique: jest.fn() },
-    spaceAgent: { findUnique: jest.fn() },
+    spaceAgent: { findUnique: jest.fn(), findFirst: jest.fn() },
     spaceMember: { findUnique: jest.fn(), findMany: jest.fn() },
   },
 }))
 
 import { prisma } from '@/lib/prisma'
+import { authenticateWorker } from '@/lib/worker-auth'
 import { verifyAgentToken } from '@/lib/agent/identity/agent-token'
 import { verifyToken } from '../auth'
 
 const p = prisma as unknown as {
   $queryRaw: jest.Mock
   user: { findUnique: jest.Mock }
-  spaceAgent: { findUnique: jest.Mock }
+  spaceAgent: { findUnique: jest.Mock; findFirst: jest.Mock }
   spaceMember: { findUnique: jest.Mock; findMany: jest.Mock }
 }
 const URL_ = 'https://proj.supabase.co'
@@ -292,5 +297,60 @@ describe('verifyToken', () => {
     })
     p.spaceMember.findUnique.mockResolvedValue(null)
     await expect(verifyToken(req(), 'jwt')).resolves.toBeUndefined()
+  })
+})
+
+describe('verifyToken: 목록 전용 worker 토큰(wdw_)', () => {
+  const auth = authenticateWorker as jest.Mock
+  const scope = (agentId: string | null) => ({
+    scope: { kind: 'space', tokenId: 'wt1', spaceId: 'sp1', workspaceId: null, agentId },
+  })
+  beforeEach(() => {
+    jest.resetAllMocks()
+  })
+
+  it('에이전트에 묶인 토큰 + ACTIVE hermes 에이전트 → 목록 전용(scopes [], authError)', async () => {
+    auth.mockResolvedValue(scope('ag1'))
+    p.spaceAgent.findFirst.mockResolvedValue({ id: 'ag1' })
+    const r = await verifyToken(req(), 'wdw_abc')
+    expect(r).toMatchObject({
+      token: 'wdw_abc',
+      scopes: [],
+      clientId: 'ag1',
+      extra: { authError: expect.stringContaining('진행 중인 작업이 없어') },
+    })
+    // MCP 핑마다 lastUsedAt 을 쓰지 않는다.
+    const [headers, opts] = auth.mock.calls[0]
+    expect((headers as Headers).get('x-worker-api-key')).toBe('wdw_abc')
+    expect(opts).toEqual({ allowAgentBound: true, touchLastUsed: false })
+    expect(p.spaceAgent.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          id: 'ag1',
+          spaceId: 'sp1',
+          status: 'ACTIVE',
+          kind: 'agent',
+          executor: 'hermes',
+        }),
+      })
+    )
+  })
+  it('에이전트에 묶이지 않은 wdw_ → 401', async () => {
+    auth.mockResolvedValue(scope(null))
+    expect(await verifyToken(req(), 'wdw_abc')).toBeUndefined()
+    expect(p.spaceAgent.findFirst).not.toHaveBeenCalled()
+  })
+  it('폐기·만료·미존재(authenticateWorker 오류) → 401', async () => {
+    auth.mockResolvedValue({ error: { status: 401 } })
+    expect(await verifyToken(req(), 'wdw_abc')).toBeUndefined()
+  })
+  it('에이전트 DISABLED·executor≠hermes(조회 결과 없음) → 401', async () => {
+    auth.mockResolvedValue(scope('ag1'))
+    p.spaceAgent.findFirst.mockResolvedValue(null)
+    expect(await verifyToken(req(), 'wdw_abc')).toBeUndefined()
+  })
+  it('예외 → 401', async () => {
+    auth.mockRejectedValue(new Error('db'))
+    expect(await verifyToken(req(), 'wdw_abc')).toBeUndefined()
   })
 })

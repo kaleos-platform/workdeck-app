@@ -3,6 +3,7 @@ import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js'
 import { prisma } from '@/lib/prisma'
 import { AGENT_TOKEN_PREFIX, verifyAgentToken } from '@/lib/agent/identity/agent-token'
 import { TURN_TOKEN_PREFIX, verifyTurnCredential } from '@/lib/agent/identity/turn-credential'
+import { authenticateWorker, WORKER_TOKEN_PREFIX } from '@/lib/worker-auth'
 import { ALL_SCOPES, parseStoredScopes, type McpPrincipal } from '@/lib/agent/identity/principal'
 
 // 쿠키 없는 stateless Supabase 클라이언트 — bearer 토큰 검증 전용.
@@ -148,9 +149,36 @@ export async function verifyToken(
   bearerToken?: string
 ): Promise<AuthInfo | undefined> {
   if (!bearerToken) return undefined
+  const isWorker = bearerToken.startsWith(WORKER_TOKEN_PREFIX)
   const isTurn = bearerToken.startsWith(TURN_TOKEN_PREFIX)
   const isAgent = isTurn || bearerToken.startsWith(AGENT_TOKEN_PREFIX)
   try {
+    if (isWorker) {
+      // Hermes 연결기 중계가 작업이 없을 때 쓰는 "목록 전용" 신원 — 인증은 통과시키되 실행은 거절한다.
+      // Hermes MCP 클라이언트가 유휴 때도 initialize·tools/list 에 성공해야 도구가 parked 로 빠지지 않는다.
+      const w = await authenticateWorker(new Headers({ 'x-worker-api-key': bearerToken }), {
+        allowAgentBound: true,
+        touchLastUsed: false, // MCP 핑마다 DB 를 쓰지 않는다
+      })
+      if ('error' in w || w.scope.kind !== 'space' || !w.scope.agentId) return undefined
+      const agent = await prisma.spaceAgent.findFirst({
+        where: {
+          id: w.scope.agentId,
+          spaceId: w.scope.spaceId,
+          status: 'ACTIVE',
+          kind: 'agent',
+          executor: 'hermes',
+        },
+        select: { id: true },
+      })
+      if (!agent) return undefined
+      return {
+        token: bearerToken,
+        scopes: [],
+        clientId: agent.id,
+        extra: { authError: '진행 중인 작업이 없어 도구를 실행할 수 없습니다.' },
+      }
+    }
     if (isAgent) {
       const principal = isTurn
         ? await verifyTurnCredential(bearerToken)
