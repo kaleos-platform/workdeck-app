@@ -361,8 +361,13 @@ it.each(['unknown', 'pii', 'leave'])(
         (m.text.includes('접수해 드릴게요') || m.text.includes('답변을 보내 드리려면'))
     )
     expect(notices).toHaveLength(1)
-    expect(notices[0].text).toContain('접수해 드릴게요')
-    expect(notices[0].text).toContain('답변을 보내 드리려면 몇 가지만 여쭐게요')
+    const notice =
+      path === 'pii'
+        ? '개인정보는 접수 단계에서 받을게요. 문의로 접수해 드릴게요.'
+        : path === 'leave'
+          ? '문의로 접수해 드릴게요.'
+          : '바로 답변드리기 어려운 내용이에요. 정확한 안내를 위해 문의 내용을 접수해 드릴게요.'
+    expect(notices[0].text).toBe(`${notice} 답변을 보내 드리려면 몇 가지만 여쭐게요.`)
     expect(s.current?.kind).toBe('name')
   }
 )
