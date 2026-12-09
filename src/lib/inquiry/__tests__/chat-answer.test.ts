@@ -8,11 +8,12 @@ const KNOWLEDGE = 'SECRET-KNOWLEDGE-단가는 1,000원'
 const CID = '11111111-1111-4111-8111-111111111111'
 
 type Log = { spaceId: string; formId: string; ipHash: string; createdAt: Date; kind?: string }
-const state: { logs: Log[]; provider: string; aiEnabled: boolean; faq: string } = {
+const state: { logs: Log[]; provider: string; aiEnabled: boolean; faq: string; extra: string[] } = {
   logs: [],
   provider: 'anthropic',
   aiEnabled: true,
   faq: FAQ,
+  extra: [],
 }
 const lockSql: string[] = []
 const statUpsert = jest.fn()
@@ -70,6 +71,12 @@ jest.mock('@/lib/prisma', () => {
             ...(state.faq.trim()
               ? [{ id: 'k1', visibility: 'PUBLIC', question: '안내', answer: state.faq }]
               : []),
+            ...state.extra.map((answer, n) => ({
+              id: `extra${n}`,
+              visibility: 'PUBLIC',
+              question: `추가 ${n}`,
+              answer,
+            })),
             { id: 'k2', visibility: 'INTERNAL', question: '내부', answer: KNOWLEDGE },
           ]
           return Promise.resolve(
@@ -128,6 +135,7 @@ beforeEach(() => {
   state.provider = 'anthropic'
   state.aiEnabled = true
   state.faq = FAQ
+  state.extra = []
   lockSql.length = 0
   generate.mockReset()
   statUpsert.mockReset()
@@ -145,12 +153,59 @@ describe('FAQ 답변', () => {
       expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'answer', text: state.faq })
       expect(await ask('가격은 얼마인가요?')).toMatchObject({ kind: 'answer' })
       model({ answer: `요금은 ${amount} 아니고 ${amount}이에요.`, quotes: [state.faq] })
-      expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'intake' })
+      expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'answer', text: state.faq })
       state.faq = FAQ
       model({ answer: `요금은 ${amount}이에요.`, quotes: ['샘플은 신청하시면 보내드려요.'] })
       expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'intake' })
     }
   )
+  test('모델이 금액을 바꿔도 공개 원문을 반환하고 원문으로 서명', async () => {
+    state.faq = '모집 관리 월 19,800원(부가세 포함, 공급가 18,000원)이에요.'
+    model({ answer: '모집 관리는 월 18,000원이에요.', quotes: [state.faq] })
+    const question = '가격은 얼마인가요?'
+    const result = await ask(question)
+    expect(result).toMatchObject({ kind: 'answer', text: state.faq })
+    if (!result.ok || result.kind !== 'answer') throw new Error('answer expected')
+    expect(
+      verifyFaqTurn('u1', CID, { q: question, a: state.faq, sig: result.sig }, NOW.getTime())
+    ).toBe(true)
+    expect(
+      verifyFaqTurn(
+        'u1',
+        CID,
+        { q: question, a: '모집 관리는 월 18,000원이에요.', sig: result.sig },
+        NOW.getTime()
+      )
+    ).toBe(false)
+  })
+  test('가격 질문은 모델 답변에 금액이 없어도 유일한 원문을 사용', async () => {
+    state.faq = '모집 관리 월 19,800원이에요.'
+    model({ answer: '요금을 확인해 주세요.', quotes: [state.faq] })
+    expect(await ask('가격이 얼마인가요?')).toMatchObject({ kind: 'answer', text: state.faq })
+  })
+  test('여러 항목 인용이나 공유 인용은 금액 답변을 차단', async () => {
+    state.faq = '공통 안내 문장이 여기에 있어요. 모집 관리 월 19,800원이에요.'
+    state.extra = [
+      '공통 안내 문장이 여기에 있어요. 무료 이용이에요.',
+      '다른 업무 월 9,900원이에요.',
+    ]
+    model({ answer: '월 19,800원과 9,900원이에요.', quotes: [state.faq, state.extra[1]] })
+    expect(await ask('비용은 얼마인가요?')).toEqual(intakeOf('policy'))
+    model({ answer: '월 19,800원이에요.', quotes: ['공통 안내 문장이 여기에 있어요.'] })
+    expect(await ask('비용은 얼마인가요?')).toEqual(intakeOf('policy'))
+    model({ answer: '월 19,800원이에요.', quotes: [state.extra[0]] })
+    expect(await ask('비용은 얼마인가요?')).toEqual(intakeOf('policy'))
+  })
+  test('선택된 원문의 금지 표현과 길이를 검사', async () => {
+    for (const answer of [
+      '월 19,800원이며 할인 혜택이 있어요.',
+      '월 19,800원이에요. '.repeat(50),
+    ]) {
+      state.faq = answer
+      model({ answer: '월 19,800원이에요.', quotes: [answer.slice(0, 15)] })
+      expect(await ask('비용은 얼마인가요?')).toEqual(intakeOf('policy'))
+    }
+  })
   test('사원 질문과 답변은 금액으로 오인하지 않음', async () => {
     state.faq = '사원 등록은 관리자 화면에서 진행할 수 있어요.'
     model({ answer: '사원 등록은 관리자 화면에서 가능해요.', quotes: [state.faq] })
@@ -160,7 +215,7 @@ describe('FAQ 답변', () => {
   test('금액 조건 변경과 FAQ에 있는 할인·보장은 차단', async () => {
     state.faq = '모집 관리 월 19,800원(부가세 포함, 공급가 18,000원)이에요.'
     model({ answer: '모집 관리 월 18,000원(부가세 포함)이에요.', quotes: [state.faq] })
-    expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'intake' })
+    expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'answer', text: state.faq })
     for (const word of ['할인', '보장']) {
       state.faq = `모집 관리 ${word} 요금은 월 19,800원이에요.`
       model({ answer: state.faq, quotes: [state.faq] })
