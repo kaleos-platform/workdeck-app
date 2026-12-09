@@ -58,4 +58,4 @@ cd worker && npm run hermes-connector   # tsx src/hermes-connector/index.ts
 | 메신저 Hermes 단독 재생성 | 연결기 exit(1) 후 옛 네임스페이스라 자동 재시작 안 됨 → 운영 절차(두 서비스 함께 `--force-recreate`)로 복구, 도구 작업 DONE                   |
 
 미확인: 이미지 첨부의 `/v1/runs` 통과(슬랙 파일이 필요해 미리보기에서 못 함), start 직후 강제 종료(runId 없는 상태 — 단위 테스트만), 맥미니 재부팅 후 자동 기동, untrusted 작업(서버 쪽 차단은 PR #1834 테스트로 확인됨).
-후속: 연결기 이미지에 tsx 를 미리 넣어 기동 시간을 줄인다(지금은 기동마다 `npm i -g tsx`, 약 30초 — 그동안 Hermes MCP 초기 연결이 실패하면 5분 뒤 재연결).
+후속 반영(12-09): 연결기 이미지 `aml-hermes-connector`(`~/aml/Dockerfile.hermes-connector`, node:22-alpine + tsx)로 바꿔 중계가 기동 1초 안에 뜬다. 재생성 후 작업 DONE, parked 0건.
