@@ -39,7 +39,10 @@ import {
   type AttrCodeSpec,
 } from '@/lib/sh/option-code'
 import { costExVat, SUPPLY_VAT_RATE } from '@/lib/sh/cost'
-import { StockedOptionsWarning } from '@/components/sh/products/stocked-options-warning'
+import {
+  StockedOptionsWarning,
+  type StockedOptionTarget,
+} from '@/components/sh/products/stocked-options-warning'
 
 type OptionRow = {
   id: string
@@ -116,8 +119,12 @@ export function ProductOptionsTable({
     id: string
     name: string
     stock: number
+    /** 재고 0 조정 후 삭제(zeroStock=1) — 화면 재고≠0 이거나 서버가 409(remaining)로 알려 준 경우 */
+    zeroStock: boolean
   } | null>(null)
   const [bulkDeleteConfirmOpen, setBulkDeleteConfirmOpen] = useState(false)
+  // 일괄 삭제 중 서버가 409(remaining)로 막은 옵션(합계 0·보관 장소별 상쇄 등) — 다시 확인받는다
+  const [bulkRecheck, setBulkRecheck] = useState<StockedOptionTarget[]>([])
   const [productionCost, setProductionCost] = useState<ProductionCostInfo | null>(null)
   const [useProductionCost, setUseProductionCost] = useState(false)
   const [toggleSaving, setToggleSaving] = useState(false)
@@ -354,14 +361,14 @@ export function ProductOptionsTable({
     setDeleteTarget(null)
     try {
       const res = await fetch(
-        `/api/sh/products/${productId}/options/${target.id}${target.stock !== 0 ? '?zeroStock=1' : ''}`,
+        `/api/sh/products/${productId}/options/${target.id}${target.zeroStock ? '?zeroStock=1' : ''}`,
         { method: 'DELETE' }
       )
       if (!res.ok) {
         const d = await res.json().catch(() => ({}))
         // 화면 재고가 오래돼 0으로 보였는데 실제로 남아 있으면 수량을 보여 주고 다시 확인받는다
         if (res.status === 409 && typeof d?.remaining === 'number') {
-          setDeleteTarget({ ...target, stock: d.remaining })
+          setDeleteTarget({ ...target, stock: d.remaining, zeroStock: true })
           setDeleteConfirmOpen(true)
           return
         }
@@ -546,7 +553,7 @@ export function ProductOptionsTable({
       const results = await Promise.all(
         options
           .filter((o) => selected.has(o.id))
-          .map(async ({ id, totalStock }) => {
+          .map(async ({ id, name, totalStock }) => {
             // 확인 팝업에서 수량을 보여 준 옵션만 0으로 조정하고 삭제한다
             const res = await fetch(
               `/api/sh/products/${productId}/options/${id}${totalStock !== 0 ? '?zeroStock=1' : ''}`,
@@ -554,19 +561,50 @@ export function ProductOptionsTable({
             )
             if (!res.ok) {
               const d = await res.json().catch(() => ({}))
-              return { id, error: d?.message ?? '삭제 실패' }
+              if (res.status === 409 && typeof d?.remaining === 'number') {
+                return { id, name, error: null, recheck: d.remaining as number }
+              }
+              return { id, name, error: (d?.message as string) ?? '삭제 실패', recheck: null }
             }
-            return { id, error: null }
+            return { id, name, error: null, recheck: null }
           })
       )
       const failed = results.filter((r) => r.error)
-      const succeeded = results.filter((r) => !r.error)
+      const succeeded = results.filter((r) => !r.error && r.recheck === null)
       if (succeeded.length > 0) toast.success(`${succeeded.length}개 옵션 삭제됨`)
       if (failed.length > 0) toast.error(failed[0].error ?? '일부 옵션 삭제 실패')
+      const recheck = results.flatMap((r) =>
+        r.recheck === null ? [] : [{ id: r.id, name: r.name, totalStock: r.recheck }]
+      )
+      setBulkRecheck(recheck)
       await load()
       onChanged?.()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '삭제 실패')
+    } finally {
+      setBulkSaving(false)
+    }
+  }
+
+  // 일괄 삭제 재확인 — 확인하면 재고를 0으로 조정하고 삭제한다(zeroStock=1 은 409 없이 끝난다)
+  async function bulkRecheckDelete() {
+    const targets = bulkRecheck
+    setBulkRecheck([])
+    if (targets.length === 0) return
+    setBulkSaving(true)
+    try {
+      const failed: string[] = []
+      for (const t of targets) {
+        const res = await fetch(`/api/sh/products/${productId}/options/${t.id}?zeroStock=1`, {
+          method: 'DELETE',
+        }).catch(() => null)
+        if (!res?.ok) failed.push(t.name)
+      }
+      const done = targets.length - failed.length
+      if (done > 0) toast.success(`재고를 0으로 조정하고 ${done}개 옵션을 삭제했습니다`)
+      if (failed.length > 0) toast.error(`옵션 ${failed.length}개 삭제 실패: ${failed.join(', ')}`)
+      await load()
+      onChanged?.()
     } finally {
       setBulkSaving(false)
     }
@@ -935,7 +973,12 @@ export function ProductOptionsTable({
                         size="icon"
                         className="h-7 w-7"
                         onClick={() => {
-                          setDeleteTarget({ id: opt.id, name: opt.name, stock: opt.totalStock })
+                          setDeleteTarget({
+                            id: opt.id,
+                            name: opt.name,
+                            stock: opt.totalStock,
+                            zeroStock: opt.totalStock !== 0,
+                          })
                           setDeleteConfirmOpen(true)
                         }}
                         aria-label={`${opt.name} 삭제`}
@@ -961,9 +1004,11 @@ export function ProductOptionsTable({
             </DialogTitle>
             <DialogDescription>
               <span className="font-medium">{deleteTarget?.name}</span> 옵션을 삭제하시겠습니까?
-              {deleteTarget && deleteTarget.stock !== 0 ? (
+              {deleteTarget?.zeroStock ? (
                 <span className="mt-2 block font-medium text-destructive">
-                  재고 {deleteTarget.stock.toLocaleString('ko-KR')}개를 0으로 조정하고 삭제합니다.
+                  {deleteTarget.stock === 0
+                    ? '보관 장소별 재고(합계 0)를 0으로 조정하고 삭제합니다.'
+                    : `재고 ${deleteTarget.stock.toLocaleString('ko-KR')}개를 0으로 조정하고 삭제합니다.`}{' '}
                   (재고 조정 기록이 남습니다)
                 </span>
               ) : (
@@ -1001,6 +1046,35 @@ export function ProductOptionsTable({
             </Button>
             <Button variant="destructive" onClick={bulkDelete} disabled={bulkSaving}>
               {bulkSaving && <Loader2 className="mr-2 h-3 w-3 animate-spin" />}
+              삭제
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* 일괄 삭제 재확인 — 서버가 재고 남음(409)으로 막은 옵션 */}
+      <Dialog
+        open={bulkRecheck.length > 0}
+        onOpenChange={(open) => {
+          if (!open) setBulkRecheck([])
+        }}
+      >
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-destructive" />
+              재고가 남은 옵션 {bulkRecheck.length}개
+            </DialogTitle>
+            <DialogDescription>
+              보관 장소에 재고가 남아 삭제하지 않은 옵션입니다. 재고를 0으로 조정하고 삭제할까요?
+            </DialogDescription>
+          </DialogHeader>
+          <StockedOptionsWarning options={bulkRecheck} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBulkRecheck([])}>
+              취소
+            </Button>
+            <Button variant="destructive" onClick={bulkRecheckDelete} disabled={bulkSaving}>
               삭제
             </Button>
           </DialogFooter>

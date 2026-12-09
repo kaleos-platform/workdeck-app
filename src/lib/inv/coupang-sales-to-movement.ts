@@ -248,7 +248,7 @@ export async function upsertOutboundMovement(input: {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${referenceId}))`
 
     const option = await tx.invProductOption.findFirst({
-      where: { id: optionId, product: { spaceId, status: 'ACTIVE' } },
+      where: { id: optionId, deletedAt: null, product: { spaceId, status: 'ACTIVE' } },
       select: { id: true },
     })
     if (!option) return 'skipped'
@@ -580,10 +580,13 @@ export async function loadRocketDailyOptionQty(
           id: true,
           name: true,
           productId: true,
+          deletedAt: true,
           product: { select: { name: true, internalName: true } },
         },
       })
     : []
+  // 삭제(소프트삭제)된 옵션이 하나라도 섞인 매핑은 미매핑으로 돌린다 — 숨은 옵션에 판매가 귀속되지 않게.
+  const deletedOptionIds = new Set(optionMeta.filter((o) => o.deletedAt).map((o) => o.id))
   const metaByOption = new Map(
     optionMeta.map((o) => {
       const internal = o.product.internalName?.trim()
@@ -605,7 +608,11 @@ export async function loadRocketDailyOptionQty(
     if (qty <= 0 && dailyRevenue === 0) continue
     const code = externalCodeFor(r)
     const mapping = code ? mappingByCode.get(code) : undefined
-    if (!mapping || mapping.items.length === 0) {
+    if (
+      !mapping ||
+      mapping.items.length === 0 ||
+      mapping.items.some((i) => deletedOptionIds.has(i.optionId))
+    ) {
       // 미매핑: 버리지 않고 커버리지 산출용으로 남긴다.
       unmapped.quantity += qty
       unmapped.revenue += dailyRevenue
