@@ -1,48 +1,24 @@
 'use client'
 
+/* eslint-disable @next/next/no-img-element -- 업로드된 공개 URL 로고 미리보기 */
 import { useState } from 'react'
 import Link from 'next/link'
-import { useForm, type Resolver } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { Switch } from '@/components/ui/switch'
-import { Badge } from '@/components/ui/badge'
-import { companyProfileSchema } from '@/lib/validations/hiring-posts'
+import { Label } from '@/components/ui/label'
+import { SETTINGS_COMPANY_PATH } from '@/lib/deck-routes'
 
 export type CompanyProfileValues = {
   companyName: string
-  intro: string | null
   homepageUrl: string | null
   blogUrl: string | null
   instagramUrl: string | null
   youtubeUrl: string | null
+  logoUrl: string | null
   showIntro: boolean
 }
 
-type FormValues = {
-  companyName: string
-  intro: string
-  homepageUrl: string
-  blogUrl: string
-  instagramUrl: string
-  youtubeUrl: string
-  showIntro: boolean
-}
-
-const URL_FIELDS = [
-  { name: 'homepageUrl', label: '홈페이지' },
-  { name: 'blogUrl', label: '블로그' },
-  { name: 'instagramUrl', label: '인스타그램' },
-  { name: 'youtubeUrl', label: '유튜브' },
-] as const
-
-const INTRO_MAX = 1000
-
-// 모집 관리 기업 정보 — 저장해야 공개 공고에 반영된다.
+// 모집 관리 기업 정보 — 회사명·소개·링크는 설정 → 회사·브랜드에서 관리하고, 여기서는 요약과 공고 전용 스위치만 둔다.
 export function CompanyProfileForm({
   initialProfile,
   defaultCompanyName,
@@ -52,125 +28,94 @@ export function CompanyProfileForm({
   defaultCompanyName: string
   postingUuid: string | null
 }) {
-  const [saved, setSaved] = useState(initialProfile !== null)
+  const [showIntro, setShowIntro] = useState(initialProfile?.showIntro ?? true)
   const [saving, setSaving] = useState(false)
-  const {
-    register,
-    handleSubmit,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(companyProfileSchema) as unknown as Resolver<FormValues>,
-    defaultValues: {
-      companyName: initialProfile?.companyName ?? defaultCompanyName,
-      intro: initialProfile?.intro ?? '',
-      homepageUrl: initialProfile?.homepageUrl ?? '',
-      blogUrl: initialProfile?.blogUrl ?? '',
-      instagramUrl: initialProfile?.instagramUrl ?? '',
-      youtubeUrl: initialProfile?.youtubeUrl ?? '',
-      showIntro: initialProfile?.showIntro ?? true,
-    },
-  })
-  const introLength = watch('intro').length
-  const showIntro = watch('showIntro')
 
-  async function onSubmit(values: FormValues) {
+  const linked = [
+    initialProfile?.homepageUrl && '홈페이지',
+    initialProfile?.blogUrl && '블로그',
+    initialProfile?.instagramUrl && '인스타그램',
+    initialProfile?.youtubeUrl && '유튜브',
+  ].filter(Boolean)
+
+  async function onToggle(next: boolean) {
     setSaving(true)
     try {
       const res = await fetch('/api/hiring-posts/company-profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ showIntro: next }),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => null)
         toast.error(
           res.status === 402
             ? '구독이 만료되어 저장할 수 없습니다. 구독을 갱신한 뒤 다시 저장해 주세요.'
-            : (data?.message ?? '저장하지 못했습니다. 입력값을 확인하고 다시 시도해 주세요.')
+            : (data?.message ?? '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')
         )
         return
       }
-      setSaved(true)
-      toast.success('기업 정보를 저장했습니다')
+      setShowIntro(next)
+      toast.success('공고 표시 설정을 저장했습니다')
+    } catch {
+      toast.error('네트워크 오류로 저장하지 못했습니다')
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="max-w-2xl space-y-6" noValidate>
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="text-sm text-muted-foreground">
-          공개 공고 상단과 하단에 표시되는 기업 정보입니다.
-        </p>
-        {saved ? (
-          <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700">
-            공고에 표시 중
-          </Badge>
-        ) : (
-          <Badge variant="secondary">아직 저장 안 됨</Badge>
-        )}
-        {saved && postingUuid && (
+    <div className="max-w-2xl space-y-6">
+      <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm text-blue-900">
+        회사명·소개·홈페이지·SNS는 <b>설정 → 회사·브랜드</b>에서 관리합니다.{' '}
+        <Link href={SETTINGS_COMPANY_PATH} className="underline">
+          회사 정보 열기 →
+        </Link>
+      </div>
+
+      <div className="flex max-w-lg items-center gap-3 rounded-xl border p-4">
+        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed text-[11px] text-muted-foreground">
+          {initialProfile?.logoUrl ? (
+            <img src={initialProfile.logoUrl} alt="" className="size-full object-contain" />
+          ) : (
+            '로고'
+          )}
+        </div>
+        <div className="min-w-0">
+          <p className="truncate font-semibold">
+            {initialProfile?.companyName ?? defaultCompanyName}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {linked.length > 0 ? `${linked.join(' · ')} 연결됨` : '연결된 링크 없음'}
+          </p>
+        </div>
+        {postingUuid && initialProfile && (
           <Link
             href={`/p/${postingUuid}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-primary hover:underline"
+            className="ml-auto shrink-0 text-sm text-primary hover:underline"
           >
             공고에서 보기
           </Link>
         )}
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="companyName">기업명</Label>
-        <Input id="companyName" maxLength={50} {...register('companyName')} />
-        {!saved && (
-          <p className="text-xs text-muted-foreground">
-            작업 공간 이름을 기본값으로 채웠습니다. 저장해야 공고에 표시됩니다.
-          </p>
-        )}
-        {errors.companyName && (
-          <p className="text-xs text-destructive">{errors.companyName.message}</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="intro">기업 소개</Label>
-        <Textarea id="intro" rows={5} {...register('intro')} />
-        <p className="text-right text-xs text-muted-foreground">
-          {introLength.toLocaleString()} / {INTRO_MAX.toLocaleString()}자
+      <section className="space-y-2 border-t pt-4">
+        <h2 className="text-sm font-semibold">공고 표시</h2>
+        <div className="flex items-center gap-3">
+          <Switch
+            id="showIntro"
+            checked={showIntro}
+            disabled={saving}
+            onCheckedChange={(v) => void onToggle(v)}
+          />
+          <Label htmlFor="showIntro">공고에 기업 소개 표시</Label>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          끄면 소개와 링크는 숨기고, 기업명과 근무 장소는 계속 표시됩니다.
         </p>
-        {errors.intro && <p className="text-xs text-destructive">{errors.intro.message}</p>}
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {URL_FIELDS.map(({ name, label }) => (
-          <div key={name} className="space-y-2">
-            <Label htmlFor={name}>{label}</Label>
-            <Input id={name} placeholder="https://" inputMode="url" {...register(name)} />
-            {errors[name] && <p className="text-xs text-destructive">{errors[name]?.message}</p>}
-          </div>
-        ))}
-      </div>
-
-      <div className="flex items-center gap-3">
-        <Switch
-          id="showIntro"
-          checked={showIntro}
-          onCheckedChange={(v) => setValue('showIntro', v, { shouldDirty: true })}
-        />
-        <Label htmlFor="showIntro">공고에 기업 소개 표시</Label>
-      </div>
-      <p className="-mt-4 text-xs text-muted-foreground">
-        끄면 소개와 링크는 숨기고, 기업명과 근무 장소는 계속 표시됩니다.
-      </p>
-
-      <Button type="submit" disabled={saving}>
-        {saving ? '저장 중…' : '저장'}
-      </Button>
-    </form>
+      </section>
+    </div>
   )
 }

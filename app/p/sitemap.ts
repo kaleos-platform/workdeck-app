@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const postings = await prisma.hiringPosting.findMany({
       where: {
-        space: { hiringCompanyProfile: { isNot: null } },
+        space: { companyProfile: { isNot: null } },
         closingDate: { not: null },
         publishedAt: { not: null },
         OR: [

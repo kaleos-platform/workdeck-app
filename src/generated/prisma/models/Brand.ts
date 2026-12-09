@@ -30,6 +30,10 @@ export type BrandMinAggregateOutputType = {
   name: string | null
   logoUrl: string | null
   memo: string | null
+  accentColor: string | null
+  homepageUrl: string | null
+  contactEmail: string | null
+  contactPhone: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +44,10 @@ export type BrandMaxAggregateOutputType = {
   name: string | null
   logoUrl: string | null
   memo: string | null
+  accentColor: string | null
+  homepageUrl: string | null
+  contactEmail: string | null
+  contactPhone: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +58,10 @@ export type BrandCountAggregateOutputType = {
   name: number
   logoUrl: number
   memo: number
+  accentColor: number
+  homepageUrl: number
+  contactEmail: number
+  contactPhone: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -62,6 +74,10 @@ export type BrandMinAggregateInputType = {
   name?: true
   logoUrl?: true
   memo?: true
+  accentColor?: true
+  homepageUrl?: true
+  contactEmail?: true
+  contactPhone?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -72,6 +88,10 @@ export type BrandMaxAggregateInputType = {
   name?: true
   logoUrl?: true
   memo?: true
+  accentColor?: true
+  homepageUrl?: true
+  contactEmail?: true
+  contactPhone?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +102,10 @@ export type BrandCountAggregateInputType = {
   name?: true
   logoUrl?: true
   memo?: true
+  accentColor?: true
+  homepageUrl?: true
+  contactEmail?: true
+  contactPhone?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -165,6 +189,10 @@ export type BrandGroupByOutputType = {
   name: string
   logoUrl: string | null
   memo: string | null
+  accentColor: string | null
+  homepageUrl: string | null
+  contactEmail: string | null
+  contactPhone: string | null
   createdAt: Date
   updatedAt: Date
   _count: BrandCountAggregateOutputType | null
@@ -196,6 +224,10 @@ export type BrandWhereInput = {
   name?: Prisma.StringFilter<"Brand"> | string
   logoUrl?: Prisma.StringNullableFilter<"Brand"> | string | null
   memo?: Prisma.StringNullableFilter<"Brand"> | string | null
+  accentColor?: Prisma.StringNullableFilter<"Brand"> | string | null
+  homepageUrl?: Prisma.StringNullableFilter<"Brand"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"Brand"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"Brand"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Brand"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Brand"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -215,6 +247,10 @@ export type BrandOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   memo?: Prisma.SortOrderInput | Prisma.SortOrder
+  accentColor?: Prisma.SortOrderInput | Prisma.SortOrder
+  homepageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
@@ -238,6 +274,10 @@ export type BrandWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Brand"> | string
   logoUrl?: Prisma.StringNullableFilter<"Brand"> | string | null
   memo?: Prisma.StringNullableFilter<"Brand"> | string | null
+  accentColor?: Prisma.StringNullableFilter<"Brand"> | string | null
+  homepageUrl?: Prisma.StringNullableFilter<"Brand"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"Brand"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"Brand"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Brand"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Brand"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -257,6 +297,10 @@ export type BrandOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   memo?: Prisma.SortOrderInput | Prisma.SortOrder
+  accentColor?: Prisma.SortOrderInput | Prisma.SortOrder
+  homepageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BrandCountOrderByAggregateInput
@@ -273,6 +317,10 @@ export type BrandScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Brand"> | string
   logoUrl?: Prisma.StringNullableWithAggregatesFilter<"Brand"> | string | null
   memo?: Prisma.StringNullableWithAggregatesFilter<"Brand"> | string | null
+  accentColor?: Prisma.StringNullableWithAggregatesFilter<"Brand"> | string | null
+  homepageUrl?: Prisma.StringNullableWithAggregatesFilter<"Brand"> | string | null
+  contactEmail?: Prisma.StringNullableWithAggregatesFilter<"Brand"> | string | null
+  contactPhone?: Prisma.StringNullableWithAggregatesFilter<"Brand"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Brand"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Brand"> | Date | string
 }
@@ -282,6 +330,10 @@ export type BrandCreateInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
@@ -301,6 +353,10 @@ export type BrandUncheckedCreateInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
@@ -318,6 +374,10 @@ export type BrandUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
@@ -337,6 +397,10 @@ export type BrandUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
@@ -355,6 +419,10 @@ export type BrandCreateManyInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -364,6 +432,10 @@ export type BrandUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -374,6 +446,10 @@ export type BrandUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -404,6 +480,10 @@ export type BrandCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   memo?: Prisma.SortOrder
+  accentColor?: Prisma.SortOrder
+  homepageUrl?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -414,6 +494,10 @@ export type BrandMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   memo?: Prisma.SortOrder
+  accentColor?: Prisma.SortOrder
+  homepageUrl?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -424,6 +508,10 @@ export type BrandMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   memo?: Prisma.SortOrder
+  accentColor?: Prisma.SortOrder
+  homepageUrl?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -603,6 +691,10 @@ export type BrandCreateWithoutSpaceInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.InvProductCreateNestedManyWithoutBrandInput
@@ -620,6 +712,10 @@ export type BrandUncheckedCreateWithoutSpaceInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
@@ -667,6 +763,10 @@ export type BrandScalarWhereInput = {
   name?: Prisma.StringFilter<"Brand"> | string
   logoUrl?: Prisma.StringNullableFilter<"Brand"> | string | null
   memo?: Prisma.StringNullableFilter<"Brand"> | string | null
+  accentColor?: Prisma.StringNullableFilter<"Brand"> | string | null
+  homepageUrl?: Prisma.StringNullableFilter<"Brand"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"Brand"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"Brand"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Brand"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Brand"> | Date | string
 }
@@ -676,6 +776,10 @@ export type BrandCreateWithoutProductsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
@@ -694,6 +798,10 @@ export type BrandUncheckedCreateWithoutProductsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutBrandInput
@@ -726,6 +834,10 @@ export type BrandUpdateWithoutProductsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
@@ -744,6 +856,10 @@ export type BrandUncheckedUpdateWithoutProductsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutBrandNestedInput
@@ -760,6 +876,10 @@ export type BrandCreateWithoutProductionRunsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
@@ -778,6 +898,10 @@ export type BrandUncheckedCreateWithoutProductionRunsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
@@ -810,6 +934,10 @@ export type BrandUpdateWithoutProductionRunsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
@@ -828,6 +956,10 @@ export type BrandUncheckedUpdateWithoutProductionRunsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
@@ -844,6 +976,10 @@ export type BrandCreateWithoutSalesProductsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
@@ -862,6 +998,10 @@ export type BrandUncheckedCreateWithoutSalesProductsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
@@ -894,6 +1034,10 @@ export type BrandUpdateWithoutSalesProductsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
@@ -912,6 +1056,10 @@ export type BrandUncheckedUpdateWithoutSalesProductsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
@@ -928,6 +1076,10 @@ export type BrandCreateWithoutBrandProfilesInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
@@ -946,6 +1098,10 @@ export type BrandUncheckedCreateWithoutBrandProfilesInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
@@ -978,6 +1134,10 @@ export type BrandUpdateWithoutBrandProfilesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
@@ -996,6 +1156,10 @@ export type BrandUncheckedUpdateWithoutBrandProfilesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
@@ -1012,6 +1176,10 @@ export type BrandCreateWithoutInquiryFormsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
@@ -1030,6 +1198,10 @@ export type BrandUncheckedCreateWithoutInquiryFormsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
@@ -1062,6 +1234,10 @@ export type BrandUpdateWithoutInquiryFormsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
@@ -1080,6 +1256,10 @@ export type BrandUncheckedUpdateWithoutInquiryFormsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
@@ -1096,6 +1276,10 @@ export type BrandCreateWithoutInquiryBrandSettingsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
@@ -1114,6 +1298,10 @@ export type BrandUncheckedCreateWithoutInquiryBrandSettingsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
@@ -1146,6 +1334,10 @@ export type BrandUpdateWithoutInquiryBrandSettingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
@@ -1164,6 +1356,10 @@ export type BrandUncheckedUpdateWithoutInquiryBrandSettingsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
@@ -1180,6 +1376,10 @@ export type BrandCreateWithoutInquiryConversationsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
@@ -1198,6 +1398,10 @@ export type BrandUncheckedCreateWithoutInquiryConversationsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
@@ -1230,6 +1434,10 @@ export type BrandUpdateWithoutInquiryConversationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
@@ -1248,6 +1456,10 @@ export type BrandUncheckedUpdateWithoutInquiryConversationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
@@ -1264,6 +1476,10 @@ export type BrandCreateWithoutInquiryKnowledgeItemsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutBrandsInput
@@ -1282,6 +1498,10 @@ export type BrandUncheckedCreateWithoutInquiryKnowledgeItemsInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.InvProductUncheckedCreateNestedManyWithoutBrandInput
@@ -1314,6 +1534,10 @@ export type BrandUpdateWithoutInquiryKnowledgeItemsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutBrandsNestedInput
@@ -1332,6 +1556,10 @@ export type BrandUncheckedUpdateWithoutInquiryKnowledgeItemsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
@@ -1348,6 +1576,10 @@ export type BrandCreateManySpaceInput = {
   name: string
   logoUrl?: string | null
   memo?: string | null
+  accentColor?: string | null
+  homepageUrl?: string | null
+  contactEmail?: string | null
+  contactPhone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1357,6 +1589,10 @@ export type BrandUpdateWithoutSpaceInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.InvProductUpdateManyWithoutBrandNestedInput
@@ -1374,6 +1610,10 @@ export type BrandUncheckedUpdateWithoutSpaceInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.InvProductUncheckedUpdateManyWithoutBrandNestedInput
@@ -1391,6 +1631,10 @@ export type BrandUncheckedUpdateManyWithoutSpaceInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  homepageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1495,6 +1739,10 @@ export type BrandSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   name?: boolean
   logoUrl?: boolean
   memo?: boolean
+  accentColor?: boolean
+  homepageUrl?: boolean
+  contactEmail?: boolean
+  contactPhone?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -1515,6 +1763,10 @@ export type BrandSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   name?: boolean
   logoUrl?: boolean
   memo?: boolean
+  accentColor?: boolean
+  homepageUrl?: boolean
+  contactEmail?: boolean
+  contactPhone?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -1526,6 +1778,10 @@ export type BrandSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   name?: boolean
   logoUrl?: boolean
   memo?: boolean
+  accentColor?: boolean
+  homepageUrl?: boolean
+  contactEmail?: boolean
+  contactPhone?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -1537,11 +1793,15 @@ export type BrandSelectScalar = {
   name?: boolean
   logoUrl?: boolean
   memo?: boolean
+  accentColor?: boolean
+  homepageUrl?: boolean
+  contactEmail?: boolean
+  contactPhone?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BrandOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "name" | "logoUrl" | "memo" | "createdAt" | "updatedAt", ExtArgs["result"]["brand"]>
+export type BrandOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "name" | "logoUrl" | "memo" | "accentColor" | "homepageUrl" | "contactEmail" | "contactPhone" | "createdAt" | "updatedAt", ExtArgs["result"]["brand"]>
 export type BrandInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   products?: boolean | Prisma.Brand$productsArgs<ExtArgs>
@@ -1580,6 +1840,10 @@ export type $BrandPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     name: string
     logoUrl: string | null
     memo: string | null
+    accentColor: string | null
+    homepageUrl: string | null
+    contactEmail: string | null
+    contactPhone: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["brand"]>
@@ -2019,6 +2283,10 @@ export interface BrandFieldRefs {
   readonly name: Prisma.FieldRef<"Brand", 'String'>
   readonly logoUrl: Prisma.FieldRef<"Brand", 'String'>
   readonly memo: Prisma.FieldRef<"Brand", 'String'>
+  readonly accentColor: Prisma.FieldRef<"Brand", 'String'>
+  readonly homepageUrl: Prisma.FieldRef<"Brand", 'String'>
+  readonly contactEmail: Prisma.FieldRef<"Brand", 'String'>
+  readonly contactPhone: Prisma.FieldRef<"Brand", 'String'>
   readonly createdAt: Prisma.FieldRef<"Brand", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Brand", 'DateTime'>
 }

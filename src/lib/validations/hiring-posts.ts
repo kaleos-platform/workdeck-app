@@ -108,13 +108,13 @@ export const linkStoresSchema = z.object({
 export type LinkStoresInput = z.infer<typeof linkStoresSchema>
 
 // ─── 기업 정보 (CompanyProfile) ─────────────────────────────────────────────────
-const toNullIfBlank = (v: unknown) => {
+export const toNullIfBlank = (v: unknown) => {
   if (typeof v !== 'string') return v ?? null
   const t = v.trim()
   return t === '' ? null : t
 }
 
-const httpsUrl = (label: string) =>
+export const httpsUrl = (label: string) =>
   z.preprocess(
     toNullIfBlank,
     z
@@ -132,23 +132,8 @@ const httpsUrl = (label: string) =>
       .nullable()
   )
 
-export const companyProfileSchema = z.object({
-  companyName: z
-    .string()
-    .trim()
-    .min(1, '기업명을 입력하세요')
-    .max(50, '기업명은 50자 이하로 입력하세요'),
-  intro: z.preprocess(
-    toNullIfBlank,
-    z.string().max(1000, '기업 소개는 1,000자 이하로 입력하세요').nullable()
-  ),
-  homepageUrl: httpsUrl('홈페이지 주소'),
-  blogUrl: httpsUrl('블로그 주소'),
-  instagramUrl: httpsUrl('인스타그램 주소'),
-  youtubeUrl: httpsUrl('유튜브 주소'),
-  showIntro: z.boolean(),
-})
-export type CompanyProfileInput = z.infer<typeof companyProfileSchema>
+// 모집 관리 화면은 공고 전용 표시 설정만 바꾼다(회사명·소개·URL 등 공용 칸은 설정 → 회사·브랜드).
+export const hiringShowIntroSchema = z.object({ showIntro: z.boolean() }).strict()
 
 // ─── 직무 기준정보 (Position) ──────────────────────────────────────────────────
 export const positionSchema = z.object({
