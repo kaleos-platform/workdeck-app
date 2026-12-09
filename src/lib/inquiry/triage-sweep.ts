@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { notifyPendingAction } from '@/lib/slack/notify-pending-action'
 import { proposeInquiryReply } from '@/lib/inquiry/reply'
 import { triageConversation, TRIAGE_MAX_ATTEMPTS } from '@/lib/inquiry/ai-triage'
+import { confirmWorkdeckSends } from '@/lib/inquiry/workdeck-send'
 import { isNotifyEligible, postInquiryNoDraft, NOTIFY_MAX_ATTEMPTS } from '@/lib/inquiry/notify'
 
 const MIN = 60 * 1000
@@ -59,6 +60,14 @@ export async function runInquiryTriageSweep(now = new Date()) {
   const stuck = await prisma.inquiryConversation.updateMany({
     where: { sendState: 'SENDING', sendAttemptAt: { lt: new Date(t - 5 * MIN) } },
     data: { sendState: 'UNKNOWN' },
+  })
+
+  // 3.2) 워크덱 기본 발송 결과 불명 — 같은 키·같은 본문으로 다시 확인해 서버가 확정한다(Gmail 의 수동 확인 대체)
+  const workdeck = await confirmWorkdeckSends(now).catch((err) => {
+    console.error('[inquiry-sweep] 워크덱 발송 확정 실패', {
+      name: err instanceof Error ? err.name : typeof err,
+    })
+    return { confirmed: 0, released: 0, gaveUp: 0, repaired: 0 }
   })
 
   // 3.5) 초안은 저장됐는데 승인 요청 생성이 실패한 DRAFT_READY 복구 — 멱등키(inquiry-reply:<messageId>)라 중복 없음.
@@ -259,6 +268,9 @@ export async function runInquiryTriageSweep(now = new Date()) {
     triageFailed: failed.count,
     triageRetried: pending.length,
     sendUnknown: stuck.count,
+    workdeckConfirmed: workdeck.confirmed,
+    workdeckReleased: workdeck.released,
+    workdeckGaveUp: workdeck.gaveUp,
     notified,
     proposeRecovered,
     draftsReopened: reopened,

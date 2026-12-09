@@ -34,6 +34,7 @@ export type InquiryBrandSettingMinAggregateOutputType = {
   mailFooterNote: string | null
   publicFaqMd: string | null
   mailboxId: string | null
+  replyVia: string | null
   slackChannelId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -49,6 +50,7 @@ export type InquiryBrandSettingMaxAggregateOutputType = {
   mailFooterNote: string | null
   publicFaqMd: string | null
   mailboxId: string | null
+  replyVia: string | null
   slackChannelId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -66,6 +68,7 @@ export type InquiryBrandSettingCountAggregateOutputType = {
   mailFooterShow: number
   publicFaqMd: number
   mailboxId: number
+  replyVia: number
   slackChannelId: number
   createdAt: number
   updatedAt: number
@@ -83,6 +86,7 @@ export type InquiryBrandSettingMinAggregateInputType = {
   mailFooterNote?: true
   publicFaqMd?: true
   mailboxId?: true
+  replyVia?: true
   slackChannelId?: true
   createdAt?: true
   updatedAt?: true
@@ -98,6 +102,7 @@ export type InquiryBrandSettingMaxAggregateInputType = {
   mailFooterNote?: true
   publicFaqMd?: true
   mailboxId?: true
+  replyVia?: true
   slackChannelId?: true
   createdAt?: true
   updatedAt?: true
@@ -115,6 +120,7 @@ export type InquiryBrandSettingCountAggregateInputType = {
   mailFooterShow?: true
   publicFaqMd?: true
   mailboxId?: true
+  replyVia?: true
   slackChannelId?: true
   createdAt?: true
   updatedAt?: true
@@ -205,6 +211,7 @@ export type InquiryBrandSettingGroupByOutputType = {
   mailFooterShow: runtime.JsonValue | null
   publicFaqMd: string
   mailboxId: string | null
+  replyVia: string | null
   slackChannelId: string | null
   createdAt: Date
   updatedAt: Date
@@ -243,6 +250,7 @@ export type InquiryBrandSettingWhereInput = {
   mailFooterShow?: Prisma.JsonNullableFilter<"InquiryBrandSetting">
   publicFaqMd?: Prisma.StringFilter<"InquiryBrandSetting"> | string
   mailboxId?: Prisma.StringNullableFilter<"InquiryBrandSetting"> | string | null
+  replyVia?: Prisma.StringNullableFilter<"InquiryBrandSetting"> | string | null
   slackChannelId?: Prisma.StringNullableFilter<"InquiryBrandSetting"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryBrandSetting"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquiryBrandSetting"> | Date | string
@@ -263,6 +271,7 @@ export type InquiryBrandSettingOrderByWithRelationInput = {
   mailFooterShow?: Prisma.SortOrderInput | Prisma.SortOrder
   publicFaqMd?: Prisma.SortOrder
   mailboxId?: Prisma.SortOrderInput | Prisma.SortOrder
+  replyVia?: Prisma.SortOrderInput | Prisma.SortOrder
   slackChannelId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -287,6 +296,7 @@ export type InquiryBrandSettingWhereUniqueInput = Prisma.AtLeast<{
   mailFooterShow?: Prisma.JsonNullableFilter<"InquiryBrandSetting">
   publicFaqMd?: Prisma.StringFilter<"InquiryBrandSetting"> | string
   mailboxId?: Prisma.StringNullableFilter<"InquiryBrandSetting"> | string | null
+  replyVia?: Prisma.StringNullableFilter<"InquiryBrandSetting"> | string | null
   slackChannelId?: Prisma.StringNullableFilter<"InquiryBrandSetting"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryBrandSetting"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquiryBrandSetting"> | Date | string
@@ -307,6 +317,7 @@ export type InquiryBrandSettingOrderByWithAggregationInput = {
   mailFooterShow?: Prisma.SortOrderInput | Prisma.SortOrder
   publicFaqMd?: Prisma.SortOrder
   mailboxId?: Prisma.SortOrderInput | Prisma.SortOrder
+  replyVia?: Prisma.SortOrderInput | Prisma.SortOrder
   slackChannelId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -330,6 +341,7 @@ export type InquiryBrandSettingScalarWhereWithAggregatesInput = {
   mailFooterShow?: Prisma.JsonNullableWithAggregatesFilter<"InquiryBrandSetting">
   publicFaqMd?: Prisma.StringWithAggregatesFilter<"InquiryBrandSetting"> | string
   mailboxId?: Prisma.StringNullableWithAggregatesFilter<"InquiryBrandSetting"> | string | null
+  replyVia?: Prisma.StringNullableWithAggregatesFilter<"InquiryBrandSetting"> | string | null
   slackChannelId?: Prisma.StringNullableWithAggregatesFilter<"InquiryBrandSetting"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InquiryBrandSetting"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"InquiryBrandSetting"> | Date | string
@@ -344,6 +356,7 @@ export type InquiryBrandSettingCreateInput = {
   mailFooterNote?: string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -364,6 +377,7 @@ export type InquiryBrandSettingUncheckedCreateInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
   mailboxId?: string | null
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -378,6 +392,7 @@ export type InquiryBrandSettingUpdateInput = {
   mailFooterNote?: Prisma.StringFieldUpdateOperationsInput | string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -398,6 +413,7 @@ export type InquiryBrandSettingUncheckedUpdateInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
   mailboxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -415,6 +431,7 @@ export type InquiryBrandSettingCreateManyInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
   mailboxId?: string | null
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -429,6 +446,7 @@ export type InquiryBrandSettingUpdateManyMutationInput = {
   mailFooterNote?: Prisma.StringFieldUpdateOperationsInput | string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -446,6 +464,7 @@ export type InquiryBrandSettingUncheckedUpdateManyInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
   mailboxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -478,6 +497,7 @@ export type InquiryBrandSettingCountOrderByAggregateInput = {
   mailFooterShow?: Prisma.SortOrder
   publicFaqMd?: Prisma.SortOrder
   mailboxId?: Prisma.SortOrder
+  replyVia?: Prisma.SortOrder
   slackChannelId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -493,6 +513,7 @@ export type InquiryBrandSettingMaxOrderByAggregateInput = {
   mailFooterNote?: Prisma.SortOrder
   publicFaqMd?: Prisma.SortOrder
   mailboxId?: Prisma.SortOrder
+  replyVia?: Prisma.SortOrder
   slackChannelId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -508,6 +529,7 @@ export type InquiryBrandSettingMinOrderByAggregateInput = {
   mailFooterNote?: Prisma.SortOrder
   publicFaqMd?: Prisma.SortOrder
   mailboxId?: Prisma.SortOrder
+  replyVia?: Prisma.SortOrder
   slackChannelId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -648,6 +670,7 @@ export type InquiryBrandSettingCreateWithoutSpaceInput = {
   mailFooterNote?: string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -666,6 +689,7 @@ export type InquiryBrandSettingUncheckedCreateWithoutSpaceInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
   mailboxId?: string | null
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -712,6 +736,7 @@ export type InquiryBrandSettingScalarWhereInput = {
   mailFooterShow?: Prisma.JsonNullableFilter<"InquiryBrandSetting">
   publicFaqMd?: Prisma.StringFilter<"InquiryBrandSetting"> | string
   mailboxId?: Prisma.StringNullableFilter<"InquiryBrandSetting"> | string | null
+  replyVia?: Prisma.StringNullableFilter<"InquiryBrandSetting"> | string | null
   slackChannelId?: Prisma.StringNullableFilter<"InquiryBrandSetting"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryBrandSetting"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquiryBrandSetting"> | Date | string
@@ -726,6 +751,7 @@ export type InquiryBrandSettingCreateWithoutBrandInput = {
   mailFooterNote?: string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -744,6 +770,7 @@ export type InquiryBrandSettingUncheckedCreateWithoutBrandInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
   mailboxId?: string | null
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -784,6 +811,7 @@ export type InquiryBrandSettingCreateWithoutMailboxInput = {
   mailFooterNote?: string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -802,6 +830,7 @@ export type InquiryBrandSettingUncheckedCreateWithoutMailboxInput = {
   mailFooterNote?: string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -844,6 +873,7 @@ export type InquiryBrandSettingCreateManySpaceInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
   mailboxId?: string | null
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -858,6 +888,7 @@ export type InquiryBrandSettingUpdateWithoutSpaceInput = {
   mailFooterNote?: Prisma.StringFieldUpdateOperationsInput | string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -876,6 +907,7 @@ export type InquiryBrandSettingUncheckedUpdateWithoutSpaceInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
   mailboxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -892,6 +924,7 @@ export type InquiryBrandSettingUncheckedUpdateManyWithoutSpaceInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
   mailboxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -908,6 +941,7 @@ export type InquiryBrandSettingCreateManyBrandInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
   mailboxId?: string | null
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -922,6 +956,7 @@ export type InquiryBrandSettingUpdateWithoutBrandInput = {
   mailFooterNote?: Prisma.StringFieldUpdateOperationsInput | string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -940,6 +975,7 @@ export type InquiryBrandSettingUncheckedUpdateWithoutBrandInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
   mailboxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -956,6 +992,7 @@ export type InquiryBrandSettingUncheckedUpdateManyWithoutBrandInput = {
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
   mailboxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -972,6 +1009,7 @@ export type InquiryBrandSettingCreateManyMailboxInput = {
   mailFooterNote?: string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: string
+  replyVia?: string | null
   slackChannelId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -986,6 +1024,7 @@ export type InquiryBrandSettingUpdateWithoutMailboxInput = {
   mailFooterNote?: Prisma.StringFieldUpdateOperationsInput | string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1004,6 +1043,7 @@ export type InquiryBrandSettingUncheckedUpdateWithoutMailboxInput = {
   mailFooterNote?: Prisma.StringFieldUpdateOperationsInput | string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1020,6 +1060,7 @@ export type InquiryBrandSettingUncheckedUpdateManyWithoutMailboxInput = {
   mailFooterNote?: Prisma.StringFieldUpdateOperationsInput | string
   mailFooterShow?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publicFaqMd?: Prisma.StringFieldUpdateOperationsInput | string
+  replyVia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1039,6 +1080,7 @@ export type InquiryBrandSettingSelect<ExtArgs extends runtime.Types.Extensions.I
   mailFooterShow?: boolean
   publicFaqMd?: boolean
   mailboxId?: boolean
+  replyVia?: boolean
   slackChannelId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1059,6 +1101,7 @@ export type InquiryBrandSettingSelectCreateManyAndReturn<ExtArgs extends runtime
   mailFooterShow?: boolean
   publicFaqMd?: boolean
   mailboxId?: boolean
+  replyVia?: boolean
   slackChannelId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1079,6 +1122,7 @@ export type InquiryBrandSettingSelectUpdateManyAndReturn<ExtArgs extends runtime
   mailFooterShow?: boolean
   publicFaqMd?: boolean
   mailboxId?: boolean
+  replyVia?: boolean
   slackChannelId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1099,12 +1143,13 @@ export type InquiryBrandSettingSelectScalar = {
   mailFooterShow?: boolean
   publicFaqMd?: boolean
   mailboxId?: boolean
+  replyVia?: boolean
   slackChannelId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InquiryBrandSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "brandId" | "knowledgeMd" | "requiredInfo" | "replyTemplateMd" | "signatureMd" | "mailFooterNote" | "mailFooterShow" | "publicFaqMd" | "mailboxId" | "slackChannelId" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiryBrandSetting"]>
+export type InquiryBrandSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "brandId" | "knowledgeMd" | "requiredInfo" | "replyTemplateMd" | "signatureMd" | "mailFooterNote" | "mailFooterShow" | "publicFaqMd" | "mailboxId" | "replyVia" | "slackChannelId" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiryBrandSetting"]>
 export type InquiryBrandSettingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   brand?: boolean | Prisma.InquiryBrandSetting$brandArgs<ExtArgs>
@@ -1140,6 +1185,7 @@ export type $InquiryBrandSettingPayload<ExtArgs extends runtime.Types.Extensions
     mailFooterShow: runtime.JsonValue | null
     publicFaqMd: string
     mailboxId: string | null
+    replyVia: string | null
     slackChannelId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1580,6 +1626,7 @@ export interface InquiryBrandSettingFieldRefs {
   readonly mailFooterShow: Prisma.FieldRef<"InquiryBrandSetting", 'Json'>
   readonly publicFaqMd: Prisma.FieldRef<"InquiryBrandSetting", 'String'>
   readonly mailboxId: Prisma.FieldRef<"InquiryBrandSetting", 'String'>
+  readonly replyVia: Prisma.FieldRef<"InquiryBrandSetting", 'String'>
   readonly slackChannelId: Prisma.FieldRef<"InquiryBrandSetting", 'String'>
   readonly createdAt: Prisma.FieldRef<"InquiryBrandSetting", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"InquiryBrandSetting", 'DateTime'>

@@ -123,3 +123,111 @@ describe('답장 메일 구역', () => {
     expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'PUT')).toBe(false)
   })
 })
+
+describe('워크덱 기본 발송 선택지', () => {
+  const workdeckSend = (over = {}) => ({
+    available: true,
+    fromAddress: 'reply@reply.workdeck.work',
+    suspendedUntil: null,
+    sentToday: 3,
+    dailyLimit: 200,
+    ...over,
+  })
+  const setup = (opts: {
+    send: unknown
+    mailboxes?: unknown[]
+    setting?: Record<string, unknown>
+    ident?: Record<string, unknown>
+  }) => {
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url === '/api/d/inquiry/brands') return json({ brands: [] })
+      if (url === '/api/d/inquiry/mailboxes') return json({ mailboxes: opts.mailboxes ?? [] })
+      if (init?.method === 'PUT')
+        return json({ setting: { ...common, mailboxId: null, replyVia: 'workdeck' } })
+      return json({
+        settings: [{ ...common, mailboxId: null, replyVia: null, ...opts.setting }],
+        mailPreview: { identities: { common: { ...identity, ...opts.ident } } },
+        workdeckSend: opts.send,
+      })
+    })
+  }
+
+  it('서버가 꺼져 있으면(env 없음) 「준비 중」으로 비활성 표시', async () => {
+    setup({ send: workdeckSend({ available: false, fromAddress: null }) })
+    render(<InquiryBrandSettings />)
+    fireEvent.click(await screen.findByRole('combobox', { name: '발신 메일함' }))
+    const opt = await screen.findByRole('option', { name: /워크덱 기본 발송 · 준비 중/ })
+    expect(opt).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.getByRole('option', { name: /내 도메인으로 보내기 · 준비 중/ })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    )
+  })
+
+  it('Gmail 메일함이 없으면 「추천」 표시, 고르면 replyVia=workdeck·mailboxId null 로 저장하고 안내를 보인다', async () => {
+    setup({ send: workdeckSend() })
+    render(<InquiryBrandSettings />)
+    fireEvent.click(await screen.findByRole('combobox', { name: '발신 메일함' }))
+    fireEvent.click(await screen.findByRole('option', { name: /워크덱 기본 발송 · 추천/ }))
+    expect(
+      await screen.findByText(
+        /보낸 사람: 미닝랩 <reply@reply.workdeck.work> · 고객 회신은 cs@meaninglab.kr로 갑니다/
+      )
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find(([, i]) => i?.method === 'PUT')
+      expect(JSON.parse(put[1].body)).toMatchObject({
+        brandId: null,
+        mailboxId: null,
+        replyVia: 'workdeck',
+      })
+    })
+  })
+
+  it('회신 주소가 없으면 경고와 입력 링크, 중지 중이면 안내', async () => {
+    setup({
+      send: workdeckSend({ suspendedUntil: '2026-12-20T00:00:00.000Z' }),
+      setting: { replyVia: 'workdeck' },
+      ident: { contactEmail: null },
+    })
+    render(<InquiryBrandSettings />)
+    expect(
+      await screen.findByText(/회신 주소가 없으면 답장을 보낼 수 없습니다/)
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '회사·브랜드에서 이메일 입력' })).toBeInTheDocument()
+    expect(screen.getByText(/반송이 많아 .*까지 기본 발송이/)).toBeInTheDocument()
+  })
+
+  it('보내는 방법이 바뀌지 않았으면 replyVia 를 보내지 않는다(기능이 꺼진 뒤 다른 칸 저장)', async () => {
+    setup({
+      send: workdeckSend({ available: false, fromAddress: null }),
+      setting: { replyVia: 'workdeck' },
+    })
+    render(<InquiryBrandSettings />)
+    fireEvent.change(await screen.findByLabelText('답장 템플릿'), {
+      target: { value: '새 템플릿' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find(([, i]) => i?.method === 'PUT')
+      expect(JSON.parse(put[1].body)).not.toHaveProperty('replyVia')
+    })
+  })
+
+  it('Gmail 메일함을 고르면 replyVia 는 null 로 보낸다', async () => {
+    setup({
+      send: workdeckSend(),
+      mailboxes: [{ id: 'm1', emailAddress: 'a@x.kr', status: 'ACTIVE' }],
+      setting: { replyVia: 'workdeck' },
+    })
+    render(<InquiryBrandSettings />)
+    fireEvent.click(await screen.findByRole('combobox', { name: '발신 메일함' }))
+    fireEvent.click(await screen.findByRole('option', { name: /a@x\.kr/ }))
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find(([, i]) => i?.method === 'PUT')
+      expect(JSON.parse(put[1].body)).toMatchObject({ mailboxId: 'm1', replyVia: null })
+    })
+  })
+})

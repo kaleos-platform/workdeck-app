@@ -24,6 +24,7 @@ const base: DraftConversation = {
   sendLockActionId: null,
   senderMailbox: { emailAddress: 'sales@meaninglab.kr', status: 'ACTIVE' },
   replyMailbox: { emailAddress: 'sales@meaninglab.kr', status: 'ACTIVE' },
+  workdeckSender: null,
   brand: { id: 'b1', name: '미닝랩' },
   messages: [],
   latestDraft: {
@@ -310,5 +311,59 @@ describe('항상 보이는 영역과 「알림」', () => {
     const area = screen.getByLabelText('답장 내용')
     expect(warn.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(warn.closest('div.space-y-1\\.5')).toBe(area.closest('div.space-y-1\\.5'))
+  })
+})
+
+describe('워크덱 기본 발송', () => {
+  const wd = (over = {}) => ({
+    ...base,
+    replyMailbox: null,
+    senderMailbox: null,
+    workdeckSender: {
+      fromAddress: 'reply@reply.workdeck.work',
+      replyTo: 'cs@meaninglab.kr',
+      available: true,
+      ...over,
+    },
+  })
+  const sendButton = () => screen.getByRole('button', { name: '발송' }) as HTMLButtonElement
+
+  it('발송 방식·회신 주소·마스킹 수신자를 보여 주고 발송할 수 있다', () => {
+    render(<InquiryDraftPanel c={wd()} onChanged={jest.fn()} />)
+    expect(screen.getByText(/워크덱 기본 발송 · 회신: cs@meaninglab\.kr/)).toBeTruthy()
+    expect(sendButton().disabled).toBe(false)
+  })
+
+  it.each([
+    ['SENDING', /자동으로 발송 결과를 확인하는 중/],
+    ['FAILED_UNKNOWN', /운영팀 확인이 필요합니다/],
+    ['SENT', /기록을 맞추는 중/],
+  ])('결과 불명 + 워크덱 기록 %s → 보낸편지함·수동 복구 대신 전용 안내', (status, text) => {
+    render(
+      <InquiryDraftPanel
+        c={{ ...wd(), sendState: 'UNKNOWN', sendLockActionId: 'a1', workdeckDelivery: { status } }}
+        onChanged={jest.fn()}
+      />
+    )
+    expect(screen.getByText(text)).toBeTruthy()
+    expect(screen.queryByText(/보낸편지함을 확인해 주세요/)).toBeNull()
+    expect(screen.queryByRole('button', { name: '안 갔음, 다시 보낼 수 있게' })).toBeNull()
+  })
+
+  it('회신 주소가 없으면 발송 버튼을 끄고 입력 링크로 안내한다', () => {
+    render(
+      <InquiryDraftPanel
+        c={{ ...wd({ replyTo: null }), latestDraft: { ...base.latestDraft!, action: null } }}
+        onChanged={jest.fn()}
+      />
+    )
+    expect(sendButton().disabled).toBe(true)
+    expect(screen.getByRole('link', { name: '회사·브랜드에서 이메일 입력' })).toBeTruthy()
+  })
+
+  it('기능이 꺼져 있으면(준비 중) 발송 버튼을 끈다', () => {
+    render(<InquiryDraftPanel c={wd({ available: false })} onChanged={jest.fn()} />)
+    expect(sendButton().disabled).toBe(true)
+    expect(screen.getByText(/준비 중이라 지금은 보낼 수 없습니다/)).toBeTruthy()
   })
 })

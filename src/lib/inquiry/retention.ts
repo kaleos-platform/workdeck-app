@@ -430,6 +430,8 @@ export async function runInquiryRetentionSweep(now = new Date()) {
     expired: 0,
     spamDeleted: 0,
     oldDeleted: 0,
+    deliveriesDeleted: 0,
+    webhookEventsDeleted: 0,
     skipped: 0,
     tombstonesCleared: 0,
     tombstonesRemaining: 0,
@@ -449,6 +451,15 @@ export async function runInquiryRetentionSweep(now = new Date()) {
   await run('expire', 'expired')
   await run('spam', 'spamDeleted')
   await run('old', 'oldDeleted')
+  // 워크덱 기본 발송 원장은 메시지 수명과 분리 — 90일, 웹훅 이벤트는 30일 뒤 지운다
+  const deliveries = await prisma.inquiryReplyDelivery.deleteMany({
+    where: { createdAt: { lt: new Date(now.getTime() - 90 * DAY) } },
+  })
+  const events = await prisma.resendWebhookEvent.deleteMany({
+    where: { createdAt: { lt: new Date(now.getTime() - 30 * DAY) } },
+  })
+  out.deliveriesDeleted = deliveries.count
+  out.webhookEventsDeleted = events.count
   const t = await processTombstones()
   out.tombstonesCleared = t.cleared
   out.tombstonesRemaining = t.remaining

@@ -472,6 +472,7 @@ model Space {
   inquiryConversations   InquiryConversation[]
   inquiryKnowledgeItems  InquiryKnowledgeItem[]
   inquirySlackTombstones InquirySlackTombstone[]
+  inquiryReplyDeliveries InquiryReplyDelivery[]
 
   // 연결된 레거시 쿠팡 Workspace (Workspace.spaceId 역방향)
   workspace Workspace?
@@ -5585,17 +5586,19 @@ model InquiryForm {
 }
 
 model InquirySettings {
-  id                   String   @id @default(cuid())
-  spaceId              String   @unique
-  categories           Json     @default("[]") // [{key,label,active}]
-  rawRetentionMonths   Int      @default(12) // 원문 보관 3·6·12
-  aiEnabled            Boolean  @default(true) // false 면 AI 분석·초안 없이 알림만
+  id                         String    @id @default(cuid())
+  spaceId                    String    @unique
+  categories                 Json      @default("[]") // [{key,label,active}]
+  rawRetentionMonths         Int       @default(12) // 원문 보관 3·6·12
+  aiEnabled                  Boolean   @default(true) // false 면 AI 분석·초안 없이 알림만
   // Gmail 연결용 고객 Google OAuth 클라이언트 — secret 은 encryptField('space-secret') 암호문
-  gmailClientId        String?
-  gmailClientSecretEnc String?
-  gmailClientSecretIv  String?
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
+  gmailClientId              String?
+  gmailClientSecretEnc       String?
+  gmailClientSecretIv        String?
+  // 워크덱 기본 발송(Resend) 자동 중지 기한 — 반송·스팸 신고가 많으면 7일간 막는다
+  workdeckSendSuspendedUntil DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
 
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
 }
@@ -5614,6 +5617,7 @@ model InquiryBrandSetting {
   mailFooterShow  Json? // { logo, contact, links } — null 이면 공통 → 기본값
   publicFaqMd     String   @default("") @db.Text // 공개 대화 위젯 AI 가 쓰는 FAQ(고객에게 보여도 되는 내용만)
   mailboxId       String?
+  replyVia        String? // 'workdeck' = 워크덱 기본 발송(mailboxId 가 null 일 때만). 명시 선택(opt-in)
   slackChannelId  String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -5782,7 +5786,8 @@ model InquiryMessage {
   createdBy       String?
   createdAt       DateTime                @default(now())
 
-  conversation InquiryConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversation InquiryConversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  deliveries   InquiryReplyDelivery[]
 
   @@index([conversationId, createdAt])
 }
@@ -5856,4 +5861,40 @@ model DeckDataPurge {
 
   @@unique([spaceId, deckAppId, trialEndsAt])
   @@index([status])
+}
+
+// 워크덱 기본 발송(Resend) 원장 — 한도·반송률 계산과 늦게 온 웹훅 매칭용. 고객 주소는 저장하지 않는다.
+// 원장은 메시지 수명과 분리한다(원문 파기로 메시지가 지워져도 행이 남는다 — messageId SetNull). 90일 뒤 보관 파기 cron 이 지운다.
+model InquiryReplyDelivery {
+  id             String   @id @default(cuid())
+  spaceId        String
+  messageId      String?
+  idempotencyKey String   @unique // inquiry-reply/<messageId>
+  requestSha256  String // 보낸 요청 본문 해시 — 자동 확정(재POST) 때 같은 본문인지 확인
+  mailSnapshot   Json? // 발송 때 쓴 메일 틀(머리·하단) — 자동 확정이 같은 본문을 다시 그리는 데 쓴다(고객 정보 없음)
+  providerId     String?  @unique // Resend email id
+  status         String // SENDING | SENT | FAILED | FAILED_UNKNOWN | DELIVERED | BOUNCED | COMPLAINED
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  space   Space           @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  message InquiryMessage? @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@index([spaceId, createdAt])
+  @@index([messageId])
+  @@index([status, createdAt])
+}
+
+// Resend 웹훅 이벤트 원장 — 서명 검증을 통과한 문의 답장 이벤트만 저장(30일 뒤 삭제). svixId 로 중복을 막는다.
+model ResendWebhookEvent {
+  id          String    @id @default(cuid())
+  svixId      String    @unique
+  emailId     String
+  type        String
+  occurredAt  DateTime
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([emailId])
+  @@index([createdAt])
 }
