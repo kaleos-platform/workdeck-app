@@ -10,7 +10,7 @@ jest.mock('@/lib/prisma', () => ({
 jest.mock('@/lib/company/profile', () => ({ getSenderIdentity: jest.fn() }))
 
 import { resolveReplySender, resolveReplyMailboxId } from '../brand-setting'
-import { replyToHash, workdeckFromAddress } from '../workdeck-config'
+import { replyToHash, workdeckFromAddress, workdeckResendApiKey } from '../workdeck-config'
 
 const set = (...r: (typeof rows)[number][]) => {
   rows.length = 0
@@ -100,5 +100,26 @@ describe('원장은 메시지 수명과 분리', () => {
     expect(block).toMatch(/messageId\s+String\?/)
     expect(block).toMatch(/message\s+InquiryMessage\?\s+@relation\([^)]*onDelete: SetNull/)
     expect(block).toMatch(/idempotencyKey\s+String\s+@unique/)
+  })
+})
+
+describe('workdeckResendApiKey', () => {
+  const save = { ...process.env }
+  afterEach(() => {
+    process.env = { ...save }
+  })
+  it('발신 하위 도메인 전용 키를 먼저 쓰고, 없으면 공용 키', () => {
+    process.env.RESEND_API_KEY = 're_common'
+    delete process.env.INQUIRY_REPLY_RESEND_API_KEY
+    expect(workdeckResendApiKey()).toBe('re_common')
+    process.env.INQUIRY_REPLY_RESEND_API_KEY = 're_reply'
+    expect(workdeckResendApiKey()).toBe('re_reply')
+  })
+  it('전용 키만 있어도 켜진다', () => {
+    delete process.env.RESEND_API_KEY
+    process.env.INQUIRY_REPLY_RESEND_API_KEY = 're_reply'
+    process.env.INQUIRY_REPLY_FROM_ADDRESS = 'reply@reply.workdeck.work'
+    process.env.INQUIRY_WORKDECK_SEND_SPACES = 'a'
+    expect(workdeckFromAddress('a')).toBe('reply@reply.workdeck.work')
   })
 })
