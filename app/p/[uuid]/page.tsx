@@ -37,7 +37,7 @@ const loadPosting = cache(async (uuid: string) =>
       // 공고의 spaceId 로만 조인 — 다른 공간 값이 섞일 경로 없음
       space: {
         select: {
-          hiringCompanyProfile: {
+          companyProfile: {
             select: {
               companyName: true,
               intro: true,
@@ -127,7 +127,7 @@ export default async function PublicPostingPage({ params, searchParams }: Params
   const { positions, stores, contents } = filterPosting(posting)
   const isClosed =
     !isPreview && (posting.status === 'CLOSED' || isHiringDeadlinePassed(posting.closingDate))
-  const profile = posting.space.hiringCompanyProfile
+  const profile = posting.space.companyProfile
   const placeLabel =
     stores.length > 1 ? `${stores[0].store.name} 외 ${stores.length - 1}곳` : stores[0]?.store.name
   const applyHref = `${getHiringPublicApplyPath(uuid)}${isPreview ? '?preview=1' : ''}`
@@ -405,7 +405,7 @@ function ConditionRow({ label, value }: { label: string; value: string }) {
   )
 }
 
-type CompanyProfile = NonNullable<LoadedPosting['space']['hiringCompanyProfile']>
+type CompanyProfile = NonNullable<LoadedPosting['space']['companyProfile']>
 
 // 기업 소개 푸터 — 카드 없이 작은 회색 글씨. 근무 장소는 소개 표시 설정과 무관하게 항상 남긴다.
 function CompanyFooter({

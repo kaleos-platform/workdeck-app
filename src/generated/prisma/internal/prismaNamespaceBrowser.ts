@@ -230,7 +230,7 @@ export const ModelName = {
   ChannelOrderScanLine: 'ChannelOrderScanLine',
   PipelineOperation: 'PipelineOperation',
   HiringFileDeletion: 'HiringFileDeletion',
-  HiringCompanyProfile: 'HiringCompanyProfile',
+  CompanyProfile: 'CompanyProfile',
   UserFeedback: 'UserFeedback',
   UserFeedbackReply: 'UserFeedbackReply',
   UserFeedbackAttachment: 'UserFeedbackAttachment',
@@ -1508,6 +1508,10 @@ export const BrandScalarFieldEnum = {
   name: 'name',
   logoUrl: 'logoUrl',
   memo: 'memo',
+  accentColor: 'accentColor',
+  homepageUrl: 'homepageUrl',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3346,7 +3350,7 @@ export const HiringFileDeletionScalarFieldEnum = {
 export type HiringFileDeletionScalarFieldEnum = (typeof HiringFileDeletionScalarFieldEnum)[keyof typeof HiringFileDeletionScalarFieldEnum]
 
 
-export const HiringCompanyProfileScalarFieldEnum = {
+export const CompanyProfileScalarFieldEnum = {
   spaceId: 'spaceId',
   companyName: 'companyName',
   intro: 'intro',
@@ -3355,11 +3359,17 @@ export const HiringCompanyProfileScalarFieldEnum = {
   instagramUrl: 'instagramUrl',
   youtubeUrl: 'youtubeUrl',
   showIntro: 'showIntro',
+  logoUrl: 'logoUrl',
+  accentColor: 'accentColor',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  address: 'address',
+  businessNumber: 'businessNumber',
   updatedAt: 'updatedAt',
   createdAt: 'createdAt'
 } as const
 
-export type HiringCompanyProfileScalarFieldEnum = (typeof HiringCompanyProfileScalarFieldEnum)[keyof typeof HiringCompanyProfileScalarFieldEnum]
+export type CompanyProfileScalarFieldEnum = (typeof CompanyProfileScalarFieldEnum)[keyof typeof CompanyProfileScalarFieldEnum]
 
 
 export const UserFeedbackScalarFieldEnum = {

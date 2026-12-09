@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
-import { companyProfileSchema } from '@/lib/validations/hiring-posts'
+import { hiringShowIntroSchema } from '@/lib/validations/hiring-posts'
 
 const PROFILE_SELECT = {
   companyName: true,
@@ -18,14 +18,14 @@ export async function GET() {
   const resolved = await resolveDeckContext('recruiting')
   if ('error' in resolved) return resolved.error
 
-  const profile = await prisma.hiringCompanyProfile.findUnique({
+  const profile = await prisma.companyProfile.findUnique({
     where: { spaceId: resolved.space.id },
     select: PROFILE_SELECT,
   })
   return NextResponse.json({ profile, defaultCompanyName: resolved.space.name })
 }
 
-// 기업 정보 저장(공간당 1개 upsert). spaceId 는 항상 인증 컨텍스트에서만 가져온다.
+// 공고 전용 표시 설정(showIntro)만 저장한다. 회사명·소개·URL 등 공용 칸은 설정 → 회사·브랜드(ADMIN 이상)에서만 바꾼다.
 export async function PUT(req: NextRequest) {
   const resolved = await resolveDeckContext('recruiting', { write: true })
   if ('error' in resolved) return resolved.error
@@ -36,15 +36,23 @@ export async function PUT(req: NextRequest) {
   } catch {
     return errorResponse('잘못된 요청 형식입니다', 400)
   }
-  const parsed = companyProfileSchema.safeParse(body)
+  const parsed = hiringShowIntroSchema.safeParse(body)
   if (!parsed.success) {
-    return errorResponse('입력값을 확인해 주세요', 400, { errors: parsed.error.flatten() })
+    return errorResponse('공고 표시 설정만 바꿀 수 있습니다', 400, {
+      errors: parsed.error.flatten(),
+    })
   }
 
-  const profile = await prisma.hiringCompanyProfile.upsert({
+  // 회사 정보가 아직 없으면 만들지 않는다 — 공용 회사 정보는 설정 → 회사·브랜드에서 먼저 저장한다
+  const { count } = await prisma.companyProfile.updateMany({
     where: { spaceId: resolved.space.id },
-    create: { spaceId: resolved.space.id, ...parsed.data },
-    update: parsed.data,
+    data: { showIntro: parsed.data.showIntro },
+  })
+  if (count === 0) {
+    return errorResponse('먼저 설정 → 회사·브랜드에서 회사 정보를 저장해 주세요', 409)
+  }
+  const profile = await prisma.companyProfile.findUnique({
+    where: { spaceId: resolved.space.id },
     select: PROFILE_SELECT,
   })
   return NextResponse.json({ profile })
