@@ -1036,3 +1036,13 @@ export type TrialNoticeLog = Prisma.TrialNoticeLogModel
  * 
  */
 export type DeckDataPurge = Prisma.DeckDataPurgeModel
+/**
+ * Model InquiryReplyDelivery
+ * 
+ */
+export type InquiryReplyDelivery = Prisma.InquiryReplyDeliveryModel
+/**
+ * Model ResendWebhookEvent
+ * 
+ */
+export type ResendWebhookEvent = Prisma.ResendWebhookEventModel

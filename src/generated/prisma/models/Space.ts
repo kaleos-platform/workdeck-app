@@ -247,6 +247,7 @@ export type SpaceWhereInput = {
   inquiryConversations?: Prisma.InquiryConversationListRelationFilter
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemListRelationFilter
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneListRelationFilter
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryListRelationFilter
   workspace?: Prisma.XOR<Prisma.WorkspaceNullableScalarRelationFilter, Prisma.WorkspaceWhereInput> | null
   invProducts?: Prisma.InvProductListRelationFilter
   invLocations?: Prisma.InvStorageLocationListRelationFilter
@@ -376,6 +377,7 @@ export type SpaceOrderByWithRelationInput = {
   inquiryConversations?: Prisma.InquiryConversationOrderByRelationAggregateInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemOrderByRelationAggregateInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneOrderByRelationAggregateInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryOrderByRelationAggregateInput
   workspace?: Prisma.WorkspaceOrderByWithRelationInput
   invProducts?: Prisma.InvProductOrderByRelationAggregateInput
   invLocations?: Prisma.InvStorageLocationOrderByRelationAggregateInput
@@ -508,6 +510,7 @@ export type SpaceWhereUniqueInput = Prisma.AtLeast<{
   inquiryConversations?: Prisma.InquiryConversationListRelationFilter
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemListRelationFilter
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneListRelationFilter
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryListRelationFilter
   workspace?: Prisma.XOR<Prisma.WorkspaceNullableScalarRelationFilter, Prisma.WorkspaceWhereInput> | null
   invProducts?: Prisma.InvProductListRelationFilter
   invLocations?: Prisma.InvStorageLocationListRelationFilter
@@ -665,6 +668,7 @@ export type SpaceCreateInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -794,6 +798,7 @@ export type SpaceUncheckedCreateInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -923,6 +928,7 @@ export type SpaceUpdateInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -1052,6 +1058,7 @@ export type SpaceUncheckedUpdateInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -2916,6 +2923,20 @@ export type SpaceUpdateOneRequiredWithoutTrialNoticeLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutTrialNoticeLogsInput, Prisma.SpaceUpdateWithoutTrialNoticeLogsInput>, Prisma.SpaceUncheckedUpdateWithoutTrialNoticeLogsInput>
 }
 
+export type SpaceCreateNestedOneWithoutInquiryReplyDeliveriesInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutInquiryReplyDeliveriesInput, Prisma.SpaceUncheckedCreateWithoutInquiryReplyDeliveriesInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutInquiryReplyDeliveriesInput
+  connect?: Prisma.SpaceWhereUniqueInput
+}
+
+export type SpaceUpdateOneRequiredWithoutInquiryReplyDeliveriesNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutInquiryReplyDeliveriesInput, Prisma.SpaceUncheckedCreateWithoutInquiryReplyDeliveriesInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutInquiryReplyDeliveriesInput
+  upsert?: Prisma.SpaceUpsertWithoutInquiryReplyDeliveriesInput
+  connect?: Prisma.SpaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutInquiryReplyDeliveriesInput, Prisma.SpaceUpdateWithoutInquiryReplyDeliveriesInput>, Prisma.SpaceUncheckedUpdateWithoutInquiryReplyDeliveriesInput>
+}
+
 export type SpaceCreateWithoutWorkspaceInput = {
   id?: string
   name: string
@@ -2939,6 +2960,7 @@ export type SpaceCreateWithoutWorkspaceInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
@@ -3067,6 +3089,7 @@ export type SpaceUncheckedCreateWithoutWorkspaceInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
@@ -3211,6 +3234,7 @@ export type SpaceUpdateWithoutWorkspaceInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
@@ -3339,6 +3363,7 @@ export type SpaceUncheckedUpdateWithoutWorkspaceInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
@@ -3466,6 +3491,7 @@ export type SpaceCreateWithoutMembersInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -3594,6 +3620,7 @@ export type SpaceUncheckedCreateWithoutMembersInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -3738,6 +3765,7 @@ export type SpaceUpdateWithoutMembersInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -3866,6 +3894,7 @@ export type SpaceUncheckedUpdateWithoutMembersInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -3994,6 +4023,7 @@ export type SpaceCreateWithoutInvitationsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -4122,6 +4152,7 @@ export type SpaceUncheckedCreateWithoutInvitationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -4266,6 +4297,7 @@ export type SpaceUpdateWithoutInvitationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -4394,6 +4426,7 @@ export type SpaceUncheckedUpdateWithoutInvitationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -4523,6 +4556,7 @@ export type SpaceCreateWithoutAgentPendingActionsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -4651,6 +4685,7 @@ export type SpaceUncheckedCreateWithoutAgentPendingActionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -4795,6 +4830,7 @@ export type SpaceUpdateWithoutAgentPendingActionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -4923,6 +4959,7 @@ export type SpaceUncheckedUpdateWithoutAgentPendingActionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -5051,6 +5088,7 @@ export type SpaceCreateWithoutBrowserWriteJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -5179,6 +5217,7 @@ export type SpaceUncheckedCreateWithoutBrowserWriteJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -5323,6 +5362,7 @@ export type SpaceUpdateWithoutBrowserWriteJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -5451,6 +5491,7 @@ export type SpaceUncheckedUpdateWithoutBrowserWriteJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -5579,6 +5620,7 @@ export type SpaceCreateWithoutAgentToggleInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -5707,6 +5749,7 @@ export type SpaceUncheckedCreateWithoutAgentToggleInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -5851,6 +5894,7 @@ export type SpaceUpdateWithoutAgentToggleInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -5979,6 +6023,7 @@ export type SpaceUncheckedUpdateWithoutAgentToggleInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -6107,6 +6152,7 @@ export type SpaceCreateWithoutAgentsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -6235,6 +6281,7 @@ export type SpaceUncheckedCreateWithoutAgentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -6379,6 +6426,7 @@ export type SpaceUpdateWithoutAgentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -6507,6 +6555,7 @@ export type SpaceUncheckedUpdateWithoutAgentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -6635,6 +6684,7 @@ export type SpaceCreateWithoutToolAuditLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -6763,6 +6813,7 @@ export type SpaceUncheckedCreateWithoutToolAuditLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -6907,6 +6958,7 @@ export type SpaceUpdateWithoutToolAuditLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -7035,6 +7087,7 @@ export type SpaceUncheckedUpdateWithoutToolAuditLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -7163,6 +7216,7 @@ export type SpaceCreateWithoutUsageEventsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -7291,6 +7345,7 @@ export type SpaceUncheckedCreateWithoutUsageEventsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -7435,6 +7490,7 @@ export type SpaceUpdateWithoutUsageEventsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -7563,6 +7619,7 @@ export type SpaceUncheckedUpdateWithoutUsageEventsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -7691,6 +7748,7 @@ export type SpaceCreateWithoutSpaceCredentialsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -7819,6 +7877,7 @@ export type SpaceUncheckedCreateWithoutSpaceCredentialsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -7963,6 +8022,7 @@ export type SpaceUpdateWithoutSpaceCredentialsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -8091,6 +8151,7 @@ export type SpaceUncheckedUpdateWithoutSpaceCredentialsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -8219,6 +8280,7 @@ export type SpaceCreateWithoutSpaceSecretsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -8347,6 +8409,7 @@ export type SpaceUncheckedCreateWithoutSpaceSecretsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -8491,6 +8554,7 @@ export type SpaceUpdateWithoutSpaceSecretsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -8619,6 +8683,7 @@ export type SpaceUncheckedUpdateWithoutSpaceSecretsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -8747,6 +8812,7 @@ export type SpaceCreateWithoutAgentLlmUsagesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -8875,6 +8941,7 @@ export type SpaceUncheckedCreateWithoutAgentLlmUsagesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -9019,6 +9086,7 @@ export type SpaceUpdateWithoutAgentLlmUsagesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -9147,6 +9215,7 @@ export type SpaceUncheckedUpdateWithoutAgentLlmUsagesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -9275,6 +9344,7 @@ export type SpaceCreateWithoutSlackInstallationInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -9403,6 +9473,7 @@ export type SpaceUncheckedCreateWithoutSlackInstallationInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -9547,6 +9618,7 @@ export type SpaceUpdateWithoutSlackInstallationInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -9675,6 +9747,7 @@ export type SpaceUncheckedUpdateWithoutSlackInstallationInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -9802,6 +9875,7 @@ export type SpaceCreateWithoutDeckInstancesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -9930,6 +10004,7 @@ export type SpaceUncheckedCreateWithoutDeckInstancesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -10074,6 +10149,7 @@ export type SpaceUpdateWithoutDeckInstancesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -10202,6 +10278,7 @@ export type SpaceUncheckedUpdateWithoutDeckInstancesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -10331,6 +10408,7 @@ export type SpaceCreateWithoutCoupangProductItemsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -10459,6 +10537,7 @@ export type SpaceUncheckedCreateWithoutCoupangProductItemsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -10603,6 +10682,7 @@ export type SpaceUpdateWithoutCoupangProductItemsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -10731,6 +10811,7 @@ export type SpaceUncheckedUpdateWithoutCoupangProductItemsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -10859,6 +10940,7 @@ export type SpaceCreateWithoutCoupangWriteJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -10987,6 +11069,7 @@ export type SpaceUncheckedCreateWithoutCoupangWriteJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -11131,6 +11214,7 @@ export type SpaceUpdateWithoutCoupangWriteJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -11259,6 +11343,7 @@ export type SpaceUncheckedUpdateWithoutCoupangWriteJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -11387,6 +11472,7 @@ export type SpaceCreateWithoutInvProductGroupsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -11515,6 +11601,7 @@ export type SpaceUncheckedCreateWithoutInvProductGroupsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -11659,6 +11746,7 @@ export type SpaceUpdateWithoutInvProductGroupsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -11787,6 +11875,7 @@ export type SpaceUncheckedUpdateWithoutInvProductGroupsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -11915,6 +12004,7 @@ export type SpaceCreateWithoutInvProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
@@ -12043,6 +12133,7 @@ export type SpaceUncheckedCreateWithoutInvProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
@@ -12187,6 +12278,7 @@ export type SpaceUpdateWithoutInvProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
@@ -12315,6 +12407,7 @@ export type SpaceUncheckedUpdateWithoutInvProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
@@ -12443,6 +12536,7 @@ export type SpaceCreateWithoutAdCampaignProductMapsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -12571,6 +12665,7 @@ export type SpaceUncheckedCreateWithoutAdCampaignProductMapsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -12715,6 +12810,7 @@ export type SpaceUpdateWithoutAdCampaignProductMapsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -12843,6 +12939,7 @@ export type SpaceUncheckedUpdateWithoutAdCampaignProductMapsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -12971,6 +13068,7 @@ export type SpaceCreateWithoutProductExtractionJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -13099,6 +13197,7 @@ export type SpaceUncheckedCreateWithoutProductExtractionJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -13243,6 +13342,7 @@ export type SpaceUpdateWithoutProductExtractionJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -13371,6 +13471,7 @@ export type SpaceUncheckedUpdateWithoutProductExtractionJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -13499,6 +13600,7 @@ export type SpaceCreateWithoutInvLocationsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
@@ -13627,6 +13729,7 @@ export type SpaceUncheckedCreateWithoutInvLocationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
@@ -13771,6 +13874,7 @@ export type SpaceUpdateWithoutInvLocationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
@@ -13899,6 +14003,7 @@ export type SpaceUncheckedUpdateWithoutInvLocationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
@@ -14027,6 +14132,7 @@ export type SpaceCreateWithoutInvMovementsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -14155,6 +14261,7 @@ export type SpaceUncheckedCreateWithoutInvMovementsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -14299,6 +14406,7 @@ export type SpaceUpdateWithoutInvMovementsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -14427,6 +14535,7 @@ export type SpaceUncheckedUpdateWithoutInvMovementsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -14555,6 +14664,7 @@ export type SpaceCreateWithoutInvStockLevelsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -14683,6 +14793,7 @@ export type SpaceUncheckedCreateWithoutInvStockLevelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -14827,6 +14938,7 @@ export type SpaceUpdateWithoutInvStockLevelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -14955,6 +15067,7 @@ export type SpaceUncheckedUpdateWithoutInvStockLevelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -15083,6 +15196,7 @@ export type SpaceCreateWithoutInvImportHistoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -15211,6 +15325,7 @@ export type SpaceUncheckedCreateWithoutInvImportHistoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -15355,6 +15470,7 @@ export type SpaceUpdateWithoutInvImportHistoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -15483,6 +15599,7 @@ export type SpaceUncheckedUpdateWithoutInvImportHistoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -15611,6 +15728,7 @@ export type SpaceCreateWithoutInvReconciliationsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -15739,6 +15857,7 @@ export type SpaceUncheckedCreateWithoutInvReconciliationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -15883,6 +16002,7 @@ export type SpaceUpdateWithoutInvReconciliationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -16011,6 +16131,7 @@ export type SpaceUncheckedUpdateWithoutInvReconciliationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -16139,6 +16260,7 @@ export type SpaceCreateWithoutInvLocationMappingsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -16267,6 +16389,7 @@ export type SpaceUncheckedCreateWithoutInvLocationMappingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -16411,6 +16534,7 @@ export type SpaceUpdateWithoutInvLocationMappingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -16539,6 +16663,7 @@ export type SpaceUncheckedUpdateWithoutInvLocationMappingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -16667,6 +16792,7 @@ export type SpaceCreateWithoutInvReconExcludedCodesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -16795,6 +16921,7 @@ export type SpaceUncheckedCreateWithoutInvReconExcludedCodesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -16939,6 +17066,7 @@ export type SpaceUpdateWithoutInvReconExcludedCodesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -17067,6 +17195,7 @@ export type SpaceUncheckedUpdateWithoutInvReconExcludedCodesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -17195,6 +17324,7 @@ export type SpaceCreateWithoutInvSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -17323,6 +17453,7 @@ export type SpaceUncheckedCreateWithoutInvSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -17467,6 +17598,7 @@ export type SpaceUpdateWithoutInvSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -17595,6 +17727,7 @@ export type SpaceUncheckedUpdateWithoutInvSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -17723,6 +17856,7 @@ export type SpaceCreateWithoutDelShippingMethodsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -17851,6 +17985,7 @@ export type SpaceUncheckedCreateWithoutDelShippingMethodsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -17995,6 +18130,7 @@ export type SpaceUpdateWithoutDelShippingMethodsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -18123,6 +18259,7 @@ export type SpaceUncheckedUpdateWithoutDelShippingMethodsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -18251,6 +18388,7 @@ export type SpaceCreateWithoutDelShippingMethodLabelsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -18379,6 +18517,7 @@ export type SpaceUncheckedCreateWithoutDelShippingMethodLabelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -18523,6 +18662,7 @@ export type SpaceUpdateWithoutDelShippingMethodLabelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -18651,6 +18791,7 @@ export type SpaceUncheckedUpdateWithoutDelShippingMethodLabelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -18779,6 +18920,7 @@ export type SpaceCreateWithoutDelBatchesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -18907,6 +19049,7 @@ export type SpaceUncheckedCreateWithoutDelBatchesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -19051,6 +19194,7 @@ export type SpaceUpdateWithoutDelBatchesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -19179,6 +19323,7 @@ export type SpaceUncheckedUpdateWithoutDelBatchesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -19307,6 +19452,7 @@ export type SpaceCreateWithoutDelOrdersInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -19435,6 +19581,7 @@ export type SpaceUncheckedCreateWithoutDelOrdersInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -19579,6 +19726,7 @@ export type SpaceUpdateWithoutDelOrdersInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -19707,6 +19855,7 @@ export type SpaceUncheckedUpdateWithoutDelOrdersInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -19835,6 +19984,7 @@ export type SpaceCreateWithoutChannelProductAliasesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -19963,6 +20113,7 @@ export type SpaceUncheckedCreateWithoutChannelProductAliasesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -20107,6 +20258,7 @@ export type SpaceUpdateWithoutChannelProductAliasesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -20235,6 +20387,7 @@ export type SpaceUncheckedUpdateWithoutChannelProductAliasesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -20363,6 +20516,7 @@ export type SpaceCreateWithoutDelColumnMappingPresetsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -20491,6 +20645,7 @@ export type SpaceUncheckedCreateWithoutDelColumnMappingPresetsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -20635,6 +20790,7 @@ export type SpaceUpdateWithoutDelColumnMappingPresetsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -20763,6 +20919,7 @@ export type SpaceUncheckedUpdateWithoutDelColumnMappingPresetsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -20891,6 +21048,7 @@ export type SpaceCreateWithoutDelIntegrationHistoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -21019,6 +21177,7 @@ export type SpaceUncheckedCreateWithoutDelIntegrationHistoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -21163,6 +21322,7 @@ export type SpaceUpdateWithoutDelIntegrationHistoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -21291,6 +21451,7 @@ export type SpaceUncheckedUpdateWithoutDelIntegrationHistoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -21419,6 +21580,7 @@ export type SpaceCreateWithoutBrandsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -21547,6 +21709,7 @@ export type SpaceUncheckedCreateWithoutBrandsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -21691,6 +21854,7 @@ export type SpaceUpdateWithoutBrandsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -21819,6 +21983,7 @@ export type SpaceUncheckedUpdateWithoutBrandsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -21947,6 +22112,7 @@ export type SpaceCreateWithoutChannelTypeDefsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -22075,6 +22241,7 @@ export type SpaceUncheckedCreateWithoutChannelTypeDefsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -22219,6 +22386,7 @@ export type SpaceUpdateWithoutChannelTypeDefsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -22347,6 +22515,7 @@ export type SpaceUncheckedUpdateWithoutChannelTypeDefsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -22475,6 +22644,7 @@ export type SpaceCreateWithoutChannelsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -22603,6 +22773,7 @@ export type SpaceUncheckedCreateWithoutChannelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -22747,6 +22918,7 @@ export type SpaceUpdateWithoutChannelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -22875,6 +23047,7 @@ export type SpaceUncheckedUpdateWithoutChannelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -23003,6 +23176,7 @@ export type SpaceCreateWithoutProductionRunsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -23131,6 +23305,7 @@ export type SpaceUncheckedCreateWithoutProductionRunsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -23275,6 +23450,7 @@ export type SpaceUpdateWithoutProductionRunsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -23403,6 +23579,7 @@ export type SpaceUncheckedUpdateWithoutProductionRunsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -23531,6 +23708,7 @@ export type SpaceCreateWithoutPricingScenariosInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -23659,6 +23837,7 @@ export type SpaceUncheckedCreateWithoutPricingScenariosInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -23803,6 +23982,7 @@ export type SpaceUpdateWithoutPricingScenariosInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -23931,6 +24111,7 @@ export type SpaceUncheckedUpdateWithoutPricingScenariosInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -24059,6 +24240,7 @@ export type SpaceCreateWithoutProductPricingSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -24187,6 +24369,7 @@ export type SpaceUncheckedCreateWithoutProductPricingSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -24331,6 +24514,7 @@ export type SpaceUpdateWithoutProductPricingSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -24459,6 +24643,7 @@ export type SpaceUncheckedUpdateWithoutProductPricingSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -24587,6 +24772,7 @@ export type SpaceCreateWithoutOptionCodeAliasesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -24715,6 +24901,7 @@ export type SpaceUncheckedCreateWithoutOptionCodeAliasesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -24859,6 +25046,7 @@ export type SpaceUpdateWithoutOptionCodeAliasesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -24987,6 +25175,7 @@ export type SpaceUncheckedUpdateWithoutOptionCodeAliasesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -25115,6 +25304,7 @@ export type SpaceCreateWithoutAtomicWordsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -25243,6 +25433,7 @@ export type SpaceUncheckedCreateWithoutAtomicWordsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -25387,6 +25578,7 @@ export type SpaceUpdateWithoutAtomicWordsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -25515,6 +25707,7 @@ export type SpaceUncheckedUpdateWithoutAtomicWordsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -25643,6 +25836,7 @@ export type SpaceCreateWithoutProductListingsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -25771,6 +25965,7 @@ export type SpaceUncheckedCreateWithoutProductListingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -25915,6 +26110,7 @@ export type SpaceUpdateWithoutProductListingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -26043,6 +26239,7 @@ export type SpaceUncheckedUpdateWithoutProductListingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -26171,6 +26368,7 @@ export type SpaceCreateWithoutChannelStockMovementsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -26299,6 +26497,7 @@ export type SpaceUncheckedCreateWithoutChannelStockMovementsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -26443,6 +26642,7 @@ export type SpaceUpdateWithoutChannelStockMovementsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -26571,6 +26771,7 @@ export type SpaceUncheckedUpdateWithoutChannelStockMovementsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -26699,6 +26900,7 @@ export type SpaceCreateWithoutChannelProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -26827,6 +27029,7 @@ export type SpaceUncheckedCreateWithoutChannelProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -26971,6 +27174,7 @@ export type SpaceUpdateWithoutChannelProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -27099,6 +27303,7 @@ export type SpaceUncheckedUpdateWithoutChannelProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -27227,6 +27432,7 @@ export type SpaceCreateWithoutKeywordMastersInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -27355,6 +27561,7 @@ export type SpaceUncheckedCreateWithoutKeywordMastersInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -27499,6 +27706,7 @@ export type SpaceUpdateWithoutKeywordMastersInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -27627,6 +27835,7 @@ export type SpaceUncheckedUpdateWithoutKeywordMastersInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -27755,6 +27964,7 @@ export type SpaceCreateWithoutChannelKeywordRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -27883,6 +28093,7 @@ export type SpaceUncheckedCreateWithoutChannelKeywordRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -28027,6 +28238,7 @@ export type SpaceUpdateWithoutChannelKeywordRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -28155,6 +28367,7 @@ export type SpaceUncheckedUpdateWithoutChannelKeywordRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -28283,6 +28496,7 @@ export type SpaceCreateWithoutKeywordChangeLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -28411,6 +28625,7 @@ export type SpaceUncheckedCreateWithoutKeywordChangeLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -28555,6 +28770,7 @@ export type SpaceUpdateWithoutKeywordChangeLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -28683,6 +28899,7 @@ export type SpaceUncheckedUpdateWithoutKeywordChangeLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -28811,6 +29028,7 @@ export type SpaceCreateWithoutProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -28939,6 +29157,7 @@ export type SpaceUncheckedCreateWithoutProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -29083,6 +29302,7 @@ export type SpaceUpdateWithoutProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -29211,6 +29431,7 @@ export type SpaceUncheckedUpdateWithoutProductsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -29339,6 +29560,7 @@ export type SpaceCreateWithoutPersonasInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -29467,6 +29689,7 @@ export type SpaceUncheckedCreateWithoutPersonasInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -29611,6 +29834,7 @@ export type SpaceUpdateWithoutPersonasInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -29739,6 +29963,7 @@ export type SpaceUncheckedUpdateWithoutPersonasInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -29867,6 +30092,7 @@ export type SpaceCreateWithoutBrandProfilesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -29995,6 +30221,7 @@ export type SpaceUncheckedCreateWithoutBrandProfilesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -30139,6 +30366,7 @@ export type SpaceUpdateWithoutBrandProfilesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -30267,6 +30495,7 @@ export type SpaceUncheckedUpdateWithoutBrandProfilesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -30395,6 +30624,7 @@ export type SpaceCreateWithoutSalesContentOnboardingInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -30523,6 +30753,7 @@ export type SpaceUncheckedCreateWithoutSalesContentOnboardingInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -30667,6 +30898,7 @@ export type SpaceUpdateWithoutSalesContentOnboardingInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -30795,6 +31027,7 @@ export type SpaceUncheckedUpdateWithoutSalesContentOnboardingInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -30923,6 +31156,7 @@ export type SpaceCreateWithoutScOnboardingResourcesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -31051,6 +31285,7 @@ export type SpaceUncheckedCreateWithoutScOnboardingResourcesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -31195,6 +31430,7 @@ export type SpaceUpdateWithoutScOnboardingResourcesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -31323,6 +31559,7 @@ export type SpaceUncheckedUpdateWithoutScOnboardingResourcesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -31451,6 +31688,7 @@ export type SpaceCreateWithoutAiSettingInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -31579,6 +31817,7 @@ export type SpaceUncheckedCreateWithoutAiSettingInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -31723,6 +31962,7 @@ export type SpaceUpdateWithoutAiSettingInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -31851,6 +32091,7 @@ export type SpaceUncheckedUpdateWithoutAiSettingInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -31979,6 +32220,7 @@ export type SpaceCreateWithoutWorkspaceAiCreditsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -32107,6 +32349,7 @@ export type SpaceUncheckedCreateWithoutWorkspaceAiCreditsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -32251,6 +32494,7 @@ export type SpaceUpdateWithoutWorkspaceAiCreditsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -32379,6 +32623,7 @@ export type SpaceUncheckedUpdateWithoutWorkspaceAiCreditsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -32507,6 +32752,7 @@ export type SpaceCreateWithoutImageGenerationLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -32635,6 +32881,7 @@ export type SpaceUncheckedCreateWithoutImageGenerationLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -32779,6 +33026,7 @@ export type SpaceUpdateWithoutImageGenerationLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -32907,6 +33155,7 @@ export type SpaceUncheckedUpdateWithoutImageGenerationLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -33035,6 +33284,7 @@ export type SpaceCreateWithoutTextGenerationLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -33163,6 +33413,7 @@ export type SpaceUncheckedCreateWithoutTextGenerationLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -33307,6 +33558,7 @@ export type SpaceUpdateWithoutTextGenerationLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -33435,6 +33687,7 @@ export type SpaceUncheckedUpdateWithoutTextGenerationLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -33563,6 +33816,7 @@ export type SpaceCreateWithoutTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -33691,6 +33945,7 @@ export type SpaceUncheckedCreateWithoutTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -33835,6 +34090,7 @@ export type SpaceUpdateWithoutTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -33963,6 +34219,7 @@ export type SpaceUncheckedUpdateWithoutTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -34091,6 +34348,7 @@ export type SpaceCreateWithoutSalesContentChannelsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -34219,6 +34477,7 @@ export type SpaceUncheckedCreateWithoutSalesContentChannelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -34363,6 +34622,7 @@ export type SpaceUpdateWithoutSalesContentChannelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -34491,6 +34751,7 @@ export type SpaceUncheckedUpdateWithoutSalesContentChannelsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -34619,6 +34880,7 @@ export type SpaceCreateWithoutContentsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -34747,6 +35009,7 @@ export type SpaceUncheckedCreateWithoutContentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -34891,6 +35154,7 @@ export type SpaceUpdateWithoutContentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -35019,6 +35283,7 @@ export type SpaceUncheckedUpdateWithoutContentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -35147,6 +35412,7 @@ export type SpaceCreateWithoutContentDeploymentsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -35275,6 +35541,7 @@ export type SpaceUncheckedCreateWithoutContentDeploymentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -35419,6 +35686,7 @@ export type SpaceUpdateWithoutContentDeploymentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -35547,6 +35815,7 @@ export type SpaceUncheckedUpdateWithoutContentDeploymentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -35675,6 +35944,7 @@ export type SpaceCreateWithoutContentClickEventsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -35803,6 +36073,7 @@ export type SpaceUncheckedCreateWithoutContentClickEventsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -35947,6 +36218,7 @@ export type SpaceUpdateWithoutContentClickEventsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -36075,6 +36347,7 @@ export type SpaceUncheckedUpdateWithoutContentClickEventsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -36203,6 +36476,7 @@ export type SpaceCreateWithoutChannelCredentialsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -36331,6 +36605,7 @@ export type SpaceUncheckedCreateWithoutChannelCredentialsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -36475,6 +36750,7 @@ export type SpaceUpdateWithoutChannelCredentialsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -36603,6 +36879,7 @@ export type SpaceUncheckedUpdateWithoutChannelCredentialsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -36731,6 +37008,7 @@ export type SpaceCreateWithoutDeploymentMetricsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -36859,6 +37137,7 @@ export type SpaceUncheckedCreateWithoutDeploymentMetricsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -37003,6 +37282,7 @@ export type SpaceUpdateWithoutDeploymentMetricsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -37131,6 +37411,7 @@ export type SpaceUncheckedUpdateWithoutDeploymentMetricsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -37259,6 +37540,7 @@ export type SpaceCreateWithoutSalesContentJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -37387,6 +37669,7 @@ export type SpaceUncheckedCreateWithoutSalesContentJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -37531,6 +37814,7 @@ export type SpaceUpdateWithoutSalesContentJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -37659,6 +37943,7 @@ export type SpaceUncheckedUpdateWithoutSalesContentJobsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -37787,6 +38072,7 @@ export type SpaceCreateWithoutContentVersionsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -37915,6 +38201,7 @@ export type SpaceUncheckedCreateWithoutContentVersionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -38059,6 +38346,7 @@ export type SpaceUpdateWithoutContentVersionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -38187,6 +38475,7 @@ export type SpaceUncheckedUpdateWithoutContentVersionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -38315,6 +38604,7 @@ export type SpaceCreateWithoutContentAssetsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -38443,6 +38733,7 @@ export type SpaceUncheckedCreateWithoutContentAssetsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -38587,6 +38878,7 @@ export type SpaceUpdateWithoutContentAssetsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -38715,6 +39007,7 @@ export type SpaceUncheckedUpdateWithoutContentAssetsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -38843,6 +39136,7 @@ export type SpaceCreateWithoutIdeationsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -38971,6 +39265,7 @@ export type SpaceUncheckedCreateWithoutIdeationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -39115,6 +39410,7 @@ export type SpaceUpdateWithoutIdeationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -39243,6 +39539,7 @@ export type SpaceUncheckedUpdateWithoutIdeationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -39371,6 +39668,7 @@ export type SpaceCreateWithoutImprovementRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -39499,6 +39797,7 @@ export type SpaceUncheckedCreateWithoutImprovementRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -39643,6 +39942,7 @@ export type SpaceUpdateWithoutImprovementRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -39771,6 +40071,7 @@ export type SpaceUncheckedUpdateWithoutImprovementRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -39899,6 +40200,7 @@ export type SpaceCreateWithoutReorderPlansInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -40027,6 +40329,7 @@ export type SpaceUncheckedCreateWithoutReorderPlansInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -40171,6 +40474,7 @@ export type SpaceUpdateWithoutReorderPlansInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -40299,6 +40603,7 @@ export type SpaceUncheckedUpdateWithoutReorderPlansInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -40427,6 +40732,7 @@ export type SpaceCreateWithoutFinAccountsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -40555,6 +40861,7 @@ export type SpaceUncheckedCreateWithoutFinAccountsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -40699,6 +41006,7 @@ export type SpaceUpdateWithoutFinAccountsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -40827,6 +41135,7 @@ export type SpaceUncheckedUpdateWithoutFinAccountsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -40955,6 +41264,7 @@ export type SpaceCreateWithoutFinLiabilitiesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -41083,6 +41393,7 @@ export type SpaceUncheckedCreateWithoutFinLiabilitiesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -41227,6 +41538,7 @@ export type SpaceUpdateWithoutFinLiabilitiesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -41355,6 +41667,7 @@ export type SpaceUncheckedUpdateWithoutFinLiabilitiesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -41483,6 +41796,7 @@ export type SpaceCreateWithoutFinCategoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -41611,6 +41925,7 @@ export type SpaceUncheckedCreateWithoutFinCategoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -41755,6 +42070,7 @@ export type SpaceUpdateWithoutFinCategoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -41883,6 +42199,7 @@ export type SpaceUncheckedUpdateWithoutFinCategoriesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -42011,6 +42328,7 @@ export type SpaceCreateWithoutFinClassRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -42139,6 +42457,7 @@ export type SpaceUncheckedCreateWithoutFinClassRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -42283,6 +42602,7 @@ export type SpaceUpdateWithoutFinClassRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -42411,6 +42731,7 @@ export type SpaceUncheckedUpdateWithoutFinClassRulesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -42539,6 +42860,7 @@ export type SpaceCreateWithoutFinMappingPresetsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -42667,6 +42989,7 @@ export type SpaceUncheckedCreateWithoutFinMappingPresetsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -42811,6 +43134,7 @@ export type SpaceUpdateWithoutFinMappingPresetsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -42939,6 +43263,7 @@ export type SpaceUncheckedUpdateWithoutFinMappingPresetsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -43067,6 +43392,7 @@ export type SpaceCreateWithoutFinImportsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -43195,6 +43521,7 @@ export type SpaceUncheckedCreateWithoutFinImportsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -43339,6 +43666,7 @@ export type SpaceUpdateWithoutFinImportsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -43467,6 +43795,7 @@ export type SpaceUncheckedUpdateWithoutFinImportsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -43595,6 +43924,7 @@ export type SpaceCreateWithoutFinStagedRowsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -43723,6 +44053,7 @@ export type SpaceUncheckedCreateWithoutFinStagedRowsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -43867,6 +44198,7 @@ export type SpaceUpdateWithoutFinStagedRowsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -43995,6 +44327,7 @@ export type SpaceUncheckedUpdateWithoutFinStagedRowsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -44123,6 +44456,7 @@ export type SpaceCreateWithoutFinTransactionsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -44251,6 +44585,7 @@ export type SpaceUncheckedCreateWithoutFinTransactionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -44395,6 +44730,7 @@ export type SpaceUpdateWithoutFinTransactionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -44523,6 +44859,7 @@ export type SpaceUncheckedUpdateWithoutFinTransactionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -44651,6 +44988,7 @@ export type SpaceCreateWithoutFinBalanceSnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -44779,6 +45117,7 @@ export type SpaceUncheckedCreateWithoutFinBalanceSnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -44923,6 +45262,7 @@ export type SpaceUpdateWithoutFinBalanceSnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -45051,6 +45391,7 @@ export type SpaceUncheckedUpdateWithoutFinBalanceSnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -45179,6 +45520,7 @@ export type SpaceCreateWithoutFinLiabilitySnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -45307,6 +45649,7 @@ export type SpaceUncheckedCreateWithoutFinLiabilitySnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -45451,6 +45794,7 @@ export type SpaceUpdateWithoutFinLiabilitySnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -45579,6 +45923,7 @@ export type SpaceUncheckedUpdateWithoutFinLiabilitySnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -45707,6 +46052,7 @@ export type SpaceCreateWithoutHiringStoresInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -45835,6 +46181,7 @@ export type SpaceUncheckedCreateWithoutHiringStoresInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -45979,6 +46326,7 @@ export type SpaceUpdateWithoutHiringStoresInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -46107,6 +46455,7 @@ export type SpaceUncheckedUpdateWithoutHiringStoresInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -46235,6 +46584,7 @@ export type SpaceCreateWithoutHiringPositionsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -46363,6 +46713,7 @@ export type SpaceUncheckedCreateWithoutHiringPositionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -46507,6 +46858,7 @@ export type SpaceUpdateWithoutHiringPositionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -46635,6 +46987,7 @@ export type SpaceUncheckedUpdateWithoutHiringPositionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -46763,6 +47116,7 @@ export type SpaceCreateWithoutHiringPostingsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -46891,6 +47245,7 @@ export type SpaceUncheckedCreateWithoutHiringPostingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -47035,6 +47390,7 @@ export type SpaceUpdateWithoutHiringPostingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -47163,6 +47519,7 @@ export type SpaceUncheckedUpdateWithoutHiringPostingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -47291,6 +47648,7 @@ export type SpaceCreateWithoutHiringPostingPositionsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -47419,6 +47777,7 @@ export type SpaceUncheckedCreateWithoutHiringPostingPositionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -47563,6 +47922,7 @@ export type SpaceUpdateWithoutHiringPostingPositionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -47691,6 +48051,7 @@ export type SpaceUncheckedUpdateWithoutHiringPostingPositionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -47819,6 +48180,7 @@ export type SpaceCreateWithoutHiringContentsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -47947,6 +48309,7 @@ export type SpaceUncheckedCreateWithoutHiringContentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -48091,6 +48454,7 @@ export type SpaceUpdateWithoutHiringContentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -48219,6 +48583,7 @@ export type SpaceUncheckedUpdateWithoutHiringContentsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -48347,6 +48712,7 @@ export type SpaceCreateWithoutHiringDetailTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -48475,6 +48841,7 @@ export type SpaceUncheckedCreateWithoutHiringDetailTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -48619,6 +48986,7 @@ export type SpaceUpdateWithoutHiringDetailTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -48747,6 +49115,7 @@ export type SpaceUncheckedUpdateWithoutHiringDetailTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -48875,6 +49244,7 @@ export type SpaceCreateWithoutHiringApplicationsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -49003,6 +49373,7 @@ export type SpaceUncheckedCreateWithoutHiringApplicationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -49147,6 +49518,7 @@ export type SpaceUpdateWithoutHiringApplicationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -49275,6 +49647,7 @@ export type SpaceUncheckedUpdateWithoutHiringApplicationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -49403,6 +49776,7 @@ export type SpaceCreateWithoutHiringUploadSessionsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -49531,6 +49905,7 @@ export type SpaceUncheckedCreateWithoutHiringUploadSessionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -49675,6 +50050,7 @@ export type SpaceUpdateWithoutHiringUploadSessionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -49803,6 +50179,7 @@ export type SpaceUncheckedUpdateWithoutHiringUploadSessionsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -49931,6 +50308,7 @@ export type SpaceCreateWithoutHiringMigrationRecordsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -50059,6 +50437,7 @@ export type SpaceUncheckedCreateWithoutHiringMigrationRecordsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -50203,6 +50582,7 @@ export type SpaceUpdateWithoutHiringMigrationRecordsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -50331,6 +50711,7 @@ export type SpaceUncheckedUpdateWithoutHiringMigrationRecordsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -50459,6 +50840,7 @@ export type SpaceCreateWithoutHiringBlacklistsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -50587,6 +50969,7 @@ export type SpaceUncheckedCreateWithoutHiringBlacklistsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -50731,6 +51114,7 @@ export type SpaceUpdateWithoutHiringBlacklistsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -50859,6 +51243,7 @@ export type SpaceUncheckedUpdateWithoutHiringBlacklistsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -50987,6 +51372,7 @@ export type SpaceCreateWithoutHiringMessageTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -51115,6 +51501,7 @@ export type SpaceUncheckedCreateWithoutHiringMessageTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -51259,6 +51646,7 @@ export type SpaceUpdateWithoutHiringMessageTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -51387,6 +51775,7 @@ export type SpaceUncheckedUpdateWithoutHiringMessageTemplatesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -51515,6 +51904,7 @@ export type SpaceCreateWithoutHiringMessageSeedInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -51643,6 +52033,7 @@ export type SpaceUncheckedCreateWithoutHiringMessageSeedInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -51787,6 +52178,7 @@ export type SpaceUpdateWithoutHiringMessageSeedInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -51915,6 +52307,7 @@ export type SpaceUncheckedUpdateWithoutHiringMessageSeedInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -52043,6 +52436,7 @@ export type SpaceCreateWithoutDeckAccessPoliciesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -52171,6 +52565,7 @@ export type SpaceUncheckedCreateWithoutDeckAccessPoliciesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -52315,6 +52710,7 @@ export type SpaceUpdateWithoutDeckAccessPoliciesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -52443,6 +52839,7 @@ export type SpaceUncheckedUpdateWithoutDeckAccessPoliciesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -52571,6 +52968,7 @@ export type SpaceCreateWithoutSubscriptionInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -52699,6 +53097,7 @@ export type SpaceUncheckedCreateWithoutSubscriptionInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -52843,6 +53242,7 @@ export type SpaceUpdateWithoutSubscriptionInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -52971,6 +53371,7 @@ export type SpaceUncheckedUpdateWithoutSubscriptionInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -53099,6 +53500,7 @@ export type SpaceCreateWithoutBillingMethodsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -53227,6 +53629,7 @@ export type SpaceUncheckedCreateWithoutBillingMethodsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -53371,6 +53774,7 @@ export type SpaceUpdateWithoutBillingMethodsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -53499,6 +53903,7 @@ export type SpaceUncheckedUpdateWithoutBillingMethodsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -53627,6 +54032,7 @@ export type SpaceCreateWithoutBillingChargesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -53755,6 +54161,7 @@ export type SpaceUncheckedCreateWithoutBillingChargesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -53899,6 +54306,7 @@ export type SpaceUpdateWithoutBillingChargesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -54027,6 +54435,7 @@ export type SpaceUncheckedUpdateWithoutBillingChargesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -54155,6 +54564,7 @@ export type SpaceCreateWithoutWorkerTokensInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -54283,6 +54693,7 @@ export type SpaceUncheckedCreateWithoutWorkerTokensInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -54427,6 +54838,7 @@ export type SpaceUpdateWithoutWorkerTokensInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -54555,6 +54967,7 @@ export type SpaceUncheckedUpdateWithoutWorkerTokensInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -54683,6 +55096,7 @@ export type SpaceCreateWithoutAgentTurnsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -54811,6 +55225,7 @@ export type SpaceUncheckedCreateWithoutAgentTurnsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -54955,6 +55370,7 @@ export type SpaceUpdateWithoutAgentTurnsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -55083,6 +55499,7 @@ export type SpaceUncheckedUpdateWithoutAgentTurnsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -55211,6 +55628,7 @@ export type SpaceCreateWithoutKeywordRankSnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -55339,6 +55757,7 @@ export type SpaceUncheckedCreateWithoutKeywordRankSnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -55483,6 +55902,7 @@ export type SpaceUpdateWithoutKeywordRankSnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -55611,6 +56031,7 @@ export type SpaceUncheckedUpdateWithoutKeywordRankSnapshotsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -55739,6 +56160,7 @@ export type SpaceCreateWithoutScNotionConnectionInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -55867,6 +56289,7 @@ export type SpaceUncheckedCreateWithoutScNotionConnectionInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -56011,6 +56434,7 @@ export type SpaceUpdateWithoutScNotionConnectionInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -56139,6 +56563,7 @@ export type SpaceUncheckedUpdateWithoutScNotionConnectionInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -56267,6 +56692,7 @@ export type SpaceCreateWithoutScDriveConnectionInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -56395,6 +56821,7 @@ export type SpaceUncheckedCreateWithoutScDriveConnectionInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -56539,6 +56966,7 @@ export type SpaceUpdateWithoutScDriveConnectionInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -56667,6 +57095,7 @@ export type SpaceUncheckedUpdateWithoutScDriveConnectionInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -56795,6 +57224,7 @@ export type SpaceCreateWithoutScSourcesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -56923,6 +57353,7 @@ export type SpaceUncheckedCreateWithoutScSourcesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -57067,6 +57498,7 @@ export type SpaceUpdateWithoutScSourcesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -57195,6 +57627,7 @@ export type SpaceUncheckedUpdateWithoutScSourcesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -57323,6 +57756,7 @@ export type SpaceCreateWithoutScMediaInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -57451,6 +57885,7 @@ export type SpaceUncheckedCreateWithoutScMediaInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -57595,6 +58030,7 @@ export type SpaceUpdateWithoutScMediaInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -57723,6 +58159,7 @@ export type SpaceUncheckedUpdateWithoutScMediaInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -57851,6 +58288,7 @@ export type SpaceCreateWithoutScPublishRequestsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -57979,6 +58417,7 @@ export type SpaceUncheckedCreateWithoutScPublishRequestsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -58123,6 +58562,7 @@ export type SpaceUpdateWithoutScPublishRequestsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -58251,6 +58691,7 @@ export type SpaceUncheckedUpdateWithoutScPublishRequestsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -58379,6 +58820,7 @@ export type SpaceCreateWithoutScMediaCopiesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -58507,6 +58949,7 @@ export type SpaceUncheckedCreateWithoutScMediaCopiesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -58651,6 +59094,7 @@ export type SpaceUpdateWithoutScMediaCopiesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -58779,6 +59223,7 @@ export type SpaceUncheckedUpdateWithoutScMediaCopiesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -58906,6 +59351,7 @@ export type SpaceCreateWithoutPipelineOperationsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -59034,6 +59480,7 @@ export type SpaceUncheckedCreateWithoutPipelineOperationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -59178,6 +59625,7 @@ export type SpaceUpdateWithoutPipelineOperationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -59306,6 +59754,7 @@ export type SpaceUncheckedUpdateWithoutPipelineOperationsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -59435,6 +59884,7 @@ export type SpaceCreateWithoutCompanyProfileInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -59563,6 +60013,7 @@ export type SpaceUncheckedCreateWithoutCompanyProfileInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -59707,6 +60158,7 @@ export type SpaceUpdateWithoutCompanyProfileInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -59835,6 +60287,7 @@ export type SpaceUncheckedUpdateWithoutCompanyProfileInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -59962,6 +60415,7 @@ export type SpaceCreateWithoutFeedbacksInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -60090,6 +60544,7 @@ export type SpaceUncheckedCreateWithoutFeedbacksInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -60234,6 +60689,7 @@ export type SpaceUpdateWithoutFeedbacksInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -60362,6 +60818,7 @@ export type SpaceUncheckedUpdateWithoutFeedbacksInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -60490,6 +60947,7 @@ export type SpaceCreateWithoutInquiryFormsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -60618,6 +61076,7 @@ export type SpaceUncheckedCreateWithoutInquiryFormsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -60762,6 +61221,7 @@ export type SpaceUpdateWithoutInquiryFormsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -60890,6 +61350,7 @@ export type SpaceUncheckedUpdateWithoutInquiryFormsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -61018,6 +61479,7 @@ export type SpaceCreateWithoutInquirySettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -61146,6 +61608,7 @@ export type SpaceUncheckedCreateWithoutInquirySettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -61290,6 +61753,7 @@ export type SpaceUpdateWithoutInquirySettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -61418,6 +61882,7 @@ export type SpaceUncheckedUpdateWithoutInquirySettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -61546,6 +62011,7 @@ export type SpaceCreateWithoutInquiryBrandSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -61674,6 +62140,7 @@ export type SpaceUncheckedCreateWithoutInquiryBrandSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -61818,6 +62285,7 @@ export type SpaceUpdateWithoutInquiryBrandSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -61946,6 +62414,7 @@ export type SpaceUncheckedUpdateWithoutInquiryBrandSettingsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -62074,6 +62543,7 @@ export type SpaceCreateWithoutInquiryFollowupLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -62202,6 +62672,7 @@ export type SpaceUncheckedCreateWithoutInquiryFollowupLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -62346,6 +62817,7 @@ export type SpaceUpdateWithoutInquiryFollowupLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -62474,6 +62946,7 @@ export type SpaceUncheckedUpdateWithoutInquiryFollowupLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -62602,6 +63075,7 @@ export type SpaceCreateWithoutInquiryChatDailyStatsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -62730,6 +63204,7 @@ export type SpaceUncheckedCreateWithoutInquiryChatDailyStatsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -62874,6 +63349,7 @@ export type SpaceUpdateWithoutInquiryChatDailyStatsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -63002,6 +63478,7 @@ export type SpaceUncheckedUpdateWithoutInquiryChatDailyStatsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -63130,6 +63607,7 @@ export type SpaceCreateWithoutInquiryMailboxesInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -63258,6 +63736,7 @@ export type SpaceUncheckedCreateWithoutInquiryMailboxesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -63402,6 +63881,7 @@ export type SpaceUpdateWithoutInquiryMailboxesInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -63530,6 +64010,7 @@ export type SpaceUncheckedUpdateWithoutInquiryMailboxesInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -63658,6 +64139,7 @@ export type SpaceCreateWithoutInquiryConversationsInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -63786,6 +64268,7 @@ export type SpaceUncheckedCreateWithoutInquiryConversationsInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -63930,6 +64413,7 @@ export type SpaceUpdateWithoutInquiryConversationsInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -64058,6 +64542,7 @@ export type SpaceUncheckedUpdateWithoutInquiryConversationsInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -64186,6 +64671,7 @@ export type SpaceCreateWithoutInquiryKnowledgeItemsInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -64314,6 +64800,7 @@ export type SpaceUncheckedCreateWithoutInquiryKnowledgeItemsInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -64458,6 +64945,7 @@ export type SpaceUpdateWithoutInquiryKnowledgeItemsInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -64586,6 +65074,7 @@ export type SpaceUncheckedUpdateWithoutInquiryKnowledgeItemsInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -64714,6 +65203,7 @@ export type SpaceCreateWithoutInquirySlackTombstonesInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -64842,6 +65332,7 @@ export type SpaceUncheckedCreateWithoutInquirySlackTombstonesInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -64986,6 +65477,7 @@ export type SpaceUpdateWithoutInquirySlackTombstonesInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -65114,6 +65606,7 @@ export type SpaceUncheckedUpdateWithoutInquirySlackTombstonesInput = {
   inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -65242,6 +65735,7 @@ export type SpaceCreateWithoutTrialNoticeLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -65370,6 +65864,7 @@ export type SpaceUncheckedCreateWithoutTrialNoticeLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -65514,6 +66009,7 @@ export type SpaceUpdateWithoutTrialNoticeLogsInput = {
   inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
   inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
   inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -65633,6 +66129,539 @@ export type SpaceUncheckedUpdateWithoutTrialNoticeLogsInput = {
   deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
   pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUncheckedUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUncheckedUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUncheckedUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUncheckedUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUncheckedUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUncheckedUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUncheckedUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUncheckedUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUncheckedUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUncheckedUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUncheckedUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUncheckedUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUncheckedUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
+  companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
+  agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUncheckedUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceCreateWithoutInquiryReplyDeliveriesInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
+  companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
+  agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceUncheckedCreateWithoutInquiryReplyDeliveriesInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationUncheckedCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchUncheckedCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderUncheckedCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingUncheckedCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductUncheckedCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventUncheckedCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaUncheckedCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationUncheckedCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentUncheckedCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetUncheckedCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceUncheckedCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaUncheckedCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionUncheckedCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryUncheckedCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleUncheckedCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportUncheckedCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionUncheckedCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentUncheckedCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
+  companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
+  agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeUncheckedCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceCreateOrConnectWithoutInquiryReplyDeliveriesInput = {
+  where: Prisma.SpaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutInquiryReplyDeliveriesInput, Prisma.SpaceUncheckedCreateWithoutInquiryReplyDeliveriesInput>
+}
+
+export type SpaceUpsertWithoutInquiryReplyDeliveriesInput = {
+  update: Prisma.XOR<Prisma.SpaceUpdateWithoutInquiryReplyDeliveriesInput, Prisma.SpaceUncheckedUpdateWithoutInquiryReplyDeliveriesInput>
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutInquiryReplyDeliveriesInput, Prisma.SpaceUncheckedCreateWithoutInquiryReplyDeliveriesInput>
+  where?: Prisma.SpaceWhereInput
+}
+
+export type SpaceUpdateToOneWithWhereWithoutInquiryReplyDeliveriesInput = {
+  where?: Prisma.SpaceWhereInput
+  data: Prisma.XOR<Prisma.SpaceUpdateWithoutInquiryReplyDeliveriesInput, Prisma.SpaceUncheckedUpdateWithoutInquiryReplyDeliveriesInput>
+}
+
+export type SpaceUpdateWithoutInquiryReplyDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
+  companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
+  agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceUncheckedUpdateWithoutInquiryReplyDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUncheckedUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUncheckedUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
   inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
   inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
   inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
@@ -65768,6 +66797,7 @@ export type SpaceCountOutputType = {
   inquiryConversations: number
   inquiryKnowledgeItems: number
   inquirySlackTombstones: number
+  inquiryReplyDeliveries: number
   invProducts: number
   invLocations: number
   invMovements: number
@@ -65877,6 +66907,7 @@ export type SpaceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   inquiryConversations?: boolean | SpaceCountOutputTypeCountInquiryConversationsArgs
   inquiryKnowledgeItems?: boolean | SpaceCountOutputTypeCountInquiryKnowledgeItemsArgs
   inquirySlackTombstones?: boolean | SpaceCountOutputTypeCountInquirySlackTombstonesArgs
+  inquiryReplyDeliveries?: boolean | SpaceCountOutputTypeCountInquiryReplyDeliveriesArgs
   invProducts?: boolean | SpaceCountOutputTypeCountInvProductsArgs
   invLocations?: boolean | SpaceCountOutputTypeCountInvLocationsArgs
   invMovements?: boolean | SpaceCountOutputTypeCountInvMovementsArgs
@@ -66077,6 +67108,13 @@ export type SpaceCountOutputTypeCountInquiryKnowledgeItemsArgs<ExtArgs extends r
  */
 export type SpaceCountOutputTypeCountInquirySlackTombstonesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InquirySlackTombstoneWhereInput
+}
+
+/**
+ * SpaceCountOutputType without action
+ */
+export type SpaceCountOutputTypeCountInquiryReplyDeliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InquiryReplyDeliveryWhereInput
 }
 
 /**
@@ -66747,6 +67785,7 @@ export type SpaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   inquiryConversations?: boolean | Prisma.Space$inquiryConversationsArgs<ExtArgs>
   inquiryKnowledgeItems?: boolean | Prisma.Space$inquiryKnowledgeItemsArgs<ExtArgs>
   inquirySlackTombstones?: boolean | Prisma.Space$inquirySlackTombstonesArgs<ExtArgs>
+  inquiryReplyDeliveries?: boolean | Prisma.Space$inquiryReplyDeliveriesArgs<ExtArgs>
   workspace?: boolean | Prisma.Space$workspaceArgs<ExtArgs>
   invProducts?: boolean | Prisma.Space$invProductsArgs<ExtArgs>
   invLocations?: boolean | Prisma.Space$invLocationsArgs<ExtArgs>
@@ -66901,6 +67940,7 @@ export type SpaceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   inquiryConversations?: boolean | Prisma.Space$inquiryConversationsArgs<ExtArgs>
   inquiryKnowledgeItems?: boolean | Prisma.Space$inquiryKnowledgeItemsArgs<ExtArgs>
   inquirySlackTombstones?: boolean | Prisma.Space$inquirySlackTombstonesArgs<ExtArgs>
+  inquiryReplyDeliveries?: boolean | Prisma.Space$inquiryReplyDeliveriesArgs<ExtArgs>
   workspace?: boolean | Prisma.Space$workspaceArgs<ExtArgs>
   invProducts?: boolean | Prisma.Space$invProductsArgs<ExtArgs>
   invLocations?: boolean | Prisma.Space$invLocationsArgs<ExtArgs>
@@ -67028,6 +68068,7 @@ export type $SpacePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     inquiryConversations: Prisma.$InquiryConversationPayload<ExtArgs>[]
     inquiryKnowledgeItems: Prisma.$InquiryKnowledgeItemPayload<ExtArgs>[]
     inquirySlackTombstones: Prisma.$InquirySlackTombstonePayload<ExtArgs>[]
+    inquiryReplyDeliveries: Prisma.$InquiryReplyDeliveryPayload<ExtArgs>[]
     workspace: Prisma.$WorkspacePayload<ExtArgs> | null
     invProducts: Prisma.$InvProductPayload<ExtArgs>[]
     invLocations: Prisma.$InvStorageLocationPayload<ExtArgs>[]
@@ -67550,6 +68591,7 @@ export interface Prisma__SpaceClient<T, Null = never, ExtArgs extends runtime.Ty
   inquiryConversations<T extends Prisma.Space$inquiryConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquiryConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inquiryKnowledgeItems<T extends Prisma.Space$inquiryKnowledgeItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquiryKnowledgeItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryKnowledgeItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inquirySlackTombstones<T extends Prisma.Space$inquirySlackTombstonesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquirySlackTombstonesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquirySlackTombstonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inquiryReplyDeliveries<T extends Prisma.Space$inquiryReplyDeliveriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$inquiryReplyDeliveriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryReplyDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workspace<T extends Prisma.Space$workspaceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$workspaceArgs<ExtArgs>>): Prisma.Prisma__WorkspaceClient<runtime.Types.Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   invProducts<T extends Prisma.Space$invProductsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$invProductsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invLocations<T extends Prisma.Space$invLocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$invLocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvStorageLocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -68430,6 +69472,30 @@ export type Space$inquirySlackTombstonesArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.InquirySlackTombstoneScalarFieldEnum | Prisma.InquirySlackTombstoneScalarFieldEnum[]
+}
+
+/**
+ * Space.inquiryReplyDeliveries
+ */
+export type Space$inquiryReplyDeliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryReplyDelivery
+   */
+  select?: Prisma.InquiryReplyDeliverySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryReplyDelivery
+   */
+  omit?: Prisma.InquiryReplyDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryReplyDeliveryInclude<ExtArgs> | null
+  where?: Prisma.InquiryReplyDeliveryWhereInput
+  orderBy?: Prisma.InquiryReplyDeliveryOrderByWithRelationInput | Prisma.InquiryReplyDeliveryOrderByWithRelationInput[]
+  cursor?: Prisma.InquiryReplyDeliveryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InquiryReplyDeliveryScalarFieldEnum | Prisma.InquiryReplyDeliveryScalarFieldEnum[]
 }
 
 /**
