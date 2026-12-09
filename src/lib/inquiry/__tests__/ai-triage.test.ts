@@ -305,6 +305,28 @@ describe('triageConversation', () => {
     expect(propose).not.toHaveBeenCalled()
   })
 
+  it('브랜드 서명이 비어 있으면 공통 서명을 붙인다(칸 단위 대체)', async () => {
+    setup()
+    p.inquiryBrandSetting.findMany.mockResolvedValue([
+      { brandId: null, replyTemplateMd: '', signatureMd: '-공통서명-' },
+      { brandId: 'b1', replyTemplateMd: '템플릿', signatureMd: '  ' },
+    ])
+    generate.mockResolvedValue({
+      result: {
+        content: JSON.stringify({
+          category: 'zzz',
+          summary: 's',
+          draftReply: '답변입니다',
+          missingInfo: [],
+          confidence: 0.9,
+        }),
+      },
+    })
+    await triageConversation('c1')
+    const data = p.inquiryMessage.create.mock.calls[0][0].data
+    expect(data.bodyText).toBe('답변입니다\n\n-공통서명-')
+  })
+
   it('성공: 초안 메시지·action 제안, INBOUND aiMeta 미변경, 수치 경고 병합', async () => {
     setup()
     generate.mockResolvedValue({

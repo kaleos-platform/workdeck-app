@@ -12,7 +12,12 @@ import {
 import { maskEmail } from '@/lib/inquiry/notify'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
 import { getInquirySettings } from '@/lib/inquiry/categories'
-import { resolveReplyMailboxId } from '@/lib/inquiry/brand-setting'
+import {
+  loadReplyMailContext,
+  replyMailContextHash,
+  resolveReplyMailboxId,
+} from '@/lib/inquiry/brand-setting'
+import type { ReplyMailContext } from '@/lib/inquiry/reply-mail'
 import { escapeMrkdwn } from '@/lib/slack/mrkdwn'
 
 // 문의 답장 발송 — 항상 사람 승인(external), 본문·연락처는 params 에 넣지 않고 해시로만 묶는다.
@@ -28,6 +33,11 @@ export const inquiryReplyParams = z
     // 발신 메일함 — 생성 시 서버가 결정해 묶는다(없으면 null → 실행 시 요청 전 실패)
     // 단계 2 에서 만든 승인 요청엔 없다 — 없으면 null 로 보고 실행은 "발신 메일함 미연결"로 안전하게 실패한다
     mailboxId: z.string().min(1).nullable().optional(),
+    // 메일 머리·하단(로고·연락처·링크·안내 문구) 컨텍스트 해시 — 없으면(구버전 승인) 텍스트만 보낸다
+    mailSha256: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional(),
   })
   .strict()
 export type InquiryReplyParams = z.infer<typeof inquiryReplyParams>
@@ -38,12 +48,14 @@ const BLOCKED_STATUS = ['SPAM_SUSPECTED', 'REPLIED', 'RESOLVED_NO_REPLY']
  * 메시지·대화를 다시 읽어 params 와 대조한다. 어긋나면 throw(발송·생성 없음).
  * opts.actionId 는 execute 시점에만 있다 — 이때는 초안이 이 action 에 연결돼 있는지도 본다
  * (생성 시점엔 action 이 아직 없어 연결 전이다).
+ * mailSha256 이 묶여 있으면 메일 컨텍스트를 다시 만들어 해시를 비교하고, 검증된 그 컨텍스트를 돌려준다
+ * (발송은 다시 읽지 않고 이 값을 쓴다). 없으면 undefined.
  */
 async function assertDraftMatches(
   spaceId: string,
   params: InquiryReplyParams,
   opts: { actionId?: string } = {}
-) {
+): Promise<ReplyMailContext | undefined> {
   const msg = await prisma.inquiryMessage.findFirst({
     where: {
       id: params.messageId,
@@ -97,6 +109,13 @@ async function assertDraftMatches(
     if (resolved !== (params.mailboxId ?? null))
       throw new ToolUserError('발신 메일함이 응대 설정과 일치하지 않습니다')
   }
+  if (!params.mailSha256) return undefined
+  const mail = await loadReplyMailContext(spaceId, conv.brandId)
+  if (replyMailContextHash(mail) !== params.mailSha256)
+    throw new ToolUserError(
+      '메일 머리·하단 설정이 승인 요청 이후 바뀌었습니다. 다시 승인 요청해 주세요'
+    )
+  return mail
 }
 
 // ── Slack 승인 알림 본문 ─────────────────────────────────────────────
@@ -212,7 +231,7 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
   const actionId = ctx.actionId
   if (!actionId) throw new Error('actionId 없음')
   // ① 메시지 다시 읽어 해시·수신자·웹 확인 판정 대조 — 다르면 발송 없음
-  await assertDraftMatches(ctx.spaceId, params, { actionId })
+  const mail = await assertDraftMatches(ctx.spaceId, params, { actionId })
 
   // ② 대화 단위 발송 게이트 — 같은 응대 주기에 한 action 만 통과
   const now = new Date()
@@ -239,6 +258,8 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
       messageId: params.messageId,
       actionId,
       mailboxId: params.mailboxId ?? null,
+      bodySha256: params.bodySha256,
+      ...(mail ? { mail } : {}),
     })
     // 성공 기록 — 한 트랜잭션에서 대화 조건부 갱신이 1건일 때만 메시지를 OUTBOUND_SENT 로 바꾼다.
     // 0건이면(sweep 이 UNKNOWN 으로 바꾼 뒤 이미 복구 처리됨) 메시지는 건드리지 않고 접수 id 만 aiMeta 에 남긴다.
@@ -254,25 +275,29 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
         },
         data: { sendState: 'SENT', status: 'REPLIED', repliedAt: done, lastHandledAt: done },
       })
-      if (gateRow.count === 1) {
-        await tx.inquiryMessage.update({
-          where: { id: params.messageId },
-          data: { direction: 'OUTBOUND_SENT', sentMessageId: sent.sentMessageId },
-        })
-        return
-      }
       const cur = await tx.inquiryMessage.findUnique({
         where: { id: params.messageId },
         select: { aiMeta: true },
       })
+      // 실제로 나간 메일 모양(머리·하단) 스냅샷 — 본문은 bodyText 에 있어 그때의 html 을 다시 그릴 수 있다
+      const meta = {
+        ...((cur?.aiMeta as Record<string, unknown> | null) ?? {}),
+        ...(mail ? { sentMail: { v: 1, ...mail } } : {}),
+      }
+      if (gateRow.count === 1) {
+        await tx.inquiryMessage.update({
+          where: { id: params.messageId },
+          data: {
+            direction: 'OUTBOUND_SENT',
+            sentMessageId: sent.sentMessageId,
+            ...(mail ? { aiMeta: meta } : {}),
+          },
+        })
+        return
+      }
       await tx.inquiryMessage.update({
         where: { id: params.messageId },
-        data: {
-          aiMeta: {
-            ...((cur?.aiMeta as Record<string, unknown> | null) ?? {}),
-            lateSentMessageId: sent.sentMessageId,
-          },
-        },
+        data: { aiMeta: { ...meta, lateSentMessageId: sent.sentMessageId } },
       })
     })
     return { conversationId: params.conversationId, messageId: params.messageId }
@@ -309,7 +334,9 @@ const inquiryReplySend: ActionDefinition<InquiryReplyParams> = {
   reviewUrl: (p) => `/d/inquiry/c/${p.conversationId}`,
   requiresWebReview: (p) => p.requiresWebReview,
   slackDetailBlocks: inquirySlackDetail,
-  validateCreate: (ctx, params) => assertDraftMatches(ctx.spaceId, params),
+  validateCreate: async (ctx, params) => {
+    await assertDraftMatches(ctx.spaceId, params)
+  },
   execute: executeReply,
 }
 

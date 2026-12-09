@@ -6,7 +6,11 @@ import { prisma } from '@/lib/prisma'
 import { ToolUserError } from '@/lib/agent/tools/errors'
 import { createPendingAction } from '@/lib/agent/actions/create'
 import type { PendingActionDraft, PendingActionResult } from '@/lib/agent/actions/types'
-import { resolveReplyMailboxId } from '@/lib/inquiry/brand-setting'
+import {
+  loadReplyMailContext,
+  replyMailContextHash,
+  resolveReplyMailboxId,
+} from '@/lib/inquiry/brand-setting'
 import {
   REPLY_SUMMARY,
   computeRequiresWebReview,
@@ -52,6 +56,8 @@ export async function proposeInquiryReply(input: {
 
   // 발신 메일함은 생성 시 서버가 결정해 params 에 묶는다(브랜드 → 공통). 실행은 이 값만 쓴다.
   const mailboxId = await resolveReplyMailboxId(input.spaceId, conv.brandId)
+  // 메일 머리·하단(로고·연락처·링크·안내 문구)도 생성 시점 값으로 묶는다 — 실행 때 달라졌으면 재승인
+  const mailSha256 = replyMailContextHash(await loadReplyMailContext(input.spaceId, conv.brandId))
 
   const result = await createPendingAction({
     spaceId: input.spaceId,
@@ -64,6 +70,7 @@ export async function proposeInquiryReply(input: {
       recipientHash: conv.contactEmailHash,
       requiresWebReview: computeRequiresWebReview(msg.bodyText, missingInfoOf(msg.aiMeta)),
       mailboxId,
+      mailSha256,
     },
     summary: REPLY_SUMMARY(conv.brand?.name ?? null),
     source: input.source,
