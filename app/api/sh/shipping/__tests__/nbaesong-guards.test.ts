@@ -27,7 +27,11 @@ jest.mock('@/lib/prisma', () => ({
   },
 }))
 jest.mock('@/lib/sh/batch-delete', () => ({ deleteBatchWithMovements: jest.fn() }))
-jest.mock('@/lib/sh/batch-outbound', () => ({ applyBatchOutboundForBatch: jest.fn() }))
+jest.mock('@/lib/sh/batch-outbound', () => ({
+  applyBatchOutboundForBatch: jest.fn(),
+  DELETED_OPTION_MATCH_MESSAGE:
+    jest.requireActual('@/lib/sh/batch-outbound').DELETED_OPTION_MATCH_MESSAGE,
+}))
 jest.mock('@/lib/naver-commerce/nbaesong-sync', () => ({
   recomputeNbaesongOutbound: jest.fn().mockResolvedValue({}),
 }))
@@ -244,7 +248,7 @@ describe('N배송 매칭', () => {
       id: 'l1',
       searchName: 's',
       displayName: 'd',
-      items: [{ optionId: 'opt-2', quantity: 1 }],
+      items: [{ optionId: 'opt-2', quantity: 1, option: { deletedAt: null } }],
     })
     await matchPatch(req({ mode: 'listing', listingId: 'l1' }), c)
     expect(bcNames()).toEqual(['bc:ns7'])
@@ -347,6 +351,118 @@ describe('N배송 매칭', () => {
     const res = await matchPatch(req({ mode: 'clear' }), c)
     expect(res.status).toBe(400)
     expect((await res.json()).error).toBe('N배송 자동 수집 주문은 매칭 해제할 수 없습니다')
+  })
+})
+
+describe('삭제된 옵션 차단', () => {
+  const manualItem = {
+    id: 'i',
+    name: '상품',
+    quantity: 1,
+    skuMappings: null,
+    order: {
+      id: 'o',
+      spaceId: 'space-1',
+      channelId: 'ch-1',
+      orderDate: new Date('2026-12-01T00:00:00.000Z'),
+      batch: { source: 'MANUAL' },
+      channel: { externalSource: null },
+    },
+  }
+  const c = ctx({ orderId: 'o', itemId: 'i' })
+
+  test('option 매칭 — 삭제 옵션은 조회에서 제외 → 400', async () => {
+    db.delOrderItem.findFirst.mockResolvedValue(manualItem)
+    db.invProductOption.findFirst.mockResolvedValue(null)
+    const res = await matchPatch(req({ mode: 'option', optionId: 'gone' }), c)
+    expect(res.status).toBe(400)
+    expect(db.invProductOption.findFirst.mock.calls[0][0].where).toEqual(
+      expect.objectContaining({ id: 'gone', deletedAt: null })
+    )
+    expect(db.$transaction).not.toHaveBeenCalled()
+  })
+
+  test('manual 매칭 — 삭제 옵션 포함 → 400', async () => {
+    db.delOrderItem.findFirst.mockResolvedValue(manualItem)
+    db.invProductOption.findMany = jest.fn().mockResolvedValue([])
+    const res = await matchPatch(
+      req({ mode: 'manual', fulfillments: [{ optionId: 'gone', quantity: 1 }] }),
+      c
+    )
+    expect(res.status).toBe(400)
+    expect(db.invProductOption.findMany.mock.calls[0][0].where).toEqual(
+      expect.objectContaining({ deletedAt: null })
+    )
+    expect(db.$transaction).not.toHaveBeenCalled()
+  })
+
+  test('barcode 매칭 — 옵션 조회에 deletedAt: null', async () => {
+    db.delOrderItem.findFirst.mockResolvedValue({
+      ...manualItem,
+      skuMappings: [{ nsBarcode: 'NSA', pickingQuantityPerOrder: 1 }],
+      order: { ...manualItem.order, batch: { source: 'NAVER_API' } },
+    })
+    db.invProductOption.findMany = jest.fn().mockResolvedValue([])
+    const res = await matchPatch(
+      req({ barcodeOptions: [{ nsBarcode: 'NSA', optionId: 'gone' }] }),
+      c
+    )
+    expect(res.status).toBe(400)
+    expect(db.invProductOption.findMany.mock.calls[0][0].where).toEqual(
+      expect.objectContaining({ deletedAt: null })
+    )
+  })
+
+  test('listing 매칭 — 구성에 삭제 옵션 → 400, 저장 없음', async () => {
+    db.delOrderItem.findFirst.mockResolvedValue(manualItem)
+    db.productListing.findFirst.mockResolvedValue({
+      id: 'l1',
+      searchName: 's',
+      displayName: 'd',
+      items: [
+        { optionId: 'a', quantity: 1, option: { deletedAt: null } },
+        { optionId: 'gone', quantity: 1, option: { deletedAt: new Date() } },
+      ],
+    })
+    const res = await matchPatch(req({ mode: 'listing', listingId: 'l1' }), c)
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toContain('삭제된 옵션')
+    expect(db.$transaction).not.toHaveBeenCalled()
+  })
+
+  test('묶음 완료 — 채널 재고 차감 대상에 삭제 옵션 → 400, 차감 없음', async () => {
+    db.delBatch.findUnique.mockResolvedValue({
+      spaceId: 'space-1',
+      status: 'DRAFT',
+      source: 'MANUAL',
+    })
+    db.delBatch.update = jest.fn().mockResolvedValue({ id: 'b' })
+    db.delOrderItem.findMany = jest.fn().mockResolvedValue([
+      {
+        id: 'good',
+        listingId: 'l-good',
+        quantity: 2,
+        option: null,
+        fulfillments: [{ option: { deletedAt: null } }],
+        listing: { items: [] },
+      },
+      {
+        id: 'bad',
+        listingId: 'l-bad',
+        quantity: 1,
+        option: null,
+        fulfillments: [],
+        listing: { items: [{ option: { deletedAt: new Date() } }] },
+      },
+    ])
+    db.channelStockMovement = { findMany: jest.fn().mockResolvedValue([]), createMany: jest.fn() }
+    db.productListing.findMany = jest.fn().mockResolvedValue([{ id: 'l-good' }, { id: 'l-bad' }])
+    db.productListing.update = jest.fn()
+    const res = await batchPatch(req({ status: 'COMPLETED' }), ctx({ batchId: 'b' }))
+    expect(res.status).toBe(400)
+    expect((await res.json()).error).toContain('삭제된 옵션이 매칭된 주문')
+    expect(db.channelStockMovement.createMany).not.toHaveBeenCalled()
+    expect(db.productListing.update).not.toHaveBeenCalled()
   })
 })
 

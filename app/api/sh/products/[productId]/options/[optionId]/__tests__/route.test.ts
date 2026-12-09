@@ -15,7 +15,7 @@ const none = () => ({ findFirst: jest.fn().mockResolvedValue(null) })
 const mockPrisma = {
   invProduct: { findFirst: jest.fn() },
   invProductOption: { findFirst: jest.fn() },
-  invStockLevel: { aggregate: jest.fn() },
+  invStockLevel: { findMany: jest.fn() },
   productionRunItem: none(),
   pricingScenarioItem: none(),
   productListingItem: none(),
@@ -50,7 +50,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockPrisma.invProduct.findFirst.mockResolvedValue({ id: 'p-1' })
   mockPrisma.invProductOption.findFirst.mockResolvedValue({ id: 'opt-1' })
-  mockPrisma.invStockLevel.aggregate.mockResolvedValue({ _sum: { quantity: -21 } })
+  mockPrisma.invStockLevel.findMany.mockResolvedValue([{ quantity: -21 }])
   mockPrisma.$transaction.mockImplementation((cb: (t: typeof tx) => unknown) => cb(tx))
   tx.invStockLevel.findMany.mockResolvedValue([{ locationId: 'office' }])
   mockSetStock.mockResolvedValue({ before: -21, after: 0 })
@@ -60,9 +60,26 @@ describe('DELETE option', () => {
   it('재고가 남았는데 플래그 없음 → 409 + remaining, 아무것도 바꾸지 않음', async () => {
     const res = await call()
     expect(res.status).toBe(409)
-    expect(await res.json()).toEqual(expect.objectContaining({ remaining: -21 }))
+    expect(await res.json()).toEqual(
+      expect.objectContaining({ remaining: -21, stockedLocations: 1 })
+    )
     expect(mockPrisma.$transaction).not.toHaveBeenCalled()
     expect(tx.invMovement.create).not.toHaveBeenCalled()
+  })
+
+  it('합계 0이지만 보관 장소별 상쇄 재고(+5/-5) → 409 + remaining 0 + stockedLocations', async () => {
+    mockPrisma.invStockLevel.findMany.mockResolvedValue([{ quantity: 5 }, { quantity: -5 }])
+    const res = await call()
+    expect(res.status).toBe(409)
+    const body = await res.json()
+    expect(body.remaining).toBe(0)
+    expect(body.stockedLocations).toBe(2)
+    expect(body.message).toContain('보관 장소별')
+    expect(mockPrisma.invStockLevel.findMany).toHaveBeenCalledWith({
+      where: { optionId: 'opt-1', quantity: { not: 0 } },
+      select: { quantity: true },
+    })
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled()
   })
 
   it('zeroStock=1 → 같은 트랜잭션에서 0으로 조정 기록 후 소프트삭제(기록 보존)', async () => {
@@ -94,7 +111,7 @@ describe('DELETE option', () => {
   })
 
   it('재고 0 → 플래그 없이도 기존처럼 완전삭제(204)', async () => {
-    mockPrisma.invStockLevel.aggregate.mockResolvedValue({ _sum: { quantity: 0 } })
+    mockPrisma.invStockLevel.findMany.mockResolvedValue([])
     const res = await call()
     expect(res.status).toBe(204)
     expect(tx.invMovement.create).not.toHaveBeenCalled()
