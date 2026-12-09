@@ -200,6 +200,15 @@ function decide(
   if (!v.answerable) return intake('unknown')
   // 모델의 promise 표시는 같은 질문에도 들쭉날쭉하다(12-02 미리보기 실측 약 50%).
   // 근거가 FAQ 원문과 맞고 서버 검사(약속 키워드·FAQ 밖 수치·링크)를 모두 통과하면 무시하고, 하나라도 걸리면 promise 로 넘긴다.
+  if (MONEY_RE.test(v.answer) || PRICE_WORD_RE.test(question)) {
+    if (!v.answer || !v.quotes.length || v.quotes.some((q) => norm(q).length < MIN_QUOTE_CHARS))
+      return intake('policy')
+    const candidates = items.filter((item) =>
+      v.quotes.every((q) => norm(`${item.question} ${item.answer}`).includes(norm(q)))
+    )
+    if (candidates.length !== 1 || !MONEY_RE.test(candidates[0]!.answer)) return intake('policy')
+    v = { ...v, answer: candidates[0]!.answer }
+  }
   const failure = groundingFailure(v, faqMd, question, items)
   if (failure) return intake(v.promise ? 'promise' : failure)
   return {
