@@ -44,6 +44,7 @@ import {
   classifyGmailSendError,
   checkSendAsAddress,
   encodeWords,
+  fetchGmailSignature,
   sendInquiryReply,
 } from '../gmail-send'
 import { GoogleOAuthError } from '@/lib/agent/integrations/google-marketing'
@@ -168,6 +169,67 @@ describe('MIME 조립', () => {
   })
 })
 
+describe('multipart/alternative', () => {
+  const html = '<html><body><p>안녕하세요 &lt;b&gt; 😀</p></body></html>'
+  const text = '안녕하세요\n두 번째 줄'
+  const multi = () => build({ bodyText: text, html })
+  const partsOf = (msg: string) => {
+    const boundary = msg.match(/boundary="([^"]+)"/)![1]
+    const body = msg.split('\r\n\r\n').slice(1).join('\r\n\r\n')
+    const chunks = body.split(`--${boundary}`).slice(1)
+    expect(chunks[chunks.length - 1]).toBe('--\r\n') // 종결 경계
+    return { boundary, parts: chunks.slice(0, -1) }
+  }
+  const decodePart = (chunk: string) => {
+    const [head, ...rest] = chunk.replace(/^\r\n/, '').split('\r\n\r\n')
+    return {
+      head,
+      body: Buffer.from(rest.join('\r\n\r\n').replace(/\r\n/g, ''), 'base64').toString('utf8'),
+    }
+  }
+
+  it('헤더는 multipart/alternative 이고 text 파트가 먼저, html 파트가 나중이다', () => {
+    const msg = multi()
+    const h = unfold(headerBlock(msg)).split('\r\n')
+    expect(h.map((l) => l.split(':')[0])).toEqual([
+      'From',
+      'To',
+      'Subject',
+      'MIME-Version',
+      'Content-Type',
+    ])
+    expect(h[4]).toMatch(/^Content-Type: multipart\/alternative; boundary="wd_[0-9a-f]{32}"$/)
+    const { parts } = partsOf(msg)
+    expect(parts).toHaveLength(2)
+    expect(decodePart(parts[0]).head).toBe(
+      'Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64'
+    )
+    expect(decodePart(parts[1]).head).toBe(
+      'Content-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64'
+    )
+  })
+
+  it('두 파트를 base64 로 되돌리면 원문(CRLF 정규화)과 같다', () => {
+    const { parts } = partsOf(multi())
+    expect(decodePart(parts[0]).body).toBe('안녕하세요\r\n두 번째 줄')
+    expect(decodePart(parts[1]).body).toBe(html)
+  })
+
+  it('경계 문자열은 본문에 나타나지 않고 메일마다 다르다', () => {
+    const a = multi()
+    const b = multi()
+    expect(a.match(/boundary="([^"]+)"/)![1]).not.toBe(b.match(/boundary="([^"]+)"/)![1])
+    const { boundary, parts } = partsOf(a)
+    for (const p of parts) expect(decodePart(p).body).not.toContain(boundary)
+  })
+
+  it('html 이 없으면 기존 단일 text/plain 형식 그대로', () => {
+    const msg = build()
+    expect(msg).toContain('Content-Type: text/plain; charset=UTF-8')
+    expect(msg).not.toContain('multipart')
+  })
+})
+
 // ── 오류 분류 ────────────────────────────────────────────────────────
 
 const err403 = (reason: string) => ({ error: { errors: [{ reason }] } })
@@ -255,6 +317,54 @@ beforeEach(() => {
   refreshMock.mockResolvedValue('access-token')
   fetchMock.mockResolvedValue(jsonRes(200, { id: 'gmail-1' }))
   global.fetch = fetchMock as unknown as typeof fetch
+})
+
+describe('sendInquiryReply — 메일 틀', () => {
+  const mail = {
+    identity: {
+      name: '워크덱',
+      logoUrl: null,
+      accentColor: '#2563eb',
+      contactEmail: 'cs@workdeck.work',
+      contactPhone: null,
+      homepageUrl: null,
+      address: null,
+      businessNumber: null,
+      links: [],
+    },
+    footerNote: '평일 운영',
+    show: { logo: true, contact: true, links: true },
+  }
+  const sentRaw = () =>
+    Buffer.from(JSON.parse(fetchMock.mock.calls[0][1].body).raw, 'base64url').toString('utf8')
+
+  it('mail 이 있으면 multipart 로 보내고 From 이름·제목은 mail.identity.name', async () => {
+    await sendInquiryReply({ ...input, mail })
+    const msg = sentRaw()
+    expect(msg).toContain('multipart/alternative')
+    expect(msg).toContain('text/html')
+    expect(decodeWords(unfold(headerBlock(msg)).match(/^From: (.*) </m)![1])).toBe('워크덱')
+    expect(decodeWords(unfold(headerBlock(msg)).match(/^Subject: (.*)$/m)![1])).toBe(
+      '[워크덱] 문의하신 내용에 답변드립니다'
+    )
+  })
+
+  it('mail 이 없으면(구버전 승인) 텍스트 단일 파트·브랜드 이름 그대로', async () => {
+    await sendInquiryReply(input)
+    const msg = sentRaw()
+    expect(msg).toContain('Content-Type: text/plain')
+    expect(msg).not.toContain('multipart')
+    expect(decodeWords(unfold(headerBlock(msg)).match(/^From: (.*) </m)![1])).toBe('미닝랩')
+  })
+
+  it('렌더링이 실패하면 요청 전 실패 — Gmail·트랜잭션 호출 없음', async () => {
+    const bad = { ...mail, identity: { ...mail.identity, links: null } } as unknown as typeof mail
+    await expect(sendInquiryReply({ ...input, mail: bad })).rejects.toThrow(
+      InquirySendPreRequestError
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(db.$transaction).not.toHaveBeenCalled()
+  })
 })
 
 describe('sendInquiryReply', () => {
@@ -517,5 +627,43 @@ describe('checkSendAsAddress', () => {
   it('토큰 갱신 invalid_grant → reconnect', async () => {
     refreshMock.mockRejectedValue(new GoogleOAuthError('토큰 갱신', 'invalid_grant' as never))
     await expect(checkSendAsAddress('sp1', mb, 'a@b.co')).resolves.toBe('reconnect')
+  })
+})
+
+describe('fetchGmailSignature', () => {
+  const mb = { refreshTokenEnc: 'e', refreshTokenIv: 'i', issuedClientId: 'cid' }
+  it('주소가 같은 항목의 서명 HTML 을 돌려준다(대소문자 무시)', async () => {
+    fetchMock.mockResolvedValue(
+      jsonRes(200, {
+        sendAs: [
+          { sendAsEmail: 'other@x.kr', signature: '<b>다른</b>' },
+          { sendAsEmail: 'CS@Meaninglab.kr', signature: '<div>미닝랩 드림</div>' },
+        ],
+      })
+    )
+    await expect(fetchGmailSignature('sp1', mb, 'cs@meaninglab.kr')).resolves.toEqual({
+      status: 'ok',
+      html: '<div>미닝랩 드림</div>',
+    })
+  })
+  it('서명이 비었거나 주소가 없으면 no_signature, 403 은 reconnect, 5xx 는 error', async () => {
+    fetchMock.mockResolvedValue(
+      jsonRes(200, { sendAs: [{ sendAsEmail: 'cs@meaninglab.kr', signature: '  ' }] })
+    )
+    await expect(fetchGmailSignature('sp1', mb, 'cs@meaninglab.kr')).resolves.toEqual({
+      status: 'no_signature',
+    })
+    fetchMock.mockResolvedValue(jsonRes(200, { sendAs: [] }))
+    await expect(fetchGmailSignature('sp1', mb, 'cs@meaninglab.kr')).resolves.toEqual({
+      status: 'no_signature',
+    })
+    fetchMock.mockResolvedValue(jsonRes(403, {}))
+    await expect(fetchGmailSignature('sp1', mb, 'cs@meaninglab.kr')).resolves.toEqual({
+      status: 'reconnect',
+    })
+    fetchMock.mockResolvedValue(jsonRes(500, {}))
+    await expect(fetchGmailSignature('sp1', mb, 'cs@meaninglab.kr')).resolves.toEqual({
+      status: 'error',
+    })
   })
 })

@@ -3,7 +3,11 @@ import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
-import { loadBrandSetting, resolveReplyMailboxId } from '@/lib/inquiry/brand-setting'
+import {
+  loadBrandSetting,
+  loadReplyMailContext,
+  resolveReplyMailboxId,
+} from '@/lib/inquiry/brand-setting'
 import { maskEmail } from '@/lib/inquiry/notify'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import { setCategory } from '@/lib/inquiry/conversation-ops'
@@ -165,6 +169,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const { categories } = await getInquirySettings(resolved.space.id)
   // AI 초안이 없을 때 시작 문구 — 응대 지식(knowledgeMd)은 내보내지 않는다
   const brandSetting = await loadBrandSetting(resolved.space.id, row.brandId)
+  // 「메일 미리보기」용 — 지금 설정으로 발송될 머리·하단(본문은 화면이 편집 중인 값을 넣는다)
+  const mailPreview = await loadReplyMailContext(resolved.space.id, row.brandId)
 
   const conversation = {
     id: row.id,
@@ -196,6 +202,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
       templateMd: brandSetting?.replyTemplateMd ?? '',
       signatureMd: brandSetting?.signatureMd ?? '',
     },
+    mailPreview,
     recipientMasked: maskEmail(contact.email),
   }
   return NextResponse.json({ conversation, contact, previous })

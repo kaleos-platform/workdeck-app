@@ -38,8 +38,10 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { INQUIRY_SETTINGS_PATH } from '@/lib/deck-routes'
+import type { ReplyMailContext } from '@/lib/inquiry/reply-mail'
 import { SLACK_ALREADY_APPROVED } from '@/lib/inquiry/slack-approved'
 import { mailboxLabel } from './inquiry-mailbox-card'
+import { ReplyMailPreview } from './reply-mail-preview'
 import { SPAM_REASON_LABELS, type InquiryStatus } from './inquiry-status'
 
 export type DraftInfo = {
@@ -79,6 +81,8 @@ export type DraftConversation = {
   requiresWebReview: boolean
   activeCategories: { key: string; label: string }[]
   replyTemplate: { templateMd: string; signatureMd: string }
+  /** 지금 설정으로 발송될 메일 머리·하단 — 미리보기에 쓴다 */
+  mailPreview: ReplyMailContext
   recipientMasked: string
 }
 
@@ -229,6 +233,7 @@ export function InquiryDraftPanel({
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [resolveOpen, setResolveOpen] = useState(false)
   const [regenOpen, setRegenOpen] = useState(false)
+  const [previewOpen, setPreviewOpen] = useState(false)
   const [note, setNote] = useState('')
   const draft = c.latestDraft
   const [body, setBody] = useState(() => initialBody(c))
@@ -580,6 +585,17 @@ export function InquiryDraftPanel({
           <p className="text-xs text-muted-foreground">
             <SenderLine c={c} />
           </p>
+          <p className="text-xs text-muted-foreground">
+            로고·하단 정보는 보낼 때 자동으로 붙습니다.{' '}
+            <button
+              type="button"
+              className="underline underline-offset-2"
+              disabled={body.trim() === ''}
+              onClick={() => setPreviewOpen(true)}
+            >
+              메일 미리보기
+            </button>
+          </p>
         </div>
 
         <div className="sticky bottom-0 z-10 flex flex-col gap-2 border-t bg-card py-2 sm:flex-row sm:flex-wrap">
@@ -690,6 +706,21 @@ export function InquiryDraftPanel({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>메일 미리보기</DialogTitle>
+            <DialogDescription>
+              지금 편집 중인 본문이 이 모양으로 발송됩니다. 설정을 바꾸면 발송 전에 다시 승인해야
+              합니다.
+            </DialogDescription>
+          </DialogHeader>
+          {previewOpen && (
+            <ReplyMailPreview context={c.mailPreview} body={body} className="h-[70vh]" />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={resolveOpen} onOpenChange={setResolveOpen}>
         <DialogContent>

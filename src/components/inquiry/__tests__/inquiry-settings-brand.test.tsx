@@ -9,8 +9,21 @@ const common = {
   knowledgeMd: '',
   replyTemplateMd: '',
   signatureMd: '',
+  mailFooterNote: '',
+  mailFooterShow: null,
   requiredInfo: [],
   mailboxId: 'm1',
+}
+const identity = {
+  name: '미닝랩',
+  logoUrl: null,
+  accentColor: null,
+  contactEmail: 'cs@meaninglab.kr',
+  contactPhone: null,
+  homepageUrl: null,
+  address: null,
+  businessNumber: null,
+  links: [],
 }
 const fetchMock = jest.fn()
 
@@ -22,7 +35,9 @@ beforeEach(() => {
     if (url === '/api/d/inquiry/mailboxes')
       return json({ mailboxes: [{ id: 'm1', emailAddress: 'a@x.kr', status: 'ACTIVE' }] })
     if (init?.method === 'PUT') return json({ setting: { ...common, mailboxId: null } })
-    return json({ settings: [common] })
+    if (url === '/api/d/inquiry/brand-settings/import-signature')
+      return json({ text: '미닝랩 드림\n02-111-2222' })
+    return json({ settings: [common], mailPreview: { identities: { common: identity } } })
   })
 })
 
@@ -81,5 +96,30 @@ describe('브랜드 전환 시 저장 안 한 편집 경고', () => {
     await waitFor(() =>
       expect(screen.getByRole('combobox', { name: '브랜드' }).textContent).toContain('미닝랩')
     )
+  })
+})
+
+describe('답장 메일 구역', () => {
+  it('서명·하단 문구를 입력하면 미리보기 iframe 에 반영된다', async () => {
+    render(<InquiryBrandSettings />)
+    fireEvent.change(await screen.findByLabelText('서명'), { target: { value: '미닝랩 드림' } })
+    fireEvent.change(screen.getByLabelText('하단 안내 문구'), {
+      target: { value: '평일 10-18시 운영' },
+    })
+    const frame = screen.getByTitle('답장 메일 미리보기') as HTMLIFrameElement
+    expect(frame.getAttribute('sandbox')).toBe('')
+    expect(frame.getAttribute('srcdoc')).toContain('미닝랩 드림')
+    expect(frame.getAttribute('srcdoc')).toContain('평일 10-18시 운영')
+  })
+
+  it('Gmail 서명 불러오기는 서명 칸만 채우고 저장하지 않는다', async () => {
+    render(<InquiryBrandSettings />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Gmail 서명 불러오기' }))
+    await waitFor(() =>
+      expect((screen.getByLabelText('서명') as HTMLTextAreaElement).value).toBe(
+        '미닝랩 드림\n02-111-2222'
+      )
+    )
+    expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'PUT')).toBe(false)
   })
 })

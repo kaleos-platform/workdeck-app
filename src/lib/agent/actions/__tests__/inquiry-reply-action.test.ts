@@ -45,6 +45,8 @@ jest.mock('@/lib/prisma', () => {
       findMany: jest.fn(async () => [{ brandId: null, mailboxId: 'mb1' }]),
     },
     inquiryMailbox: { findFirst: jest.fn(async () => null) },
+    companyProfile: { findUnique: jest.fn(async () => null) },
+    brand: { findFirst: jest.fn(async () => null) },
     inquiryConversation: {
       updateMany: jest.fn(
         async ({ where, data }: { where: Record<string, unknown>; data: Partial<Conv> }) => {
@@ -66,7 +68,7 @@ jest.mock('@/lib/prisma', () => {
     ),
     agentPendingAction: { findUnique: jest.fn() },
     spaceMember: { findUnique: jest.fn(async () => ({ role: 'MEMBER' })) },
-    space: { findUnique: jest.fn(async () => ({ approvalLimitKrw: 0 })) },
+    space: { findUnique: jest.fn(async () => ({ name: '워크덱', approvalLimitKrw: 0 })) },
   }
   return { prisma }
 })
@@ -80,6 +82,7 @@ jest.mock('@/lib/inquiry/gmail-send', () => {
 })
 
 import { prisma } from '@/lib/prisma'
+import { loadReplyMailContext, replyMailContextHash } from '@/lib/inquiry/brand-setting'
 import { InquirySendPreRequestError } from '@/lib/inquiry/gmail-send'
 import { approveAndExecute } from '../execute'
 import { getActionDefinition } from '../registry'
@@ -372,5 +375,63 @@ describe('이전 형식 승인 요청 호환', () => {
       requiresWebReview: false,
     })
     expect(r.success).toBe(true)
+  })
+})
+
+describe('메일 틀 묶음(mailSha256)', () => {
+  const brandSetting = prisma.inquiryBrandSetting.findMany as jest.Mock
+  const withMail = async () => ({
+    ...baseParams,
+    mailSha256: replyMailContextHash(await loadReplyMailContext('sp1', null)),
+  })
+
+  it('해시가 맞으면 검증한 컨텍스트를 sendInquiryReply 에 넘기고 sentMail 스냅샷을 남긴다', async () => {
+    await run(await withMail())
+    const arg = sendMock.mock.calls[0][0]
+    expect(arg.mail).toMatchObject({
+      identity: { name: '워크덱' },
+      footerNote: '',
+      show: { logo: true, contact: true, links: true },
+    })
+    const updates = (prisma.inquiryMessage.update as jest.Mock).mock.calls
+    expect(updates[0][0].data).toMatchObject({
+      direction: 'OUTBOUND_SENT',
+      aiMeta: { sentMail: { v: 1, identity: { name: '워크덱' } } },
+    })
+  })
+
+  it('승인 요청 뒤 하단 안내 문구가 바뀌면 거부 — 발송 없음·게이트 미진입', async () => {
+    const params = await withMail()
+    brandSetting.mockResolvedValueOnce([
+      { brandId: null, mailboxId: 'mb1', mailFooterNote: '새로 바뀐 안내' },
+    ])
+    await expect(run(params)).rejects.toThrow('메일 머리·하단 설정이 승인 요청 이후 바뀌었습니다')
+    expect(sendMock).not.toHaveBeenCalled()
+    expect(state.conv.sendState).toBe('IDLE')
+  })
+
+  it('생성 시점 검증(validateCreate)도 같은 해시를 대조한다', async () => {
+    const params = def.paramsSchema.parse({ ...(await withMail()), mailSha256: 'b'.repeat(64) })
+    await expect(
+      def.validateCreate!({ ...ctx('a1'), actionId: undefined }, params)
+    ).rejects.toThrow('메일 머리·하단 설정이 승인 요청 이후 바뀌었습니다')
+  })
+
+  it('mailSha256 이 없는 기존 승인은 mail 없이(텍스트 단일 파트) 발송하고 sentMail 도 남기지 않는다', async () => {
+    await run(baseParams)
+    expect(sendMock.mock.calls[0][0]).not.toHaveProperty('mail')
+    const updates = (prisma.inquiryMessage.update as jest.Mock).mock.calls
+    expect(updates[0][0].data).not.toHaveProperty('aiMeta')
+  })
+
+  it('컨텍스트 해시는 키 순서와 무관하다', async () => {
+    const ctxA = await loadReplyMailContext('sp1', null)
+    const reordered = {
+      show: { links: true, contact: true, logo: true },
+      footerNote: ctxA.footerNote,
+      identity: Object.fromEntries(Object.entries(ctxA.identity).reverse()),
+    } as typeof ctxA
+    expect(replyMailContextHash(reordered)).toBe(replyMailContextHash(ctxA))
+    expect(replyMailContextHash({ ...ctxA, footerNote: 'x' })).not.toBe(replyMailContextHash(ctxA))
   })
 })

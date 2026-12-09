@@ -1,8 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   AlertDialog,
@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -25,17 +26,34 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { INQUIRY_KNOWLEDGE_PATH } from '@/lib/deck-routes'
+import { cn } from '@/lib/utils'
+import { INQUIRY_KNOWLEDGE_PATH, SETTINGS_COMPANY_PATH } from '@/lib/deck-routes'
+import {
+  DEFAULT_REPLY_MAIL_SHOW,
+  FOOTER_NOTE_MAX,
+  type ReplyMailIdentity,
+  type ReplyMailShow,
+} from '@/lib/inquiry/reply-mail'
 import { mailboxLabel } from './inquiry-mailbox-card'
+import { ReplyMailPreview } from './reply-mail-preview'
 
 type InfoRow = { id?: string; kind: string; label: string; publicQuestion: string }
 type BrandSetting = {
   brandId: string | null
   replyTemplateMd: string
   signatureMd: string
+  mailFooterNote: string
+  /** null = 상위(브랜드는 공통, 공통은 기본값) 값을 쓴다 */
+  mailFooterShow: ReplyMailShow | null
   requiredInfo: InfoRow[]
   mailboxId: string | null
 }
+
+const SAMPLE_BODY = [
+  '안녕하세요. 문의 주셔서 감사합니다.',
+  '문의하신 내용은 확인 후 안내해 드리겠습니다. 추가로 궁금한 점이 있으시면 이 메일에 회신해 주세요.',
+  '감사합니다.',
+].join('\n\n')
 
 const COMMON = '__common__'
 const NO_MAILBOX = '__none__'
@@ -48,6 +66,7 @@ export function InquiryBrandSettings() {
   const [mailboxes, setMailboxes] = useState<
     { id: string; emailAddress: string; sendAsAddress?: string | null }[]
   >([])
+  const [identities, setIdentities] = useState<Record<string, ReplyMailIdentity>>({})
   const [failed, setFailed] = useState(false)
   const [selected, setSelected] = useState(COMMON)
   // 현재 편집 내용이 저장본과 다른지(BrandForm 이 알려 준다) / 확인을 기다리는 전환 대상
@@ -62,7 +81,12 @@ export function InquiryBrandSettings() {
       ])
       if (!b.ok || !s.ok) throw new Error()
       setBrands(((await b.json()) as { brands: { id: string; name: string }[] }).brands)
-      setSettings(((await s.json()) as { settings: BrandSetting[] }).settings)
+      const sj = (await s.json()) as {
+        settings: BrandSetting[]
+        mailPreview?: { identities: Record<string, ReplyMailIdentity> }
+      }
+      setSettings(sj.settings)
+      setIdentities(sj.mailPreview?.identities ?? {})
       // 메일함 목록은 없어도 나머지 설정은 쓸 수 있다
       const m = await fetch('/api/d/inquiry/mailboxes').catch(() => null)
       if (m?.ok) setMailboxes(((await m.json()) as { mailboxes: typeof mailboxes }).mailboxes)
@@ -112,6 +136,8 @@ export function InquiryBrandSettings() {
         initial={current}
         dirtyRef={dirtyRef}
         mailboxes={mailboxes}
+        identity={identities[brandId ?? 'common'] ?? null}
+        common={settings.find((x) => x.brandId === null) ?? null}
         onSaved={(saved) =>
           setSettings((prev) => [...(prev ?? []).filter((s) => s.brandId !== saved.brandId), saved])
         }
@@ -142,13 +168,18 @@ export function InquiryBrandSettings() {
 }
 
 const snapshot = (
-  s: Pick<BrandSetting, 'replyTemplateMd' | 'signatureMd' | 'requiredInfo'> & {
+  s: Pick<
+    BrandSetting,
+    'replyTemplateMd' | 'signatureMd' | 'requiredInfo' | 'mailFooterNote' | 'mailFooterShow'
+  > & {
     mailboxId: string | null
   }
 ) =>
   JSON.stringify([
     s.replyTemplateMd,
     s.signatureMd,
+    s.mailFooterNote,
+    s.mailFooterShow,
     s.requiredInfo.map((r) => [r.kind, r.label, r.publicQuestion]),
     s.mailboxId ?? NO_MAILBOX,
   ])
@@ -158,16 +189,24 @@ function BrandForm({
   initial,
   dirtyRef,
   mailboxes,
+  identity,
+  common,
   onSaved,
 }: {
   brandId: string | null
   initial: BrandSetting | null
   dirtyRef: { current: boolean }
   mailboxes: { id: string; emailAddress: string; sendAsAddress?: string | null }[]
+  /** 이 브랜드(또는 공통)로 나갈 발신자 정보 — 미리보기용. 없으면 미리보기를 숨긴다 */
+  identity: ReplyMailIdentity | null
+  common: BrandSetting | null
   onSaved: (s: BrandSetting) => void
 }) {
   const [template, setTemplate] = useState(initial?.replyTemplateMd ?? '')
   const [signature, setSignature] = useState(initial?.signatureMd ?? '')
+  const [footerNote, setFooterNote] = useState(initial?.mailFooterNote ?? '')
+  const [show, setShow] = useState<ReplyMailShow | null>(initial?.mailFooterShow ?? null)
+  const [importing, setImporting] = useState(false)
   const [rows, setRows] = useState<InfoRow[]>(initial?.requiredInfo ?? [])
   const [mailboxId, setMailboxId] = useState(initial?.mailboxId ?? NO_MAILBOX)
   const [saving, setSaving] = useState(false)
@@ -178,12 +217,16 @@ function BrandForm({
     snapshot({
       replyTemplateMd: template,
       signatureMd: signature,
+      mailFooterNote: footerNote,
+      mailFooterShow: show,
       requiredInfo: rows,
       mailboxId: mailboxId === NO_MAILBOX ? null : mailboxId,
     }) !==
     snapshot({
       replyTemplateMd: initial?.replyTemplateMd ?? '',
       signatureMd: initial?.signatureMd ?? '',
+      mailFooterNote: initial?.mailFooterNote ?? '',
+      mailFooterShow: initial?.mailFooterShow ?? null,
       requiredInfo: initial?.requiredInfo ?? [],
       mailboxId: initial?.mailboxId ?? null,
     })
@@ -193,6 +236,31 @@ function BrandForm({
 
   const update = (i: number, patch: Partial<InfoRow>) =>
     setRows((prev) => prev.map((r, idx) => (idx === i ? { ...r, ...patch } : r)))
+
+  async function importSignature(mailboxId: string) {
+    setImporting(true)
+    try {
+      const res = await fetch('/api/d/inquiry/brand-settings/import-signature', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mailboxId }),
+      })
+      const data = (await res.json().catch(() => null)) as {
+        text?: string
+        message?: string
+      } | null
+      if (!res.ok || !data?.text) {
+        toast.error(data?.message ?? 'Gmail 서명을 불러오지 못했습니다')
+        return
+      }
+      setSignature(data.text)
+      toast.success('서명 칸에 채웠습니다. 저장해야 반영됩니다')
+    } catch {
+      toast.error('네트워크 연결을 확인한 뒤 다시 시도해 주세요')
+    } finally {
+      setImporting(false)
+    }
+  }
 
   async function save() {
     if (rows.some((r) => !r.kind.trim() || !r.label.trim() || !r.publicQuestion.trim())) {
@@ -208,6 +276,8 @@ function BrandForm({
           brandId,
           replyTemplateMd: template,
           signatureMd: signature,
+          mailFooterNote: footerNote,
+          mailFooterShow: show,
           requiredInfo: rows,
           mailboxId: mailboxId === NO_MAILBOX ? null : mailboxId,
         }),
@@ -221,6 +291,7 @@ function BrandForm({
         return
       }
       setRows(data.setting.requiredInfo)
+      setShow(data.setting.mailFooterShow)
       onSaved(data.setting)
       toast.success('저장했습니다')
     } catch {
@@ -324,17 +395,21 @@ function BrandForm({
         </Link>
       </p>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="inq-signature">서명</Label>
-        <Textarea
-          id="inq-signature"
-          rows={3}
-          maxLength={1000}
-          value={signature}
-          onChange={(e) => setSignature(e.target.value)}
-        />
-        <p className="text-xs text-muted-foreground">모든 답장 끝에 붙는 고정 문구입니다.</p>
-      </div>
+      <ReplyMailSection
+        brandId={brandId}
+        identity={identity}
+        common={common}
+        signature={signature}
+        onSignature={setSignature}
+        footerNote={footerNote}
+        onFooterNote={setFooterNote}
+        show={show}
+        onShow={setShow}
+        importMailboxId={mailboxId !== NO_MAILBOX ? mailboxId : (common?.mailboxId ?? null)}
+        mailboxes={mailboxes}
+        importing={importing}
+        onImport={importSignature}
+      />
 
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -346,5 +421,190 @@ function BrandForm({
         저장
       </Button>
     </div>
+  )
+}
+
+const SHOW_OPTIONS: { key: keyof ReplyMailShow; label: string }[] = [
+  { key: 'logo', label: '로고' },
+  { key: 'contact', label: '주소·연락처' },
+  { key: 'links', label: '홈페이지·SNS' },
+]
+
+/** 「답장 메일」 구역 — 서명·하단 안내·하단 정보와 발송과 같은 렌더러의 실시간 미리보기 */
+function ReplyMailSection({
+  brandId,
+  identity,
+  common,
+  signature,
+  onSignature,
+  footerNote,
+  onFooterNote,
+  show,
+  onShow,
+  importMailboxId,
+  mailboxes,
+  importing,
+  onImport,
+}: {
+  brandId: string | null
+  identity: ReplyMailIdentity | null
+  common: BrandSetting | null
+  signature: string
+  onSignature: (v: string) => void
+  footerNote: string
+  onFooterNote: (v: string) => void
+  show: ReplyMailShow | null
+  onShow: (v: ReplyMailShow | null) => void
+  importMailboxId: string | null
+  mailboxes: { id: string }[]
+  importing: boolean
+  onImport: (mailboxId: string) => void
+}) {
+  // 미리보기는 데스크톱(lg)에서 항상 보이고, 모바일에선 접어 둔다(접어도 마운트는 유지)
+  const [previewOpen, setPreviewOpen] = useState(false)
+
+  // 브랜드 칸이 비면 공통 값으로 그린다(서버 발송과 같은 대체 규칙)
+  const inheritsSignature = brandId !== null && !signature.trim() && !!common?.signatureMd.trim()
+  const inheritsNote = brandId !== null && !footerNote.trim() && !!common?.mailFooterNote.trim()
+  const inheritsShow = brandId !== null && show === null
+  const effShow =
+    show ?? (brandId !== null ? common?.mailFooterShow : null) ?? DEFAULT_REPLY_MAIL_SHOW
+  const effSignature = signature.trim()
+    ? signature
+    : brandId !== null
+      ? (common?.signatureMd ?? '')
+      : ''
+  const effNote = footerNote.trim()
+    ? footerNote
+    : brandId !== null
+      ? (common?.mailFooterNote ?? '')
+      : ''
+
+  const context = useMemo(
+    () => (identity ? { identity, footerNote: effNote, show: effShow } : null),
+    [identity, effNote, effShow]
+  )
+  const body = [SAMPLE_BODY, effSignature.trim()].filter(Boolean).join('\n\n')
+  const canImport = !!importMailboxId && mailboxes.some((m) => m.id === importMailboxId)
+
+  return (
+    <section className="space-y-3 border-t pt-5" aria-labelledby="inq-reply-mail">
+      <div>
+        <h3 id="inq-reply-mail" className="text-sm font-semibold">
+          답장 메일
+        </h3>
+        <p className="text-xs text-muted-foreground">
+          서명은 답장 본문 끝에 붙고, 로고·강조색·하단 정보는 보낼 때 자동으로 붙습니다.{' '}
+          <Link href={SETTINGS_COMPANY_PATH} className="underline underline-offset-2">
+            회사·브랜드에서 로고·색 바꾸기
+          </Link>
+        </p>
+      </div>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="inq-signature">서명</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!canImport || importing}
+                onClick={() => importMailboxId && onImport(importMailboxId)}
+              >
+                {importing && <Loader2 className="animate-spin" aria-hidden />}
+                Gmail 서명 불러오기
+              </Button>
+            </div>
+            <Textarea
+              id="inq-signature"
+              rows={4}
+              maxLength={1000}
+              value={signature}
+              onChange={(e) => onSignature(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              {inheritsSignature
+                ? '비어 있어 공통 서명을 씁니다. '
+                : '모든 답장 끝에 붙는 고정 문구입니다. '}
+              {!canImport && '발신 메일함을 고르면 Gmail 서명을 불러올 수 있습니다.'}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="inq-footer-note">하단 안내 문구</Label>
+            <Textarea
+              id="inq-footer-note"
+              rows={2}
+              maxLength={FOOTER_NOTE_MAX}
+              value={footerNote}
+              onChange={(e) => onFooterNote(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              {inheritsNote
+                ? '비어 있어 공통 안내 문구를 씁니다. '
+                : '메일 카드 아래에 작게 보입니다. (예: 운영 시간, 자동 발송 안내) '}
+              {Array.from(footerNote).length}/{FOOTER_NOTE_MAX}
+            </p>
+          </div>
+
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">하단에 보일 정보</legend>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              {SHOW_OPTIONS.map((o) => (
+                <label key={o.key} className="flex min-h-9 items-center gap-2 text-sm">
+                  <Checkbox
+                    checked={effShow[o.key]}
+                    disabled={inheritsShow}
+                    onCheckedChange={(v) => onShow({ ...effShow, [o.key]: v === true })}
+                  />
+                  {o.label}
+                </label>
+              ))}
+            </div>
+            {brandId !== null && (
+              <label className="flex min-h-9 items-center gap-2 text-xs text-muted-foreground">
+                <Checkbox
+                  checked={inheritsShow}
+                  onCheckedChange={(v) => onShow(v === true ? null : { ...effShow })}
+                />
+                공통 설정 사용
+              </label>
+            )}
+          </fieldset>
+        </div>
+
+        {context && (
+          <div className="space-y-2 lg:sticky lg:top-4 lg:self-start">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="group w-full justify-between lg:hidden"
+              aria-expanded={previewOpen}
+              data-state={previewOpen ? 'open' : 'closed'}
+              onClick={() => setPreviewOpen((o) => !o)}
+            >
+              메일 미리보기
+              <ChevronDown
+                className="transition-transform group-data-[state=open]:rotate-180"
+                aria-hidden
+              />
+            </Button>
+            <div className={cn('space-y-1.5', previewOpen ? 'block' : 'hidden', 'lg:block')}>
+              <p className="hidden text-xs font-medium text-muted-foreground lg:block">
+                메일 미리보기
+              </p>
+              <ReplyMailPreview context={context} body={body} />
+              {(inheritsSignature || inheritsNote || inheritsShow) && (
+                <p className="text-xs text-muted-foreground">
+                  공통 설정 사용 중인 항목이 있습니다.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }
