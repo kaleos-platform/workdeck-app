@@ -114,6 +114,10 @@ async function seedHiring(spaceId: string, apps = 1) {
   await prisma.hiringDetailTemplate.create({
     data: { spaceId, name: '[QA] 템플릿', imagePath: templateImage },
   })
+  // 회사 정보는 공용이라 모집 정리 뒤에도 남아야 한다(showIntro 만 초기화)
+  await prisma.companyProfile.create({
+    data: { spaceId, companyName: '[QA] 회사', contactEmail: 'qa@example.com', showIntro: false },
+  })
   return { posting, applications, files, sessionPaths, contentImage, templateImage }
 }
 
@@ -327,6 +331,12 @@ describe('전체 실행', () => {
       detailTemplates: 1,
     })
     expect(await hiringCounts(target.id)).toEqual(ZERO)
+    expect(
+      await prisma.companyProfile.findUnique({
+        where: { spaceId: target.id },
+        select: { contactEmail: true, showIntro: true },
+      })
+    ).toEqual({ contactEmail: 'qa@example.com', showIntro: true })
     calls = removeCalls()
   })
 

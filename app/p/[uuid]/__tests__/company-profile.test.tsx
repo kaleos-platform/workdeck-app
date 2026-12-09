@@ -26,12 +26,12 @@ const profile = (over: Record<string, unknown> = {}) => ({
 const store = (name: string, roadAddress: string | null, spaceId = 's') => ({
   store: { name, roadAddress, spaceId },
 })
-const posting = (hiringCompanyProfile: unknown, stores = [store('본점', '서울 강남구 1')]) => ({
+const posting = (companyProfile: unknown, stores = [store('본점', '서울 강남구 1')]) => ({
   status: 'ACTIVE',
   uuid: 'qa',
   title: '바리스타 모집',
   spaceId: 's',
-  space: { hiringCompanyProfile },
+  space: { companyProfile },
   closingDate: null,
   positions: [],
   stores,

@@ -107,6 +107,7 @@ import {
   INQUIRY_KNOWLEDGE_PATH,
   INQUIRY_SETTINGS_PATH,
   APPROVALS_PATH,
+  SETTINGS_COMPANY_PATH,
   SETTINGS_INTEGRATIONS_PATH,
   SETTINGS_ACCOUNT_PATH,
   SETTINGS_AI_PATH,
@@ -449,6 +450,7 @@ export function Sidebar({
 
   const workdeckSettingsItems: SidebarItem[] = [
     { label: '외부 서비스 연결', href: SETTINGS_INTEGRATIONS_PATH },
+    { label: '회사·브랜드', href: SETTINGS_COMPANY_PATH },
     { label: '계정 설정', href: SETTINGS_ACCOUNT_PATH },
     ...(canAdmin
       ? [

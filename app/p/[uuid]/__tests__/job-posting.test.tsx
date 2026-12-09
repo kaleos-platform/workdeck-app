@@ -28,7 +28,7 @@ const posting = (over: Record<string, unknown> = {}) => ({
   uuid: 'qa',
   title: '바리스타 모집',
   spaceId: 's',
-  space: { name: '카페', hiringCompanyProfile: null },
+  space: { name: '카페', companyProfile: null },
   closingDate: null,
   publishedAt: null,
   createdAt: new Date('2026-11-01T00:00:00Z'),
@@ -72,7 +72,7 @@ const profile = {
 const future = new Date('2999-12-31T00:00:00Z')
 const jsonLdPosting = (over: Record<string, unknown> = {}) =>
   posting({
-    space: { name: '카페', hiringCompanyProfile: profile },
+    space: { name: '카페', companyProfile: profile },
     closingDate: future,
     ...over,
   })
@@ -112,7 +112,7 @@ describe('공개 공고 JobPosting JSON-LD', () => {
   })
 
   it.each([
-    ['기업 정보 없음', { space: { name: '카페', hiringCompanyProfile: null } }],
+    ['기업 정보 없음', { space: { name: '카페', companyProfile: null } }],
     ['마감일 없음(상시)', { closingDate: null }],
     ['CLOSED', { status: 'CLOSED' }],
     ['마감 경과', { closingDate: new Date('2020-01-01T00:00:00Z') }],
