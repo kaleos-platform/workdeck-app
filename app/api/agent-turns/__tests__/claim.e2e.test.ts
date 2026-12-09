@@ -178,6 +178,10 @@ d('Hermes 큐 API (실 DB)', () => {
       })
     }
     expect(await row(id)).toMatchObject({ status: 'FAILED', replyStatus: 'PENDING' })
+    // FAILED 로 끝낸 작업의 자격도 폐기돼 있어야 한다.
+    const creds = await prisma.agentTurnCredential.findMany({ where: { turnId: id } })
+    expect(creds.length).toBeGreaterThan(0)
+    expect(creds.every((c) => c.revokedAt !== null)).toBe(true)
   })
 
   it('files: 다른 에이전트 작업 404, 정상은 원본 바이트·image content-type', async () => {

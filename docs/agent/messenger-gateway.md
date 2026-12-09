@@ -97,7 +97,9 @@ npx tsx scripts/security/worker-token.ts issue --space <spaceId> --name <이름>
 연결기 계약(claim 응답):
 
 - 응답에 `untrustedContext: boolean` 이 있다. 연결기는 `true` 인 작업을 Hermes 기본 도구(터미널·파일·웹 등) 없이 실행해야 한다(MUST). Workdeck MCP 도구만 쓴다.
-- `sessionKey` 는 `wd:<agentId>:<channelId>:<threadTs>:<u|t>` 다. 마지막 `u`(untrusted)·`t`(trusted)로 세션이 갈려, trusted 작업이 untrusted Hermes 세션을 이어받지 않는다.
+- `sessionKey` 는 `wd:<agentId>:<channelId>:<threadTs>:<u|t>` 다. 마지막 `u`(untrusted)·`t`(trusted)로 세션이 갈려, trusted 작업이 untrusted Hermes 세션을 이어받지 않는다. 다만 Hermes 연결기는 이 값을 Hermes 세션으로 쓰지 않는다: 작업마다 새 세션(`session_id=turn:<turnId>`)으로 실행하고 `sessionKey` 는 로그에만 쓴다(`X-Hermes-Session-Key` 로 보내지 않음).
+
+활성 작업이 없을 때 연결기 중계는 연결기 토큰(`wdw_`)으로 MCP 를 전달한다. Workdeck 은 이 토큰을 목록 전용으로만 받아 `initialize`·`tools/list` 는 통과시키고 `tools/call` 은 "진행 중인 작업이 없어 도구를 실행할 수 없습니다" 로 거절한다(Hermes MCP 클라이언트가 유휴 때 `workdeck_turn` 을 parked 로 내리지 않게 하려는 것). 활성 작업이 있으면 그 작업의 `wdk_turn_` 자격을 쓴다.
 
 연결기는 에이전트당 작업 하나씩 직렬로 처리한다. 같은 Hermes 의 다른 api_server 클라이언트가 활성 작업 중에 `workdeck_turn` 을 부르면 그 작업의 자격을 쓰게 된다. 그래서 api_server 를 전용으로 둔다.
 

@@ -7,6 +7,7 @@ import { deliverReply } from '@/lib/agent/turns/reply'
 import { downloadSlackImage } from '@/lib/agent/turns/context'
 import { requireAgentWorker } from '@/lib/agent/turns/worker'
 import { loadMessengerAgents, requesterStillAllowed } from '@/lib/agent/turns/gate'
+import { NOT_ALLOWED, replyTextFor } from '@/lib/agent/turns/types'
 import { GET as claim } from '../claim/route'
 import { GET as getFile } from '../[turnId]/files/[fileId]/route'
 import { POST as postResult } from '../[turnId]/result/route'
@@ -196,6 +197,62 @@ describe('GET claim', () => {
       expect.objectContaining({ ok: false }),
       expect.any(String)
     )
+  })
+  describe('claim 뒤 재확인', () => {
+    const t = {
+      id: 't1',
+      spaceId: 'sp1',
+      agentId: 'ag1',
+      executor: 'hermes',
+      requesterUserId: 'u1',
+      input: { text: 'hi', history: [], historySource: 'none', files: [], notes: [] },
+    }
+    const GENERIC = replyTextFor({ ok: false, error: 'x' })
+    beforeEach(() =>
+      (loadMessengerAgents as jest.Mock).mockResolvedValue([{ id: 'ag1', executor: 'hermes' }])
+    )
+    it('요청자 불허 → 권한 없음 안내(NOT_ALLOWED)로 FAILED', async () => {
+      claimMock.mockResolvedValue(t)
+      ;(requesterStillAllowed as jest.Mock).mockResolvedValue(false)
+      await claim(req())
+      expect(finish).toHaveBeenCalledWith('t1', expect.objectContaining({ ok: false }), NOT_ALLOWED)
+    })
+    it('재확인이 예외를 던지면 FAILED 처리하고 { turn: null }(500 아님)', async () => {
+      claimMock.mockResolvedValue(t)
+      ;(loadMessengerAgents as jest.Mock).mockRejectedValue(new Error('db down'))
+      const res = await claim(req())
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ turn: null })
+      expect(finish).toHaveBeenCalledWith('t1', expect.objectContaining({ ok: false }), GENERIC)
+    })
+    it('에이전트 executor 가 hermes 가 아니면 FAILED 처리하고 { turn: null }', async () => {
+      claimMock.mockResolvedValue(t)
+      ;(loadMessengerAgents as jest.Mock).mockResolvedValue([{ id: 'ag1', executor: 'workdeck' }])
+      const res = await claim(req())
+      expect(await res.json()).toEqual({ turn: null })
+      expect(finish).toHaveBeenCalledWith('t1', expect.objectContaining({ ok: false }), GENERIC)
+    })
+    it('formatTurnPrompt 가 던져도 FAILED 처리하고 { turn: null }', async () => {
+      claimMock.mockResolvedValue({ ...t, input: undefined, deadlineAt: new Date() })
+      const res = await claim(req())
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ turn: null })
+      expect(finish).toHaveBeenCalledWith('t1', expect.objectContaining({ ok: false }), GENERIC)
+    })
+    it('FAILED 처리(finishTurn)까지 실패해도 500 이 아니라 { turn: null }', async () => {
+      claimMock.mockResolvedValue(t)
+      ;(loadMessengerAgents as jest.Mock).mockRejectedValue(new Error('db down'))
+      finish.mockRejectedValue(new Error('db down too'))
+      const res = await claim(req())
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ turn: null })
+    })
+    it('에이전트가 없거나 비활성이면 권한 없음이 아니라 일반 실패 문구', async () => {
+      claimMock.mockResolvedValue(t)
+      ;(loadMessengerAgents as jest.Mock).mockResolvedValue([])
+      await claim(req())
+      expect(finish).toHaveBeenCalledWith('t1', expect.objectContaining({ ok: false }), GENERIC)
+    })
   })
   it('workerId 없음 → 400', async () => {
     const res = await claim(req('http://x/api/agent-turns/claim'))

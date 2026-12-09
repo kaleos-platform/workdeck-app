@@ -52,5 +52,9 @@ export function replyTextFor(r: ExecutorResult): string {
   return r.ok ? r.text : '죄송해요, 지금은 답변을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'
 }
 
+/** 요청자가 에이전트를 쓸 권한이 없을 때 공개 스레드에 남기는 안내. */
+export const NOT_ALLOWED =
+  '이 에이전트를 사용할 권한이 없어요. 워크스페이스 관리자에게 문의해 주세요.'
+
 /** 채널 최상위 호출은 thread_ts 가 없으므로 그 메시지 ts 를 스레드 키로 쓴다. */
 export const turnThreadTs = (ev: { ts: string; threadTs?: string | null }) => ev.threadTs ?? ev.ts
