@@ -15,6 +15,9 @@ const p = {
   inquiryBrandSetting: { findMany: jest.fn() },
   agentPendingAction: { findUnique: jest.fn() },
   inquiryMailbox: { findFirst: jest.fn() },
+  space: { findUnique: jest.fn(async () => ({ name: '미닝랩 공간' })) },
+  companyProfile: { findUnique: jest.fn(async () => null) },
+  brand: { findFirst: jest.fn(async () => null) },
 }
 jest.mock('@/lib/prisma', () => ({
   get prisma() {
@@ -51,6 +54,12 @@ it('상세 GET — replyTemplate·recipientMasked 포함, knowledgeMd 는 응답
     signatureMd: '미닝랩',
   })
   expect(body.conversation.recipientMasked).toBe('k***@gmail.com')
+  // 메일 미리보기 컨텍스트 — 설정이 비어 있으면 기본 표시값, 이름은 작업 공간 이름
+  expect(body.conversation.mailPreview).toMatchObject({
+    identity: { name: '미닝랩 공간', links: [] },
+    footerNote: '',
+    show: { logo: true, contact: true, links: true },
+  })
   expect(text).not.toContain('knowledgeMd')
   expect(text).not.toContain('비밀 단가표')
 })

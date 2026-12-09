@@ -37,6 +37,21 @@ const base: DraftConversation = {
   activeCategories: [{ key: 'quote', label: '견적' }],
   spamReason: null,
   replyTemplate: { templateMd: '안녕하세요.', signatureMd: '미닝랩 드림' },
+  mailPreview: {
+    identity: {
+      name: '미닝랩',
+      logoUrl: null,
+      accentColor: null,
+      contactEmail: null,
+      contactPhone: null,
+      homepageUrl: null,
+      address: null,
+      businessNumber: null,
+      links: [],
+    },
+    footerNote: '',
+    show: { logo: true, contact: true, links: true },
+  },
   recipientMasked: 'k***@gmail.com',
 }
 
