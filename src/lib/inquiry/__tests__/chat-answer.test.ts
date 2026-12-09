@@ -81,6 +81,11 @@ jest.mock('@/lib/prisma', () => {
         updateMany: (...a: unknown[]) => kmUpdate(...a),
       },
       inquiryChatDailyStat: { upsert: (...a: unknown[]) => statUpsert(...a) },
+      $queryRaw: async (_strings: TemplateStringsArray, ...values: unknown[]) => [
+        {
+          count: new RegExp(String(values[2])).test(state.faq) ? BigInt(1) : BigInt(0),
+        },
+      ],
       $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
     },
   }
@@ -132,6 +137,62 @@ beforeEach(() => {
 })
 
 describe('FAQ 답변', () => {
+  test.each(['19,800원', '$100', '십만원', '3만 원', '오십만원', '만원', '삼천원'])(
+    'FAQ 원문 금액 %s 전체 답변만 허용',
+    async (amount) => {
+      state.faq = `모집 관리 요금은 월 ${amount} (부가세 포함)이에요.`
+      model({ answer: state.faq, quotes: [state.faq] })
+      expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'answer', text: state.faq })
+      expect(await ask('가격은 얼마인가요?')).toMatchObject({ kind: 'answer' })
+      model({ answer: `요금은 ${amount} 아니고 ${amount}이에요.`, quotes: [state.faq] })
+      expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'intake' })
+      state.faq = FAQ
+      model({ answer: `요금은 ${amount}이에요.`, quotes: ['샘플은 신청하시면 보내드려요.'] })
+      expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'intake' })
+    }
+  )
+  test('사원 질문과 답변은 금액으로 오인하지 않음', async () => {
+    state.faq = '사원 등록은 관리자 화면에서 진행할 수 있어요.'
+    model({ answer: '사원 등록은 관리자 화면에서 가능해요.', quotes: [state.faq] })
+    expect(await ask('사원 몇 명까지 되나요?')).toMatchObject({ kind: 'answer' })
+    expect(generate).toHaveBeenCalledTimes(1)
+  })
+  test('금액 조건 변경과 FAQ에 있는 할인·보장은 차단', async () => {
+    state.faq = '모집 관리 월 19,800원(부가세 포함, 공급가 18,000원)이에요.'
+    model({ answer: '모집 관리 월 18,000원(부가세 포함)이에요.', quotes: [state.faq] })
+    expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'intake' })
+    for (const word of ['할인', '보장']) {
+      state.faq = `모집 관리 ${word} 요금은 월 19,800원이에요.`
+      model({ answer: state.faq, quotes: [state.faq] })
+      expect(await ask('비용은 얼마인가요?')).toMatchObject({ kind: 'intake' })
+    }
+  })
+  test('금액 없는 FAQ의 가격 질문은 예약과 모델 호출 없이 차단', async () => {
+    expect(await ask('가격은 얼마인가요?')).toEqual(intakeOf('promise'))
+    expect(state.logs).toHaveLength(0)
+    expect(generate).not.toHaveBeenCalled()
+    expect(kmFind).not.toHaveBeenCalled()
+  })
+  test('가격 질문도 한도 초과 시 FAQ 본문을 읽지 않음', async () => {
+    const { inquiryIpHash } = await import('../submit')
+    state.faq = '모집 관리 월 19,800원이에요.'
+    state.logs = Array.from({ length: CHAT_FAQ_IP_1HOUR }, () => ({
+      spaceId: 's1',
+      formId: 'f1',
+      ipHash: inquiryIpHash(headers),
+      kind: 'FAQ',
+      createdAt: NOW,
+    }))
+    expect(await ask('가격은 얼마인가요?')).toEqual({ ok: false, reason: 'RATE_LIMITED' })
+    expect(kmFind).not.toHaveBeenCalled()
+    expect(generate).not.toHaveBeenCalled()
+  })
+  test('가격과 할인 또는 구체 금액을 함께 묻는 질문은 선차단', async () => {
+    state.faq = '모집 관리 월 19,800원이에요.'
+    expect(await ask('가격 할인 되나요?')).toEqual(intakeOf('promise'))
+    expect(await ask('가격 3만 원인가요?')).toEqual(intakeOf('promise'))
+    expect(generate).not.toHaveBeenCalled()
+  })
   test('answerable·confidence 0.9 → answer + sig', async () => {
     const r = await ask('샘플 받을 수 있나요?')
     expect(r).toMatchObject({ ok: true, kind: 'answer', text: '샘플은 신청하시면 보내드려요.' })
