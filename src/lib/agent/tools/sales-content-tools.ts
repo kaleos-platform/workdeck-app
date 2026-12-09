@@ -616,6 +616,7 @@ const requestPostTool: ToolDefinition = {
       .describe('희망 발행일 YYYY-MM-DD'),
   },
   mode: 'write',
+  directWrite: true,
   scope: 'sc:write',
   async execute(ctx, params) {
     await requireDeck(ctx.spaceId, DECK)

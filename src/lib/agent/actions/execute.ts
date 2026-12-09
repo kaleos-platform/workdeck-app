@@ -134,12 +134,20 @@ export async function approveAndExecute(
             : await tx.$queryRaw<
                 Array<{ status: string; scopes: string[]; writeGrants: unknown }>
               >`SELECT "status", "scopes", "writeGrants" FROM "SpaceAgentIdentity" WHERE "id" = ${autoGate.agentId} AND "spaceId" = ${pre?.spaceId} FOR UPDATE`
+        const turnCredId = autoGate.tokenId?.startsWith('turn:')
+          ? autoGate.tokenId.slice('turn:'.length)
+          : null
         const tokens =
-          autoGate.kind === 'agent'
-            ? await tx.$queryRaw<Array<{ revokedAt: Date | null; expiresAt: Date | null }>>`
+          autoGate.kind !== 'agent'
+            ? []
+            : turnCredId !== null
+              ? // 작업 자격 — 바로 실행은 작업 실행 중 동기로 일어나므로 자격이 살아 있어야 한다.
+                await tx.$queryRaw<Array<{ revokedAt: Date | null; expiresAt: Date | null }>>`
+          SELECT "revokedAt", "expiresAt" FROM "AgentTurnCredential"
+          WHERE "id" = ${turnCredId} AND "agentId" = ${autoGate.agentId} FOR UPDATE`
+              : await tx.$queryRaw<Array<{ revokedAt: Date | null; expiresAt: Date | null }>>`
           SELECT "revokedAt", "expiresAt" FROM "AgentToken"
           WHERE "id" = ${autoGate.tokenId ?? ''} AND "agentId" = ${autoGate.agentId} FOR UPDATE`
-            : []
         // 결정자 강등·제거 경합 — 소속·역할을 이 트랜잭션 안에서 잠그고 다시 확인한다.
         const members = await tx.$queryRaw<Array<{ role: string }>>`
           SELECT "role"::text AS "role" FROM "SpaceMember"

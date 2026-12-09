@@ -11,15 +11,14 @@ import type { Prisma } from '@/generated/prisma/client'
 export interface ConversationTurn {
   role: 'user' | 'assistant'
   content: string
+  /** 메신저 에이전트 id. 없으면 내장 봇 턴. */
+  agentKey?: string
 }
 
 const MAX_TURNS = 20
 
-/**
- * 스레드의 저장된 대화 턴을 반환한다(없으면 빈 배열).
- * 다른 Space가 쓰던 스레드(채널 소유가 바뀐 경우)의 기록은 읽지 않는다.
- */
-export async function loadConversation(
+/** 저장된 모든 턴(키 무관). 다른 Space가 쓰던 스레드의 기록은 읽지 않는다. */
+async function loadRaw(
   spaceId: string,
   channelId: string,
   threadTs: string
@@ -31,7 +30,7 @@ export async function loadConversation(
   if (!row || row.spaceId !== spaceId) return []
   const raw = row.messages as unknown
   if (!Array.isArray(raw)) return []
-  // 저장 형태를 신뢰하되, 방어적으로 role/content만 추린다.
+  // 저장 형태를 신뢰하되, 방어적으로 role/content/agentKey만 추린다.
   return raw
     .filter(
       (m): m is ConversationTurn =>
@@ -42,7 +41,25 @@ export async function loadConversation(
         'content' in m &&
         typeof (m as ConversationTurn).content === 'string'
     )
-    .slice(-MAX_TURNS)
+    .map((m) => ({
+      role: m.role,
+      content: m.content,
+      ...(typeof m.agentKey === 'string' ? { agentKey: m.agentKey } : {}),
+    }))
+}
+
+/**
+ * 스레드의 저장된 대화 턴을 반환한다(없으면 빈 배열). agentKey 가 없으면 내장 봇 턴만,
+ * 있으면 그 에이전트 턴만 돌려준다(서로의 대화를 보지 못한다).
+ */
+export async function loadConversation(
+  spaceId: string,
+  channelId: string,
+  threadTs: string,
+  agentKey?: string
+): Promise<ConversationTurn[]> {
+  const all = await loadRaw(spaceId, channelId, threadTs)
+  return all.filter((t) => t.agentKey === agentKey).slice(-MAX_TURNS)
 }
 
 /**
@@ -55,14 +72,18 @@ export async function appendConversation(args: {
   threadTs: string
   userText: string
   assistantText: string
+  agentKey?: string
 }): Promise<void> {
-  const prev = await loadConversation(args.spaceId, args.channelId, args.threadTs)
-  const appended: ConversationTurn[] = [
-    ...prev,
-    { role: 'user', content: args.userText },
-    { role: 'assistant', content: args.assistantText },
+  // 원본 행을 읽어 다른 키의 턴은 그대로 두고, 이 키의 턴만 20턴으로 자른다.
+  const all = await loadRaw(args.spaceId, args.channelId, args.threadTs)
+  const k = args.agentKey
+  const tag = k ? { agentKey: k } : {}
+  const added: ConversationTurn[] = [
+    { role: 'user', content: args.userText, ...tag },
+    { role: 'assistant', content: args.assistantText, ...tag },
   ]
-  const next = appended.slice(-MAX_TURNS)
+  const mine = [...all.filter((t) => t.agentKey === k), ...added].slice(-MAX_TURNS)
+  const next = [...all.filter((t) => t.agentKey !== k), ...mine]
 
   await prisma.agentConversation.upsert({
     where: { channelId_threadTs: { channelId: args.channelId, threadTs: args.threadTs } },

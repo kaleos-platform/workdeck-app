@@ -2,39 +2,45 @@
  * POST /api/slack/events
  * Slack Events API 엔드포인트.
  *  - url_verification 핸드셰이크
- *  - app_mention 이벤트 → 하이브리드 워크덱 에이전트 라우팅 후 스레드 답글
+ *  - app_mention·message 이벤트 → 수신함에 event_id 로 멱등 기록 → 응답 후(after) 처리
  *
  * 규약(중요):
- *  - Slack 3초 데드라인: after()로 본 처리를 응답 후로 미루고 즉시 200 반환.
- *  - x-slack-retry-num 헤더가 있으면 즉시 200(중복 처리 방지 — after 완료 전 재시도 도착 가능).
- *  - 웹훅은 항상 200을 반환한다(서명 실패만 401). 에러는 전부 삼켜 로깅만.
+ *  - Slack 3초 데드라인: 기록만 동기로 하고 본 처리는 after()로 미뤄 즉시 200 반환.
+ *  - 수신함 기록이 실패하면 500 을 돌려 Slack 이 재시도하게 한다(이벤트 유실 방지).
+ *  - x-slack-retry-num 재시도도 같은 경로를 탄다. 이미 기록된 event_id 면 no-op.
+ *  - 그 밖의 경우는 200(서명 실패만 401).
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { after } from 'next/server'
 import { verifySlackSignature } from '@/lib/slack/verify'
-import { decryptBotToken } from '@/lib/slack/token-crypto'
-import { postMessage } from '@/lib/slack/client'
-import { routeAgentMessage } from '@/lib/agent/router'
-import { resolveEventSpace } from '@/lib/slack/tenant'
+import { hasCallWordCandidate } from '@/lib/agent/turns/gate'
+import { processInbox, recordInboxEvent } from '@/lib/agent/turns/inbox'
+import type { InboundEvent } from '@/lib/agent/turns/inbound'
+import type { SlackFileRef } from '@/lib/agent/turns/context'
 
 export const runtime = 'nodejs'
 
-// Slack app_mention 이벤트 형태(필요한 필드만).
+const PROCESS_BUDGET_MS = 280_000
+
 interface SlackEventCallback {
   type?: string
   team_id?: string
+  event_id?: string
   event?: {
     type?: string
+    subtype?: string
     bot_id?: string
     user?: string
     text?: string
     channel?: string
     ts?: string
     thread_ts?: string
+    files?: SlackFileRef[]
   }
 }
 
 export async function POST(req: NextRequest) {
+  const start = Date.now()
   // 서명은 raw body 바이트 위에서 검증해야 하므로 먼저 text로 읽는다.
   const rawBody = await req.text()
   const ok = verifySlackSignature({
@@ -57,72 +63,58 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ challenge: payload.challenge })
   }
 
-  // Slack 재시도(중복) — after 처리 완료 전에 도착할 수 있으므로 즉시 무시.
-  if (req.headers.get('x-slack-retry-num')) {
+  if (payload.type !== 'event_callback' || !payload.event_id) return NextResponse.json({ ok: true })
+  const ev = payload.event
+  const teamId = payload.team_id
+  if (!ev || !teamId || ev.bot_id || !ev.user || !ev.channel || !ev.ts) {
     return NextResponse.json({ ok: true })
   }
 
-  // app_mention 처리 — 응답 후(after)로 미뤄 3초 ack를 지킨다.
-  if (payload.type === 'event_callback' && payload.event?.type === 'app_mention') {
-    const event = payload.event
-    const teamId = payload.team_id
-    // 봇 자신의 메시지면 무시(루프 방지).
-    if (!event.bot_id && teamId) {
-      after(() => handleAppMention(teamId, event))
-    }
-  }
-
-  return NextResponse.json({ ok: true })
-}
-
-const UNMAPPED_CHANNEL_HINT =
-  '이 채널은 워크덱에 등록되어 있지 않아 응답할 수 없습니다. 워크덱 설정 → 연동에서 이 채널을 승인·알림 채널로 등록한 뒤 불러 주세요.'
-
-/**
- * app_mention 본 처리(응답 후 실행). 모든 에러를 삼켜 로깅만 한다.
- */
-async function handleAppMention(
-  teamId: string,
-  event: NonNullable<SlackEventCallback['event']>
-): Promise<void> {
+  let kind: InboundEvent['kind']
   try {
-    const channel = event.channel
-    if (!channel) return
-    const threadTs = event.thread_ts ?? event.ts
-    if (!threadTs) return
-
-    // team + 채널 → Space. 등록된 채널에서만 응답한다(설치가 하나여도 같다).
-    const route = await resolveEventSpace(teamId, channel)
-    if (route.status === 'not_installed') return
-    if (route.status === 'unmapped') {
-      const hintToken = decryptBotToken(route.botToken, route.botTokenIv)
-      await postMessage(hintToken, { channel, text: UNMAPPED_CHANNEL_HINT, thread_ts: threadTs })
-      return
+    if (ev.type === 'app_mention') {
+      kind = 'mention'
+    } else if (
+      ev.type === 'message' &&
+      (ev.subtype === undefined || ev.subtype === 'file_share') &&
+      (await hasCallWordCandidate(teamId, ev.text ?? ''))
+    ) {
+      kind = 'message'
+    } else {
+      return NextResponse.json({ ok: true })
     }
-    const installation = route.installation
-
-    // 멘션 텍스트에서 <@봇ID> 제거.
-    const cleanText = stripMention(event.text ?? '', installation.botUserId)
-
-    const { text } = await routeAgentMessage({
-      spaceId: installation.spaceId,
-      requesterSlackUserId: event.user ?? null,
-      channelId: channel,
-      threadTs,
-      text: cleanText,
-    })
-
-    const token = decryptBotToken(installation.botToken, installation.botTokenIv)
-    await postMessage(token, { channel, text, thread_ts: threadTs })
   } catch (err) {
-    console.error('[slack] app_mention 처리 에러:', err)
+    // 후보 조회 실패도 기록 실패와 같이 500 으로 Slack 재시도를 유도한다(이벤트 유실 방지).
+    console.error('[slack] 호출어 후보 조회 실패:', err)
+    return NextResponse.json({ ok: false }, { status: 500 })
   }
-}
 
-// "<@U123> 안녕" → "안녕". 특정 봇 멘션과 임의 멘션 토큰을 모두 제거한다.
-function stripMention(text: string, botUserId: string): string {
-  return text
-    .replace(new RegExp(`<@${botUserId}>`, 'g'), '')
-    .replace(/<@[A-Z0-9]+>/g, '')
-    .trim()
+  try {
+    const { id, inserted } = await recordInboxEvent({
+      eventId: payload.event_id,
+      teamId,
+      kind,
+      event: {
+        teamId,
+        kind,
+        channel: ev.channel,
+        user: ev.user,
+        text: ev.text ?? '',
+        ts: ev.ts,
+        ...(ev.thread_ts ? { threadTs: ev.thread_ts } : {}),
+        ...(ev.files ? { files: ev.files } : {}),
+      },
+    })
+    if (inserted) {
+      after(() =>
+        processInbox(id, { endsAt: start + PROCESS_BUDGET_MS }).catch((err) =>
+          console.error('[slack] 수신함 처리 에러:', err)
+        )
+      )
+    }
+  } catch (err) {
+    console.error('[slack] 수신함 기록 실패:', err)
+    return NextResponse.json({ ok: false }, { status: 500 }) // Slack 재시도
+  }
+  return NextResponse.json({ ok: true })
 }

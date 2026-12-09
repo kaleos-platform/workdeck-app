@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js'
 import { prisma } from '@/lib/prisma'
 import { AGENT_TOKEN_PREFIX, verifyAgentToken } from '@/lib/agent/identity/agent-token'
+import { TURN_TOKEN_PREFIX, verifyTurnCredential } from '@/lib/agent/identity/turn-credential'
 import { ALL_SCOPES, parseStoredScopes, type McpPrincipal } from '@/lib/agent/identity/principal'
 
 // 쿠키 없는 stateless Supabase 클라이언트 — bearer 토큰 검증 전용.
@@ -147,10 +148,13 @@ export async function verifyToken(
   bearerToken?: string
 ): Promise<AuthInfo | undefined> {
   if (!bearerToken) return undefined
-  const isAgent = bearerToken.startsWith(AGENT_TOKEN_PREFIX)
+  const isTurn = bearerToken.startsWith(TURN_TOKEN_PREFIX)
+  const isAgent = isTurn || bearerToken.startsWith(AGENT_TOKEN_PREFIX)
   try {
     if (isAgent) {
-      const principal = await verifyAgentToken(bearerToken)
+      const principal = isTurn
+        ? await verifyTurnCredential(bearerToken)
+        : await verifyAgentToken(bearerToken)
       if (!principal) return undefined
       return {
         token: bearerToken,

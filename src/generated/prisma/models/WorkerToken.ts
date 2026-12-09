@@ -33,6 +33,7 @@ export type WorkerTokenMinAggregateOutputType = {
   expiresAt: Date | null
   revokedAt: Date | null
   lastUsedAt: Date | null
+  agentId: string | null
 }
 
 export type WorkerTokenMaxAggregateOutputType = {
@@ -44,6 +45,7 @@ export type WorkerTokenMaxAggregateOutputType = {
   expiresAt: Date | null
   revokedAt: Date | null
   lastUsedAt: Date | null
+  agentId: string | null
 }
 
 export type WorkerTokenCountAggregateOutputType = {
@@ -55,6 +57,7 @@ export type WorkerTokenCountAggregateOutputType = {
   expiresAt: number
   revokedAt: number
   lastUsedAt: number
+  agentId: number
   _all: number
 }
 
@@ -68,6 +71,7 @@ export type WorkerTokenMinAggregateInputType = {
   expiresAt?: true
   revokedAt?: true
   lastUsedAt?: true
+  agentId?: true
 }
 
 export type WorkerTokenMaxAggregateInputType = {
@@ -79,6 +83,7 @@ export type WorkerTokenMaxAggregateInputType = {
   expiresAt?: true
   revokedAt?: true
   lastUsedAt?: true
+  agentId?: true
 }
 
 export type WorkerTokenCountAggregateInputType = {
@@ -90,6 +95,7 @@ export type WorkerTokenCountAggregateInputType = {
   expiresAt?: true
   revokedAt?: true
   lastUsedAt?: true
+  agentId?: true
   _all?: true
 }
 
@@ -174,6 +180,7 @@ export type WorkerTokenGroupByOutputType = {
   expiresAt: Date
   revokedAt: Date | null
   lastUsedAt: Date | null
+  agentId: string | null
   _count: WorkerTokenCountAggregateOutputType | null
   _min: WorkerTokenMinAggregateOutputType | null
   _max: WorkerTokenMaxAggregateOutputType | null
@@ -206,7 +213,9 @@ export type WorkerTokenWhereInput = {
   expiresAt?: Prisma.DateTimeFilter<"WorkerToken"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"WorkerToken"> | Date | string | null
   lastUsedAt?: Prisma.DateTimeNullableFilter<"WorkerToken"> | Date | string | null
+  agentId?: Prisma.StringNullableFilter<"WorkerToken"> | string | null
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
+  agent?: Prisma.XOR<Prisma.SpaceAgentNullableScalarRelationFilter, Prisma.SpaceAgentWhereInput> | null
 }
 
 export type WorkerTokenOrderByWithRelationInput = {
@@ -218,7 +227,9 @@ export type WorkerTokenOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  agentId?: Prisma.SortOrderInput | Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
+  agent?: Prisma.SpaceAgentOrderByWithRelationInput
 }
 
 export type WorkerTokenWhereUniqueInput = Prisma.AtLeast<{
@@ -233,7 +244,9 @@ export type WorkerTokenWhereUniqueInput = Prisma.AtLeast<{
   expiresAt?: Prisma.DateTimeFilter<"WorkerToken"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"WorkerToken"> | Date | string | null
   lastUsedAt?: Prisma.DateTimeNullableFilter<"WorkerToken"> | Date | string | null
+  agentId?: Prisma.StringNullableFilter<"WorkerToken"> | string | null
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
+  agent?: Prisma.XOR<Prisma.SpaceAgentNullableScalarRelationFilter, Prisma.SpaceAgentWhereInput> | null
 }, "id" | "tokenHash">
 
 export type WorkerTokenOrderByWithAggregationInput = {
@@ -245,6 +258,7 @@ export type WorkerTokenOrderByWithAggregationInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  agentId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.WorkerTokenCountOrderByAggregateInput
   _max?: Prisma.WorkerTokenMaxOrderByAggregateInput
   _min?: Prisma.WorkerTokenMinOrderByAggregateInput
@@ -262,6 +276,7 @@ export type WorkerTokenScalarWhereWithAggregatesInput = {
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"WorkerToken"> | Date | string
   revokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WorkerToken"> | Date | string | null
   lastUsedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"WorkerToken"> | Date | string | null
+  agentId?: Prisma.StringNullableWithAggregatesFilter<"WorkerToken"> | string | null
 }
 
 export type WorkerTokenCreateInput = {
@@ -273,6 +288,7 @@ export type WorkerTokenCreateInput = {
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
   space: Prisma.SpaceCreateNestedOneWithoutWorkerTokensInput
+  agent?: Prisma.SpaceAgentCreateNestedOneWithoutWorkerTokensInput
 }
 
 export type WorkerTokenUncheckedCreateInput = {
@@ -284,6 +300,7 @@ export type WorkerTokenUncheckedCreateInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  agentId?: string | null
 }
 
 export type WorkerTokenUpdateInput = {
@@ -295,6 +312,7 @@ export type WorkerTokenUpdateInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   space?: Prisma.SpaceUpdateOneRequiredWithoutWorkerTokensNestedInput
+  agent?: Prisma.SpaceAgentUpdateOneWithoutWorkerTokensNestedInput
 }
 
 export type WorkerTokenUncheckedUpdateInput = {
@@ -306,6 +324,7 @@ export type WorkerTokenUncheckedUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type WorkerTokenCreateManyInput = {
@@ -317,6 +336,7 @@ export type WorkerTokenCreateManyInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  agentId?: string | null
 }
 
 export type WorkerTokenUpdateManyMutationInput = {
@@ -338,6 +358,7 @@ export type WorkerTokenUncheckedUpdateManyInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type WorkerTokenListRelationFilter = {
@@ -359,6 +380,7 @@ export type WorkerTokenCountOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
+  agentId?: Prisma.SortOrder
 }
 
 export type WorkerTokenMaxOrderByAggregateInput = {
@@ -370,6 +392,7 @@ export type WorkerTokenMaxOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
+  agentId?: Prisma.SortOrder
 }
 
 export type WorkerTokenMinOrderByAggregateInput = {
@@ -381,6 +404,7 @@ export type WorkerTokenMinOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
+  agentId?: Prisma.SortOrder
 }
 
 export type WorkerTokenCreateNestedManyWithoutSpaceInput = {
@@ -425,6 +449,48 @@ export type WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput = {
   deleteMany?: Prisma.WorkerTokenScalarWhereInput | Prisma.WorkerTokenScalarWhereInput[]
 }
 
+export type WorkerTokenCreateNestedManyWithoutAgentInput = {
+  create?: Prisma.XOR<Prisma.WorkerTokenCreateWithoutAgentInput, Prisma.WorkerTokenUncheckedCreateWithoutAgentInput> | Prisma.WorkerTokenCreateWithoutAgentInput[] | Prisma.WorkerTokenUncheckedCreateWithoutAgentInput[]
+  connectOrCreate?: Prisma.WorkerTokenCreateOrConnectWithoutAgentInput | Prisma.WorkerTokenCreateOrConnectWithoutAgentInput[]
+  createMany?: Prisma.WorkerTokenCreateManyAgentInputEnvelope
+  connect?: Prisma.WorkerTokenWhereUniqueInput | Prisma.WorkerTokenWhereUniqueInput[]
+}
+
+export type WorkerTokenUncheckedCreateNestedManyWithoutAgentInput = {
+  create?: Prisma.XOR<Prisma.WorkerTokenCreateWithoutAgentInput, Prisma.WorkerTokenUncheckedCreateWithoutAgentInput> | Prisma.WorkerTokenCreateWithoutAgentInput[] | Prisma.WorkerTokenUncheckedCreateWithoutAgentInput[]
+  connectOrCreate?: Prisma.WorkerTokenCreateOrConnectWithoutAgentInput | Prisma.WorkerTokenCreateOrConnectWithoutAgentInput[]
+  createMany?: Prisma.WorkerTokenCreateManyAgentInputEnvelope
+  connect?: Prisma.WorkerTokenWhereUniqueInput | Prisma.WorkerTokenWhereUniqueInput[]
+}
+
+export type WorkerTokenUpdateManyWithoutAgentNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkerTokenCreateWithoutAgentInput, Prisma.WorkerTokenUncheckedCreateWithoutAgentInput> | Prisma.WorkerTokenCreateWithoutAgentInput[] | Prisma.WorkerTokenUncheckedCreateWithoutAgentInput[]
+  connectOrCreate?: Prisma.WorkerTokenCreateOrConnectWithoutAgentInput | Prisma.WorkerTokenCreateOrConnectWithoutAgentInput[]
+  upsert?: Prisma.WorkerTokenUpsertWithWhereUniqueWithoutAgentInput | Prisma.WorkerTokenUpsertWithWhereUniqueWithoutAgentInput[]
+  createMany?: Prisma.WorkerTokenCreateManyAgentInputEnvelope
+  set?: Prisma.WorkerTokenWhereUniqueInput | Prisma.WorkerTokenWhereUniqueInput[]
+  disconnect?: Prisma.WorkerTokenWhereUniqueInput | Prisma.WorkerTokenWhereUniqueInput[]
+  delete?: Prisma.WorkerTokenWhereUniqueInput | Prisma.WorkerTokenWhereUniqueInput[]
+  connect?: Prisma.WorkerTokenWhereUniqueInput | Prisma.WorkerTokenWhereUniqueInput[]
+  update?: Prisma.WorkerTokenUpdateWithWhereUniqueWithoutAgentInput | Prisma.WorkerTokenUpdateWithWhereUniqueWithoutAgentInput[]
+  updateMany?: Prisma.WorkerTokenUpdateManyWithWhereWithoutAgentInput | Prisma.WorkerTokenUpdateManyWithWhereWithoutAgentInput[]
+  deleteMany?: Prisma.WorkerTokenScalarWhereInput | Prisma.WorkerTokenScalarWhereInput[]
+}
+
+export type WorkerTokenUncheckedUpdateManyWithoutAgentNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkerTokenCreateWithoutAgentInput, Prisma.WorkerTokenUncheckedCreateWithoutAgentInput> | Prisma.WorkerTokenCreateWithoutAgentInput[] | Prisma.WorkerTokenUncheckedCreateWithoutAgentInput[]
+  connectOrCreate?: Prisma.WorkerTokenCreateOrConnectWithoutAgentInput | Prisma.WorkerTokenCreateOrConnectWithoutAgentInput[]
+  upsert?: Prisma.WorkerTokenUpsertWithWhereUniqueWithoutAgentInput | Prisma.WorkerTokenUpsertWithWhereUniqueWithoutAgentInput[]
+  createMany?: Prisma.WorkerTokenCreateManyAgentInputEnvelope
+  set?: Prisma.WorkerTokenWhereUniqueInput | Prisma.WorkerTokenWhereUniqueInput[]
+  disconnect?: Prisma.WorkerTokenWhereUniqueInput | Prisma.WorkerTokenWhereUniqueInput[]
+  delete?: Prisma.WorkerTokenWhereUniqueInput | Prisma.WorkerTokenWhereUniqueInput[]
+  connect?: Prisma.WorkerTokenWhereUniqueInput | Prisma.WorkerTokenWhereUniqueInput[]
+  update?: Prisma.WorkerTokenUpdateWithWhereUniqueWithoutAgentInput | Prisma.WorkerTokenUpdateWithWhereUniqueWithoutAgentInput[]
+  updateMany?: Prisma.WorkerTokenUpdateManyWithWhereWithoutAgentInput | Prisma.WorkerTokenUpdateManyWithWhereWithoutAgentInput[]
+  deleteMany?: Prisma.WorkerTokenScalarWhereInput | Prisma.WorkerTokenScalarWhereInput[]
+}
+
 export type WorkerTokenCreateWithoutSpaceInput = {
   id?: string
   name: string
@@ -433,6 +499,7 @@ export type WorkerTokenCreateWithoutSpaceInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  agent?: Prisma.SpaceAgentCreateNestedOneWithoutWorkerTokensInput
 }
 
 export type WorkerTokenUncheckedCreateWithoutSpaceInput = {
@@ -443,6 +510,7 @@ export type WorkerTokenUncheckedCreateWithoutSpaceInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  agentId?: string | null
 }
 
 export type WorkerTokenCreateOrConnectWithoutSpaceInput = {
@@ -483,6 +551,55 @@ export type WorkerTokenScalarWhereInput = {
   expiresAt?: Prisma.DateTimeFilter<"WorkerToken"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"WorkerToken"> | Date | string | null
   lastUsedAt?: Prisma.DateTimeNullableFilter<"WorkerToken"> | Date | string | null
+  agentId?: Prisma.StringNullableFilter<"WorkerToken"> | string | null
+}
+
+export type WorkerTokenCreateWithoutAgentInput = {
+  id?: string
+  name: string
+  tokenHash: string
+  createdAt?: Date | string
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  lastUsedAt?: Date | string | null
+  space: Prisma.SpaceCreateNestedOneWithoutWorkerTokensInput
+}
+
+export type WorkerTokenUncheckedCreateWithoutAgentInput = {
+  id?: string
+  spaceId: string
+  name: string
+  tokenHash: string
+  createdAt?: Date | string
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  lastUsedAt?: Date | string | null
+}
+
+export type WorkerTokenCreateOrConnectWithoutAgentInput = {
+  where: Prisma.WorkerTokenWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkerTokenCreateWithoutAgentInput, Prisma.WorkerTokenUncheckedCreateWithoutAgentInput>
+}
+
+export type WorkerTokenCreateManyAgentInputEnvelope = {
+  data: Prisma.WorkerTokenCreateManyAgentInput | Prisma.WorkerTokenCreateManyAgentInput[]
+  skipDuplicates?: boolean
+}
+
+export type WorkerTokenUpsertWithWhereUniqueWithoutAgentInput = {
+  where: Prisma.WorkerTokenWhereUniqueInput
+  update: Prisma.XOR<Prisma.WorkerTokenUpdateWithoutAgentInput, Prisma.WorkerTokenUncheckedUpdateWithoutAgentInput>
+  create: Prisma.XOR<Prisma.WorkerTokenCreateWithoutAgentInput, Prisma.WorkerTokenUncheckedCreateWithoutAgentInput>
+}
+
+export type WorkerTokenUpdateWithWhereUniqueWithoutAgentInput = {
+  where: Prisma.WorkerTokenWhereUniqueInput
+  data: Prisma.XOR<Prisma.WorkerTokenUpdateWithoutAgentInput, Prisma.WorkerTokenUncheckedUpdateWithoutAgentInput>
+}
+
+export type WorkerTokenUpdateManyWithWhereWithoutAgentInput = {
+  where: Prisma.WorkerTokenScalarWhereInput
+  data: Prisma.XOR<Prisma.WorkerTokenUpdateManyMutationInput, Prisma.WorkerTokenUncheckedUpdateManyWithoutAgentInput>
 }
 
 export type WorkerTokenCreateManySpaceInput = {
@@ -493,6 +610,7 @@ export type WorkerTokenCreateManySpaceInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  agentId?: string | null
 }
 
 export type WorkerTokenUpdateWithoutSpaceInput = {
@@ -503,6 +621,7 @@ export type WorkerTokenUpdateWithoutSpaceInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agent?: Prisma.SpaceAgentUpdateOneWithoutWorkerTokensNestedInput
 }
 
 export type WorkerTokenUncheckedUpdateWithoutSpaceInput = {
@@ -513,10 +632,56 @@ export type WorkerTokenUncheckedUpdateWithoutSpaceInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type WorkerTokenUncheckedUpdateManyWithoutSpaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  agentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type WorkerTokenCreateManyAgentInput = {
+  id?: string
+  spaceId: string
+  name: string
+  tokenHash: string
+  createdAt?: Date | string
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  lastUsedAt?: Date | string | null
+}
+
+export type WorkerTokenUpdateWithoutAgentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  space?: Prisma.SpaceUpdateOneRequiredWithoutWorkerTokensNestedInput
+}
+
+export type WorkerTokenUncheckedUpdateWithoutAgentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
+export type WorkerTokenUncheckedUpdateManyWithoutAgentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -536,7 +701,9 @@ export type WorkerTokenSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   expiresAt?: boolean
   revokedAt?: boolean
   lastUsedAt?: boolean
+  agentId?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  agent?: boolean | Prisma.WorkerToken$agentArgs<ExtArgs>
 }, ExtArgs["result"]["workerToken"]>
 
 export type WorkerTokenSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -548,7 +715,9 @@ export type WorkerTokenSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   expiresAt?: boolean
   revokedAt?: boolean
   lastUsedAt?: boolean
+  agentId?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  agent?: boolean | Prisma.WorkerToken$agentArgs<ExtArgs>
 }, ExtArgs["result"]["workerToken"]>
 
 export type WorkerTokenSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -560,7 +729,9 @@ export type WorkerTokenSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   expiresAt?: boolean
   revokedAt?: boolean
   lastUsedAt?: boolean
+  agentId?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  agent?: boolean | Prisma.WorkerToken$agentArgs<ExtArgs>
 }, ExtArgs["result"]["workerToken"]>
 
 export type WorkerTokenSelectScalar = {
@@ -572,23 +743,28 @@ export type WorkerTokenSelectScalar = {
   expiresAt?: boolean
   revokedAt?: boolean
   lastUsedAt?: boolean
+  agentId?: boolean
 }
 
-export type WorkerTokenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "name" | "tokenHash" | "createdAt" | "expiresAt" | "revokedAt" | "lastUsedAt", ExtArgs["result"]["workerToken"]>
+export type WorkerTokenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "name" | "tokenHash" | "createdAt" | "expiresAt" | "revokedAt" | "lastUsedAt" | "agentId", ExtArgs["result"]["workerToken"]>
 export type WorkerTokenInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  agent?: boolean | Prisma.WorkerToken$agentArgs<ExtArgs>
 }
 export type WorkerTokenIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  agent?: boolean | Prisma.WorkerToken$agentArgs<ExtArgs>
 }
 export type WorkerTokenIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  agent?: boolean | Prisma.WorkerToken$agentArgs<ExtArgs>
 }
 
 export type $WorkerTokenPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WorkerToken"
   objects: {
     space: Prisma.$SpacePayload<ExtArgs>
+    agent: Prisma.$SpaceAgentPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -599,6 +775,7 @@ export type $WorkerTokenPayload<ExtArgs extends runtime.Types.Extensions.Interna
     expiresAt: Date
     revokedAt: Date | null
     lastUsedAt: Date | null
+    agentId: string | null
   }, ExtArgs["result"]["workerToken"]>
   composites: {}
 }
@@ -994,6 +1171,7 @@ readonly fields: WorkerTokenFieldRefs;
 export interface Prisma__WorkerTokenClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   space<T extends Prisma.SpaceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceDefaultArgs<ExtArgs>>): Prisma.Prisma__SpaceClient<runtime.Types.Result.GetResult<Prisma.$SpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  agent<T extends Prisma.WorkerToken$agentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WorkerToken$agentArgs<ExtArgs>>): Prisma.Prisma__SpaceAgentClient<runtime.Types.Result.GetResult<Prisma.$SpaceAgentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1031,6 +1209,7 @@ export interface WorkerTokenFieldRefs {
   readonly expiresAt: Prisma.FieldRef<"WorkerToken", 'DateTime'>
   readonly revokedAt: Prisma.FieldRef<"WorkerToken", 'DateTime'>
   readonly lastUsedAt: Prisma.FieldRef<"WorkerToken", 'DateTime'>
+  readonly agentId: Prisma.FieldRef<"WorkerToken", 'String'>
 }
     
 
@@ -1424,6 +1603,25 @@ export type WorkerTokenDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many WorkerTokens to delete.
    */
   limit?: number
+}
+
+/**
+ * WorkerToken.agent
+ */
+export type WorkerToken$agentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SpaceAgent
+   */
+  select?: Prisma.SpaceAgentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SpaceAgent
+   */
+  omit?: Prisma.SpaceAgentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SpaceAgentInclude<ExtArgs> | null
+  where?: Prisma.SpaceAgentWhereInput
 }
 
 /**

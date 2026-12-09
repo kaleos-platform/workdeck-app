@@ -28,6 +28,7 @@ export const feedbackSubmitTool: ToolDefinition = {
     pagePath: feedbackInputSchema.shape.pagePath.describe('보던 화면 경로(/로 시작, query 제외)'),
   },
   mode: 'write',
+  directWrite: true,
   scope: 'feedback:write',
   ignoreRequester: true,
   async execute(ctx, params) {

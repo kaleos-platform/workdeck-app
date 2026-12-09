@@ -31,6 +31,7 @@ export type SpaceSlackChannelMinAggregateOutputType = {
   channelName: string | null
   kind: string | null
   createdAt: Date | null
+  defaultAgentId: string | null
 }
 
 export type SpaceSlackChannelMaxAggregateOutputType = {
@@ -40,6 +41,7 @@ export type SpaceSlackChannelMaxAggregateOutputType = {
   channelName: string | null
   kind: string | null
   createdAt: Date | null
+  defaultAgentId: string | null
 }
 
 export type SpaceSlackChannelCountAggregateOutputType = {
@@ -49,6 +51,7 @@ export type SpaceSlackChannelCountAggregateOutputType = {
   channelName: number
   kind: number
   createdAt: number
+  defaultAgentId: number
   _all: number
 }
 
@@ -60,6 +63,7 @@ export type SpaceSlackChannelMinAggregateInputType = {
   channelName?: true
   kind?: true
   createdAt?: true
+  defaultAgentId?: true
 }
 
 export type SpaceSlackChannelMaxAggregateInputType = {
@@ -69,6 +73,7 @@ export type SpaceSlackChannelMaxAggregateInputType = {
   channelName?: true
   kind?: true
   createdAt?: true
+  defaultAgentId?: true
 }
 
 export type SpaceSlackChannelCountAggregateInputType = {
@@ -78,6 +83,7 @@ export type SpaceSlackChannelCountAggregateInputType = {
   channelName?: true
   kind?: true
   createdAt?: true
+  defaultAgentId?: true
   _all?: true
 }
 
@@ -160,6 +166,7 @@ export type SpaceSlackChannelGroupByOutputType = {
   channelName: string | null
   kind: string
   createdAt: Date
+  defaultAgentId: string | null
   _count: SpaceSlackChannelCountAggregateOutputType | null
   _min: SpaceSlackChannelMinAggregateOutputType | null
   _max: SpaceSlackChannelMaxAggregateOutputType | null
@@ -190,7 +197,9 @@ export type SpaceSlackChannelWhereInput = {
   channelName?: Prisma.StringNullableFilter<"SpaceSlackChannel"> | string | null
   kind?: Prisma.StringFilter<"SpaceSlackChannel"> | string
   createdAt?: Prisma.DateTimeFilter<"SpaceSlackChannel"> | Date | string
+  defaultAgentId?: Prisma.StringNullableFilter<"SpaceSlackChannel"> | string | null
   installation?: Prisma.XOR<Prisma.SlackInstallationScalarRelationFilter, Prisma.SlackInstallationWhereInput>
+  defaultAgent?: Prisma.XOR<Prisma.SpaceAgentNullableScalarRelationFilter, Prisma.SpaceAgentWhereInput> | null
 }
 
 export type SpaceSlackChannelOrderByWithRelationInput = {
@@ -200,7 +209,9 @@ export type SpaceSlackChannelOrderByWithRelationInput = {
   channelName?: Prisma.SortOrderInput | Prisma.SortOrder
   kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  defaultAgentId?: Prisma.SortOrderInput | Prisma.SortOrder
   installation?: Prisma.SlackInstallationOrderByWithRelationInput
+  defaultAgent?: Prisma.SpaceAgentOrderByWithRelationInput
 }
 
 export type SpaceSlackChannelWhereUniqueInput = Prisma.AtLeast<{
@@ -214,7 +225,9 @@ export type SpaceSlackChannelWhereUniqueInput = Prisma.AtLeast<{
   channelName?: Prisma.StringNullableFilter<"SpaceSlackChannel"> | string | null
   kind?: Prisma.StringFilter<"SpaceSlackChannel"> | string
   createdAt?: Prisma.DateTimeFilter<"SpaceSlackChannel"> | Date | string
+  defaultAgentId?: Prisma.StringNullableFilter<"SpaceSlackChannel"> | string | null
   installation?: Prisma.XOR<Prisma.SlackInstallationScalarRelationFilter, Prisma.SlackInstallationWhereInput>
+  defaultAgent?: Prisma.XOR<Prisma.SpaceAgentNullableScalarRelationFilter, Prisma.SpaceAgentWhereInput> | null
 }, "id" | "spaceId_kind_channelId">
 
 export type SpaceSlackChannelOrderByWithAggregationInput = {
@@ -224,6 +237,7 @@ export type SpaceSlackChannelOrderByWithAggregationInput = {
   channelName?: Prisma.SortOrderInput | Prisma.SortOrder
   kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  defaultAgentId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SpaceSlackChannelCountOrderByAggregateInput
   _max?: Prisma.SpaceSlackChannelMaxOrderByAggregateInput
   _min?: Prisma.SpaceSlackChannelMinOrderByAggregateInput
@@ -239,6 +253,7 @@ export type SpaceSlackChannelScalarWhereWithAggregatesInput = {
   channelName?: Prisma.StringNullableWithAggregatesFilter<"SpaceSlackChannel"> | string | null
   kind?: Prisma.StringWithAggregatesFilter<"SpaceSlackChannel"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SpaceSlackChannel"> | Date | string
+  defaultAgentId?: Prisma.StringNullableWithAggregatesFilter<"SpaceSlackChannel"> | string | null
 }
 
 export type SpaceSlackChannelCreateInput = {
@@ -248,6 +263,7 @@ export type SpaceSlackChannelCreateInput = {
   kind?: string
   createdAt?: Date | string
   installation: Prisma.SlackInstallationCreateNestedOneWithoutChannelsInput
+  defaultAgent?: Prisma.SpaceAgentCreateNestedOneWithoutDefaultForChannelsInput
 }
 
 export type SpaceSlackChannelUncheckedCreateInput = {
@@ -257,6 +273,7 @@ export type SpaceSlackChannelUncheckedCreateInput = {
   channelName?: string | null
   kind?: string
   createdAt?: Date | string
+  defaultAgentId?: string | null
 }
 
 export type SpaceSlackChannelUpdateInput = {
@@ -266,6 +283,7 @@ export type SpaceSlackChannelUpdateInput = {
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   installation?: Prisma.SlackInstallationUpdateOneRequiredWithoutChannelsNestedInput
+  defaultAgent?: Prisma.SpaceAgentUpdateOneWithoutDefaultForChannelsNestedInput
 }
 
 export type SpaceSlackChannelUncheckedUpdateInput = {
@@ -275,6 +293,7 @@ export type SpaceSlackChannelUncheckedUpdateInput = {
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SpaceSlackChannelCreateManyInput = {
@@ -284,6 +303,7 @@ export type SpaceSlackChannelCreateManyInput = {
   channelName?: string | null
   kind?: string
   createdAt?: Date | string
+  defaultAgentId?: string | null
 }
 
 export type SpaceSlackChannelUpdateManyMutationInput = {
@@ -301,6 +321,7 @@ export type SpaceSlackChannelUncheckedUpdateManyInput = {
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SpaceSlackChannelListRelationFilter = {
@@ -326,6 +347,7 @@ export type SpaceSlackChannelCountOrderByAggregateInput = {
   channelName?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  defaultAgentId?: Prisma.SortOrder
 }
 
 export type SpaceSlackChannelMaxOrderByAggregateInput = {
@@ -335,6 +357,7 @@ export type SpaceSlackChannelMaxOrderByAggregateInput = {
   channelName?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  defaultAgentId?: Prisma.SortOrder
 }
 
 export type SpaceSlackChannelMinOrderByAggregateInput = {
@@ -344,6 +367,49 @@ export type SpaceSlackChannelMinOrderByAggregateInput = {
   channelName?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  defaultAgentId?: Prisma.SortOrder
+}
+
+export type SpaceSlackChannelCreateNestedManyWithoutDefaultAgentInput = {
+  create?: Prisma.XOR<Prisma.SpaceSlackChannelCreateWithoutDefaultAgentInput, Prisma.SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput> | Prisma.SpaceSlackChannelCreateWithoutDefaultAgentInput[] | Prisma.SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput[]
+  connectOrCreate?: Prisma.SpaceSlackChannelCreateOrConnectWithoutDefaultAgentInput | Prisma.SpaceSlackChannelCreateOrConnectWithoutDefaultAgentInput[]
+  createMany?: Prisma.SpaceSlackChannelCreateManyDefaultAgentInputEnvelope
+  connect?: Prisma.SpaceSlackChannelWhereUniqueInput | Prisma.SpaceSlackChannelWhereUniqueInput[]
+}
+
+export type SpaceSlackChannelUncheckedCreateNestedManyWithoutDefaultAgentInput = {
+  create?: Prisma.XOR<Prisma.SpaceSlackChannelCreateWithoutDefaultAgentInput, Prisma.SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput> | Prisma.SpaceSlackChannelCreateWithoutDefaultAgentInput[] | Prisma.SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput[]
+  connectOrCreate?: Prisma.SpaceSlackChannelCreateOrConnectWithoutDefaultAgentInput | Prisma.SpaceSlackChannelCreateOrConnectWithoutDefaultAgentInput[]
+  createMany?: Prisma.SpaceSlackChannelCreateManyDefaultAgentInputEnvelope
+  connect?: Prisma.SpaceSlackChannelWhereUniqueInput | Prisma.SpaceSlackChannelWhereUniqueInput[]
+}
+
+export type SpaceSlackChannelUpdateManyWithoutDefaultAgentNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceSlackChannelCreateWithoutDefaultAgentInput, Prisma.SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput> | Prisma.SpaceSlackChannelCreateWithoutDefaultAgentInput[] | Prisma.SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput[]
+  connectOrCreate?: Prisma.SpaceSlackChannelCreateOrConnectWithoutDefaultAgentInput | Prisma.SpaceSlackChannelCreateOrConnectWithoutDefaultAgentInput[]
+  upsert?: Prisma.SpaceSlackChannelUpsertWithWhereUniqueWithoutDefaultAgentInput | Prisma.SpaceSlackChannelUpsertWithWhereUniqueWithoutDefaultAgentInput[]
+  createMany?: Prisma.SpaceSlackChannelCreateManyDefaultAgentInputEnvelope
+  set?: Prisma.SpaceSlackChannelWhereUniqueInput | Prisma.SpaceSlackChannelWhereUniqueInput[]
+  disconnect?: Prisma.SpaceSlackChannelWhereUniqueInput | Prisma.SpaceSlackChannelWhereUniqueInput[]
+  delete?: Prisma.SpaceSlackChannelWhereUniqueInput | Prisma.SpaceSlackChannelWhereUniqueInput[]
+  connect?: Prisma.SpaceSlackChannelWhereUniqueInput | Prisma.SpaceSlackChannelWhereUniqueInput[]
+  update?: Prisma.SpaceSlackChannelUpdateWithWhereUniqueWithoutDefaultAgentInput | Prisma.SpaceSlackChannelUpdateWithWhereUniqueWithoutDefaultAgentInput[]
+  updateMany?: Prisma.SpaceSlackChannelUpdateManyWithWhereWithoutDefaultAgentInput | Prisma.SpaceSlackChannelUpdateManyWithWhereWithoutDefaultAgentInput[]
+  deleteMany?: Prisma.SpaceSlackChannelScalarWhereInput | Prisma.SpaceSlackChannelScalarWhereInput[]
+}
+
+export type SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceSlackChannelCreateWithoutDefaultAgentInput, Prisma.SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput> | Prisma.SpaceSlackChannelCreateWithoutDefaultAgentInput[] | Prisma.SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput[]
+  connectOrCreate?: Prisma.SpaceSlackChannelCreateOrConnectWithoutDefaultAgentInput | Prisma.SpaceSlackChannelCreateOrConnectWithoutDefaultAgentInput[]
+  upsert?: Prisma.SpaceSlackChannelUpsertWithWhereUniqueWithoutDefaultAgentInput | Prisma.SpaceSlackChannelUpsertWithWhereUniqueWithoutDefaultAgentInput[]
+  createMany?: Prisma.SpaceSlackChannelCreateManyDefaultAgentInputEnvelope
+  set?: Prisma.SpaceSlackChannelWhereUniqueInput | Prisma.SpaceSlackChannelWhereUniqueInput[]
+  disconnect?: Prisma.SpaceSlackChannelWhereUniqueInput | Prisma.SpaceSlackChannelWhereUniqueInput[]
+  delete?: Prisma.SpaceSlackChannelWhereUniqueInput | Prisma.SpaceSlackChannelWhereUniqueInput[]
+  connect?: Prisma.SpaceSlackChannelWhereUniqueInput | Prisma.SpaceSlackChannelWhereUniqueInput[]
+  update?: Prisma.SpaceSlackChannelUpdateWithWhereUniqueWithoutDefaultAgentInput | Prisma.SpaceSlackChannelUpdateWithWhereUniqueWithoutDefaultAgentInput[]
+  updateMany?: Prisma.SpaceSlackChannelUpdateManyWithWhereWithoutDefaultAgentInput | Prisma.SpaceSlackChannelUpdateManyWithWhereWithoutDefaultAgentInput[]
+  deleteMany?: Prisma.SpaceSlackChannelScalarWhereInput | Prisma.SpaceSlackChannelScalarWhereInput[]
 }
 
 export type SpaceSlackChannelCreateNestedManyWithoutInstallationInput = {
@@ -388,12 +454,70 @@ export type SpaceSlackChannelUncheckedUpdateManyWithoutInstallationNestedInput =
   deleteMany?: Prisma.SpaceSlackChannelScalarWhereInput | Prisma.SpaceSlackChannelScalarWhereInput[]
 }
 
+export type SpaceSlackChannelCreateWithoutDefaultAgentInput = {
+  id?: string
+  channelId: string
+  channelName?: string | null
+  kind?: string
+  createdAt?: Date | string
+  installation: Prisma.SlackInstallationCreateNestedOneWithoutChannelsInput
+}
+
+export type SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput = {
+  id?: string
+  spaceId: string
+  channelId: string
+  channelName?: string | null
+  kind?: string
+  createdAt?: Date | string
+}
+
+export type SpaceSlackChannelCreateOrConnectWithoutDefaultAgentInput = {
+  where: Prisma.SpaceSlackChannelWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceSlackChannelCreateWithoutDefaultAgentInput, Prisma.SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput>
+}
+
+export type SpaceSlackChannelCreateManyDefaultAgentInputEnvelope = {
+  data: Prisma.SpaceSlackChannelCreateManyDefaultAgentInput | Prisma.SpaceSlackChannelCreateManyDefaultAgentInput[]
+  skipDuplicates?: boolean
+}
+
+export type SpaceSlackChannelUpsertWithWhereUniqueWithoutDefaultAgentInput = {
+  where: Prisma.SpaceSlackChannelWhereUniqueInput
+  update: Prisma.XOR<Prisma.SpaceSlackChannelUpdateWithoutDefaultAgentInput, Prisma.SpaceSlackChannelUncheckedUpdateWithoutDefaultAgentInput>
+  create: Prisma.XOR<Prisma.SpaceSlackChannelCreateWithoutDefaultAgentInput, Prisma.SpaceSlackChannelUncheckedCreateWithoutDefaultAgentInput>
+}
+
+export type SpaceSlackChannelUpdateWithWhereUniqueWithoutDefaultAgentInput = {
+  where: Prisma.SpaceSlackChannelWhereUniqueInput
+  data: Prisma.XOR<Prisma.SpaceSlackChannelUpdateWithoutDefaultAgentInput, Prisma.SpaceSlackChannelUncheckedUpdateWithoutDefaultAgentInput>
+}
+
+export type SpaceSlackChannelUpdateManyWithWhereWithoutDefaultAgentInput = {
+  where: Prisma.SpaceSlackChannelScalarWhereInput
+  data: Prisma.XOR<Prisma.SpaceSlackChannelUpdateManyMutationInput, Prisma.SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentInput>
+}
+
+export type SpaceSlackChannelScalarWhereInput = {
+  AND?: Prisma.SpaceSlackChannelScalarWhereInput | Prisma.SpaceSlackChannelScalarWhereInput[]
+  OR?: Prisma.SpaceSlackChannelScalarWhereInput[]
+  NOT?: Prisma.SpaceSlackChannelScalarWhereInput | Prisma.SpaceSlackChannelScalarWhereInput[]
+  id?: Prisma.StringFilter<"SpaceSlackChannel"> | string
+  spaceId?: Prisma.StringFilter<"SpaceSlackChannel"> | string
+  channelId?: Prisma.StringFilter<"SpaceSlackChannel"> | string
+  channelName?: Prisma.StringNullableFilter<"SpaceSlackChannel"> | string | null
+  kind?: Prisma.StringFilter<"SpaceSlackChannel"> | string
+  createdAt?: Prisma.DateTimeFilter<"SpaceSlackChannel"> | Date | string
+  defaultAgentId?: Prisma.StringNullableFilter<"SpaceSlackChannel"> | string | null
+}
+
 export type SpaceSlackChannelCreateWithoutInstallationInput = {
   id?: string
   channelId: string
   channelName?: string | null
   kind?: string
   createdAt?: Date | string
+  defaultAgent?: Prisma.SpaceAgentCreateNestedOneWithoutDefaultForChannelsInput
 }
 
 export type SpaceSlackChannelUncheckedCreateWithoutInstallationInput = {
@@ -402,6 +526,7 @@ export type SpaceSlackChannelUncheckedCreateWithoutInstallationInput = {
   channelName?: string | null
   kind?: string
   createdAt?: Date | string
+  defaultAgentId?: string | null
 }
 
 export type SpaceSlackChannelCreateOrConnectWithoutInstallationInput = {
@@ -430,16 +555,40 @@ export type SpaceSlackChannelUpdateManyWithWhereWithoutInstallationInput = {
   data: Prisma.XOR<Prisma.SpaceSlackChannelUpdateManyMutationInput, Prisma.SpaceSlackChannelUncheckedUpdateManyWithoutInstallationInput>
 }
 
-export type SpaceSlackChannelScalarWhereInput = {
-  AND?: Prisma.SpaceSlackChannelScalarWhereInput | Prisma.SpaceSlackChannelScalarWhereInput[]
-  OR?: Prisma.SpaceSlackChannelScalarWhereInput[]
-  NOT?: Prisma.SpaceSlackChannelScalarWhereInput | Prisma.SpaceSlackChannelScalarWhereInput[]
-  id?: Prisma.StringFilter<"SpaceSlackChannel"> | string
-  spaceId?: Prisma.StringFilter<"SpaceSlackChannel"> | string
-  channelId?: Prisma.StringFilter<"SpaceSlackChannel"> | string
-  channelName?: Prisma.StringNullableFilter<"SpaceSlackChannel"> | string | null
-  kind?: Prisma.StringFilter<"SpaceSlackChannel"> | string
-  createdAt?: Prisma.DateTimeFilter<"SpaceSlackChannel"> | Date | string
+export type SpaceSlackChannelCreateManyDefaultAgentInput = {
+  id?: string
+  spaceId: string
+  channelId: string
+  channelName?: string | null
+  kind?: string
+  createdAt?: Date | string
+}
+
+export type SpaceSlackChannelUpdateWithoutDefaultAgentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channelId?: Prisma.StringFieldUpdateOperationsInput | string
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  installation?: Prisma.SlackInstallationUpdateOneRequiredWithoutChannelsNestedInput
+}
+
+export type SpaceSlackChannelUncheckedUpdateWithoutDefaultAgentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  channelId?: Prisma.StringFieldUpdateOperationsInput | string
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  channelId?: Prisma.StringFieldUpdateOperationsInput | string
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SpaceSlackChannelCreateManyInstallationInput = {
@@ -448,6 +597,7 @@ export type SpaceSlackChannelCreateManyInstallationInput = {
   channelName?: string | null
   kind?: string
   createdAt?: Date | string
+  defaultAgentId?: string | null
 }
 
 export type SpaceSlackChannelUpdateWithoutInstallationInput = {
@@ -456,6 +606,7 @@ export type SpaceSlackChannelUpdateWithoutInstallationInput = {
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultAgent?: Prisma.SpaceAgentUpdateOneWithoutDefaultForChannelsNestedInput
 }
 
 export type SpaceSlackChannelUncheckedUpdateWithoutInstallationInput = {
@@ -464,6 +615,7 @@ export type SpaceSlackChannelUncheckedUpdateWithoutInstallationInput = {
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SpaceSlackChannelUncheckedUpdateManyWithoutInstallationInput = {
@@ -472,6 +624,7 @@ export type SpaceSlackChannelUncheckedUpdateManyWithoutInstallationInput = {
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -483,7 +636,9 @@ export type SpaceSlackChannelSelect<ExtArgs extends runtime.Types.Extensions.Int
   channelName?: boolean
   kind?: boolean
   createdAt?: boolean
+  defaultAgentId?: boolean
   installation?: boolean | Prisma.SlackInstallationDefaultArgs<ExtArgs>
+  defaultAgent?: boolean | Prisma.SpaceSlackChannel$defaultAgentArgs<ExtArgs>
 }, ExtArgs["result"]["spaceSlackChannel"]>
 
 export type SpaceSlackChannelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -493,7 +648,9 @@ export type SpaceSlackChannelSelectCreateManyAndReturn<ExtArgs extends runtime.T
   channelName?: boolean
   kind?: boolean
   createdAt?: boolean
+  defaultAgentId?: boolean
   installation?: boolean | Prisma.SlackInstallationDefaultArgs<ExtArgs>
+  defaultAgent?: boolean | Prisma.SpaceSlackChannel$defaultAgentArgs<ExtArgs>
 }, ExtArgs["result"]["spaceSlackChannel"]>
 
 export type SpaceSlackChannelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -503,7 +660,9 @@ export type SpaceSlackChannelSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   channelName?: boolean
   kind?: boolean
   createdAt?: boolean
+  defaultAgentId?: boolean
   installation?: boolean | Prisma.SlackInstallationDefaultArgs<ExtArgs>
+  defaultAgent?: boolean | Prisma.SpaceSlackChannel$defaultAgentArgs<ExtArgs>
 }, ExtArgs["result"]["spaceSlackChannel"]>
 
 export type SpaceSlackChannelSelectScalar = {
@@ -513,23 +672,28 @@ export type SpaceSlackChannelSelectScalar = {
   channelName?: boolean
   kind?: boolean
   createdAt?: boolean
+  defaultAgentId?: boolean
 }
 
-export type SpaceSlackChannelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "channelId" | "channelName" | "kind" | "createdAt", ExtArgs["result"]["spaceSlackChannel"]>
+export type SpaceSlackChannelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "channelId" | "channelName" | "kind" | "createdAt" | "defaultAgentId", ExtArgs["result"]["spaceSlackChannel"]>
 export type SpaceSlackChannelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   installation?: boolean | Prisma.SlackInstallationDefaultArgs<ExtArgs>
+  defaultAgent?: boolean | Prisma.SpaceSlackChannel$defaultAgentArgs<ExtArgs>
 }
 export type SpaceSlackChannelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   installation?: boolean | Prisma.SlackInstallationDefaultArgs<ExtArgs>
+  defaultAgent?: boolean | Prisma.SpaceSlackChannel$defaultAgentArgs<ExtArgs>
 }
 export type SpaceSlackChannelIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   installation?: boolean | Prisma.SlackInstallationDefaultArgs<ExtArgs>
+  defaultAgent?: boolean | Prisma.SpaceSlackChannel$defaultAgentArgs<ExtArgs>
 }
 
 export type $SpaceSlackChannelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SpaceSlackChannel"
   objects: {
     installation: Prisma.$SlackInstallationPayload<ExtArgs>
+    defaultAgent: Prisma.$SpaceAgentPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -538,6 +702,7 @@ export type $SpaceSlackChannelPayload<ExtArgs extends runtime.Types.Extensions.I
     channelName: string | null
     kind: string
     createdAt: Date
+    defaultAgentId: string | null
   }, ExtArgs["result"]["spaceSlackChannel"]>
   composites: {}
 }
@@ -933,6 +1098,7 @@ readonly fields: SpaceSlackChannelFieldRefs;
 export interface Prisma__SpaceSlackChannelClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   installation<T extends Prisma.SlackInstallationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SlackInstallationDefaultArgs<ExtArgs>>): Prisma.Prisma__SlackInstallationClient<runtime.Types.Result.GetResult<Prisma.$SlackInstallationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  defaultAgent<T extends Prisma.SpaceSlackChannel$defaultAgentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceSlackChannel$defaultAgentArgs<ExtArgs>>): Prisma.Prisma__SpaceAgentClient<runtime.Types.Result.GetResult<Prisma.$SpaceAgentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -968,6 +1134,7 @@ export interface SpaceSlackChannelFieldRefs {
   readonly channelName: Prisma.FieldRef<"SpaceSlackChannel", 'String'>
   readonly kind: Prisma.FieldRef<"SpaceSlackChannel", 'String'>
   readonly createdAt: Prisma.FieldRef<"SpaceSlackChannel", 'DateTime'>
+  readonly defaultAgentId: Prisma.FieldRef<"SpaceSlackChannel", 'String'>
 }
     
 
@@ -1361,6 +1528,25 @@ export type SpaceSlackChannelDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many SpaceSlackChannels to delete.
    */
   limit?: number
+}
+
+/**
+ * SpaceSlackChannel.defaultAgent
+ */
+export type SpaceSlackChannel$defaultAgentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SpaceAgent
+   */
+  select?: Prisma.SpaceAgentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SpaceAgent
+   */
+  omit?: Prisma.SpaceAgentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SpaceAgentInclude<ExtArgs> | null
+  where?: Prisma.SpaceAgentWhereInput
 }
 
 /**
