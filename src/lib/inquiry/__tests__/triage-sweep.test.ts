@@ -29,6 +29,10 @@ jest.mock('../notify', () => ({
   ...jest.requireActual('../notify'),
   postInquiryNoDraft: (...a: unknown[]) => noDraft(...a),
 }))
+const confirmWorkdeck = jest.fn()
+jest.mock('../workdeck-send', () => ({
+  confirmWorkdeckSends: (...a: unknown[]) => confirmWorkdeck(...a),
+}))
 const notifyAction = jest.fn()
 jest.mock('@/lib/slack/notify-pending-action', () => ({
   notifyPendingAction: (...a: unknown[]) => notifyAction(...a),
@@ -57,6 +61,7 @@ function convQueries(q: { pending?: unknown[]; notify?: unknown[][]; orphan?: un
 
 beforeEach(() => {
   jest.clearAllMocks()
+  confirmWorkdeck.mockResolvedValue({ confirmed: 0, released: 0, gaveUp: 0 })
   p.inquiryConversation.updateMany.mockResolvedValue({ count: 0 })
   p.inquiryConversation.findMany.mockResolvedValue([])
   p.inquiryMessage.findMany.mockResolvedValue([])
@@ -293,4 +298,19 @@ describe('승인 요청 생성 실패 복구', () => {
     expect(JSON.stringify(spy.mock.calls)).not.toContain('secret')
     spy.mockRestore()
   })
+})
+
+it('워크덱 기본 발송 결과 불명 자동 확정을 sweep 이 부르고 결과를 합산한다', async () => {
+  confirmWorkdeck.mockResolvedValue({ confirmed: 2, released: 1, gaveUp: 3 })
+  const out = await runInquiryTriageSweep()
+  expect(confirmWorkdeck).toHaveBeenCalledTimes(1)
+  expect(out).toMatchObject({ workdeckConfirmed: 2, workdeckReleased: 1, workdeckGaveUp: 3 })
+})
+
+it('자동 확정이 던져도 나머지 sweep 은 계속된다', async () => {
+  confirmWorkdeck.mockRejectedValue(new Error('boom'))
+  const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+  const out = await runInquiryTriageSweep()
+  expect(out).toMatchObject({ workdeckConfirmed: 0 })
+  spy.mockRestore()
 })

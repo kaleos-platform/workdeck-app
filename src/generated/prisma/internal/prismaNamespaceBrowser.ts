@@ -249,7 +249,9 @@ export const ModelName = {
   InquiryMessage: 'InquiryMessage',
   InquirySlackTombstone: 'InquirySlackTombstone',
   TrialNoticeLog: 'TrialNoticeLog',
-  DeckDataPurge: 'DeckDataPurge'
+  DeckDataPurge: 'DeckDataPurge',
+  InquiryReplyDelivery: 'InquiryReplyDelivery',
+  ResendWebhookEvent: 'ResendWebhookEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3534,6 +3536,7 @@ export const InquirySettingsScalarFieldEnum = {
   gmailClientId: 'gmailClientId',
   gmailClientSecretEnc: 'gmailClientSecretEnc',
   gmailClientSecretIv: 'gmailClientSecretIv',
+  workdeckSendSuspendedUntil: 'workdeckSendSuspendedUntil',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3553,6 +3556,7 @@ export const InquiryBrandSettingScalarFieldEnum = {
   mailFooterShow: 'mailFooterShow',
   publicFaqMd: 'publicFaqMd',
   mailboxId: 'mailboxId',
+  replyVia: 'replyVia',
   slackChannelId: 'slackChannelId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3731,6 +3735,35 @@ export const DeckDataPurgeScalarFieldEnum = {
 } as const
 
 export type DeckDataPurgeScalarFieldEnum = (typeof DeckDataPurgeScalarFieldEnum)[keyof typeof DeckDataPurgeScalarFieldEnum]
+
+
+export const InquiryReplyDeliveryScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  messageId: 'messageId',
+  idempotencyKey: 'idempotencyKey',
+  requestSha256: 'requestSha256',
+  mailSnapshot: 'mailSnapshot',
+  providerId: 'providerId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InquiryReplyDeliveryScalarFieldEnum = (typeof InquiryReplyDeliveryScalarFieldEnum)[keyof typeof InquiryReplyDeliveryScalarFieldEnum]
+
+
+export const ResendWebhookEventScalarFieldEnum = {
+  id: 'id',
+  svixId: 'svixId',
+  emailId: 'emailId',
+  type: 'type',
+  occurredAt: 'occurredAt',
+  processedAt: 'processedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ResendWebhookEventScalarFieldEnum = (typeof ResendWebhookEventScalarFieldEnum)[keyof typeof ResendWebhookEventScalarFieldEnum]
 
 
 export const SortOrder = {

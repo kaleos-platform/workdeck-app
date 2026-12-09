@@ -17,7 +17,11 @@ type Msg = {
   sentMessageId: string | null
   aiMeta: Record<string, unknown>
 }
-const st: { conv: Conv; msg: Msg } = { conv: {} as Conv, msg: {} as Msg }
+const st: { conv: Conv; msg: Msg; deliveryStatus: string | null } = {
+  conv: {} as Conv,
+  msg: {} as Msg,
+  deliveryStatus: null,
+}
 
 const matches = (where: Record<string, unknown>, row: Record<string, unknown>) =>
   Object.entries(where).every(([k, v]) => {
@@ -53,6 +57,14 @@ const p: Record<string, unknown> = {
       return {}
     }),
   },
+  // 워크덱 기본 발송 원장 — SENDING 행이 이 action 의 초안에 연결돼 있으면 RELEASE 를 막는다
+  inquiryReplyDelivery: {
+    findFirst: jest.fn(async ({ where }: { where: { status: { in: string[] } } }) =>
+      st.deliveryStatus && where.status.in.includes(st.deliveryStatus)
+        ? { status: st.deliveryStatus }
+        : null
+    ),
+  },
   $transaction: jest.fn(async (fn: (tx: unknown) => unknown) => fn(p)),
 }
 jest.mock('@/lib/prisma', () => ({
@@ -68,6 +80,7 @@ import { SEND_RELEASE_WAIT_MS, recoverUnknownSend } from '../conversation-ops'
 
 const MIN = 60 * 1000
 beforeEach(() => {
+  st.deliveryStatus = null
   st.conv = {
     id: 'c1',
     spaceId: 'sp1',
@@ -132,6 +145,53 @@ describe('RELEASE', () => {
   it('sendAttemptAt 이 없으면 대기 시간을 알 수 없어 거부', async () => {
     st.conv.sendAttemptAt = null
     expect(await recover('RELEASE')).toMatchObject({ ok: false, status: 409 })
+  })
+})
+
+describe('RELEASE — 워크덱 기본 발송', () => {
+  it('delivery 가 SENDING(자동 확인 중)이면 30분이 지나도 거부 — 새 초안은 새 키라 중복을 못 막는다', async () => {
+    st.deliveryStatus = 'SENDING'
+    const r = await recover('RELEASE')
+    expect(r).toMatchObject({
+      ok: false,
+      status: 409,
+      message: expect.stringContaining('자동으로 확인'),
+    })
+    expect(st.conv).toMatchObject({ sendState: 'UNKNOWN', sendLockActionId: 'a1' })
+    expect(st.msg.direction).toBe('OUTBOUND_DRAFT')
+  })
+
+  it.each(['SENT', 'DELIVERED', 'BOUNCED', 'COMPLAINED'])(
+    'delivery 가 %s(이미 나감, 성공 기록만 못 남김)이면 RELEASE 거부 — 중복 발송 방지',
+    async (status) => {
+      st.deliveryStatus = status
+      const r = await recover('RELEASE')
+      expect(r).toMatchObject({
+        ok: false,
+        status: 409,
+        message: expect.stringContaining('이미 발송'),
+      })
+      expect(st.conv).toMatchObject({ sendState: 'UNKNOWN', sendLockActionId: 'a1' })
+    }
+  )
+
+  it('delivery 가 FAILED_UNKNOWN 이면 RELEASE 거부(운영 확인 필요)', async () => {
+    st.deliveryStatus = 'FAILED_UNKNOWN'
+    expect(await recover('RELEASE')).toMatchObject({
+      ok: false,
+      status: 409,
+      message: expect.stringContaining('운영 확인'),
+    })
+  })
+
+  it('delivery 가 없거나 FAILED(확정 실패)면 기존 규칙대로 허용', async () => {
+    st.deliveryStatus = 'FAILED'
+    await expect(recover('RELEASE')).resolves.toEqual({ ok: true })
+  })
+
+  it('MARK_SENT 는 SENDING 중에도 가능(사람이 직접 확인한 경우)', async () => {
+    st.deliveryStatus = 'SENDING'
+    await expect(recover('MARK_SENT')).resolves.toEqual({ ok: true })
   })
 })
 
