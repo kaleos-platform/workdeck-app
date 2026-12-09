@@ -24,7 +24,7 @@ export function BrandManager() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm text-blue-900">
+      <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-100">
         브랜드 추가·수정은 <b>설정 → 회사·브랜드</b>에서 합니다.{' '}
         <Link href={`${SETTINGS_COMPANY_PATH}?tab=brands`} className="underline">
           브랜드 관리 열기 →
