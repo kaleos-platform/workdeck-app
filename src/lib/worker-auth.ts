@@ -17,7 +17,14 @@ import { EXTERNAL_SOURCE_COUPANG_ROCKET_GROWTH } from '@/lib/inv/external-source
 
 export type WorkerScope =
   | { kind: 'legacy' }
-  | { kind: 'space'; tokenId: string; spaceId: string; workspaceId: string | null }
+  | {
+      kind: 'space'
+      tokenId: string
+      spaceId: string
+      workspaceId: string | null
+      /** 에이전트 전용 토큰이면 그 에이전트. 기존 워커 라우트는 이 토큰을 받지 않는다(authenticateWorker 가 403). */
+      agentId: string | null
+    }
 
 export const WORKER_TOKEN_PREFIX = 'wdw_'
 export const WORKER_TOKEN_DEFAULT_TTL_DAYS = 90
@@ -50,7 +57,8 @@ function forbidden(message = '다른 공간의 자원에 접근할 수 없습니
 
 export async function authenticateWorker(
   headers: Headers,
-  options: { touchLastUsed?: boolean } = {}
+  // allowAgentBound: 에이전트 전용 토큰(agentId != null)은 이를 켠 호출(requireAgentWorker)만 통과한다.
+  options: { touchLastUsed?: boolean; allowAgentBound?: boolean } = {}
 ): Promise<{ scope: WorkerScope } | { error: NextResponse }> {
   const presented = headers.get('x-worker-api-key')
   if (!presented) return { error: unauthorized() }
@@ -59,10 +67,20 @@ export async function authenticateWorker(
     // 고엔트로피 토큰의 해시를 unique 인덱스로 조회한다 — 비교 대상이 평문이 아니라 타이밍 비교가 필요 없다.
     const row = await prisma.workerToken.findUnique({
       where: { tokenHash: hashWorkerToken(presented) },
-      select: { id: true, spaceId: true, revokedAt: true, expiresAt: true, lastUsedAt: true },
+      select: {
+        id: true,
+        spaceId: true,
+        agentId: true,
+        revokedAt: true,
+        expiresAt: true,
+        lastUsedAt: true,
+      },
     })
     if (!row || row.revokedAt || row.expiresAt.getTime() <= Date.now())
       return { error: unauthorized() }
+    // 에이전트 전용 토큰은 Space 공용 워커 라우트(수집·재고·브라우저 등)에 쓸 수 없다 — 기본 거부.
+    if (row.agentId && !options.allowAgentBound)
+      return { error: forbidden('에이전트 전용 토큰입니다') }
     // 읽기 전용 진단은 인증 과정에서도 DB 쓰기를 수행하지 않는다.
     if (
       options.touchLastUsed !== false &&
@@ -79,6 +97,7 @@ export async function authenticateWorker(
         tokenId: row.id,
         spaceId: row.spaceId,
         workspaceId: coupang?.workspaceId ?? null,
+        agentId: row.agentId,
       },
     }
   }

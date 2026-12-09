@@ -1,6 +1,8 @@
 /**
  * PATCH — scope·상태·OAuth 클라이언트 바인딩 변경 (Space ADMIN 이상).
  * 권한을 넓힐 수 있는 변경(scope·ACTIVE·OAuth 바인딩)은 MFA(aal2) 필요, DISABLED만이면 불필요.
+ * 메신저 설정(executor·persona·model·callWord·iconUrl·restrictMembers·allowedUserIds)은 kind=agent 만.
+ * executor·restrictMembers·allowedUserIds 변경은 aal2 필요(누가 무엇을 실행하는지 바뀜).
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -16,13 +18,59 @@ import {
   hasActiveOAuthConsent,
 } from '@/lib/agent/identity/oauth-client-consent'
 
+const MESSENGER_SELECT = {
+  executor: true,
+  persona: true,
+  model: true,
+  callWord: true,
+  iconUrl: true,
+  restrictMembers: true,
+  allowedUserIds: true,
+} as const
+
 type Ctx = { params: Promise<{ spaceId: string; agentId: string }> }
 
 const patchSchema = z.object({
   scopes: z.array(z.string()).optional(),
   status: z.enum(['ACTIVE', 'DISABLED']).optional(),
   oauthClientId: z.string().trim().min(1).max(200).nullable().optional(),
+  executor: z.enum(['workdeck', 'hermes']).optional(),
+  persona: z.string().max(8000).nullable().optional(),
+  model: z
+    .string()
+    .regex(/^claude-[a-z0-9.-]{3,60}$/)
+    .nullable()
+    .optional(),
+  // 호출어 — Slack 멘션·공백과 헷갈리는 문자는 거절한다.
+  callWord: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1)
+    .max(20)
+    .regex(/^[^\s<>@`]+$/)
+    .nullable()
+    .optional(),
+  iconUrl: z
+    .string()
+    .max(500)
+    .url()
+    .refine((u) => u.startsWith('https://'))
+    .nullable()
+    .optional(),
+  restrictMembers: z.boolean().optional(),
+  allowedUserIds: z.array(z.string().min(1).max(100)).max(200).optional(),
 })
+
+const MESSENGER_KEYS = [
+  'executor',
+  'persona',
+  'model',
+  'callWord',
+  'iconUrl',
+  'restrictMembers',
+  'allowedUserIds',
+] as const
 
 export async function PATCH(req: NextRequest, { params }: Ctx) {
   const { spaceId, agentId } = await params
@@ -41,14 +89,37 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (parsed.data.oauthClientId && agent.kind !== 'integration') {
     return errorResponse('OAuth 클라이언트는 연동 계정에만 연결할 수 있습니다', 400)
   }
+  if (agent.kind !== 'agent' && MESSENGER_KEYS.some((k) => parsed.data[k] !== undefined)) {
+    return errorResponse('메신저 설정은 에이전트에만 할 수 있습니다', 400)
+  }
+  // restrictMembers·allowedUserIds 는 하나만 보내면 다른 쪽 값은 그대로 유지된다(undefined 는 갱신 제외).
+  // 허용 구성원은 이 Space 구성원만, 중복 제거.
+  let allowedUserIds = parsed.data.allowedUserIds
+  if (allowedUserIds) {
+    allowedUserIds = [...new Set(allowedUserIds)]
+    const found = allowedUserIds.length
+      ? await prisma.spaceMember.count({ where: { spaceId, userId: { in: allowedUserIds } } })
+      : 0
+    if (found !== allowedUserIds.length) {
+      return errorResponse('이 작업 공간 구성원이 아닌 사용자가 있습니다', 400)
+    }
+  }
   let scopes
   try {
     scopes = parsed.data.scopes ? parseScopes(parsed.data.scopes) : undefined
   } catch (err) {
     return errorResponse(err instanceof Error ? err.message : 'scope 오류', 400)
   }
-  const { status, oauthClientId } = parsed.data
-  if (scopes !== undefined || status === 'ACTIVE' || oauthClientId !== undefined) {
+  const { status, oauthClientId, executor, persona, model, callWord, iconUrl, restrictMembers } =
+    parsed.data
+  if (
+    scopes !== undefined ||
+    status === 'ACTIVE' ||
+    oauthClientId !== undefined ||
+    executor !== undefined ||
+    restrictMembers !== undefined ||
+    allowedUserIds !== undefined
+  ) {
     const mfa = await requireAal2({ ignoreUserFlag: true })
     if (mfa) return mfa
   }
@@ -89,7 +160,19 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
       }
       return tx.spaceAgent.update({
         where: { id: agent.id },
-        data: { scopes, status, oauthClientId, ...grant },
+        data: {
+          scopes,
+          status,
+          oauthClientId,
+          executor,
+          persona,
+          model,
+          callWord,
+          iconUrl,
+          restrictMembers,
+          allowedUserIds,
+          ...grant,
+        },
         select: {
           id: true,
           name: true,
@@ -98,6 +181,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
           status: true,
           oauthClientId: true,
           writeGrants: true,
+          ...MESSENGER_SELECT,
         },
       })
     })
@@ -111,6 +195,11 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     return NextResponse.json({ agent: updated })
   } catch (err) {
     if ((err as { code?: string }).code === 'P2002') {
+      // 드라이버에 따라 meta.target 이 없을 수 있어, OAuth 바인딩을 안 건드렸으면 호출어 충돌로 본다.
+      const target = JSON.stringify((err as { meta?: unknown }).meta ?? '')
+      if (callWord && (oauthClientId === undefined || target.includes('callWord'))) {
+        return errorResponse('이미 다른 에이전트가 쓰는 호출어입니다', 409)
+      }
       return errorResponse('이미 다른 연동 계정에 연결된 OAuth 클라이언트입니다', 409)
     }
     throw err

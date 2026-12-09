@@ -28,6 +28,12 @@
     "app/api/slack/events/route.ts": {
       "maxDuration": 300
     },
+    "app/api/agent-turns/[turnId]/result/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/cron/agent-gateway-tick/route.ts": {
+      "maxDuration": 300
+    },
     "app/api/cron/wekeep-weekly-reconcile/route.ts": {
       "maxDuration": 60
     },
@@ -127,6 +133,7 @@
     { "path": "/api/cron/channel-orders-cafe24", "schedule": "*/30 * * * *" },
     { "path": "/api/cron/channel-orders-reconcile", "schedule": "0 0,9 * * *" },
     { "path": "/api/cron/platform-funnel-report", "schedule": "0 0 * * 1" },
-    { "path": "/api/cron/sentry-autofix-digest", "schedule": "30 22 * * *" }
+    { "path": "/api/cron/sentry-autofix-digest", "schedule": "30 22 * * *" },
+    { "path": "/api/cron/agent-gateway-tick", "schedule": "*/5 * * * *" }
   ]
 }

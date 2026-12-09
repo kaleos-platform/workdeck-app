@@ -18,7 +18,14 @@ jest.mock('@/lib/api-helpers', () => ({
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     slackInstallation: { findUnique: jest.fn() },
-    spaceSlackChannel: { findMany: jest.fn(), upsert: jest.fn(), deleteMany: jest.fn() },
+    spaceSlackChannel: {
+      findMany: jest.fn(),
+      findFirst: jest.fn(),
+      update: jest.fn(),
+      upsert: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+    spaceAgent: { findMany: jest.fn(), findFirst: jest.fn() },
   },
 }))
 
@@ -31,13 +38,20 @@ import { getUser } from '@/hooks/use-user'
 import { assertRole, resolveRequestedSpaceContext } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { registerSpaceChannel } from '@/lib/slack/tenant'
-import { GET, POST, DELETE } from '../route'
+import { GET, POST, PATCH, DELETE } from '../route'
 
 const mockGetUser = getUser as jest.Mock
 const mockResolveSpaceContext = resolveRequestedSpaceContext as jest.Mock
 const mockPrisma = prisma as unknown as {
   slackInstallation: { findUnique: jest.Mock }
-  spaceSlackChannel: { findMany: jest.Mock; upsert: jest.Mock; deleteMany: jest.Mock }
+  spaceSlackChannel: {
+    findMany: jest.Mock
+    findFirst: jest.Mock
+    update: jest.Mock
+    upsert: jest.Mock
+    deleteMany: jest.Mock
+  }
+  spaceAgent: { findMany: jest.Mock; findFirst: jest.Mock }
 }
 
 function postReq(body: unknown) {
@@ -60,6 +74,7 @@ describe('/api/slack/channels', () => {
       space: { id: 'space-1' },
       role: 'ADMIN',
     })
+    mockPrisma.spaceAgent.findMany.mockResolvedValue([])
     ;(registerSpaceChannel as jest.Mock).mockResolvedValue({
       ok: true,
       channel: { id: 'ch1', channelId: 'C1', channelName: null, kind: 'approvals' },
@@ -174,5 +189,56 @@ describe('/api/slack/channels', () => {
     const res = await DELETE(deleteReq('?kind=bogus'))
     expect(res!.status).toBe(400)
     expect(mockPrisma.spaceSlackChannel.deleteMany).not.toHaveBeenCalled()
+  })
+  describe('PATCH — 기본 에이전트', () => {
+    const patchReq = (body: unknown) =>
+      new NextRequest('http://localhost/api/slack/channels', {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      })
+
+    test('approvals 채널(agent 행이 아님)은 404', async () => {
+      mockPrisma.spaceSlackChannel.findFirst.mockResolvedValue(null)
+      const res = await PATCH(patchReq({ channelId: 'CP1', defaultAgentId: 'ag1' }))
+      expect(res!.status).toBe(404)
+      expect(mockPrisma.spaceSlackChannel.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { spaceId: 'space-1', kind: 'agent', channelId: 'CP1' } })
+      )
+      expect(mockPrisma.spaceSlackChannel.update).not.toHaveBeenCalled()
+    })
+
+    test('다른 Space·비활성·integration 에이전트는 400', async () => {
+      mockPrisma.spaceSlackChannel.findFirst.mockResolvedValue({ id: 'row1' })
+      mockPrisma.spaceAgent.findFirst.mockResolvedValue(null)
+      const res = await PATCH(patchReq({ channelId: 'CA1', defaultAgentId: 'ag-other' }))
+      expect(res!.status).toBe(400)
+      expect(mockPrisma.spaceAgent.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'ag-other', spaceId: 'space-1', kind: 'agent', status: 'ACTIVE' },
+        })
+      )
+      expect(mockPrisma.spaceSlackChannel.update).not.toHaveBeenCalled()
+    })
+
+    test('정상 저장과 null 해제', async () => {
+      mockPrisma.spaceSlackChannel.findFirst.mockResolvedValue({ id: 'row1' })
+      mockPrisma.spaceAgent.findFirst.mockResolvedValue({ id: 'ag1' })
+      expect((await PATCH(patchReq({ channelId: 'CA1', defaultAgentId: 'ag1' })))!.status).toBe(200)
+      expect(mockPrisma.spaceSlackChannel.update).toHaveBeenLastCalledWith({
+        where: { id: 'row1' },
+        data: { defaultAgentId: 'ag1' },
+      })
+      expect((await PATCH(patchReq({ channelId: 'CA1', defaultAgentId: null })))!.status).toBe(200)
+      expect(mockPrisma.spaceSlackChannel.update).toHaveBeenLastCalledWith({
+        where: { id: 'row1' },
+        data: { defaultAgentId: null },
+      })
+    })
+
+    test('입력 오류 400, ADMIN 아니면 403', async () => {
+      expect((await PATCH(patchReq({ channelId: 'CA1' })))!.status).toBe(400)
+      ;(assertRole as jest.Mock).mockReturnValueOnce(new Response('{}', { status: 403 }))
+      expect((await PATCH(patchReq({ channelId: 'CA1', defaultAgentId: null })))!.status).toBe(403)
+    })
   })
 })

@@ -4,6 +4,8 @@
  *   POST   — { channelId, channelName?, kind? } 용도 채널 등록. kind는
  *            "approvals"(기본)|"notifications"|"inquiry"(문의 관리 알림, Space당 1개, 교체)|"agent"(여러 개, 추가). 설치 없으면 404.
  *            같은 Slack team의 다른 Space가 등록한 채널이면 409(registerSpaceChannel).
+ *   PATCH  — { channelId, defaultAgentId|null } 에이전트 채널(kind=agent)의 기본 에이전트 지정·해제.
+ *            에이전트는 같은 Space 의 ACTIVE kind=agent 여야 한다. 채널이 없으면 404, 에이전트가 맞지 않으면 400.
  *   DELETE — ?kind=approvals|notifications|inquiry 채널 제거(기본 approvals).
  *            ?kind=agent&channelId=C… 에이전트 채널 하나 제거(없으면 404).
  */
@@ -46,7 +48,20 @@ export async function GET(req: NextRequest) {
   })
   const channels = await prisma.spaceSlackChannel.findMany({
     where: { spaceId: ctx.spaceId },
-    select: { id: true, channelId: true, channelName: true, kind: true, createdAt: true },
+    select: {
+      id: true,
+      channelId: true,
+      channelName: true,
+      kind: true,
+      defaultAgentId: true,
+      createdAt: true,
+    },
+    orderBy: { createdAt: 'asc' },
+  })
+  // 기본 에이전트 선택 목록용 — 이름만.
+  const agents = await prisma.spaceAgent.findMany({
+    where: { spaceId: ctx.spaceId, kind: 'agent', status: 'ACTIVE' },
+    select: { id: true, name: true },
     orderBy: { createdAt: 'asc' },
   })
 
@@ -54,6 +69,7 @@ export async function GET(req: NextRequest) {
     installed: Boolean(installation),
     installation,
     channels,
+    agents,
     space: ctx.space,
   })
 }
@@ -87,6 +103,41 @@ export async function POST(req: NextRequest) {
   if (!registered.ok)
     return errorResponse('같은 Slack 워크스페이스의 다른 작업 공간이 이미 쓰는 채널입니다', 409)
   return NextResponse.json({ channel: registered.channel })
+}
+
+export async function PATCH(req: NextRequest) {
+  const ctx = await requireAdminSpace(req)
+  if ('error' in ctx) return ctx.error
+
+  const body = (await req.json().catch(() => null)) as {
+    channelId?: unknown
+    defaultAgentId?: unknown
+  } | null
+  const channelId = typeof body?.channelId === 'string' ? body.channelId.trim() : ''
+  const agentId = body?.defaultAgentId
+  if (!channelId || !(agentId === null || (typeof agentId === 'string' && agentId))) {
+    return errorResponse('channelId와 defaultAgentId(null 가능)가 필요합니다', 400)
+  }
+
+  const channel = await prisma.spaceSlackChannel.findFirst({
+    where: { spaceId: ctx.spaceId, kind: AGENT_CHANNEL_KIND, channelId },
+    select: { id: true },
+  })
+  if (!channel) return errorResponse('등록된 에이전트 채널이 아닙니다', 404)
+
+  if (agentId !== null) {
+    const agent = await prisma.spaceAgent.findFirst({
+      where: { id: agentId as string, spaceId: ctx.spaceId, kind: 'agent', status: 'ACTIVE' },
+      select: { id: true },
+    })
+    if (!agent) return errorResponse('이 작업 공간의 사용 중인 에이전트만 지정할 수 있습니다', 400)
+  }
+
+  await prisma.spaceSlackChannel.update({
+    where: { id: channel.id },
+    data: { defaultAgentId: agentId as string | null },
+  })
+  return NextResponse.json({ ok: true, defaultAgentId: agentId })
 }
 
 export async function DELETE(req: NextRequest) {

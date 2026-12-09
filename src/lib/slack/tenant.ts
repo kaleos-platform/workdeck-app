@@ -15,6 +15,7 @@ export type TeamInstallation = {
   botToken: string
   botTokenIv: string
   botUserId: string
+  scope: string | null
 }
 
 export type EventRoute =
@@ -27,7 +28,7 @@ export type EventRoute =
 export async function resolveEventSpace(teamId: string, channelId: string): Promise<EventRoute> {
   const installs = await prisma.slackInstallation.findMany({
     where: { teamId },
-    select: { spaceId: true, botToken: true, botTokenIv: true, botUserId: true },
+    select: { spaceId: true, botToken: true, botTokenIv: true, botUserId: true, scope: true },
     orderBy: { createdAt: 'asc' },
   })
   if (installs.length === 0) return { status: 'not_installed' }

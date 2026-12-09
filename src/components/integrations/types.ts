@@ -7,6 +7,7 @@ export type SlackChannelDTO = {
   channelId: string
   channelName: string | null
   kind: string
+  defaultAgentId?: string | null
   createdAt: string
 }
 
@@ -14,6 +15,7 @@ export type SlackChannelsResponse = {
   installed: boolean
   installation: { teamName: string | null; createdAt: string } | null
   channels: SlackChannelDTO[]
+  agents?: { id: string; name: string }[]
   space?: { id: string; name: string }
 }
 
