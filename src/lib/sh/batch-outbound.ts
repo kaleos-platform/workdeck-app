@@ -4,10 +4,18 @@
  * 호출 측 트랜잭션 내에서 사용한다 (배치 완료 tx).
  */
 
-import { applyBatchOutbound, type BatchOutboundItem } from '@/lib/inv/movement-processor'
+import {
+  applyBatchOutbound,
+  MovementError,
+  type BatchOutboundItem,
+} from '@/lib/inv/movement-processor'
 import { prisma } from '@/lib/prisma'
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
+
+// 삭제(소프트삭제)된 옵션에 매칭된 주문 품목이 있으면 묶음 완료 전체를 막는다 — 일부만 차감 금지.
+export const DELETED_OPTION_MATCH_MESSAGE =
+  '삭제된 옵션이 매칭된 주문이 있습니다. 주문 상품을 다시 매칭하세요'
 
 export async function applyBatchOutboundForBatch(
   tx: Tx,
@@ -25,7 +33,10 @@ export async function applyBatchOutboundForBatch(
     select: {
       quantity: true,
       optionId: true,
-      fulfillments: { select: { optionId: true, quantity: true } },
+      option: { select: { deletedAt: true } },
+      fulfillments: {
+        select: { optionId: true, quantity: true, option: { select: { deletedAt: true } } },
+      },
       order: {
         select: {
           channelId: true,
@@ -34,6 +45,13 @@ export async function applyBatchOutboundForBatch(
       },
     },
   })
+
+  const hasDeleted = outboundLines.some((line) =>
+    line.fulfillments.length > 0
+      ? line.fulfillments.some((f) => f.option.deletedAt !== null)
+      : line.option?.deletedAt != null
+  )
+  if (hasDeleted) throw new MovementError(DELETED_OPTION_MATCH_MESSAGE, 400)
 
   // 옵션×위치×채널 단위 합산 (fulfillments 있으면 팬아웃, 없으면 단일 옵션 직접 — option-demand와 동일 규칙)
   const agg = new Map<string, BatchOutboundItem>()

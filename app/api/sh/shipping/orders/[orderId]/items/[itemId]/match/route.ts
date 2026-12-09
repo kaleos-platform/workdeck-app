@@ -183,7 +183,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     }
     const optionIds = Array.from(new Set(rows.map((r) => r.optionId)))
     const validOptions = await prisma.invProductOption.findMany({
-      where: { id: { in: optionIds }, product: { spaceId: resolved.space.id } },
+      where: { id: { in: optionIds }, deletedAt: null, product: { spaceId: resolved.space.id } },
       select: { id: true },
     })
     if (validOptions.length !== optionIds.length) {
@@ -234,11 +234,20 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     const listing = await prisma.productListing.findFirst({
       where: { id: listingId, spaceId: resolved.space.id },
       include: {
-        items: { select: { optionId: true, quantity: true } },
+        items: {
+          select: { optionId: true, quantity: true, option: { select: { deletedAt: true } } },
+        },
         channel: { select: { id: true } },
       },
     })
     if (!listing) return errorResponse('판매채널 상품을 찾을 수 없습니다', 400)
+    // 구성 옵션 중 삭제된 옵션이 있으면 그 옵션으로 이행이 만들어지므로 거절한다.
+    if (listing.items.some((i) => i.option.deletedAt !== null)) {
+      return errorResponse(
+        '삭제된 옵션이 포함된 판매채널 상품입니다. 구성을 수정한 뒤 매칭하세요',
+        400
+      )
+    }
 
     // orderItem 수량 × 구성 수량으로 fulfillments 생성
     const qty = item.quantity
@@ -315,7 +324,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 
     const optionIds: string[] = Array.from(new Set(list.map((f) => f.optionId)))
     const validOptions = await prisma.invProductOption.findMany({
-      where: { id: { in: optionIds }, product: { spaceId: resolved.space.id } },
+      where: { id: { in: optionIds }, deletedAt: null, product: { spaceId: resolved.space.id } },
       select: { id: true },
     })
     if (validOptions.length !== optionIds.length) {
@@ -397,7 +406,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     if (!optionId) return errorResponse('optionId가 필요합니다', 400)
 
     const option = await prisma.invProductOption.findFirst({
-      where: { id: optionId, product: { spaceId: resolved.space.id } },
+      where: { id: optionId, deletedAt: null, product: { spaceId: resolved.space.id } },
       select: { id: true, name: true, product: { select: { id: true, name: true } } },
     })
     if (!option) return errorResponse('옵션을 찾을 수 없습니다', 400)

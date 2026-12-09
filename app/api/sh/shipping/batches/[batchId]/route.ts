@@ -3,7 +3,7 @@ import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { deleteBatchWithMovements } from '@/lib/sh/batch-delete'
 import { getTodayStrKst } from '@/lib/date-range'
-import { applyBatchOutboundForBatch } from '@/lib/sh/batch-outbound'
+import { applyBatchOutboundForBatch, DELETED_OPTION_MATCH_MESSAGE } from '@/lib/sh/batch-outbound'
 import { MovementError } from '@/lib/inv/movement-processor'
 
 type Params = { params: Promise<{ batchId: string }> }
@@ -77,7 +77,16 @@ export async function PATCH(req: NextRequest, { params }: Params) {
           // listingId 매칭된 출고 라인만 차감 가능 (optionId/미매칭은 대상 listing 결정 불가)
           const items = await tx.delOrderItem.findMany({
             where: { listingId: { not: null }, order: { batchId } },
-            select: { id: true, listingId: true, quantity: true },
+            select: {
+              id: true,
+              listingId: true,
+              quantity: true,
+              option: { select: { deletedAt: true } },
+              fulfillments: { select: { option: { select: { deletedAt: true } } } },
+              listing: {
+                select: { items: { select: { option: { select: { deletedAt: true } } } } },
+              },
+            },
           })
 
           if (items.length > 0) {
@@ -104,6 +113,19 @@ export async function PATCH(req: NextRequest, { params }: Params) {
               })
               const enabled = new Set(enabledRows.map((l) => l.id))
               const decrementable = fresh.filter((i) => enabled.has(i.listingId!))
+
+              // 삭제된 옵션이 매칭된 품목이 있으면 묶음 완료 전체를 막는다(일부만 차감 금지 — tx 롤백).
+              // 실제 출고 옵션: fulfillments 우선 → 직접 optionId → listing 구성.
+              const hasDeleted = decrementable.some((i) => {
+                const targets =
+                  i.fulfillments.length > 0
+                    ? i.fulfillments
+                    : i.option
+                      ? [{ option: i.option }]
+                      : (i.listing?.items ?? [])
+                return targets.some((t) => t.option.deletedAt !== null)
+              })
+              if (hasDeleted) throw new MovementError(DELETED_OPTION_MATCH_MESSAGE, 400)
 
               if (decrementable.length > 0) {
                 // 원장 기록 (출고 라인당 1행, 차감량 = DelOrderItem.quantity 세트 단위)
