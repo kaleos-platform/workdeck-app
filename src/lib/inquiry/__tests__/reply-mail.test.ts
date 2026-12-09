@@ -7,7 +7,9 @@ import {
   type ReplyMailContext,
 } from '../reply-mail'
 
-const identity = (over: Partial<ReplyMailContext['identity']> = {}): ReplyMailContext['identity'] => ({
+const identity = (
+  over: Partial<ReplyMailContext['identity']> = {}
+): ReplyMailContext['identity'] => ({
   name: '워크덱',
   logoUrl: 'https://app.workdeck.work/icon.png',
   accentColor: '#2563eb',
@@ -61,7 +63,9 @@ describe('자동 링크', () => {
   })
 
   it('이메일·전화를 인식하고 한 줄에 여러 개도 처리한다', () => {
-    const pieces = tokenizeLinks('메일 cs@workdeck.work 또는 02-1234-5678, 010-1234-5678, https://x.kr')
+    const pieces = tokenizeLinks(
+      '메일 cs@workdeck.work 또는 02-1234-5678, 010-1234-5678, https://x.kr'
+    )
     expect(pieces.filter((p) => p.href).map((p) => p.href)).toEqual([
       'mailto:cs@workdeck.work',
       'tel:0212345678',
@@ -162,7 +166,32 @@ describe('htmlSignatureToText', () => {
     ).toBe('https://a.com 블로그 (https://b.com/x)')
   })
   it('script·javascript 링크를 버리고 1000자로 자른다', () => {
-    expect(htmlSignatureToText('<script>x()</script><a href="javascript:x()">눌러</a>')).toBe('눌러')
+    expect(htmlSignatureToText('<script>x()</script><a href="javascript:x()">눌러</a>')).toBe(
+      '눌러'
+    )
     expect(htmlSignatureToText('가'.repeat(1500))).toHaveLength(1000)
+  })
+})
+
+describe('자동 링크 성능', () => {
+  it('긴 이메일 비슷한 입력도 빠르게 처리한다', () => {
+    const started = Date.now()
+    renderReplyMail({
+      identity: {
+        name: '워크덱',
+        logoUrl: null,
+        accentColor: null,
+        contactEmail: null,
+        contactPhone: null,
+        homepageUrl: null,
+        address: null,
+        businessNumber: null,
+        links: [],
+      },
+      footerNote: '',
+      show: { logo: true, contact: true, links: true },
+      body: 'a'.repeat(20000) + '@',
+    })
+    expect(Date.now() - started).toBeLessThan(100)
   })
 })

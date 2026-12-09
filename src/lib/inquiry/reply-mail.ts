@@ -33,7 +33,7 @@ export const FOOTER_NOTE_MAX = 500
 
 // URL → 이메일 → 전화 순(왼쪽부터 가장 먼저 시작하는 것이 이긴다)
 const TOKEN_RE =
-  /https?:\/\/[^\s<>"']+|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}|(?<![\d-])0\d{1,2}-?\d{3,4}-?\d{4}(?![\d-])/g
+  /https?:\/\/[^\s<>"']+|(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}|(?<![\d-])0\d{1,2}-?\d{3,4}-?\d{4}(?![\d-])/g
 const TRAILING_PUNCT = /[.,;:!?)\]}>'"。、]+$/
 
 type Piece = { text: string; href?: string }

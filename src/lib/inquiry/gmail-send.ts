@@ -13,6 +13,7 @@ import { mailboxLockKey } from '@/lib/inquiry/gmail-config'
 import { gmailClientForSpace } from '@/lib/inquiry/gmail-client'
 import { postInquiryChannelNote } from '@/lib/inquiry/notify'
 import { renderReplyMail, type ReplyMailContext } from '@/lib/inquiry/reply-mail'
+import { sha256Hex } from '@/lib/inquiry/reply-rules'
 import {
   GoogleOAuthError,
   refreshGoogleAccessToken,
@@ -33,6 +34,8 @@ export interface InquirySendInput {
   actionId: string
   /** 승인 요청에 묶인 발신 메일함 — 실행 시 이 값만 쓴다(대체 없음) */
   mailboxId: string | null
+  /** 승인 요청에 묶인 본문 해시 — 있으면 발송 직전 다시 읽은 본문과 비교한다 */
+  bodySha256?: string
   /**
    * 승인 요청에 묶여 실행 때 다시 검증된 메일 컨텍스트(머리·하단). 없으면(구버전 승인) 텍스트만 보낸다.
    * 검증 뒤 다시 읽지 않고 이 값 그대로 그린다.
@@ -375,6 +378,8 @@ export async function sendInquiryReply(
     },
   })
   if (!msg) throw new InquirySendPreRequestError('답장 초안을 찾을 수 없습니다')
+  if (input.bodySha256 && sha256Hex(msg.bodyText) !== input.bodySha256)
+    throw new InquirySendPreRequestError('답장 본문이 승인 요청 이후 바뀌었습니다')
   if (msg.conversation.rawPurgedAt) throw new InquirySendPreRequestError('원문이 파기된 문의입니다')
   const recipient = decryptInquiryContact(msg.conversation).email
   if (!recipient) throw new InquirySendPreRequestError('수신자 정보가 없습니다')

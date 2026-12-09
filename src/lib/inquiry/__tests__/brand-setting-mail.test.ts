@@ -12,6 +12,7 @@ import {
   loadBrandSetting,
   loadReplyMailSettings,
   parseMailShow,
+  replyMailContextHash,
   resolveReplyMailSettings,
 } from '../brand-setting'
 
@@ -87,5 +88,37 @@ describe('DB 조회', () => {
     await expect(loadBrandSetting('sp1', 'b1')).resolves.toMatchObject({
       signatureMd: '브랜드 서명',
     })
+  })
+})
+
+describe('replyMailContextHash — 메일에 보이는 값만', () => {
+  const ctx = (
+    links: { label: string; url: string }[],
+    show = { logo: true, contact: true, links: false }
+  ) => ({
+    identity: {
+      name: '워크덱',
+      logoUrl: null,
+      accentColor: null,
+      contactEmail: 'cs@workdeck.work',
+      contactPhone: null,
+      homepageUrl: null,
+      address: null,
+      businessNumber: null,
+      links,
+    },
+    footerNote: '',
+    show,
+  })
+  it('꺼진 칸(링크)이 바뀌어도 해시가 같다', () => {
+    expect(replyMailContextHash(ctx([]))).toBe(
+      replyMailContextHash(ctx([{ label: '블로그', url: 'https://b.example' }]))
+    )
+  })
+  it('보이는 칸이 바뀌면 해시가 다르다', () => {
+    const on = { logo: true, contact: true, links: true }
+    expect(replyMailContextHash(ctx([], on))).not.toBe(
+      replyMailContextHash(ctx([{ label: '블로그', url: 'https://b.example' }], on))
+    )
   })
 })

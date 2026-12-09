@@ -5,6 +5,7 @@ import { getSenderIdentity } from '@/lib/company/profile'
 import { sha256Hex } from '@/lib/inquiry/reply-rules'
 import {
   DEFAULT_REPLY_MAIL_SHOW,
+  renderReplyMail,
   type ReplyMailContext,
   type ReplyMailIdentity,
   type ReplyMailShow,
@@ -133,21 +134,13 @@ export async function loadReplyMailContext(
   return { identity, footerNote: settings.footerNote, show: settings.show }
 }
 
-function canonical(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(canonical)
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>)
-        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-        .map(([k, v]) => [k, canonical(v)])
-    )
-  }
-  return value
-}
-
-/** 키 순서와 무관한 컨텍스트 해시 — 승인 요청에 묶고 실행 때 다시 계산해 비교한다 */
+/**
+ * 승인 요청에 묶는 메일 틀 해시 — 본문을 비운 채 실제로 그려지는 결과(HTML·텍스트)와 보낸 사람 이름만 해시한다.
+ * 하단에서 끈 칸(예: 링크 끔 상태의 SNS 주소)처럼 메일에 안 보이는 값이 바뀌어도 대기 승인이 깨지지 않는다.
+ */
 export function replyMailContextHash(ctx: ReplyMailContext): string {
-  return sha256Hex(JSON.stringify(canonical(ctx)))
+  const { html, text } = renderReplyMail({ ...ctx, body: '' })
+  return sha256Hex(JSON.stringify([ctx.identity.name, html, text]))
 }
 
 export async function loadRequiredInfo(

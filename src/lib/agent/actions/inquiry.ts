@@ -258,6 +258,7 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
       messageId: params.messageId,
       actionId,
       mailboxId: params.mailboxId ?? null,
+      bodySha256: params.bodySha256,
       ...(mail ? { mail } : {}),
     })
     // 성공 기록 — 한 트랜잭션에서 대화 조건부 갱신이 1건일 때만 메시지를 OUTBOUND_SENT 로 바꾼다.
