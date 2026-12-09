@@ -45,6 +45,21 @@ function spaceHeader(name: string) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="t" style="${font(`font-size:16px;font-weight:700;color:${COLOR.text};word-break:break-all;`)}">${escapeHtml(name)}</td></tr></table>`
 }
 
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
+
+/** 고객사 브랜드 헤더 — 로고(https 만)가 있으면 이미지, 없으면 이름 텍스트. 강조색은 아래 2px 선 */
+function brandHeader(input: { name: string; logoUrl?: string | null; accent?: string | null }) {
+  const accent = input.accent && HEX_COLOR.test(input.accent) ? input.accent : COLOR.brand
+  const logo =
+    input.logoUrl && /^https:\/\/[^\s"'<>]+$/i.test(input.logoUrl)
+      ? `<img src="${escapeHtml(input.logoUrl)}" alt="${escapeHtml(input.name)}" height="32" style="display:block;border:0;height:32px;width:auto;max-width:200px;">`
+      : null
+  const name = logo
+    ? logo
+    : `<span class="t" style="${font(`font-size:16px;font-weight:700;color:${COLOR.text};word-break:break-all;`)}">${escapeHtml(input.name)}</span>`
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td>${name}</td></tr></table><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td height="2" bgcolor="${accent}" style="height:2px;line-height:2px;font-size:2px;background-color:${accent};">&nbsp;</td></tr></table>`
+}
+
 export const emailBlocks = {
   heading: (text: string) =>
     `<h1 class="t" style="margin:0 0 12px 0;${font(`font-size:20px;line-height:1.4;font-weight:700;color:${COLOR.text};word-break:keep-all;`)}">${escapeHtml(text)}</h1>`,
@@ -80,7 +95,10 @@ export const emailBlocks = {
     `<p class="m" style="margin:20px 0 0 0;${font(`font-size:12px;line-height:1.6;color:${COLOR.muted};`)}">버튼이 열리지 않으면 아래 주소를 브라우저에 붙여 넣으세요.<br><a href="${escapeHtml(url)}" class="lk" style="color:${COLOR.brand};word-break:break-all;">${escapeHtml(url)}</a></p>`,
 }
 
-export type EmailHeader = { kind: 'workdeck'; label?: string } | { kind: 'space'; name: string }
+export type EmailHeader =
+  | { kind: 'workdeck'; label?: string }
+  | { kind: 'space'; name: string }
+  | { kind: 'brand'; name: string; logoUrl?: string | null; accent?: string | null }
 
 export function renderEmail(input: {
   /** 메일 목록 미리보기 문구(본문에는 안 보임) */
@@ -90,11 +108,17 @@ export function renderEmail(input: {
   body: string[]
   /** 카드 밖 하단 안내 — 줄 단위 텍스트 */
   footer: string[]
+  /** footer 뒤에 이어 붙는 HTML 조각 — 호출부가 escape 를 마친 것만 넘긴다(링크용) */
+  footerHtml?: string
 }): string {
   const header =
     input.header.kind === 'space'
       ? spaceHeader(input.header.name)
-      : workdeckHeader(input.header.label)
-  const footer = input.footer.map(escapeHtml).join('<br>')
+      : input.header.kind === 'brand'
+        ? brandHeader(input.header)
+        : workdeckHeader(input.header.label)
+  const footer = [input.footer.map(escapeHtml).join('<br>'), input.footerHtml ?? '']
+    .filter(Boolean)
+    .join('<br>')
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">${DARK_STYLE}</head><body style="margin:0;padding:0;background-color:${COLOR.soft};"><div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${COLOR.soft};">${escapeHtml(input.preheader)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COLOR.soft}" class="outer" style="background-color:${COLOR.soft};"><tr><td align="center" class="wrap" style="padding:32px 16px;"><!--[if mso]><table role="presentation" width="560" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]--><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;"><tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" class="card" style="background-color:#ffffff;border:1px solid ${COLOR.line};border-radius:8px;"><tr><td class="px" style="padding:24px 32px 0 32px;">${header}</td></tr><tr><td class="px" style="padding:20px 32px 32px 32px;">${input.body.join('')}</td></tr></table></td></tr><tr><td class="m px" style="padding:20px 32px 0 32px;${font(`font-size:12px;line-height:1.6;color:${COLOR.muted};word-break:keep-all;`)}">${footer}</td></tr></table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>`
 }

@@ -268,7 +268,13 @@ async function loadContext(conversationId: string): Promise<TriageContext | null
     },
     select: { brandId: true, replyTemplateMd: true, signatureMd: true },
   })
-  const row = rows.find((r) => r.brandId === conv.brandId) ?? rows.find((r) => !r.brandId) ?? null
+  const common = rows.find((r) => !r.brandId) ?? null
+  const own = rows.find((r) => r.brandId === conv.brandId) ?? common
+  // 서명만 칸 단위로 대체 — 브랜드 서명이 비어 있으면 공통 서명
+  const row = own && {
+    ...own,
+    signatureMd: own.signatureMd.trim() ? own.signatureMd : (common?.signatureMd ?? ''),
+  }
   const { allMd } = knowledgeTexts(await loadKnowledgeItems(conv.spaceId, conv.brandId))
   const brand =
     row || allMd
