@@ -175,6 +175,17 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const mailPreview = await loadReplyMailContext(resolved.space.id, row.brandId)
   const fromAddress = workdeckFromAddress(resolved.space.id)
   // 워크덱 기본 발송 — 웹 발송은 지금 설정으로 새 승인 요청을 만들어 실행하므로 현재 설정 기준. 회신 주소가 없으면 화면이 발송 버튼을 끈다
+  // 결과 불명 화면용 — 잠긴 action 의 워크덱 기본 발송 기록 상태(Gmail 이면 null)
+  const lockedDelivery =
+    row.sendState === 'UNKNOWN' && row.sendLockActionId
+      ? await prisma.inquiryReplyDelivery.findFirst({
+          where: {
+            spaceId: resolved.space.id,
+            message: { conversationId: row.id, pendingActionId: row.sendLockActionId },
+          },
+          select: { status: true },
+        })
+      : null
   const workdeckSender =
     sender.kind === 'workdeck'
       ? {
@@ -203,6 +214,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     senderMailbox,
     replyMailbox,
     workdeckSender,
+    workdeckDelivery: lockedDelivery ? { status: lockedDelivery.status } : null,
     createdAt: row.createdAt,
     repliedAt: row.repliedAt,
     form: row.form,

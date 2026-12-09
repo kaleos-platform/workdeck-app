@@ -199,6 +199,22 @@ describe('워크덱 기본 발송 선택지', () => {
     expect(screen.getByText(/반송이 많아 .*까지 기본 발송이/)).toBeInTheDocument()
   })
 
+  it('보내는 방법이 바뀌지 않았으면 replyVia 를 보내지 않는다(기능이 꺼진 뒤 다른 칸 저장)', async () => {
+    setup({
+      send: workdeckSend({ available: false, fromAddress: null }),
+      setting: { replyVia: 'workdeck' },
+    })
+    render(<InquiryBrandSettings />)
+    fireEvent.change(await screen.findByLabelText('답장 템플릿'), {
+      target: { value: '새 템플릿' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    await waitFor(() => {
+      const put = fetchMock.mock.calls.find(([, i]) => i?.method === 'PUT')
+      expect(JSON.parse(put[1].body)).not.toHaveProperty('replyVia')
+    })
+  })
+
   it('Gmail 메일함을 고르면 replyVia 는 null 로 보낸다', async () => {
     setup({
       send: workdeckSend(),

@@ -83,7 +83,18 @@ describe('워크덱 기본 발송(replyVia)', () => {
   it('env 가 없으면(꺼짐) 기본 발송을 고를 수 없다 — 409 준비 중, 저장 없음', async () => {
     const res = await put({ brandId: null, replyVia: 'workdeck', mailboxId: null })
     expect(res!.status).toBe(409)
-    expect(p.$transaction).not.toHaveBeenCalled()
+    expect(tx.inquiryBrandSetting.update).not.toHaveBeenCalled()
+    expect(tx.inquiryBrandSetting.create).not.toHaveBeenCalled()
+  })
+
+  it('이미 기본 발송이 선택된 상태에서 기능이 꺼져도 다른 칸 저장·같은 값 재전송은 막지 않는다', async () => {
+    tx.inquiryBrandSetting.findFirst.mockResolvedValue({
+      id: 'bs1',
+      requiredInfo: [],
+      replyVia: 'workdeck',
+    })
+    expect((await put({ brandId: null, signatureMd: '새 서명' }))!.status).toBe(200)
+    expect((await put({ brandId: null, replyVia: 'workdeck', mailboxId: null }))!.status).toBe(200)
   })
 
   it('허용 목록 밖 Space 도 409', async () => {

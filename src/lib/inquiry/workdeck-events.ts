@@ -103,12 +103,16 @@ export async function ingestResendEvent(
     emailId: string
     occurredAt: Date
     tags: Record<string, string> | null
+    /** email.bounced 의 data.bounce.type — Permanent·Temporary·Undetermined */
+    bounceType?: string | null
   },
   now = new Date()
 ): Promise<IngestResult> {
   // 다른 시스템 메일(인증·모집) 이벤트와 관심 없는 이벤트는 저장하지 않는다
   if (input.tags?.[DELIVERY_TAG.name] !== DELIVERY_TAG.value) return 'ignored'
   if (!(input.type in TARGET)) return 'ignored'
+  // 일시 반송(Temporary, 받는 쪽 메일함 가득 참 등)은 반송으로 세지 않는다 — 상태는 그대로 두고 저장하지 않는다
+  if (input.type === 'email.bounced' && input.bounceType === 'Temporary') return 'ignored'
   let ev: (EventRow & { processedAt: Date | null }) | null
   try {
     ev = await prisma.resendWebhookEvent.create({

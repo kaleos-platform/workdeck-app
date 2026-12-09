@@ -66,7 +66,17 @@ describe('POST /api/webhooks/resend', () => {
       emailId: 'em1',
       occurredAt: new Date('2026-12-09T01:00:00.000Z'),
       tags: { kind: 'inquiry_reply' },
+      bounceType: null,
     })
+  })
+  it('bounce.type 을 넘긴다', async () => {
+    const b = JSON.stringify({
+      type: 'email.bounced',
+      created_at: '2026-12-09T01:00:00.000Z',
+      data: { email_id: 'em1', tags: { kind: 'inquiry_reply' }, bounce: { type: 'Temporary' } },
+    })
+    await POST(req({ body: b }))
+    expect(ingest).toHaveBeenCalledWith(expect.objectContaining({ bounceType: 'Temporary' }))
   })
   it('저장 실패면 500 — Resend 가 다시 보낸다', async () => {
     ingest.mockRejectedValue(new Error('db down'))

@@ -59,8 +59,10 @@ const p: Record<string, unknown> = {
   },
   // 워크덱 기본 발송 원장 — SENDING 행이 이 action 의 초안에 연결돼 있으면 RELEASE 를 막는다
   inquiryReplyDelivery: {
-    findFirst: jest.fn(async ({ where }: { where: { status: string } }) =>
-      st.deliveryStatus === where.status ? { id: 'd1' } : null
+    findFirst: jest.fn(async ({ where }: { where: { status: { in: string[] } } }) =>
+      st.deliveryStatus && where.status.in.includes(st.deliveryStatus)
+        ? { status: st.deliveryStatus }
+        : null
     ),
   },
   $transaction: jest.fn(async (fn: (tx: unknown) => unknown) => fn(p)),
@@ -159,8 +161,31 @@ describe('RELEASE — 워크덱 기본 발송', () => {
     expect(st.msg.direction).toBe('OUTBOUND_DRAFT')
   })
 
-  it('delivery 가 FAILED_UNKNOWN 등 SENDING 이 아니면 기존 규칙대로 허용', async () => {
+  it.each(['SENT', 'DELIVERED', 'BOUNCED', 'COMPLAINED'])(
+    'delivery 가 %s(이미 나감, 성공 기록만 못 남김)이면 RELEASE 거부 — 중복 발송 방지',
+    async (status) => {
+      st.deliveryStatus = status
+      const r = await recover('RELEASE')
+      expect(r).toMatchObject({
+        ok: false,
+        status: 409,
+        message: expect.stringContaining('이미 발송'),
+      })
+      expect(st.conv).toMatchObject({ sendState: 'UNKNOWN', sendLockActionId: 'a1' })
+    }
+  )
+
+  it('delivery 가 FAILED_UNKNOWN 이면 RELEASE 거부(운영 확인 필요)', async () => {
     st.deliveryStatus = 'FAILED_UNKNOWN'
+    expect(await recover('RELEASE')).toMatchObject({
+      ok: false,
+      status: 409,
+      message: expect.stringContaining('운영 확인'),
+    })
+  })
+
+  it('delivery 가 없거나 FAILED(확정 실패)면 기존 규칙대로 허용', async () => {
+    st.deliveryStatus = 'FAILED'
     await expect(recover('RELEASE')).resolves.toEqual({ ok: true })
   })
 

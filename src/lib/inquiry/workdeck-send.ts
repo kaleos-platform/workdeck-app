@@ -92,6 +92,8 @@ const sourceSelect = {
       contactEmailIv: true,
       contactPhoneEnc: true,
       contactPhoneIv: true,
+      sendState: true,
+      sendLockActionId: true,
       brand: { select: { name: true } },
       space: { select: { name: true } },
     },
@@ -260,7 +262,12 @@ async function markSent(deliveryId: string, providerId: string) {
 
 // ── 결과 불명 자동 확정(sweep) ───────────────────────────────────────
 
-export type ConfirmSummary = { confirmed: number; released: number; gaveUp: number }
+export type ConfirmSummary = {
+  confirmed: number
+  released: number
+  gaveUp: number
+  repaired: number
+}
 
 /**
  * SENDING 으로 남은 행을 확정한다.
@@ -269,7 +276,7 @@ export type ConfirmSummary = { confirmed: number; released: number; gaveUp: numb
  *   → 성공(이미 나갔거나 이번에 나감)이면 SENT + 성공 기록, 확정 실패면 FAILED + 대화 잠금 해제, 아직 불명이면 다음 sweep
  */
 export async function confirmWorkdeckSends(now = new Date()): Promise<ConfirmSummary> {
-  const out: ConfirmSummary = { confirmed: 0, released: 0, gaveUp: 0 }
+  const out: ConfirmSummary = { confirmed: 0, released: 0, gaveUp: 0, repaired: 0 }
   const stale = await prisma.inquiryReplyDelivery.findMany({
     where: {
       status: 'SENDING',
@@ -282,6 +289,26 @@ export async function confirmWorkdeckSends(now = new Date()): Promise<ConfirmSum
     select: { id: true, spaceId: true },
   })
   for (const row of stale) await giveUp(row.id, row.spaceId, '시간 초과·메시지 없음', out)
+
+  // 발송은 성공(SENT 이후)했는데 성공 기록만 못 남겨 대화가 UNKNOWN 으로 남은 건 — 성공 기록을 맞춘다(다시 보내지 않는다)
+  const unrecorded = await prisma.inquiryReplyDelivery.findMany({
+    where: {
+      status: { in: ['SENT', 'DELIVERED', 'BOUNCED', 'COMPLAINED'] },
+      providerId: { not: null },
+      message: { conversation: { sendState: 'UNKNOWN' } },
+    },
+    take: CONFIRM_BATCH,
+    select: { id: true, spaceId: true, messageId: true, providerId: true, mailSnapshot: true },
+  })
+  for (const row of unrecorded) {
+    try {
+      await repairOne(row, out)
+    } catch (err) {
+      console.error('[workdeck-confirm] 성공 기록 보정 실패', {
+        name: err instanceof Error ? err.name : typeof err,
+      })
+    }
+  }
 
   const rows = await prisma.inquiryReplyDelivery.findMany({
     where: {
@@ -312,6 +339,39 @@ export async function confirmWorkdeckSends(now = new Date()): Promise<ConfirmSum
     }
   }
   return out
+}
+
+async function repairOne(
+  row: {
+    spaceId: string
+    messageId: string | null
+    providerId: string | null
+    mailSnapshot: unknown
+  },
+  out: ConfirmSummary
+) {
+  if (!row.messageId || !row.providerId) return
+  const msg = await prisma.inquiryMessage.findFirst({
+    where: { id: row.messageId, conversation: { spaceId: row.spaceId } },
+    select: {
+      conversationId: true,
+      pendingActionId: true,
+      conversation: { select: sourceSelect.conversation.select },
+    },
+  })
+  // 대화가 이 action 에 잠겨 있을 때만(recordReplySent 도 같은 조건으로 조건부 갱신한다)
+  if (!msg?.pendingActionId || msg.conversation.sendLockActionId !== msg.pendingActionId) return
+  await recordReplySent({
+    spaceId: row.spaceId,
+    conversationId: msg.conversationId,
+    messageId: row.messageId,
+    actionId: msg.pendingActionId,
+    replyCycle: msg.conversation.replyCycle,
+    sentMessageId: row.providerId,
+    mail: (row.mailSnapshot as ReplyMailContext | null) ?? undefined,
+    via: 'workdeck',
+  })
+  out.repaired++
 }
 
 async function giveUp(id: string, spaceId: string, reason: string, out: ConfirmSummary) {
@@ -345,6 +405,15 @@ async function confirmOne(
   const mail = row.mailSnapshot as ReplyMailContext | null
   if (!msg || !fromAddress || !mail || msg.conversation.rawPurgedAt) {
     // 다시 그릴 입력이 없거나 기능이 꺼졌다 — 안전하게 재확인할 수 없다(23시간 뒤 FAILED_UNKNOWN)
+    return
+  }
+  // 대화가 이 action 에 계속 잠겨 있을 때만 다시 보낸다 — 풀렸거나 다른 action 이면 중복 발송 위험
+  if (
+    !msg.pendingActionId ||
+    msg.conversation.sendLockActionId !== msg.pendingActionId ||
+    !['SENDING', 'UNKNOWN'].includes(msg.conversation.sendState)
+  ) {
+    await giveUp(row.id, row.spaceId, '대화 잠금이 풀리거나 달라짐', out)
     return
   }
   const recipient = decryptInquiryContact(msg.conversation).email

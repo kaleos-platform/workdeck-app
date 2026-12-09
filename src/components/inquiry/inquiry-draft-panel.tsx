@@ -75,6 +75,8 @@ export type DraftConversation = {
     sendAsAddress?: string | null
     status: 'ACTIVE' | 'REAUTH_REQUIRED'
   } | null
+  /** 결과 불명(UNKNOWN) 대화에서 잠긴 action 의 워크덱 기본 발송 기록 — Gmail 이면 null */
+  workdeckDelivery?: { status: string } | null
   /** 워크덱 기본 발송을 쓰는 경우 — 회신 주소가 없거나 기능이 꺼져 있으면 발송을 막는다 */
   workdeckSender: { fromAddress: string | null; replyTo: string | null; available: boolean } | null
   brand: { id: string; name: string } | null
@@ -152,6 +154,23 @@ function UnknownSendAlert({
   const waitMin = Math.max(0, Math.ceil(waitMs / 60000))
   const noAction = c.sendLockActionId === null
   const where = c.senderMailbox ? mailboxLabel(c.senderMailbox) : '발신 메일함'
+  // 워크덱 기본 발송은 서버가 발송 결과를 확정한다 — 보낸편지함 확인·수동 복구 대신 상태만 안내한다
+  const wd = c.workdeckDelivery?.status
+  if (wd) {
+    const text =
+      wd === 'SENDING'
+        ? '자동으로 발송 결과를 확인하는 중입니다. 잠시 뒤 새로고침해 주세요.'
+        : wd === 'FAILED_UNKNOWN'
+          ? '발송 결과를 확인하지 못해 운영팀 확인이 필요합니다.'
+          : '발송은 완료됐고 기록을 맞추는 중입니다. 잠시 뒤 새로고침해 주세요.'
+    return (
+      <Alert variant="destructive">
+        <AlertTriangle aria-hidden />
+        <AlertTitle>워크덱 기본 발송 결과</AlertTitle>
+        <AlertDescription>{text}</AlertDescription>
+      </Alert>
+    )
+  }
 
   return (
     <Alert variant="destructive">

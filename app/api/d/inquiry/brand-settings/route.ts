@@ -129,7 +129,6 @@ export async function PUT(req: NextRequest) {
   if (replyVia === 'workdeck') {
     if (mailboxId)
       return errorResponse('발신 메일함과 워크덱 기본 발송을 함께 고를 수 없습니다', 400)
-    if (!workdeckFromAddress(spaceId)) return errorResponse('워크덱 기본 발송은 준비 중입니다', 409)
   }
 
   const saved = await prisma.$transaction(
@@ -147,8 +146,15 @@ export async function PUT(req: NextRequest) {
       }
       const current = await tx.inquiryBrandSetting.findFirst({
         where: { spaceId, brandId },
-        select: { id: true, requiredInfo: true },
+        select: { id: true, requiredInfo: true, replyVia: true },
       })
+      // 가용성은 기본 발송을 새로 고를 때만 확인한다 — 이미 선택된 값을 그대로 보내는 저장(롤백 뒤 다른 칸 수정)은 막지 않는다
+      if (
+        replyVia === 'workdeck' &&
+        current?.replyVia !== 'workdeck' &&
+        !workdeckFromAddress(spaceId)
+      )
+        return 'unavailable' as const
 
       let requiredInfo: RequiredInfoItem[] | undefined
       if (inputInfo) {
@@ -182,6 +188,7 @@ export async function PUT(req: NextRequest) {
     },
     { timeout: 45_000, maxWait: 10_000 }
   )
+  if (saved === 'unavailable') return errorResponse('워크덱 기본 발송은 준비 중입니다', 409)
   if (!saved) return errorResponse('메일함을 찾을 수 없습니다', 404)
   return NextResponse.json({ setting: serialize(saved) })
 }

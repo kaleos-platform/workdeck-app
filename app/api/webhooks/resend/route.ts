@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
   let payload: {
     type?: unknown
     created_at?: unknown
-    data?: { email_id?: unknown; tags?: unknown }
+    data?: { email_id?: unknown; tags?: unknown; bounce?: { type?: unknown } }
   }
   try {
     payload = JSON.parse(body)
@@ -52,6 +52,7 @@ export async function POST(req: NextRequest) {
       emailId,
       occurredAt: Number.isNaN(at.getTime()) ? new Date() : at,
       tags,
+      bounceType: typeof payload.data?.bounce?.type === 'string' ? payload.data.bounce.type : null,
     })
     return NextResponse.json({ ok: true, result })
   } catch (err) {

@@ -18,6 +18,7 @@ const p = {
   space: { findUnique: jest.fn(async () => ({ name: '미닝랩 공간' })) },
   companyProfile: { findUnique: jest.fn(async () => null) },
   brand: { findFirst: jest.fn(async () => null) },
+  inquiryReplyDelivery: { findFirst: jest.fn(async () => null) },
 }
 jest.mock('@/lib/prisma', () => ({
   get prisma() {

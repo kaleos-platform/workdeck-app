@@ -153,6 +153,19 @@ describe('ingestResendEvent', () => {
     expect(st.deliveries[0].status).toBe('DELIVERED')
     expect(st.events[0].processedAt).not.toBeNull()
   })
+  it('일시 반송(bounce.type=Temporary)은 반송으로 세지 않는다 — 저장·상태 변경·중지 평가 없음', async () => {
+    st.deliveries.push(del(1, 'SENT'))
+    expect(await ingestResendEvent({ ...ev('s1', 'email.bounced'), bounceType: 'Temporary' })).toBe(
+      'ignored'
+    )
+    expect(st.events).toHaveLength(0)
+    expect(st.deliveries[0].status).toBe('SENT')
+    // 영구 반송은 그대로 반영
+    expect(await ingestResendEvent({ ...ev('s2', 'email.bounced'), bounceType: 'Permanent' })).toBe(
+      'applied'
+    )
+    expect(st.deliveries[0].status).toBe('BOUNCED')
+  })
   it('같은 svix-id 중복은 한 번만 반영', async () => {
     st.deliveries.push(del(1, 'SENT'))
     expect(await ingestResendEvent(ev('s1', 'email.delivered'))).toBe('applied')

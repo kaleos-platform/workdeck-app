@@ -345,7 +345,10 @@ function BrandForm({
           mailFooterShow: show,
           requiredInfo: rows,
           mailboxId: mailboxId === NO_MAILBOX || mailboxId === WORKDECK ? null : mailboxId,
-          replyVia: mailboxId === WORKDECK ? 'workdeck' : null,
+          // 보내는 방법이 바뀐 경우에만 보낸다 — 기능이 꺼진 뒤에도 다른 칸은 저장할 수 있게
+          ...((mailboxId === WORKDECK) !== (initial?.replyVia === 'workdeck')
+            ? { replyVia: mailboxId === WORKDECK ? 'workdeck' : null }
+            : {}),
         }),
       })
       const data = (await res.json().catch(() => null)) as {

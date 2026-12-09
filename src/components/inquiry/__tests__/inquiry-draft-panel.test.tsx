@@ -334,6 +334,22 @@ describe('워크덱 기본 발송', () => {
     expect(sendButton().disabled).toBe(false)
   })
 
+  it.each([
+    ['SENDING', /자동으로 발송 결과를 확인하는 중/],
+    ['FAILED_UNKNOWN', /운영팀 확인이 필요합니다/],
+    ['SENT', /기록을 맞추는 중/],
+  ])('결과 불명 + 워크덱 기록 %s → 보낸편지함·수동 복구 대신 전용 안내', (status, text) => {
+    render(
+      <InquiryDraftPanel
+        c={{ ...wd(), sendState: 'UNKNOWN', sendLockActionId: 'a1', workdeckDelivery: { status } }}
+        onChanged={jest.fn()}
+      />
+    )
+    expect(screen.getByText(text)).toBeTruthy()
+    expect(screen.queryByText(/보낸편지함을 확인해 주세요/)).toBeNull()
+    expect(screen.queryByRole('button', { name: '안 갔음, 다시 보낼 수 있게' })).toBeNull()
+  })
+
   it('회신 주소가 없으면 발송 버튼을 끄고 입력 링크로 안내한다', () => {
     render(
       <InquiryDraftPanel

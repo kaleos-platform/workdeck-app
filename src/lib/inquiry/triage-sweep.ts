@@ -67,7 +67,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
     console.error('[inquiry-sweep] 워크덱 발송 확정 실패', {
       name: err instanceof Error ? err.name : typeof err,
     })
-    return { confirmed: 0, released: 0, gaveUp: 0 }
+    return { confirmed: 0, released: 0, gaveUp: 0, repaired: 0 }
   })
 
   // 3.5) 초안은 저장됐는데 승인 요청 생성이 실패한 DRAFT_READY 복구 — 멱등키(inquiry-reply:<messageId>)라 중복 없음.

@@ -77,6 +77,10 @@ const p: Record<string, unknown> = {
     ),
     findMany: jest.fn(async ({ where }: { where: { OR?: unknown[]; messageId?: unknown } }) => {
       // sweep 의 두 조회를 모양으로 구분
+      if ((where as { providerId?: unknown }).providerId)
+        return st.deliveries.filter(
+          (d) => ['SENT', 'DELIVERED', 'BOUNCED', 'COMPLAINED'].includes(d.status) && d.providerId
+        )
       if (where.OR)
         return st.deliveries.filter(
           (d) => d.status === 'SENDING' && Date.now() - d.createdAt.getTime() > 23 * 3600_000
@@ -172,6 +176,8 @@ beforeEach(() => {
     conversation: {
       replyCycle: 0,
       rawPurgedAt: null,
+      sendState: 'UNKNOWN',
+      sendLockActionId: 'a1',
       brand: { name: '미닝랩' },
       space: { name: '워크덱' },
     },
@@ -453,5 +459,88 @@ describe('UNKNOWN 자동 확정(sweep)', () => {
     expect(st.deliveries[0].status).toBe('FAILED_UNKNOWN')
     expect(alertMock).toHaveBeenCalledTimes(1)
     expect(sendMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('자동 확정 보강 — 잠금 확인·성공 기록 보정', () => {
+  const unknownRow = async () => {
+    sendMock.mockResolvedValueOnce({ ok: false, status: 500, code: null })
+    await sendInquiryReplyViaWorkdeck(input()).catch(() => undefined)
+    st.deliveries[0].createdAt = new Date(Date.now() - 5 * 60_000)
+    sendMock.mockClear()
+  }
+  const conv = () => st.msg!.conversation as { sendState: string; sendLockActionId: string | null }
+
+  it('대화 잠금이 풀렸으면(IDLE) 다시 POST 하지 않고 FAILED_UNKNOWN + 운영 알림', async () => {
+    await unknownRow()
+    conv().sendState = 'IDLE'
+    conv().sendLockActionId = null
+    const out = await confirmWorkdeckSends()
+    expect(sendMock).not.toHaveBeenCalled()
+    expect(out).toMatchObject({ gaveUp: 1 })
+    expect(st.deliveries[0].status).toBe('FAILED_UNKNOWN')
+    expect(alertMock).toHaveBeenCalledTimes(1)
+  })
+  it('다른 action 이 잠그고 있어도 다시 POST 하지 않는다', async () => {
+    await unknownRow()
+    conv().sendLockActionId = 'other'
+    await confirmWorkdeckSends()
+    expect(sendMock).not.toHaveBeenCalled()
+    expect(st.deliveries[0].status).toBe('FAILED_UNKNOWN')
+  })
+  it('발송 4xx 확정 실패 기록(FAILED)이 실패해 SENDING 이 남고 대화가 IDLE 로 풀리면, 이후 sweep 은 재발송하지 않는다', async () => {
+    sendMock.mockResolvedValueOnce({ ok: false, status: 422, code: 'validation_error' })
+    ;(p.inquiryReplyDelivery as { updateMany: jest.Mock }).updateMany.mockImplementationOnce(
+      async () => {
+        throw new Error('db')
+      }
+    )
+    // 처음엔 SENDING 으로 만든 행 갱신까지 영향받지 않도록 예약 뒤 FAILED 갱신만 실패시킨다
+    await sendInquiryReplyViaWorkdeck(input()).catch(() => undefined)
+    st.deliveries[0].status = 'SENDING'
+    st.deliveries[0].createdAt = new Date(Date.now() - 5 * 60_000)
+    conv().sendState = 'IDLE'
+    conv().sendLockActionId = null
+    await confirmWorkdeckSends()
+    expect(sendMock).toHaveBeenCalledTimes(1) // 처음 시도뿐
+    expect(st.deliveries[0].status).toBe('FAILED_UNKNOWN')
+  })
+
+  const sentRow = (status = 'SENT') => {
+    st.deliveries.push({
+      id: 'dx',
+      spaceId: 'sp1',
+      messageId: 'm1',
+      idempotencyKey: 'inquiry-reply/m1',
+      requestSha256: 'x',
+      mailSnapshot: mail,
+      providerId: 'resend-9',
+      status,
+      createdAt: new Date(),
+    })
+  }
+  it.each(['SENT', 'DELIVERED', 'BOUNCED', 'COMPLAINED'])(
+    '발송됐지만(%s) 대화가 UNKNOWN·같은 action 잠금이면 성공 기록을 맞춘다(재발송 없음)',
+    async (status) => {
+      sentRow(status)
+      const out = await confirmWorkdeckSends()
+      expect(out).toMatchObject({ repaired: 1 })
+      expect(sendMock).not.toHaveBeenCalled()
+      expect(recordMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          conversationId: 'c1',
+          messageId: 'm1',
+          actionId: 'a1',
+          sentMessageId: 'resend-9',
+          via: 'workdeck',
+        })
+      )
+    }
+  )
+  it('잠금이 다른 action 이면 보정하지 않는다', async () => {
+    sentRow()
+    conv().sendLockActionId = 'other'
+    await confirmWorkdeckSends()
+    expect(recordMock).not.toHaveBeenCalled()
   })
 })
