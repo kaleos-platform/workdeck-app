@@ -4,6 +4,7 @@ import { loadMessengerAgents, requesterStillAllowed } from '@/lib/agent/turns/ga
 import { NOT_ALLOWED, replyTextFor, type ExecutorResult } from '@/lib/agent/turns/types'
 import { formatTurnPrompt } from '@/lib/agent/turns/context'
 import { requireAgentWorker } from '@/lib/agent/turns/worker'
+import { prisma } from '@/lib/prisma'
 
 export const runtime = 'nodejs'
 
@@ -36,6 +37,10 @@ export async function GET(request: NextRequest) {
       await fail('requester no longer allowed', NOT_ALLOWED)
       return none()
     }
+    const requester = await prisma.user.findUnique({
+      where: { id: t.requesterUserId },
+      select: { name: true },
+    })
     // requesterUserId·url_private 등 커넥터가 몰라도 되는 값은 내보내지 않는다.
     return NextResponse.json(
       {
@@ -45,7 +50,7 @@ export async function GET(request: NextRequest) {
           // 신뢰 여부를 세션 키에 넣어 trusted 작업이 untrusted Hermes 세션을 이어받지 않게 한다.
           sessionKey: `wd:${t.agentId}:${t.channelId}:${t.threadTs}:${t.untrustedContext ? 'u' : 't'}`,
           untrustedContext: t.untrustedContext,
-          prompt: formatTurnPrompt(t.input),
+          prompt: formatTurnPrompt(t.input, { name: requester?.name ?? null }),
           files: t.input.files.map((f) => ({
             id: f.id,
             name: f.name,

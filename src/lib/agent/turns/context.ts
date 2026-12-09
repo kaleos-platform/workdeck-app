@@ -147,8 +147,25 @@ export function isUntrusted(
   )
 }
 
-export function formatTurnPrompt(input: TurnInput): string {
+/**
+ * requester 를 주면 맨 앞에 요청자 블록을 넣는다(Hermes 실행기용 — 페르소나 기본 호칭 대신 실제 요청자를 부르게).
+ * 이름은 사용자가 정한 값이라 줄바꿈·꺾쇠를 지우고 40자로 자른다.
+ */
+export function formatTurnPrompt(input: TurnInput, requester?: { name: string | null }): string {
   const parts: string[] = []
+  if (requester) {
+    const name = requester.name
+      ?.replace(/[\r\n<>]/g, ' ')
+      .trim()
+      .slice(0, 40)
+    parts.push(
+      '<requester>\n' +
+        (name
+          ? `이 요청을 보낸 사람: ${name}. 답할 때 이 사람을 이 이름으로 부른다.`
+          : '이 요청을 보낸 사람의 이름을 모른다. 특정 이름으로 부르지 않는다.') +
+        '\n</requester>'
+    )
+  }
   if (input.history.length > 0) {
     const lines = input.history.map(
       (m) => `[${m.slackUserId ?? '알 수 없음'}${m.isBot ? ' (bot)' : ''}] ${escapeMrkdwn(m.text)}`
