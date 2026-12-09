@@ -3476,6 +3476,8 @@ export const InquiryBrandSettingScalarFieldEnum = {
   requiredInfo: 'requiredInfo',
   replyTemplateMd: 'replyTemplateMd',
   signatureMd: 'signatureMd',
+  mailFooterNote: 'mailFooterNote',
+  mailFooterShow: 'mailFooterShow',
   publicFaqMd: 'publicFaqMd',
   mailboxId: 'mailboxId',
   slackChannelId: 'slackChannelId',
