@@ -178,10 +178,28 @@ describe('FAQ 답변', () => {
       )
     ).toBe(false)
   })
-  test('가격 질문은 모델 답변에 금액이 없어도 유일한 원문을 사용', async () => {
+  test('가격 질문의 금액 없는 답변은 원문으로 바꾸지 않음', async () => {
     state.faq = '모집 관리 월 19,800원이에요.'
     model({ answer: '요금을 확인해 주세요.', quotes: [state.faq] })
-    expect(await ask('가격이 얼마인가요?')).toMatchObject({ kind: 'answer', text: state.faq })
+    expect(await ask('가격이 얼마인가요?')).toMatchObject({
+      kind: 'answer',
+      text: '요금을 확인해 주세요.',
+    })
+  })
+  test('가격 질문에 금액 없는 부가세 FAQ 답변을 안내', async () => {
+    state.faq = '모집 관리는 월 19,800원이에요.'
+    state.extra = ['표시된 금액에는 부가세가 포함돼요.']
+    model({ answer: state.extra[0], quotes: [state.extra[0]] })
+    expect(await ask('가격에 부가세 포함돼요?')).toMatchObject({
+      kind: 'answer',
+      text: state.extra[0],
+    })
+  })
+  test('답변에 가격 단어가 있고 금액은 없으면 기존 정책으로 차단', async () => {
+    state.faq = '모집 관리는 월 19,800원이에요.'
+    state.extra = ['가격에는 부가세가 포함돼요.']
+    model({ answer: state.extra[0], quotes: [state.extra[0]] })
+    expect(await ask('가격에 부가세 포함돼요?')).toEqual(intakeOf('policy'))
   })
   test('여러 항목 인용이나 공유 인용은 금액 답변을 차단', async () => {
     state.faq = '공통 안내 문장이 여기에 있어요. 모집 관리 월 19,800원이에요.'
@@ -422,6 +440,9 @@ describe('FAQ 답변', () => {
     expect(all).toContain('샘플은 신청하시면')
     expect(arg).toMatchObject({ maxTokens: 500, responseFormat: 'json' })
     expect(arg.system).toContain('### 안내')
+    expect(arg.system).toContain(
+      '금액이 적힌 FAQ 항목의 답변만 출력하고 quotes 도 그 항목에서만 고릅니다'
+    )
     expect(kmFind.mock.calls[0]![0]).toMatchObject({
       where: { spaceId: 's1', visibility: 'PUBLIC' },
       select: { id: true, question: true, answer: true },
