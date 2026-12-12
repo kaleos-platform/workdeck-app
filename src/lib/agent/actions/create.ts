@@ -5,6 +5,7 @@ import { buildAppUrl } from '@/lib/domain'
 import { notifyPendingAction } from '@/lib/slack/notify-pending-action'
 import { notifyAutoExecuted, resolveApprovalsTarget } from '@/lib/slack/notify-auto-executed'
 import { getActionDefinition } from './registry'
+import { checkPolicy } from '@/lib/agent/policy/check'
 import { approveAndExecute } from './execute'
 import { isExternalParams } from './decision-policy'
 import type {
@@ -256,6 +257,10 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
     await def.validateCreate(ctx, params)
   }
 
+  // 정책 검사 — reject 면 행을 만들지 않는다(감사는 도구 호출의 ToolAuditLog). require_approval 이면 바로 실행만 건너뛴다.
+  const policy = await checkPolicy(draft.spaceId, def, params)
+  if (policy.verdict === 'reject') throw new ToolUserError(`정책 위반: ${policy.reason}`)
+
   let beforeState: unknown = undefined
   if (def.snapshot) {
     try {
@@ -295,7 +300,10 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
       select: { id: true, spaceId: true, expiresAt: true },
     })
     // 바로 실행 — 승인 대기로 남지 않은 경우 실행 알림(Slack)을 보내고 실제 상태로 응답한다.
-    const auto = await tryAutoExecute(def, params, draft, action)
+    const auto =
+      policy.verdict === 'require_approval'
+        ? { skipped: `정책에 따라 승인 대기로 등록했습니다: ${policy.reason}` }
+        : await tryAutoExecute(def, params, draft, action)
     if (auto.result) return auto.result
     // 신규 생성 경로에서만 Slack 알림(멱등·경합 패자 경로는 제외 — 중복 알림 방지).
     // notify 내부가 전부 try/catch + 타임아웃이라 await해도 액션 생성을 막지 않는다.

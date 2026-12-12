@@ -601,6 +601,7 @@ model Space {
 
   // ─── 에이전트 승인 큐 (Agent) ───
   agentPendingActions AgentPendingAction[]
+  agentPolicyRules    AgentPolicyRule[]
   browserWriteJobs    BrowserWriteJob[]
 
   // ─── 하이브리드 workdeck 에이전트 (M4) ───
@@ -714,6 +715,24 @@ model AgentPendingAction {
   @@index([status, expiresAt])
   @@index([workId])
   @@index([actorTokenId])
+}
+
+// 에이전트 제안·실행에 거는 규칙 기반 정책(금액 상한·광고 변경 금지 시간대·금지어). 서버는 Prisma 소유자 권한으로만 읽고 쓴다.
+// kind 별 params 형태는 src/lib/agent/policy/check.ts 가 검증한다. effect: reject(제안·실행 거부) | require_approval(바로 실행만 막음).
+model AgentPolicyRule {
+  id          String   @id @default(cuid())
+  spaceId     String
+  kind        String // amount_max_krw | ads_quiet_hours | banned_words
+  params      Json
+  effect      String   @default("reject") // reject | require_approval
+  enabled     Boolean  @default(true)
+  createdById String? // 운영자 스크립트 등록자 표시(User FK 아님)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId, enabled])
 }
 
 // 승인 접수와 외부 저장 결과를 분리한다. RUNNING 작업은 자동 재실행하지 않는다.

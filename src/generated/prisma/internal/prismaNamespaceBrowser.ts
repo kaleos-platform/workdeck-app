@@ -64,6 +64,7 @@ export const ModelName = {
   SpaceMember: 'SpaceMember',
   SpaceInvitation: 'SpaceInvitation',
   AgentPendingAction: 'AgentPendingAction',
+  AgentPolicyRule: 'AgentPolicyRule',
   BrowserWriteJob: 'BrowserWriteJob',
   SpaceAgentSetting: 'SpaceAgentSetting',
   SpaceAgent: 'SpaceAgent',
@@ -498,6 +499,21 @@ export const AgentPendingActionScalarFieldEnum = {
 } as const
 
 export type AgentPendingActionScalarFieldEnum = (typeof AgentPendingActionScalarFieldEnum)[keyof typeof AgentPendingActionScalarFieldEnum]
+
+
+export const AgentPolicyRuleScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  kind: 'kind',
+  params: 'params',
+  effect: 'effect',
+  enabled: 'enabled',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgentPolicyRuleScalarFieldEnum = (typeof AgentPolicyRuleScalarFieldEnum)[keyof typeof AgentPolicyRuleScalarFieldEnum]
 
 
 export const BrowserWriteJobScalarFieldEnum = {

@@ -3,6 +3,7 @@ import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { finishToolAudit, maskSecrets, startToolAudit } from '@/lib/agent/audit'
 import { isPrismaError } from '@/lib/agent/tools/run-tool'
 import { StaleBaseVersionError } from '@/lib/agent/tools/errors'
+import { checkPolicy } from '@/lib/agent/policy/check'
 import { roleCeilingEnabled, type ActorType } from '@/lib/agent/identity/principal'
 import { withTxRetry } from '@/lib/concurrency'
 import type { Prisma } from '@/generated/prisma/client'
@@ -113,6 +114,22 @@ export async function approveAndExecute(
     }
     const blocked = await assertDeckWritable(pre.spaceId, pre.deckKey)
     if (blocked) return { ok: false, status: 'BLOCKED', message: blocked }
+    // 정책 재검사 — 승인이 최대 72시간 뒤에 올 수 있어 제안 뒤 추가된 규칙·시간대도 여기서 걸린다.
+    // 거부면 PENDING 으로 두고(낮 재승인 가능), 바로 실행은 승인 필요 규칙에도 열지 않는다.
+    const pdef = getActionDefinition(pre.actionType)
+    if (pdef) {
+      const policy = await checkPolicy(pre.spaceId, pdef, pre.payload)
+      if (policy.verdict === 'reject' || (policy.verdict === 'require_approval' && opts.autoGate)) {
+        return {
+          ok: false,
+          status: 'BLOCKED',
+          message:
+            policy.verdict === 'reject'
+              ? `정책 위반: ${policy.reason}`
+              : `정책에 따라 승인이 필요합니다: ${policy.reason}`,
+        }
+      }
+    }
     // 바로 실행은 외부 반영 액션에 쓰지 않는다 — 호출자가 잘못 요청해도 여기서 막는다.
     if (opts.autoGate && isExternalAction(pre)) {
       return { ok: false, status: 'BLOCKED', message: '외부 반영 액션은 승인이 필요합니다' }

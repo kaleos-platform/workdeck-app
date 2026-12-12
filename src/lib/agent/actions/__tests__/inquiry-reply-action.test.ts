@@ -22,6 +22,9 @@ const state: {
   latestDraftId: 'm1',
 }
 
+jest.mock('@/lib/agent/policy/check', () => ({
+  checkPolicy: jest.fn(async () => ({ verdict: 'pass' })),
+}))
 jest.mock('@/lib/prisma', () => {
   const prisma: Record<string, unknown> = {
     inquiryMessage: {

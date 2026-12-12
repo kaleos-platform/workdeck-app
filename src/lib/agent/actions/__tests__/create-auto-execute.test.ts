@@ -7,6 +7,10 @@ import { notifyAutoExecuted, resolveApprovalsTarget } from '@/lib/slack/notify-a
 import { createPendingAction } from '../create'
 import { approveAndExecute } from '../execute'
 
+const mockCheckPolicy = jest.fn(async (..._a: unknown[]): Promise<unknown> => ({ verdict: 'pass' }))
+jest.mock('@/lib/agent/policy/check', () => ({
+  checkPolicy: (...a: unknown[]) => mockCheckPolicy(...a),
+}))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn(), create: jest.fn(), updateMany: jest.fn() },
@@ -220,6 +224,41 @@ test.each([
   const res = await createPendingAction(draft)
   expect(res).toMatchObject({ status: 'pending_approval', autoExecuteSkipped: reason })
   expect(notify).toHaveBeenCalledWith('a1')
+})
+
+test('정책 reject → 행을 만들지 않고 정책 위반으로 거부', async () => {
+  mockCheckPolicy.mockResolvedValueOnce({
+    verdict: 'reject',
+    reason: '금지어가 포함돼 있습니다: 완치',
+  })
+  await expect(createPendingAction(draft)).rejects.toThrow(
+    '정책 위반: 금지어가 포함돼 있습니다: 완치'
+  )
+  expect(p.agentPendingAction.create).not.toHaveBeenCalled()
+})
+
+test('정책 require_approval → 바로 실행하지 않고 PENDING + 알림', async () => {
+  mockCheckPolicy.mockResolvedValueOnce({
+    verdict: 'require_approval',
+    reason: '광고 변경 금지 시간대',
+  })
+  const res = await createPendingAction(draft)
+  expect(approve).not.toHaveBeenCalled()
+  expect(res).toMatchObject({
+    status: 'pending_approval',
+    autoExecuteSkipped: expect.stringContaining('정책'),
+  })
+  expect(notify).toHaveBeenCalledWith('a1')
+})
+
+test('정책 검사는 파싱된 params 와 정의로 호출된다', async () => {
+  approve.mockResolvedValue({ ok: false, status: 'BLOCKED', message: 'm' })
+  await createPendingAction(draft)
+  expect(mockCheckPolicy).toHaveBeenCalledWith(
+    'sp1',
+    expect.objectContaining({ deckKey: 'seller-hub' }),
+    {}
+  )
 })
 
 test('captureBaseVersion 결과를 baseVersion 으로 저장한다', async () => {

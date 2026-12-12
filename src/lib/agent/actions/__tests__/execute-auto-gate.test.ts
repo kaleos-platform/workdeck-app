@@ -3,6 +3,9 @@
 import { prisma } from '@/lib/prisma'
 import { approveAndExecute } from '../execute'
 
+jest.mock('@/lib/agent/policy/check', () => ({
+  checkPolicy: jest.fn(async () => ({ verdict: 'pass' })),
+}))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn(), updateMany: jest.fn(), update: jest.fn() },

@@ -8,6 +8,9 @@ import { ACTION_INTERNAL_ERROR, approveAndExecute } from '../execute'
 import { Prisma } from '@/generated/prisma/client'
 import { StaleBaseVersionError } from '@/lib/agent/tools/errors'
 
+jest.mock('@/lib/agent/policy/check', () => ({
+  checkPolicy: jest.fn(async () => ({ verdict: 'pass' })),
+}))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn(), updateMany: jest.fn(), update: jest.fn() },
