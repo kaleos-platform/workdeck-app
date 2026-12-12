@@ -169,11 +169,12 @@ export function FeedbackTable({
         ) : null}
       </ul>
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[900px] table-fixed text-left">
+        <table className="w-full min-w-[970px] table-fixed text-left">
           <colgroup>
             <col className="w-[110px]" />
             <col className="w-[100px]" />
             <col className="w-[80px]" />
+            <col className="w-[72px]" />
             <col className="w-[200px]" />
             <col className="w-[140px]" />
             <col />
@@ -184,6 +185,7 @@ export function FeedbackTable({
               <th className="p-2">접수일</th>
               <th className="p-2">유형</th>
               <th className="p-2">상태</th>
+              <th className="p-2">답변</th>
               <th className="p-2">제출자</th>
               <th className="p-2">작업 공간</th>
               <th className="p-2">본문 요약</th>
@@ -197,9 +199,13 @@ export function FeedbackTable({
                   {new Date(r.createdAt).toLocaleDateString('ko-KR')}
                 </td>
                 <td className="p-2">{FEEDBACK_TYPE_LABEL[r.type]}</td>
-                <td className="p-2">
-                  {FEEDBACK_STATUS_LABEL[r.status]}
-                  {r.replied ? <RepliedBadge /> : null}
+                <td className="p-2 whitespace-nowrap">{FEEDBACK_STATUS_LABEL[r.status]}</td>
+                <td className="p-2 whitespace-nowrap">
+                  {r.replied ? (
+                    <span className="text-emerald-700 dark:text-emerald-400">보냄</span>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
                 </td>
                 <td className="truncate p-2 text-xs" title={r.submitter.label}>
                   {r.submitter.kind === 'agent' ? <AgentBadge /> : null}
@@ -221,7 +227,7 @@ export function FeedbackTable({
             ))}
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="p-6 text-center text-sm text-muted-foreground">
+                <td colSpan={8} className="p-6 text-center text-sm text-muted-foreground">
                   접수된 의견이 없습니다
                 </td>
               </tr>
