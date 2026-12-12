@@ -14,9 +14,6 @@ export function recruitingTrustPoints(aiLive: boolean): string[] {
   ]
 }
 
-const OPENING_MIGRATION_NOTICE_URL =
-  'https://workdeck-work.notion.site/40982f170039814c9eb1dcc3ad51d800'
-
 const EMAIL_FEATURE: DeckLandingFeature = {
   icon: 'mail',
   title: '이메일 알림',
@@ -44,20 +41,6 @@ const AI_FEATURE: DeckLandingFeature = {
     height: 1000,
   },
 }
-
-const NEW_APPLICANT_ALERT_ROW = RECRUITING_EMAIL_LIVE
-  ? {
-      before: '신규 지원자 접수 알림 (카카오톡)',
-      after: '이메일 알림 (지원자 접수 완료·담당자 매일 요약)',
-      diff: '채널 다름',
-      same: false,
-    }
-  : {
-      before: '신규 지원자 접수 알림 (카카오톡)',
-      after: '지원서 제출 후 지원 완료 화면',
-      diff: '다름',
-      same: false,
-    }
 
 const NOTIFICATION_FAQ_ANSWER = RECRUITING_EMAIL_LIVE
   ? '지원자가 이메일을 입력하면 접수 완료 메일이 가고, 담당자는 전날 새 지원자가 있을 때 매일 오전 9시에 요약 메일을 받습니다. 공고별로 끌 수 있습니다. 카카오톡 알림은 제공하지 않습니다.'
@@ -95,54 +78,6 @@ export const recruitingLanding: DeckLandingContent = {
       alt: '지원자 목록 화면 — 진행 상태 탭, 여러 명 선택 후 상태 일괄 변경, 지원자 메모',
       width: 1600,
       height: 1000,
-    },
-  },
-  migration: {
-    utmSource: 'opening',
-    headline: '오프닝워크를 쓰고 계셨나요? 서비스 종료 전에 그대로 옮겨 오세요.',
-    points: [
-      '월 13,500원(부가세 포함)을 계속 보장합니다 — 정가 {price}',
-      '최근 1년의 공고·템플릿·매장·직무·브랜드를 옮겨 드립니다 (지원자·계정은 옮기지 않습니다)',
-      '7일 무료 체험으로 먼저 써 보고 결정하세요',
-      '이전 신청은 12월 18일까지 받습니다',
-    ],
-    ctas: [
-      // 이전 신청 접수는 공지 안의 경로로 받는다(도입 신청 폼은 utm을 저장하지 않음)
-      { label: '이전 안내·신청 방법 보기', href: OPENING_MIGRATION_NOTICE_URL },
-      { label: '먼저 무료로 써 보기', href: '#apply' },
-    ],
-    comparison: {
-      headline: '오프닝워크에서 하던 일, 여기서는 이렇게',
-      columns: ['오프닝워크', '워크덱 모집 관리', '차이'],
-      rows: [
-        {
-          before: '공고 디자인 에디터·템플릿',
-          after: '공고 디자인 에디터·공고 템플릿',
-          diff: '그대로',
-          same: true,
-        },
-        {
-          before: '공고 HTML 코드·공고 링크',
-          after: '공고 HTML 복사·공개 링크',
-          diff: '그대로',
-          same: true,
-        },
-        { before: '간편 지원서', after: '공고별 지원서 양식', diff: '그대로', same: true },
-        {
-          before: '지원자 통합 관리·메모·다운로드',
-          after: '지원자 통합 관리·메모·엑셀 다운로드 + 블랙리스트',
-          diff: '그대로',
-          same: true,
-        },
-        { before: '팀원 초대', after: '멤버 초대', diff: '그대로', same: true },
-        {
-          before: '자주 쓰는 메시지 (휴대폰 문자앱으로 바로 열기)',
-          after: '지원자별 결과 확인 링크로 전달',
-          diff: '방식 다름',
-          same: false,
-        },
-        NEW_APPLICANT_ALERT_ROW,
-      ],
     },
   },
   trustPoints: recruitingTrustPoints(RECRUITING_AI_LIVE),
