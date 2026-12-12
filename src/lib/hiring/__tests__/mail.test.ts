@@ -193,7 +193,19 @@ describe('sendApplicantReceipt', () => {
     p.hiringApplication.findFirst.mockResolvedValue(application())
     senderIdentity.mockResolvedValue(company({ contactEmail: 'a@x.com, b@y.com' }))
     await sendApplicantReceipt('app1')
-    expect('replyTo' in send.mock.calls[0][0]).toBe(false)
+    const arg = send.mock.calls[0][0]
+    expect('replyTo' in arg).toBe(false)
+    expect(arg.html).not.toContain('a@x.com')
+    expect(arg.text).not.toContain('a@x.com')
+  })
+
+  it('앞뒤 공백 있는 대표 이메일은 Reply-To·하단 모두 빠진다', async () => {
+    p.hiringApplication.findFirst.mockResolvedValue(application())
+    senderIdentity.mockResolvedValue(company({ contactEmail: ' hr@orange.kr ' }))
+    await sendApplicantReceipt('app1')
+    const arg = send.mock.calls[0][0]
+    expect('replyTo' in arg).toBe(false)
+    expect(arg.text).not.toContain('hr@orange.kr')
   })
 
   it('회사 정보 조회 실패는 throw 하지 않고 주소를 로그에 남기지 않는다', async () => {

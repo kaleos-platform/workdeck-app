@@ -138,7 +138,8 @@ export async function sendApplicantReceipt(applicationId: string): Promise<void>
         ? identity.contactEmail
         : null
     const mail = buildReceiptEmail({
-      identity: { ...identity, links: [] },
+      // 하단에도 검증된 주소만 — 형식이 틀린 주소를 안내와 어긋나게 보여 주지 않는다
+      identity: { ...identity, contactEmail: replyTo, links: [] },
       postingTitle: app.posting.title,
       submittedAt: app.createdAt,
       hasReplyTo: replyTo !== null,
