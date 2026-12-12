@@ -5,6 +5,7 @@
  * 그 사이 시작한 "취소"(턴 FAILED + 자격 폐기)는 턴 행 잠금을 기다리므로 직렬 순서가 강제된다.
  */
 import { prisma } from '@/lib/prisma'
+import { createPendingAction } from '../create'
 import { approveAndExecute } from '../execute'
 
 const RUN = Boolean(process.env.DATABASE_URL)
@@ -277,17 +278,62 @@ d('작업 자격 바로 실행 — 게이트·쓰기 한 트랜잭션 (실 DB)',
   it('실행 중 오류(존재하지 않는 카테고리)면 제안이 FAILED 로 닫히고 거래는 그대로다', async () => {
     await prisma.agentPendingAction.update({
       where: { id: actionId },
-      data: { payload: { transactionId: txnId, categoryId: 'nonexistent', learn: false } },
+      data: {
+        payload: { transactionId: txnId, categoryId: 'nonexistent', learn: false },
+        idempotencyKey: `e2e-autotx-generic-${actionId}`,
+      },
     })
     const out = await gate()
     expect(out).toMatchObject({ ok: false, status: 'FAILED' })
     const row = await prisma.agentPendingAction.findUnique({ where: { id: actionId } })
-    expect(row?.status).toBe('FAILED')
+    // 일반 오류는 FAILED 이고 멱등 키는 유지된다
+    expect(row).toMatchObject({
+      status: 'FAILED',
+      idempotencyKey: `e2e-autotx-generic-${actionId}`,
+    })
     const txn = await prisma.finTransaction.findUnique({ where: { id: txnId } })
     expect(txn).toMatchObject({ categoryId: null, classStatus: 'UNCLASSIFIED' })
     const audits = await prisma.toolAuditLog.findMany({
       where: { spaceId: SPACE_ID, tool: 'action:finance.transaction.reclassify' },
     })
     expect(audits.map((a) => a.outcome)).toEqual(['error'])
+  })
+  it('기준 버전 불일치(Stale) → 제안 FAILED·멱등 키 해제, 같은 파라미터로 다시 제안하면 새 PENDING', async () => {
+    const key = `e2e-autotx-stale-${actionId}`
+    // 제안 뒤 거래의 isTransfer 가 바뀌었다고 가정 — 저장된 버전은 옛 값이다.
+    await prisma.agentPendingAction.update({
+      where: { id: actionId },
+      data: {
+        idempotencyKey: key,
+        baseVersion: JSON.stringify({
+          categoryId: null,
+          classStatus: 'UNCLASSIFIED',
+          isTransfer: true,
+          matchedRuleId: null,
+        }),
+      },
+    })
+    const out = await gate()
+    expect(out).toMatchObject({ ok: false, status: 'FAILED' })
+    expect((out as { error: string }).error).toContain('다시 확인 필요')
+    const row = await prisma.agentPendingAction.findUnique({ where: { id: actionId } })
+    expect(row).toMatchObject({ status: 'FAILED', idempotencyKey: null })
+    expect(await prisma.finTransaction.findUnique({ where: { id: txnId } })).toMatchObject({
+      categoryId: null,
+      classStatus: 'UNCLASSIFIED',
+    })
+    // 같은 키·같은 파라미터로 다시 제안 → 새 PENDING(승인 대기)
+    const again = await createPendingAction({
+      spaceId: SPACE_ID,
+      actionType: 'finance.transaction.reclassify',
+      params: { transactionId: txnId, categoryId, learn: false },
+      summary: '다시 제안',
+      source: 'WORKDECK_AGENT',
+      actor: { type: 'agent', id: AGENT_ID },
+      requesterUserId: USER_ID,
+      idempotencyKey: key,
+    })
+    expect(again.actionId).not.toBe(actionId)
+    expect(again.status).toBe('pending_approval')
   })
 })

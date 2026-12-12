@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { ActionDefinition, ActionExecContext } from './types'
 import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
-import { ToolUserError } from '@/lib/agent/tools/errors'
+import { StaleBaseVersionError, ToolUserError } from '@/lib/agent/tools/errors'
 import { learnRule } from '@/lib/finance/classify'
 import { normalizeFinKey, directionForType } from '@/lib/finance/kifrs-seed'
 import { normalizeMemoInput } from '@/lib/finance/memo'
@@ -43,7 +43,22 @@ async function assertInSpace(
   }
 }
 
+// 기준 버전 — 실행이 쓰거나 판단에 쓰는 4칸 전부. updatedAt 은 무관한 갱신에도 바뀌어 쓰지 않는다.
+const reclassifyVersion = (t: {
+  categoryId: string | null
+  classStatus: string
+  isTransfer: boolean
+  matchedRuleId: string | null
+}) =>
+  JSON.stringify({
+    categoryId: t.categoryId,
+    classStatus: t.classStatus,
+    isTransfer: t.isTransfer,
+    matchedRuleId: t.matchedRuleId,
+  })
+
 // 쓰기 전체를 한 트랜잭션에서 한다 — 작업 자격 바로 실행(learn:false)은 게이트 트랜잭션 안에서 이 본문을 쓴다.
+// 순서: 행 잠금 → 기준 버전 확인 → 학습(같은 tx) → 4칸 한 번에 갱신. 학습이 실패하면 거래도 그대로다.
 async function reclassifyInTx(
   tx: Prisma.TransactionClient,
   ctx: ActionExecContext,
@@ -58,11 +73,20 @@ async function reclassifyInTx(
       description: string | null
       counterparty: string | null
       direction: 'IN' | 'OUT'
+      categoryId: string | null
+      classStatus: string
+      isTransfer: boolean
+      matchedRuleId: string | null
     }>
-  >`SELECT "id", "accountId", "description", "counterparty", "direction"::text AS "direction"
+  >`SELECT "id", "accountId", "description", "counterparty", "direction"::text AS "direction",
+        "categoryId", "classStatus"::text AS "classStatus", "isTransfer", "matchedRuleId"
       FROM "FinTransaction" WHERE "id" = ${params.transactionId} AND "spaceId" = ${spaceId} FOR UPDATE`
   const txn = rows[0]
   if (!txn) throw new Error('거래를 찾을 수 없습니다')
+  // ② 제안 뒤 바뀌었으면 실행하지 않는다(baseVersion 이 없는 기존 제안은 건너뛴다).
+  if (ctx.baseVersion && ctx.baseVersion !== reclassifyVersion(txn)) {
+    throw new StaleBaseVersionError()
+  }
 
   const category = await tx.finCategory.findFirst({
     where: { id: params.categoryId, spaceId },
@@ -77,7 +101,9 @@ async function reclassifyInTx(
       { description: txn.description, counterparty: txn.counterparty },
       params.categoryId,
       txn.direction,
-      txn.accountId
+      txn.accountId,
+      undefined,
+      tx
     )
     matchedRuleId = learned?.ruleId ?? null
   }
@@ -116,6 +142,15 @@ const reclassify: ActionDefinition<z.infer<typeof reclassifyParams>> = {
       select: { categoryId: true, classStatus: true },
     })
     return txn ?? null
+  },
+  // 제안 시점 버전 — 실패하면 제안 생성을 거부한다.
+  captureBaseVersion: async (ctx, params) => {
+    const txn = await prisma.finTransaction.findFirst({
+      where: { id: params.transactionId, spaceId: ctx.spaceId },
+      select: { categoryId: true, classStatus: true, isTransfer: true, matchedRuleId: true },
+    })
+    if (!txn) throw new ToolUserError(`거래를 찾을 수 없습니다: ${params.transactionId}`)
+    return reclassifyVersion(txn)
   },
   executeInTx: reclassifyInTx,
   execute: (ctx, params) => prisma.$transaction((tx) => reclassifyInTx(tx, ctx, params)),

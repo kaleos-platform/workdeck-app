@@ -260,6 +260,7 @@ export async function approveAndExecute(
         requesterUserId: true,
         workId: true,
         payload: true,
+        baseVersion: true,
       },
     })
     const def = getActionDefinition(row.actionType)
@@ -276,6 +277,7 @@ export async function approveAndExecute(
       workId: row.workId ?? `act_${actionId}`,
       deciderId,
       actionId,
+      baseVersion: row.baseVersion,
       decryptedCredentialIds: [],
       autoExecuted: true,
       actorName: agentRow?.name,
@@ -383,16 +385,23 @@ export async function approveAndExecute(
       requesterUserId: true,
       workId: true,
       payload: true,
+      baseVersion: true,
     },
   })
   if (!action) {
     return { ok: false, status: 'CONFLICT', message: '액션을 찾을 수 없습니다' }
   }
 
-  const fail = async (error: string): Promise<DecisionOutcome> => {
+  const fail = async (error: string, releaseKey = false): Promise<DecisionOutcome> => {
     await prisma.agentPendingAction.update({
       where: { id: actionId },
-      data: { status: 'FAILED', error, executedAt: new Date() },
+      // 기준 버전 불일치는 반영된 것이 없으므로 멱등 키를 풀어 다시 제안할 수 있게 한다.
+      data: {
+        status: 'FAILED',
+        error,
+        executedAt: new Date(),
+        ...(releaseKey ? { idempotencyKey: null } : {}),
+      },
     })
     return { ok: false, status: 'FAILED', error }
   }
@@ -418,6 +427,7 @@ export async function approveAndExecute(
     workId: action.workId ?? `act_${actionId}`,
     deciderId,
     actionId,
+    baseVersion: action.baseVersion,
     decryptedCredentialIds: [],
     ...(opts.autoGate ? { autoExecuted: true, actorName: autoAgent?.name } : {}),
   }
@@ -456,7 +466,7 @@ export async function approveAndExecute(
       durationMs: Date.now() - started,
       decryptedCredentialIds: ctx.decryptedCredentialIds,
     })
-    return fail(error)
+    return fail(error, err instanceof StaleBaseVersionError)
   }
   await finishToolAudit(auditId, {
     outcome: 'ok',

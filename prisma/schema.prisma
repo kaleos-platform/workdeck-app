@@ -685,6 +685,8 @@ model AgentPendingAction {
   workId               String?
   // 제안에 쓰인 토큰 id (wd run 승인 흐름용). 없으면 null.
   actorTokenId         String?
+  // 제안 시점의 대상 버전(액션이 정의한 문자열). 실행 때 현재 값과 다르면 실행하지 않는다. null 이면 확인하지 않는다.
+  baseVersion          String?
   // 쓰기 권한으로 승인 없이 바로 실행된 액션(autoGate 전이에서만 true). 표시 분기용.
   autoExecuted         Boolean           @default(false)
   // 바로 실행 알림(Slack) 전송 실패 사유. 실행 결과와 무관, 승인 내역에 「실행 알림 실패」로 표시.

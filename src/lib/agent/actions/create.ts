@@ -266,6 +266,9 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
     }
   }
 
+  // 대상 버전 — 실패하면 생성을 거부한다(snapshot 과 달리 관대하지 않다).
+  const baseVersion = def.captureBaseVersion ? await def.captureBaseVersion(ctx, params) : null
+
   // ?? 로 둔다 — truthy 검사면 expiryHours: 0(즉시 만료)이 조용히 72시간이 된다.
   const expiresAt = new Date(Date.now() + (def.expiryHours ?? DEFAULT_TTL_HOURS) * 60 * 60 * 1000)
 
@@ -278,6 +281,7 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
         payload: params as object,
         summary: draft.summary,
         beforeState: beforeState === undefined ? undefined : (beforeState as object),
+        ...(baseVersion !== null ? { baseVersion } : {}),
         source: draft.source,
         actorType: draft.actor.type,
         actorId: draft.actor.id,

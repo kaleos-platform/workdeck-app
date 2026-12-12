@@ -23,6 +23,7 @@ jest.mock('@/lib/slack/notify-auto-executed', () => ({
   resolveApprovalsTarget: jest.fn(),
 }))
 jest.mock('../execute', () => ({ approveAndExecute: jest.fn() }))
+const mockCapture = jest.fn()
 jest.mock('../registry', () => ({
   getActionDefinition: (t: string) => {
     const base = { deckKey: 'seller-hub', paramsSchema: z.object({}), scope: 'sellerhub:write' }
@@ -33,6 +34,7 @@ jest.mock('../registry', () => ({
         paramsSchema: z.object({ learn: z.boolean().optional() }),
         external: (p: { learn?: boolean }) => p.learn !== false,
       }
+    if (t === 'ver.action') return { ...base, captureBaseVersion: mockCapture }
     if (t === 'auto.action')
       return {
         ...base,
@@ -218,6 +220,37 @@ test.each([
   const res = await createPendingAction(draft)
   expect(res).toMatchObject({ status: 'pending_approval', autoExecuteSkipped: reason })
   expect(notify).toHaveBeenCalledWith('a1')
+})
+
+test('captureBaseVersion 결과를 baseVersion 으로 저장한다', async () => {
+  mockCapture.mockResolvedValue('v1')
+  approve.mockResolvedValue({ ok: false, status: 'BLOCKED', message: 'm' })
+  await createPendingAction({ ...draft, actionType: 'ver.action' })
+  expect(p.agentPendingAction.create.mock.calls[0][0].data).toMatchObject({ baseVersion: 'v1' })
+})
+
+test('captureBaseVersion 이 실패하면 제안을 만들지 않는다', async () => {
+  mockCapture.mockRejectedValue(new Error('거래를 찾을 수 없습니다'))
+  await expect(createPendingAction({ ...draft, actionType: 'ver.action' })).rejects.toThrow(
+    '찾을 수 없습니다'
+  )
+  expect(p.agentPendingAction.create).not.toHaveBeenCalled()
+})
+
+test('captureBaseVersion 이 없는 액션은 baseVersion 칸을 쓰지 않는다', async () => {
+  approve.mockResolvedValue({ ok: false, status: 'BLOCKED', message: 'm' })
+  await createPendingAction(draft)
+  expect(p.agentPendingAction.create.mock.calls[0][0].data).not.toHaveProperty('baseVersion')
+})
+
+test('바로 실행 중 기준 버전 불일치(Stale) → failed + 다시 확인 문구', async () => {
+  approve.mockResolvedValue({
+    ok: false,
+    status: 'FAILED',
+    error: '다시 확인 필요: 제안 이후 대상이 바뀌었습니다. 현재 상태를 보고 다시 제안해 주세요',
+  })
+  const res = await createPendingAction(draft)
+  expect(res).toMatchObject({ status: 'failed', error: expect.stringContaining('다시 확인 필요') })
 })
 
 test('실행 실패 → failed + error, 실행 알림(실패)만 보낸다', async () => {

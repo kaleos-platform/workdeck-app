@@ -234,4 +234,29 @@ describe('환불은 규칙 학습·자동분류에서 제외', () => {
       previousCategoryId: null,
     })
   })
+  test('learnRule: tx 를 주면 자체 트랜잭션 없이 그 tx 로 조회·upsert 한다', async () => {
+    const globalTx = jest.fn()
+    ;(mockPrisma as unknown as Record<string, unknown>).$transaction = globalTx
+    const upsert = jest.fn(async () => ({ id: 'rule-tx' }))
+    const findRule = jest.fn(async () => ({ categoryId: 'old-cat' }))
+    const findCategory = jest.fn(async () => ({ type: 'INCOME' }))
+    const tx = {
+      finCategory: { findUnique: findCategory },
+      finClassRule: { upsert, findUnique: findRule },
+    }
+    const { learnRule } = await import('@/lib/finance/classify')
+    const r = await learnRule(
+      'space-1',
+      { description: '쿠팡 정산' },
+      'l-sales',
+      'IN',
+      'acc-1',
+      undefined,
+      tx as never
+    )
+    expect(r).toEqual({ ruleId: 'rule-tx', previousCategoryId: 'old-cat' })
+    expect(globalTx).not.toHaveBeenCalled()
+    expect(findCategory).toHaveBeenCalledTimes(1)
+    expect(upsert).toHaveBeenCalledTimes(1)
+  })
 })

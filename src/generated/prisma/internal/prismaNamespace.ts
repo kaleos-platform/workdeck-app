@@ -15727,6 +15727,7 @@ export const AgentPendingActionScalarFieldEnum = {
   requesterSlackUserId: 'requesterSlackUserId',
   workId: 'workId',
   actorTokenId: 'actorTokenId',
+  baseVersion: 'baseVersion',
   autoExecuted: 'autoExecuted',
   notifyError: 'notifyError',
   status: 'status',

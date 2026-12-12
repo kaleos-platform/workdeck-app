@@ -1,6 +1,6 @@
 /** @jest-environment node */
 const tx = {
-  hiringPosting: { updateMany: jest.fn() },
+  hiringPosting: { updateMany: jest.fn(), findFirst: jest.fn() },
   hiringPostingPosition: { create: jest.fn(), deleteMany: jest.fn(), findMany: jest.fn() },
 }
 jest.mock('@/lib/prisma', () => ({
@@ -18,6 +18,7 @@ jest.mock('@/lib/hiring/postings', () => ({
 import { prisma } from '@/lib/prisma'
 import { createDraftPosting } from '@/lib/hiring/postings'
 import { getActionDefinition } from '../registry'
+import { StaleBaseVersionError } from '@/lib/agent/tools/errors'
 import type { ActionExecContext } from '../types'
 
 const db = prisma as unknown as Record<string, Record<string, jest.Mock>>
@@ -37,6 +38,7 @@ beforeEach(() => {
   db.hiringPosting.findFirst.mockResolvedValue({ status: 'DRAFT', publishedAt: null })
   db.hiringMigrationRecord.findFirst.mockResolvedValue(null)
   tx.hiringPosting.updateMany.mockResolvedValue({ count: 1 })
+  tx.hiringPosting.findFirst.mockResolvedValue({ status: 'DRAFT', publishedAt: null })
   tx.hiringPostingPosition.findMany.mockResolvedValue([])
 })
 
@@ -101,9 +103,37 @@ it('다른 Space 공고는 찾을 수 없다', async () => {
 
 it('승인 사이에 발행됐으면 반영하지 않는다', async () => {
   tx.hiringPosting.updateMany.mockResolvedValue({ count: 0 })
+  tx.hiringPosting.findFirst.mockResolvedValue({ status: 'PUBLISHED', publishedAt: new Date() })
   const params = update.paramsSchema.parse({ postingId: 'p1', positions: [{ name: '주방' }] })
   await expect(update.execute(ctx, params)).rejects.toThrow('이미 발행')
   expect(tx.hiringPostingPosition.deleteMany).not.toHaveBeenCalled()
+})
+
+it('제안 이후 공고가 바뀌었으면(updatedAt 불일치) Stale — 발행 문구가 아니다', async () => {
+  tx.hiringPosting.updateMany.mockResolvedValue({ count: 0 })
+  const params = update.paramsSchema.parse({ postingId: 'p1', title: '새 제목' })
+  const err = await update
+    .execute({ ...ctx, baseVersion: '2026-12-01T00:00:00.000Z' }, params)
+    .catch((e) => e)
+  expect(err).toBeInstanceOf(StaleBaseVersionError)
+  expect(tx.hiringPosting.updateMany.mock.calls[0][0].where).toMatchObject({
+    updatedAt: new Date('2026-12-01T00:00:00.000Z'),
+  })
+  expect(tx.hiringPostingPosition.deleteMany).not.toHaveBeenCalled()
+})
+
+it('baseVersion 이 없는 기존 제안은 updatedAt 조건을 걸지 않는다', async () => {
+  await update.execute(ctx, update.paramsSchema.parse({ postingId: 'p1', title: 'x' }))
+  expect(tx.hiringPosting.updateMany.mock.calls[0][0].where).not.toHaveProperty('updatedAt')
+})
+
+it('captureBaseVersion: 공고 updatedAt ISO, 공고가 없으면 거부', async () => {
+  const at = new Date('2026-12-02T03:04:05.678Z')
+  db.hiringPosting.findFirst.mockResolvedValue({ updatedAt: at })
+  const params = update.paramsSchema.parse({ postingId: 'p1', title: 'x' })
+  await expect(update.captureBaseVersion!(ctx, params)).resolves.toBe(at.toISOString())
+  db.hiringPosting.findFirst.mockResolvedValue(null)
+  await expect(update.captureBaseVersion!(ctx, params)).rejects.toThrow('찾을 수 없습니다')
 })
 
 it('직무 목록을 주면 DRAFT 를 유지한 채 통째로 교체', async () => {
