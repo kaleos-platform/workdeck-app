@@ -56,6 +56,11 @@ describe('inquiry identity', () => {
     expect(reason(rawToken(JSON.stringify({ v: 1, iat: sec, exp: sec + 60 })))).toBe('claims')
     expect(reason(sign({ email: 'not-an-email' }))).toBe('claims')
   })
+  it('page는 쿼리·해시 없는 경로만 허용', () => {
+    expect(reason(sign({ page: '/a?token=x' }))).toBe('claims')
+    expect(reason(sign({ page: '/a#x' }))).toBe('claims')
+    expect(reason(sign({ page: '/dashboard/x' }))).toBe('ok')
+  })
   it('이메일을 정규화한다', () => {
     const r = verifyInquiryIdentity(sign({ email: ' A@B.CO ' }), SECRET, NOW)
     expect(r.ok && r.claims.email).toBe('a@b.co')

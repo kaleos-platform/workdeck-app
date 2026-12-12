@@ -14,7 +14,11 @@ export const identityClaimsSchema = z.object({
   name: short.optional(),
   account: short.optional(),
   accountId: short.optional(),
-  page: z.string().max(300).optional(),
+  page: z
+    .string()
+    .max(300)
+    .refine((v) => !/[?#]/.test(v))
+    .optional(),
   iat: z.number(),
   exp: z.number(),
 })
