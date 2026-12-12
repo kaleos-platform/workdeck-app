@@ -21,7 +21,7 @@ describe('withLivePrices', () => {
 })
 
 function priceTexts(c: ReturnType<typeof resolveLandingPrice>) {
-  return [c.hero.note ?? '', ...c.faq.map((f) => f.answer)]
+  return [c.hero.note ?? '', ...c.faq.map((f) => f.answer), ...(c.migration?.points ?? [])]
 }
 
 describe('resolveLandingPrice', () => {
@@ -37,15 +37,18 @@ describe('resolveLandingPrice', () => {
     }
   })
 
-  it('recruiting: 위치별로 가격을 채운다', () => {
+  it('recruiting: 위치별로 가격을 채우고 13,500원 보장가는 유지한다', () => {
     const r = resolveLandingPrice(DECK_LANDINGS.recruiting, 33000)
     expect(r.hero.note).toBe('7일 무료 체험 · 이후 월 33,000원(부가세 포함)')
+    expect(
+      r.migration!.points.some((p) => p.includes('정가 33,000원') && p.includes('13,500원'))
+    ).toBe(true)
     expect(r.faq.find((f) => f.question === '이용 비용은 얼마인가요?')!.answer).toContain(
       '33,000원'
     )
   })
 
-  it('가격이 null이면 가격 FAQ를 빼고 note는 비운다', () => {
+  it('가격이 null이면 가격 FAQ·이전 안내 문구를 빼고 note는 비운다', () => {
     for (const landing of landings) {
       const priced = landing.faq.filter((f) => f.answer.includes(PRICE_TOKEN)).length
       const r = resolveLandingPrice(landing, null)
@@ -54,10 +57,10 @@ describe('resolveLandingPrice', () => {
     }
   })
 
-  it('deck 데이터에 고정 금액을 적지 않는다', () => {
+  it('deck 데이터의 고정 금액은 13,500원뿐이다', () => {
     for (const landing of landings) {
       for (const text of priceTexts(landing)) {
-        expect(text).not.toMatch(/[0-9]+,[0-9]{3}원/)
+        for (const m of text.match(/[0-9]+,[0-9]{3}원/g) ?? []) expect(m).toBe('13,500원')
       }
     }
   })

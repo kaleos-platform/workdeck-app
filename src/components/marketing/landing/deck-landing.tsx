@@ -7,6 +7,7 @@ import { PainPoints } from './pain-points'
 import { FeatureGrid } from './feature-grid'
 import { FeatureRows } from './feature-rows'
 import { IndustryChips } from './industry-chips'
+import { MigrationComparison, MigrationNotice } from './migration-sections'
 import { WorkflowSection } from './workflow-section'
 import { ScreenshotShowcase } from './screenshot-showcase'
 import { FaqSection } from './faq-section'
@@ -60,6 +61,8 @@ export function DeckLanding({
         <TrustStrip points={content.trustPoints} />
       ) : null}
 
+      {content.migration ? <MigrationNotice migration={content.migration} /> : null}
+
       {content.painPoints && content.painPoints.length > 0 ? (
         <PainPoints points={content.painPoints} />
       ) : null}
@@ -69,6 +72,8 @@ export function DeckLanding({
       ) : (
         <FeatureGrid features={content.features} />
       )}
+
+      {content.migration ? <MigrationComparison migration={content.migration} /> : null}
 
       {content.industries && content.industries.length > 0 ? (
         <IndustryChips industries={content.industries} />
