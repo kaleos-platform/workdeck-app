@@ -253,7 +253,7 @@ export async function submitInquiry(args: {
   const phoneValue = parsedFields.data.phone.enabled ? args.input.phone : undefined
   const companyValue = parsedFields.data.company.enabled ? args.input.company : undefined
   const contact = buildInquiryContact({
-    name: identity?.name ?? args.input.name,
+    name: identity?.name?.trim() || args.input.name,
     email: identity?.email ?? args.input.email,
     phone: phoneValue,
   })

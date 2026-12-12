@@ -26,6 +26,7 @@ type Props = {
   formId: string
   initialEnabled: boolean
   initialRequired: boolean
+  chatEnabled: boolean
   disabled?: boolean
 }
 
@@ -33,6 +34,7 @@ export function InquiryIdentitySection({
   formId,
   initialEnabled,
   initialRequired,
+  chatEnabled,
   disabled,
 }: Props) {
   const [enabled, setEnabled] = useState(initialEnabled)
@@ -52,7 +54,17 @@ export function InquiryIdentitySection({
           : {}),
       })
       if (!res.ok) {
-        toast.error('처리하지 못했습니다. 잠시 후 다시 시도해 주세요.')
+        const error: unknown = await res.json().catch(() => null)
+        toast.error(
+          res.status === 400 &&
+            error &&
+            typeof error === 'object' &&
+            'message' in error &&
+            typeof error.message === 'string' &&
+            error.message.trim()
+            ? error.message
+            : '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
+        )
         return null
       }
       return (await res.json()) as { secret?: string }
@@ -127,7 +139,7 @@ export function InquiryIdentitySection({
               <Switch
                 aria-label="로그인 확인 필수"
                 checked={required}
-                disabled={disabled || busy}
+                disabled={disabled || busy || (!chatEnabled && !required)}
                 onCheckedChange={toggleRequired}
               />
               <span className="text-sm">로그인 확인 필수</span>
@@ -135,6 +147,11 @@ export function InquiryIdentitySection({
           </>
         )}
       </div>
+      {!chatEnabled && (
+        <p className="text-xs text-muted-foreground">
+          로그인 확인을 필수로 하려면 대화창을 켜고 먼저 저장해 주세요.
+        </p>
+      )}
       {secret && (
         <div role="status" className="space-y-1.5 rounded-md border bg-muted p-3">
           <p className="text-xs font-medium">

@@ -189,6 +189,7 @@ export function InquiryFormEditor({
     return () => ro.disconnect()
   }, [ready])
 
+  const persistedChatEnabled = baseline !== null && (JSON.parse(baseline) as Draft).chatEnabled
   const dirty = draft !== null && baseline !== null && JSON.stringify(draft) !== baseline
   useEffect(() => {
     if (!dirty) return
@@ -876,6 +877,7 @@ export function InquiryFormEditor({
                 formId={formId}
                 initialEnabled={identity.enabled}
                 initialRequired={identity.required}
+                chatEnabled={draft.chatEnabled && persistedChatEnabled}
               />
             )}
           </fieldset>

@@ -81,7 +81,7 @@ export const feedbackSubmitTool: ToolDefinition = {
           return submitTrustedInquiry(tx, {
             formUuid,
             expectedSpaceId: targetSpaceId,
-            name: owner.user.name ?? owner.user.email,
+            name: owner.user.name?.trim() || owner.user.email.split('@')[0],
             email: owner.user.email,
             body: `[에이전트 ${agentLabel} 제보]\n${pagePath ? `화면: ${pagePath}\n` : ''}${body}`,
             category: type,

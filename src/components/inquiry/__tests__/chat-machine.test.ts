@@ -545,3 +545,56 @@ it.each<[string | undefined, string | undefined, boolean]>([
   expect(s.step).toBe(changed ? 'summary' : 'consent')
   expect(s.submitting).toBe(!changed)
 })
+
+it.each(['새 회사', undefined])(
+  '미완료 회사 자동 입력은 새 identity의 소속으로 갱신한다: %s',
+  (account) => {
+    let s = intake(
+      chatReducer(
+        init({
+          fields: {
+            phone: { enabled: false, required: false },
+            company: { enabled: true, required: false },
+            questions: [],
+          },
+        }),
+        { type: 'identify', token: 'first', claims }
+      )
+    )
+    expect(s.current?.kind).toBe('company')
+    s = chatReducer(s, {
+      type: 'identify',
+      token: 'second',
+      claims: { ...claims, uid: 'u2', account },
+    })
+    expect(s.values.company).toBe(account ?? '')
+  }
+)
+
+it.each([undefined, '수정한 회사', ''])(
+  'identity 무효화는 자동 입력만 지우고 완료한 회사 선택을 보존한다: %s',
+  (choice) => {
+    let s = intake(
+      chatReducer(
+        init({
+          fields: {
+            phone: { enabled: false, required: false },
+            company: { enabled: true, required: false },
+            questions: [],
+          },
+        }),
+        { type: 'identify', token: 'first', claims }
+      )
+    )
+    if (choice !== undefined)
+      s = chatReducer(s, choice ? { type: 'input', value: choice } : { type: 'skip' })
+    const changed = chatReducer(s, {
+      type: 'identify',
+      token: 'second',
+      claims: { ...claims, uid: 'u2', account: '새 회사' },
+    })
+    if (choice !== undefined) expect(changed.values.company).toBe(choice)
+    s = chatReducer(s, { type: 'identityInvalid' })
+    expect(s.values.company).toBe(choice ?? '')
+  }
+)

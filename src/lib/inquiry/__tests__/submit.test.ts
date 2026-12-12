@@ -225,6 +225,17 @@ describe('로그인 고객 확인', () => {
     expect(JSON.stringify(row)).not.toContain('evil@example.com')
   })
 
+  it.each(['', '  '])('서명 이름이 %p이면 입력 이름을 유지하고 고객 확인은 기록한다', async (name) => {
+    enable()
+    expect(await submit({ identity: signed({ name }), name: '직접 입력 고객' })).toMatchObject({
+      ok: true,
+    })
+    const row = mockState.rows[0]!
+    expect(decryptInquiryContact(row as never).name).toBe('직접 입력 고객')
+    expect(row.identityVerifiedAt).toEqual(NOW)
+    expect(row.customerKeyHash).toBe(inquiryHmac('space-1:signed:member-1'))
+  })
+
   it('claims에 이름·이메일이 없으면 입력 연락처를 사용하고 선택 문맥은 null이다', async () => {
     enable()
     await submit({ identity: signed() })

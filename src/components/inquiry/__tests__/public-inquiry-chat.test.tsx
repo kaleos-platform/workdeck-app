@@ -326,6 +326,9 @@ it('401은 갱신 요청을 보내고 본문과 재시도 버튼을 유지한다
   await waitFor(() =>
     expect(post).toHaveBeenCalledWith({ type: 'workdeck-inquiry:identity-expired' }, '*')
   )
+  expect(
+    screen.getByText('로그인 후 다시 접수해 주세요. 계정 확인을 새로 요청했어요.')
+  ).toBeInTheDocument()
   expect(screen.getByText('본문 보존')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeEnabled()
   const failed = JSON.parse(submissions()[0][1].body).identity
@@ -612,3 +615,47 @@ it('identity-expired는 token 대신 identify의 비밀 아닌 identityId만 반
   )
   post.mockRestore()
 })
+
+it.each(['새 소속', undefined])(
+  '회사 질문의 미편집 입력은 새 계정 소속과 동기화한다: %s',
+  async (account) => {
+    intakeFetch()
+    const f = { ...form, fields: { ...form.fields, company: { enabled: true, required: false } } }
+    render(<PublicInquiryChat form={f} token="tok" embed />)
+    identify(identityToken({ account: '이전 소속' }))
+    type('메시지 입력', '문의 본문')
+    await screen.findByText('소속(학교·기관·회사)을 알려 주세요 (선택)')
+    await waitFor(() => expect(screen.getByLabelText('메시지 입력')).toHaveValue('이전 소속'))
+    identify(identityToken({ uid: 'u2', account }))
+    expect(screen.getByLabelText('메시지 입력')).toHaveValue(account ?? '')
+    if (account) fireEvent.click(screen.getByRole('button', { name: '보내기' }))
+    else fireEvent.click(screen.getByRole('button', { name: '건너뛰기' }))
+    fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+    fireEvent.click(screen.getByLabelText(/동의합니다/))
+    fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+    await waitFor(() => expect(submissions()).toHaveLength(1))
+    expect(JSON.parse(submissions()[0][1].body).company).toBe(account)
+  }
+)
+
+it.each(['직접 입력한 소속', ''])(
+  '회사 질문에서 사용자가 편집한 입력은 계정이 바뀌어도 보존한다: %j',
+  async (typed) => {
+    intakeFetch()
+    const f = { ...form, fields: { ...form.fields, company: { enabled: true, required: false } } }
+    render(<PublicInquiryChat form={f} token="tok" embed />)
+    identify(identityToken({ account: '이전 소속' }))
+    type('메시지 입력', '문의 본문')
+    await waitFor(() => expect(screen.getByLabelText('메시지 입력')).toHaveValue('이전 소속'))
+    fireEvent.change(screen.getByLabelText('메시지 입력'), { target: { value: typed } })
+    identify(identityToken({ uid: 'u2', account: '새 소속' }))
+    expect(screen.getByLabelText('메시지 입력')).toHaveValue(typed)
+    if (typed) fireEvent.click(screen.getByRole('button', { name: '보내기' }))
+    else fireEvent.click(screen.getByRole('button', { name: '건너뛰기' }))
+    fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+    fireEvent.click(screen.getByLabelText(/동의합니다/))
+    fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+    await waitFor(() => expect(submissions()).toHaveLength(1))
+    expect(JSON.parse(submissions()[0][1].body).company).toBe(typed || undefined)
+  }
+)

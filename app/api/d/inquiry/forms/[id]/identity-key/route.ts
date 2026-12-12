@@ -49,7 +49,7 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
   return NextResponse.json({ success: true })
 }
 
-// 로그인 확인 필수 토글 — 키가 있어야 켤 수 있다
+// 로그인 확인 필수 토글 — 키가 있고 대화창이 켜져 있어야 켤 수 있다
 export async function PATCH(req: NextRequest, { params }: Params) {
   const g = await guard((await params).id)
   if (g.res) return g.res
@@ -61,10 +61,11 @@ export async function PATCH(req: NextRequest, { params }: Params) {
         id: g.form.id,
         identitySecretEnc: { not: null },
         identitySecretIv: { not: null },
+        fields: { path: ['chat', 'enabled'], equals: true },
       },
       data: { identityRequired: true },
     })
-    if (count === 0) return errorResponse('먼저 키를 발급해 주세요', 400)
+    if (count === 0) return errorResponse('먼저 키를 발급하고 대화창을 켠 뒤 저장해 주세요', 400)
   } else {
     await prisma.inquiryForm.update({
       where: { id: g.form.id },

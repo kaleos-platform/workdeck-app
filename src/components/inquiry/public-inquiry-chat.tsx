@@ -136,6 +136,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
     initialChatState(form, { chatId: newChatId(), token, source })
   )
   const [draft, setDraft] = useState('')
+  const draftEdited = useRef(false)
   const [website, setWebsite] = useState('')
   const [bodyDraft, setBodyDraft] = useState<string | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
@@ -353,7 +354,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
           identityRef.current = null
           dispatch({
             type: 'submitFail',
-            message: '계정 확인을 새로 요청했어요. 다시 접수해 주세요.',
+            message: '로그인 후 다시 접수해 주세요. 계정 확인을 새로 요청했어요.',
           })
           notifyIdentityExpired(submissionState.identity?.token)
           return
@@ -414,11 +415,16 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
     setDraft('')
   }
 
+  const companyPrefill = ask?.kind === 'company' ? s.values.company : null
   useEffect(() => {
-    if (s.current?.kind === 'company') setDraft(s.values.company)
-    else setDraft('')
+    draftEdited.current = false
+    setDraft(companyPrefill ?? '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.current?.key])
+
+  useEffect(() => {
+    if (companyPrefill !== null && !draftEdited.current) setDraft(companyPrefill)
+  }, [companyPrefill])
 
   const inputType = ask?.kind === 'email' ? 'email' : ask?.kind === 'phone' ? 'tel' : 'text'
   const inputMode =
@@ -802,7 +808,10 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
               autoComplete={ask?.kind === 'email' ? 'email' : ask?.kind === 'name' ? 'name' : 'off'}
               value={draft}
               maxLength={messageMode ? 1000 : undefined}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                draftEdited.current = true
+                setDraft(e.target.value)
+              }}
               placeholder={messageMode ? '궁금한 점을 적어 주세요' : '답을 입력해 주세요'}
               className="text-base"
             />

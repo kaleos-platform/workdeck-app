@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { toast } from 'sonner'
 import { InquiryFormEditor } from '../inquiry-form-editor'
 
 const mockPush = jest.fn()
@@ -361,7 +362,7 @@ describe('로그인 고객 확인', () => {
     identityEnabled: enabled,
     identityRequired: required,
   })
-  function mockIdentity(enabled: boolean) {
+  function mockIdentity(enabled: boolean, required = false) {
     fetchMock.mockReset()
     global.fetch = fetchMock as unknown as typeof fetch
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
@@ -370,7 +371,7 @@ describe('로그인 고객 확인', () => {
       if (url === '/api/d/inquiry/forms/f1/identity-key' && init?.method === 'POST')
         return json({ secret: 'SECRET-ONCE' })
       if (url === '/api/d/inquiry/forms/f1/identity-key') return json({ success: true })
-      return json({ form: idForm(enabled) })
+      return json({ form: idForm(enabled, required) })
     })
   }
 
@@ -386,6 +387,62 @@ describe('로그인 고객 확인', () => {
     expect(screen.getByRole('button', { name: '다시 발급' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '키 삭제' })).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: '로그인 확인 필수' })).toBeInTheDocument()
+  })
+
+  it('일반 폼에서는 필수 활성화를 막고 대화창을 켜고 저장하도록 안내한다', async () => {
+    mockIdentity(true)
+    await act(async () => {
+      render(<InquiryFormEditor formId="f1" canAdmin />)
+    })
+    expect(await screen.findByRole('switch', { name: '로그인 확인 필수' })).toBeDisabled()
+    expect(
+      screen.getByText('로그인 확인을 필수로 하려면 대화창을 켜고 먼저 저장해 주세요.')
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('radio', { name: '대화창' }))
+    expect(screen.getByRole('switch', { name: '로그인 확인 필수' })).toBeDisabled()
+    expect(
+      screen.getByText('로그인 확인을 필수로 하려면 대화창을 켜고 먼저 저장해 주세요.')
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    await waitFor(() =>
+      expect(screen.getByRole('switch', { name: '로그인 확인 필수' })).toBeEnabled()
+    )
+    expect(
+      screen.queryByText('로그인 확인을 필수로 하려면 대화창을 켜고 먼저 저장해 주세요.')
+    ).toBeNull()
+  })
+
+  it('필수 활성화가 400이면 서버 안내를 보여 주고 필수는 꺼진 채로 둔다', async () => {
+    mockIdentity(true)
+    await act(async () => {
+      render(<InquiryFormEditor formId="f1" canAdmin />)
+    })
+    await screen.findByRole('switch', { name: '로그인 확인 필수' })
+    fireEvent.click(screen.getByRole('radio', { name: '대화창' }))
+    fireEvent.click(screen.getByRole('button', { name: '저장' }))
+    const toggle = screen.getByRole('switch', { name: '로그인 확인 필수' })
+    await waitFor(() => expect(toggle).toBeEnabled())
+    const message = '먼저 키를 발급하고 대화창을 켠 뒤 저장해 주세요'
+    fetchMock.mockResolvedValueOnce(json({ message }, 400))
+    fireEvent.click(toggle)
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message))
+    expect(toggle).not.toBeChecked()
+  })
+
+  it('대화창을 끈 상태에서도 기존 로그인 필수는 해제할 수 있다', async () => {
+    mockIdentity(true, true)
+    await act(async () => {
+      render(<InquiryFormEditor formId="f1" canAdmin />)
+    })
+    const toggle = await screen.findByRole('switch', { name: '로그인 확인 필수' })
+    expect(toggle).toBeEnabled()
+    fireEvent.click(toggle)
+    await waitFor(() => expect(toggle).not.toBeChecked())
+    expect(toggle).toBeDisabled()
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/d/inquiry/forms/f1/identity-key',
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ required: false }) })
+    )
   })
 
   it('새로고침(재렌더) 후에는 키 원문이 보이지 않는다', async () => {

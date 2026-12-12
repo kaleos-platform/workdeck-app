@@ -336,7 +336,7 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
           ...s.values,
           company: s.completedAskKeys.includes('company:company')
             ? s.values.company
-            : s.values.company || e.claims.account || '',
+            : e.claims.account || '',
         },
       }
       if (s.step === 'collect') {
@@ -378,7 +378,12 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
         identity: null,
         submitting: false,
         step: 'collect' as const,
-        values: { ...s.values, name: '', email: '' },
+        values: {
+          ...s.values,
+          name: '',
+          email: '',
+          company: s.completedAskKeys.includes('company:company') ? s.values.company : '',
+        },
         asks: baseAsks(s.form).filter((a) => a.kind === 'name' || a.kind === 'email'),
         cursor: 0,
         editing: false,

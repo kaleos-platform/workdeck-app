@@ -274,6 +274,7 @@ describe('상세 GET 고객 문맥', () => {
     const res = await GET(new NextRequest('http://localhost/x'), {
       params: Promise.resolve({ id: 'c1' }),
     })
+    if (!res) throw new Error('문의 상세 응답이 없습니다')
     return res.json()
   }
   it('확인된 고객 필드를 복호화하고 같은 Space·고객의 이전 문의 수만 센다', async () => {

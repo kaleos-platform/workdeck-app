@@ -221,6 +221,16 @@ describe('feedback_submit 문의 전환', () => {
     expect(notifyFeedbackSlack).not.toHaveBeenCalled()
     expect(runTriageAfterSubmit).toHaveBeenCalledWith('inq1')
   })
+  it.each(['', '  ', null])('소유자 이름이 %p이면 이메일 앞부분을 이름으로 접수한다', async (name) => {
+    ;(prisma.spaceMember.findFirst as jest.Mock).mockResolvedValue({
+      user: { name, email: 'owner@example.com' },
+    })
+    await runTool(feedbackSubmitTool, ctx(), input)
+    expect(submitTrustedInquiry).toHaveBeenCalledWith(
+      tx,
+      expect.objectContaining({ name: 'owner', email: 'owner@example.com' })
+    )
+  })
   it('제공된 화면 경로는 본문에 보존하고 확인된 고객 문맥에는 넣지 않는다', async () => {
     await runTool(feedbackSubmitTool, ctx(), { ...input, pagePath: '/orders/list?secret=x#detail' })
     expect(submitTrustedInquiry).toHaveBeenCalledWith(
