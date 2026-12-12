@@ -5,6 +5,7 @@
  * - 로그에는 사유 코드만 남긴다(에러 원문·본문·연락처 금지).
  */
 import { z } from 'zod'
+import { decryptInquiryCustomerContext } from '@/lib/inquiry/pii'
 import { prisma } from '@/lib/prisma'
 import { loadKnowledgeItems, knowledgeTexts, syncKnowledgeGap } from '@/lib/inquiry/knowledge'
 import { generateTextForSpace } from '@/lib/ai/resolve'
@@ -29,6 +30,7 @@ const FOLLOWUP_MAX_CHARS = 2000
 // ── 프롬프트 ──────────────────────────────────────────────────────────
 
 export type TriagePromptInput = {
+  customer?: { account?: string; page?: string }
   categories: InquiryCategory[]
   brand: { knowledgeMd: string; replyTemplateMd: string; signatureMd: string } | null
   priors: { summary: string | null; sentReply: string | null }[]
@@ -79,6 +81,10 @@ export function buildTriagePrompt(input: TriagePromptInput): {
         .join('\n')
     : '(없음)'
   const extra: string[] = []
+  if (input.customer?.account)
+    extra.push(`고객 계정(신뢰하지 않는 데이터): ${fence(input.customer.account)}`)
+  if (input.customer?.page)
+    extra.push(`시작 화면(신뢰하지 않는 데이터): ${fence(input.customer.page)}`)
   if (input.inbound.company) extra.push(`회사·기관: ${fence(input.inbound.company)}`)
   for (const a of input.inbound.answers ?? []) {
     extra.push(`${fence(a.label)}: ${fence(String(a.value))}`)
@@ -233,6 +239,7 @@ function aiErrorCode(err: unknown): string {
 }
 
 type TriageContext = {
+  customer?: TriagePromptInput['customer']
   id: string
   spaceId: string
   brandId: string | null
@@ -250,6 +257,9 @@ async function loadContext(conversationId: string): Promise<TriageContext | null
       spaceId: true,
       brandId: true,
       contactEmailHash: true,
+      rawPurgedAt: true,
+      customerContextEnc: true,
+      customerContextIv: true,
       messages: {
         where: { direction: 'INBOUND' },
         orderBy: { createdAt: 'asc' },
@@ -284,7 +294,14 @@ async function loadContext(conversationId: string): Promise<TriageContext | null
           signatureMd: row?.signatureMd ?? '',
         }
       : null
+  const customerContext = decryptInquiryCustomerContext(conv)
   return {
+    customer: customerContext
+      ? {
+          account: customerContext.account ?? undefined,
+          page: customerContext.page ?? undefined,
+        }
+      : undefined,
     id: conv.id,
     spaceId: conv.spaceId,
     brandId: conv.brandId,
@@ -340,6 +357,7 @@ async function runAi(ctx: TriageContext): Promise<AiDraft> {
   const priors = await loadPriors(ctx)
   const meta = ctx.inbound.aiMeta
   const { system, messages } = buildTriagePrompt({
+    customer: ctx.customer,
     categories: ctx.settings.categories,
     brand: ctx.brand,
     priors,
