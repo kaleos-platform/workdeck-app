@@ -88,8 +88,6 @@ export interface DeckLandingContent {
   featureStyle?: 'grid' | 'rows'
   /** 이 업무를 주로 쓰는 업종·현장 칩 */
   industries?: string[]
-  /** utm_source가 맞는 방문자에게만 보이는 이전 안내 */
-  migration?: DeckLandingMigration
   screenshots?: DeckLandingScreenshot[]
   workflow?: DeckLandingWorkflowStep[]
   faq: DeckLandingFaqItem[]
@@ -97,19 +95,4 @@ export interface DeckLandingContent {
   /** 있으면 '도입 신청' 폼 섹션(#apply)을 렌더하고 주 CTA 를 폼으로 연결한다 */
   leadForm?: DeckLandingLeadForm
   relatedDecks?: MarketingDeckSlug[]
-}
-
-export interface DeckLandingMigration {
-  /** 이 값과 utm_source가 같을 때만 렌더 */
-  utmSource: string
-  headline: string
-  points: string[]
-  ctas: DeckLandingCta[]
-  /** 기능 아래에 붙는 이전 전·후 대응표 */
-  comparison: {
-    headline: string
-    columns: [string, string, string]
-    /** same=true면 차이 칸을 정상색, 아니면 주의색으로 */
-    rows: { before: string; after: string; diff: string; same: boolean }[]
-  }
 }
