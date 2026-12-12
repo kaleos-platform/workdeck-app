@@ -9,11 +9,13 @@ describe('recruiting 랜딩 데이터', () => {
   })
 
   // 결과 안내 링크는 핵심 기능이 아니라 랜딩에서 내세우지 않는다(2026-11-16 결정).
-  // 오프닝 이전 고객용 대응표 행만 예외로 남긴다.
   it('결과 안내를 기능·히어로·흐름·FAQ로 내세우지 않는다', () => {
-    const { migration, ...rest } = recruitingLanding
-    expect(migration).toBeDefined()
-    expect(JSON.stringify(rest)).not.toMatch(/결과 안내|결과 확인 링크/)
+    expect(JSON.stringify(recruitingLanding)).not.toMatch(/결과 안내|결과 확인 링크/)
+  })
+
+  // 오프닝워크 이전 신청 마감(2026-12-11)으로 이전 안내 블록을 뺐다.
+  it('오프닝워크 이전 안내를 싣지 않는다', () => {
+    expect(JSON.stringify(recruitingLanding)).not.toMatch(/오프닝워크|13,500원/)
   })
 
   it('기능 행마다 실제 화면 이미지가 있고 파일이 존재한다', () => {

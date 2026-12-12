@@ -73,11 +73,5 @@ export function resolveLandingPrice(
     faq: content.faq
       .filter((item) => totalPrice !== null || !has(item.answer))
       .map((item) => ({ ...item, answer: fill(item.answer) })),
-    migration: content.migration && {
-      ...content.migration,
-      points: content.migration.points
-        .filter((point) => totalPrice !== null || !has(point))
-        .map(fill),
-    },
   }
 }
