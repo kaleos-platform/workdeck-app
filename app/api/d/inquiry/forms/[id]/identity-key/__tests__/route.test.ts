@@ -25,13 +25,34 @@ type Row = {
   identityRequired: boolean
 }
 let rows: Row[] = []
-const match = (w: { id?: string; spaceId?: string }) =>
-  rows.find((r) => (!w.id || r.id === w.id) && (!w.spaceId || r.spaceId === w.spaceId)) ?? null
+type Where = {
+  id?: string
+  spaceId?: string
+  identitySecretEnc?: { not: null }
+  identitySecretIv?: { not: null }
+}
+const match = (w: Where) =>
+  rows.find(
+    (r) =>
+      (!w.id || r.id === w.id) &&
+      (!w.spaceId || r.spaceId === w.spaceId) &&
+      (!w.identitySecretEnc || r.identitySecretEnc !== w.identitySecretEnc.not) &&
+      (!w.identitySecretIv || r.identitySecretIv !== w.identitySecretIv.not)
+  ) ?? null
 const p = {
   inquiryForm: {
-    findFirst: jest.fn(async ({ where }) => match(where)),
+    findFirst: jest.fn(async ({ where }) => {
+      const row = match(where)
+      return row ? { ...row } : null
+    }),
     findUnique: jest.fn(async ({ where }) => match(where)),
     update: jest.fn(async ({ where, data }) => Object.assign(match(where)!, data)),
+    updateMany: jest.fn(async ({ where, data }: { where: Where; data: Partial<Row> }) => {
+      const row = match(where)
+      if (!row) return { count: 0 }
+      Object.assign(row, data)
+      return { count: 1 }
+    }),
   },
 }
 jest.mock('@/lib/prisma', () => ({
@@ -119,6 +140,51 @@ it('키 없이 PATCH required:true 면 400, 키가 있으면 저장', async () =
   await POST(req('POST'), ctx())
   expect((await PATCH(req('PATCH', { required: true }), ctx())).status).toBe(200)
   expect(rows[0].identityRequired).toBe(true)
+})
+
+it('PATCH 조회 후 DELETE 가 먼저 끝나면 필수 활성화를 400 으로 거절한다', async () => {
+  await POST(req('POST'), ctx())
+  const patchReq = req('PATCH', { required: true })
+  jest.spyOn(patchReq, 'json').mockImplementationOnce(async () => {
+    expect((await DELETE(req('DELETE'), ctx())).status).toBe(200)
+    return { required: true }
+  })
+
+  const res = await PATCH(patchReq, ctx())
+
+  expect(res.status).toBe(400)
+  expect(await res.json()).toMatchObject({ message: '먼저 키를 발급해 주세요' })
+  expect(rows[0]).toMatchObject({
+    identitySecretEnc: null,
+    identitySecretIv: null,
+    identityRequired: false,
+  })
+  expect(p.inquiryForm.updateMany).toHaveBeenCalledWith({
+    where: {
+      id: 'f1',
+      identitySecretEnc: { not: null },
+      identitySecretIv: { not: null },
+    },
+    data: { identityRequired: true },
+  })
+})
+
+it.each(['identitySecretEnc', 'identitySecretIv'] as const)(
+  '%s 가 없으면 PATCH required:true 를 400 으로 거절한다',
+  async (field) => {
+    await POST(req('POST'), ctx())
+    rows[0][field] = null
+
+    expect((await PATCH(req('PATCH', { required: true }), ctx())).status).toBe(400)
+    expect(rows[0].identityRequired).toBe(false)
+  }
+)
+
+it('키가 없어도 PATCH required:false 로 필수를 해제할 수 있다', async () => {
+  rows[0].identityRequired = true
+
+  expect((await PATCH(req('PATCH', { required: false }), ctx())).status).toBe(200)
+  expect(rows[0].identityRequired).toBe(false)
 })
 
 it('DELETE 후 loadFormIdentitySecret 은 null 이고 required 도 꺼진다', async () => {
