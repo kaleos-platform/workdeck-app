@@ -104,7 +104,7 @@ export function buildReceiptEmail(input: {
 
 /**
  * 지원자 접수 완료 메일. 절대 throw 하지 않는다(제출 흐름 보호).
- * 회신 주소 = 회사 대표 이메일(설정 → 회사·브랜드). 없거나 형식이 틀리면 회신 주소를 넣지 않는다.
+ * 회신 주소 = 회사 대표 이메일(설정 → 회사·브랜드). 없거나 형식이 틀리면 공고 담당자, 그마저 없으면 넣지 않는다.
  * 로그에는 단계·오류 이름만 — 의존성 오류 메시지에 주소가 섞일 수 있다.
  */
 export async function sendApplicantReceipt(applicationId: string): Promise<void> {
@@ -121,6 +121,7 @@ export async function sendApplicantReceipt(applicationId: string): Promise<void>
           select: {
             title: true,
             spaceId: true,
+            authorUserId: true,
             mailSetting: { select: { applicantReceiptEmail: true } },
           },
         },
@@ -133,22 +134,28 @@ export async function sendApplicantReceipt(applicationId: string): Promise<void>
     if (!z.string().email().safeParse(to).success) return
     stage = 'identity'
     const identity = await getSenderIdentity(app.posting.spaceId, null)
-    const replyTo =
+    const companyEmail =
       identity.contactEmail && z.string().email().safeParse(identity.contactEmail).success
         ? identity.contactEmail
         : null
+    // 대표 이메일이 없으면 공고 담당자(작성자 → OWNER·ADMIN)에게 회신 — 기존 고객 회신 경로 유지
+    const replyTo = companyEmail
+      ? [companyEmail]
+      : (await resolvePostingManagers(app.posting.spaceId, app.posting.authorUserId)).map(
+          (m) => m.email
+        )
     const mail = buildReceiptEmail({
-      // 하단에도 검증된 주소만 — 형식이 틀린 주소를 안내와 어긋나게 보여 주지 않는다
-      identity: { ...identity, contactEmail: replyTo, links: [] },
+      // 하단에는 검증된 회사 주소만 — 담당자 개인 주소·형식이 틀린 주소는 싣지 않는다
+      identity: { ...identity, contactEmail: companyEmail, links: [] },
       postingTitle: app.posting.title,
       submittedAt: app.createdAt,
-      hasReplyTo: replyTo !== null,
+      hasReplyTo: replyTo.length > 0,
     })
     stage = 'send'
     await sendEmail({
       from: formatFrom(`${identity.name} via Workdeck`),
       to,
-      ...(replyTo && { replyTo }),
+      ...(replyTo.length > 0 && { replyTo }),
       ...mail,
       idempotencyKey: `hiring-receipt/${app.id}`,
     })
