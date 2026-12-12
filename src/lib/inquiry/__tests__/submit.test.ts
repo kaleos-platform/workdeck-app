@@ -1,5 +1,12 @@
 /** @jest-environment node */
-import { identityColumns, inquiryIpHash, normalizeIp, submitInquiry } from '../submit'
+import {
+  identityColumns,
+  inquiryIpHash,
+  normalizeIp,
+  submitInquiry,
+  submitTrustedInquiry,
+} from '../submit'
+import { prisma } from '@/lib/prisma'
 import { issueFormToken } from '../spam'
 import { decryptInquiryContact, inquiryHmac } from '../pii'
 import { signInquiryIdentity } from '../identity'
@@ -24,6 +31,7 @@ const mockState: {
   form: Record<string, unknown> | null
   writeBlocked: string | null
   deckActive: boolean
+  categories?: { key: string; label: string; active: boolean }[]
   settingsThrow?: boolean
 } = { rows: [], messages: [], form: null, writeBlocked: null, deckActive: true }
 
@@ -45,6 +53,9 @@ jest.mock('@/lib/prisma', () => {
     (w.status === undefined ||
       (typeof w.status === 'string' ? r.status === w.status : r.status !== w.status.not))
   const tx = {
+    inquiryForm: { findUnique: async () => mockState.form },
+    deckInstance: { findUnique: async () => ({ isActive: mockState.deckActive }) },
+    inquirySettings: { findUnique: async () => ({ categories: mockState.categories ?? [] }) },
     $queryRaw: async () => [],
     inquiryMessage: {
       findFirst: async ({
@@ -139,6 +150,7 @@ beforeEach(() => {
   mockState.messages = []
   mockState.writeBlocked = null
   mockState.deckActive = true
+  mockState.categories = []
   mockState.settingsThrow = false
   delete process.env.VERCEL
   mockState.form = {
@@ -838,5 +850,101 @@ describe('채팅 위젯 확장(유형·FAQ 기록·건수)', () => {
     expect(
       publicInquirySubmissionSchema.safeParse({ ...input(), body: 'ㄱ'.repeat(5000) }).success
     ).toBe(true)
+  })
+})
+
+describe('submitTrustedInquiry', () => {
+  const args = () => ({
+    formUuid: FORM_UUID,
+    expectedSpaceId: 'space-1',
+    name: '소유자',
+    email: 'Owner@Example.com',
+    body: '[에이전트 에밀리 제보]\n기능: 주문 목록',
+    category: 'BUG',
+    context: { account: '의식주', accountId: 'requester-1' },
+    requesterSpaceId: 'requester-1',
+    now: NOW,
+  })
+  const trusted = async (over: Partial<ReturnType<typeof args>> = {}) => {
+    const tx = await prisma.$transaction(async (tx) => tx)
+    return submitTrustedInquiry(tx, { ...args(), ...over })
+  }
+  it('검증된 에이전트 연락처·문맥·해시와 INBOUND 메시지를 저장한다', async () => {
+    Object.assign(mockState.form!, { identityRequired: true, fields: { broken: true } })
+    expect(await trusted()).toMatchObject({ ok: true, status: 'NEEDS_REPLY' })
+    const row = mockState.rows[0]!
+    expect(row).toMatchObject({
+      source: 'agent',
+      requesterSpaceId: 'requester-1',
+      ipHash: 'agent',
+      identityVerifiedAt: NOW,
+      consentAt: NOW,
+      triageState: 'PENDING',
+      category: null,
+    })
+    expect(row.customerKeyHash).toBe(inquiryHmac('space-1:agent:requester-1'))
+    expect(decryptInquiryContact(row as never)).toEqual({
+      name: '소유자',
+      email: 'owner@example.com',
+      phone: null,
+    })
+    expect(
+      JSON.parse(decryptPii(row.customerContextEnc as string, row.customerContextIv as string))
+    ).toEqual({ uid: null, account: '의식주', accountId: 'requester-1', page: null })
+    expect(mockState.messages[0]).toMatchObject({
+      direction: 'INBOUND',
+      channel: 'WEB_FORM',
+      bodyText: args().body,
+      bodySha256: expect.stringMatching(/^[a-f0-9]{64}$/),
+    })
+  })
+  it('전달받은 tx만 사용하고 새 transaction을 열지 않는다', async () => {
+    const tx = await prisma.$transaction(async (tx) => tx)
+    const transaction = jest.spyOn(prisma, '$transaction')
+    try {
+      await submitTrustedInquiry(tx, args())
+      expect(transaction).not.toHaveBeenCalled()
+    } finally {
+      transaction.mockRestore()
+    }
+  })
+  it('대상이 다른 Space 폼이면 행을 만들지 않는다', async () => {
+    expect(await trusted({ expectedSpaceId: 'other' })).toEqual({ ok: false, reason: 'NOT_FOUND' })
+    expect(mockState.rows).toHaveLength(0)
+    expect(mockState.messages).toHaveLength(0)
+  })
+  it.each(['', 'x'.repeat(5001)])('본문 길이 검증 (%#. case)', async (body) => {
+    expect(await trusted({ body })).toMatchObject({ ok: false, reason: 'INVALID' })
+    expect(mockState.rows).toHaveLength(0)
+  })
+  it('5000자까지 허용한다', async () => {
+    expect(await trusted({ body: 'x'.repeat(5000) })).toMatchObject({ ok: true })
+  })
+  it('없는·비활성 폼, 비활성 덱과 쓰기 차단을 거부한다', async () => {
+    const form = mockState.form
+    mockState.form = null
+    expect(await trusted()).toMatchObject({ reason: 'NOT_FOUND' })
+    mockState.form = { ...form, isActive: false }
+    expect(await trusted()).toMatchObject({ reason: 'NOT_FOUND' })
+    mockState.form = form
+    mockState.deckActive = false
+    expect(await trusted()).toMatchObject({ reason: 'NOT_FOUND' })
+    mockState.deckActive = true
+    mockState.writeBlocked = 'blocked'
+    expect(await trusted()).toMatchObject({ reason: 'WRITE_BLOCKED' })
+    expect(mockState.rows).toHaveLength(0)
+  })
+  it.each([
+    [{ key: 'BUG', label: '오류', active: true }, 'BUG'],
+    [{ key: 'BUG', label: '오류', active: false }, null],
+    [{ key: 'bug', label: 'BUG', active: true }, null],
+  ])('활성 설정의 정확한 key만 유형으로 인정한다 (%#)', async (category, expected) => {
+    mockState.categories = [category as { key: string; label: string; active: boolean }]
+    await trusted()
+    expect(mockState.rows[0]!.category).toBe(expected)
+    // 후속 triage는 메시지의 고객 선택 유형을 AI 출력보다 우선한다.
+    expect((mockState.messages[0]!.aiMeta as Record<string, unknown>)?.customerCategory).toBe(
+      expected ?? undefined
+    )
   })
 })

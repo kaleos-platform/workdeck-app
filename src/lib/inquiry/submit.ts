@@ -412,3 +412,98 @@ export async function submitInquiry(args: {
   }
   return result
 }
+
+/** 서버가 확인한 에이전트 제보 — 호출자가 잡은 한도 잠금과 같은 transaction에서 저장한다. */
+export async function submitTrustedInquiry(
+  tx: Prisma.TransactionClient,
+  args: {
+    formUuid: string
+    expectedSpaceId: string
+    name: string
+    email: string
+    body: string
+    category?: string | null
+    context: { account: string; accountId: string }
+    requesterSpaceId: string
+    now?: Date
+  }
+): Promise<SubmitResult> {
+  const form = await tx.inquiryForm.findUnique({
+    where: { uuid: args.formUuid },
+    select: { id: true, spaceId: true, brandId: true, isActive: true },
+  })
+  if (!form?.isActive || form.spaceId !== args.expectedSpaceId) {
+    return { ok: false, reason: 'NOT_FOUND' }
+  }
+  const instance = await tx.deckInstance.findUnique({
+    where: { spaceId_deckAppId: { spaceId: form.spaceId, deckAppId: INQUIRY_DECK_ID } },
+    select: { isActive: true },
+  })
+  if (!instance?.isActive) return { ok: false, reason: 'NOT_FOUND' }
+  if (await assertDeckWritable(form.spaceId, INQUIRY_DECK_ID)) {
+    return { ok: false, reason: 'WRITE_BLOCKED' }
+  }
+  if (!args.body.trim() || args.body.length > 5000) {
+    return { ok: false, reason: 'INVALID', message: '문의 내용은 1~5000자로 입력해 주세요' }
+  }
+  const now = args.now ?? new Date()
+  let category: string | null = null
+  if (args.category) {
+    const settings = await tx.inquirySettings.findUnique({
+      where: { spaceId: form.spaceId },
+      select: { categories: true },
+    })
+    if (
+      Array.isArray(settings?.categories) &&
+      settings.categories.some(
+        (c) =>
+          c &&
+          typeof c === 'object' &&
+          !Array.isArray(c) &&
+          c.active === true &&
+          c.key === args.category
+      )
+    )
+      category = args.category
+  }
+  const context = encryptPii(
+    JSON.stringify({
+      uid: null,
+      account: args.context.account,
+      accountId: args.context.accountId,
+      page: null,
+    })
+  )
+  const created = await tx.inquiryConversation.create({
+    data: {
+      spaceId: form.spaceId,
+      formId: form.id,
+      brandId: form.brandId,
+      source: 'agent',
+      requesterSpaceId: args.requesterSpaceId,
+      status: 'NEEDS_REPLY',
+      triageState: 'PENDING',
+      category,
+      ...buildInquiryContact({ name: args.name, email: args.email }),
+      identityVerifiedAt: now,
+      customerContextEnc: context.encrypted,
+      customerContextIv: context.iv,
+      customerKeyHash: inquiryHmac(`${form.spaceId}:agent:${args.requesterSpaceId}`),
+      ipHash: 'agent',
+      consentAt: now,
+      createdAt: now,
+      messages: {
+        create: {
+          direction: 'INBOUND',
+          channel: 'WEB_FORM',
+          bodyText: args.body,
+          bodySha256: crypto.createHash('sha256').update(args.body, 'utf8').digest('hex'),
+          aiMeta: category ? { customerCategory: category } : {},
+          createdAt: now,
+        },
+      },
+    },
+    select: { id: true, status: true },
+  })
+  return { ok: true, conversationId: created.id, status: created.status }
+}

@@ -1,6 +1,7 @@
 /** @jest-environment node */
 const tx = {
   $executeRaw: jest.fn(),
+  inquiryConversation: { count: jest.fn() },
   userFeedback: { count: jest.fn(), create: jest.fn() },
 }
 jest.mock('@/lib/prisma', () => ({
@@ -8,6 +9,7 @@ jest.mock('@/lib/prisma', () => ({
     $transaction: jest.fn(async (cb: (t: typeof tx) => unknown) => cb(tx)),
     spaceAgent: { findUnique: jest.fn() },
     space: { findUnique: jest.fn() },
+    spaceMember: { findFirst: jest.fn() },
   },
 }))
 jest.mock('next/server', () => ({ after: jest.fn((fn: () => unknown) => void fn()) }))
@@ -18,6 +20,11 @@ jest.mock('@/lib/agent/audit', () => ({
   finishToolAudit: jest.fn().mockResolvedValue(undefined),
   maskSecrets: (s: string) => s,
 }))
+jest.mock('@/lib/inquiry/submit', () => ({ submitTrustedInquiry: jest.fn() }))
+jest.mock('@/lib/inquiry/ai-triage', () => ({ runTriageAfterSubmit: jest.fn() }))
+import { submitTrustedInquiry } from '@/lib/inquiry/submit'
+import { runTriageAfterSubmit } from '@/lib/inquiry/ai-triage'
+import { after } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { notifyFeedbackSlack } from '@/lib/feedback/notify'
@@ -40,6 +47,17 @@ const input = { type: 'BUG', feature: '주문 목록', steps: '열기', expected
 
 beforeEach(() => {
   jest.clearAllMocks()
+  delete process.env.WORKDECK_INQUIRY_SPACE_ID
+  delete process.env.NEXT_PUBLIC_INQUIRY_FORM_ID
+  ;(prisma.spaceMember.findFirst as jest.Mock).mockResolvedValue({
+    user: { name: '소유자', email: 'owner@example.com' },
+  })
+  ;(submitTrustedInquiry as jest.Mock).mockResolvedValue({
+    ok: true,
+    conversationId: 'inq1',
+    status: 'NEEDS_REPLY',
+  })
+  tx.inquiryConversation.count.mockResolvedValue(0)
   ;(prisma.spaceAgent.findUnique as jest.Mock).mockResolvedValue({ name: '에밀리' })
   ;(prisma.space.findUnique as jest.Mock).mockResolvedValue({ name: '의식주' })
   tx.userFeedback.count.mockResolvedValue(0)
@@ -159,5 +177,162 @@ describe('feedback_submit', () => {
       runTool(feedbackSubmitTool, ctx({ scopes: [], requesterUserId: 'u-other' }), input)
     ).rejects.toThrow()
     expect((startToolAudit as jest.Mock).mock.calls[0][0].requesterUserId).toBeNull()
+  })
+})
+
+describe('feedback_submit 문의 전환', () => {
+  beforeEach(() => {
+    process.env.WORKDECK_INQUIRY_SPACE_ID = 'workdeck-space'
+    process.env.NEXT_PUBLIC_INQUIRY_FORM_ID = 'workdeck-form'
+  })
+  it('소유자 프로필·Space 문맥·에이전트 첫 줄로 같은 tx에 접수하고 커밋 후 triage한다', async () => {
+    await expect(runTool(feedbackSubmitTool, ctx(), input)).resolves.toEqual({
+      id: 'inq1',
+      status: 'NEW',
+    })
+    expect(prisma.spaceMember.findFirst).toHaveBeenCalledWith({
+      where: { spaceId: 'sp1', role: 'OWNER' },
+      orderBy: { createdAt: 'asc' },
+      select: { user: { select: { name: true, email: true } } },
+    })
+    expect(submitTrustedInquiry).toHaveBeenCalledWith(
+      tx,
+      expect.objectContaining({
+        formUuid: 'workdeck-form',
+        expectedSpaceId: 'workdeck-space',
+        requesterSpaceId: 'sp1',
+        name: '소유자',
+        email: 'owner@example.com',
+        category: 'BUG',
+        context: { account: '의식주', accountId: 'sp1' },
+        body: '[에이전트 에밀리 제보]\n기능: 주문 목록\n재현: 열기\n기대: 표시\n실제: 오류',
+      })
+    )
+    expect(tx.$executeRaw.mock.calls[0][0].join('')).toContain("feedback:' || ")
+    expect(tx.$executeRaw.mock.calls[0][1]).toBe('sp1')
+    expect(tx.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.inquiryConversation.count.mock.invocationCallOrder[0]
+    )
+    expect(tx.inquiryConversation.count.mock.invocationCallOrder[0]).toBeLessThan(
+      (submitTrustedInquiry as jest.Mock).mock.invocationCallOrder[0]
+    )
+    expect(tx.userFeedback.create).not.toHaveBeenCalled()
+    expect(tx.userFeedback.count).not.toHaveBeenCalled()
+    expect(notifyFeedbackSlack).not.toHaveBeenCalled()
+    expect(runTriageAfterSubmit).toHaveBeenCalledWith('inq1')
+  })
+  it('제공된 화면 경로는 본문에 보존하고 확인된 고객 문맥에는 넣지 않는다', async () => {
+    await runTool(feedbackSubmitTool, ctx(), { ...input, pagePath: '/orders/list?secret=x#detail' })
+    expect(submitTrustedInquiry).toHaveBeenCalledWith(
+      tx,
+      expect.objectContaining({
+        body: '[에이전트 에밀리 제보]\n화면: /orders/list\n기능: 주문 목록\n재현: 열기\n기대: 표시\n실제: 오류',
+        context: { account: '의식주', accountId: 'sp1' },
+      })
+    )
+  })
+  it('화면 경로가 없으면 추가 화면 줄 없이 접수한다', async () => {
+    await runTool(feedbackSubmitTool, ctx(), input)
+    const body = (submitTrustedInquiry as jest.Mock).mock.calls[0][1].body
+    expect(body).toBe('[에이전트 에밀리 제보]\n기능: 주문 목록\n재현: 열기\n기대: 표시\n실제: 오류')
+    expect(body).not.toContain('화면:')
+  })
+  it('transaction 커밋 성공 뒤에만 after를 등록한다', async () => {
+    let committed = false
+    ;(prisma.$transaction as jest.Mock).mockImplementationOnce(
+      async (callback: (t: typeof tx) => Promise<unknown>) => {
+        const result = await callback(tx)
+        expect(after).not.toHaveBeenCalled()
+        committed = true
+        return result
+      }
+    )
+    ;(after as jest.Mock).mockImplementationOnce((callback: () => unknown) => {
+      expect(committed).toBe(true)
+      return callback()
+    })
+    await runTool(feedbackSubmitTool, ctx(), input)
+    expect(runTriageAfterSubmit).toHaveBeenCalledWith('inq1')
+  })
+  it('transaction 실패 시 후처리나 legacy 저장을 하지 않는다', async () => {
+    ;(prisma.$transaction as jest.Mock).mockRejectedValueOnce(new Error('transaction failed'))
+    await expect(runTool(feedbackSubmitTool, ctx(), input)).rejects.toThrow()
+    expect(after).not.toHaveBeenCalled()
+    expect(tx.userFeedback.create).not.toHaveBeenCalled()
+    expect(notifyFeedbackSlack).not.toHaveBeenCalled()
+  })
+  it('24시간 10건이면 거부하고 문의/알림을 만들지 않는다', async () => {
+    tx.inquiryConversation.count.mockResolvedValue(10)
+    await expect(runTool(feedbackSubmitTool, ctx(), input)).rejects.toThrow(/10/)
+    expect(tx.inquiryConversation.count).toHaveBeenCalledWith({
+      where: {
+        source: 'agent',
+        requesterSpaceId: 'sp1',
+        createdAt: { gt: expect.any(Date) },
+      },
+    })
+    expect(submitTrustedInquiry).not.toHaveBeenCalled()
+    expect(after).not.toHaveBeenCalled()
+  })
+  it.each(['WORKDECK_INQUIRY_SPACE_ID', 'NEXT_PUBLIC_INQUIRY_FORM_ID'])(
+    '%s 누락 시 기존 경로',
+    async (key) => {
+      delete process.env[key]
+      await expect(runTool(feedbackSubmitTool, ctx(), input)).resolves.toEqual({
+        id: 'fb1',
+        status: 'NEW',
+      })
+      expect(tx.userFeedback.create).toHaveBeenCalled()
+      expect(submitTrustedInquiry).not.toHaveBeenCalled()
+      expect(notifyFeedbackSlack).toHaveBeenCalled()
+    }
+  )
+  it.each(['NOT_FOUND', 'WRITE_BLOCKED'])(
+    '접수 실패 %s면 triage·Slack·legacy 저장 없음',
+    async (reason) => {
+      ;(submitTrustedInquiry as jest.Mock).mockResolvedValue({ ok: false, reason })
+      await expect(runTool(feedbackSubmitTool, ctx(), input)).rejects.toThrow()
+      expect(after).not.toHaveBeenCalled()
+      expect(tx.userFeedback.create).not.toHaveBeenCalled()
+      expect(notifyFeedbackSlack).not.toHaveBeenCalled()
+    }
+  )
+  it('소유자가 없으면 저장하지 않는다', async () => {
+    ;(prisma.spaceMember.findFirst as jest.Mock).mockResolvedValue(null)
+    await expect(runTool(feedbackSubmitTool, ctx(), input)).rejects.toThrow(/소유자/)
+    expect(submitTrustedInquiry).not.toHaveBeenCalled()
+    expect(after).not.toHaveBeenCalled()
+  })
+  it('동시 12건도 lock→count→동일 tx 저장으로 10건 이내', async () => {
+    let queue = Promise.resolve()
+    let created = 0
+    ;(prisma.$transaction as jest.Mock).mockImplementation(
+      (callback: (t: typeof tx) => Promise<unknown>) => {
+        const result = queue.then(() => callback(tx))
+        queue = result.then(
+          () => undefined,
+          () => undefined
+        )
+        return result
+      }
+    )
+    tx.inquiryConversation.count.mockImplementation(async () => created)
+    ;(submitTrustedInquiry as jest.Mock).mockImplementation(async (client) => {
+      expect(client).toBe(tx)
+      created++
+      return { ok: true, conversationId: `inq${created}`, status: 'NEEDS_REPLY' }
+    })
+    try {
+      const results = await Promise.allSettled(
+        Array.from({ length: 12 }, () => runTool(feedbackSubmitTool, ctx(), input))
+      )
+      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(10)
+      expect(created).toBe(10)
+      expect(tx.$executeRaw).toHaveBeenCalledTimes(12)
+    } finally {
+      ;(prisma.$transaction as jest.Mock).mockImplementation(
+        async (cb: (t: typeof tx) => unknown) => cb(tx)
+      )
+    }
   })
 })
