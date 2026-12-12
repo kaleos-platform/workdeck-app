@@ -73,7 +73,7 @@
   - `generateIdentitySecret(): string`: 32바이트 랜덤, base64url
 - 이메일은 스키마에서 `trim().toLowerCase()`한 뒤 `z.email()`로 검사한다.
 
-- [ ] **Step 1: 실패 테스트 작성** — `identity.test.ts`
+- [x] **Step 1: 실패 테스트 작성** — `identity.test.ts`
   - `sign→verify 왕복이면 ok와 claims를 돌려준다`
   - `서명 한 글자를 바꾸면 reason 'signature'`
   - `다른 secret이면 'signature'`
@@ -84,10 +84,10 @@
   - `uid가 없으면 'claims'`, `email이 'not-an-email'이면 'claims'`
   - `email ' A@B.CO '는 claims.email === 'a@b.co'`
   - `decodeIdentityClaims는 서명이 틀려도 payload를 돌려주고, 형식이 깨지면 null`
-- [ ] **Step 2: 실행해 실패 확인** — `npx jest src/lib/inquiry/__tests__/identity.test.ts` → Expected: FAIL (모듈 없음)
-- [ ] **Step 3: 구현** — HMAC-SHA256(secret, payloadPart)과 `crypto.timingSafeEqual`을 쓴다. 길이가 다르면 바로 `'signature'`를 돌려준다. 실패 사유 외에는 아무것도 로그에 남기지 않는다.
-- [ ] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS
-- [ ] **Step 5: 커밋** — `✨ feat(inquiry): 로그인 고객 확인 서명 형식`
+- [x] **Step 2: 실행해 실패 확인** — `npx jest src/lib/inquiry/__tests__/identity.test.ts` → Expected: FAIL (모듈 없음)
+- [x] **Step 3: 구현** — HMAC-SHA256(secret, payloadPart)과 `crypto.timingSafeEqual`을 쓴다. 길이가 다르면 바로 `'signature'`를 돌려준다. 실패 사유 외에는 아무것도 로그에 남기지 않는다.
+- [x] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS
+- [x] **Step 5: 커밋** — `✨ feat(inquiry): 로그인 고객 확인 서명 형식`
 
 ### Task 2: 스키마 + 폼 고객 확인 키 발급 API·설정 화면
 
@@ -111,7 +111,7 @@
   - 폼 GET/목록 응답에는 `identityEnabled: boolean`과 `identityRequired`만 넣는다. 비밀키는 넣지 않는다.
 
 - [ ] **Step 1: migration** — schema를 고치고 `npx prisma migrate dev --name inquiry_in_app_identity`를 실행한다. shadow DB 오류가 나면 memory `reference_migrate_shadow_bypass` 방법을 쓴다. Expected: 새 migration 폴더, `npx prisma generate` 성공
-- [ ] **Step 2: 실패 테스트 작성** — route 테스트
+- [x] **Step 2: 실패 테스트 작성** — route 테스트
   - `POST는 secret을 한 번 돌려주고 DB에는 암호문만 있다`
   - `POST를 다시 하면 이전 secret으로 서명한 값을 verifyInquiryIdentity(loadFormIdentitySecret 값)가 'signature'로 거부한다`
   - `다른 Space 폼이면 404`
@@ -121,13 +121,13 @@
   - 폼 편집기 테스트
     - `키가 없으면 「키 발급」 버튼, 발급 후 키를 한 번 보여 주고 「다시 발급」·「키 삭제」·「로그인 확인 필수」 토글이 보인다`
     - `새로고침(재렌더) 후에는 키 원문이 보이지 않는다`
-- [ ] **Step 3: 실행해 실패 확인** — `npx jest app/api/d/inquiry/forms src/components/inquiry/__tests__/inquiry-form-editor.test.tsx` → Expected: FAIL
-- [ ] **Step 4: 구현**
+- [x] **Step 3: 실행해 실패 확인** — `npx jest app/api/d/inquiry/forms src/components/inquiry/__tests__/inquiry-form-editor.test.tsx` → Expected: FAIL
+- [x] **Step 4: 구현**
   - 설정 구역에 서버 서명 예시(Node 10줄)와 `identify` 호출 예시 코드 블록을 넣는다.
   - 예시는 `signInquiryIdentity`와 같은 형식이다: payload JSON → base64url, HMAC-SHA256 → base64url.
   - 문구: 「회원 고유 ID(uid)는 필수, 이름·이메일을 넣으면 고객이 입력하지 않아도 됩니다」
-- [ ] **Step 5: 통과 확인** — 같은 명령 → Expected: PASS
-- [ ] **Step 6: 커밋** — `✨ feat(inquiry): 문의 폼 로그인 고객 확인 키 발급`
+- [x] **Step 5: 통과 확인** — 같은 명령 → Expected: PASS
+- [x] **Step 6: 커밋** — `✨ feat(inquiry): 문의 폼 로그인 고객 확인 키 발급`
 
 ### Task 3: 접수 시 서명 검증·확인 정보 저장·파기
 
@@ -146,7 +146,7 @@
   - **[Codex 반영] 공개 접수는 `source === 'agent'`를 null로 바꿔 저장한다(예약 출처).** 에이전트 출처는 신뢰 경로만 기록한다.
   - 내부 helper `identityColumns(spaceId: string, claims: IdentityClaims, now: Date): { identityVerifiedAt: Date; customerContextEnc: string; customerContextIv: string; customerKeyHash: string }` (export — Task 8이 같은 형태로 쓴다)
 
-- [ ] **Step 1: 실패 테스트 작성** (submit.test.ts)
+- [x] **Step 1: 실패 테스트 작성** (submit.test.ts)
   - `키가 있는 폼 + 유효 서명(email·name 포함) → contact는 서명값으로 덮어쓰고(입력 'x@evil.co' 무시) identityVerifiedAt·customerKeyHash 저장, customerContext 복호화하면 {uid, account, accountId, page}`
   - `유효 서명에 email이 없으면 contact는 입력값, identityVerifiedAt은 저장`
   - `다른 폼의 키로 서명 → {ok:false, reason:'IDENTITY_INVALID'}, 행 생성 없음`
@@ -157,13 +157,13 @@
   - `키 없는 폼에 서명이 와도 무시(identityVerifiedAt null)`
   - `같은 uid 두 문의의 customerKeyHash는 같고, 다른 Space면 다르다`
   - retention.test.ts: `expire와 삭제 요청 후 customerContextEnc/Iv·customerKeyHash null, identityVerifiedAt 유지`
-- [ ] **Step 2: 실행해 실패 확인** — `npx jest src/lib/inquiry/__tests__/submit.test.ts src/lib/inquiry/__tests__/retention.test.ts` → Expected: FAIL
-- [ ] **Step 3: 구현**
+- [x] **Step 2: 실행해 실패 확인** — `npx jest src/lib/inquiry/__tests__/submit.test.ts src/lib/inquiry/__tests__/retention.test.ts` → Expected: FAIL
+- [x] **Step 3: 구현**
   - 검증은 스팸·IP 검사 전에 한 번만 한다.
   - `identityRequired`는 `checkAnswers` 다음, `assertDeckWritable` 앞에서 검사한다.
   - 서명값과 실패 사유는 로그에 남기지 않는다.
-- [ ] **Step 4: 통과 확인** — 같은 명령 + `npx jest app/api/inquiry-public` → Expected: PASS
-- [ ] **Step 5: 커밋** — `✨ feat(inquiry): 접수 시 로그인 고객 서명 검증·확인 정보 저장`
+- [x] **Step 4: 통과 확인** — 같은 명령 + `npx jest app/api/inquiry-public` → Expected: PASS
+- [x] **Step 5: 커밋** — `✨ feat(inquiry): 접수 시 로그인 고객 서명 검증·확인 정보 저장`
 
 ### Task 4: 삽입 스크립트 열기 API + 대화창 고객 확인 표시·선제 갱신
 
@@ -187,7 +187,7 @@
     - 이벤트 `{ type: 'identify'; token: string; claims: IdentityClaims }`
     - `buildSubmission`이 identity가 있으면 `identity: token`을 넣고, claims에 있는 name/email을 values 대신 쓴다.
 
-- [ ] **Step 1: 실패 테스트 작성**
+- [x] **Step 1: 실패 테스트 작성**
   - embed.test.ts
     - `api 모드는 버튼을 만들지 않고 open()에 iframe 패널을 만든다`
     - `launcher 모드 버튼 클릭·Esc·close 메시지 동작은 그대로`
@@ -205,13 +205,13 @@
     - `접수 직전 exp가 60초 안이면 identity-expired를 보내고 새 identify를 기다린 뒤 접수`
     - `[Codex 반영] 5초 안에 새 identify가 오지 않거나 서버가 409 IDENTITY_INVALID면 identity를 지우고, 이름·이메일 ask를 빈 값으로 다시 열고 동의 단계를 다시 거친 뒤 서명값 없이 접수한다(claims 값을 연락처로 보내지 않는다). 대화 본문은 유지`
     - `401 IDENTITY_REQUIRED면 identity-expired를 보내고 대화 내용 유지`
-- [ ] **Step 2: 실행해 실패 확인** — `npx jest public/inquiry src/components/inquiry/__tests__/chat-machine.test.ts src/components/inquiry/__tests__/public-inquiry-chat.test.tsx` → Expected: FAIL. jest `testMatch`가 `public/`을 안 잡으면 테스트를 `src/components/inquiry/__tests__/embed-script.test.ts`로 두고 `fs`로 스크립트를 읽어 실행한다.
-- [ ] **Step 3: 구현**
+- [x] **Step 2: 실행해 실패 확인** — `npx jest public/inquiry src/components/inquiry/__tests__/chat-machine.test.ts src/components/inquiry/__tests__/public-inquiry-chat.test.tsx` → Expected: FAIL. jest `testMatch`가 `public/`을 안 잡으면 테스트를 `src/components/inquiry/__tests__/embed-script.test.ts`로 두고 `fs`로 스크립트를 읽어 실행한다.
+- [x] **Step 3: 구현**
   - launcher의 패널 생성·배치·Esc·close 처리를 `createPanel(opts)`로 떼어 두 모드가 함께 쓴다.
   - 패널은 마운트될 때 `window.parent.postMessage({type:'workdeck-inquiry:ready'}, '*')`를 보낸다. ready에는 비밀이 없다.
   - 서명값 수신 검사: `event.source === window.parent`
-- [ ] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS
-- [ ] **Step 5: 커밋** — `✨ feat(inquiry): 삽입 스크립트 열기 API·대화창 로그인 고객 표시`
+- [x] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS
+- [x] **Step 5: 커밋** — `✨ feat(inquiry): 삽입 스크립트 열기 API·대화창 로그인 고객 표시`
 
 ### Task 5: 응대 화면 확인 배지·고객 정보·이전 문의 수 + AI 초안 컨텍스트
 
@@ -229,17 +229,17 @@
   - `previousCount`: 같은 Space·같은 `customerKeyHash`·이 대화보다 먼저 만든 대화 수. 해시가 null이면 0.
   - 목록 응답에는 `customerVia`만 넣는다.
 
-- [ ] **Step 1: 실패 테스트 작성**
+- [x] **Step 1: 실패 테스트 작성**
   - `확인된 대화는 customer.verified·복호화된 account/page·previousCount 2를 돌려준다`
   - `파기된 대화는 customer 필드가 null`
   - `상세에 「로그인 확인됨」 배지와 「계정 ○○ · 시작 화면 /path · 이전 문의 2건」 표시`
   - `agent면 「에이전트 제보」 배지`
   - `목록에 배지 표시`
   - `buildTriagePrompt는 account·page만 넣고 uid·accountId 문자열은 프롬프트에 없다`
-- [ ] **Step 2: 실행해 실패 확인** — `npx jest app/api/d/inquiry/conversations src/components/inquiry src/lib/inquiry/__tests__/ai-triage.test.ts` → Expected: FAIL
-- [ ] **Step 3: 구현** — 복호화는 서버 GET에서만 한다. 배지는 기존 연락처 표시 옆에 둔다.
-- [ ] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS
-- [ ] **Step 5: 커밋** — `✨ feat(inquiry): 응대 화면 로그인 확인·이전 문의 표시`
+- [x] **Step 2: 실행해 실패 확인** — `npx jest app/api/d/inquiry/conversations src/components/inquiry src/lib/inquiry/__tests__/ai-triage.test.ts` → Expected: FAIL
+- [x] **Step 3: 구현** — 복호화는 서버 GET에서만 한다. 배지는 기존 연락처 표시 옆에 둔다.
+- [x] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS
+- [x] **Step 5: 커밋** — `✨ feat(inquiry): 응대 화면 로그인 확인·이전 문의 표시`
 
 ### Task 6: 문의 미답변 재알림 cron
 
@@ -253,20 +253,20 @@
 - Consumes: `postInquiryChannelNote(spaceId, text)` (`src/lib/inquiry/notify.ts:46`), `assertDeckWritable`, `INQUIRY_DECK_ID`, `withCronRun` (`src/lib/cron/with-cron-run.ts:53`, 사용 예: `app/api/cron/feedback-pending-reminder/route.ts`)
 - Produces: `runInquiryPendingReminder(now: Date): Promise<{ spaces: number; posted: number; failed: number }>`
 
-- [ ] **Step 1: 실패 테스트 작성**
+- [x] **Step 1: 실패 테스트 작성**
   - `24시간 넘은 NEEDS_REPLY·DRAFT_READY만 Space별로 센다(REPLIED·RESOLVED_NO_REPLY·SPAM_SUSPECTED·23시간 건 제외)`
   - `0건 Space는 보내지 않는다`
   - `덱 비활성·쓰기 차단 Space는 건너뛴다`
   - `메시지는 「답장 대기 문의 N건 — 가장 오래된 건 접수 후 D일」과 문의 관리 주소를 담고 본문·연락처를 담지 않는다`
   - `한 Space 전송이 실패해도 다른 Space는 보내고 failed=1`
   - 성공 판정: `failed === 0`이면 true
-- [ ] **Step 2: 실행해 실패 확인** — `npx jest src/lib/inquiry/__tests__/pending-reminder.test.ts` → Expected: FAIL
-- [ ] **Step 3: 구현**
+- [x] **Step 2: 실행해 실패 확인** — `npx jest src/lib/inquiry/__tests__/pending-reminder.test.ts` → Expected: FAIL
+- [x] **Step 3: 구현**
   - 집계는 `groupBy(spaceId)` 한 번으로 한다. `_count`와 `_min createdAt`을 쓴다.
   - 문의 관리 주소는 `buildAppUrl('/d/inquiry')` 같은 기존 앱 주소 helper를 쓴다. 없으면 `getAppOrigin()`.
   - route: `withCronRun('/api/cron/inquiry-pending-reminder', () => runInquiryPendingReminder(new Date()), 'cron-secret', (d) => d.failed === 0)`
-- [ ] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS
-- [ ] **Step 5: 커밋** — `✨ feat(inquiry): 답장 대기 문의 매일 Slack 재알림`
+- [x] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS
+- [x] **Step 5: 커밋** — `✨ feat(inquiry): 답장 대기 문의 매일 Slack 재알림`
 
 ### Task 7: 워크덱 앱 「문의하기」 — 서명 API·스크립트·사이드바
 
@@ -286,7 +286,7 @@
     - 미인증이면 401
   - `openWorkdeckInquiry(): Promise<void>`: 토큰을 받아 `identify`(null이면 생략) → `open()`. 처음 한 번만 `onIdentityExpired`를 등록하고, 콜백은 토큰을 다시 받아 `identify`한다.
 
-- [ ] **Step 1: 실패 테스트 작성**
+- [x] **Step 1: 실패 테스트 작성**
   - route
     - `로그인 사용자·현재 Space로 claims {uid:user.id, email, name: user.name ?? email 앞부분, account: space.name, accountId: space.id, page}를 서명하고 exp-iat=600`
     - `page의 쿼리·해시는 잘라 내고 300자로 자른다`
@@ -298,10 +298,10 @@
     - `identity-expired 콜백이 새 토큰으로 identify`
     - `WorkdeckInquiry가 아직 없으면 q 큐에 쌓는다`
   - sidebar: `스위치 꺼짐이면 「의견 남기기」·FeedbackDialog, 켜짐+폼 ID면 「문의하기」`
-- [ ] **Step 2: 실행해 실패 확인** — `npx jest app/api/inquiry-identity src/lib/inquiry/__tests__/app-launcher.test.ts` → Expected: FAIL
-- [ ] **Step 3: 구현** — **[Codex 반영] 전환 스위치:** `NEXT_PUBLIC_APP_INQUIRY_ENABLED === '1'`이고 폼 ID env가 있을 때만 「문의하기」(문의 덱)를 렌더한다. 아니면 지금의 「의견 남기기」(`FeedbackDialog`)를 그대로 렌더한다. 그래서 `FeedbackDialog`는 제거하지 않고 분기로 남긴다(3단계에서 제거). 이 스위치가 꺼진 동안은 동작이 지금과 같다.
-- [ ] **Step 4: 통과 확인** — 같은 명령 + `npx jest src/components/layout` → Expected: PASS
-- [ ] **Step 5: 커밋** — `✨ feat: 사이드바 문의하기를 워크덱 문의 덱 대화창으로`
+- [x] **Step 2: 실행해 실패 확인** — `npx jest app/api/inquiry-identity src/lib/inquiry/__tests__/app-launcher.test.ts` → Expected: FAIL
+- [x] **Step 3: 구현** — **[Codex 반영] 전환 스위치:** `NEXT_PUBLIC_APP_INQUIRY_ENABLED === '1'`이고 폼 ID env가 있을 때만 「문의하기」(문의 덱)를 렌더한다. 아니면 지금의 「의견 남기기」(`FeedbackDialog`)를 그대로 렌더한다. 그래서 `FeedbackDialog`는 제거하지 않고 분기로 남긴다(3단계에서 제거). 이 스위치가 꺼진 동안은 동작이 지금과 같다.
+- [x] **Step 4: 통과 확인** — 같은 명령 + `npx jest src/components/layout` → Expected: PASS
+- [x] **Step 5: 커밋** — `✨ feat: 사이드바 문의하기를 워크덱 문의 덱 대화창으로`
 
 ### Task 8: 에이전트 `feedback_submit` → 워크덱 Space 문의
 
@@ -321,7 +321,7 @@
   - `source='agent'`, `ipHash='agent'`, `consentAt=now`, `identityVerifiedAt=now`
   - `customerKeyHash = inquiryHmac(`${spaceId}:agent:${requesterSpaceId}`)`
 
-- [ ] **Step 1: 실패 테스트 작성**
+- [x] **Step 1: 실패 테스트 작성**
   - `도구 호출은 워크덱 폼(env NEXT_PUBLIC_INQUIRY_FORM_ID)에 source 'agent'·requesterSpaceId·소유자 이메일 연락처·본문 첫 줄 「[에이전트 ○○ 제보]」로 문의를 만든다`
   - `24시간 10건이면 11번째는 한도 오류(InquiryConversation source='agent' & requesterSpaceId 기준)`
   - `env가 하나라도 없으면 기존 UserFeedback 경로로 저장(회귀 없음)`
@@ -329,13 +329,13 @@
   - `동시 호출 12건(Promise.all, 실DB 통합 테스트가 어렵다면 lock 호출 순서·같은 tx 사용을 mock으로 검증) → 생성 10건 이하`
   - `유형 BUG가 워크덱 Space 활성 분류 key와 같으면 category, 없으면 null`
   - `UserFeedback 행은 만들지 않는다`
-- [ ] **Step 2: 실행해 실패 확인** — `npx jest src/lib/agent/tools/__tests__/feedback-tools.test.ts src/lib/inquiry/__tests__/submit.test.ts` → Expected: FAIL
-- [ ] **Step 3: 구현**
+- [x] **Step 2: 실행해 실패 확인** — `npx jest src/lib/agent/tools/__tests__/feedback-tools.test.ts src/lib/inquiry/__tests__/submit.test.ts` → Expected: FAIL
+- [x] **Step 3: 구현**
   - 기존 advisory lock 키를 유지한다.
   - 소유자는 요청 Space의 OWNER 멤버십에서 가장 오래된 1명이다.
   - 응답 뒤 `after(() => runTriageAfterSubmit(id))`
-- [ ] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS
-- [ ] **Step 5: 커밋** — `♻️ refactor(agent): feedback_submit 을 워크덱 문의 접수로 전환`
+- [x] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS
+- [x] **Step 5: 커밋** — `♻️ refactor(agent): feedback_submit 을 워크덱 문의 접수로 전환`
 
 ### Task 9: 어드민 안내 + 개인정보처리방침
 
@@ -345,14 +345,14 @@
 - Modify: `app/(marketing)/privacy/page.tsx:22,32,39`
 - Test: 어드민 의견 목록 테스트(`src/components/admin/__tests__/feedback-*.test.tsx` 중 목록, 없으면 생성)
 
-- [ ] **Step 1: 실패 테스트 작성** — 어드민 의견 목록 테스트에 `안내 문구 「새 의견은 문의 관리(워크덱 Space)로 접수됩니다」 표시` 추가
-- [ ] **Step 2: 실행해 실패 확인** — `npx jest app/admin/feedback src/components/admin` → Expected: FAIL
-- [ ] **Step 3: 구현** — 개인정보처리방침 문구(최종안은 PR에서 에디 확인):
+- [x] **Step 1: 실패 테스트 작성** — 어드민 의견 목록 테스트에 `안내 문구 「새 의견은 문의 관리(워크덱 Space)로 접수됩니다」 표시` 추가
+- [x] **Step 2: 실행해 실패 확인** — `npx jest app/admin/feedback src/components/admin` → Expected: FAIL
+- [x] **Step 3: 구현** — 개인정보처리방침 문구(최종안은 PR에서 에디 확인):
   - 22행 → `- 문의하기 이용 시: 이름, 이메일, 문의 내용, 이용 중인 작업 공간 정보, 문의를 시작한 화면 주소, 브라우저 정보`
   - 32행 → `- 문의하기: 문의 응대 및 서비스 개선`
   - 39행 → `- 문의하기 정보: 문의 원문은 처리 후 보관 기간(기본 12개월)이 지나면 파기합니다. 이전에 접수된 의견 남기기 정보는 처리가 끝난 뒤 정리하며, 첨부 이미지는 처리 완료 후 30일, 보류 후 90일이 지나면 파기합니다.`
-- [ ] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS. 관련 전체: `npx jest src/lib/inquiry src/components/inquiry app/api/d/inquiry app/api/inquiry-public src/lib/agent src/lib/feedback app/api/feedback app/api/inquiry-identity` → Expected: PASS. `NODE_OPTIONS=--max-old-space-size=12000 npx tsc --noEmit`에서 변경 파일 오류 0
-- [ ] **Step 5: 커밋** — `📝 docs: 처리방침 문구 문의 기준·어드민 의견 이전 안내`
+- [x] **Step 4: 통과 확인** — 같은 명령 → Expected: PASS. 관련 전체: `npx jest src/lib/inquiry src/components/inquiry app/api/d/inquiry app/api/inquiry-public src/lib/agent src/lib/feedback app/api/feedback app/api/inquiry-identity` → Expected: PASS. `NODE_OPTIONS=--max-old-space-size=12000 npx tsc --noEmit`에서 변경 파일 오류 0
+- [x] **Step 5: 커밋** — `📝 docs: 처리방침 문구 문의 기준·어드민 의견 이전 안내`
 
 ## 배포·운영 (구현 PR 머지 후, 코드 아님) — [Codex 반영] 새 경로 확인 뒤 전환
 
@@ -389,3 +389,10 @@
 | [high] 에이전트 신뢰 경로 대상 Space 미고정 | `WORKDECK_INQUIRY_SPACE_ID`와 폼 소속 대조, 불일치 거부(Task 8) |
 | [high] 새 경로 준비 전 기존 경로 410 차단 | 410 제거(3단계로), 앱·에이전트 전환 스위치 + 켜기 전 확인 절차·즉시 롤백(Task 7·8·9, 배포) |
 | [medium] 에이전트 한도·생성 트랜잭션 분리 | `submitTrustedInquiry(tx, …)`로 lock·건수·생성 한 트랜잭션(Task 8) |
+
+## 2026-12-13 인계 재개 검증
+
+- 9개 계획 작업과 최종 계정 전환·동의·필수 설정 경계 보완을 구현했다. 개발 migration 실행은 아직 남아 있으며 Task 2 Step 1을 완료로 표시하지 않았다.
+- 최종 관련 Jest 143 suites / 2,107 tests PASS, 전체 ESLint 0 errors / 79 warnings. Production build와 build 후 typecheck도 exit 0으로 통과했다(무효 placeholder 환경, 실 DB 검증 아님).
+- 상세 결과와 미실시 범위·전환 조건: `docs/decks/inquiry/guides/2026-12-13-in-app-identity-validation.md`.
+- credentials 조회·변경, 실 DB 적용, 운영 메일·Slack 전송, 원격 push·PR·배포는 수행하지 않았다.
