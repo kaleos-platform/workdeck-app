@@ -43,7 +43,7 @@ function NavigationPanel(props: Props) {
           side="left"
           className="w-72 max-w-[85vw] gap-0 border-0 bg-slate-900 p-0 [&>button:last-child]:text-white"
           onClickCapture={(event) => {
-            if ((event.target as HTMLElement).closest('a[href]')) setOpen(false)
+            if ((event.target as HTMLElement).closest('a[href], [data-close-nav]')) setOpen(false)
           }}
         >
           <SheetTitle className="sr-only">메뉴</SheetTitle>

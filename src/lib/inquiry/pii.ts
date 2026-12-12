@@ -63,3 +63,34 @@ export function decryptInquiryContact(row: {
     phone: dec(row.contactPhoneEnc, row.contactPhoneIv),
   }
 }
+
+/** 고객 문맥은 서버에서만 복호화하고 허용된 문자열 필드만 복원한다. */
+export function decryptInquiryCustomerContext(row: {
+  rawPurgedAt?: Date | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+}): {
+  account: string | null
+  accountId: string | null
+  uid: string | null
+  page: string | null
+} | null {
+  if (row.rawPurgedAt || !row.customerContextEnc || !row.customerContextIv) return null
+  let context: unknown
+  try {
+    context = JSON.parse(decryptPii(row.customerContextEnc, row.customerContextIv))
+  } catch (error) {
+    // 값은 남기지 않고 오류 종류만 기록한다.
+    console.error('inquiry customer context decrypt failed', (error as Error)?.name)
+    return null
+  }
+  if (!context || typeof context !== 'object' || Array.isArray(context)) return null
+  const values = context as Record<string, unknown>
+  const field = (key: string) => (typeof values[key] === 'string' ? (values[key] as string) : null)
+  return {
+    account: field('account'),
+    accountId: field('accountId'),
+    uid: field('uid'),
+    page: field('page'),
+  }
+}

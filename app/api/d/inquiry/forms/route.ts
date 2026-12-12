@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
+import { toAdminFormView } from '@/lib/inquiry/identity'
 import { kstDay } from '@/lib/inquiry/chat-stats'
 import { createInquiryFormSchema, DEFAULT_INQUIRY_FIELDS } from '@/lib/validations/inquiry'
 
@@ -43,7 +44,7 @@ export async function GET() {
       const s = chatByForm.get(f.id)
       const chatOn = (f.fields as { chat?: { enabled?: boolean } } | null)?.chat?.enabled === true
       return {
-        ...f,
+        ...toAdminFormView(f),
         recent30: recentByForm.get(f.id) ?? 0,
         chat30:
           chatOn && s
@@ -93,5 +94,5 @@ export async function POST(req: NextRequest) {
       fields: parsed.data.fields ?? DEFAULT_INQUIRY_FIELDS,
     },
   })
-  return NextResponse.json({ form }, { status: 201 })
+  return NextResponse.json({ form: toAdminFormView(form) }, { status: 201 })
 }

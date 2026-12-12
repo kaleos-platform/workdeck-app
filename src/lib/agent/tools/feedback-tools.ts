@@ -3,6 +3,8 @@ import { after } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { DAY_MS, FEEDBACK_TYPES, feedbackInputSchema } from '@/lib/feedback/policy'
 import { notifyFeedbackSlack } from '@/lib/feedback/notify'
+import { submitTrustedInquiry } from '@/lib/inquiry/submit'
+import { runTriageAfterSubmit } from '@/lib/inquiry/ai-triage'
 import { ToolUserError } from './errors'
 import type { ToolDefinition } from './types'
 
@@ -10,7 +12,7 @@ const DAILY_LIMIT = 10
 const NO_REAL_DATA = '실제 주문번호·고객 정보·매출 수치는 쓰지 마세요.'
 
 /**
- * Workdeck 제품 의견 접수 — UserFeedback 에 저장하고 기존 Slack 알림을 탄다.
+ * Workdeck 제품 의견 접수 — 문의 대상 설정이 있으면 문의로, 없으면 기존 UserFeedback으로 저장한다.
  * Workdeck 안에서 끝나는 쓰기라 승인 큐를 거치지 않는다(sc_request_post 와 같은 예외).
  * 요청자는 어디에도 기록하지 않는다(ignoreRequester) — 호출자가 넣는 Slack ID 는 위조 가능하다.
  */
@@ -50,6 +52,54 @@ export const feedbackSubmitTool: ToolDefinition = {
     const agentLabel = agent.name.trim() || '에이전트'
     // 저장 전에 읽는다 — 커밋 뒤 조회가 실패하면 저장됐는데 오류로 보여 재시도·중복 접수가 난다.
     const space = await prisma.space.findUnique({ where: { id: spaceId }, select: { name: true } })
+
+    const targetSpaceId = process.env.WORKDECK_INQUIRY_SPACE_ID
+    const formUuid = process.env.NEXT_PUBLIC_INQUIRY_FORM_ID
+    if (targetSpaceId && formUuid) {
+      const owner = await prisma.spaceMember.findFirst({
+        where: { spaceId, role: 'OWNER' },
+        orderBy: { createdAt: 'asc' },
+        select: { user: { select: { name: true, email: true } } },
+      })
+      if (!owner) throw new ToolUserError('작업 공간 소유자를 찾을 수 없습니다')
+      const result = await prisma.$transaction(
+        async (tx) => {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('feedback:' || ${spaceId}))`
+          const now = new Date()
+          const used = await tx.inquiryConversation.count({
+            where: {
+              source: 'agent',
+              requesterSpaceId: spaceId,
+              createdAt: { gt: new Date(now.getTime() - DAY_MS) },
+            },
+          })
+          if (used >= DAILY_LIMIT) {
+            throw new ToolUserError(
+              `의견 접수는 작업 공간당 최근 24시간 동안 ${DAILY_LIMIT}건까지입니다. 나중에 다시 시도해 주세요`
+            )
+          }
+          return submitTrustedInquiry(tx, {
+            formUuid,
+            expectedSpaceId: targetSpaceId,
+            name: owner.user.name?.trim() || owner.user.email.split('@')[0],
+            email: owner.user.email,
+            body: `[에이전트 ${agentLabel} 제보]\n${pagePath ? `화면: ${pagePath}\n` : ''}${body}`,
+            category: type,
+            context: { account: space?.name ?? spaceId, accountId: spaceId },
+            requesterSpaceId: spaceId,
+            now,
+          })
+        },
+        { maxWait: 10_000, timeout: 10_000 }
+      )
+      if (!result.ok) {
+        throw new ToolUserError(
+          result.reason === 'INVALID' ? result.message : `문의 접수 실패: ${result.reason}`
+        )
+      }
+      after(() => runTriageAfterSubmit(result.conversationId))
+      return { id: result.conversationId, status: 'NEW' as const }
+    }
 
     // READ COMMITTED 기본 격리: Space 단위 advisory lock 으로 직렬화한 뒤 집계 → 저장(성공 건만 센다).
     const fb = await prisma.$transaction(

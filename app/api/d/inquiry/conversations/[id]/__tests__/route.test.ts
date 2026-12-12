@@ -1,16 +1,21 @@
 /** @jest-environment node */
 import { NextRequest } from 'next/server'
 import { GET } from '../route'
+const decryptCustomer = jest.fn()
+jest.mock('@/lib/del/encryption', () => ({
+  decryptPii: (...a: unknown[]) => decryptCustomer(...a),
+}))
 
 jest.mock('@/lib/api-helpers', () => ({
   ...jest.requireActual('@/lib/api-helpers'),
   resolveDeckContext: async () => ({ user: { id: 'u1' }, space: { id: 's1' }, role: 'MEMBER' }),
 }))
 jest.mock('@/lib/inquiry/pii', () => ({
+  ...jest.requireActual('@/lib/inquiry/pii'),
   decryptInquiryContact: () => ({ name: '홍', email: 'kim@gmail.com', phone: null }),
 }))
 const p = {
-  inquiryConversation: { findFirst: jest.fn(), findMany: jest.fn() },
+  inquiryConversation: { findFirst: jest.fn(), findMany: jest.fn(), count: jest.fn() },
   inquirySettings: { findUnique: jest.fn() },
   inquiryBrandSetting: { findMany: jest.fn() },
   agentPendingAction: { findUnique: jest.fn() },
@@ -241,4 +246,80 @@ it('상세 GET — 보낸 답장 메시지에 워크덱 발송 전달 상태(del
   )
   expect(body.conversation.messages[0].delivery).toEqual({ status: 'BOUNCED' })
   expect(body.conversation.messages[1].delivery).toBeUndefined()
+})
+
+describe('상세 GET 고객 문맥', () => {
+  const createdAt = new Date('2026-12-10T00:00:00Z')
+  const getCustomer = async (extra: Record<string, unknown> = {}, decryptImpl?: () => string) => {
+    p.inquiryConversation.findFirst.mockResolvedValue({
+      id: 'c1',
+      brandId: null,
+      contactEmailHash: null,
+      messages: [],
+      createdAt,
+      customerContextEnc: 'cipher',
+      customerContextIv: 'iv',
+      identityVerifiedAt: createdAt,
+      customerKeyHash: 'customer-hash',
+      requesterSpaceId: null,
+      rawPurgedAt: null,
+      ...extra,
+    })
+    p.inquiryConversation.count.mockResolvedValue(2)
+    p.inquirySettings.findUnique.mockResolvedValue(null)
+    p.inquiryBrandSetting.findMany.mockResolvedValue([])
+    if (decryptImpl) decryptCustomer.mockImplementation(decryptImpl)
+    else
+      decryptCustomer.mockReturnValue(
+        JSON.stringify({ account: '고객사', accountId: 'a1', uid: 'u1', page: '/orders' })
+      )
+    const res = await GET(new NextRequest('http://localhost/x'), {
+      params: Promise.resolve({ id: 'c1' }),
+    })
+    if (!res) throw new Error('문의 상세 응답이 없습니다')
+    return res.json()
+  }
+  it('확인된 고객 필드를 복호화하고 같은 Space·고객의 이전 문의 수만 센다', async () => {
+    const body = await getCustomer()
+    expect(body.customer).toEqual({
+      verified: true,
+      via: 'signed',
+      account: '고객사',
+      accountId: 'a1',
+      uid: 'u1',
+      page: '/orders',
+      previousCount: 2,
+    })
+    expect(p.inquiryConversation.count).toHaveBeenCalledWith({
+      where: { spaceId: 's1', customerKeyHash: 'customer-hash', createdAt: { lt: createdAt } },
+    })
+    expect(JSON.stringify(body)).not.toMatch(/customer-hash|cipher|requesterSpaceId/)
+  })
+  it('신뢰 경로 requesterSpaceId만 agent 배지로 판단한다', async () => {
+    expect((await getCustomer({ requesterSpaceId: 'requester' })).customer.via).toBe('agent')
+    expect(
+      (await getCustomer({ source: 'agent', identityVerifiedAt: null })).customer.via
+    ).toBeNull()
+  })
+  it('고객 해시가 없으면 이전 문의 수는 0', async () => {
+    expect((await getCustomer({ customerKeyHash: null })).customer.previousCount).toBe(0)
+  })
+  it.each([
+    [
+      '복호화 실패',
+      () => {
+        throw new Error('bad decrypt')
+      },
+    ],
+    ['JSON 파싱 실패', () => 'not-json{'],
+  ])('고객 문맥 %s여도 상세는 200이고 customer는 null', async (_name, impl) => {
+    const res = await getCustomer({}, impl as () => string)
+    expect(res.customer).toBeNull()
+  })
+  it.each([{ rawPurgedAt: createdAt }, { customerContextEnc: null, customerContextIv: null }])(
+    '파기된 고객 문맥은 null: %j',
+    async (extra) => {
+      expect((await getCustomer(extra)).customer).toBeNull()
+    }
+  )
 })

@@ -61,6 +61,10 @@ const row = (over = {}) => ({
   createdAt: monthsAgo(13),
   lastHandledAt: null,
   rawPurgedAt: null,
+  identityVerifiedAt: monthsAgo(13),
+  customerContextEnc: 'encrypted-context',
+  customerContextIv: 'context-iv',
+  customerKeyHash: 'customer-key-hash',
   slackChannelId: 'C1',
   slackMessageTs: '1.1',
   ...over,
@@ -155,6 +159,9 @@ describe('purgeConversation — 조건부 파기', () => {
       contactPhoneEnc: null,
       contactPhoneIv: null,
       contactEmailHash: null,
+      customerContextEnc: null,
+      customerContextIv: null,
+      customerKeyHash: null,
       summary: null,
       spamReason: null,
       resolvedNote: null,
@@ -164,6 +171,13 @@ describe('purgeConversation — 조건부 파기', () => {
       sendLockActionId: null,
       ipHash: 'purged',
       rawPurgedAt: NOW,
+    })
+    // 확인 시각만 분석 기록으로 남기고 고객 문맥·식별 해시는 만료한다.
+    expect({ ...row(), ...data }).toMatchObject({
+      identityVerifiedAt: monthsAgo(13),
+      customerContextEnc: null,
+      customerContextIv: null,
+      customerKeyHash: null,
     })
     expect(p.inquiryMessage.deleteMany).toHaveBeenCalledWith({ where: { conversationId: 'c1' } })
     expect(p.agentPendingAction.updateMany).toHaveBeenCalledWith({
@@ -204,7 +218,7 @@ describe('purgeConversation — 조건부 파기', () => {
     })
   })
 
-  test('삭제 모드는 행을 지우고(cascade) action 도 정리, 파기 update 는 없음', async () => {
+  test('수동 삭제는 고객 문맥·해시가 담긴 행 전체와 메시지(cascade)를 제거한다', async () => {
     const r = await purgeConversation('c1', 'manual', { spaceId: 's1', now: NOW })
     expect(r.ok).toBe(true)
     expect(p.inquiryConversation.delete).toHaveBeenCalledWith({ where: { id: 'c1' } })

@@ -55,6 +55,11 @@ export type InquiryConversationMinAggregateOutputType = {
   contactPhoneEnc: string | null
   contactPhoneIv: string | null
   contactEmailHash: string | null
+  identityVerifiedAt: Date | null
+  customerContextEnc: string | null
+  customerContextIv: string | null
+  requesterSpaceId: string | null
+  customerKeyHash: string | null
   ipHash: string | null
   userAgent: string | null
   spamReason: string | null
@@ -95,6 +100,11 @@ export type InquiryConversationMaxAggregateOutputType = {
   contactPhoneEnc: string | null
   contactPhoneIv: string | null
   contactEmailHash: string | null
+  identityVerifiedAt: Date | null
+  customerContextEnc: string | null
+  customerContextIv: string | null
+  requesterSpaceId: string | null
+  customerKeyHash: string | null
   ipHash: string | null
   userAgent: string | null
   spamReason: string | null
@@ -135,6 +145,11 @@ export type InquiryConversationCountAggregateOutputType = {
   contactPhoneEnc: number
   contactPhoneIv: number
   contactEmailHash: number
+  identityVerifiedAt: number
+  customerContextEnc: number
+  customerContextIv: number
+  requesterSpaceId: number
+  customerKeyHash: number
   ipHash: number
   userAgent: number
   spamReason: number
@@ -190,6 +205,11 @@ export type InquiryConversationMinAggregateInputType = {
   contactPhoneEnc?: true
   contactPhoneIv?: true
   contactEmailHash?: true
+  identityVerifiedAt?: true
+  customerContextEnc?: true
+  customerContextIv?: true
+  requesterSpaceId?: true
+  customerKeyHash?: true
   ipHash?: true
   userAgent?: true
   spamReason?: true
@@ -230,6 +250,11 @@ export type InquiryConversationMaxAggregateInputType = {
   contactPhoneEnc?: true
   contactPhoneIv?: true
   contactEmailHash?: true
+  identityVerifiedAt?: true
+  customerContextEnc?: true
+  customerContextIv?: true
+  requesterSpaceId?: true
+  customerKeyHash?: true
   ipHash?: true
   userAgent?: true
   spamReason?: true
@@ -270,6 +295,11 @@ export type InquiryConversationCountAggregateInputType = {
   contactPhoneEnc?: true
   contactPhoneIv?: true
   contactEmailHash?: true
+  identityVerifiedAt?: true
+  customerContextEnc?: true
+  customerContextIv?: true
+  requesterSpaceId?: true
+  customerKeyHash?: true
   ipHash?: true
   userAgent?: true
   spamReason?: true
@@ -398,6 +428,11 @@ export type InquiryConversationGroupByOutputType = {
   contactPhoneEnc: string | null
   contactPhoneIv: string | null
   contactEmailHash: string | null
+  identityVerifiedAt: Date | null
+  customerContextEnc: string | null
+  customerContextIv: string | null
+  requesterSpaceId: string | null
+  customerKeyHash: string | null
   ipHash: string
   userAgent: string | null
   spamReason: string | null
@@ -462,6 +497,11 @@ export type InquiryConversationWhereInput = {
   contactPhoneEnc?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   contactPhoneIv?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   contactEmailHash?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  identityVerifiedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  customerContextEnc?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  customerContextIv?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  requesterSpaceId?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  customerKeyHash?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   ipHash?: Prisma.StringFilter<"InquiryConversation"> | string
   userAgent?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   spamReason?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -508,6 +548,11 @@ export type InquiryConversationOrderByWithRelationInput = {
   contactPhoneEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   contactPhoneIv?: Prisma.SortOrderInput | Prisma.SortOrder
   contactEmailHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  identityVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerContextEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerContextIv?: Prisma.SortOrderInput | Prisma.SortOrder
+  requesterSpaceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerKeyHash?: Prisma.SortOrderInput | Prisma.SortOrder
   ipHash?: Prisma.SortOrder
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
   spamReason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -557,6 +602,11 @@ export type InquiryConversationWhereUniqueInput = Prisma.AtLeast<{
   contactPhoneEnc?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   contactPhoneIv?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   contactEmailHash?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  identityVerifiedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  customerContextEnc?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  customerContextIv?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  requesterSpaceId?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  customerKeyHash?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   ipHash?: Prisma.StringFilter<"InquiryConversation"> | string
   userAgent?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   spamReason?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -603,6 +653,11 @@ export type InquiryConversationOrderByWithAggregationInput = {
   contactPhoneEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   contactPhoneIv?: Prisma.SortOrderInput | Prisma.SortOrder
   contactEmailHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  identityVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerContextEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerContextIv?: Prisma.SortOrderInput | Prisma.SortOrder
+  requesterSpaceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerKeyHash?: Prisma.SortOrderInput | Prisma.SortOrder
   ipHash?: Prisma.SortOrder
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
   spamReason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -652,6 +707,11 @@ export type InquiryConversationScalarWhereWithAggregatesInput = {
   contactPhoneEnc?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
   contactPhoneIv?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
   contactEmailHash?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
+  identityVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
+  customerContextEnc?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
+  customerContextIv?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
+  requesterSpaceId?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
+  customerKeyHash?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
   ipHash?: Prisma.StringWithAggregatesFilter<"InquiryConversation"> | string
   userAgent?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
   spamReason?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
@@ -690,6 +750,11 @@ export type InquiryConversationCreateInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -736,6 +801,11 @@ export type InquiryConversationUncheckedCreateInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -776,6 +846,11 @@ export type InquiryConversationUpdateInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -822,6 +897,11 @@ export type InquiryConversationUncheckedUpdateInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -865,6 +945,11 @@ export type InquiryConversationCreateManyInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -903,6 +988,11 @@ export type InquiryConversationUpdateManyMutationInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -944,6 +1034,11 @@ export type InquiryConversationUncheckedUpdateManyInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -995,6 +1090,11 @@ export type InquiryConversationCountOrderByAggregateInput = {
   contactPhoneEnc?: Prisma.SortOrder
   contactPhoneIv?: Prisma.SortOrder
   contactEmailHash?: Prisma.SortOrder
+  identityVerifiedAt?: Prisma.SortOrder
+  customerContextEnc?: Prisma.SortOrder
+  customerContextIv?: Prisma.SortOrder
+  requesterSpaceId?: Prisma.SortOrder
+  customerKeyHash?: Prisma.SortOrder
   ipHash?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
   spamReason?: Prisma.SortOrder
@@ -1042,6 +1142,11 @@ export type InquiryConversationMaxOrderByAggregateInput = {
   contactPhoneEnc?: Prisma.SortOrder
   contactPhoneIv?: Prisma.SortOrder
   contactEmailHash?: Prisma.SortOrder
+  identityVerifiedAt?: Prisma.SortOrder
+  customerContextEnc?: Prisma.SortOrder
+  customerContextIv?: Prisma.SortOrder
+  requesterSpaceId?: Prisma.SortOrder
+  customerKeyHash?: Prisma.SortOrder
   ipHash?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
   spamReason?: Prisma.SortOrder
@@ -1082,6 +1187,11 @@ export type InquiryConversationMinOrderByAggregateInput = {
   contactPhoneEnc?: Prisma.SortOrder
   contactPhoneIv?: Prisma.SortOrder
   contactEmailHash?: Prisma.SortOrder
+  identityVerifiedAt?: Prisma.SortOrder
+  customerContextEnc?: Prisma.SortOrder
+  customerContextIv?: Prisma.SortOrder
+  requesterSpaceId?: Prisma.SortOrder
+  customerKeyHash?: Prisma.SortOrder
   ipHash?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
   spamReason?: Prisma.SortOrder
@@ -1303,6 +1413,11 @@ export type InquiryConversationCreateWithoutSpaceInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -1347,6 +1462,11 @@ export type InquiryConversationUncheckedCreateWithoutSpaceInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -1419,6 +1539,11 @@ export type InquiryConversationScalarWhereInput = {
   contactPhoneEnc?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   contactPhoneIv?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   contactEmailHash?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  identityVerifiedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  customerContextEnc?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  customerContextIv?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  requesterSpaceId?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  customerKeyHash?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   ipHash?: Prisma.StringFilter<"InquiryConversation"> | string
   userAgent?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   spamReason?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -1457,6 +1582,11 @@ export type InquiryConversationCreateWithoutBrandInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -1501,6 +1631,11 @@ export type InquiryConversationUncheckedCreateWithoutBrandInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -1567,6 +1702,11 @@ export type InquiryConversationCreateWithoutFormInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -1611,6 +1751,11 @@ export type InquiryConversationUncheckedCreateWithoutFormInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -1677,6 +1822,11 @@ export type InquiryConversationCreateWithoutKnowledgeItemsInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -1722,6 +1872,11 @@ export type InquiryConversationUncheckedCreateWithoutKnowledgeItemsInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -1777,6 +1932,11 @@ export type InquiryConversationUpdateWithoutKnowledgeItemsInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1822,6 +1982,11 @@ export type InquiryConversationUncheckedUpdateWithoutKnowledgeItemsInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1861,6 +2026,11 @@ export type InquiryConversationCreateWithoutMessagesInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -1906,6 +2076,11 @@ export type InquiryConversationUncheckedCreateWithoutMessagesInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -1961,6 +2136,11 @@ export type InquiryConversationUpdateWithoutMessagesInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2006,6 +2186,11 @@ export type InquiryConversationUncheckedUpdateWithoutMessagesInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2047,6 +2232,11 @@ export type InquiryConversationCreateManySpaceInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -2085,6 +2275,11 @@ export type InquiryConversationUpdateWithoutSpaceInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2129,6 +2324,11 @@ export type InquiryConversationUncheckedUpdateWithoutSpaceInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2171,6 +2371,11 @@ export type InquiryConversationUncheckedUpdateManyWithoutSpaceInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2211,6 +2416,11 @@ export type InquiryConversationCreateManyBrandInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -2249,6 +2459,11 @@ export type InquiryConversationUpdateWithoutBrandInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2293,6 +2508,11 @@ export type InquiryConversationUncheckedUpdateWithoutBrandInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2335,6 +2555,11 @@ export type InquiryConversationUncheckedUpdateManyWithoutBrandInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2375,6 +2600,11 @@ export type InquiryConversationCreateManyFormInput = {
   contactPhoneEnc?: string | null
   contactPhoneIv?: string | null
   contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
   ipHash: string
   userAgent?: string | null
   spamReason?: string | null
@@ -2413,6 +2643,11 @@ export type InquiryConversationUpdateWithoutFormInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2457,6 +2692,11 @@ export type InquiryConversationUncheckedUpdateWithoutFormInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2499,6 +2739,11 @@ export type InquiryConversationUncheckedUpdateManyWithoutFormInput = {
   contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipHash?: Prisma.StringFieldUpdateOperationsInput | string
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2580,6 +2825,11 @@ export type InquiryConversationSelect<ExtArgs extends runtime.Types.Extensions.I
   contactPhoneEnc?: boolean
   contactPhoneIv?: boolean
   contactEmailHash?: boolean
+  identityVerifiedAt?: boolean
+  customerContextEnc?: boolean
+  customerContextIv?: boolean
+  requesterSpaceId?: boolean
+  customerKeyHash?: boolean
   ipHash?: boolean
   userAgent?: boolean
   spamReason?: boolean
@@ -2627,6 +2877,11 @@ export type InquiryConversationSelectCreateManyAndReturn<ExtArgs extends runtime
   contactPhoneEnc?: boolean
   contactPhoneIv?: boolean
   contactEmailHash?: boolean
+  identityVerifiedAt?: boolean
+  customerContextEnc?: boolean
+  customerContextIv?: boolean
+  requesterSpaceId?: boolean
+  customerKeyHash?: boolean
   ipHash?: boolean
   userAgent?: boolean
   spamReason?: boolean
@@ -2671,6 +2926,11 @@ export type InquiryConversationSelectUpdateManyAndReturn<ExtArgs extends runtime
   contactPhoneEnc?: boolean
   contactPhoneIv?: boolean
   contactEmailHash?: boolean
+  identityVerifiedAt?: boolean
+  customerContextEnc?: boolean
+  customerContextIv?: boolean
+  requesterSpaceId?: boolean
+  customerKeyHash?: boolean
   ipHash?: boolean
   userAgent?: boolean
   spamReason?: boolean
@@ -2715,6 +2975,11 @@ export type InquiryConversationSelectScalar = {
   contactPhoneEnc?: boolean
   contactPhoneIv?: boolean
   contactEmailHash?: boolean
+  identityVerifiedAt?: boolean
+  customerContextEnc?: boolean
+  customerContextIv?: boolean
+  requesterSpaceId?: boolean
+  customerKeyHash?: boolean
   ipHash?: boolean
   userAgent?: boolean
   spamReason?: boolean
@@ -2739,7 +3004,7 @@ export type InquiryConversationSelectScalar = {
   repliedAt?: boolean
 }
 
-export type InquiryConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "brandId" | "source" | "status" | "resolvedNote" | "category" | "summary" | "contactNameEnc" | "contactNameIv" | "contactEmailEnc" | "contactEmailIv" | "contactPhoneEnc" | "contactPhoneIv" | "contactEmailHash" | "ipHash" | "userAgent" | "spamReason" | "consentAt" | "lastHandledAt" | "rawPurgedAt" | "knowledgeGapAt" | "knowledgeGapHandledAt" | "insights" | "slackChannelId" | "slackMessageTs" | "notifyAttempts" | "notifiedAt" | "triageState" | "triageAttempts" | "triageClaimedAt" | "replyCycle" | "sendState" | "sendLockActionId" | "sendAttemptAt" | "createdAt" | "repliedAt", ExtArgs["result"]["inquiryConversation"]>
+export type InquiryConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "brandId" | "source" | "status" | "resolvedNote" | "category" | "summary" | "contactNameEnc" | "contactNameIv" | "contactEmailEnc" | "contactEmailIv" | "contactPhoneEnc" | "contactPhoneIv" | "contactEmailHash" | "identityVerifiedAt" | "customerContextEnc" | "customerContextIv" | "requesterSpaceId" | "customerKeyHash" | "ipHash" | "userAgent" | "spamReason" | "consentAt" | "lastHandledAt" | "rawPurgedAt" | "knowledgeGapAt" | "knowledgeGapHandledAt" | "insights" | "slackChannelId" | "slackMessageTs" | "notifyAttempts" | "notifiedAt" | "triageState" | "triageAttempts" | "triageClaimedAt" | "replyCycle" | "sendState" | "sendLockActionId" | "sendAttemptAt" | "createdAt" | "repliedAt", ExtArgs["result"]["inquiryConversation"]>
 export type InquiryConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
@@ -2785,6 +3050,11 @@ export type $InquiryConversationPayload<ExtArgs extends runtime.Types.Extensions
     contactPhoneEnc: string | null
     contactPhoneIv: string | null
     contactEmailHash: string | null
+    identityVerifiedAt: Date | null
+    customerContextEnc: string | null
+    customerContextIv: string | null
+    requesterSpaceId: string | null
+    customerKeyHash: string | null
     ipHash: string
     userAgent: string | null
     spamReason: string | null
@@ -3251,6 +3521,11 @@ export interface InquiryConversationFieldRefs {
   readonly contactPhoneEnc: Prisma.FieldRef<"InquiryConversation", 'String'>
   readonly contactPhoneIv: Prisma.FieldRef<"InquiryConversation", 'String'>
   readonly contactEmailHash: Prisma.FieldRef<"InquiryConversation", 'String'>
+  readonly identityVerifiedAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
+  readonly customerContextEnc: Prisma.FieldRef<"InquiryConversation", 'String'>
+  readonly customerContextIv: Prisma.FieldRef<"InquiryConversation", 'String'>
+  readonly requesterSpaceId: Prisma.FieldRef<"InquiryConversation", 'String'>
+  readonly customerKeyHash: Prisma.FieldRef<"InquiryConversation", 'String'>
   readonly ipHash: Prisma.FieldRef<"InquiryConversation", 'String'>
   readonly userAgent: Prisma.FieldRef<"InquiryConversation", 'String'>
   readonly spamReason: Prisma.FieldRef<"InquiryConversation", 'String'>

@@ -97,6 +97,7 @@ export const publicInquirySubmissionSchema = z.object({
   phone: z.string().trim().max(50).optional(),
   company: z.string().trim().max(100).optional(),
   consent: z.literal(true),
+  identity: z.string().max(2048).optional(),
   // 추가 질문 답: 질문 id → 값(검증은 폼 설정과 대조해 submit 에서)
   answers: z
     .record(z.string().max(32), z.union([z.string().max(500), z.number(), z.boolean()]))
