@@ -1,5 +1,7 @@
 /** 로그인 고객 확인 서명값 — 서버 전용(node crypto). 형식: base64url(JSON).base64url(HMAC-SHA256). */
 import crypto from 'node:crypto'
+import { decryptField } from '@/lib/crypto/field-crypto'
+import { prisma } from '@/lib/prisma'
 import {
   IDENTITY_MAX_LIFETIME_SEC,
   IDENTITY_SKEW_SEC,
@@ -52,4 +54,26 @@ export function verifyInquiryIdentity(
   if (claims.exp + IDENTITY_SKEW_SEC < nowSec) return { ok: false, reason: 'expired' }
   if (claims.iat - IDENTITY_SKEW_SEC > nowSec) return { ok: false, reason: 'not_yet_valid' }
   return { ok: true, claims }
+}
+
+/** 폼의 서명 키(복호화). 키가 없거나 풀 수 없으면 null — 확인되지 않은 문의로 취급한다. */
+export async function loadFormIdentitySecret(formId: string): Promise<string | null> {
+  const row = await prisma.inquiryForm.findUnique({
+    where: { id: formId },
+    select: { identitySecretEnc: true, identitySecretIv: true },
+  })
+  if (!row?.identitySecretEnc || !row.identitySecretIv) return null
+  try {
+    return decryptField('space-secret', row.identitySecretEnc, row.identitySecretIv)
+  } catch {
+    return null
+  }
+}
+
+/** 관리 화면용 폼 응답 — 암호문 칸을 빼고 identityEnabled 만 남긴다. */
+export function toAdminFormView<
+  T extends { identitySecretEnc: string | null; identitySecretIv: string | null },
+>(form: T) {
+  const { identitySecretEnc, identitySecretIv, ...rest } = form
+  return { ...rest, identityEnabled: !!identitySecretEnc && !!identitySecretIv }
 }

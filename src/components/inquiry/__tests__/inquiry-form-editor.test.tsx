@@ -350,3 +350,51 @@ it.each(['서로 다른 폼 안내', '가'.repeat(301)])(
     expect(saved().fields.chat.greeting).toBe('대화 안내')
   }
 )
+
+describe('로그인 고객 확인', () => {
+  const idForm = (enabled: boolean, required = false) => ({
+    uuid: 'u1',
+    name: '폼',
+    brandId: null,
+    isActive: true,
+    fields: undefined,
+    identityEnabled: enabled,
+    identityRequired: required,
+  })
+  function mockIdentity(enabled: boolean) {
+    fetchMock.mockReset()
+    global.fetch = fetchMock as unknown as typeof fetch
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url === '/api/d/inquiry/brands') return json({ brands: [] })
+      if (url === '/api/d/inquiry/settings') return json({ categories: [] })
+      if (url === '/api/d/inquiry/forms/f1/identity-key' && init?.method === 'POST')
+        return json({ secret: 'SECRET-ONCE' })
+      if (url === '/api/d/inquiry/forms/f1/identity-key') return json({ success: true })
+      return json({ form: idForm(enabled) })
+    })
+  }
+
+  it('키가 없으면 「키 발급」, 발급 후 키를 한 번 보여 주고 관리 버튼이 나온다', async () => {
+    mockIdentity(false)
+    await act(async () => {
+      render(<InquiryFormEditor formId="f1" canAdmin />)
+    })
+    const issue = await screen.findByRole('button', { name: '키 발급' })
+    expect(screen.queryByRole('button', { name: '다시 발급' })).toBeNull()
+    fireEvent.click(issue)
+    expect(await screen.findByText('SECRET-ONCE')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '다시 발급' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '키 삭제' })).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: '로그인 확인 필수' })).toBeInTheDocument()
+  })
+
+  it('새로고침(재렌더) 후에는 키 원문이 보이지 않는다', async () => {
+    mockIdentity(true)
+    await act(async () => {
+      render(<InquiryFormEditor formId="f1" canAdmin />)
+    })
+    await screen.findByRole('button', { name: '다시 발급' })
+    expect(screen.queryByText('SECRET-ONCE')).toBeNull()
+    expect(screen.getByRole('button', { name: '키 삭제' })).toBeInTheDocument()
+  })
+})

@@ -31,6 +31,9 @@ export type InquiryFormMinAggregateOutputType = {
   brandId: string | null
   name: string | null
   isActive: boolean | null
+  identitySecretEnc: string | null
+  identitySecretIv: string | null
+  identityRequired: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -42,6 +45,9 @@ export type InquiryFormMaxAggregateOutputType = {
   brandId: string | null
   name: string | null
   isActive: boolean | null
+  identitySecretEnc: string | null
+  identitySecretIv: string | null
+  identityRequired: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +60,9 @@ export type InquiryFormCountAggregateOutputType = {
   name: number
   fields: number
   isActive: number
+  identitySecretEnc: number
+  identitySecretIv: number
+  identityRequired: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -67,6 +76,9 @@ export type InquiryFormMinAggregateInputType = {
   brandId?: true
   name?: true
   isActive?: true
+  identitySecretEnc?: true
+  identitySecretIv?: true
+  identityRequired?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -78,6 +90,9 @@ export type InquiryFormMaxAggregateInputType = {
   brandId?: true
   name?: true
   isActive?: true
+  identitySecretEnc?: true
+  identitySecretIv?: true
+  identityRequired?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -90,6 +105,9 @@ export type InquiryFormCountAggregateInputType = {
   name?: true
   fields?: true
   isActive?: true
+  identitySecretEnc?: true
+  identitySecretIv?: true
+  identityRequired?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -175,6 +193,9 @@ export type InquiryFormGroupByOutputType = {
   name: string
   fields: runtime.JsonValue
   isActive: boolean
+  identitySecretEnc: string | null
+  identitySecretIv: string | null
+  identityRequired: boolean
   createdAt: Date
   updatedAt: Date
   _count: InquiryFormCountAggregateOutputType | null
@@ -208,6 +229,9 @@ export type InquiryFormWhereInput = {
   name?: Prisma.StringFilter<"InquiryForm"> | string
   fields?: Prisma.JsonFilter<"InquiryForm">
   isActive?: Prisma.BoolFilter<"InquiryForm"> | boolean
+  identitySecretEnc?: Prisma.StringNullableFilter<"InquiryForm"> | string | null
+  identitySecretIv?: Prisma.StringNullableFilter<"InquiryForm"> | string | null
+  identityRequired?: Prisma.BoolFilter<"InquiryForm"> | boolean
   createdAt?: Prisma.DateTimeFilter<"InquiryForm"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquiryForm"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -225,6 +249,9 @@ export type InquiryFormOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   fields?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  identitySecretEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  identitySecretIv?: Prisma.SortOrderInput | Prisma.SortOrder
+  identityRequired?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
@@ -245,6 +272,9 @@ export type InquiryFormWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"InquiryForm"> | string
   fields?: Prisma.JsonFilter<"InquiryForm">
   isActive?: Prisma.BoolFilter<"InquiryForm"> | boolean
+  identitySecretEnc?: Prisma.StringNullableFilter<"InquiryForm"> | string | null
+  identitySecretIv?: Prisma.StringNullableFilter<"InquiryForm"> | string | null
+  identityRequired?: Prisma.BoolFilter<"InquiryForm"> | boolean
   createdAt?: Prisma.DateTimeFilter<"InquiryForm"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquiryForm"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -262,6 +292,9 @@ export type InquiryFormOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   fields?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  identitySecretEnc?: Prisma.SortOrderInput | Prisma.SortOrder
+  identitySecretIv?: Prisma.SortOrderInput | Prisma.SortOrder
+  identityRequired?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.InquiryFormCountOrderByAggregateInput
@@ -280,6 +313,9 @@ export type InquiryFormScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"InquiryForm"> | string
   fields?: Prisma.JsonWithAggregatesFilter<"InquiryForm">
   isActive?: Prisma.BoolWithAggregatesFilter<"InquiryForm"> | boolean
+  identitySecretEnc?: Prisma.StringNullableWithAggregatesFilter<"InquiryForm"> | string | null
+  identitySecretIv?: Prisma.StringNullableWithAggregatesFilter<"InquiryForm"> | string | null
+  identityRequired?: Prisma.BoolWithAggregatesFilter<"InquiryForm"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InquiryForm"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"InquiryForm"> | Date | string
 }
@@ -290,6 +326,9 @@ export type InquiryFormCreateInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryFormsInput
@@ -307,6 +346,9 @@ export type InquiryFormUncheckedCreateInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutFormInput
@@ -320,6 +362,9 @@ export type InquiryFormUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFormsNestedInput
@@ -337,6 +382,9 @@ export type InquiryFormUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutFormNestedInput
@@ -352,6 +400,9 @@ export type InquiryFormCreateManyInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -362,6 +413,9 @@ export type InquiryFormUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -374,6 +428,9 @@ export type InquiryFormUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -396,6 +453,9 @@ export type InquiryFormCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   fields?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  identitySecretEnc?: Prisma.SortOrder
+  identitySecretIv?: Prisma.SortOrder
+  identityRequired?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -407,6 +467,9 @@ export type InquiryFormMaxOrderByAggregateInput = {
   brandId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  identitySecretEnc?: Prisma.SortOrder
+  identitySecretIv?: Prisma.SortOrder
+  identityRequired?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -418,6 +481,9 @@ export type InquiryFormMinOrderByAggregateInput = {
   brandId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  identitySecretEnc?: Prisma.SortOrder
+  identitySecretIv?: Prisma.SortOrder
+  identityRequired?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -559,6 +625,9 @@ export type InquiryFormCreateWithoutSpaceInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryFormsInput
@@ -574,6 +643,9 @@ export type InquiryFormUncheckedCreateWithoutSpaceInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutFormInput
@@ -618,6 +690,9 @@ export type InquiryFormScalarWhereInput = {
   name?: Prisma.StringFilter<"InquiryForm"> | string
   fields?: Prisma.JsonFilter<"InquiryForm">
   isActive?: Prisma.BoolFilter<"InquiryForm"> | boolean
+  identitySecretEnc?: Prisma.StringNullableFilter<"InquiryForm"> | string | null
+  identitySecretIv?: Prisma.StringNullableFilter<"InquiryForm"> | string | null
+  identityRequired?: Prisma.BoolFilter<"InquiryForm"> | boolean
   createdAt?: Prisma.DateTimeFilter<"InquiryForm"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InquiryForm"> | Date | string
 }
@@ -628,6 +703,9 @@ export type InquiryFormCreateWithoutBrandInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryFormsInput
@@ -643,6 +721,9 @@ export type InquiryFormUncheckedCreateWithoutBrandInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutFormInput
@@ -682,6 +763,9 @@ export type InquiryFormCreateWithoutFollowupLogsInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryFormsInput
@@ -698,6 +782,9 @@ export type InquiryFormUncheckedCreateWithoutFollowupLogsInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutFormInput
@@ -726,6 +813,9 @@ export type InquiryFormUpdateWithoutFollowupLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFormsNestedInput
@@ -742,6 +832,9 @@ export type InquiryFormUncheckedUpdateWithoutFollowupLogsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutFormNestedInput
@@ -754,6 +847,9 @@ export type InquiryFormCreateWithoutChatStatsInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryFormsInput
@@ -770,6 +866,9 @@ export type InquiryFormUncheckedCreateWithoutChatStatsInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   conversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutFormInput
@@ -798,6 +897,9 @@ export type InquiryFormUpdateWithoutChatStatsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFormsNestedInput
@@ -814,6 +916,9 @@ export type InquiryFormUncheckedUpdateWithoutChatStatsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutFormNestedInput
@@ -826,6 +931,9 @@ export type InquiryFormCreateWithoutConversationsInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryFormsInput
@@ -842,6 +950,9 @@ export type InquiryFormUncheckedCreateWithoutConversationsInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   followupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutFormInput
@@ -870,6 +981,9 @@ export type InquiryFormUpdateWithoutConversationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFormsNestedInput
@@ -886,6 +1000,9 @@ export type InquiryFormUncheckedUpdateWithoutConversationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   followupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutFormNestedInput
@@ -899,6 +1016,9 @@ export type InquiryFormCreateManySpaceInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -909,6 +1029,9 @@ export type InquiryFormUpdateWithoutSpaceInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   brand?: Prisma.BrandUpdateOneWithoutInquiryFormsNestedInput
@@ -924,6 +1047,9 @@ export type InquiryFormUncheckedUpdateWithoutSpaceInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutFormNestedInput
@@ -938,6 +1064,9 @@ export type InquiryFormUncheckedUpdateManyWithoutSpaceInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -949,6 +1078,9 @@ export type InquiryFormCreateManyBrandInput = {
   name: string
   fields: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: boolean
+  identitySecretEnc?: string | null
+  identitySecretIv?: string | null
+  identityRequired?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -959,6 +1091,9 @@ export type InquiryFormUpdateWithoutBrandInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryFormsNestedInput
@@ -974,6 +1109,9 @@ export type InquiryFormUncheckedUpdateWithoutBrandInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutFormNestedInput
@@ -988,6 +1126,9 @@ export type InquiryFormUncheckedUpdateManyWithoutBrandInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fields?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  identitySecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identitySecretIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1049,6 +1190,9 @@ export type InquiryFormSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   name?: boolean
   fields?: boolean
   isActive?: boolean
+  identitySecretEnc?: boolean
+  identitySecretIv?: boolean
+  identityRequired?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -1067,6 +1211,9 @@ export type InquiryFormSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   name?: boolean
   fields?: boolean
   isActive?: boolean
+  identitySecretEnc?: boolean
+  identitySecretIv?: boolean
+  identityRequired?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -1081,6 +1228,9 @@ export type InquiryFormSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   name?: boolean
   fields?: boolean
   isActive?: boolean
+  identitySecretEnc?: boolean
+  identitySecretIv?: boolean
+  identityRequired?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -1095,11 +1245,14 @@ export type InquiryFormSelectScalar = {
   name?: boolean
   fields?: boolean
   isActive?: boolean
+  identitySecretEnc?: boolean
+  identitySecretIv?: boolean
+  identityRequired?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InquiryFormOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "uuid" | "spaceId" | "brandId" | "name" | "fields" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiryForm"]>
+export type InquiryFormOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "uuid" | "spaceId" | "brandId" | "name" | "fields" | "isActive" | "identitySecretEnc" | "identitySecretIv" | "identityRequired" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiryForm"]>
 export type InquiryFormInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   brand?: boolean | Prisma.InquiryForm$brandArgs<ExtArgs>
@@ -1134,6 +1287,9 @@ export type $InquiryFormPayload<ExtArgs extends runtime.Types.Extensions.Interna
     name: string
     fields: runtime.JsonValue
     isActive: boolean
+    identitySecretEnc: string | null
+    identitySecretIv: string | null
+    identityRequired: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["inquiryForm"]>
@@ -1571,6 +1727,9 @@ export interface InquiryFormFieldRefs {
   readonly name: Prisma.FieldRef<"InquiryForm", 'String'>
   readonly fields: Prisma.FieldRef<"InquiryForm", 'Json'>
   readonly isActive: Prisma.FieldRef<"InquiryForm", 'Boolean'>
+  readonly identitySecretEnc: Prisma.FieldRef<"InquiryForm", 'String'>
+  readonly identitySecretIv: Prisma.FieldRef<"InquiryForm", 'String'>
+  readonly identityRequired: Prisma.FieldRef<"InquiryForm", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"InquiryForm", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"InquiryForm", 'DateTime'>
 }

@@ -44,6 +44,7 @@ import {
   type InquiryQuestion,
 } from '@/lib/validations/inquiry'
 import type { PublicInquiryForm as PublicInquiryFormData } from '@/lib/inquiry/public-form'
+import { InquiryIdentitySection } from './inquiry-identity-section'
 import { PublicInquiryChat } from './public-inquiry-chat'
 import { PublicInquiryForm } from './public-inquiry-form'
 import {
@@ -157,6 +158,7 @@ export function InquiryFormEditor({
   )
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [uuid, setUuid] = useState<string | null>(null)
+  const [identity, setIdentity] = useState({ enabled: false, required: false })
   const [categories, setCategories] = useState<{ key: string; label: string }[]>([])
   const [brands, setBrands] = useState<{ id: string; name: string; logoUrl: string | null }[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -233,6 +235,8 @@ export function InquiryFormEditor({
             brandId: string | null
             isActive: boolean
             fields: unknown
+            identityEnabled?: boolean
+            identityRequired?: boolean
           }
         }
         const parsed = inquiryFormFieldsSchema.safeParse(form.fields)
@@ -243,6 +247,7 @@ export function InquiryFormEditor({
           parsed.success ? parsed.data : { ...DEFAULT_INQUIRY_FIELDS, chat: undefined }
         )
         setUuid(form.uuid)
+        setIdentity({ enabled: !!form.identityEnabled, required: !!form.identityRequired })
         setDraft(loaded)
         const g = loaded.greeting.trim()
         const i = loaded.intro.trim()
@@ -865,6 +870,14 @@ export function InquiryFormEditor({
                 />
               </div>
             </section>
+
+            {formId && (
+              <InquiryIdentitySection
+                formId={formId}
+                initialEnabled={identity.enabled}
+                initialRequired={identity.required}
+              />
+            )}
           </fieldset>
         </div>
 

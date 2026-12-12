@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
+import { toAdminFormView } from '@/lib/inquiry/identity'
 import { updateInquiryFormSchema } from '@/lib/validations/inquiry'
 
 type Params = { params: Promise<{ id: string }> }
@@ -17,7 +18,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     where: { id, spaceId: resolved.space.id },
   })
   if (!form) return errorResponse('폼을 찾을 수 없습니다', 404)
-  return NextResponse.json({ form })
+  return NextResponse.json({ form: toAdminFormView(form) })
 }
 
 // 폼 수정(이름·브랜드·항목·활성) — ADMIN 이상
@@ -54,7 +55,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   }
 
   const form = await prisma.inquiryForm.update({ where: { id }, data: parsed.data })
-  return NextResponse.json({ form })
+  return NextResponse.json({ form: toAdminFormView(form) })
 }
 
 // 폼 비활성화 — 삭제하지 않는다(이미 접수된 문의 보존, 공개 주소는 404 로 막힘)
