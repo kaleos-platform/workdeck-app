@@ -40,6 +40,7 @@ import {
   type LucideIcon,
   ListX,
   MessageSquarePlus,
+  MessageCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/hooks/use-auth'
@@ -116,6 +117,7 @@ import {
   SETTINGS_MEMBERS_PATH,
 } from '@/lib/deck-routes'
 import { RANK_TRACKING_ENABLED } from '@/components/sh/products/keywords/rank-format'
+import { openWorkdeckInquiry } from '@/lib/inquiry/app-launcher'
 import { FeedbackDialog } from '@/components/feedback/feedback-dialog'
 import { SpaceSwitcher, type SpaceItem } from './space-switcher'
 import { SidebarSection, type SidebarItem } from './sidebar-section'
@@ -361,6 +363,11 @@ export function Sidebar({
   const collapsed = mobile ? false : desktopCollapsed
   const [collapsedAdTypes, setCollapsedAdTypes] = useState<Set<string>>(new Set())
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const inquiryEnabled =
+    process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED === '1' && !!process.env.NEXT_PUBLIC_INQUIRY_FORM_ID
+  const inquiryLabel = inquiryEnabled ? '문의하기' : '의견 남기기'
+  const InquiryIcon = inquiryEnabled ? MessageCircle : MessageSquarePlus
+  const openInquiry = inquiryEnabled ? openWorkdeckInquiry : () => setFeedbackOpen(true)
   const [pendingApprovalCount, setPendingApprovalCount] = useState(0)
   const isWorkdeckSidebar = variant === 'workdeck'
   const isCoupangSidebar = variant === 'coupang-ads'
@@ -933,13 +940,13 @@ export function Sidebar({
                   variant="ghost"
                   size="icon"
                   className="w-full text-zinc-400 hover:bg-white/10 hover:text-white"
-                  onClick={() => setFeedbackOpen(true)}
-                  aria-label="의견 남기기"
+                  onClick={openInquiry}
+                  aria-label={inquiryLabel}
                 >
-                  <MessageSquarePlus className="h-5 w-5" />
+                  <InquiryIcon className="h-5 w-5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="right">의견 남기기</TooltipContent>
+              <TooltipContent side="right">{inquiryLabel}</TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -961,10 +968,10 @@ export function Sidebar({
             <Button
               variant="ghost"
               className="w-full justify-start text-zinc-400 hover:bg-white/10 hover:text-white"
-              onClick={() => setFeedbackOpen(true)}
+              onClick={openInquiry}
             >
-              <MessageSquarePlus className="mr-3 h-5 w-5" />
-              의견 남기기
+              <InquiryIcon className="mr-3 h-5 w-5" />
+              {inquiryLabel}
             </Button>
             <Button
               variant="ghost"
@@ -976,7 +983,7 @@ export function Sidebar({
             </Button>
           </>
         )}
-        <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+        {!inquiryEnabled && <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />}
       </div>
     </div>
   )
