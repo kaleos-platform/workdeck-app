@@ -18,7 +18,7 @@
 3. 문의 덱에 **미답변 재알림**을 추가한다. Space별 Slack으로 보낸다.
 4. 워크덱 앱 사이드바 「의견 남기기」를 「문의하기」로 바꾼다. 누르면 「워크덱」 Space 문의 대화창이 열리고, 로그인 사용자로 확인된다.
 5. 에이전트 도구 `feedback_submit`이 「워크덱」 Space 문의로 접수되도록 바꾼다.
-6. 어드민 「의견」은 새 접수를 받지 않는다. 남은 건의 처리(상태·메모·답변 메일)는 그대로 둔다.
+6. 서비스 안 새 의견은 문의로 받는다(전환 스위치 `NEXT_PUBLIC_APP_INQUIRY_ENABLED`). 어드민 「의견」의 남은 건 처리(상태·메모·답변 메일)와 옛 접수 API는 그대로 두고 3단계에 철거한다.
 7. 개인정보처리방침의 「의견 남기기」 수집 안내를 문의 기준으로 고친다.
 
 ## 비목표 (이번에 하지 않음)
@@ -136,7 +136,7 @@
   - `InquiryConversation` 새 칸(migration): `identityVerifiedAt DateTime?`, `customerContextEnc String?`, `customerContextIv String?`, `requesterSpaceId String?`(에이전트 제보 한도용 평문, §6), `customerKeyHash String?`(= HMAC(INQUIRY_HMAC_KEY, `spaceId:provider:uid`), 같은 회원의 문의 이력 연결용 — 기존 `contactEmailHash`와 같은 방식, `@@index([spaceId, customerKeyHash, createdAt])`). 원문 보관 기간이 지나거나 고객 삭제 요청이 오면 `customerContext*`와 `customerKeyHash`를 null로 바꾼다(기존 `contactEmailHash`를 지우는 것과 같은 규칙). `identityVerifiedAt`·`requesterSpaceId`는 유지한다.
 - 검증 실패:
   - `identityRequired`면 `{ok:false, reason:'IDENTITY_REQUIRED'}`(401)
-  - 아니면 일반 문의로 받고 `identityVerifiedAt`은 null
+  - 아니면 **행을 만들지 않고 `IDENTITY_INVALID`(409)** — 대화창이 이름·이메일을 직접 받고 동의를 다시 받아 서명값 없이 접수한다(검증 안 된 연락처 저장 방지, 접수는 막지 않음). 서명값이 없으면 일반 문의. 공개 접수의 `source='agent'`는 예약 출처라 null로 저장한다. (Codex 계획 검토 반영 12-13)
 - 스팸 판정·IP 한도·동의(consent)는 그대로 둔다. 로그인 고객도 문의 처리용 개인정보 수집 동의는 받는다.
 - 응대 지식 답변(`answer` API)과 보충 질문(`followup`)에는 신원을 쓰지 않는다. 바꾸지 않는다.
 
@@ -204,9 +204,9 @@
 - 폼 uuid는 env `NEXT_PUBLIC_INQUIRY_FORM_ID`(서버에서도 읽음). 없으면 도구가 「접수 경로가 설정되지 않았습니다」로 실패한다.
 - 접수 후에는 기존처럼 `runTriageAfterSubmit`을 응답 뒤에 실행한다.
 
-### 7. 어드민 의견 새 접수 중단
+### 7. 어드민 의견 안내 (Codex 반영: 접수 차단 없음)
 
-- `app/api/feedback/route.ts`(POST)는 410과 「문의하기로 옮겼습니다」를 돌려준다. 이미 열린 옛 화면 대비.
+- `app/api/feedback`(POST)는 바꾸지 않는다 — 전환 스위치를 끄면 바로 옛 경로로 돌아가고, 열린 옛 화면도 접수된다. 410은 3단계. 에이전트 경로도 `WORKDECK_INQUIRY_SPACE_ID`가 있을 때만 문의로 가고(폼 소속 대조·불일치 거부, lock·건수·생성 한 트랜잭션), 없으면 기존 저장.
 - 어드민 의견 목록·상세·답변 메일은 그대로 둔다. 목록 상단에 「새 의견은 문의 관리(워크덱 Space)로 접수됩니다」 안내를 한 줄 넣는다.
 
 ### 8. 개인정보처리방침 (`app/(marketing)/privacy/page.tsx`)
@@ -243,7 +243,7 @@
 
 ## 롤백
 
-- 앱: 사이드바 변경 커밋을 되돌리면 「의견 남기기」로 돌아간다. 의견 POST 410도 같은 커밋에서 되돌린다.
+- 앱·에이전트: 전환 스위치 env(`NEXT_PUBLIC_APP_INQUIRY_ENABLED`, `WORKDECK_INQUIRY_SPACE_ID`)를 지우고 재배포하면 「의견 남기기」·기존 저장으로 돌아간다.
 - 확인 기능: 폼 키를 지우면(설정 「키 삭제」) 서명값을 무시하는 일반 문의로 돌아간다.
 - migration은 칸 추가만 한다(nullable·기본값). 되돌릴 때 코드만 되돌리면 된다.
 
