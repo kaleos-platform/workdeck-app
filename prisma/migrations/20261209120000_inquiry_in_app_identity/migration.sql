@@ -15,4 +15,3 @@ CREATE INDEX "InquiryConversation_spaceId_customerKeyHash_createdAt_idx" ON "Inq
 
 -- CreateIndex
 CREATE INDEX "InquiryConversation_requesterSpaceId_source_createdAt_idx" ON "InquiryConversation"("requesterSpaceId", "source", "createdAt");
-
