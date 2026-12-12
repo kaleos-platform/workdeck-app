@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { prisma } from '@/lib/prisma'
 import { sendEmail } from '@/lib/email/send'
+import { getSenderIdentity } from '@/lib/company/profile'
 import {
   buildDigestEmail,
   buildReceiptEmail,
@@ -27,6 +28,7 @@ jest.mock('@/lib/prisma', () => ({
 }))
 const decrypted = { value: 'applicant@example.com' }
 jest.mock('@/lib/del/encryption', () => ({ decryptPii: () => decrypted.value }))
+jest.mock('@/lib/company/profile', () => ({ getSenderIdentity: jest.fn() }))
 jest.mock('@/lib/email/send', () => {
   const actual = jest.requireActual('@/lib/email/send')
   return { ...actual, sendEmail: jest.fn(async () => true) }
@@ -45,6 +47,18 @@ const p = prisma as unknown as {
   }
 }
 const send = sendEmail as jest.Mock
+const senderIdentity = getSenderIdentity as jest.Mock
+const company = (over: Record<string, unknown> = {}) => ({
+  name: '카페 "오렌지"',
+  logoUrl: null,
+  accentColor: null,
+  contactEmail: 'hr@orange.kr',
+  contactPhone: null,
+  homepageUrl: null,
+  address: null,
+  businessNumber: null,
+  ...over,
+})
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -70,10 +84,31 @@ function application(overrides: Record<string, unknown> = {}) {
   }
 }
 
+const receiptIdentity = (over: Record<string, unknown> = {}) => ({
+  name: '카페 <오렌지>',
+  logoUrl: 'https://cdn.example/logo.png',
+  accentColor: '#ff6600',
+  contactEmail: 'hr@orange.kr',
+  contactPhone: '02-123-4567',
+  homepageUrl: 'https://orange.kr',
+  address: '서울 "중구"',
+  businessNumber: null,
+  links: [],
+  ...over,
+})
+
+const receipt = (over: Record<string, unknown> = {}, hasReplyTo = true) =>
+  buildReceiptEmail({
+    identity: receiptIdentity(over),
+    postingTitle: '홀 매니저',
+    submittedAt: new Date('2026-11-13T05:05:00Z'),
+    hasReplyTo,
+  })
+
 describe('buildReceiptEmail', () => {
   it('공고명·접수 시각(KST)·문의 안내만 담는다', () => {
     const mail = buildReceiptEmail({
-      spaceName: '카페 <오렌지>',
+      identity: receiptIdentity(),
       postingTitle: '<b>홀</b> 매니저',
       submittedAt: new Date('2026-11-13T05:05:00Z'),
       hasReplyTo: true,
@@ -82,51 +117,97 @@ describe('buildReceiptEmail', () => {
     expect(mail.html).toContain('&lt;b&gt;홀&lt;/b&gt;')
     expect(mail.html).not.toContain('<b>홀')
     expect(mail.text).toContain('2026년 11월 13일 14:05')
-    expect(mail.text).toContain('회신')
+    expect(mail.text).toContain('Workdeck으로 발송')
   })
 
-  it('고객사 이름이 헤더, 워크덱은 하단 표기만 — html·text 모두', () => {
-    const mail = buildReceiptEmail({
-      spaceName: '카페 <오렌지>',
-      postingTitle: '홀 매니저',
-      submittedAt: new Date('2026-11-13T05:05:00Z'),
-      hasReplyTo: false,
-    })
-    expect(mail.html).toContain('카페 &lt;오렌지&gt;')
+  it('회사 로고·강조색 머리글과 회사 연락처 하단', () => {
+    const mail = receipt()
+    expect(mail.html).toContain('src="https://cdn.example/logo.png"')
+    expect(mail.html).toContain('#ff6600')
+    expect(mail.html).toContain('href="https://orange.kr"')
+    expect(mail.html).toContain('서울 &quot;중구&quot;')
     expect(mail.html).not.toContain('<오렌지>')
-    expect(mail.html).toContain('Workdeck으로 발송')
-    expect(mail.text.split('\n')[0]).toBe('카페 <오렌지>')
+    expect(mail.text).toContain('02-123-4567')
+    expect(mail.text).toContain('홈페이지: https://orange.kr')
+  })
+
+  it('http 로고는 이미지 대신 이름', () => {
+    const mail = receipt({ logoUrl: 'http://x/l.png' })
+    expect(mail.html).not.toContain('<img')
+    expect(mail.html).toContain('카페 &lt;오렌지&gt;')
+  })
+
+  it('회신 주소 있을 때 회사명 담당자 안내', () => {
+    expect(receipt().text).toContain('카페 <오렌지> 채용 담당자에게 전달됩니다')
+  })
+
+  it('회신 주소 없으면 공고 연락처 안내', () => {
+    expect(receipt({}, false).text).toContain('채용 공고에 안내된 연락처')
+  })
+
+  it('회사 정보가 없으면 하단 연락처 줄 없음', () => {
+    const mail = receipt({
+      name: '카페',
+      logoUrl: null,
+      accentColor: null,
+      contactEmail: null,
+      contactPhone: null,
+      homepageUrl: null,
+      address: null,
+    }, false)
+    expect(mail.html).not.toContain('카페 · ')
+    expect(mail.text).not.toContain('카페 · ')
+    expect(mail.html).not.toContain('<img')
+    expect(mail.html).not.toContain('class="lk"')
+    expect(mail.text).toContain('카페 채용 공고에 지원하신 분께 발송된 메일입니다.')
     expect(mail.text).toContain('Workdeck으로 발송')
-    expect(mail.text).toContain('채용 공고에 안내된 연락처')
   })
 })
 
 describe('sendApplicantReceipt', () => {
-  it('브랜드 via Workdeck 발신, Reply-To 는 공고 담당자', async () => {
+  beforeEach(() => senderIdentity.mockResolvedValue(company()))
+
+  it('회사명 via Workdeck 발신, Reply-To 는 회사 대표 이메일', async () => {
     p.hiringApplication.findFirst.mockResolvedValue(application())
-    p.spaceMember.findMany.mockResolvedValue([author])
     await sendApplicantReceipt('app1')
     expect(send).toHaveBeenCalledTimes(1)
     const arg = send.mock.calls[0][0]
     expect(arg.from).toBe('"카페 오렌지 via Workdeck" <noreply@workdeck.work>')
     expect(arg.to).toBe('applicant@example.com')
-    expect(arg.replyTo).toEqual(['manager@brand.kr'])
+    expect(arg.replyTo).toBe('hr@orange.kr')
     expect(arg.idempotencyKey).toBe('hiring-receipt/app1')
+    expect(senderIdentity).toHaveBeenCalledWith('s1', null)
+    expect(p.spaceMember.findMany).not.toHaveBeenCalled()
   })
 
-  it('작성자가 멤버가 아니면 관리자에게 회신이 간다', async () => {
+  it('대표 이메일이 없으면 Reply-To 없이 보낸다', async () => {
     p.hiringApplication.findFirst.mockResolvedValue(application())
-    p.spaceMember.findMany.mockResolvedValue([
-      { userId: 'owner', role: 'OWNER', user: { email: 'owner@brand.kr' } },
-      { userId: 'm2', role: 'MEMBER', user: { email: 'member@brand.kr' } },
-    ])
+    senderIdentity.mockResolvedValue(company({ contactEmail: null }))
     await sendApplicantReceipt('app1')
-    expect(send.mock.calls[0][0].replyTo).toEqual(['owner@brand.kr'])
+    const arg = send.mock.calls[0][0]
+    expect('replyTo' in arg).toBe(false)
+    expect(arg.text).toContain('채용 공고에 안내된 연락처')
+  })
+
+  it('대표 이메일 형식이 잘못되면 Reply-To 없이 보낸다', async () => {
+    p.hiringApplication.findFirst.mockResolvedValue(application())
+    senderIdentity.mockResolvedValue(company({ contactEmail: 'a@x.com, b@y.com' }))
+    await sendApplicantReceipt('app1')
+    expect('replyTo' in send.mock.calls[0][0]).toBe(false)
+  })
+
+  it('회사 정보 조회 실패는 throw 하지 않고 주소를 로그에 남기지 않는다', async () => {
+    p.hiringApplication.findFirst.mockResolvedValue(application())
+    senderIdentity.mockRejectedValue(new Error('hr@orange.kr applicant@example.com'))
+    await expect(sendApplicantReceipt('app1')).resolves.toBeUndefined()
+    expect(send).not.toHaveBeenCalled()
+    const logged = JSON.stringify((console.error as jest.Mock).mock.calls)
+    expect(logged).not.toContain('@')
+    expect(logged).toContain('identity')
   })
 
   it('이메일 형식이 아니거나 여러 주소면 보내지 않는다', async () => {
     p.hiringApplication.findFirst.mockResolvedValue(application())
-    p.spaceMember.findMany.mockResolvedValue([author])
     decrypted.value = 'a@x.com, b@y.com'
     await sendApplicantReceipt('app1')
     decrypted.value = 'applicant@example.com'
@@ -149,10 +230,11 @@ describe('sendApplicantReceipt', () => {
 
   it('발송 실패는 throw 하지 않고 개인정보 없이 로깅한다', async () => {
     p.hiringApplication.findFirst.mockResolvedValue(application())
-    p.spaceMember.findMany.mockResolvedValue([author])
-    send.mockRejectedValueOnce(new Error('resend 500'))
+    send.mockRejectedValueOnce(new Error('resend 500 to applicant@example.com'))
     await expect(sendApplicantReceipt('app1')).resolves.toBeUndefined()
-    expect(JSON.stringify((console.error as jest.Mock).mock.calls)).not.toContain('applicant@')
+    const logged = JSON.stringify((console.error as jest.Mock).mock.calls)
+    expect(logged).not.toContain('applicant@')
+    expect(logged).toContain('send')
   })
 })
 
