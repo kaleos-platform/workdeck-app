@@ -80,14 +80,32 @@
   | 필드 | 필수 여부 | 내용 |
   |---|---|---|
   | `v` | 필수 | `1` 고정 |
-  | `email` | 필수 | 이메일 |
-  | `name` | 필수 | 1~100자 |
+  | `email` | 선택 | 이메일. 없으면 대화창이 직접 받는다 |
+  | `name` | 선택 | 1~100자. 없으면 대화창이 직접 받는다 |
   | `exp` | 필수 | epoch 초. 발급 후 최대 1시간 |
   | `iat` | 필수 | epoch 초 |
-  | `uid` | 선택 | 고객 서비스의 사용자 ID, ≤100 |
+  | `uid` | **필수** | 고객 서비스의 회원 고유 ID, 1~100자. 고객 확인의 기준 값 |
   | `account` | 선택 | 계정·회사 표시명, ≤100 |
   | `accountId` | 선택 | ≤100 |
   | `page` | 선택 | 문의를 시작한 경로, ≤300, 쿼리 없음 |
+
+
+**고객 확인 구조 원칙 (12-13 에디 검토 반영)**
+
+- 문의 덱이 기준으로 관리하는 값은 **서비스의 회원 고유 ID(`uid`)** 하나다. 이름·이메일·전화 같은 개인정보는 다음 우선순위로 채운다 — 편의 우선, 안 되면 직접 받기.
+  1. **서명 연동**(이번 1단계): 고객 서비스 서버가 `uid`와 함께 이메일·이름을 서명해 넘기면 입력 없이 접수. 워크덱 앱, 자체 서버가 있는 서비스.
+  2. **플랫폼 연동**(후속 단계, 아래): 카페24처럼 서버 코드를 못 넣는 쇼핑몰은 회원 ID만 받고, 개인정보는 워크덱 서버가 연동된 플랫폼 API로 조회.
+  3. **직접 입력 + 동의**(지금도 있음): 연동이 없거나 비회원이면 이름·이메일(설정에 따라 전화·회사·추가 질문)을 고객에게 직접 받고 수집 동의를 받는다.
+- 어느 경우든 **문의 처리용 개인정보 수집 동의는 접수 때 받는다.** 연동된 값을 쓸 때는 동의 문구에 「계정의 이름·이메일이 문의 처리를 위해 함께 전달됩니다」를 붙인다.
+- 문의마다 `customerKeyHash`가 남아 같은 회원의 이전 문의를 묶어 볼 수 있다(응대 화면 「이 고객의 이전 문의 N건」, AI 초안 참고). 개인정보 원문은 기존처럼 대화 단위로 암호화 저장·기간 후 파기된다.
+- [판단] 회원 원장 테이블(InquiryCustomer)은 만들지 않는다. 해시로 이력을 묶는 기존 패턴(`contactEmailHash`)으로 충분하고, 파기 지점이 대화 하나로 유지된다. 회원별 화면·회원 단위 삭제 요구가 생기면 그때 만든다.
+
+**플랫폼 연동 — 카페24 (후속 단계, 이번 범위 아님)**
+
+- 확인된 것: 워크덱에는 이미 몰별 카페24 OAuth 연결이 있고, 카페24 Admin API `GET /api/v2/admin/customersprivacy/{member_id}`로 회원 이름·휴대폰·이메일을 조회할 수 있다(카페24 개발자 문서).
+- 구조: 쇼핑몰 스킨에 넣은 위젯이 로그인 회원 ID(`member_id`)를 넘긴다 → 워크덱 서버가 그 몰의 연결로 개인정보를 조회해 연락처를 채운다.
+- 한계: 브라우저가 넘긴 회원 ID는 위조할 수 있다(카페24 프론트에서 서명된 회원 증명을 받을 수 있는지 미확인). 그래서 「로그인 확인됨」이 아니라 「쇼핑몰 회원 번호 · 미검증」으로 표시하고, **답장은 카페24에 등록된 회원 이메일로만** 보낸다 — 위조해도 답은 실제 회원에게 간다.
+- 착수 전 확인할 것: 카페24 프론트 스크립트로 로그인 회원 ID를 얻는 방법, 개인정보 조회 권한(scope)·앱 심사 필요 여부, 서명된 회원 증명 제공 여부.
 
 - 검증 함수 `verifyInquiryIdentity(token, secret, nowMs)`
   - 위치: 새 파일 `src/lib/inquiry/identity.ts`
@@ -112,10 +130,10 @@
 
 - `publicInquirySubmissionSchema`에 `identity: z.string().max(2048).optional()`을 추가한다.
 - 폼에 키가 있고 서명값이 검증되면:
-  - 연락처 이름·이메일은 **서명값의 값으로 덮어쓴다**. 클라이언트 입력은 무시한다.
+  - 서명값에 이메일·이름이 있으면 연락처를 **그 값으로 덮어쓰고** 클라이언트 입력은 무시한다. 없으면 고객이 직접 입력한 값을 쓴다(동의 필수).
   - `identityVerifiedAt = now`
   - `customerContextEnc/Iv`에 `{uid, account, accountId, page}` JSON을 암호화해 넣는다. `InquiryConversation`에 새 칸으로 추가하고, 원문 보관 기간이 지나면 연락처와 함께 null로 바꾼다.
-  - `InquiryConversation` 새 칸(migration): `identityVerifiedAt DateTime?`, `customerContextEnc String?`, `customerContextIv String?`, `requesterSpaceId String?`(에이전트 제보 한도용 평문, §6). 원문 보관 기간이 지나면 `customerContext*`만 null로 바꾸고, `identityVerifiedAt`·`requesterSpaceId`는 식별 정보가 아니라 유지한다.
+  - `InquiryConversation` 새 칸(migration): `identityVerifiedAt DateTime?`, `customerContextEnc String?`, `customerContextIv String?`, `requesterSpaceId String?`(에이전트 제보 한도용 평문, §6), `customerKeyHash String?`(= HMAC(INQUIRY_HMAC_KEY, `spaceId:provider:uid`), 같은 회원의 문의 이력 연결용 — 기존 `contactEmailHash`와 같은 방식, `@@index([spaceId, customerKeyHash, createdAt])`). 원문 보관 기간이 지나면 `customerContext*`만 null로 바꾸고, `identityVerifiedAt`·`requesterSpaceId`·`customerKeyHash`는 식별 정보가 아니라 유지한다.
 - 검증 실패:
   - `identityRequired`면 `{ok:false, reason:'IDENTITY_REQUIRED'}`(401)
   - 아니면 일반 문의로 받고 `identityVerifiedAt`은 null
@@ -124,7 +142,7 @@
 
 **대화창 화면** (`public-inquiry-chat.tsx`, `chat-machine.ts`):
 
-- 서명값을 받았으면 접수 단계의 이름·이메일 입력칸 대신 「○○○(x@y) 계정으로 문의합니다」 한 줄을 보여 준다. 입력칸은 숨긴다.
+- 서명값에 이메일·이름이 있으면 접수 단계의 이름·이메일 입력칸 대신 「○○○(x@y) 계정으로 문의합니다」 한 줄을 보여 주고 입력칸은 숨긴다. 서명값에 없는 항목만 입력칸으로 받는다.
 - 폼의 다른 필수 항목(회사·전화·추가 질문)은 그대로 받는다. 회사 칸은 서명값 `account`로 미리 채우고 고칠 수 있게 둔다.
 - 만료 선제 갱신 [판단]: 접수 직전 payload `exp`가 60초 안이거나 지났으면 바로 접수하지 않는다. 부모에게 `workdeck-inquiry:identity-expired`를 보내고 새 서명값을 최대 5초 기다린다. 못 받으면 확인 없이 접수한다. required가 아닌 폼에서는 서버가 401을 주지 않으므로 이것이 유일한 갱신 경로다. 서버 응답 계약은 바꾸지 않는다.
 - 화면 표시는 서명값 payload를 디코드한 값을 쓴다. 서버 검증은 접수 때 한다.
