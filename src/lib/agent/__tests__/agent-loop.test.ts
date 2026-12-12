@@ -227,3 +227,45 @@ describe('runAgentLoop', () => {
     expect(opts).toEqual({ signal })
   })
 })
+
+describe('runAgentLoop — onUsage', () => {
+  const toolUse = {
+    stop_reason: 'tool_use',
+    content: [{ type: 'tool_use', id: 'tu1', name: 'ads_get_kpi', input: {} }],
+    usage: { input_tokens: 100, output_tokens: 20 },
+  }
+  const endTurn = {
+    stop_reason: 'end_turn',
+    content: [{ type: 'text', text: '끝' }],
+    usage: { input_tokens: 7, output_tokens: 3 },
+  }
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  test('응답마다 index·토큰·모델과 함께 불린다', async () => {
+    mockCreate.mockResolvedValueOnce(toolUse).mockResolvedValueOnce(endTurn)
+    const onUsage = jest.fn(async () => 'continue' as const)
+    const r = await runAgentLoop({ ...baseArgs, model: 'm-x', onUsage })
+    expect(onUsage.mock.calls).toEqual([
+      [{ index: 0, inputTokens: 100, outputTokens: 20, model: 'm-x' }],
+      [{ index: 1, inputTokens: 7, outputTokens: 3, model: 'm-x' }],
+    ])
+    expect(r.usage).toEqual({ inputTokens: 107, outputTokens: 23 })
+  })
+
+  test("'stop' 이면 도구를 실행하지 않고 안내 문구를 반환한다", async () => {
+    mockCreate.mockResolvedValueOnce(toolUse)
+    const r = await runAgentLoop({ ...baseArgs, onUsage: async () => 'stop' })
+    expect(execOf('ads_get_kpi')).not.toHaveBeenCalled()
+    expect(r.text).toContain('멈췄습니다')
+    expect(mockCreate).toHaveBeenCalledTimes(1)
+  })
+
+  test('두 번째 호출이 throw 해도 첫 응답의 onUsage 는 이미 불렸다', async () => {
+    mockCreate.mockResolvedValueOnce(toolUse).mockRejectedValueOnce(new Error('boom'))
+    const onUsage = jest.fn(async () => 'continue' as const)
+    await expect(runAgentLoop({ ...baseArgs, onUsage })).rejects.toThrow('boom')
+    expect(onUsage).toHaveBeenCalledTimes(1)
+  })
+})

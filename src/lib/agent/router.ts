@@ -8,7 +8,7 @@ import {
   withRequester,
 } from '@/lib/agent/tools/run-tool'
 import { buildAppUrl } from '@/lib/domain'
-import { checkAndIncrementUsage, recordTokens } from './llm/usage'
+import { checkAndIncrementUsage, recordResponseUsage } from './llm/usage'
 import { runAgentLoop } from './llm/agent-loop'
 import { loadConversation, appendConversation } from './llm/conversation'
 
@@ -112,6 +112,24 @@ export async function routeAgentMessage(args: RouteArgs): Promise<RouteResult> {
       ctx,
       userText: text,
       history,
+      // 응답마다 사용량을 남긴다(루프가 중간에 실패해도 이미 낸 비용은 기록된다).
+      onUsage: async (u) => {
+        try {
+          await recordResponseUsage(undefined, {
+            spaceId: args.spaceId,
+            idempotencyKey: `work:${ctx.workId}:resp:${u.index}`,
+            model: u.model,
+            actor: ctx.actor,
+            requesterUserId: ctx.requesterUserId,
+            workId: ctx.workId,
+            inputTokens: u.inputTokens,
+            outputTokens: u.outputTokens,
+          })
+        } catch (err) {
+          console.error(`[agent] 응답 사용량 기록 실패 (spaceId=${args.spaceId}):`, err)
+        }
+        return 'continue'
+      },
     })
   } catch (err) {
     console.error('[agent] LLM 루프 에러:', err)
@@ -120,12 +138,6 @@ export async function routeAgentMessage(args: RouteArgs): Promise<RouteResult> {
     }
   }
 
-  await recordTokens(args.spaceId, result.usage.inputTokens, result.usage.outputTokens, {
-    model: result.model,
-    actor: ctx.actor,
-    requesterUserId: ctx.requesterUserId,
-    workId: ctx.workId,
-  })
   await appendConversation({
     spaceId: args.spaceId,
     channelId: args.channelId,

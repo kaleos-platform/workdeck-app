@@ -15841,6 +15841,7 @@ export const UsageEventScalarFieldEnum = {
   cachedTokens: 'cachedTokens',
   costUsd: 'costUsd',
   workId: 'workId',
+  idempotencyKey: 'idempotencyKey',
   createdAt: 'createdAt'
 } as const
 

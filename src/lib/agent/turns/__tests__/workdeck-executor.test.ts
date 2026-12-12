@@ -6,12 +6,16 @@ import { deliverReply } from '../reply'
 import { loadMessengerAgents } from '../gate'
 import { runAgentLoop } from '@/lib/agent/llm/agent-loop'
 import { appendConversation, loadConversation } from '@/lib/agent/llm/conversation'
-import { checkAndIncrementUsage, recordTokens } from '@/lib/agent/llm/usage'
+import { checkAndIncrementUsage, recordResponseUsage } from '@/lib/agent/llm/usage'
 import { prisma } from '@/lib/prisma'
 import { downloadSlackImage } from '../context'
 
 jest.mock('@/lib/prisma', () => ({
-  prisma: { slackInstallation: { findUnique: jest.fn() }, spaceMember: { findUnique: jest.fn() } },
+  prisma: {
+    slackInstallation: { findUnique: jest.fn() },
+    spaceMember: { findUnique: jest.fn() },
+    agentTurn: { findUnique: jest.fn() },
+  },
 }))
 jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb-test' }))
 jest.mock('@/lib/agent/llm/agent-loop')
@@ -70,6 +74,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   ;(checkAndIncrementUsage as jest.Mock).mockResolvedValue({ allowed: true })
   ;(prisma.spaceMember.findUnique as jest.Mock).mockResolvedValue({ id: 'sm1' })
+  ;(prisma.agentTurn.findUnique as jest.Mock).mockResolvedValue({ status: 'RUNNING' })
   loop.mockResolvedValue({ text: '답변', usage: { inputTokens: 3, outputTokens: 4 }, model: 'm' })
 })
 
@@ -91,12 +96,7 @@ describe('runWorkdeckTurn', () => {
     expect(a.ctx.actorTokenId).toBe(tokenId)
     expect(a).toMatchObject({ persona: '친절하게', model: 'claude-x' })
     expect(a.signal).toBeInstanceOf(AbortSignal)
-    expect(recordTokens).toHaveBeenCalledWith(
-      'S1',
-      3,
-      4,
-      expect.objectContaining({ workId: 'wk_1' })
-    )
+    expect(a.onUsage).toEqual(expect.any(Function))
     expect(appendConversation).toHaveBeenCalledWith(expect.objectContaining({ agentKey: 'ag1' }))
   })
 
@@ -109,6 +109,54 @@ describe('runWorkdeckTurn', () => {
   it('루프 예외 → ok:false', async () => {
     loop.mockRejectedValue(new Error('boom'))
     expect((await runWorkdeckTurn(turn(false), agent, 'xoxb')).ok).toBe(false)
+  })
+
+  it('응답 2개 뒤 루프 예외 → 응답마다 기록 2회(턴 id 기반 키), 결과는 실패', async () => {
+    loop.mockImplementation(async (a) => {
+      await a.onUsage({ index: 0, inputTokens: 5, outputTokens: 1, model: 'm' })
+      await a.onUsage({ index: 1, inputTokens: 6, outputTokens: 2, model: 'm' })
+      throw new Error('boom')
+    })
+    const r = await runWorkdeckTurn(turn(false), agent, 'xoxb')
+    expect(r.ok).toBe(false)
+    expect(recordResponseUsage).toHaveBeenCalledTimes(2)
+    expect(recordResponseUsage).toHaveBeenNthCalledWith(
+      2,
+      undefined,
+      expect.objectContaining({
+        spaceId: 'S1',
+        idempotencyKey: 'turn:T1:resp:1',
+        inputTokens: 6,
+        outputTokens: 2,
+        workId: 'wk_1',
+      })
+    )
+  })
+
+  it('턴이 RUNNING 이 아니면 onUsage 가 stop 을 돌려준다(기록은 남긴다)', async () => {
+    const verdicts: string[] = []
+    loop.mockImplementation(async (a) => {
+      verdicts.push(await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' }))
+      ;(prisma.agentTurn.findUnique as jest.Mock).mockResolvedValue({ status: 'FAILED' })
+      verdicts.push(await a.onUsage({ index: 1, inputTokens: 1, outputTokens: 1, model: 'm' }))
+      return { text: 'x', usage: { inputTokens: 2, outputTokens: 2 }, model: 'm' }
+    })
+    await runWorkdeckTurn(turn(false), agent, 'xoxb')
+    expect(verdicts).toEqual(['continue', 'stop'])
+    expect(recordResponseUsage).toHaveBeenCalledTimes(2)
+  })
+
+  it('기록이 실패해도 루프는 계속된다(로그만 남김)', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    ;(recordResponseUsage as jest.Mock).mockRejectedValue(new Error('db'))
+    loop.mockImplementation(async (a) => {
+      expect(await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' })).toBe(
+        'continue'
+      )
+      return { text: '답변', usage: { inputTokens: 1, outputTokens: 1 }, model: 'm' }
+    })
+    expect(await runWorkdeckTurn(turn(false), agent, 'xoxb')).toEqual({ ok: true, text: '답변' })
+    spy.mockRestore()
   })
 })
 

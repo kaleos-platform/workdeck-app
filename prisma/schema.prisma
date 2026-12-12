@@ -855,6 +855,8 @@ model UsageEvent {
   cachedTokens    Int      @default(0)
   costUsd         Decimal? @db.Decimal(12, 6)
   workId          String?
+  // 응답 하나당 하나(`turn:<id>:resp:<i>`) — 재시도·중복 기록 방지. 옛 기록은 null.
+  idempotencyKey  String?  @unique
   createdAt       DateTime @default(now())
 
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)

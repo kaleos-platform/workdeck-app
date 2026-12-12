@@ -55,6 +55,7 @@ export type UsageEventMinAggregateOutputType = {
   cachedTokens: number | null
   costUsd: runtime.Decimal | null
   workId: string | null
+  idempotencyKey: string | null
   createdAt: Date | null
 }
 
@@ -73,6 +74,7 @@ export type UsageEventMaxAggregateOutputType = {
   cachedTokens: number | null
   costUsd: runtime.Decimal | null
   workId: string | null
+  idempotencyKey: string | null
   createdAt: Date | null
 }
 
@@ -91,6 +93,7 @@ export type UsageEventCountAggregateOutputType = {
   cachedTokens: number
   costUsd: number
   workId: number
+  idempotencyKey: number
   createdAt: number
   _all: number
 }
@@ -125,6 +128,7 @@ export type UsageEventMinAggregateInputType = {
   cachedTokens?: true
   costUsd?: true
   workId?: true
+  idempotencyKey?: true
   createdAt?: true
 }
 
@@ -143,6 +147,7 @@ export type UsageEventMaxAggregateInputType = {
   cachedTokens?: true
   costUsd?: true
   workId?: true
+  idempotencyKey?: true
   createdAt?: true
 }
 
@@ -161,6 +166,7 @@ export type UsageEventCountAggregateInputType = {
   cachedTokens?: true
   costUsd?: true
   workId?: true
+  idempotencyKey?: true
   createdAt?: true
   _all?: true
 }
@@ -266,6 +272,7 @@ export type UsageEventGroupByOutputType = {
   cachedTokens: number
   costUsd: runtime.Decimal | null
   workId: string | null
+  idempotencyKey: string | null
   createdAt: Date
   _count: UsageEventCountAggregateOutputType | null
   _avg: UsageEventAvgAggregateOutputType | null
@@ -307,6 +314,7 @@ export type UsageEventWhereInput = {
   cachedTokens?: Prisma.IntFilter<"UsageEvent"> | number
   costUsd?: Prisma.DecimalNullableFilter<"UsageEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: Prisma.StringNullableFilter<"UsageEvent"> | string | null
+  idempotencyKey?: Prisma.StringNullableFilter<"UsageEvent"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UsageEvent"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
 }
@@ -326,12 +334,14 @@ export type UsageEventOrderByWithRelationInput = {
   cachedTokens?: Prisma.SortOrder
   costUsd?: Prisma.SortOrderInput | Prisma.SortOrder
   workId?: Prisma.SortOrderInput | Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
 }
 
 export type UsageEventWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  idempotencyKey?: string
   AND?: Prisma.UsageEventWhereInput | Prisma.UsageEventWhereInput[]
   OR?: Prisma.UsageEventWhereInput[]
   NOT?: Prisma.UsageEventWhereInput | Prisma.UsageEventWhereInput[]
@@ -350,7 +360,7 @@ export type UsageEventWhereUniqueInput = Prisma.AtLeast<{
   workId?: Prisma.StringNullableFilter<"UsageEvent"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UsageEvent"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
-}, "id">
+}, "id" | "idempotencyKey">
 
 export type UsageEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -367,6 +377,7 @@ export type UsageEventOrderByWithAggregationInput = {
   cachedTokens?: Prisma.SortOrder
   costUsd?: Prisma.SortOrderInput | Prisma.SortOrder
   workId?: Prisma.SortOrderInput | Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UsageEventCountOrderByAggregateInput
   _avg?: Prisma.UsageEventAvgOrderByAggregateInput
@@ -393,6 +404,7 @@ export type UsageEventScalarWhereWithAggregatesInput = {
   cachedTokens?: Prisma.IntWithAggregatesFilter<"UsageEvent"> | number
   costUsd?: Prisma.DecimalNullableWithAggregatesFilter<"UsageEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: Prisma.StringNullableWithAggregatesFilter<"UsageEvent"> | string | null
+  idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"UsageEvent"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UsageEvent"> | Date | string
 }
 
@@ -410,6 +422,7 @@ export type UsageEventCreateInput = {
   cachedTokens?: number
   costUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: string | null
+  idempotencyKey?: string | null
   createdAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutUsageEventsInput
 }
@@ -429,6 +442,7 @@ export type UsageEventUncheckedCreateInput = {
   cachedTokens?: number
   costUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: string | null
+  idempotencyKey?: string | null
   createdAt?: Date | string
 }
 
@@ -446,6 +460,7 @@ export type UsageEventUpdateInput = {
   cachedTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutUsageEventsNestedInput
 }
@@ -465,6 +480,7 @@ export type UsageEventUncheckedUpdateInput = {
   cachedTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -483,6 +499,7 @@ export type UsageEventCreateManyInput = {
   cachedTokens?: number
   costUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: string | null
+  idempotencyKey?: string | null
   createdAt?: Date | string
 }
 
@@ -500,6 +517,7 @@ export type UsageEventUpdateManyMutationInput = {
   cachedTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -518,6 +536,7 @@ export type UsageEventUncheckedUpdateManyInput = {
   cachedTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -546,6 +565,7 @@ export type UsageEventCountOrderByAggregateInput = {
   cachedTokens?: Prisma.SortOrder
   costUsd?: Prisma.SortOrder
   workId?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -571,6 +591,7 @@ export type UsageEventMaxOrderByAggregateInput = {
   cachedTokens?: Prisma.SortOrder
   costUsd?: Prisma.SortOrder
   workId?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -589,6 +610,7 @@ export type UsageEventMinOrderByAggregateInput = {
   cachedTokens?: Prisma.SortOrder
   costUsd?: Prisma.SortOrder
   workId?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -655,6 +677,7 @@ export type UsageEventCreateWithoutSpaceInput = {
   cachedTokens?: number
   costUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: string | null
+  idempotencyKey?: string | null
   createdAt?: Date | string
 }
 
@@ -672,6 +695,7 @@ export type UsageEventUncheckedCreateWithoutSpaceInput = {
   cachedTokens?: number
   costUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: string | null
+  idempotencyKey?: string | null
   createdAt?: Date | string
 }
 
@@ -719,6 +743,7 @@ export type UsageEventScalarWhereInput = {
   cachedTokens?: Prisma.IntFilter<"UsageEvent"> | number
   costUsd?: Prisma.DecimalNullableFilter<"UsageEvent"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: Prisma.StringNullableFilter<"UsageEvent"> | string | null
+  idempotencyKey?: Prisma.StringNullableFilter<"UsageEvent"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UsageEvent"> | Date | string
 }
 
@@ -736,6 +761,7 @@ export type UsageEventCreateManySpaceInput = {
   cachedTokens?: number
   costUsd?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: string | null
+  idempotencyKey?: string | null
   createdAt?: Date | string
 }
 
@@ -753,6 +779,7 @@ export type UsageEventUpdateWithoutSpaceInput = {
   cachedTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -770,6 +797,7 @@ export type UsageEventUncheckedUpdateWithoutSpaceInput = {
   cachedTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -787,6 +815,7 @@ export type UsageEventUncheckedUpdateManyWithoutSpaceInput = {
   cachedTokens?: Prisma.IntFieldUpdateOperationsInput | number
   costUsd?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -807,6 +836,7 @@ export type UsageEventSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   cachedTokens?: boolean
   costUsd?: boolean
   workId?: boolean
+  idempotencyKey?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["usageEvent"]>
@@ -826,6 +856,7 @@ export type UsageEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   cachedTokens?: boolean
   costUsd?: boolean
   workId?: boolean
+  idempotencyKey?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["usageEvent"]>
@@ -845,6 +876,7 @@ export type UsageEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   cachedTokens?: boolean
   costUsd?: boolean
   workId?: boolean
+  idempotencyKey?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["usageEvent"]>
@@ -864,10 +896,11 @@ export type UsageEventSelectScalar = {
   cachedTokens?: boolean
   costUsd?: boolean
   workId?: boolean
+  idempotencyKey?: boolean
   createdAt?: boolean
 }
 
-export type UsageEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "source" | "actorType" | "actorId" | "requesterUserId" | "model" | "provider" | "planClass" | "inputTokens" | "outputTokens" | "cachedTokens" | "costUsd" | "workId" | "createdAt", ExtArgs["result"]["usageEvent"]>
+export type UsageEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "source" | "actorType" | "actorId" | "requesterUserId" | "model" | "provider" | "planClass" | "inputTokens" | "outputTokens" | "cachedTokens" | "costUsd" | "workId" | "idempotencyKey" | "createdAt", ExtArgs["result"]["usageEvent"]>
 export type UsageEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
 }
@@ -898,6 +931,7 @@ export type $UsageEventPayload<ExtArgs extends runtime.Types.Extensions.Internal
     cachedTokens: number
     costUsd: runtime.Decimal | null
     workId: string | null
+    idempotencyKey: string | null
     createdAt: Date
   }, ExtArgs["result"]["usageEvent"]>
   composites: {}
@@ -1337,6 +1371,7 @@ export interface UsageEventFieldRefs {
   readonly cachedTokens: Prisma.FieldRef<"UsageEvent", 'Int'>
   readonly costUsd: Prisma.FieldRef<"UsageEvent", 'Decimal'>
   readonly workId: Prisma.FieldRef<"UsageEvent", 'String'>
+  readonly idempotencyKey: Prisma.FieldRef<"UsageEvent", 'String'>
   readonly createdAt: Prisma.FieldRef<"UsageEvent", 'DateTime'>
 }
     

@@ -2,9 +2,9 @@ import { prisma } from '@/lib/prisma'
 import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { buildToolContext } from '@/lib/agent/tools/run-tool'
 import { turnPrincipalOf } from '@/lib/agent/identity/turn-credential'
-import { runAgentLoop } from '@/lib/agent/llm/agent-loop'
+import { runAgentLoop, type RunAgentLoopArgs } from '@/lib/agent/llm/agent-loop'
 import { appendConversation } from '@/lib/agent/llm/conversation'
-import { checkAndIncrementUsage, recordTokens } from '@/lib/agent/llm/usage'
+import { checkAndIncrementUsage, recordResponseUsage } from '@/lib/agent/llm/usage'
 import { downloadSlackImage, formatTurnPrompt } from './context'
 import { loadMessengerAgents, requesterStillAllowed } from './gate'
 import { EXECUTOR_TIMEOUT_MS, TURN_TIMEOUT_NOTICE, finishTurn, type StartedTurn } from './queue'
@@ -44,6 +44,26 @@ export async function runWorkdeckTurn(
     if (img) images.push({ mediaType: img.mediaType, base64: img.bytes.toString('base64') })
   }
 
+  // 응답마다 사용량을 남긴다(루프가 중간에 실패·취소돼도 이미 낸 비용은 기록된다). 작업이 끝났으면 멈춘다.
+  const onUsage: NonNullable<RunAgentLoopArgs['onUsage']> = async (u) => {
+    try {
+      await recordResponseUsage(undefined, {
+        spaceId: t.spaceId,
+        idempotencyKey: `turn:${t.id}:resp:${u.index}`,
+        model: u.model,
+        actor: ctx.actor,
+        requesterUserId: ctx.requesterUserId,
+        workId: ctx.workId,
+        inputTokens: u.inputTokens,
+        outputTokens: u.outputTokens,
+      })
+    } catch (err) {
+      console.error(`[agent] 응답 사용량 기록 실패 (turnId=${t.id}):`, err)
+    }
+    const row = await prisma.agentTurn.findUnique({ where: { id: t.id }, select: { status: true } })
+    return row?.status === 'RUNNING' ? 'continue' : 'stop'
+  }
+
   let result
   try {
     result = await runAgentLoop({
@@ -55,17 +75,12 @@ export async function runWorkdeckTurn(
       model: agent.model,
       images,
       signal,
+      onUsage,
     })
   } catch (err) {
     return { ok: false, error: `agent loop: ${String(err)}` }
   }
 
-  await recordTokens(t.spaceId, result.usage.inputTokens, result.usage.outputTokens, {
-    model: result.model,
-    actor: ctx.actor,
-    requesterUserId: ctx.requesterUserId,
-    workId: ctx.workId,
-  })
   await appendConversation({
     spaceId: t.spaceId,
     channelId: t.channelId,
