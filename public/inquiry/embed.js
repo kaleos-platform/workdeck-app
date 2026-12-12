@@ -15,7 +15,7 @@
   var origin
   try {
     origin = new URL(script.src).origin
-  } catch {
+  } catch (e) {
     return
   }
 

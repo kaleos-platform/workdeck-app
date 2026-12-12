@@ -211,11 +211,16 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
     )
   }
 
-  function applyDeferredIdentity(): boolean {
+  function applyDeferredIdentity(current?: IdentityClaims): boolean {
     const identity = deferredIdentity.current
     deferredIdentity.current = null
     if (!identity || rejectedTokens.current.has(identity.token)) return false
     identityRef.current = identity
+    if (current && sameIdentity(current, identity.claims)) {
+      // 같은 계정의 갱신 토큰은 조용히 교체하고 원래 실패 처리를 이어간다.
+      dispatch({ type: 'identify', ...identity })
+      return false
+    }
     setDraft('')
     dispatch({
       type: 'submitFail',
@@ -341,7 +346,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
         if ((r.status === 401 || r.status === 409) && submissionState.identity)
           rejectedTokens.current.add(submissionState.identity.token)
         // 이전 계정의 실패 처리가 보류된 최신 계정을 지우지 않게 먼저 전환한다.
-        if (applyDeferredIdentity()) return
+        if (applyDeferredIdentity(submissionState.identity?.claims)) return
         if (r.status === 409 && data.reason === 'IDENTITY_INVALID') {
           if (submissionState.identity) rejectedTokens.current.add(submissionState.identity.token)
           identityRef.current = null
@@ -369,7 +374,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
                 : '문의를 보내지 못했어요. 잠시 후 다시 시도해 주세요.'
         dispatch({ type: 'submitFail', message: msg, status: r.status })
       } catch {
-        if (mounted.current && !applyDeferredIdentity())
+        if (mounted.current && !applyDeferredIdentity(submissionState.identity?.claims))
           dispatch({ type: 'submitFail', message: '네트워크 연결을 확인한 뒤 다시 시도해 주세요.' })
       } finally {
         submissionInFlight.current = false

@@ -76,7 +76,14 @@ export function decryptInquiryCustomerContext(row: {
   page: string | null
 } | null {
   if (row.rawPurgedAt || !row.customerContextEnc || !row.customerContextIv) return null
-  const context: unknown = JSON.parse(decryptPii(row.customerContextEnc, row.customerContextIv))
+  let context: unknown
+  try {
+    context = JSON.parse(decryptPii(row.customerContextEnc, row.customerContextIv))
+  } catch (error) {
+    // 값은 남기지 않고 오류 종류만 기록한다.
+    console.error('inquiry customer context decrypt failed', (error as Error)?.name)
+    return null
+  }
   if (!context || typeof context !== 'object' || Array.isArray(context)) return null
   const values = context as Record<string, unknown>
   const field = (key: string) => (typeof values[key] === 'string' ? (values[key] as string) : null)

@@ -941,6 +941,7 @@ export function Sidebar({
                   size="icon"
                   className="w-full text-zinc-400 hover:bg-white/10 hover:text-white"
                   onClick={openInquiry}
+                  data-close-nav
                   aria-label={inquiryLabel}
                 >
                   <InquiryIcon className="h-5 w-5" />
@@ -969,6 +970,7 @@ export function Sidebar({
               variant="ghost"
               className="w-full justify-start text-zinc-400 hover:bg-white/10 hover:text-white"
               onClick={openInquiry}
+              data-close-nav
             >
               <InquiryIcon className="mr-3 h-5 w-5" />
               {inquiryLabel}

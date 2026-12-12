@@ -659,3 +659,37 @@ it.each(['직접 입력한 소속', ''])(
     expect(JSON.parse(submissions()[0][1].body).company).toBe(typed || undefined)
   }
 )
+it.each([500, 429])(
+  '접수 중 같은 계정의 새 토큰이 오면 %s 실패에도 계정 변경 안내 없이 토큰만 교체한다',
+  async (status) => {
+    let settle!: (response: ReturnType<typeof res>) => void
+    const pending = new Promise<ReturnType<typeof res>>((resolve) => {
+      settle = resolve
+    })
+    fetchMock.mockImplementation(async (url: string) =>
+      url.endsWith('/answer')
+        ? res(200, { kind: 'intake' })
+        : url.endsWith('/submissions')
+          ? pending
+          : res(204, {})
+    )
+    await identityConsent(identityToken())
+    expect(submissions()).toHaveLength(1)
+    const refreshed = identityToken({ exp: Math.floor(Date.now() / 1000) + 900 })
+    identify(refreshed)
+    await act(async () => {
+      settle(res(status, {}))
+    })
+    await waitFor(() =>
+      expect(
+        screen.queryByText('계정이 변경되었어요. 내용을 확인하고 다시 동의해 주세요.')
+      ).toBeNull()
+    )
+    expect(screen.getByText('본문 보존')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeEnabled()
+    intakeFetch()
+    fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+    await waitFor(() => expect(submissions()).toHaveLength(2))
+    expect(JSON.parse(submissions()[1][1].body)).toMatchObject({ identity: refreshed })
+  }
+)

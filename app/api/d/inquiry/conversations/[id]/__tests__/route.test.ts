@@ -250,7 +250,7 @@ it('상세 GET — 보낸 답장 메시지에 워크덱 발송 전달 상태(del
 
 describe('상세 GET 고객 문맥', () => {
   const createdAt = new Date('2026-12-10T00:00:00Z')
-  const getCustomer = async (extra: Record<string, unknown> = {}) => {
+  const getCustomer = async (extra: Record<string, unknown> = {}, decryptImpl?: () => string) => {
     p.inquiryConversation.findFirst.mockResolvedValue({
       id: 'c1',
       brandId: null,
@@ -268,9 +268,11 @@ describe('상세 GET 고객 문맥', () => {
     p.inquiryConversation.count.mockResolvedValue(2)
     p.inquirySettings.findUnique.mockResolvedValue(null)
     p.inquiryBrandSetting.findMany.mockResolvedValue([])
-    decryptCustomer.mockReturnValue(
-      JSON.stringify({ account: '고객사', accountId: 'a1', uid: 'u1', page: '/orders' })
-    )
+    if (decryptImpl) decryptCustomer.mockImplementation(decryptImpl)
+    else
+      decryptCustomer.mockReturnValue(
+        JSON.stringify({ account: '고객사', accountId: 'a1', uid: 'u1', page: '/orders' })
+      )
     const res = await GET(new NextRequest('http://localhost/x'), {
       params: Promise.resolve({ id: 'c1' }),
     })
@@ -301,6 +303,18 @@ describe('상세 GET 고객 문맥', () => {
   })
   it('고객 해시가 없으면 이전 문의 수는 0', async () => {
     expect((await getCustomer({ customerKeyHash: null })).customer.previousCount).toBe(0)
+  })
+  it.each([
+    [
+      '복호화 실패',
+      () => {
+        throw new Error('bad decrypt')
+      },
+    ],
+    ['JSON 파싱 실패', () => 'not-json{'],
+  ])('고객 문맥 %s여도 상세는 200이고 customer는 null', async (_name, impl) => {
+    const res = await getCustomer({}, impl as () => string)
+    expect(res.customer).toBeNull()
   })
   it.each([{ rawPurgedAt: createdAt }, { customerContextEnc: null, customerContextIv: null }])(
     '파기된 고객 문맥은 null: %j',
