@@ -27,7 +27,9 @@ type Detail = {
         answers?: Answer[]
         faqTurns?: { q: string; a: string }[]
         customerCategory?: string
+        sentMail?: { via?: string }
       } | null
+      delivery?: { status: string }
       createdAt: string
     }[]
   }
