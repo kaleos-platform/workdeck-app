@@ -174,14 +174,38 @@ describe('sendApplicantReceipt', () => {
     const arg = send.mock.calls[0][0]
     expect(arg.from).toBe('"카페 오렌지 via Workdeck" <noreply@workdeck.work>')
     expect(arg.to).toBe('applicant@example.com')
-    expect(arg.replyTo).toBe('hr@orange.kr')
+    expect(arg.replyTo).toEqual(['hr@orange.kr'])
     expect(arg.idempotencyKey).toBe('hiring-receipt/app1')
     expect(senderIdentity).toHaveBeenCalledWith('s1', null)
     expect(p.spaceMember.findMany).not.toHaveBeenCalled()
   })
 
-  it('대표 이메일이 없으면 Reply-To 없이 보낸다', async () => {
+  it('대표 이메일이 없으면 공고 담당자에게 회신이 간다', async () => {
     p.hiringApplication.findFirst.mockResolvedValue(application())
+    p.spaceMember.findMany.mockResolvedValue([author])
+    senderIdentity.mockResolvedValue(company({ contactEmail: null }))
+    await sendApplicantReceipt('app1')
+    const arg = send.mock.calls[0][0]
+    expect(arg.replyTo).toEqual(['manager@brand.kr'])
+    expect(arg.text).toContain('카페 "오렌지" 채용 담당자에게 전달됩니다')
+    // 담당자 개인 주소는 하단 연락처에 싣지 않는다
+    expect(arg.html).not.toContain('manager@brand.kr')
+  })
+
+  it('작성자가 멤버가 아니면 관리자에게 회신이 간다', async () => {
+    p.hiringApplication.findFirst.mockResolvedValue(application())
+    p.spaceMember.findMany.mockResolvedValue([
+      { userId: 'owner', role: 'OWNER', user: { email: 'owner@brand.kr' } },
+      { userId: 'm2', role: 'MEMBER', user: { email: 'member@brand.kr' } },
+    ])
+    senderIdentity.mockResolvedValue(company({ contactEmail: null }))
+    await sendApplicantReceipt('app1')
+    expect(send.mock.calls[0][0].replyTo).toEqual(['owner@brand.kr'])
+  })
+
+  it('대표 이메일도 담당자도 없으면 Reply-To 없이 보낸다', async () => {
+    p.hiringApplication.findFirst.mockResolvedValue(application())
+    p.spaceMember.findMany.mockResolvedValue([])
     senderIdentity.mockResolvedValue(company({ contactEmail: null }))
     await sendApplicantReceipt('app1')
     const arg = send.mock.calls[0][0]
@@ -189,22 +213,24 @@ describe('sendApplicantReceipt', () => {
     expect(arg.text).toContain('채용 공고에 안내된 연락처')
   })
 
-  it('대표 이메일 형식이 잘못되면 Reply-To 없이 보낸다', async () => {
+  it('대표 이메일 형식이 잘못되면 담당자로 회신, 하단엔 안 보인다', async () => {
     p.hiringApplication.findFirst.mockResolvedValue(application())
+    p.spaceMember.findMany.mockResolvedValue([author])
     senderIdentity.mockResolvedValue(company({ contactEmail: 'a@x.com, b@y.com' }))
     await sendApplicantReceipt('app1')
     const arg = send.mock.calls[0][0]
-    expect('replyTo' in arg).toBe(false)
+    expect(arg.replyTo).toEqual(['manager@brand.kr'])
     expect(arg.html).not.toContain('a@x.com')
     expect(arg.text).not.toContain('a@x.com')
   })
 
-  it('앞뒤 공백 있는 대표 이메일은 Reply-To·하단 모두 빠진다', async () => {
+  it('앞뒤 공백 있는 대표 이메일은 담당자로 회신, 하단엔 안 보인다', async () => {
     p.hiringApplication.findFirst.mockResolvedValue(application())
+    p.spaceMember.findMany.mockResolvedValue([author])
     senderIdentity.mockResolvedValue(company({ contactEmail: ' hr@orange.kr ' }))
     await sendApplicantReceipt('app1')
     const arg = send.mock.calls[0][0]
-    expect('replyTo' in arg).toBe(false)
+    expect(arg.replyTo).toEqual(['manager@brand.kr'])
     expect(arg.text).not.toContain('hr@orange.kr')
   })
 
