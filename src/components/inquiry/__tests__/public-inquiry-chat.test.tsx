@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { PublicInquiryChat } from '../public-inquiry-chat'
 import type { PublicInquiryForm } from '@/lib/inquiry/public-form'
 
@@ -176,4 +176,371 @@ it('preview 는 첫 화면만 그리고 요청·자동 스크롤이 없다', () 
   expect(screen.getByText('미리보기에서는 대화가 진행되지 않습니다')).toBeInTheDocument()
   expect(fetchMock).not.toHaveBeenCalled()
   expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled()
+})
+
+const identityToken = (over = {}) => {
+  const now = Math.floor(Date.now() / 1000)
+  return `${Buffer.from(JSON.stringify({ v: 1, uid: 'u1', name: 'Account', email: 'account@example.com', iat: now, exp: now + 600, ...over })).toString('base64url')}.signature`
+}
+function identify(
+  token: string,
+  source: MessageEventSource | null = window.parent,
+  identityId?: number
+) {
+  fireEvent(
+    window,
+    new MessageEvent('message', {
+      source,
+      data: { type: 'workdeck-inquiry:identify', token, identityId },
+    })
+  )
+}
+async function identityConsent(token: string) {
+  setup()
+  identify(token)
+  type('메시지 입력', '본문 보존')
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  fireEvent.click(screen.getByLabelText(/동의합니다/))
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+}
+const submissions = () => fetchMock.mock.calls.filter(([u]) => String(u).endsWith('/submissions'))
+function intakeFetch(status = 201) {
+  fetchMock.mockImplementation(async (url: string) =>
+    String(url).endsWith('/answer')
+      ? res(200, { kind: 'intake' })
+      : String(url).endsWith('/submissions')
+        ? res(status, { reason: status === 409 ? 'IDENTITY_INVALID' : 'IDENTITY_REQUIRED' })
+        : res(204, {})
+  )
+}
+it('ready를 보내고 부모 source의 identity만 표시하며 동의 고지를 보여준다', async () => {
+  intakeFetch()
+  const post = jest.spyOn(window.parent, 'postMessage')
+  setup()
+  expect(post).toHaveBeenCalledWith({ type: 'workdeck-inquiry:ready' }, '*')
+  identify(identityToken(), null)
+  expect(screen.queryByText('Account(account@example.com) 계정으로 문의합니다')).toBeNull()
+  identify(identityToken())
+  expect(screen.getByText('Account(account@example.com) 계정으로 문의합니다')).toBeInTheDocument()
+  type('메시지 입력', '본문')
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  expect(
+    screen.getByText('계정의 이름·이메일이 문의 처리를 위해 함께 전달됩니다')
+  ).toBeInTheDocument()
+  post.mockRestore()
+})
+it('임박한 만료는 새 identify를 기다렸다가 새 서명으로 한 번 접수한다', async () => {
+  intakeFetch()
+  const post = jest.spyOn(window.parent, 'postMessage')
+  const old = identityToken({ exp: Math.floor(Date.now() / 1000) + 30 })
+  await identityConsent(old)
+  expect(post).toHaveBeenCalledWith({ type: 'workdeck-inquiry:identity-expired' }, '*')
+  expect(submissions()).toHaveLength(0)
+  identify(old)
+  expect(submissions()).toHaveLength(0)
+  const fresh = identityToken({ exp: Math.floor(Date.now() / 1000) + 900 })
+  identify(fresh)
+  await waitFor(() => expect(submissions()).toHaveLength(1))
+  expect(JSON.parse(submissions()[0][1].body)).toMatchObject({
+    identity: fresh,
+    email: 'account@example.com',
+    body: '본문 보존',
+  })
+  post.mockRestore()
+})
+it('refresh 대기 5초가 지나면 빈 연락처와 동의를 다시 받고 서명 없이 접수한다', async () => {
+  intakeFetch()
+  await identityConsent(identityToken({ exp: Math.floor(Date.now() / 1000) + 30 }))
+  await screen.findByText('성함을 알려 주세요', {}, { timeout: 6500 })
+  expect(screen.getByLabelText('메시지 입력')).toHaveValue('')
+  type('메시지 입력', '직접 이름')
+  type('메시지 입력', 'manual@example.com')
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeDisabled()
+  fireEvent.click(screen.getByLabelText(/동의합니다/))
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+  await waitFor(() => expect(submissions()).toHaveLength(1))
+  expect(JSON.parse(submissions()[0][1].body)).toMatchObject({
+    name: '직접 이름',
+    email: 'manual@example.com',
+    body: '본문 보존',
+  })
+  expect(JSON.parse(submissions()[0][1].body).identity).toBeUndefined()
+}, 10000)
+it('409는 빈 연락처 재수집으로 돌아가고 동일 실패 토큰은 무시한다', async () => {
+  intakeFetch(409)
+  const token = identityToken()
+  await identityConsent(token)
+  await screen.findByText('성함을 알려 주세요')
+  identify(token)
+  expect(screen.getByLabelText('메시지 입력')).toHaveValue('')
+  expect(screen.queryByText('Account(account@example.com) 계정으로 문의합니다')).toBeNull()
+  expect(screen.getByText('본문 보존')).toBeInTheDocument()
+  type('메시지 입력', '새 이름')
+  type('메시지 입력', 'manual@example.com')
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeDisabled()
+  intakeFetch()
+  fireEvent.click(screen.getByLabelText(/동의합니다/))
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+  await waitFor(() => expect(submissions()).toHaveLength(2))
+  expect(JSON.parse(submissions()[1][1].body)).toMatchObject({
+    name: '새 이름',
+    email: 'manual@example.com',
+    body: '본문 보존',
+  })
+  expect(JSON.parse(submissions()[1][1].body).identity).toBeUndefined()
+})
+it('401은 갱신 요청을 보내고 본문과 재시도 버튼을 유지한다', async () => {
+  intakeFetch(401)
+  const post = jest.spyOn(window.parent, 'postMessage')
+  await identityConsent(identityToken())
+  await waitFor(() =>
+    expect(post).toHaveBeenCalledWith({ type: 'workdeck-inquiry:identity-expired' }, '*')
+  )
+  expect(screen.getByText('본문 보존')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeEnabled()
+  const failed = JSON.parse(submissions()[0][1].body).identity
+  identify(failed)
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+  expect(submissions()).toHaveLength(1)
+  intakeFetch()
+  const fresh = identityToken({ exp: Math.floor(Date.now() / 1000) + 900 })
+  identify(fresh)
+  await waitFor(() => expect(submissions()).toHaveLength(2))
+  expect(JSON.parse(submissions()[1][1].body)).toMatchObject({ identity: fresh, body: '본문 보존' })
+  post.mockRestore()
+})
+it('갱신된 계정 정보가 달라지면 본문을 보존하고 새 동의를 받는다', async () => {
+  intakeFetch()
+  await identityConsent(identityToken({ exp: Math.floor(Date.now() / 1000) + 30 }))
+  identify(identityToken({ uid: 'u2', name: 'Other', email: 'other@example.com' }))
+  expect(submissions()).toHaveLength(0)
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeDisabled()
+  fireEvent.click(screen.getByLabelText(/동의합니다/))
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+  await waitFor(() => expect(submissions()).toHaveLength(1))
+  expect(JSON.parse(submissions()[0][1].body)).toMatchObject({
+    email: 'other@example.com',
+    body: '본문 보존',
+  })
+})
+it('갱신된 계정에 연락처가 없으면 빈 이름·이메일 질문을 다시 연다', async () => {
+  intakeFetch()
+  await identityConsent(identityToken({ exp: Math.floor(Date.now() / 1000) + 30 }))
+  identify(identityToken({ uid: 'u2', name: '', email: undefined }))
+  expect(await screen.findByText('성함을 알려 주세요')).toBeInTheDocument()
+  expect(screen.getByLabelText('메시지 입력')).toHaveValue('')
+  expect(submissions()).toHaveLength(0)
+})
+it('unmount는 대기 중인 갱신 타이머를 정리한다', async () => {
+  intakeFetch()
+  const view = setup()
+  identify(identityToken({ exp: Math.floor(Date.now() / 1000) + 30 }))
+  type('메시지 입력', '본문')
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  const clear = jest.spyOn(global, 'clearTimeout')
+  fireEvent.click(screen.getByLabelText(/동의합니다/))
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+  view.unmount()
+  expect(clear).toHaveBeenCalled()
+  expect(submissions()).toHaveLength(0)
+  clear.mockRestore()
+})
+
+it.each([201])(
+  'POST 진행 중 계정 변경을 보류하고 기존 %s 응답과 다음 문의를 보존한다',
+  async (status) => {
+    let settle!: (response: ReturnType<typeof res>) => void
+    const pending = new Promise<ReturnType<typeof res>>((resolve) => {
+      settle = resolve
+    })
+    fetchMock.mockImplementation(async (url: string) =>
+      url.endsWith('/answer')
+        ? res(200, { kind: 'intake' })
+        : url.endsWith('/submissions')
+          ? pending
+          : res(204, {})
+    )
+    const original = identityToken()
+    await identityConsent(original)
+    expect(submissions()).toHaveLength(1)
+    identify(identityToken({ uid: 'u2', name: 'Other', email: 'other@example.com' }))
+    const latest = identityToken({ uid: 'u3', name: 'Latest', email: 'latest@example.com' })
+    identify(latest)
+    expect(screen.getByText('Account(account@example.com) 계정으로 문의합니다')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: '이대로 접수하기' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+    expect(submissions()).toHaveLength(1)
+    await act(async () => {
+      settle(res(status, {}))
+    })
+    expect(await screen.findByText(/a\*\*\*@example\.com/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '다른 문의하기' }))
+    expect(screen.getByText('Latest(latest@example.com) 계정으로 문의합니다')).toBeInTheDocument()
+    intakeFetch()
+    type('메시지 입력', '다음 본문')
+    fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+    fireEvent.click(screen.getByLabelText(/동의합니다/))
+    fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+    await waitFor(() => expect(submissions()).toHaveLength(2))
+    expect(JSON.parse(submissions().at(-1)![1].body)).toMatchObject({
+      identity: latest,
+      email: 'latest@example.com',
+      body: '다음 본문',
+    })
+  }
+)
+it('POST 예외 뒤에는 identity 잠금을 풀고 새 수신 identity를 정상 적용한다', async () => {
+  let reject!: (error: Error) => void
+  const pending = new Promise((_resolve, rejectRequest) => {
+    reject = rejectRequest
+  })
+  fetchMock.mockImplementation(async (url: string) =>
+    url.endsWith('/answer')
+      ? res(200, { kind: 'intake' })
+      : url.endsWith('/submissions')
+        ? pending
+        : res(204, {})
+  )
+  await identityConsent(identityToken())
+  identify(identityToken({ uid: 'u2', name: 'Deferred', email: 'deferred@example.com' }))
+  await act(async () => {
+    reject(new Error('network'))
+  })
+  identify(identityToken({ uid: 'u3', name: 'Newest', email: 'newest@example.com' }))
+  expect(screen.getByText('Newest(newest@example.com) 계정으로 문의합니다')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '이대로 접수하기' })).toBeInTheDocument()
+  expect(submissions()).toHaveLength(1)
+  intakeFetch()
+  fireEvent.click(screen.getByRole('button', { name: '이대로 접수하기' }))
+  fireEvent.click(screen.getByLabelText(/동의합니다/))
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+  fireEvent.click(await screen.findByRole('button', { name: '다른 문의하기' }))
+  expect(screen.getByText('Newest(newest@example.com) 계정으로 문의합니다')).toBeInTheDocument()
+})
+
+it('POST 대기 중 unmount 후 이전 응답이 새 대화를 바꾸지 않는다', async () => {
+  let settle!: (response: ReturnType<typeof res>) => void
+  const pending = new Promise<ReturnType<typeof res>>((resolve) => {
+    settle = resolve
+  })
+  fetchMock.mockImplementation(async (url: string) =>
+    url.endsWith('/answer')
+      ? res(200, { kind: 'intake' })
+      : url.endsWith('/submissions')
+        ? pending
+        : res(204, {})
+  )
+  const view = setup()
+  identify(identityToken())
+  type('메시지 입력', '이전 본문')
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  fireEvent.click(screen.getByLabelText(/동의합니다/))
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+  identify(identityToken({ uid: 'u2', name: 'Deferred', email: 'deferred@example.com' }))
+  view.unmount()
+  setup()
+  identify(identityToken({ uid: 'u3', name: 'NewSession', email: 'new@example.com' }))
+  await act(async () => {
+    settle(res(201, {}))
+  })
+  expect(screen.getByText('NewSession(new@example.com) 계정으로 문의합니다')).toBeInTheDocument()
+  expect(screen.getByLabelText('메시지 입력')).toHaveValue('')
+  expect(screen.queryByText('문의가 접수됐어요')).toBeNull()
+  expect(submissions()).toHaveLength(1)
+})
+it('보류한 최신 계정으로 새 문의를 시작하면 소속 기본값도 최신 계정을 따른다', async () => {
+  let settle!: (response: ReturnType<typeof res>) => void
+  const pending = new Promise<ReturnType<typeof res>>((resolve) => {
+    settle = resolve
+  })
+  fetchMock.mockImplementation(async (url: string) =>
+    url.endsWith('/answer')
+      ? res(200, { kind: 'intake' })
+      : url.endsWith('/submissions')
+        ? pending
+        : res(204, {})
+  )
+  const f = { ...form, fields: { ...form.fields, company: { enabled: true, required: false } } }
+  render(<PublicInquiryChat form={f} token="tok" embed />)
+  identify(identityToken({ account: '이전 소속' }))
+  type('메시지 입력', '이전 본문')
+  await screen.findByText('소속(학교·기관·회사)을 알려 주세요 (선택)')
+  fireEvent.click(screen.getByRole('button', { name: '건너뛰기' }))
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  fireEvent.click(screen.getByLabelText(/동의합니다/))
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+  identify(identityToken({ uid: 'u2', account: '최신 소속' }))
+  await act(async () => {
+    settle(res(201, {}))
+  })
+  fireEvent.click(screen.getByRole('button', { name: '다른 문의하기' }))
+  type('메시지 입력', '새 본문')
+  await screen.findByText('소속(학교·기관·회사)을 알려 주세요 (선택)')
+  await waitFor(() => expect(screen.getByLabelText('메시지 입력')).toHaveValue('최신 소속'))
+})
+
+it.each([500, 401, 409, 'throw'])(
+  '보류된 새 계정은 이전 POST의 %s 실패 뒤 본문을 보존하고 다시 동의를 받는다',
+  async (status) => {
+    let settle!: (response: ReturnType<typeof res>) => void
+    let reject!: (error: Error) => void
+    const pending = new Promise<ReturnType<typeof res>>((resolve, rejectRequest) => {
+      settle = resolve
+      reject = rejectRequest
+    })
+    fetchMock.mockImplementation(async (url: string) =>
+      url.endsWith('/answer')
+        ? res(200, { kind: 'intake' })
+        : url.endsWith('/submissions')
+          ? pending
+          : res(204, {})
+    )
+    const post = jest.spyOn(window.parent, 'postMessage')
+    await identityConsent(identityToken())
+    const latest = identityToken({ uid: 'u2', name: 'Other', email: 'other@example.com' })
+    identify(latest, window.parent, 2)
+    await act(async () => {
+      if (status === 'throw') reject(new Error('network'))
+      else
+        settle(
+          res(Number(status), { reason: status === 401 ? 'IDENTITY_REQUIRED' : 'IDENTITY_INVALID' })
+        )
+    })
+    expect(screen.getByText('Other(other@example.com) 계정으로 문의합니다')).toBeInTheDocument()
+    expect(
+      post.mock.calls.some(([data]) => data.type === 'workdeck-inquiry:identity-expired')
+    ).toBe(false)
+    expect(submissions()).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: '이대로 접수하기' }))
+    expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeDisabled()
+    intakeFetch()
+    fireEvent.click(screen.getByLabelText(/동의합니다/))
+    fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+    await waitFor(() => expect(submissions()).toHaveLength(2))
+    expect(JSON.parse(submissions()[1][1].body)).toMatchObject({
+      identity: latest,
+      email: 'other@example.com',
+      body: '본문 보존',
+    })
+    post.mockRestore()
+  }
+)
+it('identity-expired는 token 대신 identify의 비밀 아닌 identityId만 반송한다', async () => {
+  intakeFetch()
+  const post = jest.spyOn(window.parent, 'postMessage')
+  setup()
+  identify(identityToken({ exp: Math.floor(Date.now() / 1000) + 30 }), window.parent, 7)
+  type('메시지 입력', '본문')
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  fireEvent.click(screen.getByLabelText(/동의합니다/))
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+  expect(post).toHaveBeenCalledWith(
+    { type: 'workdeck-inquiry:identity-expired', identityId: 7 },
+    '*'
+  )
+  post.mockRestore()
 })
