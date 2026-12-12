@@ -5,10 +5,17 @@ import 'server-only'
 // 담당자 = 공고 작성자(현재 Space 멤버일 때). 없으면 Space OWNER·ADMIN.
 import { after } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getSenderIdentity } from '@/lib/company/profile'
 import { decryptPii } from '@/lib/del/encryption'
 import { buildAppUrl } from '@/lib/domain'
 import { formatFrom, sendEmail } from '@/lib/email/send'
 import { emailBlocks, renderEmail } from '@/lib/email/layout'
+import {
+  DEFAULT_REPLY_MAIL_SHOW,
+  renderIdentityFooter,
+  replyMailAccent,
+  type ReplyMailIdentity,
+} from '@/lib/inquiry/reply-mail'
 import { RECRUITING_BASE_PATH } from '@/lib/deck-routes'
 import { z } from 'zod'
 import { dailyDigestPostingWhere } from './mail-settings'
@@ -46,36 +53,40 @@ function formatKstDateTime(d: Date): string {
 // ─── 1) 지원 접수 완료 ─────────────────────────────────────────────────────────
 
 export function buildReceiptEmail(input: {
-  spaceName: string
+  identity: ReplyMailIdentity
   postingTitle: string
   submittedAt: Date
   hasReplyTo: boolean
 }) {
+  const { identity } = input
   const at = formatKstDateTime(input.submittedAt)
   const contact = input.hasReplyTo
-    ? '문의 사항은 이 메일에 회신하면 채용 담당자에게 전달됩니다.'
+    ? `문의 사항은 이 메일에 회신하면 ${identity.name} 채용 담당자에게 전달됩니다.`
     : '문의 사항은 채용 공고에 안내된 연락처로 문의해 주세요.'
   const received = `「${input.postingTitle}」 지원서가 정상적으로 접수되었습니다.`
   const footer = [
-    `${input.spaceName} 채용 공고에 지원하신 분께 발송된 메일입니다.`,
+    `${identity.name} 채용 공고에 지원하신 분께 발송된 메일입니다.`,
     'Workdeck으로 발송',
   ]
+  const accent = replyMailAccent(identity.accentColor)
+  const companyFooter = renderIdentityFooter(identity, DEFAULT_REPLY_MAIL_SHOW, accent)
   const lines = [
-    input.spaceName,
+    identity.name,
     '',
     received,
     `접수 시각: ${at} (한국 시간)`,
     contact,
     '',
     ...footer,
+    ...companyFooter.textLines,
   ]
   return {
     subject: `[지원 접수 완료] ${input.postingTitle}`,
     text: lines.join('\n'),
-    // 지원자 메일은 고객사가 주인공 — 워크덱은 하단 표기만
+    // 지원자 메일은 고객사가 주인공 — 회사 로고·색 머리글, 워크덱은 하단 표기만
     html: renderEmail({
       preheader: received,
-      header: { kind: 'space', name: input.spaceName },
+      header: { kind: 'brand', name: identity.name, logoUrl: identity.logoUrl, accent },
       body: [
         emailBlocks.heading('지원서가 접수되었습니다'),
         emailBlocks.paragraph(received),
@@ -86,12 +97,18 @@ export function buildReceiptEmail(input: {
         emailBlocks.paragraph(contact),
       ],
       footer,
+      footerHtml: companyFooter.html,
     }),
   }
 }
 
-/** 지원자 접수 완료 메일. 절대 throw 하지 않는다(제출 흐름 보호). 로그에 개인정보 금지. */
+/**
+ * 지원자 접수 완료 메일. 절대 throw 하지 않는다(제출 흐름 보호).
+ * 회신 주소 = 회사 대표 이메일(설정 → 회사·브랜드). 없거나 형식이 틀리면 회신 주소를 넣지 않는다.
+ * 로그에는 단계·오류 이름만 — 의존성 오류 메시지에 주소가 섞일 수 있다.
+ */
 export async function sendApplicantReceipt(applicationId: string): Promise<void> {
+  let stage: 'load' | 'identity' | 'send' = 'load'
   try {
     const app = await prisma.hiringApplication.findFirst({
       where: { id: applicationId, deletedAt: null },
@@ -104,9 +121,7 @@ export async function sendApplicantReceipt(applicationId: string): Promise<void>
           select: {
             title: true,
             spaceId: true,
-            authorUserId: true,
             mailSetting: { select: { applicantReceiptEmail: true } },
-            space: { select: { name: true } },
           },
         },
       },
@@ -116,25 +131,32 @@ export async function sendApplicantReceipt(applicationId: string): Promise<void>
     const to = decryptPii(app.emailEnc, app.emailIv)
     // 공개 폼 입력이라 단일 주소 형식만 허용(쉼표 다중 수신·잘못된 값 차단)
     if (!z.string().email().safeParse(to).success) return
-    const managers = await resolvePostingManagers(app.posting.spaceId, app.posting.authorUserId)
-    const replyTo = managers.map((m) => m.email)
+    stage = 'identity'
+    const identity = await getSenderIdentity(app.posting.spaceId, null)
+    const replyTo =
+      identity.contactEmail && z.string().email().safeParse(identity.contactEmail).success
+        ? identity.contactEmail
+        : null
     const mail = buildReceiptEmail({
-      spaceName: app.posting.space.name,
+      // 하단에도 검증된 주소만 — 형식이 틀린 주소를 안내와 어긋나게 보여 주지 않는다
+      identity: { ...identity, contactEmail: replyTo, links: [] },
       postingTitle: app.posting.title,
       submittedAt: app.createdAt,
-      hasReplyTo: replyTo.length > 0,
+      hasReplyTo: replyTo !== null,
     })
+    stage = 'send'
     await sendEmail({
-      from: formatFrom(`${app.posting.space.name} via Workdeck`),
+      from: formatFrom(`${identity.name} via Workdeck`),
       to,
-      ...(replyTo.length > 0 && { replyTo }),
+      ...(replyTo && { replyTo }),
       ...mail,
       idempotencyKey: `hiring-receipt/${app.id}`,
     })
   } catch (error) {
     console.error('[hiring-mail] 접수 완료 메일 실패', {
       applicationId,
-      error: error instanceof Error ? error.message : 'unknown',
+      stage,
+      errorName: error instanceof Error ? error.name : 'unknown',
     })
   }
 }

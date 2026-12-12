@@ -77,7 +77,9 @@ function linkifyHtml(text: string, accent: string): string {
 // ── 렌더 ─────────────────────────────────────────────────────────────
 
 const DEFAULT_ACCENT = '#2563eb'
-const accentOf = (c: string | null) => (c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : DEFAULT_ACCENT)
+export const replyMailAccent = (c: string | null) =>
+  c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : DEFAULT_ACCENT
+const accentOf = replyMailAccent
 
 function contactLine(id: ReplyMailIdentity): string {
   return [
@@ -103,6 +105,43 @@ function linkList(id: ReplyMailIdentity): ReplyMailLink[] {
     seen.add(l.url)
     return true
   })
+}
+
+/**
+ * 회사·브랜드 하단 정보(연락처 줄 + 링크 줄) — 문의 답장 외 메일(모집 접수 완료 등)용.
+ * 연락처 줄은 이름 외 항목(주소·전화·이메일·사업자번호)이 하나라도 있을 때만 넣는다.
+ */
+export function renderIdentityFooter(
+  identity: ReplyMailIdentity,
+  show: ReplyMailShow,
+  accent: string
+): { html: string; textLines: string[] } {
+  const hasContact = [
+    identity.address,
+    identity.contactPhone,
+    identity.contactEmail,
+    identity.businessNumber,
+  ].some((v) => !!v && v.trim().length > 0)
+  const contact = show.contact && hasContact ? contactLine(identity) : ''
+  const links = show.links ? linkList(identity) : []
+  const html: string[] = []
+  const textLines: string[] = []
+  if (contact) {
+    html.push(linkifyHtml(contact, accent))
+    textLines.push(contact)
+  }
+  if (links.length > 0) {
+    html.push(
+      links
+        .map(
+          (l) =>
+            `<a href="${escapeHtml(l.url)}" class="lk" style="${linkStyle(accent)}">${escapeHtml(l.label)}</a>`
+        )
+        .join(' · ')
+    )
+    for (const l of links) textLines.push(`${l.label}: ${l.url}`)
+  }
+  return { html: html.join('<br>'), textLines }
 }
 
 export function renderReplyMail(input: ReplyMailContext & { body: string }): {
