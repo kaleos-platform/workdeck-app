@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import type { Prisma } from '@/generated/prisma/client'
 import type { SpaceMemberRole } from '@/lib/api-helpers'
 import type { Actor, Scope } from '@/lib/agent/identity/principal'
 
@@ -89,6 +90,16 @@ export interface ActionDefinition<TParams = Record<string, unknown>> {
   snapshot?: (ctx: ActionExecContext, params: TParams) => Promise<unknown>
   // 승인 후 실제 변경 수행 — 반환값은 result로 저장된다.
   execute: (ctx: ActionExecContext, params: TParams) => Promise<unknown>
+  /**
+   * 쓰기 전체를 주어진 트랜잭션 안에서 끝내는 실행 본문(선택). 작업 자격(turn:) 바로 실행은 이것을 선언한 내부 액션만
+   * 게이트 트랜잭션 안에서 실행한다 — 게이트 통과 뒤 취소·강등·자격 폐기가 쓰기 사이에 끼어들 수 없다.
+   * 이 본문은 외부 호출(HTTP 등)을 하지 않고 도메인 행을 잠금 순서의 맨 끝에서 잠가야 한다. execute 는 이것을 트랜잭션으로 감싼다.
+   */
+  executeInTx?: (
+    tx: Prisma.TransactionClient,
+    ctx: ActionExecContext,
+    params: TParams
+  ) => Promise<unknown>
 }
 
 // createPendingAction 입력.

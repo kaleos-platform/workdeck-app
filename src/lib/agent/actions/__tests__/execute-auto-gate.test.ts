@@ -6,6 +6,7 @@ import { approveAndExecute } from '../execute'
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn(), updateMany: jest.fn(), update: jest.fn() },
+    agentTurnCredential: { findUnique: jest.fn() },
     spaceAgent: { findFirst: jest.fn() },
     $transaction: jest.fn(),
   },
@@ -27,16 +28,25 @@ jest.mock('../decision-policy', () => ({
   WEB_REVIEW_REQUIRED: 'x',
 }))
 const execute = jest.fn().mockResolvedValue({ planId: 'pl1' })
+const executeInTx = jest.fn().mockResolvedValue({ planId: 'pl-tx' })
+// 기본 정의는 executeInTx 가 없다(작업 자격 바로 실행 대상이 아님). 테스트가 mockDefs.current 로 바꾼다.
+const mockDefs = { current: null as null | Record<string, unknown> }
 jest.mock('../registry', () => ({
-  getActionDefinition: () => ({ paramsSchema: { parse: (v: unknown) => v }, execute }),
+  getActionDefinition: () =>
+    mockDefs.current ?? { paramsSchema: { parse: (v: unknown) => v }, execute },
 }))
 
 const p = prisma as unknown as {
   agentPendingAction: { findUnique: jest.Mock; updateMany: jest.Mock; update: jest.Mock }
+  agentTurnCredential: { findUnique: jest.Mock }
   spaceAgent: { findFirst: jest.Mock }
   $transaction: jest.Mock
 }
-const tx = { $queryRaw: jest.fn(), agentPendingAction: { updateMany: jest.fn() } }
+const tx = {
+  $queryRaw: jest.fn(),
+  agentPendingAction: { updateMany: jest.fn(), findUniqueOrThrow: jest.fn(), update: jest.fn() },
+  spaceAgent: { findFirst: jest.fn() },
+}
 const agentGate = {
   autoGate: {
     kind: 'agent' as const,
@@ -89,6 +99,8 @@ beforeEach(() => {
       payload: {},
     })
   p.agentPendingAction.update.mockResolvedValue({})
+  mockDefs.current = null
+  delete process.env.AGENT_ROLE_CEILING
   p.spaceAgent.findFirst.mockResolvedValue({ name: '에밀리' })
 })
 
@@ -188,4 +200,206 @@ test('autoGate 없으면 기존처럼 트랜잭션 없이 전이한다', async (
   expect(p.$transaction).not.toHaveBeenCalled()
   expect(p.agentPendingAction.updateMany.mock.calls[0][0].data).not.toHaveProperty('autoExecuted')
   expect(execute.mock.calls[0][0]).not.toHaveProperty('autoExecuted')
+})
+
+// ─── 작업 자격(turn:) 바로 실행 ───────────────────────────────────────────────
+// 쿼리 순서(작업 자격): 턴 → 자격 → 에이전트 → 구성원
+const turnGate = {
+  autoGate: {
+    kind: 'agent' as const,
+    agentId: 'ag1',
+    tokenId: 'turn:cred1',
+    requiredScope: 'sellerhub:write',
+  },
+}
+const okTurn = { status: 'RUNNING', agentId: 'ag1', spaceId: 'sp1' }
+function setupTurn(over: { turn?: unknown; members?: unknown[]; cred?: unknown } = {}) {
+  tx.$queryRaw.mockResolvedValueOnce(
+    over.turn === undefined ? [okTurn] : [over.turn].filter(Boolean)
+  )
+  tx.$queryRaw.mockResolvedValueOnce(
+    over.cred === undefined ? [okToken] : [over.cred].filter(Boolean)
+  )
+  tx.$queryRaw.mockResolvedValueOnce([okAgent])
+  tx.$queryRaw.mockResolvedValueOnce(over.members ?? [{ role: 'ADMIN' }])
+}
+
+describe('작업 자격 바로 실행', () => {
+  beforeEach(() => {
+    p.agentTurnCredential.findUnique.mockResolvedValue({ turnId: 'turn1' })
+    p.agentPendingAction.findUnique.mockReset()
+    p.agentPendingAction.findUnique
+      .mockResolvedValueOnce({
+        status: 'PENDING',
+        spaceId: 'sp1',
+        deckKey: 'd',
+        actionType: 't',
+        payload: {},
+        requesterUserId: 'req1',
+      })
+      .mockResolvedValueOnce({
+        actionType: 't',
+        spaceId: 'sp1',
+        actorType: 'agent',
+        actorId: 'ag1',
+        actorTokenId: 'turn:cred1',
+        requesterUserId: 'req1',
+        workId: 'w',
+        payload: {},
+      })
+    tx.agentPendingAction.findUniqueOrThrow.mockResolvedValue({
+      actionType: 't',
+      spaceId: 'sp1',
+      actorType: 'agent',
+      actorId: 'ag1',
+      actorTokenId: 'turn:cred1',
+      requesterUserId: 'req1',
+      workId: 'w',
+      payload: { a: 1 },
+    })
+    tx.agentPendingAction.update.mockResolvedValue({})
+    tx.spaceAgent.findFirst.mockResolvedValue({ name: '에밀리' })
+    executeInTx.mockClear()
+  })
+
+  test('플래그 꺼짐: 턴·자격·에이전트·구성원 순으로 잠그고 기존처럼 트랜잭션 밖에서 execute 한다', async () => {
+    setupTurn()
+    const r = await approveAndExecute('a1', 'admin1', turnGate)
+    expect(r).toMatchObject({ ok: true, status: 'EXECUTED' })
+    const sqls = tx.$queryRaw.mock.calls.map((c) => String(c[0]))
+    expect(sqls).toHaveLength(4)
+    expect(sqls[0]).toContain('"AgentTurn"')
+    expect(sqls[1]).toContain('"AgentTurnCredential"')
+    expect(sqls[2]).toContain('"SpaceAgentIdentity"')
+    expect(sqls[3]).toContain('"SpaceMember"')
+    for (const q of sqls) expect(q).toContain('FOR UPDATE')
+    expect(execute).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    ['턴이 RUNNING 이 아님', { turn: { ...okTurn, status: 'FAILED' } }],
+    ['턴 행 없음', { turn: null }],
+    ['턴이 다른 에이전트 것', { turn: { ...okTurn, agentId: 'other' } }],
+    ['자격 폐기', { cred: { revokedAt: new Date(), expiresAt: null } }],
+  ])('플래그 꺼짐에서도 %s → BLOCKED, 전이·실행 없음', async (_n, over) => {
+    setupTurn(over as never)
+    const r = await approveAndExecute('a1', 'admin1', turnGate)
+    expect(r).toMatchObject({ ok: false, status: 'BLOCKED' })
+    expect(tx.agentPendingAction.updateMany).not.toHaveBeenCalled()
+    expect(execute).not.toHaveBeenCalled()
+  })
+
+  describe('AGENT_ROLE_CEILING 켬', () => {
+    beforeEach(() => {
+      process.env.AGENT_ROLE_CEILING = '1'
+      mockDefs.current = {
+        paramsSchema: { parse: (v: unknown) => v },
+        execute,
+        executeInTx,
+      }
+    })
+
+    test('ADMIN 요청자 → 게이트 트랜잭션 안에서 executeInTx 로 실행·EXECUTED 기록', async () => {
+      setupTurn({
+        members: [
+          { userId: 'admin1', role: 'ADMIN' },
+          { userId: 'req1', role: 'ADMIN' },
+        ],
+      })
+      const r = await approveAndExecute('a1', 'admin1', turnGate)
+      expect(r).toMatchObject({ ok: true, status: 'EXECUTED', result: { planId: 'pl-tx' } })
+      expect(executeInTx).toHaveBeenCalledWith(
+        tx,
+        expect.objectContaining({ autoExecuted: true, actorName: '에밀리', deciderId: 'admin1' }),
+        { a: 1 }
+      )
+      expect(execute).not.toHaveBeenCalled()
+      expect(tx.agentPendingAction.update.mock.calls[0][0].data).toMatchObject({
+        status: 'EXECUTED',
+      })
+      // 구성원 두 행은 userId 순으로 한 번에 잠근다
+      const memberSql = String(tx.$queryRaw.mock.calls[3][0])
+      expect(memberSql).toContain('ORDER BY "userId"')
+    })
+
+    test('MEMBER 요청자 + ADMIN 필요 액션 → BLOCKED', async () => {
+      setupTurn({
+        members: [
+          { userId: 'admin1', role: 'ADMIN' },
+          { userId: 'req1', role: 'MEMBER' },
+        ],
+      })
+      const r = await approveAndExecute('a1', 'admin1', turnGate)
+      expect(r).toMatchObject({ ok: false, status: 'BLOCKED' })
+      expect(tx.agentPendingAction.updateMany).not.toHaveBeenCalled()
+      expect(executeInTx).not.toHaveBeenCalled()
+    })
+
+    test('요청자가 구성원이 아님 → BLOCKED', async () => {
+      setupTurn({ members: [{ userId: 'admin1', role: 'ADMIN' }] })
+      const r = await approveAndExecute('a1', 'admin1', turnGate)
+      expect(r).toMatchObject({ ok: false, status: 'BLOCKED' })
+    })
+
+    test('executeInTx 가 없는 액션 → 전이 없이 BLOCKED(승인 대기로 남음)', async () => {
+      mockDefs.current = { paramsSchema: { parse: (v: unknown) => v }, execute }
+      setupTurn({
+        members: [
+          { userId: 'admin1', role: 'ADMIN' },
+          { userId: 'req1', role: 'ADMIN' },
+        ],
+      })
+      const r = await approveAndExecute('a1', 'admin1', turnGate)
+      expect(r).toMatchObject({ ok: false, status: 'BLOCKED' })
+      expect(tx.agentPendingAction.updateMany).not.toHaveBeenCalled()
+      expect(execute).not.toHaveBeenCalled()
+    })
+
+    test('executeInTx 가 throw 하면 롤백 뒤 제안을 FAILED 로 닫는다(StaleBaseVersion 이면 멱등 키 해제)', async () => {
+      const { StaleBaseVersionError } = jest.requireActual('@/lib/agent/tools/errors')
+      for (const [err, expectsKeyNull] of [
+        [new StaleBaseVersionError(), true],
+        [new Error('boom'), false],
+      ] as const) {
+        jest.clearAllMocks()
+        p.agentPendingAction.updateMany.mockResolvedValue({ count: 1 })
+        p.agentPendingAction.findUnique.mockReset()
+        p.agentPendingAction.findUnique.mockResolvedValueOnce({
+          status: 'PENDING',
+          spaceId: 'sp1',
+          deckKey: 'd',
+          actionType: 't',
+          payload: {},
+          requesterUserId: 'req1',
+        })
+        p.agentTurnCredential.findUnique.mockResolvedValue({ turnId: 'turn1' })
+        tx.agentPendingAction.updateMany.mockResolvedValue({ count: 1 })
+        tx.agentPendingAction.findUniqueOrThrow.mockResolvedValue({
+          actionType: 't',
+          spaceId: 'sp1',
+          actorType: 'agent',
+          actorId: 'ag1',
+          actorTokenId: 'turn:cred1',
+          requesterUserId: 'req1',
+          workId: 'w',
+          payload: {},
+        })
+        tx.spaceAgent.findFirst.mockResolvedValue({ name: '에밀리' })
+        p.$transaction.mockImplementation((fn: (t: typeof tx) => unknown) => fn(tx))
+        executeInTx.mockRejectedValue(err)
+        setupTurn({
+          members: [
+            { userId: 'admin1', role: 'ADMIN' },
+            { userId: 'req1', role: 'ADMIN' },
+          ],
+        })
+        const r = await approveAndExecute('a1', 'admin1', turnGate)
+        expect(r).toMatchObject({ ok: false, status: 'FAILED' })
+        const cleanup = p.agentPendingAction.updateMany.mock.calls[0][0]
+        expect(cleanup.where).toEqual({ id: 'a1', status: 'PENDING' })
+        expect(cleanup.data).toMatchObject({ status: 'FAILED' })
+        expect('idempotencyKey' in cleanup.data).toBe(expectsKeyNull)
+      }
+    })
+  })
 })

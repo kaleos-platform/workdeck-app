@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { buildToolContext } from '@/lib/agent/tools/run-tool'
+import { roleCeilingEnabled } from '@/lib/agent/identity/principal'
 import { turnPrincipalOf } from '@/lib/agent/identity/turn-credential'
 import { runAgentLoop, type RunAgentLoopArgs } from '@/lib/agent/llm/agent-loop'
 import { appendConversation } from '@/lib/agent/llm/conversation'
@@ -25,8 +26,22 @@ export async function runWorkdeckTurn(
   agent: MessengerAgent,
   botToken: string
 ): Promise<ExecutorResult> {
+  // 모델에 보이는 도구 목록을 요청자 역할에 맞추려고 시작 principal 에도 역할을 반영한다(강제는 runTool 의 재검증).
+  const requesterRole = roleCeilingEnabled()
+    ? ((
+        await prisma.spaceMember.findUnique({
+          where: { spaceId_userId: { spaceId: t.spaceId, userId: t.requesterUserId } },
+          select: { role: true },
+        })
+      )?.role ?? null)
+    : null
   const ctx = buildToolContext(
-    turnPrincipalOf(t, { id: agent.id, spaceId: t.spaceId, scopes: agent.scopes }, t.credentialId),
+    turnPrincipalOf(
+      t,
+      { id: agent.id, spaceId: t.spaceId, scopes: agent.scopes },
+      t.credentialId,
+      requesterRole
+    ),
     {}
   )
 

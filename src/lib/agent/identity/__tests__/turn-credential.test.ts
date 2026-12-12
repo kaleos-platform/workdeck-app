@@ -3,7 +3,9 @@ jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentTurnCredential: { create: jest.fn(), findUnique: jest.fn(), updateMany: jest.fn() },
     agentToken: { findUnique: jest.fn() },
+    spaceMember: { findUnique: jest.fn() },
     $executeRaw: jest.fn(),
+    $queryRaw: jest.fn(),
   },
 }))
 
@@ -16,12 +18,16 @@ import {
   revokeTurnCredential,
   TURN_CREDENTIAL_MAX_MS,
   TURN_TOKEN_PREFIX,
+  revalidateTurnScopes,
   turnScopes,
+  turnScopesFor,
   verifyTurnCredential,
 } from '../turn-credential'
 
 const p = prisma as unknown as {
   agentTurnCredential: { create: jest.Mock; findUnique: jest.Mock; updateMany: jest.Mock }
+  spaceMember: { findUnique: jest.Mock }
+  $queryRaw: jest.Mock
 }
 const NOW = new Date('2026-12-07T00:00:00Z')
 const CID = 'c'.repeat(25)
@@ -62,6 +68,8 @@ describe('turn-credential', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     p.agentTurnCredential.updateMany.mockResolvedValue({ count: 1 })
+    p.spaceMember.findUnique.mockResolvedValue({ role: 'ADMIN' })
+    delete process.env.AGENT_ROLE_CEILING
   })
 
   it('verifyAgentToken 은 wdk_turn_ 토큰을 null 로 거부', async () => {
@@ -156,5 +164,105 @@ describe('turn-credential', () => {
 
   it('maskSecrets: wdk_turn_ 가림', () => {
     expect(maskSecrets(`token ${RAW} end`)).toBe('token [redacted] end')
+  })
+})
+
+describe('turnScopesFor — 요청자 역할 상한', () => {
+  const agentScopes = ['sellerhub:write', 'secret:read', 'finance:read'] as const
+  afterEach(() => {
+    delete process.env.AGENT_ROLE_CEILING
+  })
+
+  it('플래그가 꺼져 있으면 역할 교차를 하지 않는다(role 이 없어도)', () => {
+    expect(
+      turnScopesFor({ agentScopes: [...agentScopes], untrusted: false, requesterRole: null })
+    ).toEqual(agentScopes)
+  })
+
+  it('플래그가 켜지면 MEMBER 는 secret:* 를 잃고 ADMIN·OWNER 는 그대로다', () => {
+    process.env.AGENT_ROLE_CEILING = '1'
+    const a = { agentScopes: [...agentScopes], untrusted: false }
+    expect(turnScopesFor({ ...a, requesterRole: 'MEMBER' })).toEqual([
+      'sellerhub:write',
+      'finance:read',
+    ])
+    expect(turnScopesFor({ ...a, requesterRole: 'ADMIN' })).toEqual(agentScopes)
+    expect(turnScopesFor({ ...a, requesterRole: 'OWNER' })).toEqual(agentScopes)
+  })
+
+  it('플래그가 켜졌는데 role 이 null 이면 빈 배열', () => {
+    process.env.AGENT_ROLE_CEILING = '1'
+    expect(
+      turnScopesFor({ agentScopes: [...agentScopes], untrusted: false, requesterRole: null })
+    ).toEqual([])
+  })
+
+  it('신뢰할 수 없는 맥락은 역할과 무관하게 secret:* 를 잃는다', () => {
+    expect(
+      turnScopesFor({ agentScopes: [...agentScopes], untrusted: true, requesterRole: 'ADMIN' })
+    ).toEqual(['sellerhub:write', 'finance:read'])
+  })
+})
+
+describe('verifyTurnCredential — 요청자 구성원 확인', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    delete process.env.AGENT_ROLE_CEILING
+  })
+
+  it('요청자가 구성원이 아니면 null(fail closed)', async () => {
+    p.agentTurnCredential.findUnique.mockResolvedValue(row())
+    p.spaceMember.findUnique.mockResolvedValue(null)
+    expect(await verifyTurnCredential(RAW, NOW)).toBeNull()
+  })
+
+  it('플래그가 켜지면 MEMBER 요청자는 secret:* scope 를 받지 못한다', async () => {
+    process.env.AGENT_ROLE_CEILING = '1'
+    p.agentTurnCredential.findUnique.mockResolvedValue(row())
+    p.spaceMember.findUnique.mockResolvedValue({ role: 'MEMBER' })
+    const pr = await verifyTurnCredential(RAW, NOW)
+    expect(pr?.scopes).toEqual(['sellerhub:write'])
+  })
+})
+
+describe('revalidateTurnScopes', () => {
+  const base = {
+    status: 'RUNNING',
+    deadlineAt: new Date(NOW.getTime() + 60_000),
+    untrustedContext: false,
+    agentStatus: 'ACTIVE',
+    agentKind: 'agent',
+    agentScopes: ['sellerhub:write', 'secret:read'],
+    role: 'ADMIN',
+  }
+  beforeEach(() => {
+    jest.clearAllMocks()
+    delete process.env.AGENT_ROLE_CEILING
+  })
+  afterEach(() => {
+    delete process.env.AGENT_ROLE_CEILING
+  })
+
+  it('정상 → 에이전트 scope 를 돌려준다', async () => {
+    p.$queryRaw.mockResolvedValue([base])
+    expect(await revalidateTurnScopes('t1', NOW)).toEqual(['sellerhub:write', 'secret:read'])
+    expect(p.$queryRaw).toHaveBeenCalledTimes(1)
+  })
+
+  it('플래그가 켜지면 강등된 요청자의 secret:* 가 빠진다', async () => {
+    process.env.AGENT_ROLE_CEILING = '1'
+    p.$queryRaw.mockResolvedValue([{ ...base, role: 'MEMBER' }])
+    expect(await revalidateTurnScopes('t1', NOW)).toEqual(['sellerhub:write'])
+  })
+
+  it.each([
+    ['행 없음', []],
+    ['턴 종료', [{ ...base, status: 'FAILED' }]],
+    ['턴 기한 지남', [{ ...base, deadlineAt: NOW }]],
+    ['에이전트 비활성', [{ ...base, agentStatus: 'DISABLED' }]],
+    ['요청자 구성원 아님', [{ ...base, role: null }]],
+  ])('%s → null', async (_n, rows) => {
+    p.$queryRaw.mockResolvedValue(rows)
+    expect(await revalidateTurnScopes('t1', NOW)).toBeNull()
   })
 })

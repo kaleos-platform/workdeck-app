@@ -8,3 +8,11 @@ export class ToolUserError extends Error {
     this.name = 'ToolUserError'
   }
 }
+
+/** 제안 이후 대상이 바뀌어 기준 버전이 맞지 않을 때 — 반영된 것이 없으므로 다시 제안할 수 있다. */
+export class StaleBaseVersionError extends ToolUserError {
+  constructor() {
+    super('다시 확인 필요: 제안 이후 대상이 바뀌었습니다. 현재 상태를 보고 다시 제안해 주세요')
+    this.name = 'StaleBaseVersionError'
+  }
+}

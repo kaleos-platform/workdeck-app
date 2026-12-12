@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import type { ActionDefinition } from './types'
+import type { ActionDefinition, ActionExecContext } from './types'
+import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { ToolUserError } from '@/lib/agent/tools/errors'
 import { learnRule } from '@/lib/finance/classify'
@@ -42,6 +43,58 @@ async function assertInSpace(
   }
 }
 
+// 쓰기 전체를 한 트랜잭션에서 한다 — 작업 자격 바로 실행(learn:false)은 게이트 트랜잭션 안에서 이 본문을 쓴다.
+async function reclassifyInTx(
+  tx: Prisma.TransactionClient,
+  ctx: ActionExecContext,
+  params: z.infer<typeof reclassifyParams>
+) {
+  const spaceId = ctx.spaceId
+  // ① 거래 행을 잠가 다른 재분류·실행이 끼어들지 못하게 한다(잠금 순서의 맨 끝). 소유 검증 겸 learnRule 입력 로드.
+  const rows = await tx.$queryRaw<
+    Array<{
+      id: string
+      accountId: string
+      description: string | null
+      counterparty: string | null
+      direction: 'IN' | 'OUT'
+    }>
+  >`SELECT "id", "accountId", "description", "counterparty", "direction"::text AS "direction"
+      FROM "FinTransaction" WHERE "id" = ${params.transactionId} AND "spaceId" = ${spaceId} FOR UPDATE`
+  const txn = rows[0]
+  if (!txn) throw new Error('거래를 찾을 수 없습니다')
+
+  const category = await tx.finCategory.findFirst({
+    where: { id: params.categoryId, spaceId },
+    select: { id: true, type: true },
+  })
+  if (!category) throw new Error('계정과목을 찾을 수 없습니다')
+
+  let matchedRuleId: string | null | undefined
+  if (params.learn !== false) {
+    const learned = await learnRule(
+      spaceId,
+      { description: txn.description, counterparty: txn.counterparty },
+      params.categoryId,
+      txn.direction,
+      txn.accountId
+    )
+    matchedRuleId = learned?.ruleId ?? null
+  }
+
+  await tx.finTransaction.update({
+    where: { id: txn.id },
+    data: {
+      categoryId: params.categoryId,
+      classStatus: 'CLASSIFIED',
+      isTransfer: category.type === 'TRANSFER',
+      ...(matchedRuleId !== undefined ? { matchedRuleId } : {}),
+    },
+  })
+
+  return { transactionId: txn.id, categoryId: params.categoryId, classStatus: 'CLASSIFIED' }
+}
+
 const reclassify: ActionDefinition<z.infer<typeof reclassifyParams>> = {
   actionType: 'finance.transaction.reclassify',
   deckKey: 'finance',
@@ -64,45 +117,8 @@ const reclassify: ActionDefinition<z.infer<typeof reclassifyParams>> = {
     })
     return txn ?? null
   },
-  execute: async (ctx, params) => {
-    const spaceId = ctx.spaceId
-    // 소유 검증 — learnRule 4번째 인자(direction)가 non-null이라 direction까지 로드.
-    const txn = await prisma.finTransaction.findFirst({
-      where: { id: params.transactionId, spaceId },
-      select: { id: true, accountId: true, description: true, counterparty: true, direction: true },
-    })
-    if (!txn) throw new Error('거래를 찾을 수 없습니다')
-
-    const category = await prisma.finCategory.findFirst({
-      where: { id: params.categoryId, spaceId },
-      select: { id: true, type: true },
-    })
-    if (!category) throw new Error('계정과목을 찾을 수 없습니다')
-
-    let matchedRuleId: string | null | undefined
-    if (params.learn !== false) {
-      const learned = await learnRule(
-        spaceId,
-        { description: txn.description, counterparty: txn.counterparty },
-        params.categoryId,
-        txn.direction,
-        txn.accountId
-      )
-      matchedRuleId = learned?.ruleId ?? null
-    }
-
-    await prisma.finTransaction.update({
-      where: { id: txn.id },
-      data: {
-        categoryId: params.categoryId,
-        classStatus: 'CLASSIFIED',
-        isTransfer: category.type === 'TRANSFER',
-        ...(matchedRuleId !== undefined ? { matchedRuleId } : {}),
-      },
-    })
-
-    return { transactionId: txn.id, categoryId: params.categoryId, classStatus: 'CLASSIFIED' }
-  },
+  executeInTx: reclassifyInTx,
+  execute: (ctx, params) => prisma.$transaction((tx) => reclassifyInTx(tx, ctx, params)),
 }
 
 // ─── 2) finance.classrule.create ────────────────────────────────────────────

@@ -1,3 +1,5 @@
+import type { Role } from '@/lib/auth/roles'
+
 /**
  * MCP 호출 주체(principal)와 scope 정의.
  * scope는 업무(deck) 단위 읽기/쓰기 + 비밀값(secret:*)이다.
@@ -43,6 +45,25 @@ export function isDeckWriteScope(scope: string): boolean {
 
 export type Scope = (typeof SCOPES)[number]
 export const ALL_SCOPES: Scope[] = [...SCOPES]
+
+/**
+ * 요청자 역할별 scope 상한 — 작업(하위 세션) 권한 = 이 상한 ∩ 에이전트 scope.
+ * OWNER·ADMIN 은 전부, MEMBER 는 비밀값(secret:*)만 뺀 전부다(AGENT_ROLE_CEILING 이 켜졌을 때만 적용).
+ */
+export const ROLE_SCOPE_CEILING: Record<Role, readonly Scope[]> = {
+  OWNER: ALL_SCOPES,
+  ADMIN: ALL_SCOPES,
+  MEMBER: ALL_SCOPES.filter((s) => !s.startsWith('secret:')),
+}
+
+export function roleCeiling(role: Role): readonly Scope[] {
+  return ROLE_SCOPE_CEILING[role]
+}
+
+/** 역할 상한 기능 플래그(env `=== '1'`, 기본 꺼짐). */
+export function roleCeilingEnabled(): boolean {
+  return process.env.AGENT_ROLE_CEILING === '1'
+}
 
 export type ActorType = 'user' | 'agent' | 'integration' | 'system'
 export interface Actor {

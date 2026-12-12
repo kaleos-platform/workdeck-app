@@ -2,7 +2,10 @@ import { prisma } from '@/lib/prisma'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { finishToolAudit, maskSecrets, startToolAudit } from '@/lib/agent/audit'
 import { isPrismaError } from '@/lib/agent/tools/run-tool'
-import type { ActorType } from '@/lib/agent/identity/principal'
+import { StaleBaseVersionError } from '@/lib/agent/tools/errors'
+import { roleCeilingEnabled, type ActorType } from '@/lib/agent/identity/principal'
+import { withTxRetry } from '@/lib/concurrency'
+import type { Prisma } from '@/generated/prisma/client'
 import type { ActionExecContext } from './types'
 import { getActionDefinition } from './registry'
 import { hasRole, type Role } from '@/lib/auth/roles'
@@ -90,7 +93,14 @@ export async function approveAndExecute(
   // 승인 게이트의 "updateMany count===1" 불변식도 건드리지 않는다.
   const pre = await prisma.agentPendingAction.findUnique({
     where: { id: actionId },
-    select: { status: true, spaceId: true, deckKey: true, actionType: true, payload: true },
+    select: {
+      status: true,
+      spaceId: true,
+      deckKey: true,
+      actionType: true,
+      payload: true,
+      requesterUserId: true,
+    },
   })
   if (pre?.status === 'PENDING') {
     // 결정자 역할 검사 — Slack·웹·MCP 승인 경로가 모두 이 함수를 지나므로 여기서 한 번에 닫는다.
@@ -125,57 +135,207 @@ export async function approveAndExecute(
   const autoGate = opts.autoGate
   const requiredRole: Role | null =
     autoGate && pre ? await requiredDecisionRole(pre, 'approve') : null
-  const gate = autoGate
-    ? await prisma.$transaction(async (tx) => {
-        // user(구성원 본인 세션)는 에이전트 행이 없어 결정자 SpaceMember 행만 잠근다(scope 는 runTool 이 검사).
-        const agents =
-          autoGate.kind === 'user'
-            ? []
-            : await tx.$queryRaw<
-                Array<{ status: string; scopes: string[]; writeGrants: unknown }>
-              >`SELECT "status", "scopes", "writeGrants" FROM "SpaceAgentIdentity" WHERE "id" = ${autoGate.agentId} AND "spaceId" = ${pre?.spaceId} FOR UPDATE`
-        const turnCredId = autoGate.tokenId?.startsWith('turn:')
-          ? autoGate.tokenId.slice('turn:'.length)
-          : null
-        const tokens =
-          autoGate.kind !== 'agent'
-            ? []
-            : turnCredId !== null
-              ? // 작업 자격 — 바로 실행은 작업 실행 중 동기로 일어나므로 자격이 살아 있어야 한다.
-                await tx.$queryRaw<Array<{ revokedAt: Date | null; expiresAt: Date | null }>>`
+  const turnCredId =
+    autoGate?.kind === 'agent' && autoGate.tokenId?.startsWith('turn:')
+      ? autoGate.tokenId.slice('turn:'.length)
+      : null
+  // 작업 자격 — 잠글 턴 id 를 잠금 없이 먼저 읽는다(자격의 turnId 는 생성 뒤 바뀌지 않는다).
+  const turnId = turnCredId
+    ? ((
+        await prisma.agentTurnCredential.findUnique({
+          where: { id: turnCredId },
+          select: { turnId: true },
+        })
+      )?.turnId ?? null)
+    : null
+  // 역할 상한 플래그가 켜졌을 때 작업 자격 바로 실행은 ① 요청자 역할(≥ 승인 필요 역할)을 확인하고 ② executeInTx 를
+  // 선언한 액션만 게이트 트랜잭션 안에서 쓰기까지 끝낸다(게이트 뒤 취소·강등이 쓰기 사이에 끼어들지 못하게).
+  // 선언이 없는 액션은 승인 대기로 둔다.
+  const ceiling = turnCredId !== null && roleCeilingEnabled()
+  const inTxExec =
+    ceiling && pre !== null && getActionDefinition(pre.actionType)?.executeInTx !== undefined
+
+  // 게이트 트랜잭션 안에서 바로 실행을 끝낸 결과(inTxExec 일 때만). 재시도 때마다 비운다.
+  let inTxResult = null as { result: unknown } | null
+  // 쓰기 시도가 시작됐는가(전이 성공 뒤) — 이 뒤의 오류는 실행 실패로 다룬다. 감사 행은 재시도해도 하나만 만든다.
+  let attempted = false as boolean
+  let inTxAuditId = null as string | null
+  let inTxStarted = 0
+
+  const runGate = async (tx: Prisma.TransactionClient) => {
+    attempted = false
+    inTxResult = null
+    if (!autoGate) return null
+    // 잠금 순서(작업 자격): 턴 → 자격 → 에이전트 → 구성원. 그 밖의 경로는 에이전트 → 토큰 → 구성원 그대로다.
+    const turns =
+      turnCredId !== null
+        ? await tx.$queryRaw<Array<{ status: string; agentId: string; spaceId: string }>>`
+          SELECT "status", "agentId", "spaceId" FROM "AgentTurn" WHERE "id" = ${turnId ?? ''} FOR UPDATE`
+        : []
+    const turnCreds =
+      turnCredId !== null
+        ? // 작업 자격 — 바로 실행은 작업 실행 중 동기로 일어나므로 자격이 살아 있어야 한다.
+          await tx.$queryRaw<Array<{ revokedAt: Date | null; expiresAt: Date | null }>>`
           SELECT "revokedAt", "expiresAt" FROM "AgentTurnCredential"
-          WHERE "id" = ${turnCredId} AND "agentId" = ${autoGate.agentId} FOR UPDATE`
-              : await tx.$queryRaw<Array<{ revokedAt: Date | null; expiresAt: Date | null }>>`
+          WHERE "id" = ${turnCredId} AND "agentId" = ${autoGate.agentId} AND "turnId" = ${turnId ?? ''} FOR UPDATE`
+        : []
+    // user(구성원 본인 세션)는 에이전트 행이 없어 결정자 SpaceMember 행만 잠근다(scope 는 runTool 이 검사).
+    const agents =
+      autoGate.kind === 'user'
+        ? []
+        : await tx.$queryRaw<
+            Array<{ status: string; scopes: string[]; writeGrants: unknown }>
+          >`SELECT "status", "scopes", "writeGrants" FROM "SpaceAgentIdentity" WHERE "id" = ${autoGate.agentId} AND "spaceId" = ${pre?.spaceId} FOR UPDATE`
+    const tokens =
+      autoGate.kind !== 'agent'
+        ? []
+        : turnCredId !== null
+          ? turnCreds
+          : await tx.$queryRaw<Array<{ revokedAt: Date | null; expiresAt: Date | null }>>`
           SELECT "revokedAt", "expiresAt" FROM "AgentToken"
           WHERE "id" = ${autoGate.tokenId ?? ''} AND "agentId" = ${autoGate.agentId} FOR UPDATE`
-        // 결정자 강등·제거 경합 — 소속·역할을 이 트랜잭션 안에서 잠그고 다시 확인한다.
-        const members = await tx.$queryRaw<Array<{ role: string }>>`
+    // 결정자 강등·제거 경합 — 소속·역할을 이 트랜잭션 안에서 잠그고 다시 확인한다.
+    // 요청자 역할도 볼 때는 두 행을 userId 순으로 한 번에 잠근다(순서 고정).
+    const requesterId = ceiling ? (pre?.requesterUserId ?? null) : null
+    const members =
+      requesterId !== null
+        ? await tx.$queryRaw<Array<{ userId: string; role: string }>>`
+          SELECT "userId", "role"::text AS "role" FROM "SpaceMember"
+          WHERE "spaceId" = ${pre?.spaceId} AND "userId" IN (${deciderId}, ${requesterId})
+          ORDER BY "userId" FOR UPDATE`
+        : await tx.$queryRaw<Array<{ userId?: string; role: string }>>`
           SELECT "role"::text AS "role" FROM "SpaceMember"
           WHERE "spaceId" = ${pre?.spaceId} AND "userId" = ${deciderId} FOR UPDATE`
-        const agent = agents[0]
-        const token = tokens[0]
-        const member = members[0]
-        const grants = (agent?.writeGrants ?? {}) as Record<string, { userId?: string } | undefined>
-        const tokenOk =
-          autoGate.kind !== 'agent' ||
-          (token !== undefined &&
-            token.revokedAt === null &&
-            (token.expiresAt === null || token.expiresAt > now))
-        const grantOk =
-          autoGate.kind !== 'agent' || grants[autoGate.requiredScope]?.userId === deciderId
-        const agentOk =
-          autoGate.kind === 'user' ||
-          (agent?.status === 'ACTIVE' && agent.scopes.includes(autoGate.requiredScope))
-        const open =
-          agentOk &&
-          grantOk &&
-          tokenOk &&
-          member !== undefined &&
-          requiredRole !== null &&
-          hasRole(member.role as Role, requiredRole)
-        return open ? transition(tx) : null
-      })
-    : await transition(prisma)
+    const agent = agents[0]
+    const token = tokens[0]
+    const member = requesterId !== null ? members.find((m) => m.userId === deciderId) : members[0]
+    const requester =
+      requesterId !== null ? members.find((m) => m.userId === requesterId) : undefined
+    const grants = (agent?.writeGrants ?? {}) as Record<string, { userId?: string } | undefined>
+    const tokenOk =
+      autoGate.kind !== 'agent' ||
+      (token !== undefined &&
+        token.revokedAt === null &&
+        (token.expiresAt === null || token.expiresAt > now))
+    const grantOk =
+      autoGate.kind !== 'agent' || grants[autoGate.requiredScope]?.userId === deciderId
+    const agentOk =
+      autoGate.kind === 'user' ||
+      (agent?.status === 'ACTIVE' && agent.scopes.includes(autoGate.requiredScope))
+    // 작업 자격이면 턴이 RUNNING 이고 이 에이전트·Space 의 턴이어야 한다.
+    const turnOk =
+      turnCredId === null ||
+      (turns[0]?.status === 'RUNNING' &&
+        turns[0].agentId === autoGate.agentId &&
+        turns[0].spaceId === pre?.spaceId)
+    const requesterOk =
+      !ceiling ||
+      (requester !== undefined &&
+        requiredRole !== null &&
+        hasRole(requester.role as Role, requiredRole))
+    const open =
+      turnOk &&
+      agentOk &&
+      grantOk &&
+      tokenOk &&
+      requesterOk &&
+      (!ceiling || inTxExec) &&
+      member !== undefined &&
+      requiredRole !== null &&
+      hasRole(member.role as Role, requiredRole)
+    if (!open) return null
+    const transitioned = await transition(tx)
+    if (!inTxExec || transitioned.count !== 1) return transitioned
+
+    // 같은 트랜잭션에서 쓰기·EXECUTED 기록까지 끝낸다 — 아래에서 던지면 전이도 함께 롤백된다.
+    attempted = true
+    const row = await tx.agentPendingAction.findUniqueOrThrow({
+      where: { id: actionId },
+      select: {
+        actionType: true,
+        spaceId: true,
+        actorType: true,
+        actorId: true,
+        actorTokenId: true,
+        requesterUserId: true,
+        workId: true,
+        payload: true,
+      },
+    })
+    const def = getActionDefinition(row.actionType)
+    if (!def?.executeInTx) throw new Error(`알 수 없는 액션 유형: ${row.actionType}`)
+    const agentRow = await tx.spaceAgent.findFirst({
+      where: { id: row.actorId, spaceId: row.spaceId },
+      select: { name: true },
+    })
+    const ctx: ActionExecContext = {
+      spaceId: row.spaceId,
+      actor: { type: row.actorType as ActorType, id: row.actorId },
+      requesterUserId: row.requesterUserId,
+      actorTokenId: row.actorTokenId,
+      workId: row.workId ?? `act_${actionId}`,
+      deciderId,
+      actionId,
+      decryptedCredentialIds: [],
+      autoExecuted: true,
+      actorName: agentRow?.name,
+    }
+    // 실행 의도를 먼저 남긴다(별도 커넥션). 못 남기면 실행하지 않는다.
+    inTxAuditId ??= await startToolAudit({
+      spaceId: ctx.spaceId,
+      workId: ctx.workId,
+      actor: ctx.actor,
+      requesterUserId: ctx.requesterUserId,
+      tool: `action:${row.actionType}`,
+      args: (row.payload ?? {}) as Record<string, unknown>,
+      actionId,
+      deciderUserId: deciderId,
+    })
+    inTxStarted = Date.now()
+    const result = await def.executeInTx(tx, ctx, def.paramsSchema.parse(row.payload))
+    await tx.agentPendingAction.update({
+      where: { id: actionId },
+      data: { status: 'EXECUTED', executedAt: new Date(), result: (result ?? null) as object },
+    })
+    inTxResult = { result }
+    return transitioned
+  }
+
+  let gate
+  if (!autoGate) {
+    gate = await transition(prisma)
+  } else if (turnCredId === null) {
+    gate = await prisma.$transaction(runGate)
+  } else {
+    try {
+      gate = await withTxRetry(() => prisma.$transaction(runGate, { timeout: 20_000 }))
+    } catch (err) {
+      if (!attempted) throw err
+      // 쓰기 시도 중 오류 — 트랜잭션이 롤백돼 전이도 사라졌다. 제안을 FAILED 로 닫는다(StaleBaseVersion 이면 재제안 허용).
+      const error = executionError(err)
+      if (inTxAuditId) {
+        await finishToolAudit(inTxAuditId, {
+          outcome: 'error',
+          error,
+          durationMs: Date.now() - inTxStarted,
+          decryptedCredentialIds: [],
+        })
+      }
+      // 이 정리가 실패하면 로그만 남긴다 — 만료 크론이 PENDING 을 닫는다(최대 72시간 재제안이 막힐 수 있다).
+      await prisma.agentPendingAction
+        .updateMany({
+          where: { id: actionId, status: 'PENDING' },
+          data: {
+            status: 'FAILED',
+            error,
+            executedAt: new Date(),
+            ...(err instanceof StaleBaseVersionError ? { idempotencyKey: null } : {}),
+          },
+        })
+        .catch((e) => console.error('[agent] 바로 실행 실패 제안 정리 실패', actionId, e))
+      return { ok: false, status: 'FAILED', error }
+    }
+  }
   if (gate === null) {
     return { ok: false, status: 'BLOCKED', message: '바로 실행 조건이 맞지 않습니다' }
   }
@@ -197,6 +357,18 @@ export async function approveAndExecute(
       status: 'CONFLICT',
       message: '이미 처리되었거나 대기 상태가 아닌 액션입니다',
     }
+  }
+
+  if (inTxResult !== null) {
+    // 게이트 트랜잭션 안에서 쓰기·EXECUTED 기록이 끝났다 — 감사 행만 마무리한다.
+    if (inTxAuditId) {
+      await finishToolAudit(inTxAuditId, {
+        outcome: 'ok',
+        durationMs: Date.now() - inTxStarted,
+        decryptedCredentialIds: [],
+      })
+    }
+    return { ok: true, status: 'EXECUTED', result: inTxResult.result }
   }
 
   // 게이트 통과 후 payload/actionType 로드 (승자만 도달).
