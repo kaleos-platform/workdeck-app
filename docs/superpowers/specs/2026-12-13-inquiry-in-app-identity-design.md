@@ -133,7 +133,7 @@
   - 서명값에 이메일·이름이 있으면 연락처를 **그 값으로 덮어쓰고** 클라이언트 입력은 무시한다. 없으면 고객이 직접 입력한 값을 쓴다(동의 필수).
   - `identityVerifiedAt = now`
   - `customerContextEnc/Iv`에 `{uid, account, accountId, page}` JSON을 암호화해 넣는다. `InquiryConversation`에 새 칸으로 추가하고, 원문 보관 기간이 지나면 연락처와 함께 null로 바꾼다.
-  - `InquiryConversation` 새 칸(migration): `identityVerifiedAt DateTime?`, `customerContextEnc String?`, `customerContextIv String?`, `requesterSpaceId String?`(에이전트 제보 한도용 평문, §6), `customerKeyHash String?`(= HMAC(INQUIRY_HMAC_KEY, `spaceId:provider:uid`), 같은 회원의 문의 이력 연결용 — 기존 `contactEmailHash`와 같은 방식, `@@index([spaceId, customerKeyHash, createdAt])`). 원문 보관 기간이 지나면 `customerContext*`만 null로 바꾸고, `identityVerifiedAt`·`requesterSpaceId`·`customerKeyHash`는 식별 정보가 아니라 유지한다.
+  - `InquiryConversation` 새 칸(migration): `identityVerifiedAt DateTime?`, `customerContextEnc String?`, `customerContextIv String?`, `requesterSpaceId String?`(에이전트 제보 한도용 평문, §6), `customerKeyHash String?`(= HMAC(INQUIRY_HMAC_KEY, `spaceId:provider:uid`), 같은 회원의 문의 이력 연결용 — 기존 `contactEmailHash`와 같은 방식, `@@index([spaceId, customerKeyHash, createdAt])`). 원문 보관 기간이 지나거나 고객 삭제 요청이 오면 `customerContext*`와 `customerKeyHash`를 null로 바꾼다(기존 `contactEmailHash`를 지우는 것과 같은 규칙). `identityVerifiedAt`·`requesterSpaceId`는 유지한다.
 - 검증 실패:
   - `identityRequired`면 `{ok:false, reason:'IDENTITY_REQUIRED'}`(401)
   - 아니면 일반 문의로 받고 `identityVerifiedAt`은 null
