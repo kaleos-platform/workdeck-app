@@ -1,7 +1,11 @@
 /** @jest-environment node */
-import { inquiryIpHash, normalizeIp, submitInquiry } from '../submit'
+import { identityColumns, inquiryIpHash, normalizeIp, submitInquiry } from '../submit'
 import { issueFormToken } from '../spam'
-import { decryptInquiryContact } from '../pii'
+import { decryptInquiryContact, inquiryHmac } from '../pii'
+import { signInquiryIdentity } from '../identity'
+import { encryptField } from '@/lib/crypto/field-crypto'
+import { decryptPii } from '@/lib/del/encryption'
+import type { IdentityClaims } from '../identity-claims'
 import { signFaqTurn } from '../chat-sign'
 import { publicInquirySubmissionSchema } from '@/lib/validations/inquiry'
 import type { PublicInquirySubmission } from '@/lib/validations/inquiry'
@@ -142,8 +146,195 @@ beforeEach(() => {
     spaceId: 'space-1',
     brandId: 'brand-1',
     isActive: true,
+    identityRequired: false,
     fields: DEFAULT_FIELDS,
   }
+})
+
+describe('로그인 고객 확인', () => {
+  const SECRET = 'form-identity-test-secret'
+  const claims = (over: Partial<IdentityClaims> = {}): IdentityClaims => ({
+    v: 1,
+    uid: 'member-1',
+    iat: NOW.getTime() / 1000 - 10,
+    exp: NOW.getTime() / 1000 + 600,
+    ...over,
+  })
+  const signed = (over: Partial<IdentityClaims> = {}, secret = SECRET) =>
+    signInquiryIdentity(claims(over), secret)
+  const enable = (required = false) => {
+    const enc = encryptField('space-secret', SECRET)
+    Object.assign(mockState.form!, {
+      identityRequired: required,
+      identitySecretEnc: enc.encrypted,
+      identitySecretIv: enc.iv,
+    })
+  }
+  const expectUnverified = () => {
+    const row = mockState.rows[0]!
+    expect(row.identityVerifiedAt ?? null).toBeNull()
+    expect(row.customerContextEnc ?? null).toBeNull()
+    expect(row.customerContextIv ?? null).toBeNull()
+    expect(row.customerKeyHash ?? null).toBeNull()
+  }
+
+  it('유효한 서명 연락처가 클라이언트 값을 덮어쓰고 고객 문맥은 암호화한다', async () => {
+    enable()
+    expect(
+      await submit({
+        identity: signed({
+          name: '확인된 고객',
+          email: 'Verified@Example.com',
+          account: '조직',
+          accountId: 'a-1',
+          page: '/orders',
+        }),
+        name: '위조 이름',
+        email: 'evil@example.com',
+      })
+    ).toMatchObject({ ok: true })
+    const row = mockState.rows[0]!
+    expect(decryptInquiryContact(row as never)).toEqual({
+      name: '확인된 고객',
+      email: 'verified@example.com',
+      phone: null,
+    })
+    expect(row.identityVerifiedAt).toEqual(NOW)
+    expect(row.customerKeyHash).toBe(inquiryHmac('space-1:signed:member-1'))
+    expect(
+      JSON.parse(decryptPii(row.customerContextEnc as string, row.customerContextIv as string))
+    ).toEqual({
+      uid: 'member-1',
+      account: '조직',
+      accountId: 'a-1',
+      page: '/orders',
+    })
+    expect(JSON.stringify(row)).not.toContain('member-1')
+    expect(JSON.stringify(row)).not.toContain('evil@example.com')
+  })
+
+  it('claims에 이름·이메일이 없으면 입력 연락처를 사용하고 선택 문맥은 null이다', async () => {
+    enable()
+    await submit({ identity: signed() })
+    const row = mockState.rows[0]!
+    expect(decryptInquiryContact(row as never)).toEqual({
+      name: '홍길동',
+      email: 'hong@example.com',
+      phone: null,
+    })
+    expect(row.customerContextEnc).toEqual(expect.any(String))
+    expect(
+      JSON.parse(decryptPii(row.customerContextEnc as string, row.customerContextIv as string))
+    ).toEqual({
+      uid: 'member-1',
+      account: null,
+      accountId: null,
+      page: null,
+    })
+  })
+
+  it.each(['다른 폼 키', '만료'])(
+    '선택 확인 폼도 %s 서명값은 IDENTITY_INVALID이고 행을 저장하지 않는다',
+    async (kind) => {
+      enable()
+      const identity =
+        kind === '만료'
+          ? signed({ iat: NOW.getTime() / 1000 - 700, exp: NOW.getTime() / 1000 - 61 })
+          : signed({}, 'other-form-secret')
+      expect(await submit({ identity })).toEqual({ ok: false, reason: 'IDENTITY_INVALID' })
+      expect(mockState.rows).toHaveLength(0)
+      expect(mockState.messages).toHaveLength(0)
+    }
+  )
+
+  it.each([undefined, 'invalid'])(
+    '필수 폼의 서명값 %p은 다른 쓰기 판정보다 먼저 IDENTITY_REQUIRED로 거부한다',
+    async (identity) => {
+      enable(true)
+      mockState.writeBlocked = 'blocked'
+      expect(await submit({ identity, website: 'spam' })).toEqual({
+        ok: false,
+        reason: 'IDENTITY_REQUIRED',
+      })
+      expect(mockState.rows).toHaveLength(0)
+      expect(mockState.messages).toHaveLength(0)
+    }
+  )
+
+  it('필수 폼은 키가 없으면 서명값이 있어도 저장하지 않는다', async () => {
+    mockState.form!.identityRequired = true
+    expect(await submit({ identity: signed() })).toEqual({ ok: false, reason: 'IDENTITY_REQUIRED' })
+    expect(mockState.rows).toHaveLength(0)
+    expect(mockState.messages).toHaveLength(0)
+  })
+
+  it('서명값 없는 선택 폼은 확인되지 않은 일반 문의로 저장한다', async () => {
+    enable()
+    expect(await submit()).toMatchObject({ ok: true })
+    expectUnverified()
+  })
+
+  it('키 없는 선택 폼은 받은 서명값을 무시하고 일반 문의로 저장한다', async () => {
+    expect(await submit({ identity: signed({ email: 'verified@example.com' }) })).toMatchObject({
+      ok: true,
+    })
+    expectUnverified()
+    expect(decryptInquiryContact(mockState.rows[0] as never).email).toBe('hong@example.com')
+  })
+
+  it('공개 source=agent는 예약값이므로 null로 저장한다', async () => {
+    await submit({ source: 'agent' })
+    expect(mockState.rows[0]!.source).toBeNull()
+  })
+
+  it('고객 해시는 같은 Space·uid에서 같고 다른 Space에서는 다르다', () => {
+    expect(identityColumns).toEqual(expect.any(Function))
+    const first = identityColumns('space-1', claims(), NOW)
+    expect(first.customerKeyHash).toBe(
+      identityColumns('space-1', claims({ email: 'new@example.com' }), NOW).customerKeyHash
+    )
+    expect(first.customerKeyHash).not.toBe(
+      identityColumns('space-2', claims(), NOW).customerKeyHash
+    )
+  })
+
+  it('공개 입력은 identity를 보존하고 2,048자 초과 및 동의 누락을 거부한다', () => {
+    const identity = signed()
+    expect(publicInquirySubmissionSchema.parse(input({ identity })).identity).toBe(identity)
+    expect(
+      publicInquirySubmissionSchema.safeParse(input({ identity: 'a'.repeat(2049) })).success
+    ).toBe(false)
+    expect(
+      publicInquirySubmissionSchema.safeParse({ ...input({ identity }), consent: false }).success
+    ).toBe(false)
+    expect(
+      publicInquirySubmissionSchema.safeParse({ ...input({ identity }), consent: undefined })
+        .success
+    ).toBe(false)
+  })
+
+  it('선택 확인 폼에 빈 서명값을 명시하면 잘못된 확인으로 거부한다', async () => {
+    enable()
+    expect(await submit({ identity: '' })).toEqual({ ok: false, reason: 'IDENTITY_INVALID' })
+    expect(mockState.rows).toHaveLength(0)
+  })
+
+  it('서명이 유효해도 필수 폼 답변 검증은 생략하지 않는다', async () => {
+    enable(true)
+    mockState.form!.fields = { ...DEFAULT_FIELDS, phone: { enabled: true, required: true } }
+    expect(await submit({ identity: signed() })).toMatchObject({ ok: false, reason: 'INVALID' })
+    expect(mockState.rows).toHaveLength(0)
+  })
+
+  it('확인된 고객의 제출도 스팸 정책을 적용한다', async () => {
+    enable(true)
+    expect(await submit({ identity: signed(), website: 'spam' })).toMatchObject({
+      ok: true,
+      status: 'SPAM_SUSPECTED',
+    })
+    expect(mockState.rows[0]!.identityVerifiedAt).toEqual(NOW)
+    expect(mockState.rows[0]!.consentAt).toEqual(NOW)
+  })
 })
 
 describe('저장 결정', () => {

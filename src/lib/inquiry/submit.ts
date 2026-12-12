@@ -20,7 +20,10 @@ import { isIP } from 'node:net'
 import { prisma } from '@/lib/prisma'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { hashIp } from '@/lib/sc/utm'
-import { buildInquiryContact } from '@/lib/inquiry/pii'
+import { buildInquiryContact, inquiryHmac } from '@/lib/inquiry/pii'
+import { encryptPii } from '@/lib/del/encryption'
+import { loadFormIdentitySecret, verifyInquiryIdentity } from '@/lib/inquiry/identity'
+import type { IdentityClaims } from '@/lib/inquiry/identity-claims'
 import { verifyFaqTurn } from '@/lib/inquiry/chat-sign'
 import { incrementChatStat } from '@/lib/inquiry/chat-stats'
 import { getInquirySettings } from '@/lib/inquiry/categories'
@@ -50,8 +53,35 @@ const FAQ_DUP_WINDOW_MS = 2 * HOUR_MS
 
 export type SubmitResult =
   | { ok: true; conversationId: string; status: InquiryConversationStatus }
-  | { ok: false; reason: 'NOT_FOUND' | 'WRITE_BLOCKED' | 'RATE_LIMITED' | 'DAILY_CAP' }
+  | {
+      ok: false
+      reason:
+        | 'NOT_FOUND'
+        | 'WRITE_BLOCKED'
+        | 'RATE_LIMITED'
+        | 'DAILY_CAP'
+        | 'IDENTITY_REQUIRED'
+        | 'IDENTITY_INVALID'
+    }
   | { ok: false; reason: 'INVALID'; message: string }
+
+/** 확인된 고객 문맥은 암호화하고 고객 해시는 Space·서명 제공자별로 분리한다. */
+export function identityColumns(spaceId: string, claims: IdentityClaims, now: Date) {
+  const context = encryptPii(
+    JSON.stringify({
+      uid: claims.uid,
+      account: claims.account ?? null,
+      accountId: claims.accountId ?? null,
+      page: claims.page ?? null,
+    })
+  )
+  return {
+    identityVerifiedAt: now,
+    customerContextEnc: context.encrypted,
+    customerContextIv: context.iv,
+    customerKeyHash: inquiryHmac(`${spaceId}:signed:${claims.uid}`),
+  }
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const isStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max
@@ -169,7 +199,14 @@ export async function submitInquiry(args: {
   // spaceId·brandId 는 폼 행에서만 얻는다(클라이언트 값 무시)
   const form = await prisma.inquiryForm.findUnique({
     where: { uuid: args.formUuid },
-    select: { id: true, spaceId: true, brandId: true, isActive: true, fields: true },
+    select: {
+      id: true,
+      spaceId: true,
+      brandId: true,
+      isActive: true,
+      fields: true,
+      identityRequired: true,
+    },
   })
   if (!form || !form.isActive) return { ok: false, reason: 'NOT_FOUND' }
 
@@ -184,6 +221,22 @@ export async function submitInquiry(args: {
   if (!parsedFields.success) return { ok: false, reason: 'NOT_FOUND' }
   const checked = checkAnswers(parsedFields.data, args.input)
   if (!checked.ok) return { ok: false, reason: 'INVALID', message: checked.message }
+
+  let identity: IdentityClaims | null = null
+  if (args.input.identity !== undefined) {
+    const secret = await loadFormIdentitySecret(form.id)
+    if (secret) {
+      const verified = verifyInquiryIdentity(args.input.identity, secret, nowMs)
+      if (!verified.ok) {
+        return {
+          ok: false,
+          reason: form.identityRequired ? 'IDENTITY_REQUIRED' : 'IDENTITY_INVALID',
+        }
+      }
+      identity = verified.claims
+    }
+  }
+  if (form.identityRequired && !identity) return { ok: false, reason: 'IDENTITY_REQUIRED' }
 
   if (await assertDeckWritable(form.spaceId, INQUIRY_DECK_ID)) {
     return { ok: false, reason: 'WRITE_BLOCKED' }
@@ -200,8 +253,8 @@ export async function submitInquiry(args: {
   const phoneValue = parsedFields.data.phone.enabled ? args.input.phone : undefined
   const companyValue = parsedFields.data.company.enabled ? args.input.company : undefined
   const contact = buildInquiryContact({
-    name: args.input.name,
-    email: args.input.email,
+    name: identity?.name ?? args.input.name,
+    email: identity?.email ?? args.input.email,
     phone: phoneValue,
   })
   const userAgent = args.headers.get('user-agent')?.slice(0, 300) || null
@@ -321,11 +374,12 @@ export async function submitInquiry(args: {
         spaceId: form.spaceId,
         formId: form.id,
         brandId: form.brandId,
-        source: args.input.source ?? null,
+        source: args.input.source === 'agent' ? null : (args.input.source ?? null),
         status,
         spamReason,
         ...(customerCategory && !spamReason ? { category: customerCategory } : {}),
         ...contact,
+        ...(identity ? identityColumns(form.spaceId, identity, now) : {}),
         ipHash,
         userAgent,
         consentAt: now,
