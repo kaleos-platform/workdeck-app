@@ -21,11 +21,16 @@ import {
   type ChatState,
   type FaqResult,
 } from '@/components/inquiry/chat/chat-machine'
+import { decodeIdentityClaims, type IdentityClaims } from '@/lib/inquiry/identity-claims'
 import type { PublicInquiryForm } from '@/lib/inquiry/public-form'
 import { cn } from '@/lib/utils'
 
 const FAQ_TIMEOUT_MS = 10000
 const FOLLOWUP_TIMEOUT_MS = 6000
+type Identity = { token: string; claims: IdentityClaims }
+const sameIdentity = (a: IdentityClaims, b: IdentityClaims) =>
+  (['uid', 'name', 'email', 'account', 'accountId'] as const).every((key) => a[key] === b[key]) &&
+  Boolean(a.page) === Boolean(b.page)
 const DEFAULT_COMPLETION = '문의가 접수되었어요. 확인 후 입력하신 이메일로 답변드릴게요.'
 
 /** 이메일 일부만 보인다: hong@example.com → h***@example.com */
@@ -131,6 +136,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
     initialChatState(form, { chatId: newChatId(), token, source })
   )
   const [draft, setDraft] = useState('')
+  const draftEdited = useRef(false)
   const [website, setWebsite] = useState('')
   const [bodyDraft, setBodyDraft] = useState<string | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
@@ -139,6 +145,102 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
   const intakeSent = useRef('')
   const submitSent = useRef('')
   const base = `/api/inquiry-public/forms/${form.uuid}`
+  const identityRef = useRef<Identity | null>(null)
+  const deferredIdentity = useRef<Identity | null>(null)
+  const submissionInFlight = useRef(false)
+  const rejectedTokens = useRef(new Set<string>())
+  const identityIds = useRef(new Map<string, number>())
+  const refreshWaiter = useRef<{
+    oldToken: string
+    finish: (identity: Identity | null) => void
+    timer: ReturnType<typeof setTimeout>
+  } | null>(null)
+  const mounted = useRef(true)
+
+  useEffect(() => {
+    mounted.current = true
+    const receive = (event: MessageEvent) => {
+      if (event.source !== window.parent || event.data?.type !== 'workdeck-inquiry:identify') return
+      const token = event.data.token
+      if (typeof token !== 'string' || rejectedTokens.current.has(token)) return
+      const claims = decodeIdentityClaims(token)
+      if (!claims) return
+      const identity = { token, claims }
+      if (Number.isSafeInteger(event.data.identityId) && event.data.identityId > 0)
+        identityIds.current.set(token, event.data.identityId)
+      // 서버가 이미 접수 중이면 현재 동의·제출 계정을 고정하고 새 문의에만 반영한다.
+      if (submissionInFlight.current) {
+        deferredIdentity.current = identity
+        return
+      }
+      deferredIdentity.current = null
+      const waiter = refreshWaiter.current
+      if (waiter && (token === waiter.oldToken || claims.exp - Date.now() / 1000 <= 60)) return
+      identityRef.current = identity
+      dispatch({ type: 'identify', ...identity })
+      if (waiter) {
+        clearTimeout(waiter.timer)
+        refreshWaiter.current = null
+        waiter.finish(identity)
+      }
+    }
+    window.addEventListener('message', receive)
+    // 부모가 즉시 identify 로 답해도 수신기가 먼저 준비되어 있다.
+    window.parent.postMessage({ type: 'workdeck-inquiry:ready' }, '*')
+    return () => {
+      mounted.current = false
+      deferredIdentity.current = null
+      window.removeEventListener('message', receive)
+      const waiter = refreshWaiter.current
+      if (waiter) {
+        clearTimeout(waiter.timer)
+        waiter.finish(null)
+      }
+      refreshWaiter.current = null
+    }
+  }, [])
+
+  function notifyIdentityExpired(token?: string) {
+    const identityId = token ? identityIds.current.get(token) : undefined
+    window.parent.postMessage(
+      {
+        type: 'workdeck-inquiry:identity-expired',
+        ...(identityId === undefined ? {} : { identityId }),
+      },
+      '*'
+    )
+  }
+
+  function applyDeferredIdentity(current?: IdentityClaims): boolean {
+    const identity = deferredIdentity.current
+    deferredIdentity.current = null
+    if (!identity || rejectedTokens.current.has(identity.token)) return false
+    identityRef.current = identity
+    if (current && sameIdentity(current, identity.claims)) {
+      // 같은 계정의 갱신 토큰은 조용히 교체하고 원래 실패 처리를 이어간다.
+      dispatch({ type: 'identify', ...identity })
+      return false
+    }
+    setDraft('')
+    dispatch({
+      type: 'submitFail',
+      message: '계정이 변경되었어요. 내용을 확인하고 다시 동의해 주세요.',
+    })
+    dispatch({ type: 'backToSummary' })
+    dispatch({ type: 'identify', ...identity })
+    return true
+  }
+
+  function requestIdentityRefresh(oldToken: string): Promise<Identity | null> {
+    return new Promise((finish) => {
+      const timer = setTimeout(() => {
+        refreshWaiter.current = null
+        finish(null)
+      }, 5000)
+      refreshWaiter.current = { oldToken, finish, timer }
+      notifyIdentityExpired(oldToken)
+    })
+  }
 
   const event = (type: 'resolved' | 'intake_started', chatId: string) => {
     void fetch(`${base}/chat-event`, {
@@ -207,16 +309,61 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.followupPending, s.chatId])
 
-  // 접수 — 실패하면 같은 동의 카드에서 다시 시도
+  // 접수 직전의 만료를 확인하고, 갱신 실패 시 연락처와 동의를 다시 받는다.
   useEffect(() => {
-    if (!s.submitting) return
-    const key = `${s.chatId}:${s.values.email}:${s.messages.length}`
-    if (submitSent.current === key) return
-    submitSent.current = key
+    if (!s.submitting || submitSent.current) return
+    submitSent.current = s.chatId
     void (async () => {
+      let submissionState = s
+      const old = s.identity
+      if (
+        old &&
+        (old.claims.exp - Date.now() / 1000 <= 60 || rejectedTokens.current.has(old.token))
+      ) {
+        const fresh = identityRef.current
+        const identity =
+          fresh && fresh.token !== old.token && fresh.claims.exp - Date.now() / 1000 > 60
+            ? fresh
+            : await requestIdentityRefresh(old.token)
+        if (!mounted.current) return
+        rejectedTokens.current.add(old.token)
+        if (!identity) {
+          identityRef.current = null
+          setDraft('')
+          dispatch({ type: 'identityInvalid' })
+          return
+        }
+        if (!sameIdentity(old.claims, identity.claims)) return
+        submissionState = { ...s, identity }
+      }
       try {
-        const r = await postJson(`${base}/submissions`, buildSubmission(s, website), 15000)
-        if (r.ok) return dispatch({ type: 'submitOk', email: s.values.email })
+        submissionInFlight.current = true
+        const submission = buildSubmission(submissionState, website)
+        const r = await postJson(`${base}/submissions`, submission, 15000)
+        if (!mounted.current) return
+        if (r.ok) return dispatch({ type: 'submitOk', email: submission.email })
+        const data = await r.json().catch(() => ({}))
+        if ((r.status === 401 || r.status === 409) && submissionState.identity)
+          rejectedTokens.current.add(submissionState.identity.token)
+        // 이전 계정의 실패 처리가 보류된 최신 계정을 지우지 않게 먼저 전환한다.
+        if (applyDeferredIdentity(submissionState.identity?.claims)) return
+        if (r.status === 409 && data.reason === 'IDENTITY_INVALID') {
+          if (submissionState.identity) rejectedTokens.current.add(submissionState.identity.token)
+          identityRef.current = null
+          setDraft('')
+          dispatch({ type: 'identityInvalid' })
+          return
+        }
+        if (r.status === 401 && data.reason === 'IDENTITY_REQUIRED') {
+          if (submissionState.identity) rejectedTokens.current.add(submissionState.identity.token)
+          identityRef.current = null
+          dispatch({
+            type: 'submitFail',
+            message: '로그인 후 다시 접수해 주세요. 계정 확인을 새로 요청했어요.',
+          })
+          notifyIdentityExpired(submissionState.identity?.token)
+          return
+        }
         const msg =
           r.status === 429
             ? '접수가 몰려 지금은 보낼 수 없어요. 잠시 후 다시 시도해 주세요.'
@@ -227,7 +374,10 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
                 : '문의를 보내지 못했어요. 잠시 후 다시 시도해 주세요.'
         dispatch({ type: 'submitFail', message: msg, status: r.status })
       } catch {
-        dispatch({ type: 'submitFail', message: '네트워크 연결을 확인한 뒤 다시 시도해 주세요.' })
+        if (mounted.current && !applyDeferredIdentity(submissionState.identity?.claims))
+          dispatch({ type: 'submitFail', message: '네트워크 연결을 확인한 뒤 다시 시도해 주세요.' })
+      } finally {
+        submissionInFlight.current = false
       }
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -239,7 +389,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
 
   // 재시도 시 같은 key 로 막히지 않게 실패하면 비운다
   useEffect(() => {
-    if (!s.submitting && s.submitError) submitSent.current = ''
+    if (!s.submitting) submitSent.current = ''
   }, [s.submitting, s.submitError])
 
   const messageMode = !s.loading && (s.step === 'ask' || s.step === 'answered')
@@ -255,6 +405,9 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
   const remaining = remainingChars(s)
   const overLimit = messageMode && draft.trim().length > remaining
   const ask = s.current
+  const identityLabel = s.identity
+    ? `${s.identity.claims.name?.trim() || '고객'}${s.identity.claims.email ? `(${s.identity.claims.email})` : ''} 계정으로 문의합니다`
+    : ''
 
   function submitDraft(e: React.FormEvent) {
     e.preventDefault()
@@ -267,6 +420,17 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
     setDraft('')
   }
 
+  const companyPrefill = ask?.kind === 'company' ? s.values.company : null
+  useEffect(() => {
+    draftEdited.current = false
+    setDraft(companyPrefill ?? '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.current?.key])
+
+  useEffect(() => {
+    if (companyPrefill !== null && !draftEdited.current) setDraft(companyPrefill)
+  }, [companyPrefill])
+
   const inputType = ask?.kind === 'email' ? 'email' : ask?.kind === 'phone' ? 'tel' : 'text'
   const inputMode =
     ask?.kind === 'email'
@@ -278,8 +442,15 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
           : undefined
 
   function reset() {
+    if (submissionInFlight.current) return
     setDraft('')
     setBodyDraft(null)
+    const identity = deferredIdentity.current
+    deferredIdentity.current = null
+    if (identity && !rejectedTokens.current.has(identity.token)) {
+      identityRef.current = identity
+      dispatch({ type: 'identify', ...identity })
+    }
     dispatch({ type: 'reset', chatId: newChatId() })
   }
 
@@ -303,6 +474,14 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
         )}
       </InquiryBrandHeader>
 
+      {s.identity && (
+        <p
+          title={identityLabel}
+          className="shrink-0 truncate border-b px-4 py-2 text-xs text-muted-foreground"
+        >
+          {identityLabel}
+        </p>
+      )}
       <div
         role="log"
         aria-live="polite"
@@ -500,7 +679,17 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
           <div className="space-y-3 rounded-lg border bg-card p-4">
             <p className="font-medium">개인정보 수집·이용 동의</p>
             <ul className="list-inside list-disc space-y-0.5 text-muted-foreground">
-              <li>수집 항목: {form.consentItems.join(', ')}</li>
+              <li>
+                수집 항목: {form.consentItems.join(', ')}
+                {s.identity && (
+                  <>
+                    , 회원 고유 ID
+                    {(s.identity.claims.account || s.identity.claims.accountId) &&
+                      ', 작업 공간 정보'}
+                    {s.identity.claims.page && ', 시작 화면 주소'}
+                  </>
+                )}
+              </li>
               <li>이용 목적: 문의 답변</li>
               <li>
                 보관 기간: 문의 처리 완료일(미처리 시 접수일)부터 {form.retentionMonths}개월 뒤 파기
@@ -509,7 +698,24 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
             <p className="text-muted-foreground">
               동의를 거부할 수 있으며, 거부하면 문의를 접수할 수 없어요.
             </p>
+            {s.identity && (
+              <p className="text-xs text-muted-foreground">
+                계정의 이름·이메일이 문의 처리를 위해 함께 전달됩니다
+              </p>
+            )}
             <ConsentCheck
+              key={
+                s.identity
+                  ? JSON.stringify([
+                      s.identity.claims.uid,
+                      s.identity.claims.name,
+                      s.identity.claims.email,
+                      s.identity.claims.account,
+                      s.identity.claims.accountId,
+                      Boolean(s.identity.claims.page),
+                    ])
+                  : 'anonymous'
+              }
               onAgree={(agree) => dispatch({ type: 'consent', agree })}
               onBack={() => dispatch({ type: 'backToSummary' })}
               submitting={s.submitting}
@@ -607,7 +813,10 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
               autoComplete={ask?.kind === 'email' ? 'email' : ask?.kind === 'name' ? 'name' : 'off'}
               value={draft}
               maxLength={messageMode ? 1000 : undefined}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                draftEdited.current = true
+                setDraft(e.target.value)
+              }}
               placeholder={messageMode ? '궁금한 점을 적어 주세요' : '답을 입력해 주세요'}
               className="text-base"
             />

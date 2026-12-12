@@ -12,7 +12,7 @@ jest.mock('next/server', () => ({
   after: jest.fn(),
 }))
 
-const call = (chat: unknown) =>
+const call = (chat: unknown, over: Record<string, unknown> = {}) =>
   POST(
     new NextRequest('http://localhost/api/inquiry-public/forms/f/submissions', {
       method: 'POST',
@@ -23,6 +23,7 @@ const call = (chat: unknown) =>
         consent: true,
         categoryKey: 'delivery',
         ...(chat === undefined ? {} : { chat }),
+        ...over,
       }),
     }),
     { params: Promise.resolve({ formUuid: 'f' }) }
@@ -39,6 +40,33 @@ describe('POST submissions — chat 메타', () => {
         categoryKey: 'delivery',
         ...(chat === undefined ? {} : { chat }),
       })
+    }
+  )
+})
+
+describe('POST submissions — 고객 확인', () => {
+  beforeEach(() => {
+    submitInquiry.mockReset()
+    submitInquiry.mockResolvedValue({ ok: true, conversationId: 'c', status: 'SPAM_SUSPECTED' })
+  })
+
+  it.each([
+    ['IDENTITY_REQUIRED', 401, '로그인 후 문의해 주세요'],
+    ['IDENTITY_INVALID', 409, '계정 확인이 만료됐습니다'],
+  ])('%s은 상태와 기계 판독 사유를 반환한다', async (reason, status, message) => {
+    submitInquiry.mockResolvedValue({ ok: false, reason })
+    const res = await call(undefined, { identity: 'signed-token' })
+    expect(res.status).toBe(status)
+    expect(await res.json()).toEqual({ message, reason })
+    expect(submitInquiry.mock.calls[0]![0].input.identity).toBe('signed-token')
+  })
+
+  it.each([{ identity: 'a'.repeat(2049) }, { consent: false }])(
+    '잘못된 identity·동의는 코어 호출 전에 거부한다',
+    async (over) => {
+      const res = await call(undefined, over)
+      expect(res.status).toBe(400)
+      expect(submitInquiry).not.toHaveBeenCalled()
     }
   )
 })

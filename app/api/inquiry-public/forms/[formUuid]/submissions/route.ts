@@ -56,6 +56,12 @@ export async function POST(req: NextRequest, { params }: Params) {
   }
   if (result.reason === 'INVALID') return errorResponse(result.message, 400)
   if (result.reason === 'NOT_FOUND') return errorResponse('문의 폼을 찾을 수 없습니다', 404)
+  if (result.reason === 'IDENTITY_REQUIRED') {
+    return errorResponse('로그인 후 문의해 주세요', 401, { reason: result.reason })
+  }
+  if (result.reason === 'IDENTITY_INVALID') {
+    return errorResponse('계정 확인이 만료됐습니다', 409, { reason: result.reason })
+  }
   // 제한·구독 차단 사유는 노출하지 않는다
   return errorResponse('지금은 접수할 수 없습니다. 잠시 후 다시 시도해 주세요', 429)
 }

@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AlertTriangle, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { InquiryCustomerBadge, type InquiryCustomerVia } from './inquiry-customer-badge'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -39,6 +40,7 @@ import {
 } from './inquiry-status'
 
 type Row = {
+  customerVia?: InquiryCustomerVia
   id: string
   status: InquiryStatus
   category: string | null
@@ -163,6 +165,7 @@ export function InquiryInbox() {
   const rowBadges = (row: Row) => (
     <>
       <InquiryStatusBadge status={row.status} />
+      <InquiryCustomerBadge via={row.customerVia} />
       {row.triageState === 'FAILED' && (
         <Badge
           variant="outline"

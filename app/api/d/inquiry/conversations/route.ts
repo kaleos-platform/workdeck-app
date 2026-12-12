@@ -74,6 +74,9 @@ export async function GET(req: NextRequest) {
         category: true,
         summary: true,
         source: true,
+        identityVerifiedAt: true,
+        requesterSpaceId: true,
+        rawPurgedAt: true,
         spamReason: true,
         contactNameEnc: true,
         contactNameIv: true,
@@ -125,30 +128,47 @@ export async function GET(req: NextRequest) {
       .map((a) => a.id)
   )
 
-  const conversations = rows.map(({ messages, contactNameEnc, contactNameIv, ...rest }) => {
-    const meta = messages[0]?.aiMeta
-    const company =
-      meta && typeof meta === 'object' && !Array.isArray(meta) && typeof meta.company === 'string'
-        ? meta.company
-        : null
-    // 이름은 이 페이지 행만 서버에서 복호화한다(암호문·IV 는 응답에 싣지 않는다)
-    const { name } = decryptInquiryContact({
+  const conversations = rows.map(
+    ({
+      messages,
       contactNameEnc,
       contactNameIv,
-      contactEmailEnc: null,
-      contactEmailIv: null,
-      contactPhoneEnc: null,
-      contactPhoneIv: null,
-    })
-    const draftExpired = expiredActions.has(latestActionOf.get(rest.id) ?? '')
-    return {
-      ...rest,
-      name,
-      preview: messages[0]?.bodyText.slice(0, 120) ?? null,
-      company,
-      draftExpired,
+      identityVerifiedAt,
+      requesterSpaceId,
+      rawPurgedAt,
+      ...rest
+    }) => {
+      const meta = messages[0]?.aiMeta
+      const company =
+        meta && typeof meta === 'object' && !Array.isArray(meta) && typeof meta.company === 'string'
+          ? meta.company
+          : null
+      // 이름은 이 페이지 행만 서버에서 복호화한다(암호문·IV 는 응답에 싣지 않는다)
+      const { name } = decryptInquiryContact({
+        contactNameEnc,
+        contactNameIv,
+        contactEmailEnc: null,
+        contactEmailIv: null,
+        contactPhoneEnc: null,
+        contactPhoneIv: null,
+      })
+      const draftExpired = expiredActions.has(latestActionOf.get(rest.id) ?? '')
+      return {
+        ...rest,
+        name,
+        preview: messages[0]?.bodyText.slice(0, 120) ?? null,
+        company,
+        draftExpired,
+        customerVia: rawPurgedAt
+          ? null
+          : requesterSpaceId
+            ? 'agent'
+            : identityVerifiedAt
+              ? 'signed'
+              : null,
+      }
     }
-  })
+  )
   const counts = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]))
   const categories = categoryGroups.flatMap((g) => (g.category ? [g.category] : []))
   return NextResponse.json({ conversations, total, page, pageSize, counts, categories })

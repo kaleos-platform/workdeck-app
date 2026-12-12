@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { INQUIRY_BASE_PATH, getInquiryConversationPath } from '@/lib/deck-routes'
+import { InquiryCustomerBadge, type InquiryCustomerVia } from './inquiry-customer-badge'
 import { InquiryDeleteButton } from './inquiry-delete-button'
 import { InquiryDraftPanel, type DraftConversation } from './inquiry-draft-panel'
 import { InquiryStatusBadge, formatInquiryDateTime, type InquiryStatus } from './inquiry-status'
@@ -12,6 +13,15 @@ import { InquiryStatusBadge, formatInquiryDateTime, type InquiryStatus } from '.
 type Answer = { id: string; label: string; value: string | number | boolean }
 
 type Detail = {
+  customer?: {
+    verified: boolean
+    via: InquiryCustomerVia
+    account: string | null
+    accountId: string | null
+    uid: string | null
+    page: string | null
+    previousCount: number
+  } | null
   conversation: Omit<DraftConversation, 'messages'> & {
     source: string | null
     spamReason: string | null
@@ -41,7 +51,9 @@ function Meta({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate text-sm">{children || '-'}</dd>
+      <dd className="truncate text-sm" title={typeof children === 'string' ? children : undefined}>
+        {children || '-'}
+      </dd>
     </div>
   )
 }
@@ -90,7 +102,7 @@ export function InquiryDetail({ id }: { id: string }) {
     )
   }
 
-  const { conversation: c, contact, previous } = data
+  const { conversation: c, contact, previous, customer } = data
   const inbound = c.messages.find((m) => m.direction === 'INBOUND')
   const answers = inbound?.aiMeta?.answers ?? []
   const company = inbound?.aiMeta?.company ?? null
@@ -112,6 +124,7 @@ export function InquiryDetail({ id }: { id: string }) {
             {contact.name ?? '(보관 기간 만료)'}
           </h1>
           <InquiryStatusBadge status={c.status} />
+          <InquiryCustomerBadge via={customer?.via} />
           <div className="ml-auto">
             <InquiryDeleteButton id={c.id} />
           </div>
@@ -126,7 +139,20 @@ export function InquiryDetail({ id }: { id: string }) {
           <Meta label="접수 시각">{formatInquiryDateTime(c.createdAt)}</Meta>
           <Meta label="폼">{c.form.name}</Meta>
           <Meta label="출처">{c.source}</Meta>
+          {customer && (
+            <>
+              <Meta label="계정">{customer.account}</Meta>
+              <Meta label="계정 ID">{customer.accountId}</Meta>
+              <Meta label="고객 UID">{customer.uid}</Meta>
+              <Meta label="시작 화면">{customer.page}</Meta>
+            </>
+          )}
         </dl>
+        {customer && (
+          <p className="text-xs text-muted-foreground tabular-nums">
+            이전 문의 {customer.previousCount}건
+          </p>
+        )}
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">

@@ -21,6 +21,7 @@ const row = {
   name: '홍길동',
   company: '가나다',
   triageState: 'FAILED',
+  customerVia: 'signed',
 }
 
 beforeEach(() => {
@@ -80,4 +81,26 @@ it('표 행 클릭은 상세로 이동하고 링크 클릭은 행 이동을 만�
   push.mockClear()
   fireEvent.click(table.getByText('견적 문의드립니다'))
   expect(push).not.toHaveBeenCalled()
+})
+
+it.each([
+  ['signed', '로그인 확인됨'],
+  ['agent', '에이전트 제보'],
+])('desktop·mobile 목록에 %s 배지를 표시한다', async (via, label) => {
+  global.fetch = jest
+    .fn()
+    .mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        conversations: [{ ...row, customerVia: via }],
+        total: 1,
+        page: 1,
+        pageSize: 30,
+        counts: {},
+        categories: [],
+        brands: [],
+      }),
+    })
+  render(<InquiryInbox />)
+  expect(await screen.findAllByText(label)).toHaveLength(2)
 })

@@ -1,4 +1,5 @@
 // 문의 대화 화면의 순수 상태 기계 — 네트워크 호출은 컴포넌트가 하고 결과만 이벤트로 넣는다.
+import type { IdentityClaims } from '@/lib/inquiry/identity-claims'
 import { asGapReason } from '@/lib/inquiry/intake-gap'
 import type { PublicInquiryForm } from '@/lib/inquiry/public-form'
 import {
@@ -24,6 +25,7 @@ export type Ask = {
 }
 
 export type ChatState = {
+  identity: { token: string; claims: IdentityClaims } | null
   chatId: string
   token: string
   source?: string
@@ -45,6 +47,7 @@ export type ChatState = {
   current: Ask | null
   followupPending: boolean
   editing: boolean
+  completedAskKeys: string[]
   inputError: string | null
   followupAnswers: Record<string, string>
   values: {
@@ -65,6 +68,8 @@ export type FaqResult =
   | { kind: 'intake'; reason?: string }
 
 export type ChatEvent =
+  | { type: 'identify'; token: string; claims: IdentityClaims }
+  | { type: 'identityInvalid' }
   | { type: 'chip'; label: string; categoryKey: string | null }
   | { type: 'send'; text: string }
   | { type: 'faqResult'; chatId: string; q: string; result: FaqResult }
@@ -90,6 +95,7 @@ export function initialChatState(
   opts: { chatId?: string; token?: string; source?: string } = {}
 ): ChatState {
   return {
+    identity: null,
     chatId: opts.chatId ?? crypto.randomUUID(),
     token: opts.token ?? '',
     source: opts.source,
@@ -109,6 +115,7 @@ export function initialChatState(
     current: null,
     followupPending: false,
     editing: false,
+    completedAskKeys: [],
     inputError: null,
     followupAnswers: {},
     values: { name: '', email: '', company: '', phone: '', answers: {} },
@@ -175,6 +182,12 @@ function baseAsks(form: PublicInquiryForm): Ask[] {
   return asks
 }
 
+function identityAsks(s: ChatState): Ask[] {
+  return baseAsks(s.form).filter(
+    (a) => !((a.kind === 'name' || a.kind === 'email') && s.identity?.claims[a.kind]?.trim())
+  )
+}
+
 function bot(s: ChatState, text: string, auto = false): ChatState {
   return { ...s, messages: [...s.messages, { role: 'bot', text, ...(auto ? { auto } : {}) }] }
 }
@@ -196,7 +209,7 @@ function startCollect(s: ChatState, notice: string, skipFollowup = false): ChatS
   const base: ChatState = {
     ...bot(s, `${notice} 답변을 보내 드리려면 몇 가지만 여쭐게요.`),
     step: 'collect',
-    asks: baseAsks(s.form),
+    asks: identityAsks(s),
     cursor: 0,
     current: null,
     followupPending: pending,
@@ -204,7 +217,7 @@ function startCollect(s: ChatState, notice: string, skipFollowup = false): ChatS
     loading: false,
     awaitingQuestion: false,
   }
-  return pending ? base : prompt(base)
+  return pending ? base : base.asks.length ? prompt(base) : toSummary(base)
 }
 
 function toSummary(s: ChatState): ChatState {
@@ -214,10 +227,15 @@ function toSummary(s: ChatState): ChatState {
   )
 }
 
+const askKey = (ask: Ask) => `${ask.kind}:${ask.key}`
+
 function advance(s: ChatState): ChatState {
-  if (s.editing) return toSummary(s)
-  const next = { ...s, cursor: s.cursor + 1 }
-  return next.cursor >= next.asks.length ? toSummary(next) : prompt(next)
+  const completedAskKeys = s.current
+    ? [...new Set([...s.completedAskKeys, askKey(s.current)])]
+    : s.completedAskKeys
+  const next = { ...s, completedAskKeys }
+  const cursor = s.asks.findIndex((ask) => !completedAskKeys.includes(askKey(ask)))
+  return cursor < 0 ? toSummary(next) : prompt({ ...next, cursor })
 }
 
 type Parsed = { ok: true; display: string } | { ok: false; error: string }
@@ -295,13 +313,91 @@ function clear(s: ChatState, ask: Ask): ChatState {
   return { ...s, values: { ...s.values, [ask.kind]: '' } }
 }
 
-const INTAKE_NOTICE = '바로 답변드리기 어려운 내용이에요. 정확한 안내를 위해 문의 내용을 접수해 드릴게요.'
+const INTAKE_NOTICE =
+  '바로 답변드리기 어려운 내용이에요. 정확한 안내를 위해 문의 내용을 접수해 드릴게요.'
 const PII_NOTICE = '개인정보는 접수 단계에서 받을게요. 문의로 접수해 드릴게요.'
 
 // ─── reducer ───────────────────────────────────────────────────────────────────
 
 export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
   switch (e.type) {
+    case 'identify': {
+      const previous = s.identity?.claims
+      const changed =
+        !previous ||
+        ['uid', 'name', 'email', 'account', 'accountId'].some(
+          (key) => previous[key as keyof IdentityClaims] !== e.claims[key as keyof IdentityClaims]
+        ) ||
+        Boolean(previous.page) !== Boolean(e.claims.page)
+      let next: ChatState = {
+        ...s,
+        identity: { token: e.token, claims: e.claims },
+        values: {
+          ...s.values,
+          company: s.completedAskKeys.includes('company:company')
+            ? s.values.company
+            : e.claims.account || '',
+        },
+      }
+      if (s.step === 'collect') {
+        if (previous && changed) {
+          next.values = { ...next.values, name: '', email: '' }
+          next.completedAskKeys = s.completedAskKeys.filter(
+            (key) => key !== 'name:name' && key !== 'email:email'
+          )
+        }
+        next.asks = [...s.asks.filter((a) => a.kind === 'followup'), ...identityAsks(next)]
+        // 비동기 보충 질문이 도착하기 전에는 collect 단계를 유지한다.
+        if (s.followupPending) return { ...next, current: null }
+        const cursor = next.asks.findIndex(
+          (ask) =>
+            !next.completedAskKeys.includes(askKey(ask)) ||
+            (s.editing && s.current && askKey(ask) === askKey(s.current))
+        )
+        return cursor < 0 ? toSummary(next) : prompt({ ...next, cursor })
+      }
+      if (changed && ['summary', 'consent', 'declined'].includes(s.step)) {
+        next = {
+          ...next,
+          step: 'summary',
+          submitting: false,
+          values: { ...next.values, name: '', email: '' },
+          completedAskKeys: s.completedAskKeys.filter(
+            (key) => key !== 'name:name' && key !== 'email:email'
+          ),
+        }
+        const contacts = identityAsks(next).filter((a) => a.kind === 'name' || a.kind === 'email')
+        next.asks = [...contacts, ...s.asks.filter((a) => a.kind !== 'name' && a.kind !== 'email')]
+        if (contacts.length) return prompt({ ...next, step: 'collect', cursor: 0 })
+      }
+      return next
+    }
+    case 'identityInvalid': {
+      const next = {
+        ...s,
+        identity: null,
+        submitting: false,
+        step: 'collect' as const,
+        values: {
+          ...s.values,
+          name: '',
+          email: '',
+          company: s.completedAskKeys.includes('company:company') ? s.values.company : '',
+        },
+        asks: baseAsks(s.form).filter((a) => a.kind === 'name' || a.kind === 'email'),
+        cursor: 0,
+        editing: false,
+        completedAskKeys: s.completedAskKeys.filter(
+          (key) => key !== 'name:name' && key !== 'email:email'
+        ),
+        inputError: null,
+        submitError: null,
+        followupPending: false,
+      }
+      // 기존 추가 질문·답변은 보존하고 연락처 두 질문만 다시 연다.
+      next.asks = [...next.asks, ...s.asks.filter((a) => a.kind !== 'name' && a.kind !== 'email')]
+      return prompt(next)
+    }
     case 'chip': {
       if (s.step !== 'ask' || s.customerMessages.length > 0) return s
       return bot(
@@ -357,7 +453,8 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
         label: q.question,
         required: false,
       }))
-      return prompt({ ...s, followupPending: false, asks: [...fq, ...s.asks], cursor: 0 })
+      const next = { ...s, followupPending: false, asks: [...fq, ...s.asks], cursor: 0 }
+      return next.asks.length ? prompt(next) : toSummary(next)
     }
     case 'input': {
       if (s.step !== 'collect' || !s.current) return s
@@ -404,8 +501,14 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
       }
     case 'backToSummary':
       return s.step === 'consent' && !s.submitting ? { ...s, step: 'summary' } : s
-    case 'reset':
-      return initialChatState(s.form, { chatId: e.chatId, token: s.token, source: s.source })
+    case 'reset': {
+      const next = initialChatState(s.form, { chatId: e.chatId, token: s.token, source: s.source })
+      return {
+        ...next,
+        identity: s.identity,
+        values: { ...next.values, company: s.identity?.claims.account || '' },
+      }
+    }
   }
 }
 
@@ -422,8 +525,9 @@ export function buildSubmission(
     .map((a) => ({ id: a.key, answer: s.followupAnswers[a.key]! }))
   const { fields } = s.form
   return {
-    name: s.values.name,
-    email: s.values.email,
+    name: s.identity?.claims.name?.trim() || s.values.name,
+    email: s.identity?.claims.email?.trim() || s.values.email,
+    ...(s.identity ? { identity: s.identity.token } : {}),
     body: bodyText(s),
     ...(fields.phone.enabled && s.values.phone ? { phone: s.values.phone } : {}),
     ...(fields.company.enabled && s.values.company ? { company: s.values.company } : {}),

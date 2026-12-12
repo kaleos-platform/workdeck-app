@@ -3,7 +3,7 @@ import { resolveDeckContext, assertRole, errorResponse } from '@/lib/api-helpers
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { workdeckFromAddress } from '@/lib/inquiry/workdeck-config'
-import { decryptInquiryContact } from '@/lib/inquiry/pii'
+import { decryptInquiryContact, decryptInquiryCustomerContext } from '@/lib/inquiry/pii'
 import {
   loadBrandSetting,
   loadReplyMailContext,
@@ -96,11 +96,33 @@ export async function GET(_req: NextRequest, { params }: Params) {
       contactPhoneEnc: true,
       contactPhoneIv: true,
       contactEmailHash: true,
+      identityVerifiedAt: true,
+      requesterSpaceId: true,
+      customerKeyHash: true,
+      customerContextEnc: true,
+      customerContextIv: true,
     },
   })
   if (!row) return errorResponse('문의를 찾을 수 없습니다', 404)
 
   const contact = decryptInquiryContact(row)
+  const customerContext = decryptInquiryCustomerContext(row)
+  const customer = customerContext
+    ? {
+        ...customerContext,
+        verified: !!row.identityVerifiedAt,
+        via: row.requesterSpaceId ? 'agent' : row.identityVerifiedAt ? 'signed' : null,
+        previousCount: row.customerKeyHash
+          ? await prisma.inquiryConversation.count({
+              where: {
+                spaceId: resolved.space.id,
+                customerKeyHash: row.customerKeyHash,
+                createdAt: { lt: row.createdAt },
+              },
+            })
+          : 0,
+      }
+    : null
 
   // 재문의 — 같은 브랜드(null 은 null 끼리)·같은 이메일 해시의 이전 문의
   const previous = row.contactEmailHash
@@ -242,5 +264,5 @@ export async function GET(_req: NextRequest, { params }: Params) {
     mailPreview,
     recipientMasked: maskEmail(contact.email),
   }
-  return NextResponse.json({ conversation, contact, previous })
+  return NextResponse.json({ conversation, contact, previous, customer })
 }
