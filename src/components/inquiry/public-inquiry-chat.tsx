@@ -29,7 +29,8 @@ const FAQ_TIMEOUT_MS = 10000
 const FOLLOWUP_TIMEOUT_MS = 6000
 type Identity = { token: string; claims: IdentityClaims }
 const sameIdentity = (a: IdentityClaims, b: IdentityClaims) =>
-  (['uid', 'name', 'email', 'account', 'accountId'] as const).every((key) => a[key] === b[key])
+  (['uid', 'name', 'email', 'account', 'accountId'] as const).every((key) => a[key] === b[key]) &&
+  Boolean(a.page) === Boolean(b.page)
 const DEFAULT_COMPLETION = '문의가 접수되었어요. 확인 후 입력하신 이메일로 답변드릴게요.'
 
 /** 이메일 일부만 보인다: hong@example.com → h***@example.com */
@@ -667,7 +668,17 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
           <div className="space-y-3 rounded-lg border bg-card p-4">
             <p className="font-medium">개인정보 수집·이용 동의</p>
             <ul className="list-inside list-disc space-y-0.5 text-muted-foreground">
-              <li>수집 항목: {form.consentItems.join(', ')}</li>
+              <li>
+                수집 항목: {form.consentItems.join(', ')}
+                {s.identity && (
+                  <>
+                    , 회원 고유 ID
+                    {(s.identity.claims.account || s.identity.claims.accountId) &&
+                      ', 작업 공간 정보'}
+                    {s.identity.claims.page && ', 시작 화면 주소'}
+                  </>
+                )}
+              </li>
               <li>이용 목적: 문의 답변</li>
               <li>
                 보관 기간: 문의 처리 완료일(미처리 시 접수일)부터 {form.retentionMonths}개월 뒤 파기
@@ -690,6 +701,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
                       s.identity.claims.email,
                       s.identity.claims.account,
                       s.identity.claims.accountId,
+                      Boolean(s.identity.claims.page),
                     ])
                   : 'anonymous'
               }

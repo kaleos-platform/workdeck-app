@@ -528,3 +528,20 @@ it('identify 뒤에도 완료한 followup·건너뛴 소속을 반복하지 않�
   expect(s.step).toBe('summary')
   expect(buildSubmission(s).company).toBe('편집한 회사')
 })
+
+it.each<[string | undefined, string | undefined, boolean]>([
+  [undefined, '/d/inquiry', true],
+  ['/d/inquiry', undefined, true],
+  ['/d/inquiry', '/d/finance', false],
+  [undefined, undefined, false],
+])('시작 화면 수집 여부 %s → %s가 바뀔 때만 제출 동의를 초기화한다', (page, nextPage, changed) => {
+  let s = intake(
+    chatReducer(init(), { type: 'identify', token: 'first', claims: { ...claims, page } })
+  )
+  s = run(s, { type: 'skip' }, { type: 'toConsent' }, { type: 'consent', agree: true })
+  expect(s.step).toBe('consent')
+  expect(s.submitting).toBe(true)
+  s = chatReducer(s, { type: 'identify', token: 'fresh', claims: { ...claims, page: nextPage } })
+  expect(s.step).toBe(changed ? 'summary' : 'consent')
+  expect(s.submitting).toBe(!changed)
+})

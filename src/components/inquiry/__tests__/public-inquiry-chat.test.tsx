@@ -229,6 +229,34 @@ it('ready를 보내고 부모 source의 identity만 표시하며 동의 고지�
   ).toBeInTheDocument()
   post.mockRestore()
 })
+it.each<[Record<string, string> | null, string[]]>([
+  [null, []],
+  [{}, ['회원 고유 ID']],
+  [
+    { account: '작업 공간', page: '/d/inquiry' },
+    ['회원 고유 ID', '작업 공간 정보', '시작 화면 주소'],
+  ],
+  [{ accountId: 'space-1' }, ['회원 고유 ID', '작업 공간 정보']],
+])('동의 카드에 실제 identity로 전달하는 항목만 고지한다: %j', async (claims, extraItems) => {
+  intakeFetch()
+  setup()
+  if (claims) identify(identityToken(claims))
+  type('메시지 입력', '문의 본문')
+  if (!claims) {
+    await screen.findByText('성함을 알려 주세요')
+    type('메시지 입력', '홍길동')
+    type('메시지 입력', 'hong@example.com')
+  }
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  const items = screen.getByText(/^수집 항목:/)
+  for (const item of ['회원 고유 ID', '작업 공간 정보', '시작 화면 주소']) {
+    if (extraItems.includes(item)) expect(items).toHaveTextContent(item)
+    else expect(items).not.toHaveTextContent(item)
+  }
+  const disclosure = screen.queryByText('계정의 이름·이메일이 문의 처리를 위해 함께 전달됩니다')
+  if (claims) expect(disclosure).toBeInTheDocument()
+  else expect(disclosure).not.toBeInTheDocument()
+})
 it('임박한 만료는 새 identify를 기다렸다가 새 서명으로 한 번 접수한다', async () => {
   intakeFetch()
   const post = jest.spyOn(window.parent, 'postMessage')
@@ -311,6 +339,46 @@ it('401은 갱신 요청을 보내고 본문과 재시도 버튼을 유지한다
   expect(JSON.parse(submissions()[1][1].body)).toMatchObject({ identity: fresh, body: '본문 보존' })
   post.mockRestore()
 })
+it('만료 전 갱신으로 시작 화면 수집이 추가되면 자동 접수하지 않고 새 동의를 받는다', async () => {
+  intakeFetch()
+  await identityConsent(identityToken({ exp: Math.floor(Date.now() / 1000) + 30 }))
+  const fresh = identityToken({ page: '/d/inquiry' })
+  identify(fresh)
+  fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+  expect(screen.getByText(/^수집 항목:/)).toHaveTextContent('시작 화면 주소')
+  expect(screen.getByLabelText(/동의합니다/)).not.toBeChecked()
+  expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeDisabled()
+  expect(submissions()).toHaveLength(0)
+  fireEvent.click(screen.getByLabelText(/동의합니다/))
+  fireEvent.click(screen.getByRole('button', { name: '동의하고 접수하기' }))
+  await waitFor(() => expect(submissions()).toHaveLength(1))
+  expect(JSON.parse(submissions()[0][1].body)).toMatchObject({ identity: fresh, body: '본문 보존' })
+})
+it.each<[string | undefined, string | undefined, boolean]>([
+  [undefined, '/d/inquiry', true],
+  ['/d/inquiry', undefined, true],
+  ['/d/inquiry', '/d/finance', false],
+])(
+  '일반 identify의 시작 화면 수집 여부 %s → %s에 맞춰 재동의한다',
+  async (page, nextPage, changed) => {
+    intakeFetch()
+    setup()
+    identify(identityToken({ page }))
+    type('메시지 입력', '본문 보존')
+    fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+    fireEvent.click(screen.getByLabelText(/동의합니다/))
+    identify(identityToken({ page: nextPage }))
+    if (changed) {
+      fireEvent.click(await screen.findByRole('button', { name: '이대로 접수하기' }))
+      expect(screen.getByLabelText(/동의합니다/)).not.toBeChecked()
+      expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeDisabled()
+    } else {
+      expect(screen.getByLabelText(/동의합니다/)).toBeChecked()
+      expect(screen.getByRole('button', { name: '동의하고 접수하기' })).toBeEnabled()
+    }
+    expect(submissions()).toHaveLength(0)
+  }
+)
 it('갱신된 계정 정보가 달라지면 본문을 보존하고 새 동의를 받는다', async () => {
   intakeFetch()
   await identityConsent(identityToken({ exp: Math.floor(Date.now() / 1000) + 30 }))

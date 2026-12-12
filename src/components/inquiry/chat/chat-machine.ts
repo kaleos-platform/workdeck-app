@@ -327,7 +327,8 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
         !previous ||
         ['uid', 'name', 'email', 'account', 'accountId'].some(
           (key) => previous[key as keyof IdentityClaims] !== e.claims[key as keyof IdentityClaims]
-        )
+        ) ||
+        Boolean(previous.page) !== Boolean(e.claims.page)
       let next: ChatState = {
         ...s,
         identity: { token: e.token, claims: e.claims },

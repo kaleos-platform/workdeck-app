@@ -69,6 +69,13 @@ export default async function AdminFeedbackPage({
         <h1 className="text-2xl font-bold tracking-tight">의견</h1>
         <p className="text-sm text-muted-foreground">이용자가 남긴 의견 (최신순, 50건씩)</p>
       </div>
+      {process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED === '1' &&
+        !!process.env.NEXT_PUBLIC_INQUIRY_FORM_ID && (
+          <p className="text-sm text-muted-foreground">
+            앱의 새 의견은 문의 관리(워크덱 Space)로 접수됩니다. 기존 의견은 이곳에서 계속 관리할 수
+            있습니다.
+          </p>
+        )}
       <FeedbackTable
         rows={rows.map((r) => ({
           id: r.id,
