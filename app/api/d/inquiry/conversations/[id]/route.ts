@@ -186,6 +186,15 @@ export async function GET(_req: NextRequest, { params }: Params) {
           select: { status: true },
         })
       : null
+  // 보낸 답장의 워크덱 기본 발송 전달 상태(DELIVERED·BOUNCED 등) — 기록이 없으면(Gmail 발송) delivery 없음
+  const sentIds = row.messages.filter((m) => m.direction === 'OUTBOUND_SENT').map((m) => m.id)
+  const deliveries = sentIds.length
+    ? await prisma.inquiryReplyDelivery.findMany({
+        where: { spaceId: resolved.space.id, messageId: { in: sentIds } },
+        select: { messageId: true, status: true },
+      })
+    : []
+  const deliveryOf = new Map(deliveries.map((d) => [d.messageId, { status: d.status }]))
   const workdeckSender =
     sender.kind === 'workdeck'
       ? {
@@ -219,7 +228,10 @@ export async function GET(_req: NextRequest, { params }: Params) {
     repliedAt: row.repliedAt,
     form: row.form,
     brand: row.brand,
-    messages: row.messages.map(({ pendingActionId: _omit, ...m }) => m),
+    messages: row.messages.map(({ pendingActionId: _omit, ...m }) => {
+      const delivery = deliveryOf.get(m.id)
+      return delivery ? { ...m, delivery } : m
+    }),
     latestDraft,
     requiresWebReview: draft ? computeRequiresWebReview(draft.bodyText, missingInfo) : false,
     activeCategories: categories.filter((c) => c.active),

@@ -38,6 +38,7 @@ Gmail을 연결하지 않은 회사도 문의에 메일로 답장할 수 있게 
 
 - `InquiryBrandSetting.replyVia String?`(`'workdeck'` 또는 null)을 추가한다. `mailboxId`가 null이고 `replyVia='workdeck'`일 때만 기본 발송이다.
   - 기존 null은 그대로 「발송 불가」다. Gmail 메일함이 지워져도(SetNull) 「발송 불가」로 떨어지고, 기본 발송으로 바뀌지 않는다.
+  - (2026-12-12 재검토) 실제 동작: 공통 행의 메일함이 SetNull 이면 `none`, 브랜드 행의 메일함이 SetNull 이면 공통 행 설정으로 넘어간다(공통이 기본 발송 또는 공통 Gmail 일 수 있음).
   - 칸 단위 대체는 지금과 같다(브랜드 행 `mailboxId`·`replyVia` 둘 다 비면 공통 행). 브랜드가 기본 발송을, 공통이 Gmail을 쓰는 조합도 된다.
 - `resolveReplySender(spaceId, brandId)`는 `{ kind: 'gmail', mailboxId }`, `{ kind: 'workdeck' }`, `{ kind: 'none' }` 중 하나를 돌려준다. `resolveReplyMailboxId`를 대체한다.
 - 운영 단계적 켜기: env `INQUIRY_WORKDECK_SEND_SPACES`(쉼표로 구분한 spaceId, `*`이면 전체). 목록에 없는 Space에는 선택지가 「준비 중」으로 보이고, 생성·실행 모두 막힌다. 처음에는 「워크덱」 Space만 넣는다.
@@ -221,6 +222,7 @@ workdeckSendSuspendedUntil DateTime?
     - `via=workdeck` + 설정이 Gmail로 바뀜 → 검증 실패
     - 하단 연락처 표시를 끈 상태에서 대표 이메일 변경 → `replyToSha256` 불일치로 실행 거부
     - Gmail 메일함 삭제(SetNull) → `none`(기본 발송으로 바뀌지 않음)
+    - (2026-12-12 재검토) 실제 동작: 공통 행의 메일함이 SetNull 이면 `none`, 브랜드 행의 메일함이 SetNull 이면 공통 행 설정으로 넘어간다(공통이 기본 발송 또는 공통 Gmail 일 수 있음).
     - Slack 승인 카드에 발송 방식·발신·회신 주소가 표시된다
   - 웹훅: 발송 응답보다 먼저 온 이벤트가 providerId 저장 때 반영된다. 같은 svix-id 중복, BOUNCED 뒤 DELIVERED 역순, 중지 조건 중복 충족 → 기한 연장·알림 한 번뿐.
   - 원문 파기 뒤에도 delivery 행이 남아 한도·반송률에 들어간다.
