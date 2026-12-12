@@ -80,7 +80,14 @@ export type DraftConversation = {
   /** 워크덱 기본 발송을 쓰는 경우 — 회신 주소가 없거나 기능이 꺼져 있으면 발송을 막는다 */
   workdeckSender: { fromAddress: string | null; replyTo: string | null; available: boolean } | null
   brand: { id: string; name: string } | null
-  messages: { id: string; direction: string; bodyText: string }[]
+  messages: {
+    id: string
+    direction: string
+    bodyText: string
+    aiMeta?: { sentMail?: { via?: string } } | null
+    /** 워크덱 기본 발송의 전달 상태(웹훅 반영) — Gmail 발송이면 없다 */
+    delivery?: { status: string }
+  }[]
   latestDraft: DraftInfo | null
   requiresWebReview: boolean
   activeCategories: { key: string; label: string }[]
@@ -94,7 +101,35 @@ export type DraftConversation = {
 const RELEASE_WAIT_MS = 30 * 60 * 1000
 const DELIVERY_HINT = '반송·전달 여부는 그 Gmail 메일함에서 확인하세요'
 
+// 워크덱 기본 발송 전달 상태 문구 — warn 이면 경고색
+const WORKDECK_DELIVERY_LABELS: Record<string, { text: string; warn?: boolean }> = {
+  SENT: { text: '발송됨(전달 확인 전)' },
+  DELIVERED: { text: '전달됨' },
+  BOUNCED: { text: '반송됨 — 주소를 확인해 다시 연락해 주세요', warn: true },
+  COMPLAINED: { text: '수신자가 스팸으로 신고했습니다', warn: true },
+  FAILED: { text: '전달 여부 확인 필요', warn: true },
+  FAILED_UNKNOWN: { text: '전달 여부 확인 필요', warn: true },
+}
+
 type Notice = { tone: 'error' | 'info'; title: string; text: string }
+
+/** 워크덱 기본 발송으로 보낸 답장의 전달 상태 줄 */
+function WorkdeckDeliveryLine({ status }: { status?: string }) {
+  const label = status ? WORKDECK_DELIVERY_LABELS[status] : undefined
+  return (
+    <p className="text-xs text-muted-foreground">
+      워크덱 기본 발송으로 보냈습니다
+      {label && (
+        <>
+          {' · '}
+          <span className={label.warn ? 'text-amber-700 dark:text-amber-400' : undefined}>
+            {label.text}
+          </span>
+        </>
+      )}
+    </p>
+  )
+}
 
 /** 발송 위치 문구 — 메일함이 없으면 응대 설정 링크 */
 function SenderLine({ c }: { c: DraftConversation }) {
@@ -439,9 +474,12 @@ export function InquiryDraftPanel({
           ) : (
             <p>이유: {c.resolvedNote ?? '-'}</p>
           )}
-          {c.status === 'REPLIED' && (
-            <p className="text-xs text-muted-foreground">{DELIVERY_HINT}</p>
-          )}
+          {c.status === 'REPLIED' &&
+            (sent?.aiMeta?.sentMail?.via === 'workdeck' ? (
+              <WorkdeckDeliveryLine status={sent.delivery?.status} />
+            ) : (
+              <p className="text-xs text-muted-foreground">{DELIVERY_HINT}</p>
+            ))}
           {notice && <NoticeAlert notice={notice} />}
           <Button
             variant="outline"

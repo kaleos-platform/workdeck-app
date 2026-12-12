@@ -18,7 +18,10 @@ const p = {
   space: { findUnique: jest.fn(async () => ({ name: '미닝랩 공간' })) },
   companyProfile: { findUnique: jest.fn(async () => null) },
   brand: { findFirst: jest.fn(async () => null) },
-  inquiryReplyDelivery: { findFirst: jest.fn(async () => null) },
+  inquiryReplyDelivery: {
+    findFirst: jest.fn(async () => null),
+    findMany: jest.fn(async (): Promise<{ messageId: string; status: string }[]> => []),
+  },
 }
 jest.mock('@/lib/prisma', () => ({
   get prisma() {
@@ -206,4 +209,36 @@ describe('상세 GET — workdeckSender(워크덱 기본 발송)', () => {
     ])
     expect((await get()).workdeckSender).toBeNull()
   })
+})
+
+it('상세 GET — 보낸 답장 메시지에 워크덱 발송 전달 상태(delivery)를 싣는다', async () => {
+  p.inquiryConversation.findFirst.mockResolvedValue({
+    id: 'c1',
+    status: 'REPLIED',
+    brandId: null,
+    contactEmailHash: null,
+    sendState: 'SENT',
+    messages: [
+      {
+        id: 'm1',
+        direction: 'OUTBOUND_SENT',
+        bodyText: 'x',
+        aiMeta: { sentMail: { via: 'workdeck' } },
+      },
+      { id: 'm2', direction: 'INBOUND', bodyText: 'q', aiMeta: null },
+    ],
+    createdAt: new Date(),
+  })
+  p.inquirySettings.findUnique.mockResolvedValue(null)
+  p.inquiryBrandSetting.findMany.mockResolvedValue([])
+  p.inquiryReplyDelivery.findMany.mockResolvedValue([{ messageId: 'm1', status: 'BOUNCED' }])
+  const res = await GET(new NextRequest('http://localhost/x'), {
+    params: Promise.resolve({ id: 'c1' }),
+  })
+  const body = JSON.parse(await res!.text())
+  expect(p.inquiryReplyDelivery.findMany).toHaveBeenCalledWith(
+    expect.objectContaining({ where: { spaceId: 's1', messageId: { in: ['m1'] } } })
+  )
+  expect(body.conversation.messages[0].delivery).toEqual({ status: 'BOUNCED' })
+  expect(body.conversation.messages[1].delivery).toBeUndefined()
 })

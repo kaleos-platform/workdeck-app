@@ -158,7 +158,8 @@ export type ReplySender =
 
 /**
  * 발신 경로 결정 — 브랜드 응대 설정 → 없으면 공통 설정 순(칸 단위 대체: 브랜드 행의 mailboxId·replyVia 둘 다 비어야 공통을 본다).
- * 기본 발송은 replyVia='workdeck' 으로 명시 선택한 경우만 — Gmail 메일함이 지워져(SetNull) 둘 다 비면 'none'(발송 불가)이다.
+ * 기본 발송은 replyVia='workdeck' 으로 명시 선택한 경우만 — 공통 행의 Gmail 메일함이 지워져(SetNull) 둘 다 비면 'none'(발송 불가)이고,
+ * 브랜드 행의 메일함이 지워져 둘 다 비면 공통 행 설정으로 넘어간다(공통이 기본 발송이면 기본 발송, 공통 Gmail 이면 그 Gmail).
  */
 export async function resolveReplySender(
   spaceId: string,

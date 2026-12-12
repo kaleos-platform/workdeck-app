@@ -367,3 +367,37 @@ describe('워크덱 기본 발송', () => {
     expect(screen.getByText(/준비 중이라 지금은 보낼 수 없습니다/)).toBeTruthy()
   })
 })
+
+describe('보낸 답장 카드 — 발송 방식별 전달 안내', () => {
+  const HINT = '반송·전달 여부는 그 Gmail 메일함에서 확인하세요'
+  const sentConv = (m: Record<string, unknown>) =>
+    ({
+      ...base,
+      status: 'REPLIED',
+      latestDraft: null,
+      messages: [{ id: 'm1', direction: 'OUTBOUND_SENT', bodyText: '보냈다', ...m }],
+    }) as unknown as DraftConversation
+
+  it('워크덱 발송 + 반송이면 Gmail 안내 대신 반송됨을 보여 준다', () => {
+    render(
+      <InquiryDraftPanel
+        c={sentConv({ aiMeta: { sentMail: { via: 'workdeck' } }, delivery: { status: 'BOUNCED' } })}
+        onChanged={jest.fn()}
+      />
+    )
+    expect(screen.getByText(/워크덱 기본 발송으로 보냈습니다/)).toBeTruthy()
+    expect(screen.getByText(/반송됨/)).toBeTruthy()
+    expect(screen.queryByText(HINT)).toBeNull()
+  })
+
+  it('Gmail 발송이면 기존 Gmail 안내를 그대로 보여 준다', () => {
+    render(
+      <InquiryDraftPanel
+        c={sentConv({ aiMeta: { sentMail: { via: 'gmail' } } })}
+        onChanged={jest.fn()}
+      />
+    )
+    expect(screen.getByText(HINT)).toBeTruthy()
+    expect(screen.queryByText(/워크덱 기본 발송으로 보냈습니다/)).toBeNull()
+  })
+})
