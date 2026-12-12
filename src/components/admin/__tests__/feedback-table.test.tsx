@@ -88,3 +88,12 @@ it('출처 필터 값이 선택기에 반영되고 페이지 링크가 유지한
     '/admin/feedback?source=agent&page=2'
   )
 })
+
+it('답변 여부는 상태 칸이 아니라 답변 칸에 표시한다', () => {
+  const { container } = render(
+    <FeedbackTable {...base} rows={[{ ...row, status: 'DONE', replied: true }]} />
+  )
+  const cells = container.querySelectorAll('table tbody tr td')
+  expect(cells[2]).toHaveTextContent(/^완료$/)
+  expect(cells[3]).toHaveTextContent('보냄')
+})
