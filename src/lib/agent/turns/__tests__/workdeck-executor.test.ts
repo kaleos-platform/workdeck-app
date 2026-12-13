@@ -10,6 +10,13 @@ import { appendConversation, loadConversation } from '@/lib/agent/llm/conversati
 import { checkAndIncrementUsage, recordResponseUsage } from '@/lib/agent/llm/usage'
 import { prisma } from '@/lib/prisma'
 import { downloadSlackImage } from '../context'
+import {
+  beginCall,
+  commitResponse,
+  endCall,
+  ensureHeadroom,
+  settleJob,
+} from '@/lib/agent/billing/credit-ledger'
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
@@ -25,6 +32,13 @@ jest.mock('@/lib/agent/llm/conversation', () => ({
   appendConversation: jest.fn(),
 }))
 jest.mock('@/lib/agent/llm/usage')
+jest.mock('@/lib/agent/billing/credit-ledger', () => ({
+  beginCall: jest.fn(),
+  commitResponse: jest.fn(),
+  endCall: jest.fn(),
+  ensureHeadroom: jest.fn(),
+  settleJob: jest.fn(),
+}))
 jest.mock('../queue', () => ({
   EXECUTOR_TIMEOUT_MS: { workdeck: 120_000 },
   TURN_TIMEOUT_NOTICE: '시간 초과 안내',
@@ -188,6 +202,84 @@ describe('runWorkdeckTurn', () => {
   })
 })
 
+describe('runWorkdeckTurn — Job 턴(크레딧 원장)', () => {
+  const jobTurn = () => ({ ...turn(false), jobId: 'J1' })
+  beforeEach(() => {
+    ;(ensureHeadroom as jest.Mock).mockResolvedValue('continue')
+    ;(beginCall as jest.Mock).mockResolvedValue('continue')
+  })
+
+  it('onUsage 는 commitResponse 를 쓰고 recordResponseUsage·recordTokens 경로는 쓰지 않는다', async () => {
+    loop.mockImplementation(async (a) => {
+      expect(await a.onUsage({ index: 0, inputTokens: 5, outputTokens: 1, model: 'm' })).toBe(
+        'continue'
+      )
+      return { text: '답변', usage: { inputTokens: 5, outputTokens: 1 }, model: 'm' }
+    })
+    await runWorkdeckTurn(jobTurn(), agent, 'xoxb')
+    expect(commitResponse).toHaveBeenCalledWith(
+      expect.objectContaining({
+        jobId: 'J1',
+        turnId: 'T1',
+        index: 0,
+        spaceId: 'S1',
+        idempotencyKey: 'turn:T1:resp:0',
+        workId: 'wk_1',
+        inputTokens: 5,
+      })
+    )
+    expect(recordResponseUsage).not.toHaveBeenCalled()
+  })
+
+  it('커밋이 FAILED 턴이면 stop, 커밋 실패는 한 번 재시도한 뒤 던진다', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    ;(prisma.agentTurn.findUnique as jest.Mock).mockResolvedValue({ status: 'FAILED' })
+    loop.mockImplementation(async (a) => {
+      expect(await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' })).toBe('stop')
+      ;(commitResponse as jest.Mock)
+        .mockRejectedValueOnce(new Error('db'))
+        .mockRejectedValueOnce(new Error('db'))
+      await a.onUsage({ index: 1, inputTokens: 1, outputTokens: 1, model: 'm' })
+      return { text: 'x', usage: { inputTokens: 1, outputTokens: 1 }, model: 'm' }
+    })
+    expect((await runWorkdeckTurn(jobTurn(), agent, 'xoxb')).ok).toBe(false)
+    expect(commitResponse).toHaveBeenCalledTimes(3)
+    spy.mockRestore()
+  })
+
+  it('beforeCall = ensureHeadroom → beginCall(마감까지 남은 시간), 어느 쪽이든 stop 이면 stop', async () => {
+    let hooks: { beforeCall: (i: number) => Promise<string>; afterCallError: (i: number) => Promise<void> }
+    loop.mockImplementation(async (a) => {
+      hooks = a
+      return { text: 'x', usage: { inputTokens: 1, outputTokens: 1 }, model: 'm' }
+    })
+    await runWorkdeckTurn(jobTurn(), agent, 'xoxb')
+    expect(await hooks!.beforeCall(2)).toBe('continue')
+    expect(ensureHeadroom).toHaveBeenCalledWith('J1', 2)
+    expect(beginCall).toHaveBeenCalledWith('J1', 'T1', 2, expect.any(Number))
+    ;(ensureHeadroom as jest.Mock).mockResolvedValueOnce('stop')
+    expect(await hooks!.beforeCall(3)).toBe('stop')
+    expect(beginCall).toHaveBeenCalledTimes(1) // 막히면 호출 상태를 남기지 않는다
+    ;(ensureHeadroom as jest.Mock).mockResolvedValueOnce('continue')
+    ;(beginCall as jest.Mock).mockResolvedValueOnce('stop')
+    expect(await hooks!.beforeCall(4)).toBe('stop')
+    await hooks!.afterCallError(5)
+    expect(endCall).toHaveBeenCalledWith('J1', 5)
+  })
+
+  it('Job 이 없는 턴은 훅 없이 recordResponseUsage 만 쓴다', async () => {
+    loop.mockImplementation(async (a) => {
+      expect(a.beforeCall).toBeUndefined()
+      expect(a.afterCallError).toBeUndefined()
+      await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' })
+      return { text: '답변', usage: { inputTokens: 1, outputTokens: 1 }, model: 'm' }
+    })
+    await runWorkdeckTurn(turn(false), agent, 'xoxb')
+    expect(recordResponseUsage).toHaveBeenCalledTimes(1)
+    expect(commitResponse).not.toHaveBeenCalled()
+  })
+})
+
 describe('runWorkdeckTurn 맥락', () => {
   it.each(['none', 'thread'] as const)(
     'historySource=%s → loadConversation 미호출, loop history=[]',
@@ -243,6 +335,23 @@ describe('runAndFinishTurn', () => {
     ;(deliverJobCard as jest.Mock).mockClear()
     await runAndFinishTurn(turn(false), dl)
     expect(deliverJobCard).not.toHaveBeenCalled()
+  })
+
+  it('Job 턴은 끝난 뒤 settleJob 을 부르고(실패해도 답글·카드는 계속), Job 이 없으면 부르지 않는다', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    ;(settleJob as jest.Mock).mockRejectedValueOnce(new Error('db'))
+    await runAndFinishTurn({ ...turn(false), jobId: 'J1' }, dl)
+    expect(settleJob).toHaveBeenCalledWith('J1')
+    expect(deliverJobCard).toHaveBeenCalledWith('J1', dl)
+    ;(settleJob as jest.Mock).mockClear()
+    await runAndFinishTurn(turn(false), dl)
+    expect(settleJob).not.toHaveBeenCalled()
+    spy.mockRestore()
   })
 
   it('대화 기록은 finishTurn 의 전이 트랜잭션 안(onFinished(tx))에서 같은 tx 로 쓴다', async () => {

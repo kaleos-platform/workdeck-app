@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import { withTxRetry } from '@/lib/concurrency'
 import { revokeTurnCredential } from '@/lib/agent/identity/turn-credential'
 import { lockThread, newTurnData, type NewTurnInput } from '@/lib/agent/turns/queue'
+import { enforceOn, reserveInTx } from '@/lib/agent/billing/credit-ledger'
+import { resolveModel } from '@/lib/agent/llm/model'
 import { lockJob, setJobStatus, TERMINAL_JOB_STATUSES } from './state'
 
 export { setJobStatus } from './state'
@@ -42,7 +44,8 @@ async function findExisting(i: NewTurnInput): Promise<Existing | null> {
 /**
  * Job 과 첫 턴을 한 트랜잭션에서 만든다(Job 만 있고 턴이 없는 상태가 생기지 않는다). 같은 메시지면 기존 것을 돌려준다.
  * 인터랙티브 트랜잭션 안의 P2002 는 트랜잭션을 깨므로 안에서 잡지 않고, 밖에서 재조회한다.
- * 잠금 순서: 0(스레드) → 1(Job) → 2(새 턴 행) — cancelJob 과 같다. 크레딧 예약(Task 8)은 둘 사이에 들어간다.
+ * 잠금 순서: 0(스레드) → 1(Job) → 5(크레딧 칸 예약) → 2(새 턴 행) — cancelJob 과 같다. 강제 모드에서 예약이 거부되면
+ * AgentCreditExceededError 로 전체가 롤백되어 Job·턴이 없다(호출자가 사용자에게 알린다).
  * 고아 Job 이 이미 종료(DONE/FAILED/CANCELED)면 턴을 만들지 않고 id:null 을 돌려준다(실행될 것이 없다).
  */
 export async function createJobWithTurn(
@@ -79,6 +82,20 @@ export async function createJobWithTurn(
           },
           select: { id: true },
         }))
+      if (!orphan) {
+        // 가격표 확인용 모델은 강제 모드에서만 필요하다(그림자 모드는 가격이 없어도 기록만 한다).
+        const model = enforceOn()
+          ? resolveModel(
+              (
+                await tx.spaceAgent.findUnique({
+                  where: { id: i.agentId },
+                  select: { model: true },
+                })
+              )?.model
+            )
+          : ''
+        await reserveInTx(tx, { jobId: job.id, spaceId: i.spaceId, model })
+      }
       const turn = await tx.agentTurn.create({
         data: { ...newTurnData(i), jobId: job.id },
         select: { id: true },
