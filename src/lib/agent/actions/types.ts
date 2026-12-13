@@ -90,9 +90,18 @@ export interface ActionDefinition<TParams = Record<string, unknown>> {
   validateCreate?: (ctx: ActionExecContext, params: TParams) => Promise<void>
   // 제안 시점의 대상 버전(선택) — baseVersion 으로 저장되고, 실행 트랜잭션 안에서 현재 값과 다르면 StaleBaseVersionError.
   // 실패(throw)하면 제안 생성을 거부한다(버전 없이 쓰기 제안이 생기지 않게).
-  captureBaseVersion?: (ctx: ActionExecContext, params: TParams) => Promise<string | null>
+  captureBaseVersion?: (
+    ctx: ActionExecContext,
+    params: TParams,
+    db?: Prisma.TransactionClient
+  ) => Promise<string | null>
   // 실행 전 상태 스냅샷 (선택) — beforeState로 저장된다.
-  snapshot?: (ctx: ActionExecContext, params: TParams) => Promise<unknown>
+  // db 가 오면 그 트랜잭션 안에서만 읽는다(captureBaseVersion 과 같은 스냅숏).
+  snapshot?: (
+    ctx: ActionExecContext,
+    params: TParams,
+    db?: Prisma.TransactionClient
+  ) => Promise<unknown>
   // 승인 후 실제 변경 수행 — 반환값은 result로 저장된다.
   execute: (ctx: ActionExecContext, params: TParams) => Promise<unknown>
   /**

@@ -1,3 +1,4 @@
+import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { ToolUserError } from '@/lib/agent/tools/errors'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
@@ -261,28 +262,28 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
   const policy = await checkPolicy(draft.spaceId, def, params)
   if (policy.verdict === 'reject') throw new ToolUserError(`정책 위반: ${policy.reason}`)
 
-  // 승인 화면의 변경 전 상태(snapshot)와 기준 버전은 같은 상태를 설명해야 한다. 둘은 별도 조회라(풀 max=1 이라 트랜잭션으로 묶지 않는다)
-  // 기준 버전 → snapshot → 기준 버전 순으로 읽어 두 버전이 같을 때만 쓴다. 다르면(그 사이 대상이 바뀜) 다시 읽고, 계속 바뀌면 제안을 거부한다.
+  // 승인 화면의 변경 전 상태(snapshot)와 기준 버전은 같은 상태를 설명해야 한다. 둘 다 있으면 하나의 RepeatableRead 트랜잭션(tx 만 사용 — 풀 max=1)에서
+  // 같은 스냅숏으로 읽는다. 기준 버전을 먼저 읽는다 — snapshot 쿼리 실패가 트랜잭션을 중단시켜도 버전은 이미 확보돼 있다.
   // 기준 버전 조회 실패는 제안 생성을 거부한다(snapshot 과 달리 관대하지 않다).
-  let beforeState: unknown = undefined
-  let baseVersion: string | null = null
-  for (let attempt = 1; ; attempt++) {
-    baseVersion = def.captureBaseVersion ? await def.captureBaseVersion(ctx, params) : null
+  const readState = async (db?: Prisma.TransactionClient) => {
+    const baseVersion = def.captureBaseVersion
+      ? await def.captureBaseVersion(ctx, params, db)
+      : null
+    let beforeState: unknown = undefined
     if (def.snapshot) {
       try {
-        beforeState = await def.snapshot(ctx, params)
+        beforeState = await def.snapshot(ctx, params, db)
       } catch {
         // 스냅샷 실패는 액션 생성을 막지 않는다(감사 정보 손실만).
         beforeState = null
       }
     }
-    if (!def.captureBaseVersion || !def.snapshot) break
-    if ((await def.captureBaseVersion(ctx, params)) === baseVersion) break
-    if (attempt >= 3)
-      throw new ToolUserError(
-        '대상이 계속 바뀌고 있어 제안을 만들지 못했습니다. 잠시 후 다시 시도하세요'
-      )
+    return { baseVersion, beforeState }
   }
+  const { baseVersion, beforeState } =
+    def.captureBaseVersion && def.snapshot
+      ? await prisma.$transaction((tx) => readState(tx), { isolationLevel: 'RepeatableRead' })
+      : await readState()
 
   // ?? 로 둔다 — truthy 검사면 expiryHours: 0(즉시 만료)이 조용히 72시간이 된다.
   const expiresAt = new Date(Date.now() + (def.expiryHours ?? DEFAULT_TTL_HOURS) * 60 * 60 * 1000)

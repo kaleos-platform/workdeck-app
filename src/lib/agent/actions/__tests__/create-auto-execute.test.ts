@@ -15,6 +15,7 @@ jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn(), create: jest.fn(), updateMany: jest.fn() },
     spaceAgent: { findFirst: jest.fn() },
+    $transaction: jest.fn(),
   },
 }))
 jest.mock('@/lib/billing/entitlement', () => ({
@@ -279,30 +280,30 @@ test('captureBaseVersion 이 실패하면 제안을 만들지 않는다', async 
   expect(p.agentPendingAction.create).not.toHaveBeenCalled()
 })
 
-test('snapshot 과 baseVersion 은 같은 상태에서 읽는다 — 사이에 바뀌면 다시 읽는다', async () => {
-  // 1차: 버전 v1 → 스냅샷(옛 상태) → 버전 v2(사이에 바뀜) / 2차: v2 → 스냅샷(새 상태) → v2
+test('snapshot 과 baseVersion 은 같은 RepeatableRead 트랜잭션(tx)에서 한 번씩만 읽는다', async () => {
+  const tx = { marker: 'tx' }
+  const opts: unknown[] = []
+  ;(prisma as unknown as { $transaction: jest.Mock }).$transaction.mockImplementation(
+    async (fn: (t: unknown) => unknown, o: unknown) => {
+      opts.push(o)
+      return fn(tx)
+    }
+  )
   mockCapture.mockReset()
   mockSnapshot.mockReset()
-  mockCapture.mockResolvedValueOnce('v1').mockResolvedValue('v2')
-  mockSnapshot.mockResolvedValueOnce({ s: 'old' }).mockResolvedValue({ s: 'new' })
+  mockCapture.mockResolvedValue('v1')
+  mockSnapshot.mockResolvedValue({ s: 'x' })
   approve.mockResolvedValue({ ok: false, status: 'BLOCKED', message: 'm' })
   await createPendingAction({ ...draft, actionType: 'snapver.action' })
+  expect(opts).toEqual([{ isolationLevel: 'RepeatableRead' }])
+  expect(mockCapture).toHaveBeenCalledTimes(1)
+  expect(mockSnapshot).toHaveBeenCalledTimes(1)
+  expect(mockCapture.mock.calls[0][2]).toBe(tx)
+  expect(mockSnapshot.mock.calls[0][2]).toBe(tx)
   expect(p.agentPendingAction.create.mock.calls[0][0].data).toMatchObject({
-    baseVersion: 'v2',
-    beforeState: { s: 'new' },
+    baseVersion: 'v1',
+    beforeState: { s: 'x' },
   })
-})
-
-test('snapshot 을 읽는 동안 계속 바뀌면 제안을 만들지 않는다', async () => {
-  mockCapture.mockReset()
-  mockSnapshot.mockReset()
-  let n = 0
-  mockCapture.mockImplementation(async () => `v${n++}`)
-  mockSnapshot.mockResolvedValue({})
-  await expect(createPendingAction({ ...draft, actionType: 'snapver.action' })).rejects.toThrow(
-    '계속 바뀌고'
-  )
-  expect(p.agentPendingAction.create).not.toHaveBeenCalled()
 })
 
 test('captureBaseVersion 이 없는 액션은 baseVersion 칸을 쓰지 않는다', async () => {

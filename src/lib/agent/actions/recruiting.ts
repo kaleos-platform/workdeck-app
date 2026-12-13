@@ -206,8 +206,8 @@ const updateDraft = def<PostingUpdateParams>({
     parseClosingDate(params.closingDate)
     await assertEditableDraft(ctx.spaceId, params.postingId)
   },
-  async snapshot(ctx, params) {
-    return prisma.hiringPosting.findFirst({
+  async snapshot(ctx, params, db) {
+    return (db ?? prisma).hiringPosting.findFirst({
       where: { id: params.postingId, spaceId: ctx.spaceId },
       select: {
         title: true,
@@ -220,8 +220,8 @@ const updateDraft = def<PostingUpdateParams>({
     })
   },
   // 제안 시점 버전 = 공고 updatedAt. 실패하면 제안 생성을 거부한다.
-  async captureBaseVersion(ctx, params) {
-    const posting = await prisma.hiringPosting.findFirst({
+  async captureBaseVersion(ctx, params, db) {
+    const posting = await (db ?? prisma).hiringPosting.findFirst({
       where: { id: params.postingId, spaceId: ctx.spaceId },
       select: { updatedAt: true },
     })

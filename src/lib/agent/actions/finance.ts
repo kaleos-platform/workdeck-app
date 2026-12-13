@@ -136,16 +136,16 @@ const reclassify: ActionDefinition<z.infer<typeof reclassifyParams>> = {
     await assertInSpace('category', params.categoryId, ctx.spaceId)
   },
   // 실행 전 상태 스냅샷 — diff·감사용. 실패해도 액션 생성은 진행되므로 관대하게(없으면 null).
-  snapshot: async (ctx, params) => {
-    const txn = await prisma.finTransaction.findFirst({
+  snapshot: async (ctx, params, db) => {
+    const txn = await (db ?? prisma).finTransaction.findFirst({
       where: { id: params.transactionId, spaceId: ctx.spaceId },
       select: { categoryId: true, classStatus: true },
     })
     return txn ?? null
   },
   // 제안 시점 버전 — 실패하면 제안 생성을 거부한다.
-  captureBaseVersion: async (ctx, params) => {
-    const txn = await prisma.finTransaction.findFirst({
+  captureBaseVersion: async (ctx, params, db) => {
+    const txn = await (db ?? prisma).finTransaction.findFirst({
       where: { id: params.transactionId, spaceId: ctx.spaceId },
       select: { categoryId: true, classStatus: true, isTransfer: true, matchedRuleId: true },
     })
