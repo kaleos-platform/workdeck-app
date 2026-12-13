@@ -10,7 +10,6 @@ import {
   beginCall,
   commitResponse,
   endCall,
-  ensureHeadroom,
   recoverStaleCall,
   recoverStaleCalls,
   settleJob,
@@ -187,6 +186,7 @@ d('크레딧 원장 (실 DB)', () => {
     setEnv({
       AGENT_CREDIT_ENFORCE: '1',
       AGENT_CREDIT_RESERVE_MICROUSD: '10000',
+      AGENT_CREDIT_STEP_MICROUSD: '3000',
       AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '25000',
     })
     const a = await newJob() // 10000
@@ -213,17 +213,37 @@ d('크레딧 원장 (실 DB)', () => {
     })
     const j = await newJob()
     await commit(j, 0, 9000) // 남은 예약 1000 < STEP
-    expect(await ensureHeadroom(j.jobId, 1)).toBe('continue') // 9000+1000+3000 = 13000 <= 14000
+    expect(await beginCall(j.jobId, j.id, 1, 60_000)).toBe('continue') // 9000+1000+3000 = 13000 <= 14000
     expect(await cell()).toEqual({ used: 9000, reserved: 4000 })
-    expect(await ensureHeadroom(j.jobId, 1)).toBe('continue') // 같은 index 는 멱등(중복 예약 없음)
+    expect(await beginCall(j.jobId, j.id, 1, 60_000)).toBe('continue') // 같은 index 는 멱등(중복 예약 없음)
     expect(await cell()).toEqual({ used: 9000, reserved: 4000 })
     await commit(j, 1, 3500) // 남은 예약 500
-    expect(await ensureHeadroom(j.jobId, 2)).toBe('stop') // 12500+500+3000 > 14000
+    expect(await beginCall(j.jobId, j.id, 2, 60_000)).toBe('stop') // 12500+500+3000 > 14000
     expect(await cell()).toEqual({ used: 12500, reserved: 500 })
     await expectI4()
     setEnv({ AGENT_CREDIT_RESERVE_MICROUSD: '10000', AGENT_CREDIT_STEP_MICROUSD: '3000' }) // 그림자
-    expect(await ensureHeadroom(j.jobId, 2)).toBe('continue')
+    expect(await beginCall(j.jobId, j.id, 2, 60_000)).toBe('continue')
     expect(await cell()).toEqual({ used: 12500, reserved: 3500 })
+  })
+
+  it('종료·정산된 Job 에는 TOPUP 없이 stop — commit → cancel → settle → beginCall, 예약 0 유지·I4', async () => {
+    setEnv({
+      AGENT_CREDIT_ENFORCE: '1',
+      AGENT_CREDIT_RESERVE_MICROUSD: '10000',
+      AGENT_CREDIT_STEP_MICROUSD: '3000',
+      AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '100000',
+    })
+    const j = await newJob()
+    await commit(j, 0, 9000) // 남은 예약 1000 < STEP
+    await cancelJob(j.jobId, fx.USER_ID)
+    expect(await settleJob(j.jobId)).toBe(true)
+    expect(await beginCall(j.jobId, j.id, 1, 60_000)).toBe('stop')
+    expect(await cell()).toEqual({ used: 9000, reserved: 0 })
+    expect(await prisma.agentCreditEntry.count({ where: { jobId: j.jobId, kind: 'TOPUP' } })).toBe(
+      0
+    )
+    expect((await jobRow(j.jobId)).creditCall).toBeNull()
+    await expectI4()
   })
 
   it('중간 장애: 응답 2개 커밋 뒤 루프 예외 → 원장 2행, UsageEvent 2행, 정산 뒤 남은 예약 0', async () => {
@@ -255,6 +275,7 @@ d('크레딧 원장 (실 DB)', () => {
     setEnv({
       AGENT_CREDIT_ENFORCE: '1',
       AGENT_CREDIT_RESERVE_MICROUSD: '10000',
+      AGENT_CREDIT_STEP_MICROUSD: '3000',
       AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '14000',
     })
     const within = async () => {
@@ -409,6 +430,7 @@ d('크레딧 원장 (실 DB)', () => {
     setEnv({
       AGENT_CREDIT_ENFORCE: '1',
       AGENT_CREDIT_RESERVE_MICROUSD: '10',
+      AGENT_CREDIT_STEP_MICROUSD: '3',
       AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '1000000',
     })
     const before = await prisma.agentJob.count({ where: { spaceId: fx.SPACE_ID } })
@@ -417,7 +439,35 @@ d('크레딧 원장 (실 DB)', () => {
   })
 
   it('강제 + 포함량 미설정이면 예약을 거부한다(fail closed)', async () => {
-    setEnv({ AGENT_CREDIT_ENFORCE: '1', AGENT_CREDIT_RESERVE_MICROUSD: '10' })
+    setEnv({
+      AGENT_CREDIT_ENFORCE: '1',
+      AGENT_CREDIT_RESERVE_MICROUSD: '10',
+      AGENT_CREDIT_STEP_MICROUSD: '3',
+    })
     await expect(newJob()).rejects.toBeInstanceOf(AgentCreditExceededError)
+  })
+
+  it('강제 + STEP 미설정·0·잘못된 RESERVE 는 config 로 거부하고 beginCall 도 stop, 그림자는 허용(fail closed)', async () => {
+    const base = {
+      AGENT_CREDIT_ENFORCE: '1',
+      AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '1000000',
+    } as const
+    const reasonOf = async () =>
+      newJob().then(
+        () => 'created',
+        (e) => (e instanceof AgentCreditExceededError ? e.reason : 'other')
+      )
+    setEnv({ ...base, AGENT_CREDIT_RESERVE_MICROUSD: '10' }) // STEP 미설정
+    expect(await reasonOf()).toBe('config')
+    setEnv({ ...base, AGENT_CREDIT_RESERVE_MICROUSD: '10', AGENT_CREDIT_STEP_MICROUSD: '0' })
+    expect(await reasonOf()).toBe('config')
+    setEnv({ ...base, AGENT_CREDIT_RESERVE_MICROUSD: '-5', AGENT_CREDIT_STEP_MICROUSD: '3' })
+    expect(await reasonOf()).toBe('config')
+    setEnv({ ...base, AGENT_CREDIT_RESERVE_MICROUSD: '10', AGENT_CREDIT_STEP_MICROUSD: '3' })
+    const j = await newJob()
+    setEnv({ ...base, AGENT_CREDIT_RESERVE_MICROUSD: '10' }) // 운영 중 설정이 깨져도 호출은 막는다
+    expect(await beginCall(j.jobId, j.id, 0, 60_000)).toBe('stop')
+    setEnv({ AGENT_CREDIT_RESERVE_MICROUSD: '10' }) // 그림자: STEP 이 없어도 막지 않는다
+    expect(await reasonOf()).toBe('created')
   })
 })

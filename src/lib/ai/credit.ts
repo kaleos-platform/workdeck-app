@@ -51,8 +51,12 @@ export interface ReserveInput {
 }
 
 // 월간 크레딧 row 를 보장. 동시성 안전하게 upsert.
-async function ensureCreditRow(spaceId: string, yearMonth: string): Promise<void> {
-  await prisma.workspaceAiCredit.upsert({
+export async function ensureCreditRow(
+  spaceId: string,
+  yearMonth: string,
+  db: Pick<typeof prisma, 'workspaceAiCredit'> = prisma
+): Promise<void> {
+  await db.workspaceAiCredit.upsert({
     where: { spaceId_yearMonth: { spaceId, yearMonth } },
     create: {
       spaceId,

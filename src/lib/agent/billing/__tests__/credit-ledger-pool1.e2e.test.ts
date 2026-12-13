@@ -13,7 +13,6 @@ import {
   beginCall,
   commitResponse,
   endCall,
-  ensureHeadroom,
   recoverStaleCall,
   settleJob,
 } from '../credit-ledger'
@@ -76,10 +75,8 @@ d('풀 max=1 에서 크레딧 원장 교착 없음 (실 DB)', () => {
     })
     const j = await createJob(fx.turnInput('1.0'))
     await startTurn(j.id)
-    expect(await ensureHeadroom(j.jobId, 0)).toBe('continue')
     expect(await beginCall(j.jobId, j.id, 0, 60_000)).toBe('continue')
     await commit(j, 0, 9000) // 남은 예약 1000 < STEP
-    expect(await ensureHeadroom(j.jobId, 1)).toBe('continue')
     expect(await beginCall(j.jobId, j.id, 1, 60_000)).toBe('continue')
     await endCall(j.jobId, 1)
     expect(await beginCall(j.jobId, j.id, 2, 1_000)).toBe('continue')
@@ -102,6 +99,7 @@ d('풀 max=1 에서 크레딧 원장 교착 없음 (실 DB)', () => {
     Object.assign(process.env, {
       AGENT_CREDIT_ENFORCE: '1',
       AGENT_CREDIT_RESERVE_MICROUSD: '10',
+      AGENT_CREDIT_STEP_MICROUSD: '3',
       AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '5',
     })
     await expect(createJob(fx.turnInput('3.0'))).rejects.toBeInstanceOf(AgentCreditExceededError)

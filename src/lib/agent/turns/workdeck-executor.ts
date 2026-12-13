@@ -7,13 +7,7 @@ import { turnPrincipalOf } from '@/lib/agent/identity/turn-credential'
 import { runAgentLoop, type RunAgentLoopArgs } from '@/lib/agent/llm/agent-loop'
 import { appendConversation } from '@/lib/agent/llm/conversation'
 import { checkAndIncrementUsage, recordResponseUsage } from '@/lib/agent/llm/usage'
-import {
-  beginCall,
-  commitResponse,
-  endCall,
-  ensureHeadroom,
-  settleJob,
-} from '@/lib/agent/billing/credit-ledger'
+import { beginCall, commitResponse, endCall, settleJob } from '@/lib/agent/billing/credit-ledger'
 import { downloadSlackImage, formatTurnPrompt } from './context'
 import { loadMessengerAgents, requesterStillAllowed } from './gate'
 import { EXECUTOR_TIMEOUT_MS, TURN_TIMEOUT_NOTICE, finishTurn, type StartedTurn } from './queue'
@@ -127,12 +121,9 @@ export async function runWorkdeckTurn(
       images,
       signal,
       onUsage,
-      // 호출 상태를 내구성 있게 남긴 뒤에만 모델을 부르고, 응답 없는 실패면 상태를 지운다(I7). 예약이 모자라면 멈춘다.
+      // 종료·정산 확인, 추가 예약, 호출 상태 기록을 한 트랜잭션에서 하고 그 뒤에만 모델을 부른다. 응답 없는 실패면 상태를 지운다(I7).
       beforeCall: jobId
-        ? async (index) =>
-            (await ensureHeadroom(jobId, index)) === 'stop'
-              ? 'stop'
-              : beginCall(jobId, t.id, index, Math.max(0, t.deadlineAt.getTime() - Date.now()))
+        ? (index) => beginCall(jobId, t.id, index, Math.max(0, t.deadlineAt.getTime() - Date.now()))
         : undefined,
       afterCallError: jobId ? (index) => endCall(jobId, index) : undefined,
     })

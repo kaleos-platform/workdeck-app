@@ -10,13 +10,7 @@ import { appendConversation, loadConversation } from '@/lib/agent/llm/conversati
 import { checkAndIncrementUsage, recordResponseUsage } from '@/lib/agent/llm/usage'
 import { prisma } from '@/lib/prisma'
 import { downloadSlackImage } from '../context'
-import {
-  beginCall,
-  commitResponse,
-  endCall,
-  ensureHeadroom,
-  settleJob,
-} from '@/lib/agent/billing/credit-ledger'
+import { beginCall, commitResponse, endCall, settleJob } from '@/lib/agent/billing/credit-ledger'
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
@@ -36,7 +30,6 @@ jest.mock('@/lib/agent/billing/credit-ledger', () => ({
   beginCall: jest.fn(),
   commitResponse: jest.fn(),
   endCall: jest.fn(),
-  ensureHeadroom: jest.fn(),
   settleJob: jest.fn(),
 }))
 jest.mock('../queue', () => ({
@@ -205,7 +198,6 @@ describe('runWorkdeckTurn', () => {
 describe('runWorkdeckTurn — Job 턴(크레딧 원장)', () => {
   const jobTurn = () => ({ ...turn(false), jobId: 'J1' })
   beforeEach(() => {
-    ;(ensureHeadroom as jest.Mock).mockResolvedValue('continue')
     ;(beginCall as jest.Mock).mockResolvedValue('continue')
   })
 
@@ -249,7 +241,7 @@ describe('runWorkdeckTurn — Job 턴(크레딧 원장)', () => {
     spy.mockRestore()
   })
 
-  it('beforeCall = ensureHeadroom → beginCall(마감까지 남은 시간), 어느 쪽이든 stop 이면 stop', async () => {
+  it('beforeCall = beginCall(마감까지 남은 시간) 하나로 예약·상태 기록을 맡기고, stop 이면 stop', async () => {
     let hooks: {
       beforeCall: (i: number) => Promise<string>
       afterCallError: (i: number) => Promise<void>
@@ -260,12 +252,7 @@ describe('runWorkdeckTurn — Job 턴(크레딧 원장)', () => {
     })
     await runWorkdeckTurn(jobTurn(), agent, 'xoxb')
     expect(await hooks!.beforeCall(2)).toBe('continue')
-    expect(ensureHeadroom).toHaveBeenCalledWith('J1', 2)
     expect(beginCall).toHaveBeenCalledWith('J1', 'T1', 2, expect.any(Number))
-    ;(ensureHeadroom as jest.Mock).mockResolvedValueOnce('stop')
-    expect(await hooks!.beforeCall(3)).toBe('stop')
-    expect(beginCall).toHaveBeenCalledTimes(1) // 막히면 호출 상태를 남기지 않는다
-    ;(ensureHeadroom as jest.Mock).mockResolvedValueOnce('continue')
     ;(beginCall as jest.Mock).mockResolvedValueOnce('stop')
     expect(await hooks!.beforeCall(4)).toBe('stop')
     await hooks!.afterCallError(5)

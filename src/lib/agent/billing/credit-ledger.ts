@@ -7,7 +7,7 @@
 import { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { withTxRetry } from '@/lib/concurrency'
-import { currentYearMonth } from '@/lib/ai/credit'
+import { currentYearMonth, ensureCreditRow } from '@/lib/ai/credit'
 import { recordResponseUsage, type ResponseUsageInput } from '@/lib/agent/llm/usage'
 import { TERMINAL_JOB_STATUSES } from '@/lib/agent/jobs/state'
 
@@ -17,8 +17,14 @@ type Tx = Prisma.TransactionClient
 export const RECOVER_GRACE_MS = 5 * 60_000
 
 export class AgentCreditExceededError extends Error {
-  constructor(readonly reason: 'quota' | 'price') {
-    super(reason === 'price' ? 'agent credit: model price missing' : 'agent credit: quota exceeded')
+  constructor(readonly reason: 'quota' | 'price' | 'config') {
+    super(
+      reason === 'price'
+        ? 'agent credit: model price missing'
+        : reason === 'config'
+          ? 'agent credit: step/reserve env invalid'
+          : 'agent credit: quota exceeded'
+    )
   }
 }
 
@@ -33,6 +39,11 @@ function envMicroUsd(name: string): bigint {
 export const reserveAmountMicroUsd = () => envMicroUsd('AGENT_CREDIT_RESERVE_MICROUSD')
 /** 한 응답 상한 추정·추가 예약 단계(AGENT_CREDIT_STEP_MICROUSD). 0 이면 추가 예약을 하지 않는다. */
 export const stepAmountMicroUsd = () => envMicroUsd('AGENT_CREDIT_STEP_MICROUSD')
+/** 강제 모드의 설정 검증 — STEP 은 양수, RESERVE 는 (설정했다면) 비음수 정수여야 한다. */
+const creditConfigValid = () => {
+  const r = process.env.AGENT_CREDIT_RESERVE_MICROUSD?.trim()
+  return stepAmountMicroUsd() > BigInt(0) && (!r || /^\d+$/.test(r))
+}
 /** 월 포함량 기본값(칸의 quota 가 null 일 때). 미설정이면 null — 강제 모드에서는 예약이 거부된다(fail closed). */
 const envQuota = (): bigint | null => {
   const v = process.env.AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD?.trim()
@@ -73,13 +84,8 @@ async function lockCreditJob(tx: Tx, jobId: string): Promise<LockedJob | null> {
   return rows[0] ?? null
 }
 
-/** 월 칸이 없으면 만든다(있으면 그대로). 잠금은 잡지 않는다. */
-async function ensureCell(tx: Tx, spaceId: string, ym: string): Promise<void> {
-  await tx.$executeRaw`
-    INSERT INTO "WorkspaceAiCredit" ("id", "spaceId", "yearMonth", "updatedAt")
-    VALUES (gen_random_uuid()::text, ${spaceId}, ${ym}, now())
-    ON CONFLICT ("spaceId", "yearMonth") DO NOTHING`
-}
+/** 월 칸이 없으면 만든다(있으면 그대로). 이미지·텍스트 포함량 env 기본값이 같도록 기존 ensureCreditRow 를 쓴다. */
+const ensureCell = (tx: Tx, spaceId: string, ym: string) => ensureCreditRow(spaceId, ym, tx)
 
 /** 예약 추가(칸의 reserved += amount). 강제 모드는 포함량 안일 때만 — 포함량이 없으면 거부한다. 성공 여부. */
 async function addReservation(
@@ -179,6 +185,7 @@ export async function reserveInTx(
 ): Promise<void> {
   const amount = reserveAmountMicroUsd()
   const ym = currentYearMonth()
+  if (enforceOn() && !creditConfigValid()) throw new AgentCreditExceededError('config')
   if (enforceOn() && !(await tx.agentModelPrice.findUnique({ where: { model: a.model } })))
     throw new AgentCreditExceededError('price')
   await ensureCell(tx, a.spaceId, ym)
@@ -197,7 +204,13 @@ export async function reserveInTx(
     WHERE "id" = ${a.jobId}`
 }
 
-/** 모델 호출 직전. 종료된 Job 이면 'stop'. 호출 상태를 커밋한 뒤에만 호출을 보낸다. */
+class HeadroomDenied extends Error {}
+
+/**
+ * 모델 호출 직전 — 한 트랜잭션·한 Job 잠금에서 ① 종료·정산된 Job 이면 'stop' ② 초과 규칙(남은 예약이 한 응답 상한 추정
+ * STEP 미만이면 한 단계 추가 예약, 강제 모드에서 실패하면 'stop') ③ 호출 상태 기록 순으로 한다.
+ * 호출 상태를 커밋한 뒤에만 호출을 보낸다. 그림자 모드는 막지 않고, STEP 이 0 이면 추가 예약을 하지 않는다(강제 모드는 stop — fail closed).
+ */
 export async function beginCall(
   jobId: string,
   turnId: string,
@@ -209,15 +222,39 @@ export async function beginCall(
     turnId,
     deadlineAt: new Date(Date.now() + budgetMs).toISOString(),
   }
-  return withTxRetry(() =>
-    prisma.$transaction(async (tx) => {
-      const job = await lockCreditJob(tx, jobId)
-      if (!job || TERMINAL_JOB_STATUSES.includes(job.status as never)) return 'stop' as const
-      await tx.$executeRaw`
-        UPDATE "AgentJob" SET "creditCall" = ${JSON.stringify(call)}::jsonb WHERE "id" = ${jobId}`
-      return 'continue' as const
-    })
-  )
+  const step = stepAmountMicroUsd()
+  if (enforceOn() && !creditConfigValid()) return 'stop'
+  try {
+    return await withTxRetry(() =>
+      prisma.$transaction(async (tx) => {
+        const job = await lockCreditJob(tx, jobId)
+        if (!job || job.settledAt || TERMINAL_JOB_STATUSES.includes(job.status as never))
+          return 'stop' as const
+        if (step > BigInt(0) && job.ym && job.reserved < step) {
+          const fresh = await insertEntry(tx, {
+            spaceId: job.spaceId,
+            jobId,
+            kind: 'TOPUP',
+            yearMonth: job.ym,
+            amount: step,
+            key: `job:${jobId}:topup:${index}`,
+          })
+          if (fresh) {
+            if (!(await addReservation(tx, job.spaceId, job.ym, step))) throw new HeadroomDenied()
+            await tx.$executeRaw`
+              UPDATE "AgentJob" SET "creditReservedMicroUsd" = "creditReservedMicroUsd" + ${step}::bigint
+              WHERE "id" = ${jobId}`
+          }
+        }
+        await tx.$executeRaw`
+          UPDATE "AgentJob" SET "creditCall" = ${JSON.stringify(call)}::jsonb WHERE "id" = ${jobId}`
+        return 'continue' as const
+      })
+    )
+  } catch (e) {
+    if (e instanceof HeadroomDenied) return 'stop'
+    throw e
+  }
 }
 
 /** SDK 가 오류를 돌려 응답이 없다고 확정된 호출 — 같은 index 의 호출 상태만 지운다(응답을 받았으면 commitResponse). */
@@ -274,42 +311,6 @@ export async function commitResponse(a: CommitInput): Promise<void> {
         WHERE "id" = ${a.jobId} AND ("creditCall"->>'index')::int = ${a.index}`
     })
   )
-}
-
-class HeadroomDenied extends Error {}
-
-/**
- * 다음 모델 호출 전 초과 규칙. 남은 예약이 한 응답 상한 추정(STEP) 미만이면 한 단계 추가 예약한다.
- * 강제 모드에서 실패하면 'stop'. 그림자 모드는 막지 않는다. STEP 이 0(미설정)이면 아무것도 하지 않는다.
- */
-export async function ensureHeadroom(jobId: string, index: number): Promise<'continue' | 'stop'> {
-  const step = stepAmountMicroUsd()
-  if (step <= BigInt(0)) return 'continue'
-  try {
-    return await withTxRetry(() =>
-      prisma.$transaction(async (tx) => {
-        const job = await lockCreditJob(tx, jobId)
-        if (!job?.ym || job.reserved >= step) return 'continue' as const
-        const fresh = await insertEntry(tx, {
-          spaceId: job.spaceId,
-          jobId,
-          kind: 'TOPUP',
-          yearMonth: job.ym,
-          amount: step,
-          key: `job:${jobId}:topup:${index}`,
-        })
-        if (!fresh) return 'continue' as const
-        if (!(await addReservation(tx, job.spaceId, job.ym, step))) throw new HeadroomDenied()
-        await tx.$executeRaw`
-          UPDATE "AgentJob" SET "creditReservedMicroUsd" = "creditReservedMicroUsd" + ${step}::bigint
-          WHERE "id" = ${jobId}`
-        return 'continue' as const
-      })
-    )
-  } catch (e) {
-    if (e instanceof HeadroomDenied) return 'stop'
-    throw e
-  }
 }
 
 /**
