@@ -23,20 +23,20 @@ const isP2002 = (e: unknown) =>
 
 type Existing = { id: string; jobId: string | null }
 
-/** 같은 메시지로 이미 만들어진 Job·턴을 찾는다. Job 이 없고 턴만 있으면(플래그 켜기 전 수신) 그 턴을 돌려준다. */
+const keyOf = (i: NewTurnInput) => ({
+  spaceId: i.spaceId,
+  channelId: i.channelId,
+  messageTs: i.messageTs,
+})
+
+/** 같은 메시지로 이미 만들어진 턴을 찾는다(Job 이 없는 턴이면 플래그 켜기 전 수신). */
 async function findExisting(i: NewTurnInput): Promise<Existing | null> {
-  const key = { spaceId: i.spaceId, channelId: i.channelId, messageTs: i.messageTs }
+  const key = keyOf(i)
   const turn = await prisma.agentTurn.findUnique({
     where: { spaceId_channelId_messageTs: key },
     select: { id: true, jobId: true },
   })
-  if (turn) return turn
-  const job = await prisma.agentJob.findUnique({
-    where: { spaceId_channelId_messageTs: key },
-    select: { id: true, turns: { select: { id: true }, take: 1 } },
-  })
-  if (job?.turns[0]) return { id: job.turns[0].id, jobId: job.id }
-  return null
+  return turn
 }
 
 /**
@@ -49,19 +49,26 @@ export async function createJobWithTurn(
 ): Promise<{ id: string; jobId: string | null; created: boolean }> {
   const existing = await findExisting(i)
   if (existing) return { ...existing, created: false }
+  const key = keyOf(i)
   try {
     return await prisma.$transaction(async (tx) => {
-      const job = await tx.agentJob.create({
-        data: {
-          spaceId: i.spaceId,
-          requesterUserId: i.requesterUserId,
-          channelId: i.channelId,
-          threadTs: i.threadTs,
-          messageTs: i.messageTs,
-          assignedAgentId: i.agentId,
-        },
-        select: { id: true },
-      })
+      // 턴 없이 남은 Job(고아)이 있으면 그 아래에 턴을 만들어 복구한다(없으면 영구 P2002 가 된다).
+      const job =
+        (await tx.agentJob.findUnique({
+          where: { spaceId_channelId_messageTs: key },
+          select: { id: true },
+        })) ??
+        (await tx.agentJob.create({
+          data: {
+            spaceId: i.spaceId,
+            requesterUserId: i.requesterUserId,
+            channelId: i.channelId,
+            threadTs: i.threadTs,
+            messageTs: i.messageTs,
+            assignedAgentId: i.agentId,
+          },
+          select: { id: true },
+        }))
       const turn = await tx.agentTurn.create({
         data: { ...newTurnData(i), jobId: job.id },
         select: { id: true },
