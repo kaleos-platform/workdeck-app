@@ -13,10 +13,12 @@ jest.mock('@/lib/prisma', () => {
       stored = { spaceId: data.spaceId, messages: data.messages }
     }),
   }
-  const prisma = {
+  const client = {
     agentConversation,
     $transaction: jest.fn(async (fn: (tx: unknown) => Promise<void>) => fn({ agentConversation })),
   }
+  // 실제 '@/lib/prisma' 처럼 빈 target + get 트랩만 있는 Proxy 로 둔다('$transaction' in prisma === false).
+  const prisma = new Proxy({}, { get: (_t, k) => Reflect.get(client, k) })
   return { prisma }
 })
 
@@ -24,6 +26,15 @@ const base = { spaceId: 'S1', channelId: 'C1', threadTs: '1.0' }
 
 beforeEach(() => {
   stored = null
+})
+
+describe('appendConversation 트랜잭션', () => {
+  it('db 인자 없이 부르면(라우터) prisma.$transaction 안에서 쓴다', async () => {
+    const { prisma } = jest.requireMock('@/lib/prisma') as { prisma: { $transaction: jest.Mock } }
+    prisma.$transaction.mockClear()
+    await appendConversation({ ...base, userText: 'a', assistantText: 'b' })
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('conversation agentKey', () => {

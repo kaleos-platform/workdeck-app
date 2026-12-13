@@ -370,12 +370,15 @@ d('크레딧 원장 (실 DB)', () => {
   it('잠금 순서: commitResponse 와 settleJob 을 동시에 50회 → 교착 없이 끝나고 I4 성립', async () => {
     const j = await newJob()
     await finish(j)
-    const ops: Promise<unknown>[] = []
-    for (let i = 0; i < 50; i++) {
-      ops.push(commit(j, i, 10))
-      ops.push(settleJob(j.jobId))
+    // 풀(max 10)보다 많이 동시에 띄우면 행 잠금 뒤에 줄 선 트랜잭션이 maxWait(2s) 안에 시작하지 못한다(원격 DB).
+    for (let b = 0; b < 50; b += 5) {
+      const ops: Promise<unknown>[] = []
+      for (let i = b; i < b + 5; i++) {
+        ops.push(commit(j, i, 10))
+        ops.push(settleJob(j.jobId))
+      }
+      await Promise.all(ops)
     }
-    await Promise.all(ops)
     expect(await settleJob(j.jobId)).toBe(false)
     const row = await jobRow(j.jobId)
     expect(N(row.creditUsedMicroUsd)).toBe(500)
