@@ -172,9 +172,15 @@ export async function POST(req: NextRequest) {
     const jobId = jobCancel.value
     // users.info·취소 잠금이 3초를 넘길 수 있어 200을 먼저 돌려주고 인가·취소·안내는 after()에서 한다.
     after(() =>
-      handleJobCancel(payload, jobId).catch((err) =>
+      handleJobCancel(payload, jobId).catch(async (err) => {
         console.error('[slack] 작업 취소 처리 실패:', err)
-      )
+        // 200 을 이미 돌려줘 Slack 이 재전송하지 않으므로 실패를 사용자에게 알린다.
+        if (payload.response_url)
+          await postEphemeral(
+            payload.response_url,
+            '작업을 취소하지 못했어요. 잠시 뒤 취소 버튼을 다시 눌러 주세요.'
+          )
+      })
     )
     return NextResponse.json({ ok: true })
   }

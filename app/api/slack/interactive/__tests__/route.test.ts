@@ -240,6 +240,17 @@ describe('작업 카드 취소 버튼(job_cancel)', () => {
     expect(cancel).not.toHaveBeenCalled()
   })
 
+  test('취소 처리 중 오류가 나면 사용자에게 실패를 ephemeral 로 알린다', async () => {
+    member.mockResolvedValue({ userId: 'u-req', role: 'MEMBER' })
+    cancel.mockRejectedValue(new Error('db down'))
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const res = await POST(click('job_cancel', 'job-1'))
+    expect(res.status).toBe(200)
+    await flush()
+    expect(ephemeral.mock.calls.at(-1)[1].text).toContain('취소하지 못했어요')
+    spy.mockRestore()
+  })
+
   test('요청자가 아닌 ADMIN → 허용', async () => {
     member.mockResolvedValue({ userId: 'u-admin', role: 'ADMIN' })
     await press()
