@@ -146,9 +146,8 @@ describe('runWorkdeckTurn', () => {
     expect(recordResponseUsage).toHaveBeenCalledTimes(2)
   })
 
-  it('기록이 실패해도 루프는 계속된다(로그만 남김)', async () => {
-    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
-    ;(recordResponseUsage as jest.Mock).mockRejectedValue(new Error('db'))
+  it('기록이 한 번 실패하면 재시도해 성공하고 루프는 계속된다', async () => {
+    ;(recordResponseUsage as jest.Mock).mockRejectedValueOnce(new Error('db'))
     loop.mockImplementation(async (a) => {
       expect(await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' })).toBe(
         'continue'
@@ -156,6 +155,33 @@ describe('runWorkdeckTurn', () => {
       return { text: '답변', usage: { inputTokens: 1, outputTokens: 1 }, model: 'm' }
     })
     expect(await runWorkdeckTurn(turn(false), agent, 'xoxb')).toEqual({ ok: true, text: '답변' })
+    expect(recordResponseUsage).toHaveBeenCalledTimes(2)
+  })
+
+  it('재시도까지 실패하면 onUsage 가 stop 을 돌려준다', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    ;(recordResponseUsage as jest.Mock).mockRejectedValue(new Error('db'))
+    const verdicts: string[] = []
+    loop.mockImplementation(async (a) => {
+      verdicts.push(await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' }))
+      return { text: '답변', usage: { inputTokens: 1, outputTokens: 1 }, model: 'm' }
+    })
+    await runWorkdeckTurn(turn(false), agent, 'xoxb')
+    expect(verdicts).toEqual(['stop'])
+    expect(recordResponseUsage).toHaveBeenCalledTimes(2)
+    spy.mockRestore()
+  })
+
+  it('턴 상태 조회가 실패하면 onUsage 가 stop 을 돌려준다', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    ;(prisma.agentTurn.findUnique as jest.Mock).mockRejectedValue(new Error('db'))
+    const verdicts: string[] = []
+    loop.mockImplementation(async (a) => {
+      verdicts.push(await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' }))
+      return { text: '답변', usage: { inputTokens: 1, outputTokens: 1 }, model: 'm' }
+    })
+    await runWorkdeckTurn(turn(false), agent, 'xoxb')
+    expect(verdicts).toEqual(['stop'])
     spy.mockRestore()
   })
 })

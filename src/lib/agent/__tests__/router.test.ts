@@ -220,6 +220,22 @@ describe('routeAgentMessage — LLM 폴백', () => {
     expect(r.text).toBe('LLM 응답')
   })
 
+  test('사용량 기록이 한 번 실패하면 재시도하고, 계속 실패하면 onUsage 가 던진다', async () => {
+    await routeAgentMessage({ ...baseArgs, text: '이번 달 지출이 얼마야?' })
+    const onUsage = mockLoop.mock.calls[0][0].onUsage
+    const u = { index: 1, inputTokens: 1, outputTokens: 1, model: 'm' }
+    const rec = recordResponseUsage as jest.Mock
+    rec.mockClear()
+    rec.mockRejectedValueOnce(new Error('db'))
+    await expect(onUsage(u)).resolves.toBe('continue')
+    expect(rec).toHaveBeenCalledTimes(2)
+    rec.mockClear()
+    rec.mockRejectedValue(new Error('db'))
+    await expect(onUsage(u)).rejects.toThrow('db')
+    expect(rec).toHaveBeenCalledTimes(2)
+    rec.mockResolvedValue(true)
+  })
+
   test('Slack 발신자가 이 Space 구성원이면 요청자 User.id로 기록한다', async () => {
     mockPrisma.spaceMember.findFirst.mockResolvedValue({ userId: 'u-bit' })
     await routeAgentMessage({ ...baseArgs, text: '이번 달 지출이 얼마야?' })

@@ -113,9 +113,10 @@ export async function routeAgentMessage(args: RouteArgs): Promise<RouteResult> {
       userText: text,
       history,
       // 응답마다 사용량을 남긴다(루프가 중간에 실패해도 이미 낸 비용은 기록된다).
+      // 멱등 키가 있어 한 번 더 시도해도 중복 집계되지 않는다. 그래도 실패하면 던져 루프를 끝낸다(미청구로 계속하지 않는다).
       onUsage: async (u) => {
-        try {
-          await recordResponseUsage(undefined, {
+        const record = () =>
+          recordResponseUsage(undefined, {
             spaceId: args.spaceId,
             idempotencyKey: `work:${ctx.workId}:resp:${u.index}`,
             model: u.model,
@@ -125,8 +126,10 @@ export async function routeAgentMessage(args: RouteArgs): Promise<RouteResult> {
             inputTokens: u.inputTokens,
             outputTokens: u.outputTokens,
           })
-        } catch (err) {
-          console.error(`[agent] 응답 사용량 기록 실패 (spaceId=${args.spaceId}):`, err)
+        try {
+          await record()
+        } catch {
+          await record()
         }
         return 'continue'
       },
