@@ -38,7 +38,9 @@ it.each([true, false])('접힘=%s: switch와 form ID가 있어야 문의하기�
       <Sidebar />
     </TooltipProvider>
   )
-  fireEvent.click(screen.getByRole('button', { name: '문의하기' }))
+  const button = screen.getByRole('button', { name: '문의하기' })
+  expect(button).toHaveAttribute('data-close-nav')
+  fireEvent.click(button)
   expect(openWorkdeckInquiry).toHaveBeenCalledTimes(1)
   expect(screen.queryByText('legacy-feedback')).not.toBeInTheDocument()
 })
@@ -56,7 +58,10 @@ it.each([
       <Sidebar />
     </TooltipProvider>
   )
-  fireEvent.click(screen.getByRole('button', { name: '의견 남기기' }))
+  const button = screen.getByRole('button', { name: '의견 남기기' })
+  // 모바일 메뉴가 닫히면 메뉴 안의 의견 창도 함께 사라지므로 닫기 표시를 붙이지 않는다.
+  expect(button).not.toHaveAttribute('data-close-nav')
+  fireEvent.click(button)
   expect(screen.getByText('legacy-feedback')).toBeInTheDocument()
   expect(openWorkdeckInquiry).not.toHaveBeenCalled()
 })
