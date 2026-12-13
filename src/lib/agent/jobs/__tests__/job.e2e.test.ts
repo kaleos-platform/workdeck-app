@@ -2,6 +2,9 @@
 import { prisma } from '@/lib/prisma'
 import { cancelJob, createJobWithTurn, setJobStatus } from '../job'
 import { finishTurn, startTurn } from '@/lib/agent/turns/queue'
+import { turnPrincipalOf } from '@/lib/agent/identity/turn-credential'
+import { buildToolContext, runTool } from '@/lib/agent/tools/run-tool'
+import type { ToolDefinition } from '@/lib/agent/tools/types'
 import { jobFixture, createJob } from './job-fixture'
 
 const d = process.env.DATABASE_URL ? describe : describe.skip
@@ -155,6 +158,32 @@ d('AgentJob (실 DB)', () => {
     )
     // 이미 종료된 Job 취소는 false.
     expect(await cancelJob(jobId, fx.USER_ID)).toBe(false)
+  })
+
+  it('cancelJob 뒤 같은 ctx 의 runTool(directWrite)은 거부된다(I1)', async () => {
+    const def: ToolDefinition = {
+      name: 'e2e_job_direct_write',
+      description: '',
+      inputSchema: {},
+      mode: 'write',
+      scope: null,
+      directWrite: true,
+      execute: async () => ({ ok: true }),
+    }
+    const { id, jobId } = await createJob(fx.turnInput('rt.0'))
+    const started = (await startTurn(id))!
+    const turn = await prisma.agentTurn.findUniqueOrThrow({ where: { id } })
+    const ctx = buildToolContext(
+      turnPrincipalOf(
+        turn,
+        { id: fx.AGENT_ID, spaceId: fx.SPACE_ID, scopes: ['hiring:write'] },
+        started.credentialId
+      ),
+      {}
+    )
+    await expect(runTool(def, ctx, {})).resolves.toEqual({ ok: true })
+    expect(await cancelJob(jobId, fx.USER_ID)).toBe(true)
+    await expect(runTool(def, ctx, {})).rejects.toThrow('작업이 끝났거나 권한이 바뀌어')
   })
 
   it('cancelJob: QUEUED 턴도 닫고, 취소된 Job 의 QUEUED 턴 claim 은 null', async () => {

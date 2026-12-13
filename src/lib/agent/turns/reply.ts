@@ -5,12 +5,12 @@ import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { remainingMs, type Deadline } from './types'
 
 const EVENT_TYPE = 'workdeck_agent_reply'
-const LEASE_MS = 60_000
-const MAX_ATTEMPTS = 5
+export const LEASE_MS = 60_000
+export const MAX_ATTEMPTS = 5
 const MAX_FIND_PAGES = 10
 const MAX_TEXT = 39_000
 /** Slack 호출 하나의 타임아웃(client.ts 기본 5초) + 여유. 남은 시간이 이보다 적으면 시작하지 않는다. */
-const CALL_NEEDS_MS = 6_000
+export const CALL_NEEDS_MS = 6_000
 
 export type DeliverResult = 'posted' | 'skipped' | 'retry' | 'unknown' | 'needs_review' | 'failed'
 export type FindResult =
@@ -44,12 +44,12 @@ export function classifyPostError(r: {
   return 'ambiguous'
 }
 
-/** 같은 turn_id 메타데이터가 붙은 답글을 스레드 전체에서 찾는다. 끝까지 확인하지 못하면 unsearchable. */
-export async function findPostedReply(
+/** 메타데이터 `(event_type, 페이로드 key = value)` 가 붙은 메시지를 스레드 전체에서 찾는다. 끝까지 확인하지 못하면 unsearchable. */
+export async function findPostedMessage(
   token: string,
   channel: string,
   threadTs: string,
-  turnId: string,
+  match: { eventType: string; key: string; value: string },
   deadline?: Deadline
 ): Promise<FindResult> {
   try {
@@ -65,9 +65,15 @@ export async function findPostedReply(
       })
       if (!res.ok) return { kind: 'unsearchable' }
       for (const m of (res.messages as
-        | { ts: string; metadata?: { event_type?: string; event_payload?: { turn_id?: string } } }[]
+        | {
+            ts: string
+            metadata?: { event_type?: string; event_payload?: Record<string, unknown> }
+          }[]
         | undefined) ?? []) {
-        if (m.metadata?.event_type === EVENT_TYPE && m.metadata.event_payload?.turn_id === turnId)
+        if (
+          m.metadata?.event_type === match.eventType &&
+          m.metadata.event_payload?.[match.key] === match.value
+        )
           return { kind: 'found', ts: m.ts }
       }
       cursor =
@@ -79,6 +85,22 @@ export async function findPostedReply(
     return { kind: 'unsearchable' }
   }
 }
+
+/** 같은 turn_id 메타데이터가 붙은 답글을 스레드 전체에서 찾는다. */
+export const findPostedReply = (
+  token: string,
+  channel: string,
+  threadTs: string,
+  turnId: string,
+  deadline?: Deadline
+) =>
+  findPostedMessage(
+    token,
+    channel,
+    threadTs,
+    { eventType: EVENT_TYPE, key: 'turn_id', value: turnId },
+    deadline
+  )
 
 export function buildPostBody(
   turn: { id: string; channelId: string; threadTs: string; replyText: string | null },

@@ -1,5 +1,11 @@
 import { slackApi, slackGet } from '@/lib/slack/client'
-import { classifyPostError, findPostedReply, hasCustomizeScope, buildPostBody } from '../reply'
+import {
+  classifyPostError,
+  findPostedMessage,
+  findPostedReply,
+  hasCustomizeScope,
+  buildPostBody,
+} from '../reply'
 
 jest.mock('@/lib/slack/client', () => ({ slackApi: jest.fn(), slackGet: jest.fn() }))
 const get = slackGet as jest.Mock
@@ -108,5 +114,22 @@ describe('buildPostBody 코드포인트', () => {
     const b = buildPostBody(t, { name: 'a', iconUrl: null }, true)
     expect(Array.from(b.text)).toHaveLength(39000)
     expect(b.text).not.toMatch(/[\uD800-\uDBFF]$/)
+  })
+})
+
+describe('findPostedMessage(일반화)', () => {
+  const card = (jobId: string) => ({
+    ts: '7.7',
+    metadata: { event_type: 'workdeck_job_card', event_payload: { job_id: jobId } },
+  })
+  const match = { eventType: 'workdeck_job_card', key: 'job_id', value: 'J1' }
+
+  it('(eventType, key, value) 가 모두 맞는 메시지만 찾는다', async () => {
+    get.mockResolvedValueOnce({ ok: true, messages: [withMeta('J1'), card('J2'), card('J1')] })
+    expect(await findPostedMessage('t', 'C', '1.0', match)).toEqual({ kind: 'found', ts: '7.7' })
+  })
+  it('같은 key 라도 eventType 이 다르면 찾지 못한다(답글 메타데이터와 섞이지 않는다)', async () => {
+    get.mockResolvedValueOnce({ ok: true, messages: [withMeta('J1')] })
+    expect(await findPostedMessage('t', 'C', '1.0', match)).toEqual({ kind: 'not_found' })
   })
 })

@@ -6,6 +6,7 @@ import { buildAppUrl } from '@/lib/domain'
 import { notifyPendingAction } from '@/lib/slack/notify-pending-action'
 import { notifyAutoExecuted, resolveApprovalsTarget } from '@/lib/slack/notify-auto-executed'
 import { getActionDefinition } from './registry'
+import { touchJobCardByWorkId } from '@/lib/agent/jobs/state'
 import { checkPolicy } from '@/lib/agent/policy/check'
 import { approveAndExecute } from './execute'
 import { isExternalParams } from './decision-policy'
@@ -310,6 +311,8 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
       },
       select: { id: true, spaceId: true, expiresAt: true },
     })
+    // Job 턴의 제안이면 카드의 승인 건수를 다시 그리게 한다(최선 노력 — 실패해도 reconcileJobCards 가 맞춘다).
+    if (draft.workId) await touchJobCardByWorkId(prisma, draft.workId).catch(() => {})
     // 바로 실행 — 승인 대기로 남지 않은 경우 실행 알림(Slack)을 보내고 실제 상태로 응답한다.
     const auto =
       policy.verdict === 'require_approval'

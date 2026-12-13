@@ -9,6 +9,7 @@ import { checkAndIncrementUsage, recordResponseUsage } from '@/lib/agent/llm/usa
 import { downloadSlackImage, formatTurnPrompt } from './context'
 import { loadMessengerAgents, requesterStillAllowed } from './gate'
 import { EXECUTOR_TIMEOUT_MS, TURN_TIMEOUT_NOTICE, finishTurn, type StartedTurn } from './queue'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { deliverReply } from './reply'
 import { replyTextFor, type Deadline, type ExecutorResult, type MessengerAgent } from './types'
 
@@ -132,10 +133,15 @@ export async function runWorkdeckTurn(
 
 /** 시작된 작업 하나를 실행하고 결과 기록·답글 게시까지 한다. 스레드의 작업마다 에이전트가 다를 수 있다. */
 export async function runAndFinishTurn(t: StartedTurn, deadline: Deadline): Promise<void> {
+  // 답글 게시 뒤 Job 카드도 최신 상태로 갱신한다(Job 이 없는 턴은 그대로).
+  const reply = async () => {
+    await deliverReply(t.id, deadline)
+    if (t.jobId) await deliverJobCard(t.jobId, deadline)
+  }
   const fail = async (error: string) => {
     const r: ExecutorResult = { ok: false, error }
     await finishTurn(t.id, r, replyTextFor(r))
-    await deliverReply(t.id, deadline)
+    await reply()
   }
   const agent = (await loadMessengerAgents(t.spaceId)).find((a) => a.id === t.agentId)
   if (!agent) return fail('agent missing or inactive')
@@ -146,7 +152,7 @@ export async function runAndFinishTurn(t: StartedTurn, deadline: Deadline): Prom
   if (budgetMs(t) <= 0) {
     const r: ExecutorResult = { ok: false, error: 'deadline budget exhausted' }
     await finishTurn(t.id, r, TURN_TIMEOUT_NOTICE)
-    await deliverReply(t.id, deadline)
+    await reply()
     return
   }
   const inst = await prisma.slackInstallation.findUnique({
@@ -171,5 +177,5 @@ export async function runAndFinishTurn(t: StartedTurn, deadline: Deadline): Prom
   if ((await finishTurn(t.id, result, replyTextFor(result))) && result.ok && deferred.append) {
     await deferred.append()
   }
-  await deliverReply(t.id, deadline)
+  await reply()
 }

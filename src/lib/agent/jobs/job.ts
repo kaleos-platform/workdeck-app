@@ -66,6 +66,7 @@ export async function createJobWithTurn(
             threadTs: i.threadTs,
             messageTs: i.messageTs,
             assignedAgentId: i.agentId,
+            cardDirtyAt: new Date(), // 첫 카드 게시가 필요하다
           },
           select: { id: true },
         }))

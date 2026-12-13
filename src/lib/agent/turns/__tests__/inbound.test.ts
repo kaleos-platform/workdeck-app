@@ -9,6 +9,7 @@ import { loadChannelDefaultAgentId, loadMessengerAgents } from '../gate'
 import { fetchThreadHistory } from '../context'
 import { createTurn, drainThread } from '../queue'
 import { createJobWithTurn, jobsEnabledFor } from '@/lib/agent/jobs/job'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { deliverReply, postGateNotice } from '../reply'
 import { loadConversation } from '@/lib/agent/llm/conversation'
 
@@ -20,6 +21,7 @@ jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb-test
 jest.mock('@/lib/agent/llm/conversation')
 jest.mock('../queue')
 jest.mock('@/lib/agent/jobs/job')
+jest.mock('@/lib/agent/jobs/card', () => ({ deliverJobCard: jest.fn() }))
 jest.mock('../reply')
 jest.mock('../workdeck-executor', () => ({ runAndFinishTurn: jest.fn() }))
 jest.mock('../gate', () => ({
@@ -136,12 +138,14 @@ describe('handleInbound', () => {
       expect.objectContaining({ agentId: 'ag1', messageTs: '5.5', requesterUserId: 'M1' })
     )
     expect(deliverReply).toHaveBeenCalledWith('T-9', dl)
+    expect(deliverJobCard).toHaveBeenCalledWith('J-1', dl) // 작업 카드 첫 게시
   })
 
   it('Job 목록 밖 Space → createTurn, Job 없음', async () => {
     await handleInbound(ev(), dl)
     expect(createJobWithTurn).not.toHaveBeenCalled()
     expect(createTurn).toHaveBeenCalled()
+    expect(deliverJobCard).not.toHaveBeenCalled() // Job 이 없으면 카드도 없다
   })
 
   it('내장 봇은 Job 을 만들지 않는다', async () => {

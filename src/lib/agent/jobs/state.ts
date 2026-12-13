@@ -35,3 +35,19 @@ export async function setJobStatus(
     WHERE "id" = ${jobId} AND "status" NOT IN ('DONE', 'FAILED', 'CANCELED') AND "status" <> ${status}`
   return n === 1
 }
+
+/**
+ * 이 작업(workId)이 Job 턴의 것이면 카드를 다시 그리도록 표시한다(최선 노력 — 실패해도 reconcileJobCards 가 맞춘다).
+ * 호출처가 이미 쓰는 전역 prisma 를 쓰므로 트랜잭션 안에서 부르지 않는다.
+ */
+export async function touchJobCardByWorkId(
+  client: Pick<Prisma.TransactionClient, '$executeRaw'>,
+  workId: string
+): Promise<void> {
+  const now = new Date()
+  await client.$executeRaw`
+    UPDATE "AgentJob" j SET "stateVersion" = j."stateVersion" + 1,
+      "cardDirtyAt" = COALESCE(j."cardDirtyAt", ${now})
+    FROM "AgentTurn" t
+    WHERE t."workId" = ${workId} AND t."jobId" = j."id" AND j."cardStatus" <> 'FAILED'`
+}

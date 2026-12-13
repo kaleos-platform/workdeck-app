@@ -3,6 +3,7 @@ import { runAndFinishTurn, runWorkdeckTurn } from '../workdeck-executor'
 import type { StartedTurn } from '../queue'
 import { finishTurn } from '../queue'
 import { deliverReply } from '../reply'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { loadMessengerAgents } from '../gate'
 import { runAgentLoop } from '@/lib/agent/llm/agent-loop'
 import { appendConversation, loadConversation } from '@/lib/agent/llm/conversation'
@@ -30,6 +31,7 @@ jest.mock('../queue', () => ({
   finishTurn: jest.fn(),
 }))
 jest.mock('../reply', () => ({ deliverReply: jest.fn() }))
+jest.mock('@/lib/agent/jobs/card', () => ({ deliverJobCard: jest.fn() }))
 jest.mock('../gate', () => ({
   ...jest.requireActual('../gate'),
   loadMessengerAgents: jest.fn(),
@@ -223,6 +225,19 @@ describe('runAndFinishTurn', () => {
     await runAndFinishTurn(turn(false), dl)
     expect(finishTurn).toHaveBeenCalledWith('T1', { ok: true, text: '답변' }, '답변')
     expect(deliverReply).toHaveBeenCalledWith('T1', dl)
+  })
+
+  it('Job 턴이면 답글 게시 뒤 카드를 갱신하고, Job 이 없으면 카드를 건드리지 않는다', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    await runAndFinishTurn({ ...turn(false), jobId: 'J1' }, dl)
+    expect(deliverJobCard).toHaveBeenCalledWith('J1', dl)
+    ;(deliverJobCard as jest.Mock).mockClear()
+    await runAndFinishTurn(turn(false), dl)
+    expect(deliverJobCard).not.toHaveBeenCalled()
   })
 
   it('턴이 DONE 으로 닫히면(finishTurn true) 대화를 기록한다', async () => {

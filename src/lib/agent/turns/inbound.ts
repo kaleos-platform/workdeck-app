@@ -12,6 +12,7 @@ import {
   isUntrusted,
   type SlackFileRef,
 } from './context'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { createJobWithTurn, jobsEnabledFor } from '@/lib/agent/jobs/job'
 import { createTurn, drainThread } from './queue'
 import { deliverReply, postGateNotice } from './reply'
@@ -196,6 +197,10 @@ export async function handleInbound(
     input,
     untrustedContext,
   })
+
+  // 9-1. 작업 카드 첫 게시(실패해도 흐름을 막지 않는다. 못 보내면 tick 이 이어받는다).
+  const jobId = 'jobId' in turn ? (turn.jobId as string | null) : null
+  if (jobId) await deliverJobCard(jobId, deadline)
 
   // 10. workdeck 실행기는 여기서 돌린다(hermes 는 외부 워커가 가져간다).
   if (agent.executor === 'workdeck') {
