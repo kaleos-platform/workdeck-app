@@ -20,7 +20,11 @@ const d = process.env.DATABASE_URL ? describe : describe.skip
 const fx = jobFixture('g1')
 const MODEL = 'claude-opus-4-8' // SpaceAgent.model 이 null 이면 이 기본 모델로 가격을 찾는다
 // 입력 1토큰 = 1 micro USD, 출력 1토큰 = 2 micro USD
-const PRICE = { model: MODEL, inputMicroUsdPerMTok: BigInt(1_000_000), outputMicroUsdPerMTok: BigInt(2_000_000) }
+const PRICE = {
+  model: MODEL,
+  inputMicroUsdPerMTok: BigInt(1_000_000),
+  outputMicroUsdPerMTok: BigInt(2_000_000),
+}
 const ENV_KEYS = [
   'AGENT_CREDIT_ENFORCE',
   'AGENT_CREDIT_RESERVE_MICROUSD',
@@ -38,7 +42,10 @@ const cell = async (ym = currentYearMonth()) => {
   const c = await prisma.workspaceAiCredit.findUnique({
     where: { spaceId_yearMonth: { spaceId: fx.SPACE_ID, yearMonth: ym } },
   })
-  return { used: N(c?.agentCreditUsedMicroUsd ?? 0), reserved: N(c?.agentCreditReservedMicroUsd ?? 0) }
+  return {
+    used: N(c?.agentCreditUsedMicroUsd ?? 0),
+    reserved: N(c?.agentCreditReservedMicroUsd ?? 0),
+  }
 }
 const jobRow = (id: string) => prisma.agentJob.findUniqueOrThrow({ where: { id } })
 /** I4: 칸이 이 Space 의 모든 Job 합과 같다(한 달 안). */
@@ -116,10 +123,21 @@ d('크레딧 원장 (실 DB)', () => {
     const row = await jobRow(j.jobId)
     expect(row.creditSettledAt).not.toBeNull()
     expect(N(row.creditReservedMicroUsd)).toBe(0)
-    const kinds = await prisma.agentCreditEntry.groupBy({ by: ['kind'], where: { jobId: j.jobId }, _count: true })
-    expect(Object.fromEntries(kinds.map((k) => [k.kind, k._count]))).toEqual({ RESERVE: 1, COMMIT: 3, RELEASE: 1 })
+    const kinds = await prisma.agentCreditEntry.groupBy({
+      by: ['kind'],
+      where: { jobId: j.jobId },
+      _count: true,
+    })
+    expect(Object.fromEntries(kinds.map((k) => [k.kind, k._count]))).toEqual({
+      RESERVE: 1,
+      COMMIT: 3,
+      RELEASE: 1,
+    })
     // 원장 COMMIT 토큰 합 = UsageEvent 토큰 합, 이 턴의 UsageEvent 는 모두 멱등 키가 있다
-    const led = await prisma.agentCreditEntry.aggregate({ where: { jobId: j.jobId, kind: 'COMMIT' }, _sum: { inputTokens: true, outputTokens: true } })
+    const led = await prisma.agentCreditEntry.aggregate({
+      where: { jobId: j.jobId, kind: 'COMMIT' },
+      _sum: { inputTokens: true, outputTokens: true },
+    })
     const ue = await prisma.usageEvent.findMany({ where: { workId: `work-${j.id}` } })
     expect(ue).toHaveLength(3)
     expect(ue.every((u) => u.idempotencyKey?.startsWith(`turn:${j.id}:resp:`))).toBe(true)
@@ -142,7 +160,18 @@ d('크레딧 원장 (실 DB)', () => {
   it('월 경계: 말일 예약, 다음 달 커밋·정산 → 모두 예약 월 칸에 반영, 새 달 칸은 0', async () => {
     jest.useFakeTimers({
       now: new Date('2026-11-30T23:59:50Z'),
-      doNotFake: ['nextTick', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'hrtime', 'performance', 'queueMicrotask'],
+      doNotFake: [
+        'nextTick',
+        'setImmediate',
+        'clearImmediate',
+        'setInterval',
+        'clearInterval',
+        'setTimeout',
+        'clearTimeout',
+        'hrtime',
+        'performance',
+        'queueMicrotask',
+      ],
     })
     const j = await newJob()
     jest.setSystemTime(new Date('2026-12-01T00:00:10Z'))
@@ -155,7 +184,11 @@ d('크레딧 원장 (실 DB)', () => {
   })
 
   it('동시성(강제): 한도 근처에서 예약 두 건과 커밋 하나가 동시에 와도 used + reserved <= quota', async () => {
-    setEnv({ AGENT_CREDIT_ENFORCE: '1', AGENT_CREDIT_RESERVE_MICROUSD: '10000', AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '25000' })
+    setEnv({
+      AGENT_CREDIT_ENFORCE: '1',
+      AGENT_CREDIT_RESERVE_MICROUSD: '10000',
+      AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '25000',
+    })
     const a = await newJob() // 10000
     const results = await Promise.allSettled([newJob(), newJob(), commit(a, 0, 4000)])
     const created = results.slice(0, 2).filter((r) => r.status === 'fulfilled')
@@ -172,7 +205,12 @@ d('크레딧 원장 (실 DB)', () => {
   })
 
   it('초과: 예약 소진 뒤 TOPUP 성공이면 계속, 실패면 stop(강제), 그림자면 계속', async () => {
-    setEnv({ AGENT_CREDIT_ENFORCE: '1', AGENT_CREDIT_RESERVE_MICROUSD: '10000', AGENT_CREDIT_STEP_MICROUSD: '3000', AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '14000' })
+    setEnv({
+      AGENT_CREDIT_ENFORCE: '1',
+      AGENT_CREDIT_RESERVE_MICROUSD: '10000',
+      AGENT_CREDIT_STEP_MICROUSD: '3000',
+      AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '14000',
+    })
     const j = await newJob()
     await commit(j, 0, 9000) // 남은 예약 1000 < STEP
     expect(await ensureHeadroom(j.jobId, 1)).toBe('continue') // 9000+1000+3000 = 13000 <= 14000
@@ -199,7 +237,9 @@ d('크레딧 원장 (실 DB)', () => {
     await endCall(j.jobId, 2) // 세 번째 호출이 오류 — 응답 없음
     await finishTurn(j.id, { ok: false, error: 'boom' }, 'r')
     expect(await settleJob(j.jobId)).toBe(true)
-    expect(await prisma.agentCreditEntry.count({ where: { jobId: j.jobId, kind: 'COMMIT' } })).toBe(2)
+    expect(await prisma.agentCreditEntry.count({ where: { jobId: j.jobId, kind: 'COMMIT' } })).toBe(
+      2
+    )
     expect(await prisma.usageEvent.count({ where: { workId: `work-${j.id}` } })).toBe(2)
     expect(await cell()).toEqual({ used: 2000, reserved: 0 })
   })
@@ -212,7 +252,11 @@ d('크레딧 원장 (실 DB)', () => {
   })
 
   it('취소 직후 경합: 호출 중 취소 → 정산 보류 → B 예약 실패 → 늦은 커밋 → 정산 → B 성공, 항상 used+reserved <= quota', async () => {
-    setEnv({ AGENT_CREDIT_ENFORCE: '1', AGENT_CREDIT_RESERVE_MICROUSD: '10000', AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '14000' })
+    setEnv({
+      AGENT_CREDIT_ENFORCE: '1',
+      AGENT_CREDIT_RESERVE_MICROUSD: '10000',
+      AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '14000',
+    })
     const within = async () => {
       const c = await cell()
       expect(c.used + c.reserved).toBeLessThanOrEqual(14000)
@@ -235,7 +279,12 @@ d('크레딧 원장 (실 DB)', () => {
   })
 
   it('커밋 지연: 유예(5분) 전에는 settle 이 건너뛰고 B 예약이 실패, 커밋 뒤에는 성공', async () => {
-    setEnv({ AGENT_CREDIT_ENFORCE: '1', AGENT_CREDIT_RESERVE_MICROUSD: '10000', AGENT_CREDIT_STEP_MICROUSD: '3000', AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '14000' })
+    setEnv({
+      AGENT_CREDIT_ENFORCE: '1',
+      AGENT_CREDIT_RESERVE_MICROUSD: '10000',
+      AGENT_CREDIT_STEP_MICROUSD: '3000',
+      AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '14000',
+    })
     const a = await newJob()
     await startTurn(a.id)
     await beginCall(a.jobId, a.id, 0, 1_000)
@@ -252,7 +301,10 @@ d('크레딧 원장 (실 DB)', () => {
   })
 
   it('복구 확정: 유예를 넘기면 ESTIMATE 커밋 → 정산, 늦은 실제 커밋은 차액만 반영(작으면 감소·크면 증가)', async () => {
-    for (const [actual, expectUsed] of [[1000, 1000], [5000, 5000]] as const) {
+    for (const [actual, expectUsed] of [
+      [1000, 1000],
+      [5000, 5000],
+    ] as const) {
       const j = await newJob()
       await startTurn(j.id)
       await beginCall(j.jobId, j.id, 0, 1_000)
@@ -268,7 +320,9 @@ d('크레딧 원장 (실 DB)', () => {
       await commit(j, 0, actual) // 늦은 실제 커밋
       row = await jobRow(j.jobId)
       expect(N(row.creditUsedMicroUsd)).toBe(expectUsed)
-      const late = await prisma.agentCreditEntry.findUniqueOrThrow({ where: { idempotencyKey: `turn:${j.id}:resp:0` } })
+      const late = await prisma.agentCreditEntry.findUniqueOrThrow({
+        where: { idempotencyKey: `turn:${j.id}:resp:0` },
+      })
       expect(late.late).toBe(true)
       await prisma.agentCreditEntry.deleteMany({ where: { spaceId: fx.SPACE_ID } })
       await prisma.agentJob.deleteMany({ where: { id: j.jobId } })
@@ -312,7 +366,10 @@ d('크레딧 원장 (실 DB)', () => {
     const j = await newJob()
     // 1c 이전에 만든 것처럼 예약 흔적을 지운다
     await prisma.agentCreditEntry.deleteMany({ where: { jobId: j.jobId } })
-    await prisma.agentJob.update({ where: { id: j.jobId }, data: { creditYearMonth: null, creditReservedMicroUsd: 0 } })
+    await prisma.agentJob.update({
+      where: { id: j.jobId },
+      data: { creditYearMonth: null, creditReservedMicroUsd: 0 },
+    })
     await prisma.workspaceAiCredit.deleteMany({ where: { spaceId: fx.SPACE_ID } })
     await commit(j, 0, 700)
     const row = await jobRow(j.jobId)
@@ -320,24 +377,40 @@ d('크레딧 원장 (실 DB)', () => {
     expect(await cell()).toEqual({ used: 700, reserved: 0 })
     await finish(j)
     expect(await settleJob(j.jobId)).toBe(true)
-    expect(await prisma.agentCreditEntry.count({ where: { jobId: j.jobId, kind: 'RELEASE' } })).toBe(0)
+    expect(
+      await prisma.agentCreditEntry.count({ where: { jobId: j.jobId, kind: 'RELEASE' } })
+    ).toBe(0)
     expect((await jobRow(j.jobId)).creditSettledAt).not.toBeNull()
   })
 
   it('가격 없는 모델: 그림자 = priced=false·토큰만 기록(비용 0), 강제 = 예약 거부(Job·턴 없음)', async () => {
     const j = await newJob()
     await commitResponse({
-      jobId: j.jobId, turnId: j.id, index: 0, spaceId: fx.SPACE_ID, idempotencyKey: `turn:${j.id}:resp:0`,
-      model: 'no-such-model', actor: { type: 'system', id: 'system' } as never, requesterUserId: fx.USER_ID,
-      workId: `work-${j.id}`, inputTokens: 123, outputTokens: 45,
+      jobId: j.jobId,
+      turnId: j.id,
+      index: 0,
+      spaceId: fx.SPACE_ID,
+      idempotencyKey: `turn:${j.id}:resp:0`,
+      model: 'no-such-model',
+      actor: { type: 'system', id: 'system' } as never,
+      requesterUserId: fx.USER_ID,
+      workId: `work-${j.id}`,
+      inputTokens: 123,
+      outputTokens: 45,
     })
-    const e = await prisma.agentCreditEntry.findUniqueOrThrow({ where: { idempotencyKey: `turn:${j.id}:resp:0` } })
+    const e = await prisma.agentCreditEntry.findUniqueOrThrow({
+      where: { idempotencyKey: `turn:${j.id}:resp:0` },
+    })
     expect(e).toMatchObject({ priced: false, inputTokens: 123, outputTokens: 45 })
     expect(N(e.amountMicroUsd)).toBe(0)
     expect(await cell()).toEqual({ used: 0, reserved: 10000 })
 
     await prisma.agentModelPrice.deleteMany({ where: { model: MODEL } })
-    setEnv({ AGENT_CREDIT_ENFORCE: '1', AGENT_CREDIT_RESERVE_MICROUSD: '10', AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '1000000' })
+    setEnv({
+      AGENT_CREDIT_ENFORCE: '1',
+      AGENT_CREDIT_RESERVE_MICROUSD: '10',
+      AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD: '1000000',
+    })
     const before = await prisma.agentJob.count({ where: { spaceId: fx.SPACE_ID } })
     await expect(newJob()).rejects.toBeInstanceOf(AgentCreditExceededError)
     expect(await prisma.agentJob.count({ where: { spaceId: fx.SPACE_ID } })).toBe(before)

@@ -190,7 +190,8 @@ export async function reserveInTx(
     amount,
     key: `job:${a.jobId}:reserve`,
   })
-  if (!(await addReservation(tx, a.spaceId, ym, amount))) throw new AgentCreditExceededError('quota')
+  if (!(await addReservation(tx, a.spaceId, ym, amount)))
+    throw new AgentCreditExceededError('quota')
   await tx.$executeRaw`
     UPDATE "AgentJob" SET "creditYearMonth" = ${ym}, "creditReservedMicroUsd" = ${amount}::bigint
     WHERE "id" = ${a.jobId}`

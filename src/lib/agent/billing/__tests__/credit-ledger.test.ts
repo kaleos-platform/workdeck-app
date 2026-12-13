@@ -2,11 +2,16 @@
 import { costMicroUsd, moveOf, reserveAmountMicroUsd, stepAmountMicroUsd } from '../credit-ledger'
 
 describe('costMicroUsd', () => {
-  const price = { inputMicroUsdPerMTok: BigInt(15_000_000), outputMicroUsdPerMTok: BigInt(75_000_000) }
+  const price = {
+    inputMicroUsdPerMTok: BigInt(15_000_000),
+    outputMicroUsdPerMTok: BigInt(75_000_000),
+  }
   it('백만 토큰당 가격으로 계산하고 올림한다', () => {
     expect(costMicroUsd(price, 1_000_000, 0)).toBe(BigInt(15_000_000))
     expect(costMicroUsd(price, 1, 0)).toBe(BigInt(15)) // 15 micro
-    expect(costMicroUsd({ inputMicroUsdPerMTok: BigInt(1), outputMicroUsdPerMTok: BigInt(1) }, 1, 0)).toBe(BigInt(1)) // 0.000001 → 올림 1
+    expect(
+      costMicroUsd({ inputMicroUsdPerMTok: BigInt(1), outputMicroUsdPerMTok: BigInt(1) }, 1, 0)
+    ).toBe(BigInt(1)) // 0.000001 → 올림 1
     expect(costMicroUsd(price, 0, 0)).toBe(BigInt(0))
   })
   it('가격이 없으면 null(priced=false)', () => {

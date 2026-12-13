@@ -17,7 +17,9 @@ import { createJobWithTurn, jobsEnabledFor } from '@/lib/agent/jobs/job'
 import { createTurn, drainThread } from './queue'
 import { deliverReply, postGateNotice } from './reply'
 import { runAndFinishTurn } from './workdeck-executor'
+import { AgentCreditExceededError } from '@/lib/agent/billing/credit-ledger'
 import {
+  CREDIT_EXHAUSTED,
   NOT_ALLOWED,
   turnThreadTs,
   type Deadline,
@@ -185,18 +187,26 @@ export async function handleInbound(
   // 9. 작업 생성(이미 있으면 이어서 진행). 코디네이터는 위 selectAgent 결과로 1명에게 라우팅만 한다(LLM 없음).
   // Job 허용 Space 면 Job+턴을 한 트랜잭션으로 만든다.
   const create = jobsEnabledFor(spaceId) ? createJobWithTurn : createTurn
-  const turn = await create({
-    spaceId,
-    agentId: agent.id,
-    executor: agent.executor,
-    channelId: ev.channel,
-    threadTs,
-    messageTs: ev.ts,
-    requesterUserId: member.userId,
-    requesterSlackUserId: ev.user,
-    input,
-    untrustedContext,
-  })
+  let turn
+  try {
+    turn = await create({
+      spaceId,
+      agentId: agent.id,
+      executor: agent.executor,
+      channelId: ev.channel,
+      threadTs,
+      messageTs: ev.ts,
+      requesterUserId: member.userId,
+      requesterSlackUserId: ev.user,
+      input,
+      untrustedContext,
+    })
+  } catch (e) {
+    // 강제 모드에서 크레딧 예약이 거부되면 생성 트랜잭션이 롤백돼 Job·턴이 없다. 요청자에게만 알린다.
+    if (!(e instanceof AgentCreditExceededError)) throw e
+    await notice('크레딧 소진 안내', CREDIT_EXHAUSTED)
+    return 'handled'
+  }
 
   // 이미 종료된 Job 의 고아 복구: 만들어진 턴이 없어 실행할 것이 없다(카드는 tick 이 갱신한다).
   if (turn.id === null) return 'handled'

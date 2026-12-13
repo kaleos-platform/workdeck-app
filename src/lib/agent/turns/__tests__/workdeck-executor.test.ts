@@ -235,7 +235,9 @@ describe('runWorkdeckTurn — Job 턴(크레딧 원장)', () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
     ;(prisma.agentTurn.findUnique as jest.Mock).mockResolvedValue({ status: 'FAILED' })
     loop.mockImplementation(async (a) => {
-      expect(await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' })).toBe('stop')
+      expect(await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' })).toBe(
+        'stop'
+      )
       ;(commitResponse as jest.Mock)
         .mockRejectedValueOnce(new Error('db'))
         .mockRejectedValueOnce(new Error('db'))
@@ -248,7 +250,10 @@ describe('runWorkdeckTurn — Job 턴(크레딧 원장)', () => {
   })
 
   it('beforeCall = ensureHeadroom → beginCall(마감까지 남은 시간), 어느 쪽이든 stop 이면 stop', async () => {
-    let hooks: { beforeCall: (i: number) => Promise<string>; afterCallError: (i: number) => Promise<void> }
+    let hooks: {
+      beforeCall: (i: number) => Promise<string>
+      afterCallError: (i: number) => Promise<void>
+    }
     loop.mockImplementation(async (a) => {
       hooks = a
       return { text: 'x', usage: { inputTokens: 1, outputTokens: 1 }, model: 'm' }

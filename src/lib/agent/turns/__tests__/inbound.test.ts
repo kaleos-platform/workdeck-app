@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { handleInbound, NOT_LINKED, type InboundEvent } from '../inbound'
-import { NOT_ALLOWED } from '../types'
+import { CREDIT_EXHAUSTED, NOT_ALLOWED } from '../types'
+import { AgentCreditExceededError } from '@/lib/agent/billing/credit-ledger'
 import { resolveEventSpace } from '@/lib/slack/tenant'
 import { resolveSlackMember } from '@/lib/slack/member-link'
 import { routeAgentMessage } from '@/lib/agent/router'
@@ -147,6 +148,22 @@ describe('handleInbound', () => {
     await expect(handleInbound(ev(), dl)).resolves.toBe('handled')
     expect(drainThread).not.toHaveBeenCalled()
     expect(deliverReply).not.toHaveBeenCalled()
+  })
+
+  it('강제 모드 예약 거부 → 요청자에게만 ephemeral 안내, Job·턴 없이 끝난다(실행·카드 없음)', async () => {
+    ;(jobsEnabledFor as jest.Mock).mockReturnValue(true)
+    ;(createJobWithTurn as jest.Mock).mockRejectedValue(new AgentCreditExceededError('quota'))
+    await expect(handleInbound(ev(), dl)).resolves.toBe('handled')
+    expect(postGateNotice).toHaveBeenCalledWith(expect.objectContaining({ text: CREDIT_EXHAUSTED }))
+    expect(CREDIT_EXHAUSTED).toContain('크레딧')
+    expect(drainThread).not.toHaveBeenCalled()
+    expect(deliverJobCard).not.toHaveBeenCalled()
+  })
+
+  it('예약 거부가 아닌 생성 오류는 그대로 올린다', async () => {
+    ;(jobsEnabledFor as jest.Mock).mockReturnValue(true)
+    ;(createJobWithTurn as jest.Mock).mockRejectedValue(new Error('db'))
+    await expect(handleInbound(ev(), dl)).rejects.toThrow('db')
   })
 
   it('Job 목록 밖 Space → createTurn, Job 없음', async () => {

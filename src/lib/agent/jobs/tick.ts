@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { withTxRetry } from '@/lib/concurrency'
 import { CALL_NEEDS_MS } from '@/lib/agent/turns/reply'
 import { remainingMs, type Deadline } from '@/lib/agent/turns/types'
+import { recoverStaleCalls, settleJob } from '@/lib/agent/billing/credit-ledger'
 import { deliverJobCard } from './card'
 import { lockJob, setJobStatus, TERMINAL_JOB_STATUSES } from './state'
 
@@ -103,6 +104,33 @@ export async function recoverJobs(
   )
 }
 
+/**
+ * 크레딧 정산 단계. 먼저 유예(5분)를 넘긴 호출 상태를 추정 커밋으로 확정하고(복구 확정),
+ * 종료됐는데 미정산인 Job 을 finishedAt 오래된 순으로 정산한다. 호출 상태가 남은 Job 은 건너뛴다(I7).
+ */
+export async function settleJobs(
+  deadline: Deadline,
+  min: number,
+  stopAt = Infinity,
+  hooks?: Hooks
+): Promise<Counts> {
+  await recoverStaleCalls()
+  const ids = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT j.id FROM "AgentJob" j
+    WHERE j.status IN ('DONE', 'FAILED', 'CANCELED') AND j."creditSettledAt" IS NULL AND j."creditCall" IS NULL
+    ORDER BY j."finishedAt" ASC NULLS FIRST LIMIT ${CANDIDATES + 1}`
+  return eachItem(
+    'settle',
+    ids,
+    deadline,
+    min,
+    PHASES[1].itemMs,
+    stopAt,
+    (r) => settleJob(r.id).then(() => {}),
+    hooks
+  )
+}
+
 export async function deliverDirtyCards(
   deadline: Deadline,
   min: number,
@@ -191,7 +219,7 @@ export async function runJobsTick(hooks?: Hooks): Promise<Record<string, unknown
     const start = Date.now()
     const deadline = { endsAt: Math.min(start + ph.shareMs + carry, end) }
     if (ph.name === 'recover') out.recover = await recoverJobs(deadline, ph.min, stopAt, hooks)
-    else if (ph.name === 'settle') out.settle = { skipped: 'credit ledger not enabled (1c)' }
+    else if (ph.name === 'settle') out.settle = await settleJobs(deadline, ph.min, stopAt, hooks)
     else if (ph.name === 'cards')
       out.cards = await deliverDirtyCards(deadline, ph.min, stopAt, hooks)
     else out.reconcile = await reconcileJobCards()

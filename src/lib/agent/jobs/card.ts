@@ -13,6 +13,7 @@ import {
 } from '@/lib/agent/turns/reply'
 import { remainingMs, type Deadline } from '@/lib/agent/turns/types'
 import { TERMINAL_JOB_STATUSES, type JobStatus } from './state'
+import { enforceOn } from '@/lib/agent/billing/credit-ledger'
 
 export const CARD_EVENT_TYPE = 'workdeck_job_card'
 export const CANCEL_ACTION_ID = 'job_cancel'
@@ -27,7 +28,7 @@ const STATUS_LABEL: Record<JobStatus, string> = {
   CANCELED: '🚫 취소됨',
 }
 
-/** 카드 본문(순수 함수). credit 이 null 이면 크레딧 줄을 그리지 않는다(1c 전). */
+/** 카드 본문(순수 함수). credit 이 null 이면 크레딧 줄을 그리지 않는다. */
 export function renderJobCard(
   job: { id: string; spaceId: string; status: string },
   agentName: string,
@@ -186,7 +187,13 @@ async function deliver(jobId: string, deadline: Deadline): Promise<CardResult> {
   }
   if (remainingMs(budget) < CALL_NEEDS_MS) return release()
 
-  const { text, blocks } = renderJobCard(job, job.agent.name, approvals, null)
+  const { text, blocks } = renderJobCard(
+    job,
+    job.agent.name,
+    approvals,
+    // 크레딧 줄은 강제 모드에서 원장을 쓰는 Job 에만 보인다. 그림자 모드(기본)는 사용자에게 아무것도 바꾸지 않는다.
+    enforceOn() && job.creditYearMonth ? { shadow: false } : null
+  )
   const metadata = { event_type: CARD_EVENT_TYPE, event_payload: { job_id: jobId } }
   try {
     if (ts) {
