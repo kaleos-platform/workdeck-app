@@ -126,4 +126,30 @@ describe('startTurn 실패 경로', () => {
       .mock.calls.map((c) => c[0] as { data: Record<string, unknown> })
     expect(calls.find((c) => c.data.status === 'FAILED')).toBeUndefined()
   })
+
+  it('자격 발급이 아닌 오류(예: 전환 쿼리 실패)는 삼키지 않고 던진다', async () => {
+    seed(1)
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.mocked(issueTurnCredential).mockResolvedValue({
+      credentialId: 'c',
+      token: 'tok',
+      expiresAt: new Date(),
+    })
+    jest.mocked(prisma.agentTurn.updateMany).mockRejectedValueOnce(new Error('P2028 timeout'))
+    await expect(startTurn('t0')).rejects.toThrow('P2028 timeout')
+    expect(err).not.toHaveBeenCalled()
+  })
+
+  it('자격 발급 실패는 Prisma code/meta.code/message 를 로그에 남기고 null', async () => {
+    seed(1)
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest
+      .mocked(issueTurnCredential)
+      .mockRejectedValue(Object.assign(new Error('fk'), { code: 'P2003', meta: { code: '23503' } }))
+    expect(await startTurn('t0')).toBeNull()
+    expect(err).toHaveBeenCalledTimes(1)
+    expect(String(err.mock.calls[0][0])).toContain('P2003')
+    expect(String(err.mock.calls[0][0])).toContain('23503')
+    expect(String(err.mock.calls[0][1])).toContain('fk')
+  })
 })

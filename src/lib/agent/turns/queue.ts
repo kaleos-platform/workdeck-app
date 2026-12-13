@@ -2,8 +2,8 @@ import { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { issueTurnCredential, revokeTurnCredential } from '@/lib/agent/identity/turn-credential'
 import { newWorkId } from '@/lib/agent/work-id'
-import { withTxRetry } from '@/lib/concurrency'
-import { lockJob, setJobStatus } from '@/lib/agent/jobs/state'
+import { isRetryableTxError, withTxRetry } from '@/lib/concurrency'
+import { TERMINAL_JOB_STATUSES, lockJob, setJobStatus } from '@/lib/agent/jobs/state'
 import {
   remainingMs,
   replyTextFor,
@@ -51,6 +51,14 @@ export interface ReapedTurn {
   channelId: string
   threadTs: string
   replyText: string
+}
+
+/** claim 트랜잭션 안 자격 발급 실패 — claimTurn 이 이것만 삼키고(턴은 QUEUED 로 롤백) 나머지는 다시 던진다. */
+export class CredentialIssueError extends Error {
+  constructor(readonly cause: unknown) {
+    super('turn credential issue failed')
+    this.name = 'CredentialIssueError'
+  }
 }
 
 type ThreadKey = { spaceId: string; channelId: string; threadTs: string }
@@ -118,7 +126,7 @@ const jobIdOf = async (turnId: string) =>
   null
 
 /** 기한 지난 QUEUED/RUNNING 하나를 FAILED+답글 대기로 바꾼다. 이미 바뀌었으면 false. 턴에 Job 이 있으면 먼저 Job 을 잠근다. */
-async function expireOne(tx: Prisma.TransactionClient, id: string, now: Date) {
+export async function expireOne(tx: Prisma.TransactionClient, id: string, now: Date) {
   const jobId = (await tx.agentTurn.findUnique({ where: { id }, select: { jobId: true } }))?.jobId
   if (jobId) await lockJob(tx, jobId)
   const { count } = await tx.agentTurn.updateMany({
@@ -152,8 +160,13 @@ async function claimTurn(turnId: string, claimedBy?: string) {
   try {
     return await claimInTx(turnId, key, jobId, claimedBy)
   } catch (e) {
-    // 자격 발급 등 실패 — 트랜잭션이 롤백돼 턴은 QUEUED 로 남는다(반복되면 기한 정리가 닫는다).
-    console.error('[agent-turns] claim 실패(롤백):', e instanceof Error ? e.name : 'unknown')
+    if (!(e instanceof CredentialIssueError)) throw e
+    // 자격 발급 실패 — 트랜잭션이 롤백돼 턴은 QUEUED 로 남는다(반복되면 기한 정리가 닫는다).
+    const c = e.cause as { code?: unknown; meta?: { code?: unknown }; message?: unknown } | null
+    console.error(
+      `[agent-turns] 자격 발급 실패(롤백) turnId=${turnId} code=${String(c?.code)} metaCode=${String(c?.meta?.code)}:`,
+      String(c?.message ?? e.cause)
+    )
     return null
   }
 }
@@ -163,13 +176,14 @@ const claimInTx = (turnId: string, key: ThreadKey, jobId: string | null, claimed
     prisma.$transaction(async (tx): Promise<StartedTurn | null> => {
       await lockThread(tx, key)
       const job = jobId ? await lockJob(tx, jobId) : null
-      // 취소된 Job 의 턴은 시작하지 않는다(취소가 턴을 FAILED 로 바꿨거나 곧 바꾼다).
-      if (jobId && job?.status === 'CANCELED') return null
+      // 종료된(DONE/FAILED/CANCELED) Job 의 턴은 시작하지 않는다(취소가 턴을 FAILED 로 바꿨거나 곧 바꾼다).
+      if (jobId && (!job || TERMINAL_JOB_STATUSES.includes(job.status))) return null
       const now = new Date()
       const expired = await tx.agentTurn.findMany({
         where: { ...key, status: { in: ['QUEUED', 'RUNNING'] }, deadlineAt: { lt: now } },
         select: { id: true },
       })
+      // 같은 스레드의 다른 Job 을 잠그지만 안전하다: 여러 Job 을 잠그는 경로는 모두 스레드 advisory lock 을 먼저 잡아 직렬이다.
       for (const e of expired) await expireOne(tx, e.id, now)
       const turn = await tx.agentTurn.findUnique({ where: { id: turnId } })
       if (!turn || turn.status !== 'QUEUED') return null
@@ -197,7 +211,13 @@ const claimInTx = (turnId: string, key: ThreadKey, jobId: string | null, claimed
       })
       if (count !== 1) return null
       if (jobId) await setJobStatus(tx, jobId, 'RUNNING')
-      const cred = await issueTurnCredential({ id: turn.id, agentId: turn.agentId, deadlineAt }, tx)
+      const cred = await issueTurnCredential(
+        { id: turn.id, agentId: turn.agentId, deadlineAt },
+        tx
+      ).catch((e) => {
+        // 교착·직렬화 실패는 withTxRetry 가 다시 시도하게 그대로 둔다.
+        throw isRetryableTxError(e) ? e : new CredentialIssueError(e)
+      })
       return {
         id: turn.id,
         spaceId: turn.spaceId,

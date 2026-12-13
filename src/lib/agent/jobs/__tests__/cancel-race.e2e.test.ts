@@ -21,6 +21,15 @@ d('claim ↔ cancel 경합 (실 DB)', () => {
     await prisma.$disconnect()
   })
   afterEach(fx.cleanup)
+  // claim 이 오류를 삼키면 console.error 가 불린다 — 경합 결과가 정상이면 한 번도 불리면 안 된다.
+  let errSpy: jest.SpyInstance
+  beforeEach(() => {
+    errSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    expect(errSpy).not.toHaveBeenCalled()
+    errSpy.mockRestore()
+  })
 
   it('50회: 취소가 이긴 Job 은 자격이 없거나 폐기돼 있고 턴은 FAILED', async () => {
     let claimedFirst = 0
@@ -35,8 +44,11 @@ d('claim ↔ cancel 경합 (실 DB)', () => {
       expect(turn.status).toBe('FAILED')
       const cred = await prisma.agentTurnCredential.findUnique({ where: { turnId: id } })
       if (cred) expect(cred.revokedAt).toBeInstanceOf(Date)
-      if (started) claimedFirst++
-      else canceledFirst++
+      // claim 이 이겼으면 RUNNING 시작 결과가 있고, 취소가 이겼으면 null 이다.
+      if (started) {
+        expect(started.id).toBe(id)
+        claimedFirst++
+      } else canceledFirst++
     }
     // 두 직렬 순서가 모두 관찰되는지는 보장하지 않는다 — 어느 쪽이든 불변식만 본다.
     expect(claimedFirst + canceledFirst).toBe(50)
