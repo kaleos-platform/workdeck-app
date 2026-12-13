@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import type { Prisma } from '@/generated/prisma/client'
 import type { SpaceMemberRole } from '@/lib/api-helpers'
 import type { Actor, Scope } from '@/lib/agent/identity/principal'
 
@@ -18,6 +19,8 @@ export interface ActionExecContext {
   // AgentPendingAction.id — execute 시점에만 채워진다(validateCreate/snapshot 시점엔 아직 없음).
   // CoupangWriteJob.actionId 같은 멱등 FK에 쓴다.
   actionId?: string
+  // 제안 시점에 captureBaseVersion 이 만든 대상 버전 — execute 시점에만 채워진다(null 이면 확인하지 않는다).
+  baseVersion?: string | null
   // 실행 중 복호화한 자격증명 id를 push한다 → 실행 감사 행.
   decryptedCredentialIds: string[]
   // 제안에 쓰인 AgentToken.id(없으면 토큰 없이 만든 제안) — execute 시점에만 채워진다.
@@ -85,10 +88,32 @@ export interface ActionDefinition<TParams = Record<string, unknown>> {
   // snapshot과 달리 실패해도 생성이 진행되지 않는다 — 사람이 실행 불가능한
   // 액션(예: 연동 안 된 space)을 승인 큐에서 보는 사고를 막는다.
   validateCreate?: (ctx: ActionExecContext, params: TParams) => Promise<void>
+  // 제안 시점의 대상 버전(선택) — baseVersion 으로 저장되고, 실행 트랜잭션 안에서 현재 값과 다르면 StaleBaseVersionError.
+  // 실패(throw)하면 제안 생성을 거부한다(버전 없이 쓰기 제안이 생기지 않게).
+  captureBaseVersion?: (
+    ctx: ActionExecContext,
+    params: TParams,
+    db?: Prisma.TransactionClient
+  ) => Promise<string | null>
   // 실행 전 상태 스냅샷 (선택) — beforeState로 저장된다.
-  snapshot?: (ctx: ActionExecContext, params: TParams) => Promise<unknown>
+  // db 가 오면 그 트랜잭션 안에서만 읽는다(captureBaseVersion 과 같은 스냅숏).
+  snapshot?: (
+    ctx: ActionExecContext,
+    params: TParams,
+    db?: Prisma.TransactionClient
+  ) => Promise<unknown>
   // 승인 후 실제 변경 수행 — 반환값은 result로 저장된다.
   execute: (ctx: ActionExecContext, params: TParams) => Promise<unknown>
+  /**
+   * 쓰기 전체를 주어진 트랜잭션 안에서 끝내는 실행 본문(선택). 작업 자격(turn:) 바로 실행은 이것을 선언한 내부 액션만
+   * 게이트 트랜잭션 안에서 실행한다 — 게이트 통과 뒤 취소·강등·자격 폐기가 쓰기 사이에 끼어들 수 없다.
+   * 이 본문은 외부 호출(HTTP 등)을 하지 않고 도메인 행을 잠금 순서의 맨 끝에서 잠가야 한다. execute 는 이것을 트랜잭션으로 감싼다.
+   */
+  executeInTx?: (
+    tx: Prisma.TransactionClient,
+    ctx: ActionExecContext,
+    params: TParams
+  ) => Promise<unknown>
 }
 
 // createPendingAction 입력.

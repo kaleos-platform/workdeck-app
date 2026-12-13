@@ -150,3 +150,20 @@ ORDER BY "createdAt" DESC LIMIT 50;
 - 내장 봇 경로는 수신함 재처리 때 한 번 중복될 수 있다.
 - Hermes 는 MCP 요청에 run·세션 id 를 싣지 않아 run 단위 자격 바인딩은 할 수 없다. api_server 전용 키·네트워크로 줄인다.
 - Task 0 측정과 Task 8 연결기가 끝나기 전에는 hermes 에이전트를 운영에 쓰지 않는다.
+
+## 9. 에이전트 크레딧 원장(1c)
+
+Job 이 있는 workdeck 실행기 턴의 토큰 원가를 Job 단위로 예약 → 확정 → 정산한다(`src/lib/agent/billing/credit-ledger.ts`). 기본(`AGENT_CREDIT_ENFORCE` 꺼짐)은 **그림자 모드**다: 기록·정산만 하고 막지 않으며 카드에 크레딧 줄도 보이지 않는다.
+
+| env                                   | 의미                                                                                  | 미설정 시                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `AGENT_CREDIT_ENFORCE=1`              | 예약·추가 예약 실패 시 막는다                                                         | 그림자                                      |
+| `AGENT_CREDIT_RESERVE_MICROUSD`       | Job 생성 때 예약할 금액(micro USD)                                                    | 0                                           |
+| `AGENT_CREDIT_STEP_MICROUSD`          | 한 응답 상한 추정 = 추가 예약 단계 = 복구 확정(ESTIMATE) 금액                         | 0 (추가 예약·추정 없음)                     |
+| `AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD` | 월 포함량 기본값(`WorkspaceAiCredit.agentCreditQuotaMicroUsd` 가 있으면 그 값이 우선) | 없음 → 강제 모드에서 예약 거부(fail closed) |
+
+**강제 모드를 켜기 전에 정할 것(미결정 4·5):** `AgentModelPrice` 행(사용하는 모델마다 입력·출력 백만 토큰당 원가), 월 포함량, 예약액, STEP. 가격표에 모델이 없으면 그림자 모드는 토큰만 기록(`priced=false`, 비용 0)하고 강제 모드는 새 Job 예약을 거부한다.
+
+**대조:** 같은 기간 `AgentCreditEntry` COMMIT 토큰 합 = 같은 workId 의 `UsageEvent` 토큰 합(같은 트랜잭션이라 같아야 한다). 종료된 Job 의 `creditReservedMicroUsd` 합 = 0. `creditCall` 이 오래 남은 Job 은 jobs tick 이 5분 유예 뒤 ESTIMATE 로 확정한다.
+
+**롤백:** `AGENT_CREDIT_ENFORCE` 를 끈다. 미정산 Job 이 없는 것을 확인한 뒤 코드를 되돌린다.

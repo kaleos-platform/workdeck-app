@@ -9,7 +9,7 @@ jest.mock('@/lib/agent/audit', () => ({
 import { routeAgentMessage } from '../router'
 import { toolDefinitions } from '@/lib/agent/tools'
 import { checkAndIncrementUsage } from '../llm/usage'
-import { recordTokens } from '../llm/usage'
+import { recordResponseUsage } from '../llm/usage'
 import { runAgentLoop } from '../llm/agent-loop'
 import { loadConversation, appendConversation } from '../llm/conversation'
 import { prisma } from '@/lib/prisma'
@@ -40,7 +40,7 @@ jest.mock('@/lib/agent/tools', () => {
 
 jest.mock('../llm/usage', () => ({
   checkAndIncrementUsage: jest.fn(),
-  recordTokens: jest.fn(async () => {}),
+  recordResponseUsage: jest.fn(async () => true),
 }))
 jest.mock('../llm/agent-loop', () => ({
   runAgentLoop: jest.fn(),
@@ -201,14 +201,39 @@ describe('routeAgentMessage — LLM 폴백', () => {
       requesterSlackUserId: 'U123',
     })
     expect(mockAppend).toHaveBeenCalled()
-    expect(recordTokens as jest.Mock).toHaveBeenCalledWith('space-1', 10, 5, {
+    // 내장 봇도 응답별로 기록한다: 루프가 onUsage 를 부르면 작업 id 기반 멱등 키로 기록한다.
+    const loopArgs = mockLoop.mock.calls[0][0]
+    await expect(
+      loopArgs.onUsage({ index: 1, inputTokens: 10, outputTokens: 5, model: 'claude-x' })
+    ).resolves.toBe('continue')
+    expect(recordResponseUsage as jest.Mock).toHaveBeenCalledWith(undefined, {
+      spaceId: 'space-1',
+      idempotencyKey: `work:${loopArgs.ctx.workId}:resp:1`,
       model: 'claude-x',
-      actor: mockLoop.mock.calls[0][0].ctx.actor,
-      requesterUserId: mockLoop.mock.calls[0][0].ctx.requesterUserId,
-      workId: mockLoop.mock.calls[0][0].ctx.workId,
+      actor: loopArgs.ctx.actor,
+      requesterUserId: loopArgs.ctx.requesterUserId,
+      workId: loopArgs.ctx.workId,
+      inputTokens: 10,
+      outputTokens: 5,
     })
     expect(mockLoop.mock.calls[0][0].ctx.workId).toBeTruthy()
     expect(r.text).toBe('LLM 응답')
+  })
+
+  test('사용량 기록이 한 번 실패하면 재시도하고, 계속 실패하면 onUsage 가 던진다', async () => {
+    await routeAgentMessage({ ...baseArgs, text: '이번 달 지출이 얼마야?' })
+    const onUsage = mockLoop.mock.calls[0][0].onUsage
+    const u = { index: 1, inputTokens: 1, outputTokens: 1, model: 'm' }
+    const rec = recordResponseUsage as jest.Mock
+    rec.mockClear()
+    rec.mockRejectedValueOnce(new Error('db'))
+    await expect(onUsage(u)).resolves.toBe('continue')
+    expect(rec).toHaveBeenCalledTimes(2)
+    rec.mockClear()
+    rec.mockRejectedValue(new Error('db'))
+    await expect(onUsage(u)).rejects.toThrow('db')
+    expect(rec).toHaveBeenCalledTimes(2)
+    rec.mockResolvedValue(true)
   })
 
   test('Slack 발신자가 이 Space 구성원이면 요청자 User.id로 기록한다', async () => {

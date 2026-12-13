@@ -56,5 +56,12 @@ export function replyTextFor(r: ExecutorResult): string {
 export const NOT_ALLOWED =
   '이 에이전트를 사용할 권한이 없어요. 워크스페이스 관리자에게 문의해 주세요.'
 
+export const CREDIT_EXHAUSTED =
+  '이번 달 에이전트 크레딧을 모두 썼습니다. 워크스페이스 관리자에게 문의해 주세요.'
+
+/** 가격표·설정이 없어 크레딧을 계산할 수 없을 때(price·config) 요청자에게 보이는 안내. */
+export const CREDIT_NOT_CONFIGURED =
+  '에이전트 크레딧이 아직 설정되지 않았어요. 워크스페이스 관리자에게 문의해 주세요.'
+
 /** 채널 최상위 호출은 thread_ts 가 없으므로 그 메시지 ts 를 스레드 키로 쓴다. */
 export const turnThreadTs = (ev: { ts: string; threadTs?: string | null }) => ev.threadTs ?? ev.ts

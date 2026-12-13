@@ -7,10 +7,15 @@ import { notifyAutoExecuted, resolveApprovalsTarget } from '@/lib/slack/notify-a
 import { createPendingAction } from '../create'
 import { approveAndExecute } from '../execute'
 
+const mockCheckPolicy = jest.fn(async (..._a: unknown[]): Promise<unknown> => ({ verdict: 'pass' }))
+jest.mock('@/lib/agent/policy/check', () => ({
+  checkPolicy: (...a: unknown[]) => mockCheckPolicy(...a),
+}))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn(), create: jest.fn(), updateMany: jest.fn() },
     spaceAgent: { findFirst: jest.fn() },
+    $transaction: jest.fn(),
   },
 }))
 jest.mock('@/lib/billing/entitlement', () => ({
@@ -23,6 +28,12 @@ jest.mock('@/lib/slack/notify-auto-executed', () => ({
   resolveApprovalsTarget: jest.fn(),
 }))
 jest.mock('../execute', () => ({ approveAndExecute: jest.fn() }))
+const mockTouch = jest.fn().mockResolvedValue(undefined)
+jest.mock('@/lib/agent/jobs/state', () => ({
+  touchJobCardByWorkId: (...a: unknown[]) => mockTouch(...a),
+}))
+const mockCapture = jest.fn()
+const mockSnapshot = jest.fn()
 jest.mock('../registry', () => ({
   getActionDefinition: (t: string) => {
     const base = { deckKey: 'seller-hub', paramsSchema: z.object({}), scope: 'sellerhub:write' }
@@ -33,6 +44,9 @@ jest.mock('../registry', () => ({
         paramsSchema: z.object({ learn: z.boolean().optional() }),
         external: (p: { learn?: boolean }) => p.learn !== false,
       }
+    if (t === 'ver.action') return { ...base, captureBaseVersion: mockCapture }
+    if (t === 'snapver.action')
+      return { ...base, captureBaseVersion: mockCapture, snapshot: mockSnapshot }
     if (t === 'auto.action')
       return {
         ...base,
@@ -80,6 +94,15 @@ test('skipNotify 면 Slack 승인 알림을 보내지 않고, 아니면 보낸�
   expect(notify).not.toHaveBeenCalled()
   await createPendingAction({ ...draft, actionType: 'ext.action' })
   expect(notify).toHaveBeenCalledWith('a1')
+})
+
+test('Job 카드 갱신은 바로 실행이 끝난 뒤, 승인 대기로 남은 제안에만 한다', async () => {
+  approve.mockResolvedValue({ ok: true, status: 'EXECUTED', result: { planId: 'pl1' } })
+  await createPendingAction({ ...draft, workId: 'w1' })
+  expect(mockTouch).not.toHaveBeenCalled() // 이미 실행됨 — 승인 건수가 늘지 않는다
+  await createPendingAction({ ...draft, actionType: 'ext.action', workId: 'w1' })
+  expect(mockTouch).toHaveBeenCalledTimes(1)
+  expect(mockTouch).toHaveBeenCalledWith(expect.anything(), 'w1')
 })
 
 test('agent: 쓰기 scope+부여자 → 부여자로 승인·실행, executed + resultUrl, 실행 알림만 보낸다', async () => {
@@ -218,6 +241,98 @@ test.each([
   const res = await createPendingAction(draft)
   expect(res).toMatchObject({ status: 'pending_approval', autoExecuteSkipped: reason })
   expect(notify).toHaveBeenCalledWith('a1')
+})
+
+test('정책 reject → 행을 만들지 않고 정책 위반으로 거부', async () => {
+  mockCheckPolicy.mockResolvedValueOnce({
+    verdict: 'reject',
+    reason: '금지어가 포함돼 있습니다: 완치',
+  })
+  await expect(createPendingAction(draft)).rejects.toThrow(
+    '정책 위반: 금지어가 포함돼 있습니다: 완치'
+  )
+  expect(p.agentPendingAction.create).not.toHaveBeenCalled()
+})
+
+test('정책 require_approval → 바로 실행하지 않고 PENDING + 알림', async () => {
+  mockCheckPolicy.mockResolvedValueOnce({
+    verdict: 'require_approval',
+    reason: '광고 변경 금지 시간대',
+  })
+  const res = await createPendingAction(draft)
+  expect(approve).not.toHaveBeenCalled()
+  expect(res).toMatchObject({
+    status: 'pending_approval',
+    autoExecuteSkipped: expect.stringContaining('정책'),
+  })
+  expect(notify).toHaveBeenCalledWith('a1')
+})
+
+test('정책 검사는 파싱된 params 와 정의로 호출된다', async () => {
+  approve.mockResolvedValue({ ok: false, status: 'BLOCKED', message: 'm' })
+  await createPendingAction(draft)
+  expect(mockCheckPolicy).toHaveBeenCalledWith(
+    'sp1',
+    expect.objectContaining({ deckKey: 'seller-hub' }),
+    {}
+  )
+})
+
+test('captureBaseVersion 결과를 baseVersion 으로 저장한다', async () => {
+  mockCapture.mockResolvedValue('v1')
+  approve.mockResolvedValue({ ok: false, status: 'BLOCKED', message: 'm' })
+  await createPendingAction({ ...draft, actionType: 'ver.action' })
+  expect(p.agentPendingAction.create.mock.calls[0][0].data).toMatchObject({ baseVersion: 'v1' })
+})
+
+test('captureBaseVersion 이 실패하면 제안을 만들지 않는다', async () => {
+  mockCapture.mockRejectedValue(new Error('거래를 찾을 수 없습니다'))
+  await expect(createPendingAction({ ...draft, actionType: 'ver.action' })).rejects.toThrow(
+    '찾을 수 없습니다'
+  )
+  expect(p.agentPendingAction.create).not.toHaveBeenCalled()
+})
+
+test('snapshot 과 baseVersion 은 같은 RepeatableRead 트랜잭션(tx)에서 한 번씩만 읽는다', async () => {
+  const tx = { marker: 'tx' }
+  const opts: unknown[] = []
+  ;(prisma as unknown as { $transaction: jest.Mock }).$transaction.mockImplementation(
+    async (fn: (t: unknown) => unknown, o: unknown) => {
+      opts.push(o)
+      return fn(tx)
+    }
+  )
+  mockCapture.mockReset()
+  mockSnapshot.mockReset()
+  mockCapture.mockResolvedValue('v1')
+  mockSnapshot.mockResolvedValue({ s: 'x' })
+  approve.mockResolvedValue({ ok: false, status: 'BLOCKED', message: 'm' })
+  await createPendingAction({ ...draft, actionType: 'snapver.action' })
+  expect(opts).toEqual([{ isolationLevel: 'RepeatableRead' }])
+  expect(mockCapture).toHaveBeenCalledTimes(1)
+  expect(mockSnapshot).toHaveBeenCalledTimes(1)
+  expect(mockCapture.mock.calls[0][2]).toBe(tx)
+  expect(mockSnapshot.mock.calls[0][2]).toBe(tx)
+  expect(p.agentPendingAction.create.mock.calls[0][0].data).toMatchObject({
+    baseVersion: 'v1',
+    beforeState: { s: 'x' },
+  })
+})
+
+test('captureBaseVersion 이 없는 액션은 baseVersion 칸을 쓰지 않는다', async () => {
+  approve.mockResolvedValue({ ok: false, status: 'BLOCKED', message: 'm' })
+  await createPendingAction(draft)
+  expect(p.agentPendingAction.create.mock.calls[0][0].data).not.toHaveProperty('baseVersion')
+})
+
+test('바로 실행 중 기준 버전 불일치(Stale) → failed + 다시 확인 문구', async () => {
+  approve.mockResolvedValue({
+    ok: false,
+    status: 'FAILED',
+    error: '다시 확인 필요: 제안 이후 대상이 바뀌었습니다. 현재 상태를 보고 다시 제안해 주세요',
+  })
+  const res = await createPendingAction(draft)
+  expect(res).toMatchObject({ status: 'failed', error: expect.stringContaining('다시 확인 필요') })
 })
 
 test('실행 실패 → failed + error, 실행 알림(실패)만 보낸다', async () => {

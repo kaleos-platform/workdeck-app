@@ -64,6 +64,7 @@ export const ModelName = {
   SpaceMember: 'SpaceMember',
   SpaceInvitation: 'SpaceInvitation',
   AgentPendingAction: 'AgentPendingAction',
+  AgentPolicyRule: 'AgentPolicyRule',
   BrowserWriteJob: 'BrowserWriteJob',
   SpaceAgentSetting: 'SpaceAgentSetting',
   SpaceAgent: 'SpaceAgent',
@@ -216,6 +217,7 @@ export const ModelName = {
   AdminAuditLog: 'AdminAuditLog',
   WorkerToken: 'WorkerToken',
   AgentTurn: 'AgentTurn',
+  AgentJob: 'AgentJob',
   AgentTurnCredential: 'AgentTurnCredential',
   SlackEventInbox: 'SlackEventInbox',
   KeywordRankSnapshot: 'KeywordRankSnapshot',
@@ -251,7 +253,9 @@ export const ModelName = {
   TrialNoticeLog: 'TrialNoticeLog',
   DeckDataPurge: 'DeckDataPurge',
   InquiryReplyDelivery: 'InquiryReplyDelivery',
-  ResendWebhookEvent: 'ResendWebhookEvent'
+  ResendWebhookEvent: 'ResendWebhookEvent',
+  AgentCreditEntry: 'AgentCreditEntry',
+  AgentModelPrice: 'AgentModelPrice'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -480,6 +484,7 @@ export const AgentPendingActionScalarFieldEnum = {
   requesterSlackUserId: 'requesterSlackUserId',
   workId: 'workId',
   actorTokenId: 'actorTokenId',
+  baseVersion: 'baseVersion',
   autoExecuted: 'autoExecuted',
   notifyError: 'notifyError',
   status: 'status',
@@ -497,6 +502,21 @@ export const AgentPendingActionScalarFieldEnum = {
 } as const
 
 export type AgentPendingActionScalarFieldEnum = (typeof AgentPendingActionScalarFieldEnum)[keyof typeof AgentPendingActionScalarFieldEnum]
+
+
+export const AgentPolicyRuleScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  kind: 'kind',
+  params: 'params',
+  effect: 'effect',
+  enabled: 'enabled',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgentPolicyRuleScalarFieldEnum = (typeof AgentPolicyRuleScalarFieldEnum)[keyof typeof AgentPolicyRuleScalarFieldEnum]
 
 
 export const BrowserWriteJobScalarFieldEnum = {
@@ -594,6 +614,7 @@ export const UsageEventScalarFieldEnum = {
   cachedTokens: 'cachedTokens',
   costUsd: 'costUsd',
   workId: 'workId',
+  idempotencyKey: 'idempotencyKey',
   createdAt: 'createdAt'
 } as const
 
@@ -2027,6 +2048,9 @@ export const WorkspaceAiCreditScalarFieldEnum = {
   textQuota: 'textQuota',
   textTokensUsed: 'textTokensUsed',
   textTokenQuota: 'textTokenQuota',
+  agentCreditQuotaMicroUsd: 'agentCreditQuotaMicroUsd',
+  agentCreditUsedMicroUsd: 'agentCreditUsedMicroUsd',
+  agentCreditReservedMicroUsd: 'agentCreditReservedMicroUsd',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3103,10 +3127,44 @@ export const AgentTurnScalarFieldEnum = {
   replyText: 'replyText',
   replyTs: 'replyTs',
   replyAttempts: 'replyAttempts',
-  replyLeaseUntil: 'replyLeaseUntil'
+  replyLeaseUntil: 'replyLeaseUntil',
+  jobId: 'jobId'
 } as const
 
 export type AgentTurnScalarFieldEnum = (typeof AgentTurnScalarFieldEnum)[keyof typeof AgentTurnScalarFieldEnum]
+
+
+export const AgentJobScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  requesterUserId: 'requesterUserId',
+  origin: 'origin',
+  channelId: 'channelId',
+  threadTs: 'threadTs',
+  messageTs: 'messageTs',
+  status: 'status',
+  assignedAgentId: 'assignedAgentId',
+  canceledById: 'canceledById',
+  createdAt: 'createdAt',
+  finishedAt: 'finishedAt',
+  stateVersion: 'stateVersion',
+  cardStatus: 'cardStatus',
+  cardTs: 'cardTs',
+  cardRenderedVersion: 'cardRenderedVersion',
+  cardApprovalCount: 'cardApprovalCount',
+  cardLeaseId: 'cardLeaseId',
+  cardLeaseUntil: 'cardLeaseUntil',
+  cardAttempts: 'cardAttempts',
+  cardDirtyAt: 'cardDirtyAt',
+  cardReconciledAt: 'cardReconciledAt',
+  creditYearMonth: 'creditYearMonth',
+  creditReservedMicroUsd: 'creditReservedMicroUsd',
+  creditUsedMicroUsd: 'creditUsedMicroUsd',
+  creditCall: 'creditCall',
+  creditSettledAt: 'creditSettledAt'
+} as const
+
+export type AgentJobScalarFieldEnum = (typeof AgentJobScalarFieldEnum)[keyof typeof AgentJobScalarFieldEnum]
 
 
 export const AgentTurnCredentialScalarFieldEnum = {
@@ -3772,6 +3830,36 @@ export const ResendWebhookEventScalarFieldEnum = {
 } as const
 
 export type ResendWebhookEventScalarFieldEnum = (typeof ResendWebhookEventScalarFieldEnum)[keyof typeof ResendWebhookEventScalarFieldEnum]
+
+
+export const AgentCreditEntryScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  jobId: 'jobId',
+  turnId: 'turnId',
+  kind: 'kind',
+  yearMonth: 'yearMonth',
+  amountMicroUsd: 'amountMicroUsd',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  model: 'model',
+  priced: 'priced',
+  late: 'late',
+  idempotencyKey: 'idempotencyKey',
+  createdAt: 'createdAt'
+} as const
+
+export type AgentCreditEntryScalarFieldEnum = (typeof AgentCreditEntryScalarFieldEnum)[keyof typeof AgentCreditEntryScalarFieldEnum]
+
+
+export const AgentModelPriceScalarFieldEnum = {
+  model: 'model',
+  inputMicroUsdPerMTok: 'inputMicroUsdPerMTok',
+  outputMicroUsdPerMTok: 'outputMicroUsdPerMTok',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgentModelPriceScalarFieldEnum = (typeof AgentModelPriceScalarFieldEnum)[keyof typeof AgentModelPriceScalarFieldEnum]
 
 
 export const SortOrder = {

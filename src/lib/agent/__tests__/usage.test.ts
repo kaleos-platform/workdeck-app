@@ -1,5 +1,5 @@
 // @jest-environment node
-import { checkAndIncrementUsage, recordTokens } from '../llm/usage'
+import { checkAndIncrementUsage, recordResponseUsage } from '../llm/usage'
 import { prisma } from '@/lib/prisma'
 
 jest.mock('@/lib/prisma', () => ({
@@ -10,7 +10,8 @@ jest.mock('@/lib/prisma', () => ({
       findUnique: jest.fn(),
       update: jest.fn(),
     },
-    usageEvent: { create: jest.fn() },
+    usageEvent: { createMany: jest.fn() },
+    $transaction: jest.fn(),
   },
 }))
 
@@ -21,7 +22,8 @@ const mockPrisma = prisma as unknown as {
     findUnique: jest.Mock
     update: jest.Mock
   }
-  usageEvent: { create: jest.Mock }
+  usageEvent: { createMany: jest.Mock }
+  $transaction: jest.Mock
 }
 
 describe('checkAndIncrementUsage — 일일 한도', () => {
@@ -71,42 +73,62 @@ describe('checkAndIncrementUsage — 일일 한도', () => {
   })
 })
 
-describe('recordTokens', () => {
-  const meta = {
+describe('recordResponseUsage', () => {
+  const input = {
+    spaceId: 'space-1',
+    idempotencyKey: 'turn:T1:resp:0',
     model: 'claude-x',
     actor: { type: 'system' as const, id: 'workdeck-agent' },
     requesterUserId: 'u1',
     workId: 'wk_1',
+    inputTokens: 100,
+    outputTokens: 20,
   }
   beforeEach(() => {
     jest.clearAllMocks()
     mockPrisma.agentLlmUsage.upsert.mockResolvedValue({})
+    mockPrisma.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) =>
+      fn(mockPrisma)
+    )
   })
 
-  it('일 집계와 함께 UsageEvent 1행을 남긴다', async () => {
-    await recordTokens('space-1', 100, 20, meta)
-    expect(mockPrisma.usageEvent.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        spaceId: 'space-1',
-        source: 'workdeck',
-        provider: 'anthropic',
-        planClass: 'payg',
-        model: 'claude-x',
-        actorType: 'system',
-        actorId: 'workdeck-agent',
-        requesterUserId: 'u1',
-        inputTokens: 100,
-        outputTokens: 20,
-        workId: 'wk_1',
-      }),
+  it('UsageEvent 를 멱등 키와 함께 먼저 넣고 일 집계를 올린다', async () => {
+    mockPrisma.usageEvent.createMany.mockResolvedValue({ count: 1 })
+    await expect(recordResponseUsage(undefined, input)).resolves.toBe(true)
+    expect(mockPrisma.usageEvent.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          spaceId: 'space-1',
+          source: 'workdeck',
+          provider: 'anthropic',
+          planClass: 'payg',
+          model: 'claude-x',
+          actorType: 'system',
+          actorId: 'workdeck-agent',
+          requesterUserId: 'u1',
+          inputTokens: 100,
+          outputTokens: 20,
+          workId: 'wk_1',
+          idempotencyKey: 'turn:T1:resp:0',
+        }),
+      ],
+      skipDuplicates: true,
     })
+    expect(mockPrisma.agentLlmUsage.upsert).toHaveBeenCalledTimes(1)
+    expect(mockPrisma.usageEvent.createMany.mock.invocationCallOrder[0]).toBeLessThan(
+      mockPrisma.agentLlmUsage.upsert.mock.invocationCallOrder[0]
+    )
   })
 
-  it('UsageEvent 기록 실패는 던지지 않고 로그만 남긴다', async () => {
-    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
-    mockPrisma.usageEvent.create.mockRejectedValueOnce(new Error('db'))
-    await expect(recordTokens('space-1', 1, 1, meta)).resolves.toBeUndefined()
-    expect(spy).toHaveBeenCalledWith(expect.stringContaining('space-1'), expect.any(Error))
-    spy.mockRestore()
+  it('같은 키가 이미 있으면 집계도 올리지 않는다', async () => {
+    mockPrisma.usageEvent.createMany.mockResolvedValue({ count: 0 })
+    await expect(recordResponseUsage(undefined, input)).resolves.toBe(false)
+    expect(mockPrisma.agentLlmUsage.upsert).not.toHaveBeenCalled()
+  })
+
+  it('tx 를 받으면 새 트랜잭션을 열지 않고 그 안에서 돈다', async () => {
+    mockPrisma.usageEvent.createMany.mockResolvedValue({ count: 1 })
+    await recordResponseUsage(mockPrisma as never, input)
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled()
   })
 })

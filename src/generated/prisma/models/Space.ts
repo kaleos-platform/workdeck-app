@@ -342,11 +342,13 @@ export type SpaceWhereInput = {
   hiringMessageSeed?: Prisma.XOR<Prisma.HiringMessageSeedNullableScalarRelationFilter, Prisma.HiringMessageSeedWhereInput> | null
   companyProfile?: Prisma.XOR<Prisma.CompanyProfileNullableScalarRelationFilter, Prisma.CompanyProfileWhereInput> | null
   agentPendingActions?: Prisma.AgentPendingActionListRelationFilter
+  agentPolicyRules?: Prisma.AgentPolicyRuleListRelationFilter
   browserWriteJobs?: Prisma.BrowserWriteJobListRelationFilter
   agentToggle?: Prisma.XOR<Prisma.SpaceAgentSettingNullableScalarRelationFilter, Prisma.SpaceAgentSettingWhereInput> | null
   agentLlmUsages?: Prisma.AgentLlmUsageListRelationFilter
   agents?: Prisma.SpaceAgentListRelationFilter
   agentTurns?: Prisma.AgentTurnListRelationFilter
+  agentJobs?: Prisma.AgentJobListRelationFilter
   workerTokens?: Prisma.WorkerTokenListRelationFilter
   subscription?: Prisma.XOR<Prisma.SpaceSubscriptionNullableScalarRelationFilter, Prisma.SpaceSubscriptionWhereInput> | null
   billingMethods?: Prisma.BillingMethodListRelationFilter
@@ -472,11 +474,13 @@ export type SpaceOrderByWithRelationInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedOrderByWithRelationInput
   companyProfile?: Prisma.CompanyProfileOrderByWithRelationInput
   agentPendingActions?: Prisma.AgentPendingActionOrderByRelationAggregateInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleOrderByRelationAggregateInput
   browserWriteJobs?: Prisma.BrowserWriteJobOrderByRelationAggregateInput
   agentToggle?: Prisma.SpaceAgentSettingOrderByWithRelationInput
   agentLlmUsages?: Prisma.AgentLlmUsageOrderByRelationAggregateInput
   agents?: Prisma.SpaceAgentOrderByRelationAggregateInput
   agentTurns?: Prisma.AgentTurnOrderByRelationAggregateInput
+  agentJobs?: Prisma.AgentJobOrderByRelationAggregateInput
   workerTokens?: Prisma.WorkerTokenOrderByRelationAggregateInput
   subscription?: Prisma.SpaceSubscriptionOrderByWithRelationInput
   billingMethods?: Prisma.BillingMethodOrderByRelationAggregateInput
@@ -605,11 +609,13 @@ export type SpaceWhereUniqueInput = Prisma.AtLeast<{
   hiringMessageSeed?: Prisma.XOR<Prisma.HiringMessageSeedNullableScalarRelationFilter, Prisma.HiringMessageSeedWhereInput> | null
   companyProfile?: Prisma.XOR<Prisma.CompanyProfileNullableScalarRelationFilter, Prisma.CompanyProfileWhereInput> | null
   agentPendingActions?: Prisma.AgentPendingActionListRelationFilter
+  agentPolicyRules?: Prisma.AgentPolicyRuleListRelationFilter
   browserWriteJobs?: Prisma.BrowserWriteJobListRelationFilter
   agentToggle?: Prisma.XOR<Prisma.SpaceAgentSettingNullableScalarRelationFilter, Prisma.SpaceAgentSettingWhereInput> | null
   agentLlmUsages?: Prisma.AgentLlmUsageListRelationFilter
   agents?: Prisma.SpaceAgentListRelationFilter
   agentTurns?: Prisma.AgentTurnListRelationFilter
+  agentJobs?: Prisma.AgentJobListRelationFilter
   workerTokens?: Prisma.WorkerTokenListRelationFilter
   subscription?: Prisma.XOR<Prisma.SpaceSubscriptionNullableScalarRelationFilter, Prisma.SpaceSubscriptionWhereInput> | null
   billingMethods?: Prisma.BillingMethodListRelationFilter
@@ -763,11 +769,13 @@ export type SpaceCreateInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -893,11 +901,13 @@ export type SpaceUncheckedCreateInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -1023,11 +1033,13 @@ export type SpaceUpdateInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -1153,11 +1165,13 @@ export type SpaceUncheckedUpdateInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -1303,6 +1317,20 @@ export type SpaceUpdateOneRequiredWithoutAgentPendingActionsNestedInput = {
   upsert?: Prisma.SpaceUpsertWithoutAgentPendingActionsInput
   connect?: Prisma.SpaceWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutAgentPendingActionsInput, Prisma.SpaceUpdateWithoutAgentPendingActionsInput>, Prisma.SpaceUncheckedUpdateWithoutAgentPendingActionsInput>
+}
+
+export type SpaceCreateNestedOneWithoutAgentPolicyRulesInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutAgentPolicyRulesInput, Prisma.SpaceUncheckedCreateWithoutAgentPolicyRulesInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutAgentPolicyRulesInput
+  connect?: Prisma.SpaceWhereUniqueInput
+}
+
+export type SpaceUpdateOneRequiredWithoutAgentPolicyRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutAgentPolicyRulesInput, Prisma.SpaceUncheckedCreateWithoutAgentPolicyRulesInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutAgentPolicyRulesInput
+  upsert?: Prisma.SpaceUpsertWithoutAgentPolicyRulesInput
+  connect?: Prisma.SpaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutAgentPolicyRulesInput, Prisma.SpaceUpdateWithoutAgentPolicyRulesInput>, Prisma.SpaceUncheckedUpdateWithoutAgentPolicyRulesInput>
 }
 
 export type SpaceCreateNestedOneWithoutBrowserWriteJobsInput = {
@@ -2641,6 +2669,20 @@ export type SpaceUpdateOneRequiredWithoutAgentTurnsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutAgentTurnsInput, Prisma.SpaceUpdateWithoutAgentTurnsInput>, Prisma.SpaceUncheckedUpdateWithoutAgentTurnsInput>
 }
 
+export type SpaceCreateNestedOneWithoutAgentJobsInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutAgentJobsInput, Prisma.SpaceUncheckedCreateWithoutAgentJobsInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutAgentJobsInput
+  connect?: Prisma.SpaceWhereUniqueInput
+}
+
+export type SpaceUpdateOneRequiredWithoutAgentJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutAgentJobsInput, Prisma.SpaceUncheckedCreateWithoutAgentJobsInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutAgentJobsInput
+  upsert?: Prisma.SpaceUpsertWithoutAgentJobsInput
+  connect?: Prisma.SpaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutAgentJobsInput, Prisma.SpaceUpdateWithoutAgentJobsInput>, Prisma.SpaceUncheckedUpdateWithoutAgentJobsInput>
+}
+
 export type SpaceCreateNestedOneWithoutKeywordRankSnapshotsInput = {
   create?: Prisma.XOR<Prisma.SpaceCreateWithoutKeywordRankSnapshotsInput, Prisma.SpaceUncheckedCreateWithoutKeywordRankSnapshotsInput>
   connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutKeywordRankSnapshotsInput
@@ -3054,11 +3096,13 @@ export type SpaceCreateWithoutWorkspaceInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -3183,11 +3227,13 @@ export type SpaceUncheckedCreateWithoutWorkspaceInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -3328,11 +3374,13 @@ export type SpaceUpdateWithoutWorkspaceInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -3457,11 +3505,13 @@ export type SpaceUncheckedUpdateWithoutWorkspaceInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -3586,11 +3636,13 @@ export type SpaceCreateWithoutMembersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -3715,11 +3767,13 @@ export type SpaceUncheckedCreateWithoutMembersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -3860,11 +3914,13 @@ export type SpaceUpdateWithoutMembersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -3989,11 +4045,13 @@ export type SpaceUncheckedUpdateWithoutMembersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -4118,11 +4176,13 @@ export type SpaceCreateWithoutInvitationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -4247,11 +4307,13 @@ export type SpaceUncheckedCreateWithoutInvitationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -4392,11 +4454,13 @@ export type SpaceUpdateWithoutInvitationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -4521,11 +4585,13 @@ export type SpaceUncheckedUpdateWithoutInvitationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -4650,11 +4716,13 @@ export type SpaceCreateWithoutAgentPendingActionsInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateCreateNestedManyWithoutSpaceInput
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -4779,11 +4847,13 @@ export type SpaceUncheckedCreateWithoutAgentPendingActionsInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedCreateNestedManyWithoutSpaceInput
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -4924,11 +4994,13 @@ export type SpaceUpdateWithoutAgentPendingActionsInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateUpdateManyWithoutSpaceNestedInput
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -5053,11 +5125,553 @@ export type SpaceUncheckedUpdateWithoutAgentPendingActionsInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedUpdateManyWithoutSpaceNestedInput
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUncheckedUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceCreateWithoutAgentPolicyRulesInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
+  companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
+  agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceUncheckedCreateWithoutAgentPolicyRulesInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationUncheckedCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchUncheckedCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderUncheckedCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingUncheckedCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductUncheckedCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventUncheckedCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaUncheckedCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationUncheckedCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentUncheckedCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetUncheckedCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceUncheckedCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaUncheckedCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionUncheckedCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryUncheckedCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleUncheckedCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportUncheckedCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionUncheckedCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentUncheckedCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
+  companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
+  agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeUncheckedCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceCreateOrConnectWithoutAgentPolicyRulesInput = {
+  where: Prisma.SpaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutAgentPolicyRulesInput, Prisma.SpaceUncheckedCreateWithoutAgentPolicyRulesInput>
+}
+
+export type SpaceUpsertWithoutAgentPolicyRulesInput = {
+  update: Prisma.XOR<Prisma.SpaceUpdateWithoutAgentPolicyRulesInput, Prisma.SpaceUncheckedUpdateWithoutAgentPolicyRulesInput>
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutAgentPolicyRulesInput, Prisma.SpaceUncheckedCreateWithoutAgentPolicyRulesInput>
+  where?: Prisma.SpaceWhereInput
+}
+
+export type SpaceUpdateToOneWithWhereWithoutAgentPolicyRulesInput = {
+  where?: Prisma.SpaceWhereInput
+  data: Prisma.XOR<Prisma.SpaceUpdateWithoutAgentPolicyRulesInput, Prisma.SpaceUncheckedUpdateWithoutAgentPolicyRulesInput>
+}
+
+export type SpaceUpdateWithoutAgentPolicyRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
+  companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
+  agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceUncheckedUpdateWithoutAgentPolicyRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUncheckedUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUncheckedUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUncheckedUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUncheckedUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUncheckedUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUncheckedUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUncheckedUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUncheckedUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUncheckedUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUncheckedUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUncheckedUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUncheckedUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUncheckedUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUncheckedUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUncheckedUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
+  companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
+  agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -5183,10 +5797,12 @@ export type SpaceCreateWithoutBrowserWriteJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -5312,10 +5928,12 @@ export type SpaceUncheckedCreateWithoutBrowserWriteJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -5457,10 +6075,12 @@ export type SpaceUpdateWithoutBrowserWriteJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -5586,10 +6206,12 @@ export type SpaceUncheckedUpdateWithoutBrowserWriteJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -5715,10 +6337,12 @@ export type SpaceCreateWithoutAgentToggleInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -5844,10 +6468,12 @@ export type SpaceUncheckedCreateWithoutAgentToggleInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -5989,10 +6615,12 @@ export type SpaceUpdateWithoutAgentToggleInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -6118,10 +6746,12 @@ export type SpaceUncheckedUpdateWithoutAgentToggleInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -6247,10 +6877,12 @@ export type SpaceCreateWithoutAgentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -6376,10 +7008,12 @@ export type SpaceUncheckedCreateWithoutAgentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -6521,10 +7155,12 @@ export type SpaceUpdateWithoutAgentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -6650,10 +7286,12 @@ export type SpaceUncheckedUpdateWithoutAgentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -6778,11 +7416,13 @@ export type SpaceCreateWithoutToolAuditLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -6907,11 +7547,13 @@ export type SpaceUncheckedCreateWithoutToolAuditLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -7052,11 +7694,13 @@ export type SpaceUpdateWithoutToolAuditLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -7181,11 +7825,13 @@ export type SpaceUncheckedUpdateWithoutToolAuditLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -7310,11 +7956,13 @@ export type SpaceCreateWithoutUsageEventsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -7439,11 +8087,13 @@ export type SpaceUncheckedCreateWithoutUsageEventsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -7584,11 +8234,13 @@ export type SpaceUpdateWithoutUsageEventsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -7713,11 +8365,13 @@ export type SpaceUncheckedUpdateWithoutUsageEventsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -7842,11 +8496,13 @@ export type SpaceCreateWithoutSpaceCredentialsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -7971,11 +8627,13 @@ export type SpaceUncheckedCreateWithoutSpaceCredentialsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -8116,11 +8774,13 @@ export type SpaceUpdateWithoutSpaceCredentialsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -8245,11 +8905,13 @@ export type SpaceUncheckedUpdateWithoutSpaceCredentialsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -8374,11 +9036,13 @@ export type SpaceCreateWithoutSpaceSecretsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -8503,11 +9167,13 @@ export type SpaceUncheckedCreateWithoutSpaceSecretsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -8648,11 +9314,13 @@ export type SpaceUpdateWithoutSpaceSecretsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -8777,11 +9445,13 @@ export type SpaceUncheckedUpdateWithoutSpaceSecretsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -8907,10 +9577,12 @@ export type SpaceCreateWithoutAgentLlmUsagesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -9036,10 +9708,12 @@ export type SpaceUncheckedCreateWithoutAgentLlmUsagesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -9181,10 +9855,12 @@ export type SpaceUpdateWithoutAgentLlmUsagesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -9310,10 +9986,12 @@ export type SpaceUncheckedUpdateWithoutAgentLlmUsagesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -9438,11 +10116,13 @@ export type SpaceCreateWithoutSlackInstallationInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -9567,11 +10247,13 @@ export type SpaceUncheckedCreateWithoutSlackInstallationInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -9712,11 +10394,13 @@ export type SpaceUpdateWithoutSlackInstallationInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -9841,11 +10525,13 @@ export type SpaceUncheckedUpdateWithoutSlackInstallationInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -9970,11 +10656,13 @@ export type SpaceCreateWithoutDeckInstancesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -10099,11 +10787,13 @@ export type SpaceUncheckedCreateWithoutDeckInstancesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -10244,11 +10934,13 @@ export type SpaceUpdateWithoutDeckInstancesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -10373,11 +11065,13 @@ export type SpaceUncheckedUpdateWithoutDeckInstancesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -10502,11 +11196,13 @@ export type SpaceCreateWithoutCoupangProductItemsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -10631,11 +11327,13 @@ export type SpaceUncheckedCreateWithoutCoupangProductItemsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -10776,11 +11474,13 @@ export type SpaceUpdateWithoutCoupangProductItemsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -10905,11 +11605,13 @@ export type SpaceUncheckedUpdateWithoutCoupangProductItemsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -11034,11 +11736,13 @@ export type SpaceCreateWithoutCoupangWriteJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -11163,11 +11867,13 @@ export type SpaceUncheckedCreateWithoutCoupangWriteJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -11308,11 +12014,13 @@ export type SpaceUpdateWithoutCoupangWriteJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -11437,11 +12145,13 @@ export type SpaceUncheckedUpdateWithoutCoupangWriteJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -11566,11 +12276,13 @@ export type SpaceCreateWithoutInvProductGroupsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -11695,11 +12407,13 @@ export type SpaceUncheckedCreateWithoutInvProductGroupsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -11840,11 +12554,13 @@ export type SpaceUpdateWithoutInvProductGroupsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -11969,11 +12685,13 @@ export type SpaceUncheckedUpdateWithoutInvProductGroupsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -12098,11 +12816,13 @@ export type SpaceCreateWithoutInvProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -12227,11 +12947,13 @@ export type SpaceUncheckedCreateWithoutInvProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -12372,11 +13094,13 @@ export type SpaceUpdateWithoutInvProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -12501,11 +13225,13 @@ export type SpaceUncheckedUpdateWithoutInvProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -12630,11 +13356,13 @@ export type SpaceCreateWithoutAdCampaignProductMapsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -12759,11 +13487,13 @@ export type SpaceUncheckedCreateWithoutAdCampaignProductMapsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -12904,11 +13634,13 @@ export type SpaceUpdateWithoutAdCampaignProductMapsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -13033,11 +13765,13 @@ export type SpaceUncheckedUpdateWithoutAdCampaignProductMapsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -13162,11 +13896,13 @@ export type SpaceCreateWithoutProductExtractionJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -13291,11 +14027,13 @@ export type SpaceUncheckedCreateWithoutProductExtractionJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -13436,11 +14174,13 @@ export type SpaceUpdateWithoutProductExtractionJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -13565,11 +14305,13 @@ export type SpaceUncheckedUpdateWithoutProductExtractionJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -13694,11 +14436,13 @@ export type SpaceCreateWithoutInvLocationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -13823,11 +14567,13 @@ export type SpaceUncheckedCreateWithoutInvLocationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -13968,11 +14714,13 @@ export type SpaceUpdateWithoutInvLocationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -14097,11 +14845,13 @@ export type SpaceUncheckedUpdateWithoutInvLocationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -14226,11 +14976,13 @@ export type SpaceCreateWithoutInvMovementsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -14355,11 +15107,13 @@ export type SpaceUncheckedCreateWithoutInvMovementsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -14500,11 +15254,13 @@ export type SpaceUpdateWithoutInvMovementsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -14629,11 +15385,13 @@ export type SpaceUncheckedUpdateWithoutInvMovementsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -14758,11 +15516,13 @@ export type SpaceCreateWithoutInvStockLevelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -14887,11 +15647,13 @@ export type SpaceUncheckedCreateWithoutInvStockLevelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -15032,11 +15794,13 @@ export type SpaceUpdateWithoutInvStockLevelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -15161,11 +15925,13 @@ export type SpaceUncheckedUpdateWithoutInvStockLevelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -15290,11 +16056,13 @@ export type SpaceCreateWithoutInvImportHistoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -15419,11 +16187,13 @@ export type SpaceUncheckedCreateWithoutInvImportHistoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -15564,11 +16334,13 @@ export type SpaceUpdateWithoutInvImportHistoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -15693,11 +16465,13 @@ export type SpaceUncheckedUpdateWithoutInvImportHistoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -15822,11 +16596,13 @@ export type SpaceCreateWithoutInvReconciliationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -15951,11 +16727,13 @@ export type SpaceUncheckedCreateWithoutInvReconciliationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -16096,11 +16874,13 @@ export type SpaceUpdateWithoutInvReconciliationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -16225,11 +17005,13 @@ export type SpaceUncheckedUpdateWithoutInvReconciliationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -16354,11 +17136,13 @@ export type SpaceCreateWithoutInvLocationMappingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -16483,11 +17267,13 @@ export type SpaceUncheckedCreateWithoutInvLocationMappingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -16628,11 +17414,13 @@ export type SpaceUpdateWithoutInvLocationMappingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -16757,11 +17545,13 @@ export type SpaceUncheckedUpdateWithoutInvLocationMappingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -16886,11 +17676,13 @@ export type SpaceCreateWithoutInvReconExcludedCodesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -17015,11 +17807,13 @@ export type SpaceUncheckedCreateWithoutInvReconExcludedCodesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -17160,11 +17954,13 @@ export type SpaceUpdateWithoutInvReconExcludedCodesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -17289,11 +18085,13 @@ export type SpaceUncheckedUpdateWithoutInvReconExcludedCodesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -17418,11 +18216,13 @@ export type SpaceCreateWithoutInvSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -17547,11 +18347,13 @@ export type SpaceUncheckedCreateWithoutInvSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -17692,11 +18494,13 @@ export type SpaceUpdateWithoutInvSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -17821,11 +18625,13 @@ export type SpaceUncheckedUpdateWithoutInvSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -17950,11 +18756,13 @@ export type SpaceCreateWithoutDelShippingMethodsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -18079,11 +18887,13 @@ export type SpaceUncheckedCreateWithoutDelShippingMethodsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -18224,11 +19034,13 @@ export type SpaceUpdateWithoutDelShippingMethodsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -18353,11 +19165,13 @@ export type SpaceUncheckedUpdateWithoutDelShippingMethodsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -18482,11 +19296,13 @@ export type SpaceCreateWithoutDelShippingMethodLabelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -18611,11 +19427,13 @@ export type SpaceUncheckedCreateWithoutDelShippingMethodLabelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -18756,11 +19574,13 @@ export type SpaceUpdateWithoutDelShippingMethodLabelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -18885,11 +19705,13 @@ export type SpaceUncheckedUpdateWithoutDelShippingMethodLabelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -19014,11 +19836,13 @@ export type SpaceCreateWithoutDelBatchesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -19143,11 +19967,13 @@ export type SpaceUncheckedCreateWithoutDelBatchesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -19288,11 +20114,13 @@ export type SpaceUpdateWithoutDelBatchesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -19417,11 +20245,13 @@ export type SpaceUncheckedUpdateWithoutDelBatchesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -19546,11 +20376,13 @@ export type SpaceCreateWithoutDelOrdersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -19675,11 +20507,13 @@ export type SpaceUncheckedCreateWithoutDelOrdersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -19820,11 +20654,13 @@ export type SpaceUpdateWithoutDelOrdersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -19949,11 +20785,13 @@ export type SpaceUncheckedUpdateWithoutDelOrdersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -20078,11 +20916,13 @@ export type SpaceCreateWithoutChannelProductAliasesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -20207,11 +21047,13 @@ export type SpaceUncheckedCreateWithoutChannelProductAliasesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -20352,11 +21194,13 @@ export type SpaceUpdateWithoutChannelProductAliasesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -20481,11 +21325,13 @@ export type SpaceUncheckedUpdateWithoutChannelProductAliasesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -20610,11 +21456,13 @@ export type SpaceCreateWithoutDelColumnMappingPresetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -20739,11 +21587,13 @@ export type SpaceUncheckedCreateWithoutDelColumnMappingPresetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -20884,11 +21734,13 @@ export type SpaceUpdateWithoutDelColumnMappingPresetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -21013,11 +21865,13 @@ export type SpaceUncheckedUpdateWithoutDelColumnMappingPresetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -21142,11 +21996,13 @@ export type SpaceCreateWithoutDelIntegrationHistoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -21271,11 +22127,13 @@ export type SpaceUncheckedCreateWithoutDelIntegrationHistoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -21416,11 +22274,13 @@ export type SpaceUpdateWithoutDelIntegrationHistoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -21545,11 +22405,13 @@ export type SpaceUncheckedUpdateWithoutDelIntegrationHistoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -21674,11 +22536,13 @@ export type SpaceCreateWithoutBrandsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -21803,11 +22667,13 @@ export type SpaceUncheckedCreateWithoutBrandsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -21948,11 +22814,13 @@ export type SpaceUpdateWithoutBrandsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -22077,11 +22945,13 @@ export type SpaceUncheckedUpdateWithoutBrandsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -22206,11 +23076,13 @@ export type SpaceCreateWithoutChannelTypeDefsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -22335,11 +23207,13 @@ export type SpaceUncheckedCreateWithoutChannelTypeDefsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -22480,11 +23354,13 @@ export type SpaceUpdateWithoutChannelTypeDefsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -22609,11 +23485,13 @@ export type SpaceUncheckedUpdateWithoutChannelTypeDefsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -22738,11 +23616,13 @@ export type SpaceCreateWithoutChannelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -22867,11 +23747,13 @@ export type SpaceUncheckedCreateWithoutChannelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -23012,11 +23894,13 @@ export type SpaceUpdateWithoutChannelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -23141,11 +24025,13 @@ export type SpaceUncheckedUpdateWithoutChannelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -23270,11 +24156,13 @@ export type SpaceCreateWithoutProductionRunsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -23399,11 +24287,13 @@ export type SpaceUncheckedCreateWithoutProductionRunsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -23544,11 +24434,13 @@ export type SpaceUpdateWithoutProductionRunsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -23673,11 +24565,13 @@ export type SpaceUncheckedUpdateWithoutProductionRunsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -23802,11 +24696,13 @@ export type SpaceCreateWithoutPricingScenariosInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -23931,11 +24827,13 @@ export type SpaceUncheckedCreateWithoutPricingScenariosInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -24076,11 +24974,13 @@ export type SpaceUpdateWithoutPricingScenariosInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -24205,11 +25105,13 @@ export type SpaceUncheckedUpdateWithoutPricingScenariosInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -24334,11 +25236,13 @@ export type SpaceCreateWithoutProductPricingSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -24463,11 +25367,13 @@ export type SpaceUncheckedCreateWithoutProductPricingSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -24608,11 +25514,13 @@ export type SpaceUpdateWithoutProductPricingSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -24737,11 +25645,13 @@ export type SpaceUncheckedUpdateWithoutProductPricingSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -24866,11 +25776,13 @@ export type SpaceCreateWithoutOptionCodeAliasesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -24995,11 +25907,13 @@ export type SpaceUncheckedCreateWithoutOptionCodeAliasesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -25140,11 +26054,13 @@ export type SpaceUpdateWithoutOptionCodeAliasesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -25269,11 +26185,13 @@ export type SpaceUncheckedUpdateWithoutOptionCodeAliasesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -25398,11 +26316,13 @@ export type SpaceCreateWithoutAtomicWordsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -25527,11 +26447,13 @@ export type SpaceUncheckedCreateWithoutAtomicWordsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -25672,11 +26594,13 @@ export type SpaceUpdateWithoutAtomicWordsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -25801,11 +26725,13 @@ export type SpaceUncheckedUpdateWithoutAtomicWordsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -25930,11 +26856,13 @@ export type SpaceCreateWithoutProductListingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -26059,11 +26987,13 @@ export type SpaceUncheckedCreateWithoutProductListingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -26204,11 +27134,13 @@ export type SpaceUpdateWithoutProductListingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -26333,11 +27265,13 @@ export type SpaceUncheckedUpdateWithoutProductListingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -26462,11 +27396,13 @@ export type SpaceCreateWithoutChannelStockMovementsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -26591,11 +27527,13 @@ export type SpaceUncheckedCreateWithoutChannelStockMovementsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -26736,11 +27674,13 @@ export type SpaceUpdateWithoutChannelStockMovementsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -26865,11 +27805,13 @@ export type SpaceUncheckedUpdateWithoutChannelStockMovementsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -26994,11 +27936,13 @@ export type SpaceCreateWithoutChannelProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -27123,11 +28067,13 @@ export type SpaceUncheckedCreateWithoutChannelProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -27268,11 +28214,13 @@ export type SpaceUpdateWithoutChannelProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -27397,11 +28345,13 @@ export type SpaceUncheckedUpdateWithoutChannelProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -27526,11 +28476,13 @@ export type SpaceCreateWithoutKeywordMastersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -27655,11 +28607,13 @@ export type SpaceUncheckedCreateWithoutKeywordMastersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -27800,11 +28754,13 @@ export type SpaceUpdateWithoutKeywordMastersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -27929,11 +28885,13 @@ export type SpaceUncheckedUpdateWithoutKeywordMastersInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -28058,11 +29016,13 @@ export type SpaceCreateWithoutChannelKeywordRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -28187,11 +29147,13 @@ export type SpaceUncheckedCreateWithoutChannelKeywordRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -28332,11 +29294,13 @@ export type SpaceUpdateWithoutChannelKeywordRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -28461,11 +29425,13 @@ export type SpaceUncheckedUpdateWithoutChannelKeywordRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -28590,11 +29556,13 @@ export type SpaceCreateWithoutKeywordChangeLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -28719,11 +29687,13 @@ export type SpaceUncheckedCreateWithoutKeywordChangeLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -28864,11 +29834,13 @@ export type SpaceUpdateWithoutKeywordChangeLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -28993,11 +29965,13 @@ export type SpaceUncheckedUpdateWithoutKeywordChangeLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -29122,11 +30096,13 @@ export type SpaceCreateWithoutProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -29251,11 +30227,13 @@ export type SpaceUncheckedCreateWithoutProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -29396,11 +30374,13 @@ export type SpaceUpdateWithoutProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -29525,11 +30505,13 @@ export type SpaceUncheckedUpdateWithoutProductsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -29654,11 +30636,13 @@ export type SpaceCreateWithoutPersonasInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -29783,11 +30767,13 @@ export type SpaceUncheckedCreateWithoutPersonasInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -29928,11 +30914,13 @@ export type SpaceUpdateWithoutPersonasInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -30057,11 +31045,13 @@ export type SpaceUncheckedUpdateWithoutPersonasInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -30186,11 +31176,13 @@ export type SpaceCreateWithoutBrandProfilesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -30315,11 +31307,13 @@ export type SpaceUncheckedCreateWithoutBrandProfilesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -30460,11 +31454,13 @@ export type SpaceUpdateWithoutBrandProfilesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -30589,11 +31585,13 @@ export type SpaceUncheckedUpdateWithoutBrandProfilesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -30718,11 +31716,13 @@ export type SpaceCreateWithoutSalesContentOnboardingInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -30847,11 +31847,13 @@ export type SpaceUncheckedCreateWithoutSalesContentOnboardingInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -30992,11 +31994,13 @@ export type SpaceUpdateWithoutSalesContentOnboardingInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -31121,11 +32125,13 @@ export type SpaceUncheckedUpdateWithoutSalesContentOnboardingInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -31250,11 +32256,13 @@ export type SpaceCreateWithoutScOnboardingResourcesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -31379,11 +32387,13 @@ export type SpaceUncheckedCreateWithoutScOnboardingResourcesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -31524,11 +32534,13 @@ export type SpaceUpdateWithoutScOnboardingResourcesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -31653,11 +32665,13 @@ export type SpaceUncheckedUpdateWithoutScOnboardingResourcesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -31782,11 +32796,13 @@ export type SpaceCreateWithoutAiSettingInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -31911,11 +32927,13 @@ export type SpaceUncheckedCreateWithoutAiSettingInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -32056,11 +33074,13 @@ export type SpaceUpdateWithoutAiSettingInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -32185,11 +33205,13 @@ export type SpaceUncheckedUpdateWithoutAiSettingInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -32314,11 +33336,13 @@ export type SpaceCreateWithoutWorkspaceAiCreditsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -32443,11 +33467,13 @@ export type SpaceUncheckedCreateWithoutWorkspaceAiCreditsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -32588,11 +33614,13 @@ export type SpaceUpdateWithoutWorkspaceAiCreditsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -32717,11 +33745,13 @@ export type SpaceUncheckedUpdateWithoutWorkspaceAiCreditsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -32846,11 +33876,13 @@ export type SpaceCreateWithoutImageGenerationLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -32975,11 +34007,13 @@ export type SpaceUncheckedCreateWithoutImageGenerationLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -33120,11 +34154,13 @@ export type SpaceUpdateWithoutImageGenerationLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -33249,11 +34285,13 @@ export type SpaceUncheckedUpdateWithoutImageGenerationLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -33378,11 +34416,13 @@ export type SpaceCreateWithoutTextGenerationLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -33507,11 +34547,13 @@ export type SpaceUncheckedCreateWithoutTextGenerationLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -33652,11 +34694,13 @@ export type SpaceUpdateWithoutTextGenerationLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -33781,11 +34825,13 @@ export type SpaceUncheckedUpdateWithoutTextGenerationLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -33910,11 +34956,13 @@ export type SpaceCreateWithoutTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -34039,11 +35087,13 @@ export type SpaceUncheckedCreateWithoutTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -34184,11 +35234,13 @@ export type SpaceUpdateWithoutTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -34313,11 +35365,13 @@ export type SpaceUncheckedUpdateWithoutTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -34442,11 +35496,13 @@ export type SpaceCreateWithoutSalesContentChannelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -34571,11 +35627,13 @@ export type SpaceUncheckedCreateWithoutSalesContentChannelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -34716,11 +35774,13 @@ export type SpaceUpdateWithoutSalesContentChannelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -34845,11 +35905,13 @@ export type SpaceUncheckedUpdateWithoutSalesContentChannelsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -34974,11 +36036,13 @@ export type SpaceCreateWithoutContentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -35103,11 +36167,13 @@ export type SpaceUncheckedCreateWithoutContentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -35248,11 +36314,13 @@ export type SpaceUpdateWithoutContentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -35377,11 +36445,13 @@ export type SpaceUncheckedUpdateWithoutContentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -35506,11 +36576,13 @@ export type SpaceCreateWithoutContentDeploymentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -35635,11 +36707,13 @@ export type SpaceUncheckedCreateWithoutContentDeploymentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -35780,11 +36854,13 @@ export type SpaceUpdateWithoutContentDeploymentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -35909,11 +36985,13 @@ export type SpaceUncheckedUpdateWithoutContentDeploymentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -36038,11 +37116,13 @@ export type SpaceCreateWithoutContentClickEventsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -36167,11 +37247,13 @@ export type SpaceUncheckedCreateWithoutContentClickEventsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -36312,11 +37394,13 @@ export type SpaceUpdateWithoutContentClickEventsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -36441,11 +37525,13 @@ export type SpaceUncheckedUpdateWithoutContentClickEventsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -36570,11 +37656,13 @@ export type SpaceCreateWithoutChannelCredentialsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -36699,11 +37787,13 @@ export type SpaceUncheckedCreateWithoutChannelCredentialsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -36844,11 +37934,13 @@ export type SpaceUpdateWithoutChannelCredentialsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -36973,11 +38065,13 @@ export type SpaceUncheckedUpdateWithoutChannelCredentialsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -37102,11 +38196,13 @@ export type SpaceCreateWithoutDeploymentMetricsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -37231,11 +38327,13 @@ export type SpaceUncheckedCreateWithoutDeploymentMetricsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -37376,11 +38474,13 @@ export type SpaceUpdateWithoutDeploymentMetricsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -37505,11 +38605,13 @@ export type SpaceUncheckedUpdateWithoutDeploymentMetricsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -37634,11 +38736,13 @@ export type SpaceCreateWithoutSalesContentJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -37763,11 +38867,13 @@ export type SpaceUncheckedCreateWithoutSalesContentJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -37908,11 +39014,13 @@ export type SpaceUpdateWithoutSalesContentJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -38037,11 +39145,13 @@ export type SpaceUncheckedUpdateWithoutSalesContentJobsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -38166,11 +39276,13 @@ export type SpaceCreateWithoutContentVersionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -38295,11 +39407,13 @@ export type SpaceUncheckedCreateWithoutContentVersionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -38440,11 +39554,13 @@ export type SpaceUpdateWithoutContentVersionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -38569,11 +39685,13 @@ export type SpaceUncheckedUpdateWithoutContentVersionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -38698,11 +39816,13 @@ export type SpaceCreateWithoutContentAssetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -38827,11 +39947,13 @@ export type SpaceUncheckedCreateWithoutContentAssetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -38972,11 +40094,13 @@ export type SpaceUpdateWithoutContentAssetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -39101,11 +40225,13 @@ export type SpaceUncheckedUpdateWithoutContentAssetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -39230,11 +40356,13 @@ export type SpaceCreateWithoutIdeationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -39359,11 +40487,13 @@ export type SpaceUncheckedCreateWithoutIdeationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -39504,11 +40634,13 @@ export type SpaceUpdateWithoutIdeationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -39633,11 +40765,13 @@ export type SpaceUncheckedUpdateWithoutIdeationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -39762,11 +40896,13 @@ export type SpaceCreateWithoutImprovementRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -39891,11 +41027,13 @@ export type SpaceUncheckedCreateWithoutImprovementRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -40036,11 +41174,13 @@ export type SpaceUpdateWithoutImprovementRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -40165,11 +41305,13 @@ export type SpaceUncheckedUpdateWithoutImprovementRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -40294,11 +41436,13 @@ export type SpaceCreateWithoutReorderPlansInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -40423,11 +41567,13 @@ export type SpaceUncheckedCreateWithoutReorderPlansInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -40568,11 +41714,13 @@ export type SpaceUpdateWithoutReorderPlansInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -40697,11 +41845,13 @@ export type SpaceUncheckedUpdateWithoutReorderPlansInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -40826,11 +41976,13 @@ export type SpaceCreateWithoutFinAccountsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -40955,11 +42107,13 @@ export type SpaceUncheckedCreateWithoutFinAccountsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -41100,11 +42254,13 @@ export type SpaceUpdateWithoutFinAccountsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -41229,11 +42385,13 @@ export type SpaceUncheckedUpdateWithoutFinAccountsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -41358,11 +42516,13 @@ export type SpaceCreateWithoutFinLiabilitiesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -41487,11 +42647,13 @@ export type SpaceUncheckedCreateWithoutFinLiabilitiesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -41632,11 +42794,13 @@ export type SpaceUpdateWithoutFinLiabilitiesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -41761,11 +42925,13 @@ export type SpaceUncheckedUpdateWithoutFinLiabilitiesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -41890,11 +43056,13 @@ export type SpaceCreateWithoutFinCategoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -42019,11 +43187,13 @@ export type SpaceUncheckedCreateWithoutFinCategoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -42164,11 +43334,13 @@ export type SpaceUpdateWithoutFinCategoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -42293,11 +43465,13 @@ export type SpaceUncheckedUpdateWithoutFinCategoriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -42422,11 +43596,13 @@ export type SpaceCreateWithoutFinClassRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -42551,11 +43727,13 @@ export type SpaceUncheckedCreateWithoutFinClassRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -42696,11 +43874,13 @@ export type SpaceUpdateWithoutFinClassRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -42825,11 +44005,13 @@ export type SpaceUncheckedUpdateWithoutFinClassRulesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -42954,11 +44136,13 @@ export type SpaceCreateWithoutFinMappingPresetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -43083,11 +44267,13 @@ export type SpaceUncheckedCreateWithoutFinMappingPresetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -43228,11 +44414,13 @@ export type SpaceUpdateWithoutFinMappingPresetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -43357,11 +44545,13 @@ export type SpaceUncheckedUpdateWithoutFinMappingPresetsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -43486,11 +44676,13 @@ export type SpaceCreateWithoutFinImportsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -43615,11 +44807,13 @@ export type SpaceUncheckedCreateWithoutFinImportsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -43760,11 +44954,13 @@ export type SpaceUpdateWithoutFinImportsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -43889,11 +45085,13 @@ export type SpaceUncheckedUpdateWithoutFinImportsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -44018,11 +45216,13 @@ export type SpaceCreateWithoutFinStagedRowsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -44147,11 +45347,13 @@ export type SpaceUncheckedCreateWithoutFinStagedRowsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -44292,11 +45494,13 @@ export type SpaceUpdateWithoutFinStagedRowsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -44421,11 +45625,13 @@ export type SpaceUncheckedUpdateWithoutFinStagedRowsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -44550,11 +45756,13 @@ export type SpaceCreateWithoutFinTransactionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -44679,11 +45887,13 @@ export type SpaceUncheckedCreateWithoutFinTransactionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -44824,11 +46034,13 @@ export type SpaceUpdateWithoutFinTransactionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -44953,11 +46165,13 @@ export type SpaceUncheckedUpdateWithoutFinTransactionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -45082,11 +46296,13 @@ export type SpaceCreateWithoutFinBalanceSnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -45211,11 +46427,13 @@ export type SpaceUncheckedCreateWithoutFinBalanceSnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -45356,11 +46574,13 @@ export type SpaceUpdateWithoutFinBalanceSnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -45485,11 +46705,13 @@ export type SpaceUncheckedUpdateWithoutFinBalanceSnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -45614,11 +46836,13 @@ export type SpaceCreateWithoutFinLiabilitySnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -45743,11 +46967,13 @@ export type SpaceUncheckedCreateWithoutFinLiabilitySnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -45888,11 +47114,13 @@ export type SpaceUpdateWithoutFinLiabilitySnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -46017,11 +47245,13 @@ export type SpaceUncheckedUpdateWithoutFinLiabilitySnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -46146,11 +47376,13 @@ export type SpaceCreateWithoutHiringStoresInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -46275,11 +47507,13 @@ export type SpaceUncheckedCreateWithoutHiringStoresInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -46420,11 +47654,13 @@ export type SpaceUpdateWithoutHiringStoresInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -46549,11 +47785,13 @@ export type SpaceUncheckedUpdateWithoutHiringStoresInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -46678,11 +47916,13 @@ export type SpaceCreateWithoutHiringPositionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -46807,11 +48047,13 @@ export type SpaceUncheckedCreateWithoutHiringPositionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -46952,11 +48194,13 @@ export type SpaceUpdateWithoutHiringPositionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -47081,11 +48325,13 @@ export type SpaceUncheckedUpdateWithoutHiringPositionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -47210,11 +48456,13 @@ export type SpaceCreateWithoutHiringPostingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -47339,11 +48587,13 @@ export type SpaceUncheckedCreateWithoutHiringPostingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -47484,11 +48734,13 @@ export type SpaceUpdateWithoutHiringPostingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -47613,11 +48865,13 @@ export type SpaceUncheckedUpdateWithoutHiringPostingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -47742,11 +48996,13 @@ export type SpaceCreateWithoutHiringPostingPositionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -47871,11 +49127,13 @@ export type SpaceUncheckedCreateWithoutHiringPostingPositionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -48016,11 +49274,13 @@ export type SpaceUpdateWithoutHiringPostingPositionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -48145,11 +49405,13 @@ export type SpaceUncheckedUpdateWithoutHiringPostingPositionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -48274,11 +49536,13 @@ export type SpaceCreateWithoutHiringContentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -48403,11 +49667,13 @@ export type SpaceUncheckedCreateWithoutHiringContentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -48548,11 +49814,13 @@ export type SpaceUpdateWithoutHiringContentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -48677,11 +49945,13 @@ export type SpaceUncheckedUpdateWithoutHiringContentsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -48806,11 +50076,13 @@ export type SpaceCreateWithoutHiringDetailTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -48935,11 +50207,13 @@ export type SpaceUncheckedCreateWithoutHiringDetailTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -49080,11 +50354,13 @@ export type SpaceUpdateWithoutHiringDetailTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -49209,11 +50485,13 @@ export type SpaceUncheckedUpdateWithoutHiringDetailTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -49338,11 +50616,13 @@ export type SpaceCreateWithoutHiringApplicationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -49467,11 +50747,13 @@ export type SpaceUncheckedCreateWithoutHiringApplicationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -49612,11 +50894,13 @@ export type SpaceUpdateWithoutHiringApplicationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -49741,11 +51025,13 @@ export type SpaceUncheckedUpdateWithoutHiringApplicationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -49870,11 +51156,13 @@ export type SpaceCreateWithoutHiringUploadSessionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -49999,11 +51287,13 @@ export type SpaceUncheckedCreateWithoutHiringUploadSessionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -50144,11 +51434,13 @@ export type SpaceUpdateWithoutHiringUploadSessionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -50273,11 +51565,13 @@ export type SpaceUncheckedUpdateWithoutHiringUploadSessionsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -50402,11 +51696,13 @@ export type SpaceCreateWithoutHiringMigrationRecordsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -50531,11 +51827,13 @@ export type SpaceUncheckedCreateWithoutHiringMigrationRecordsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -50676,11 +51974,13 @@ export type SpaceUpdateWithoutHiringMigrationRecordsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -50805,11 +52105,13 @@ export type SpaceUncheckedUpdateWithoutHiringMigrationRecordsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -50934,11 +52236,13 @@ export type SpaceCreateWithoutHiringBlacklistsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -51063,11 +52367,13 @@ export type SpaceUncheckedCreateWithoutHiringBlacklistsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -51208,11 +52514,13 @@ export type SpaceUpdateWithoutHiringBlacklistsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -51337,11 +52645,13 @@ export type SpaceUncheckedUpdateWithoutHiringBlacklistsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -51466,11 +52776,13 @@ export type SpaceCreateWithoutHiringMessageTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -51595,11 +52907,13 @@ export type SpaceUncheckedCreateWithoutHiringMessageTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -51740,11 +53054,13 @@ export type SpaceUpdateWithoutHiringMessageTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -51869,11 +53185,13 @@ export type SpaceUncheckedUpdateWithoutHiringMessageTemplatesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -51998,11 +53316,13 @@ export type SpaceCreateWithoutHiringMessageSeedInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateCreateNestedManyWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -52127,11 +53447,13 @@ export type SpaceUncheckedCreateWithoutHiringMessageSeedInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedCreateNestedManyWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -52272,11 +53594,13 @@ export type SpaceUpdateWithoutHiringMessageSeedInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateUpdateManyWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -52401,11 +53725,13 @@ export type SpaceUncheckedUpdateWithoutHiringMessageSeedInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedUpdateManyWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -52531,11 +53857,13 @@ export type SpaceCreateWithoutDeckAccessPoliciesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -52660,11 +53988,13 @@ export type SpaceUncheckedCreateWithoutDeckAccessPoliciesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -52805,11 +54135,13 @@ export type SpaceUpdateWithoutDeckAccessPoliciesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -52934,11 +54266,13 @@ export type SpaceUncheckedUpdateWithoutDeckAccessPoliciesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -53063,11 +54397,13 @@ export type SpaceCreateWithoutSubscriptionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
   billingCharges?: Prisma.BillingChargeCreateNestedManyWithoutSpaceInput
@@ -53192,11 +54528,13 @@ export type SpaceUncheckedCreateWithoutSubscriptionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
   billingCharges?: Prisma.BillingChargeUncheckedCreateNestedManyWithoutSpaceInput
@@ -53337,11 +54675,13 @@ export type SpaceUpdateWithoutSubscriptionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
   billingCharges?: Prisma.BillingChargeUpdateManyWithoutSpaceNestedInput
@@ -53466,11 +54806,13 @@ export type SpaceUncheckedUpdateWithoutSubscriptionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
   billingCharges?: Prisma.BillingChargeUncheckedUpdateManyWithoutSpaceNestedInput
@@ -53595,11 +54937,13 @@ export type SpaceCreateWithoutBillingMethodsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingCharges?: Prisma.BillingChargeCreateNestedManyWithoutSpaceInput
@@ -53724,11 +55068,13 @@ export type SpaceUncheckedCreateWithoutBillingMethodsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingCharges?: Prisma.BillingChargeUncheckedCreateNestedManyWithoutSpaceInput
@@ -53869,11 +55215,13 @@ export type SpaceUpdateWithoutBillingMethodsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingCharges?: Prisma.BillingChargeUpdateManyWithoutSpaceNestedInput
@@ -53998,11 +55346,13 @@ export type SpaceUncheckedUpdateWithoutBillingMethodsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingCharges?: Prisma.BillingChargeUncheckedUpdateManyWithoutSpaceNestedInput
@@ -54127,11 +55477,13 @@ export type SpaceCreateWithoutBillingChargesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -54256,11 +55608,13 @@ export type SpaceUncheckedCreateWithoutBillingChargesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -54401,11 +55755,13 @@ export type SpaceUpdateWithoutBillingChargesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -54530,11 +55886,13 @@ export type SpaceUncheckedUpdateWithoutBillingChargesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -54659,11 +56017,13 @@ export type SpaceCreateWithoutWorkerTokensInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
   billingCharges?: Prisma.BillingChargeCreateNestedManyWithoutSpaceInput
@@ -54788,11 +56148,13 @@ export type SpaceUncheckedCreateWithoutWorkerTokensInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
   billingCharges?: Prisma.BillingChargeUncheckedCreateNestedManyWithoutSpaceInput
@@ -54933,11 +56295,13 @@ export type SpaceUpdateWithoutWorkerTokensInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
   billingCharges?: Prisma.BillingChargeUpdateManyWithoutSpaceNestedInput
@@ -55062,11 +56426,13 @@ export type SpaceUncheckedUpdateWithoutWorkerTokensInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
   billingCharges?: Prisma.BillingChargeUncheckedUpdateManyWithoutSpaceNestedInput
@@ -55191,10 +56557,12 @@ export type SpaceCreateWithoutAgentTurnsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -55320,10 +56688,12 @@ export type SpaceUncheckedCreateWithoutAgentTurnsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -55465,10 +56835,12 @@ export type SpaceUpdateWithoutAgentTurnsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -55594,10 +56966,552 @@ export type SpaceUncheckedUpdateWithoutAgentTurnsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUncheckedUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceCreateWithoutAgentJobsInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
+  companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
+  agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceUncheckedCreateWithoutAgentJobsInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationUncheckedCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchUncheckedCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderUncheckedCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingUncheckedCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductUncheckedCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventUncheckedCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaUncheckedCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationUncheckedCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentUncheckedCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetUncheckedCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceUncheckedCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaUncheckedCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionUncheckedCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryUncheckedCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleUncheckedCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportUncheckedCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionUncheckedCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentUncheckedCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
+  companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
+  agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeUncheckedCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceCreateOrConnectWithoutAgentJobsInput = {
+  where: Prisma.SpaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutAgentJobsInput, Prisma.SpaceUncheckedCreateWithoutAgentJobsInput>
+}
+
+export type SpaceUpsertWithoutAgentJobsInput = {
+  update: Prisma.XOR<Prisma.SpaceUpdateWithoutAgentJobsInput, Prisma.SpaceUncheckedUpdateWithoutAgentJobsInput>
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutAgentJobsInput, Prisma.SpaceUncheckedCreateWithoutAgentJobsInput>
+  where?: Prisma.SpaceWhereInput
+}
+
+export type SpaceUpdateToOneWithWhereWithoutAgentJobsInput = {
+  where?: Prisma.SpaceWhereInput
+  data: Prisma.XOR<Prisma.SpaceUpdateWithoutAgentJobsInput, Prisma.SpaceUncheckedUpdateWithoutAgentJobsInput>
+}
+
+export type SpaceUpdateWithoutAgentJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
+  companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
+  agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceUncheckedUpdateWithoutAgentJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUncheckedUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUncheckedUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUncheckedUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUncheckedUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUncheckedUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUncheckedUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUncheckedUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUncheckedUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUncheckedUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUncheckedUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUncheckedUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUncheckedUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUncheckedUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUncheckedUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUncheckedUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
+  companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
+  agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -55722,11 +57636,13 @@ export type SpaceCreateWithoutKeywordRankSnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -55851,11 +57767,13 @@ export type SpaceUncheckedCreateWithoutKeywordRankSnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -55996,11 +57914,13 @@ export type SpaceUpdateWithoutKeywordRankSnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -56125,11 +58045,13 @@ export type SpaceUncheckedUpdateWithoutKeywordRankSnapshotsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -56254,11 +58176,13 @@ export type SpaceCreateWithoutScNotionConnectionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -56383,11 +58307,13 @@ export type SpaceUncheckedCreateWithoutScNotionConnectionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -56528,11 +58454,13 @@ export type SpaceUpdateWithoutScNotionConnectionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -56657,11 +58585,13 @@ export type SpaceUncheckedUpdateWithoutScNotionConnectionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -56786,11 +58716,13 @@ export type SpaceCreateWithoutScDriveConnectionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -56915,11 +58847,13 @@ export type SpaceUncheckedCreateWithoutScDriveConnectionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -57060,11 +58994,13 @@ export type SpaceUpdateWithoutScDriveConnectionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -57189,11 +59125,13 @@ export type SpaceUncheckedUpdateWithoutScDriveConnectionInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -57318,11 +59256,13 @@ export type SpaceCreateWithoutScSourcesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -57447,11 +59387,13 @@ export type SpaceUncheckedCreateWithoutScSourcesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -57592,11 +59534,13 @@ export type SpaceUpdateWithoutScSourcesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -57721,11 +59665,13 @@ export type SpaceUncheckedUpdateWithoutScSourcesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -57850,11 +59796,13 @@ export type SpaceCreateWithoutScMediaInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -57979,11 +59927,13 @@ export type SpaceUncheckedCreateWithoutScMediaInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -58124,11 +60074,13 @@ export type SpaceUpdateWithoutScMediaInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -58253,11 +60205,13 @@ export type SpaceUncheckedUpdateWithoutScMediaInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -58382,11 +60336,13 @@ export type SpaceCreateWithoutScPublishRequestsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -58511,11 +60467,13 @@ export type SpaceUncheckedCreateWithoutScPublishRequestsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -58656,11 +60614,13 @@ export type SpaceUpdateWithoutScPublishRequestsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -58785,11 +60745,13 @@ export type SpaceUncheckedUpdateWithoutScPublishRequestsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -58914,11 +60876,13 @@ export type SpaceCreateWithoutScMediaCopiesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -59043,11 +61007,13 @@ export type SpaceUncheckedCreateWithoutScMediaCopiesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -59188,11 +61154,13 @@ export type SpaceUpdateWithoutScMediaCopiesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -59317,11 +61285,13 @@ export type SpaceUncheckedUpdateWithoutScMediaCopiesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -59446,11 +61416,13 @@ export type SpaceCreateWithoutPipelineOperationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -59575,11 +61547,13 @@ export type SpaceUncheckedCreateWithoutPipelineOperationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -59720,11 +61694,13 @@ export type SpaceUpdateWithoutPipelineOperationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -59849,11 +61825,13 @@ export type SpaceUncheckedUpdateWithoutPipelineOperationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -59978,11 +61956,13 @@ export type SpaceCreateWithoutCompanyProfileInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateCreateNestedManyWithoutSpaceInput
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -60107,11 +62087,13 @@ export type SpaceUncheckedCreateWithoutCompanyProfileInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedCreateNestedManyWithoutSpaceInput
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -60252,11 +62234,13 @@ export type SpaceUpdateWithoutCompanyProfileInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateUpdateManyWithoutSpaceNestedInput
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -60381,11 +62365,13 @@ export type SpaceUncheckedUpdateWithoutCompanyProfileInput = {
   hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedUpdateManyWithoutSpaceNestedInput
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -60510,11 +62496,13 @@ export type SpaceCreateWithoutFeedbacksInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -60639,11 +62627,13 @@ export type SpaceUncheckedCreateWithoutFeedbacksInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -60784,11 +62774,13 @@ export type SpaceUpdateWithoutFeedbacksInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -60913,11 +62905,13 @@ export type SpaceUncheckedUpdateWithoutFeedbacksInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -61042,11 +63036,13 @@ export type SpaceCreateWithoutInquiryFormsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -61171,11 +63167,13 @@ export type SpaceUncheckedCreateWithoutInquiryFormsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -61316,11 +63314,13 @@ export type SpaceUpdateWithoutInquiryFormsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -61445,11 +63445,13 @@ export type SpaceUncheckedUpdateWithoutInquiryFormsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -61574,11 +63576,13 @@ export type SpaceCreateWithoutInquirySettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -61703,11 +63707,13 @@ export type SpaceUncheckedCreateWithoutInquirySettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -61848,11 +63854,13 @@ export type SpaceUpdateWithoutInquirySettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -61977,11 +63985,13 @@ export type SpaceUncheckedUpdateWithoutInquirySettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -62106,11 +64116,13 @@ export type SpaceCreateWithoutInquiryBrandSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -62235,11 +64247,13 @@ export type SpaceUncheckedCreateWithoutInquiryBrandSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -62380,11 +64394,13 @@ export type SpaceUpdateWithoutInquiryBrandSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -62509,11 +64525,13 @@ export type SpaceUncheckedUpdateWithoutInquiryBrandSettingsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -62638,11 +64656,13 @@ export type SpaceCreateWithoutInquiryFollowupLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -62767,11 +64787,13 @@ export type SpaceUncheckedCreateWithoutInquiryFollowupLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -62912,11 +64934,13 @@ export type SpaceUpdateWithoutInquiryFollowupLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -63041,11 +65065,13 @@ export type SpaceUncheckedUpdateWithoutInquiryFollowupLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -63170,11 +65196,13 @@ export type SpaceCreateWithoutInquiryChatDailyStatsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -63299,11 +65327,13 @@ export type SpaceUncheckedCreateWithoutInquiryChatDailyStatsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -63444,11 +65474,13 @@ export type SpaceUpdateWithoutInquiryChatDailyStatsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -63573,11 +65605,13 @@ export type SpaceUncheckedUpdateWithoutInquiryChatDailyStatsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -63702,11 +65736,13 @@ export type SpaceCreateWithoutInquiryMailboxesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -63831,11 +65867,13 @@ export type SpaceUncheckedCreateWithoutInquiryMailboxesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -63976,11 +66014,13 @@ export type SpaceUpdateWithoutInquiryMailboxesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -64105,11 +66145,13 @@ export type SpaceUncheckedUpdateWithoutInquiryMailboxesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -64234,11 +66276,13 @@ export type SpaceCreateWithoutInquiryConversationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -64363,11 +66407,13 @@ export type SpaceUncheckedCreateWithoutInquiryConversationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -64508,11 +66554,13 @@ export type SpaceUpdateWithoutInquiryConversationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -64637,11 +66685,13 @@ export type SpaceUncheckedUpdateWithoutInquiryConversationsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -64766,11 +66816,13 @@ export type SpaceCreateWithoutInquiryKnowledgeItemsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -64895,11 +66947,13 @@ export type SpaceUncheckedCreateWithoutInquiryKnowledgeItemsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -65040,11 +67094,13 @@ export type SpaceUpdateWithoutInquiryKnowledgeItemsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -65169,11 +67225,13 @@ export type SpaceUncheckedUpdateWithoutInquiryKnowledgeItemsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -65298,11 +67356,13 @@ export type SpaceCreateWithoutInquirySlackTombstonesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -65427,11 +67487,13 @@ export type SpaceUncheckedCreateWithoutInquirySlackTombstonesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -65572,11 +67634,13 @@ export type SpaceUpdateWithoutInquirySlackTombstonesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -65701,11 +67765,13 @@ export type SpaceUncheckedUpdateWithoutInquirySlackTombstonesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -65830,11 +67896,13 @@ export type SpaceCreateWithoutTrialNoticeLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -65959,11 +68027,13 @@ export type SpaceUncheckedCreateWithoutTrialNoticeLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -66104,11 +68174,13 @@ export type SpaceUpdateWithoutTrialNoticeLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -66233,11 +68305,13 @@ export type SpaceUncheckedUpdateWithoutTrialNoticeLogsInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -66362,11 +68436,13 @@ export type SpaceCreateWithoutInquiryReplyDeliveriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
@@ -66491,11 +68567,13 @@ export type SpaceUncheckedCreateWithoutInquiryReplyDeliveriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
   companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
   agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
   agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
   subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
   billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
@@ -66636,11 +68714,13 @@ export type SpaceUpdateWithoutInquiryReplyDeliveriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
@@ -66765,11 +68845,13 @@ export type SpaceUncheckedUpdateWithoutInquiryReplyDeliveriesInput = {
   hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
   companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
   agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
   browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
   agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
   agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
   agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
   agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
   subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
   billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
@@ -66882,10 +68964,12 @@ export type SpaceCountOutputType = {
   hiringBlacklists: number
   hiringMessageTemplates: number
   agentPendingActions: number
+  agentPolicyRules: number
   browserWriteJobs: number
   agentLlmUsages: number
   agents: number
   agentTurns: number
+  agentJobs: number
   workerTokens: number
   billingMethods: number
   billingCharges: number
@@ -66992,10 +69076,12 @@ export type SpaceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   hiringBlacklists?: boolean | SpaceCountOutputTypeCountHiringBlacklistsArgs
   hiringMessageTemplates?: boolean | SpaceCountOutputTypeCountHiringMessageTemplatesArgs
   agentPendingActions?: boolean | SpaceCountOutputTypeCountAgentPendingActionsArgs
+  agentPolicyRules?: boolean | SpaceCountOutputTypeCountAgentPolicyRulesArgs
   browserWriteJobs?: boolean | SpaceCountOutputTypeCountBrowserWriteJobsArgs
   agentLlmUsages?: boolean | SpaceCountOutputTypeCountAgentLlmUsagesArgs
   agents?: boolean | SpaceCountOutputTypeCountAgentsArgs
   agentTurns?: boolean | SpaceCountOutputTypeCountAgentTurnsArgs
+  agentJobs?: boolean | SpaceCountOutputTypeCountAgentJobsArgs
   workerTokens?: boolean | SpaceCountOutputTypeCountWorkerTokensArgs
   billingMethods?: boolean | SpaceCountOutputTypeCountBillingMethodsArgs
   billingCharges?: boolean | SpaceCountOutputTypeCountBillingChargesArgs
@@ -67708,6 +69794,13 @@ export type SpaceCountOutputTypeCountAgentPendingActionsArgs<ExtArgs extends run
 /**
  * SpaceCountOutputType without action
  */
+export type SpaceCountOutputTypeCountAgentPolicyRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AgentPolicyRuleWhereInput
+}
+
+/**
+ * SpaceCountOutputType without action
+ */
 export type SpaceCountOutputTypeCountBrowserWriteJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BrowserWriteJobWhereInput
 }
@@ -67731,6 +69824,13 @@ export type SpaceCountOutputTypeCountAgentsArgs<ExtArgs extends runtime.Types.Ex
  */
 export type SpaceCountOutputTypeCountAgentTurnsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AgentTurnWhereInput
+}
+
+/**
+ * SpaceCountOutputType without action
+ */
+export type SpaceCountOutputTypeCountAgentJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AgentJobWhereInput
 }
 
 /**
@@ -67880,11 +69980,13 @@ export type SpaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   hiringMessageSeed?: boolean | Prisma.Space$hiringMessageSeedArgs<ExtArgs>
   companyProfile?: boolean | Prisma.Space$companyProfileArgs<ExtArgs>
   agentPendingActions?: boolean | Prisma.Space$agentPendingActionsArgs<ExtArgs>
+  agentPolicyRules?: boolean | Prisma.Space$agentPolicyRulesArgs<ExtArgs>
   browserWriteJobs?: boolean | Prisma.Space$browserWriteJobsArgs<ExtArgs>
   agentToggle?: boolean | Prisma.Space$agentToggleArgs<ExtArgs>
   agentLlmUsages?: boolean | Prisma.Space$agentLlmUsagesArgs<ExtArgs>
   agents?: boolean | Prisma.Space$agentsArgs<ExtArgs>
   agentTurns?: boolean | Prisma.Space$agentTurnsArgs<ExtArgs>
+  agentJobs?: boolean | Prisma.Space$agentJobsArgs<ExtArgs>
   workerTokens?: boolean | Prisma.Space$workerTokensArgs<ExtArgs>
   subscription?: boolean | Prisma.Space$subscriptionArgs<ExtArgs>
   billingMethods?: boolean | Prisma.Space$billingMethodsArgs<ExtArgs>
@@ -68035,11 +70137,13 @@ export type SpaceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   hiringMessageSeed?: boolean | Prisma.Space$hiringMessageSeedArgs<ExtArgs>
   companyProfile?: boolean | Prisma.Space$companyProfileArgs<ExtArgs>
   agentPendingActions?: boolean | Prisma.Space$agentPendingActionsArgs<ExtArgs>
+  agentPolicyRules?: boolean | Prisma.Space$agentPolicyRulesArgs<ExtArgs>
   browserWriteJobs?: boolean | Prisma.Space$browserWriteJobsArgs<ExtArgs>
   agentToggle?: boolean | Prisma.Space$agentToggleArgs<ExtArgs>
   agentLlmUsages?: boolean | Prisma.Space$agentLlmUsagesArgs<ExtArgs>
   agents?: boolean | Prisma.Space$agentsArgs<ExtArgs>
   agentTurns?: boolean | Prisma.Space$agentTurnsArgs<ExtArgs>
+  agentJobs?: boolean | Prisma.Space$agentJobsArgs<ExtArgs>
   workerTokens?: boolean | Prisma.Space$workerTokensArgs<ExtArgs>
   subscription?: boolean | Prisma.Space$subscriptionArgs<ExtArgs>
   billingMethods?: boolean | Prisma.Space$billingMethodsArgs<ExtArgs>
@@ -68163,11 +70267,13 @@ export type $SpacePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     hiringMessageSeed: Prisma.$HiringMessageSeedPayload<ExtArgs> | null
     companyProfile: Prisma.$CompanyProfilePayload<ExtArgs> | null
     agentPendingActions: Prisma.$AgentPendingActionPayload<ExtArgs>[]
+    agentPolicyRules: Prisma.$AgentPolicyRulePayload<ExtArgs>[]
     browserWriteJobs: Prisma.$BrowserWriteJobPayload<ExtArgs>[]
     agentToggle: Prisma.$SpaceAgentSettingPayload<ExtArgs> | null
     agentLlmUsages: Prisma.$AgentLlmUsagePayload<ExtArgs>[]
     agents: Prisma.$SpaceAgentPayload<ExtArgs>[]
     agentTurns: Prisma.$AgentTurnPayload<ExtArgs>[]
+    agentJobs: Prisma.$AgentJobPayload<ExtArgs>[]
     workerTokens: Prisma.$WorkerTokenPayload<ExtArgs>[]
     subscription: Prisma.$SpaceSubscriptionPayload<ExtArgs> | null
     billingMethods: Prisma.$BillingMethodPayload<ExtArgs>[]
@@ -68686,11 +70792,13 @@ export interface Prisma__SpaceClient<T, Null = never, ExtArgs extends runtime.Ty
   hiringMessageSeed<T extends Prisma.Space$hiringMessageSeedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$hiringMessageSeedArgs<ExtArgs>>): Prisma.Prisma__HiringMessageSeedClient<runtime.Types.Result.GetResult<Prisma.$HiringMessageSeedPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   companyProfile<T extends Prisma.Space$companyProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$companyProfileArgs<ExtArgs>>): Prisma.Prisma__CompanyProfileClient<runtime.Types.Result.GetResult<Prisma.$CompanyProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   agentPendingActions<T extends Prisma.Space$agentPendingActionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$agentPendingActionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentPendingActionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  agentPolicyRules<T extends Prisma.Space$agentPolicyRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$agentPolicyRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentPolicyRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   browserWriteJobs<T extends Prisma.Space$browserWriteJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$browserWriteJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BrowserWriteJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   agentToggle<T extends Prisma.Space$agentToggleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$agentToggleArgs<ExtArgs>>): Prisma.Prisma__SpaceAgentSettingClient<runtime.Types.Result.GetResult<Prisma.$SpaceAgentSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   agentLlmUsages<T extends Prisma.Space$agentLlmUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$agentLlmUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentLlmUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   agents<T extends Prisma.Space$agentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$agentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SpaceAgentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   agentTurns<T extends Prisma.Space$agentTurnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$agentTurnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentTurnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  agentJobs<T extends Prisma.Space$agentJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$agentJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workerTokens<T extends Prisma.Space$workerTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$workerTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkerTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   subscription<T extends Prisma.Space$subscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$subscriptionArgs<ExtArgs>>): Prisma.Prisma__SpaceSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$SpaceSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   billingMethods<T extends Prisma.Space$billingMethodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$billingMethodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillingMethodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -71705,6 +73813,30 @@ export type Space$agentPendingActionsArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * Space.agentPolicyRules
+ */
+export type Space$agentPolicyRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgentPolicyRule
+   */
+  select?: Prisma.AgentPolicyRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AgentPolicyRule
+   */
+  omit?: Prisma.AgentPolicyRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AgentPolicyRuleInclude<ExtArgs> | null
+  where?: Prisma.AgentPolicyRuleWhereInput
+  orderBy?: Prisma.AgentPolicyRuleOrderByWithRelationInput | Prisma.AgentPolicyRuleOrderByWithRelationInput[]
+  cursor?: Prisma.AgentPolicyRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AgentPolicyRuleScalarFieldEnum | Prisma.AgentPolicyRuleScalarFieldEnum[]
+}
+
+/**
  * Space.browserWriteJobs
  */
 export type Space$browserWriteJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -71817,6 +73949,30 @@ export type Space$agentTurnsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.AgentTurnScalarFieldEnum | Prisma.AgentTurnScalarFieldEnum[]
+}
+
+/**
+ * Space.agentJobs
+ */
+export type Space$agentJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgentJob
+   */
+  select?: Prisma.AgentJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AgentJob
+   */
+  omit?: Prisma.AgentJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AgentJobInclude<ExtArgs> | null
+  where?: Prisma.AgentJobWhereInput
+  orderBy?: Prisma.AgentJobOrderByWithRelationInput | Prisma.AgentJobOrderByWithRelationInput[]
+  cursor?: Prisma.AgentJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AgentJobScalarFieldEnum | Prisma.AgentJobScalarFieldEnum[]
 }
 
 /**

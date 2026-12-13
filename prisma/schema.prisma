@@ -601,6 +601,7 @@ model Space {
 
   // ─── 에이전트 승인 큐 (Agent) ───
   agentPendingActions AgentPendingAction[]
+  agentPolicyRules    AgentPolicyRule[]
   browserWriteJobs    BrowserWriteJob[]
 
   // ─── 하이브리드 workdeck 에이전트 (M4) ───
@@ -610,6 +611,7 @@ model Space {
   // ─── 에이전트 신원 (AX ①) ───
   agents     SpaceAgent[]
   agentTurns AgentTurn[]
+  agentJobs  AgentJob[]
 
   // ─── 워커 토큰 (Space 범위) ───
   workerTokens WorkerToken[]
@@ -685,6 +687,8 @@ model AgentPendingAction {
   workId               String?
   // 제안에 쓰인 토큰 id (wd run 승인 흐름용). 없으면 null.
   actorTokenId         String?
+  // 제안 시점의 대상 버전(액션이 정의한 문자열). 실행 때 현재 값과 다르면 실행하지 않는다. null 이면 확인하지 않는다.
+  baseVersion          String?
   // 쓰기 권한으로 승인 없이 바로 실행된 액션(autoGate 전이에서만 true). 표시 분기용.
   autoExecuted         Boolean           @default(false)
   // 바로 실행 알림(Slack) 전송 실패 사유. 실행 결과와 무관, 승인 내역에 「실행 알림 실패」로 표시.
@@ -712,6 +716,24 @@ model AgentPendingAction {
   @@index([status, expiresAt])
   @@index([workId])
   @@index([actorTokenId])
+}
+
+// 에이전트 제안·실행에 거는 규칙 기반 정책(금액 상한·광고 변경 금지 시간대·금지어). 서버는 Prisma 소유자 권한으로만 읽고 쓴다.
+// kind 별 params 형태는 src/lib/agent/policy/check.ts 가 검증한다. effect: reject(제안·실행 거부) | require_approval(바로 실행만 막음).
+model AgentPolicyRule {
+  id          String   @id @default(cuid())
+  spaceId     String
+  kind        String // amount_max_krw | ads_quiet_hours | banned_words
+  params      Json
+  effect      String   @default("reject") // reject | require_approval
+  enabled     Boolean  @default(true)
+  createdById String? // 운영자 스크립트 등록자 표시(User FK 아님)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId, enabled])
 }
 
 // 승인 접수와 외부 저장 결과를 분리한다. RUNNING 작업은 자동 재실행하지 않는다.
@@ -805,6 +827,7 @@ model SpaceAgent {
   allowedUserIds  String[] @default([])
 
   turns              AgentTurn[]
+  jobs               AgentJob[]
   turnCredentials    AgentTurnCredential[]
   workerTokens       WorkerToken[]
   defaultForChannels SpaceSlackChannel[]
@@ -855,6 +878,8 @@ model UsageEvent {
   cachedTokens    Int      @default(0)
   costUsd         Decimal? @db.Decimal(12, 6)
   workId          String?
+  // 응답 하나당 하나(`turn:<id>:resp:<i>`) — 재시도·중복 기록 방지. 옛 기록은 null.
+  idempotencyKey  String?  @unique
   createdAt       DateTime @default(now())
 
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
@@ -3156,6 +3181,11 @@ model WorkspaceAiCredit {
   textTokensUsed Int @default(0)
   textTokenQuota Int @default(300000)
 
+  // 에이전트 Job 토큰 원가 크레딧(micro USD). quota null = env AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD.
+  agentCreditQuotaMicroUsd    BigInt?
+  agentCreditUsedMicroUsd     BigInt  @default(0)
+  agentCreditReservedMicroUsd BigInt  @default(0)
+
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
@@ -4935,8 +4965,12 @@ model AgentTurn {
   replyAttempts   Int       @default(0)
   replyLeaseUntil DateTime?
 
+  // 이 턴을 감싼 Job(AGENT_JOBS_ENABLED 인 Space 의 새 메신저 턴만). Job 삭제 시 null.
+  jobId String?
+
   space      Space                @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   agent      SpaceAgent           @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  job        AgentJob?            @relation(fields: [jobId], references: [id], onDelete: SetNull)
   credential AgentTurnCredential?
 
   @@unique([spaceId, channelId, messageTs])
@@ -4944,6 +4978,55 @@ model AgentTurn {
   @@index([agentId, status, createdAt])
   @@index([status, deadlineAt])
   @@index([replyStatus, replyLeaseUntil])
+  @@index([jobId])
+}
+
+// 작업(Job) — 메신저 요청 1건을 감싸는 상위 객체. 1단계는 Job 하나에 턴 하나(2단계에서 하위 세션 여러 개).
+// 상태 전이는 src/lib/agent/jobs/job.ts. 카드(card*)·크레딧(credit*) 칼럼은 후속 Task(6·8)가 채운다.
+model AgentJob {
+  id              String @id @default(cuid())
+  spaceId         String
+  requesterUserId String
+  origin          String @default("slack")
+  channelId       String
+  threadTs        String
+  messageTs       String
+
+  status          String    @default("QUEUED") // QUEUED | RUNNING | DONE | FAILED | CANCELED
+  assignedAgentId String
+  canceledById    String?
+  createdAt       DateTime  @default(now())
+  finishedAt      DateTime?
+
+  // 카드(Task 6)
+  stateVersion        Int       @default(1)
+  cardStatus          String    @default("PENDING")
+  cardTs              String?
+  cardRenderedVersion Int       @default(0)
+  cardApprovalCount   Int       @default(0)
+  cardLeaseId         String?
+  cardLeaseUntil      DateTime?
+  cardAttempts        Int       @default(0)
+  cardDirtyAt         DateTime?
+  cardReconciledAt    DateTime?
+
+  // 크레딧(Task 8)
+  creditYearMonth        String?
+  creditReservedMicroUsd BigInt    @default(0)
+  creditUsedMicroUsd     BigInt    @default(0)
+  creditCall             Json?
+  creditSettledAt        DateTime?
+
+  space Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  agent SpaceAgent  @relation(fields: [assignedAgentId], references: [id], onDelete: Cascade)
+  turns AgentTurn[]
+
+  @@unique([spaceId, channelId, messageTs])
+  @@index([cardStatus, cardLeaseUntil])
+  @@index([cardDirtyAt])
+  @@index([cardReconciledAt])
+  @@index([status, createdAt])
+  @@index([finishedAt, creditSettledAt])
 }
 
 // 작업 1건 전용 자격. 승인 대기 제안의 actorTokenId='turn:<id>' 재확인에 쓰이므로
@@ -5910,4 +5993,34 @@ model ResendWebhookEvent {
 
   @@index([emailId])
   @@index([createdAt])
+}
+
+// 에이전트 크레딧 원장(Job 단위 예약 → 확정). 행은 멱등 키로 한 번만 쓰이고, 칸(WorkspaceAiCredit) 갱신과 같은 트랜잭션이다.
+// Job 정리 뒤에도 남도록 FK 를 두지 않는다.
+model AgentCreditEntry {
+  id             String   @id @default(cuid())
+  spaceId        String
+  jobId          String
+  turnId         String?
+  kind           String // RESERVE | TOPUP | COMMIT | ESTIMATE | RELEASE
+  yearMonth      String
+  amountMicroUsd BigInt
+  inputTokens    Int      @default(0)
+  outputTokens   Int      @default(0)
+  model          String?
+  priced         Boolean  @default(true)
+  late           Boolean  @default(false)
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+
+  @@index([jobId])
+  @@index([spaceId, createdAt])
+}
+
+// 모델별 토큰 원가표(백만 토큰당 micro USD). 행은 운영자가 넣는다(미결정 4) — 없으면 priced=false 로 토큰만 기록한다.
+model AgentModelPrice {
+  model                 String   @id
+  inputMicroUsdPerMTok  BigInt
+  outputMicroUsdPerMTok BigInt
+  updatedAt             DateTime @updatedAt
 }

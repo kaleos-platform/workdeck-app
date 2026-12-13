@@ -33,6 +33,9 @@ export type WorkspaceAiCreditAvgAggregateOutputType = {
   textQuota: number | null
   textTokensUsed: number | null
   textTokenQuota: number | null
+  agentCreditQuotaMicroUsd: number | null
+  agentCreditUsedMicroUsd: number | null
+  agentCreditReservedMicroUsd: number | null
 }
 
 export type WorkspaceAiCreditSumAggregateOutputType = {
@@ -42,6 +45,9 @@ export type WorkspaceAiCreditSumAggregateOutputType = {
   textQuota: number | null
   textTokensUsed: number | null
   textTokenQuota: number | null
+  agentCreditQuotaMicroUsd: bigint | null
+  agentCreditUsedMicroUsd: bigint | null
+  agentCreditReservedMicroUsd: bigint | null
 }
 
 export type WorkspaceAiCreditMinAggregateOutputType = {
@@ -54,6 +60,9 @@ export type WorkspaceAiCreditMinAggregateOutputType = {
   textQuota: number | null
   textTokensUsed: number | null
   textTokenQuota: number | null
+  agentCreditQuotaMicroUsd: bigint | null
+  agentCreditUsedMicroUsd: bigint | null
+  agentCreditReservedMicroUsd: bigint | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +77,9 @@ export type WorkspaceAiCreditMaxAggregateOutputType = {
   textQuota: number | null
   textTokensUsed: number | null
   textTokenQuota: number | null
+  agentCreditQuotaMicroUsd: bigint | null
+  agentCreditUsedMicroUsd: bigint | null
+  agentCreditReservedMicroUsd: bigint | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -82,6 +94,9 @@ export type WorkspaceAiCreditCountAggregateOutputType = {
   textQuota: number
   textTokensUsed: number
   textTokenQuota: number
+  agentCreditQuotaMicroUsd: number
+  agentCreditUsedMicroUsd: number
+  agentCreditReservedMicroUsd: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -95,6 +110,9 @@ export type WorkspaceAiCreditAvgAggregateInputType = {
   textQuota?: true
   textTokensUsed?: true
   textTokenQuota?: true
+  agentCreditQuotaMicroUsd?: true
+  agentCreditUsedMicroUsd?: true
+  agentCreditReservedMicroUsd?: true
 }
 
 export type WorkspaceAiCreditSumAggregateInputType = {
@@ -104,6 +122,9 @@ export type WorkspaceAiCreditSumAggregateInputType = {
   textQuota?: true
   textTokensUsed?: true
   textTokenQuota?: true
+  agentCreditQuotaMicroUsd?: true
+  agentCreditUsedMicroUsd?: true
+  agentCreditReservedMicroUsd?: true
 }
 
 export type WorkspaceAiCreditMinAggregateInputType = {
@@ -116,6 +137,9 @@ export type WorkspaceAiCreditMinAggregateInputType = {
   textQuota?: true
   textTokensUsed?: true
   textTokenQuota?: true
+  agentCreditQuotaMicroUsd?: true
+  agentCreditUsedMicroUsd?: true
+  agentCreditReservedMicroUsd?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -130,6 +154,9 @@ export type WorkspaceAiCreditMaxAggregateInputType = {
   textQuota?: true
   textTokensUsed?: true
   textTokenQuota?: true
+  agentCreditQuotaMicroUsd?: true
+  agentCreditUsedMicroUsd?: true
+  agentCreditReservedMicroUsd?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -144,6 +171,9 @@ export type WorkspaceAiCreditCountAggregateInputType = {
   textQuota?: true
   textTokensUsed?: true
   textTokenQuota?: true
+  agentCreditQuotaMicroUsd?: true
+  agentCreditUsedMicroUsd?: true
+  agentCreditReservedMicroUsd?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -245,6 +275,9 @@ export type WorkspaceAiCreditGroupByOutputType = {
   textQuota: number
   textTokensUsed: number
   textTokenQuota: number
+  agentCreditQuotaMicroUsd: bigint | null
+  agentCreditUsedMicroUsd: bigint
+  agentCreditReservedMicroUsd: bigint
   createdAt: Date
   updatedAt: Date
   _count: WorkspaceAiCreditCountAggregateOutputType | null
@@ -282,6 +315,9 @@ export type WorkspaceAiCreditWhereInput = {
   textQuota?: Prisma.IntFilter<"WorkspaceAiCredit"> | number
   textTokensUsed?: Prisma.IntFilter<"WorkspaceAiCredit"> | number
   textTokenQuota?: Prisma.IntFilter<"WorkspaceAiCredit"> | number
+  agentCreditQuotaMicroUsd?: Prisma.BigIntNullableFilter<"WorkspaceAiCredit"> | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntFilter<"WorkspaceAiCredit"> | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntFilter<"WorkspaceAiCredit"> | bigint | number
   createdAt?: Prisma.DateTimeFilter<"WorkspaceAiCredit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WorkspaceAiCredit"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -297,6 +333,9 @@ export type WorkspaceAiCreditOrderByWithRelationInput = {
   textQuota?: Prisma.SortOrder
   textTokensUsed?: Prisma.SortOrder
   textTokenQuota?: Prisma.SortOrder
+  agentCreditQuotaMicroUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  agentCreditUsedMicroUsd?: Prisma.SortOrder
+  agentCreditReservedMicroUsd?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
@@ -316,6 +355,9 @@ export type WorkspaceAiCreditWhereUniqueInput = Prisma.AtLeast<{
   textQuota?: Prisma.IntFilter<"WorkspaceAiCredit"> | number
   textTokensUsed?: Prisma.IntFilter<"WorkspaceAiCredit"> | number
   textTokenQuota?: Prisma.IntFilter<"WorkspaceAiCredit"> | number
+  agentCreditQuotaMicroUsd?: Prisma.BigIntNullableFilter<"WorkspaceAiCredit"> | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntFilter<"WorkspaceAiCredit"> | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntFilter<"WorkspaceAiCredit"> | bigint | number
   createdAt?: Prisma.DateTimeFilter<"WorkspaceAiCredit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WorkspaceAiCredit"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
@@ -331,6 +373,9 @@ export type WorkspaceAiCreditOrderByWithAggregationInput = {
   textQuota?: Prisma.SortOrder
   textTokensUsed?: Prisma.SortOrder
   textTokenQuota?: Prisma.SortOrder
+  agentCreditQuotaMicroUsd?: Prisma.SortOrderInput | Prisma.SortOrder
+  agentCreditUsedMicroUsd?: Prisma.SortOrder
+  agentCreditReservedMicroUsd?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.WorkspaceAiCreditCountOrderByAggregateInput
@@ -353,6 +398,9 @@ export type WorkspaceAiCreditScalarWhereWithAggregatesInput = {
   textQuota?: Prisma.IntWithAggregatesFilter<"WorkspaceAiCredit"> | number
   textTokensUsed?: Prisma.IntWithAggregatesFilter<"WorkspaceAiCredit"> | number
   textTokenQuota?: Prisma.IntWithAggregatesFilter<"WorkspaceAiCredit"> | number
+  agentCreditQuotaMicroUsd?: Prisma.BigIntNullableWithAggregatesFilter<"WorkspaceAiCredit"> | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntWithAggregatesFilter<"WorkspaceAiCredit"> | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntWithAggregatesFilter<"WorkspaceAiCredit"> | bigint | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WorkspaceAiCredit"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"WorkspaceAiCredit"> | Date | string
 }
@@ -366,6 +414,9 @@ export type WorkspaceAiCreditCreateInput = {
   textQuota?: number
   textTokensUsed?: number
   textTokenQuota?: number
+  agentCreditQuotaMicroUsd?: bigint | number | null
+  agentCreditUsedMicroUsd?: bigint | number
+  agentCreditReservedMicroUsd?: bigint | number
   createdAt?: Date | string
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutWorkspaceAiCreditsInput
@@ -381,6 +432,9 @@ export type WorkspaceAiCreditUncheckedCreateInput = {
   textQuota?: number
   textTokensUsed?: number
   textTokenQuota?: number
+  agentCreditQuotaMicroUsd?: bigint | number | null
+  agentCreditUsedMicroUsd?: bigint | number
+  agentCreditReservedMicroUsd?: bigint | number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -394,6 +448,9 @@ export type WorkspaceAiCreditUpdateInput = {
   textQuota?: Prisma.IntFieldUpdateOperationsInput | number
   textTokensUsed?: Prisma.IntFieldUpdateOperationsInput | number
   textTokenQuota?: Prisma.IntFieldUpdateOperationsInput | number
+  agentCreditQuotaMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutWorkspaceAiCreditsNestedInput
@@ -409,6 +466,9 @@ export type WorkspaceAiCreditUncheckedUpdateInput = {
   textQuota?: Prisma.IntFieldUpdateOperationsInput | number
   textTokensUsed?: Prisma.IntFieldUpdateOperationsInput | number
   textTokenQuota?: Prisma.IntFieldUpdateOperationsInput | number
+  agentCreditQuotaMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -423,6 +483,9 @@ export type WorkspaceAiCreditCreateManyInput = {
   textQuota?: number
   textTokensUsed?: number
   textTokenQuota?: number
+  agentCreditQuotaMicroUsd?: bigint | number | null
+  agentCreditUsedMicroUsd?: bigint | number
+  agentCreditReservedMicroUsd?: bigint | number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -436,6 +499,9 @@ export type WorkspaceAiCreditUpdateManyMutationInput = {
   textQuota?: Prisma.IntFieldUpdateOperationsInput | number
   textTokensUsed?: Prisma.IntFieldUpdateOperationsInput | number
   textTokenQuota?: Prisma.IntFieldUpdateOperationsInput | number
+  agentCreditQuotaMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -450,6 +516,9 @@ export type WorkspaceAiCreditUncheckedUpdateManyInput = {
   textQuota?: Prisma.IntFieldUpdateOperationsInput | number
   textTokensUsed?: Prisma.IntFieldUpdateOperationsInput | number
   textTokenQuota?: Prisma.IntFieldUpdateOperationsInput | number
+  agentCreditQuotaMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -479,6 +548,9 @@ export type WorkspaceAiCreditCountOrderByAggregateInput = {
   textQuota?: Prisma.SortOrder
   textTokensUsed?: Prisma.SortOrder
   textTokenQuota?: Prisma.SortOrder
+  agentCreditQuotaMicroUsd?: Prisma.SortOrder
+  agentCreditUsedMicroUsd?: Prisma.SortOrder
+  agentCreditReservedMicroUsd?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -490,6 +562,9 @@ export type WorkspaceAiCreditAvgOrderByAggregateInput = {
   textQuota?: Prisma.SortOrder
   textTokensUsed?: Prisma.SortOrder
   textTokenQuota?: Prisma.SortOrder
+  agentCreditQuotaMicroUsd?: Prisma.SortOrder
+  agentCreditUsedMicroUsd?: Prisma.SortOrder
+  agentCreditReservedMicroUsd?: Prisma.SortOrder
 }
 
 export type WorkspaceAiCreditMaxOrderByAggregateInput = {
@@ -502,6 +577,9 @@ export type WorkspaceAiCreditMaxOrderByAggregateInput = {
   textQuota?: Prisma.SortOrder
   textTokensUsed?: Prisma.SortOrder
   textTokenQuota?: Prisma.SortOrder
+  agentCreditQuotaMicroUsd?: Prisma.SortOrder
+  agentCreditUsedMicroUsd?: Prisma.SortOrder
+  agentCreditReservedMicroUsd?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -516,6 +594,9 @@ export type WorkspaceAiCreditMinOrderByAggregateInput = {
   textQuota?: Prisma.SortOrder
   textTokensUsed?: Prisma.SortOrder
   textTokenQuota?: Prisma.SortOrder
+  agentCreditQuotaMicroUsd?: Prisma.SortOrder
+  agentCreditUsedMicroUsd?: Prisma.SortOrder
+  agentCreditReservedMicroUsd?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -527,6 +608,9 @@ export type WorkspaceAiCreditSumOrderByAggregateInput = {
   textQuota?: Prisma.SortOrder
   textTokensUsed?: Prisma.SortOrder
   textTokenQuota?: Prisma.SortOrder
+  agentCreditQuotaMicroUsd?: Prisma.SortOrder
+  agentCreditUsedMicroUsd?: Prisma.SortOrder
+  agentCreditReservedMicroUsd?: Prisma.SortOrder
 }
 
 export type WorkspaceAiCreditCreateNestedManyWithoutSpaceInput = {
@@ -571,6 +655,22 @@ export type WorkspaceAiCreditUncheckedUpdateManyWithoutSpaceNestedInput = {
   deleteMany?: Prisma.WorkspaceAiCreditScalarWhereInput | Prisma.WorkspaceAiCreditScalarWhereInput[]
 }
 
+export type NullableBigIntFieldUpdateOperationsInput = {
+  set?: bigint | number | null
+  increment?: bigint | number
+  decrement?: bigint | number
+  multiply?: bigint | number
+  divide?: bigint | number
+}
+
+export type BigIntFieldUpdateOperationsInput = {
+  set?: bigint | number
+  increment?: bigint | number
+  decrement?: bigint | number
+  multiply?: bigint | number
+  divide?: bigint | number
+}
+
 export type WorkspaceAiCreditCreateWithoutSpaceInput = {
   id?: string
   yearMonth: string
@@ -580,6 +680,9 @@ export type WorkspaceAiCreditCreateWithoutSpaceInput = {
   textQuota?: number
   textTokensUsed?: number
   textTokenQuota?: number
+  agentCreditQuotaMicroUsd?: bigint | number | null
+  agentCreditUsedMicroUsd?: bigint | number
+  agentCreditReservedMicroUsd?: bigint | number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -593,6 +696,9 @@ export type WorkspaceAiCreditUncheckedCreateWithoutSpaceInput = {
   textQuota?: number
   textTokensUsed?: number
   textTokenQuota?: number
+  agentCreditQuotaMicroUsd?: bigint | number | null
+  agentCreditUsedMicroUsd?: bigint | number
+  agentCreditReservedMicroUsd?: bigint | number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -636,6 +742,9 @@ export type WorkspaceAiCreditScalarWhereInput = {
   textQuota?: Prisma.IntFilter<"WorkspaceAiCredit"> | number
   textTokensUsed?: Prisma.IntFilter<"WorkspaceAiCredit"> | number
   textTokenQuota?: Prisma.IntFilter<"WorkspaceAiCredit"> | number
+  agentCreditQuotaMicroUsd?: Prisma.BigIntNullableFilter<"WorkspaceAiCredit"> | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntFilter<"WorkspaceAiCredit"> | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntFilter<"WorkspaceAiCredit"> | bigint | number
   createdAt?: Prisma.DateTimeFilter<"WorkspaceAiCredit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WorkspaceAiCredit"> | Date | string
 }
@@ -649,6 +758,9 @@ export type WorkspaceAiCreditCreateManySpaceInput = {
   textQuota?: number
   textTokensUsed?: number
   textTokenQuota?: number
+  agentCreditQuotaMicroUsd?: bigint | number | null
+  agentCreditUsedMicroUsd?: bigint | number
+  agentCreditReservedMicroUsd?: bigint | number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -662,6 +774,9 @@ export type WorkspaceAiCreditUpdateWithoutSpaceInput = {
   textQuota?: Prisma.IntFieldUpdateOperationsInput | number
   textTokensUsed?: Prisma.IntFieldUpdateOperationsInput | number
   textTokenQuota?: Prisma.IntFieldUpdateOperationsInput | number
+  agentCreditQuotaMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -675,6 +790,9 @@ export type WorkspaceAiCreditUncheckedUpdateWithoutSpaceInput = {
   textQuota?: Prisma.IntFieldUpdateOperationsInput | number
   textTokensUsed?: Prisma.IntFieldUpdateOperationsInput | number
   textTokenQuota?: Prisma.IntFieldUpdateOperationsInput | number
+  agentCreditQuotaMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -688,6 +806,9 @@ export type WorkspaceAiCreditUncheckedUpdateManyWithoutSpaceInput = {
   textQuota?: Prisma.IntFieldUpdateOperationsInput | number
   textTokensUsed?: Prisma.IntFieldUpdateOperationsInput | number
   textTokenQuota?: Prisma.IntFieldUpdateOperationsInput | number
+  agentCreditQuotaMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  agentCreditUsedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  agentCreditReservedMicroUsd?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -704,6 +825,9 @@ export type WorkspaceAiCreditSelect<ExtArgs extends runtime.Types.Extensions.Int
   textQuota?: boolean
   textTokensUsed?: boolean
   textTokenQuota?: boolean
+  agentCreditQuotaMicroUsd?: boolean
+  agentCreditUsedMicroUsd?: boolean
+  agentCreditReservedMicroUsd?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -719,6 +843,9 @@ export type WorkspaceAiCreditSelectCreateManyAndReturn<ExtArgs extends runtime.T
   textQuota?: boolean
   textTokensUsed?: boolean
   textTokenQuota?: boolean
+  agentCreditQuotaMicroUsd?: boolean
+  agentCreditUsedMicroUsd?: boolean
+  agentCreditReservedMicroUsd?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -734,6 +861,9 @@ export type WorkspaceAiCreditSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   textQuota?: boolean
   textTokensUsed?: boolean
   textTokenQuota?: boolean
+  agentCreditQuotaMicroUsd?: boolean
+  agentCreditUsedMicroUsd?: boolean
+  agentCreditReservedMicroUsd?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -749,11 +879,14 @@ export type WorkspaceAiCreditSelectScalar = {
   textQuota?: boolean
   textTokensUsed?: boolean
   textTokenQuota?: boolean
+  agentCreditQuotaMicroUsd?: boolean
+  agentCreditUsedMicroUsd?: boolean
+  agentCreditReservedMicroUsd?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WorkspaceAiCreditOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "yearMonth" | "imageUsed" | "imageQuota" | "textUsed" | "textQuota" | "textTokensUsed" | "textTokenQuota" | "createdAt" | "updatedAt", ExtArgs["result"]["workspaceAiCredit"]>
+export type WorkspaceAiCreditOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "yearMonth" | "imageUsed" | "imageQuota" | "textUsed" | "textQuota" | "textTokensUsed" | "textTokenQuota" | "agentCreditQuotaMicroUsd" | "agentCreditUsedMicroUsd" | "agentCreditReservedMicroUsd" | "createdAt" | "updatedAt", ExtArgs["result"]["workspaceAiCredit"]>
 export type WorkspaceAiCreditInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
 }
@@ -779,6 +912,9 @@ export type $WorkspaceAiCreditPayload<ExtArgs extends runtime.Types.Extensions.I
     textQuota: number
     textTokensUsed: number
     textTokenQuota: number
+    agentCreditQuotaMicroUsd: bigint | null
+    agentCreditUsedMicroUsd: bigint
+    agentCreditReservedMicroUsd: bigint
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["workspaceAiCredit"]>
@@ -1214,6 +1350,9 @@ export interface WorkspaceAiCreditFieldRefs {
   readonly textQuota: Prisma.FieldRef<"WorkspaceAiCredit", 'Int'>
   readonly textTokensUsed: Prisma.FieldRef<"WorkspaceAiCredit", 'Int'>
   readonly textTokenQuota: Prisma.FieldRef<"WorkspaceAiCredit", 'Int'>
+  readonly agentCreditQuotaMicroUsd: Prisma.FieldRef<"WorkspaceAiCredit", 'BigInt'>
+  readonly agentCreditUsedMicroUsd: Prisma.FieldRef<"WorkspaceAiCredit", 'BigInt'>
+  readonly agentCreditReservedMicroUsd: Prisma.FieldRef<"WorkspaceAiCredit", 'BigInt'>
   readonly createdAt: Prisma.FieldRef<"WorkspaceAiCredit", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"WorkspaceAiCredit", 'DateTime'>
 }

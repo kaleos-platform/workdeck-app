@@ -4,6 +4,9 @@ import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { createPendingAction } from '../create'
 
+jest.mock('@/lib/agent/policy/check', () => ({
+  checkPolicy: jest.fn(async () => ({ verdict: 'pass' })),
+}))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn(), create: jest.fn(), updateMany: jest.fn() },

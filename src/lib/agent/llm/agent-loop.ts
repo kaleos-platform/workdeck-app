@@ -5,6 +5,7 @@ import type { McpToolContext, ToolDefinition } from '@/lib/agent/tools'
 import { canPostSlack } from '@/lib/agent/identity/principal'
 import { runTool, toolErrorMessage } from '@/lib/agent/tools/run-tool'
 import type { ConversationTurn } from './conversation'
+import { resolveModel } from './model'
 
 /**
  * workdeck 에이전트 LLM 루프 — Anthropic SDK 수동 tool_use 루프.
@@ -19,13 +20,8 @@ import type { ConversationTurn } from './conversation'
  *    (내장 에이전트는 actor=system 이라 승인 큐를 거치지 않는 slack_post가 빠진다 — 노출되는 write는 승인 큐 경유).
  */
 
-const DEFAULT_MODEL = 'claude-opus-4-8'
 const MAX_ITERATIONS = 8
 const MAX_TOKENS = 8192
-
-function resolveModel(): string {
-  return process.env.WORKDECK_AGENT_MODEL?.trim() || DEFAULT_MODEL
-}
 
 // zod raw shape → Anthropic input_schema(JSON Schema object).
 function toInputSchema(def: ToolDefinition): Record<string, unknown> {
@@ -80,6 +76,23 @@ export interface RunAgentLoopArgs {
   model?: string | null // 에이전트별 모델(없으면 env/기본값)
   images?: Array<{ mediaType: string; base64: string }> // 이번 발화에 첨부된 이미지
   signal?: AbortSignal
+  /**
+   * 모델 응답을 받을 때마다(도구 실행 전) 호출된다. 사용량을 응답별로 기록하는 데 쓴다.
+   * 'stop' 을 돌려주면 도구를 실행하지 않고 루프를 끝낸다.
+   */
+  onUsage?: (u: {
+    index: number
+    inputTokens: number
+    outputTokens: number
+    model: string
+  }) => Promise<'continue' | 'stop'>
+  /**
+   * 모델 호출(messages.create) 직전에 부른다(index = 응답 번호). 'stop' 이면 호출하지 않고 루프를 끝낸다.
+   * 호출 상태를 내구성 있게 남기는 데 쓴다(크레딧 원장).
+   */
+  beforeCall?: (index: number) => Promise<'continue' | 'stop'>
+  /** messages.create 가 예외로 끝나(응답 없음) 호출이 확정되지 않았을 때 부른다. 이 훅의 오류는 원래 예외를 가리지 않는다. */
+  afterCallError?: (index: number) => Promise<void>
 }
 
 // name → ToolDefinition 조회맵.
@@ -91,7 +104,7 @@ const toolByName = new Map<string, ToolDefinition>(toolDefinitions.map((d) => [d
  */
 export async function runAgentLoop(args: RunAgentLoopArgs): Promise<AgentLoopResult> {
   const client = new Anthropic() // ANTHROPIC_API_KEY 환경변수 사용
-  const model = args.model?.trim() || resolveModel()
+  const model = resolveModel(args.model)
   const tools = buildAnthropicTools(args.ctx)
 
   const messages: Anthropic.MessageParam[] = [
@@ -118,18 +131,37 @@ export async function runAgentLoop(args: RunAgentLoopArgs): Promise<AgentLoopRes
   let outputTokens = 0
 
   for (let i = 0; i < MAX_ITERATIONS; i++) {
-    const response = await client.messages.create(
-      {
+    if ((await args.beforeCall?.(i)) === 'stop') {
+      return {
+        text: '작업이 끝났거나 크레딧이 부족해 멈췄습니다.',
+        usage: { inputTokens, outputTokens },
         model,
-        max_tokens: MAX_TOKENS,
-        system: buildSystemPrompt(args.persona),
-        tools,
-        messages,
-      },
-      { signal: args.signal }
-    )
+      }
+    }
+    let response: Anthropic.Message
+    try {
+      response = await client.messages.create(
+        {
+          model,
+          max_tokens: MAX_TOKENS,
+          system: buildSystemPrompt(args.persona),
+          tools,
+          messages,
+        },
+        { signal: args.signal }
+      )
+    } catch (err) {
+      await args.afterCallError?.(i).catch(() => {})
+      throw err
+    }
     inputTokens += response.usage.input_tokens
     outputTokens += response.usage.output_tokens
+    const verdict = await args.onUsage?.({
+      index: i,
+      inputTokens: response.usage.input_tokens,
+      outputTokens: response.usage.output_tokens,
+      model,
+    })
 
     // 어시스턴트 응답(전체 content)을 히스토리에 추가 — tool_use 블록 보존 필수.
     messages.push({ role: 'assistant', content: response.content })
@@ -139,6 +171,14 @@ export async function runAgentLoop(args: RunAgentLoopArgs): Promise<AgentLoopRes
       const text = extractText(response.content)
       return {
         text: text || '죄송합니다. 답변을 생성하지 못했습니다.',
+        usage: { inputTokens, outputTokens },
+        model,
+      }
+    }
+
+    if (verdict === 'stop') {
+      return {
+        text: '작업이 끝났거나 크레딧이 부족해 멈췄습니다.',
         usage: { inputTokens, outputTokens },
         model,
       }

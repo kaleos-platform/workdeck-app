@@ -33,6 +33,9 @@
     "app/api/cron/agent-gateway-tick/route.ts": {
       "maxDuration": 300
     },
+    "app/api/cron/agent-jobs-tick/route.ts": {
+      "maxDuration": 300
+    },
     "app/api/cron/wekeep-weekly-reconcile/route.ts": {
       "maxDuration": 60
     },
@@ -135,6 +138,7 @@
     { "path": "/api/cron/channel-orders-cafe24", "schedule": "*/30 * * * *" },
     { "path": "/api/cron/channel-orders-reconcile", "schedule": "0 0,9 * * *" },
     { "path": "/api/cron/sentry-autofix-digest", "schedule": "30 22 * * *" },
-    { "path": "/api/cron/agent-gateway-tick", "schedule": "*/5 * * * *" }
+    { "path": "/api/cron/agent-gateway-tick", "schedule": "*/5 * * * *" },
+    { "path": "/api/cron/agent-jobs-tick", "schedule": "*/5 * * * *" }
   ]
 }

@@ -23,6 +23,8 @@ jest.mock('@/lib/prisma', () => ({
     spaceMember: { findUnique: jest.fn() },
     space: { findUnique: jest.fn() },
     billingDeckProduct: { findUnique: jest.fn() },
+    // 정책 재검사 — 규칙이 없으면 통과.
+    agentPolicyRule: { findMany: jest.fn(async () => []) },
     // 승인 실행 감사 — 실행 전 행 생성이 성공해야 액션이 실행된다.
     toolAuditLog: { create: jest.fn(async () => ({ id: 'aud-1' })), update: jest.fn() },
   },

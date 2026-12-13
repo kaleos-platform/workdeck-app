@@ -83,6 +83,11 @@ export type SpaceInvitation = Prisma.SpaceInvitationModel
  */
 export type AgentPendingAction = Prisma.AgentPendingActionModel
 /**
+ * Model AgentPolicyRule
+ * 
+ */
+export type AgentPolicyRule = Prisma.AgentPolicyRuleModel
+/**
  * Model BrowserWriteJob
  * 
  */
@@ -845,6 +850,11 @@ export type WorkerToken = Prisma.WorkerTokenModel
  */
 export type AgentTurn = Prisma.AgentTurnModel
 /**
+ * Model AgentJob
+ * 
+ */
+export type AgentJob = Prisma.AgentJobModel
+/**
  * Model AgentTurnCredential
  * 
  */
@@ -1024,3 +1034,13 @@ export type InquiryReplyDelivery = Prisma.InquiryReplyDeliveryModel
  * 
  */
 export type ResendWebhookEvent = Prisma.ResendWebhookEventModel
+/**
+ * Model AgentCreditEntry
+ * 
+ */
+export type AgentCreditEntry = Prisma.AgentCreditEntryModel
+/**
+ * Model AgentModelPrice
+ * 
+ */
+export type AgentModelPrice = Prisma.AgentModelPriceModel

@@ -15,6 +15,11 @@ import { prisma } from '@/lib/prisma'
 import { verifySlackSignature } from '@/lib/slack/verify'
 import { postResponseUrl } from '@/lib/slack/client'
 import { approveAndExecute, rejectAction } from '@/lib/agent/actions/execute'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
+import { cancelJob } from '@/lib/agent/jobs/job'
+import { deliverReply } from '@/lib/agent/turns/reply'
+import { TERMINAL_JOB_STATUSES, type JobStatus } from '@/lib/agent/jobs/state'
+import { hasRole } from '@/lib/auth/roles'
 import { syncSlackDecision } from '@/lib/slack/sync-decision'
 import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { resolveSlackMember } from '@/lib/slack/member-link'
@@ -26,6 +31,7 @@ export const runtime = 'nodejs'
 
 const APPROVE_ACTION = 'agent_action_approve'
 const REJECT_ACTION = 'agent_action_reject'
+const JOB_CANCEL_ACTION = 'job_cancel'
 const LEAD_INVITE_ACTION = 'lead_invite_send'
 const SENTRY_APPROVE_ACTION = 'sentry_autofix_approve'
 const SENTRY_ANALYZE_ACTION = 'sentry_autofix_analyze'
@@ -51,6 +57,51 @@ async function postEphemeral(responseUrl: string, text: string): Promise<void> {
   } catch (err) {
     console.error('[slack] ephemeral 응답 실패:', err)
   }
+}
+
+/**
+ * 작업 카드 [취소] 버튼. 승인 분기와 같은 테넌트 가드(team 설치·원본 채널)를 지나고,
+ * Slack 연결된 구성원 중 요청자 본인이거나 ADMIN 이상일 때만 cancelJob 을 부른다.
+ * 3초 응답 뒤(after)에 실행되므로 거절·결과 안내는 모두 response_url ephemeral 로 보낸다.
+ */
+async function handleJobCancel(payload: BlockActionsPayload, jobId: string) {
+  const teamId = payload.team?.id
+  const slackUserId = payload.user?.id
+  if (!teamId || !slackUserId) return
+  const job = await prisma.agentJob.findUnique({
+    where: { id: jobId },
+    select: { id: true, spaceId: true, channelId: true, requesterUserId: true, status: true },
+  })
+  if (!job) return
+  const installation = await findTeamInstallationForSpace(job.spaceId, teamId)
+  if (!installation) return // cross-team 위조 — 조용히 무시
+  if (payload.channel?.id !== job.channelId) return
+  const reply = async (text: string) => {
+    if (payload.response_url) await postEphemeral(payload.response_url, text)
+  }
+  if (TERMINAL_JOB_STATUSES.includes(job.status as JobStatus))
+    return reply('이미 종료된 작업입니다.')
+
+  const member = await resolveSlackMember({
+    spaceId: job.spaceId,
+    teamId,
+    slackUserId,
+    getBotToken: () => decryptBotToken(installation.botToken, installation.botTokenIv),
+  })
+  if (!member) {
+    return reply(
+      '워크덱 구성원과 Slack 연결이 없어 취소할 수 없습니다. 관리자에게 Slack 연결을 요청하세요.'
+    )
+  }
+  if (member.userId !== job.requesterUserId && !hasRole(member.role, 'ADMIN')) {
+    return reply('요청자 본인이나 관리자만 작업을 취소할 수 있습니다.')
+  }
+  const canceledTurnIds = await cancelJob(job.id, member.userId)
+  if (!canceledTurnIds) return reply('이미 종료된 작업입니다.')
+  // 카드를 바로 취소 상태로 덮고, 취소로 닫힌 턴의 안내 답글도 바로 보낸다(실패해도 tick 이 이어받는다).
+  const deadline = { endsAt: Date.now() + 30_000 }
+  await deliverJobCard(job.id, deadline)
+  for (const id of canceledTurnIds) await deliverReply(id, deadline)
 }
 
 export async function POST(req: NextRequest) {
@@ -112,6 +163,25 @@ export async function POST(req: NextRequest) {
       slackUserId: payload.user?.id,
     })
     if (text && payload.response_url) await postEphemeral(payload.response_url, text)
+    return NextResponse.json({ ok: true })
+  }
+
+  // 작업 카드 취소 버튼 — 승인 분기보다 먼저 처리한다.
+  const jobCancel = payload.actions?.find((a) => a.action_id === JOB_CANCEL_ACTION)
+  if (jobCancel?.value) {
+    const jobId = jobCancel.value
+    // users.info·취소 잠금이 3초를 넘길 수 있어 200을 먼저 돌려주고 인가·취소·안내는 after()에서 한다.
+    after(() =>
+      handleJobCancel(payload, jobId).catch(async (err) => {
+        console.error('[slack] 작업 취소 처리 실패:', err)
+        // 200 을 이미 돌려줘 Slack 이 재전송하지 않으므로 실패를 사용자에게 알린다.
+        if (payload.response_url)
+          await postEphemeral(
+            payload.response_url,
+            '작업을 취소하지 못했어요. 잠시 뒤 취소 버튼을 다시 눌러 주세요.'
+          )
+      })
+    )
     return NextResponse.json({ ok: true })
   }
 
