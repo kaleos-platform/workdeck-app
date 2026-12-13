@@ -1,4 +1,5 @@
 import 'server-only'
+import { CONTACT_EMAIL } from '@/lib/marketing/company'
 import { buildAdminUrl, buildAppUrl } from '@/lib/domain'
 import { sendEmail } from '@/lib/email/send'
 import { prisma } from '@/lib/prisma'
@@ -220,7 +221,7 @@ export async function notifyApplicant(
   await sendEmail({
     from: process.env.LEAD_NOTIFY_FROM ?? 'Workdeck <noreply@workdeck.work>',
     to: lead.email,
-    replyTo: OPS_ADDRESS(),
+    replyTo: CONTACT_EMAIL,
     subject: `${ENV_PREFIX}[워크덱] ${title}`,
     html,
     text,
@@ -272,7 +273,7 @@ export async function notifyRegisteredApplicant(
   await sendEmail({
     from: process.env.LEAD_NOTIFY_FROM ?? 'Workdeck <noreply@workdeck.work>',
     to: lead.email,
-    replyTo: OPS_ADDRESS(),
+    replyTo: CONTACT_EMAIL,
     subject: `${ENV_PREFIX}[워크덱] ${title}`,
     html,
     text,

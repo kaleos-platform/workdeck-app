@@ -22,7 +22,7 @@ const base: FeedbackDetailData = {
 
 const replyProps = {
   recipient: { reason: '답변 불가' },
-  replyTo: 'hello@workdeck.work',
+  replyTo: 'cs@workdeck.work',
   replies: [],
 }
 

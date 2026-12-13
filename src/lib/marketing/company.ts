@@ -2,7 +2,7 @@
  * 회사 정보 — terms/privacy/refund/contact 페이지와 푸터가 이 상수를 참조한다.
  * 전자상거래법 표기 의무 항목(상호·대표자·사업자등록번호·통신판매업신고번호·주소·전화·이메일)의 단일 출처.
  */
-export const CONTACT_EMAIL = 'hello@workdeck.work'
+export const CONTACT_EMAIL = 'cs@workdeck.work'
 
 export const COMPANY = {
   name: '주식회사 의식주의',
