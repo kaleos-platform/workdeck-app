@@ -48,7 +48,7 @@ describe('신청자 접수 확인 메일', () => {
     const arg = (sendEmail as jest.Mock).mock.calls[0][0]
     expect(arg.to).toBe('ceo@brand.kr')
     expect(arg.subject).toContain('모집 관리 도입 신청이 접수됐습니다')
-    expect(arg.replyTo).toBe('hello@workdeck.work')
+    expect(arg.replyTo).toBe('cs@workdeck.work')
     expect(arg.html).toContain('담당자가 확인한 뒤 이 메일 주소로 이용 방법을 안내드립니다.')
     expect(arg.html).not.toContain('24시간')
     expect(arg.html).toContain('바로 시작하기')
@@ -125,7 +125,7 @@ describe('신청자 접수 확인 메일', () => {
     const arg = (sendEmail as jest.Mock).mock.calls[0][0]
     expect(arg.subject).toContain('모집 관리 도입 신청을 확인했습니다')
     expect(arg.to).toBe('ceo@brand.kr')
-    expect(arg.replyTo).toBe('hello@workdeck.work')
+    expect(arg.replyTo).toBe('cs@workdeck.work')
     expect(arg.idempotencyKey).toBe('lead-confirm:recruiting:ceo@brand.kr:2026-11-16')
     for (const part of [arg.html, arg.text]) {
       expect(part).toContain('이미 워크덱에 가입돼 있어요')

@@ -12,6 +12,7 @@ import { renderFeedbackReply } from '@/lib/feedback/reply-content'
 import { prisma } from '@/lib/prisma'
 import type { Prisma } from '@/generated/prisma/client'
 import type { z } from 'zod'
+import { CONTACT_EMAIL } from '@/lib/marketing/company'
 
 // 계획: docs/superpowers/plans/2026-12-03-feedback-reply-email.md
 // 흐름: claim(tx: 의견 행 잠금 + SENDING insert + 의도 감사) → 발송(tx 밖) → 결과 기록(tx: attempt 일치 조건 + 결과 감사).
@@ -31,7 +32,7 @@ export class ReplyError extends Error {
 
 const normalize = (email: string) => email.trim().toLowerCase()
 const replyToAddress = () =>
-  process.env.FEEDBACK_REPLY_TO ?? process.env.LEAD_NOTIFY_TO ?? 'hello@workdeck.work'
+  process.env.FEEDBACK_REPLY_TO ?? CONTACT_EMAIL
 
 /** 결과 불명으로 보는 행: UNKNOWN 이거나 staleMs 넘게 SENDING */
 const pendingWhere = (

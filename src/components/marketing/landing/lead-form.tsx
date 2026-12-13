@@ -24,6 +24,7 @@ import {
   normalizeLeadPhone,
   type MarketingLeadInput,
 } from '@/lib/validations/marketing-lead'
+import { CONTACT_EMAIL } from '@/lib/marketing/company'
 
 function collectUtm() {
   const utm: Record<string, string> = {}
@@ -96,7 +97,7 @@ export function LeadForm({ deck, doneMessage }: { deck: string; doneMessage?: st
         </p>
         {/* 중복·과다 접수·발송 실패 때도 거짓이 되지 않게 메일 발송을 단정하지 않는다 */}
         <p className="text-sm break-keep text-muted-foreground">
-          안내 메일이 늦어지면 hello@workdeck.work 로 문의해 주세요.
+          안내 메일이 늦어지면 {CONTACT_EMAIL} 로 문의해 주세요.
         </p>
       </div>
     )

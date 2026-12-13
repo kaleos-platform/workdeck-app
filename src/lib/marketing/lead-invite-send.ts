@@ -10,6 +10,7 @@ import {
   leadInviteText,
   renderLeadInviteEmail,
 } from '@/lib/marketing/lead-invite-content'
+import { CONTACT_EMAIL } from '@/lib/marketing/company'
 
 export type SendLeadInviteResult =
   | { kind: 'sent' }
@@ -85,7 +86,7 @@ export async function sendLeadInvite(input: {
     const sent = await sendEmail({
       from: process.env.LEAD_NOTIFY_FROM ?? 'Workdeck <noreply@workdeck.work>',
       to: email,
-      replyTo: process.env.LEAD_NOTIFY_TO ?? 'hello@workdeck.work',
+      replyTo: CONTACT_EMAIL,
       subject: `[워크덱] ${LEAD_INVITE_TITLE}`,
       html: renderLeadInviteEmail(message, signupUrl, { runningDecks }),
       text: leadInviteText(message, signupUrl, { runningDecks }),

@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { FeedbackDetail } from '@/components/admin/feedback-detail'
 import { submitterOf } from '@/lib/feedback/submitter'
 import { attachmentDeleteAt } from '@/lib/feedback/policy'
+import { CONTACT_EMAIL } from '@/lib/marketing/company'
 
 export default async function AdminFeedbackDetailPage({
   params,
@@ -55,9 +56,7 @@ export default async function AdminFeedbackDetailPage({
           deleteAt: attachmentDeleteAt(f.status, f.closedAt)?.toISOString() ?? null,
         }}
         recipient={recipient}
-        replyTo={
-          process.env.FEEDBACK_REPLY_TO ?? process.env.LEAD_NOTIFY_TO ?? 'hello@workdeck.work'
-        }
+        replyTo={process.env.FEEDBACK_REPLY_TO ?? CONTACT_EMAIL}
         replies={f.replies.map((r) => ({
           id: r.id,
           body: r.body,
