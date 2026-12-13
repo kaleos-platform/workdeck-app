@@ -48,7 +48,7 @@ d('풀 max=1 에서 카드·복구·재조정 (실 DB)', () => {
   it('게시 → 취소 → 카드 갱신 → 신호·재조정', async () => {
     const { id, jobId } = await createJob(fx.turnInput('1.0'))
     expect(await deliverJobCard(jobId, dl())).toBe('posted')
-    expect(await cancelJob(jobId, fx.USER_ID)).toBe(true)
+    expect(await cancelJob(jobId, fx.USER_ID)).toBeTruthy()
     expect(await deliverJobCard(jobId, dl())).toBe('updated')
     expect(slack.messages[0].text).toContain('취소')
     const turn = await prisma.agentTurn.findUniqueOrThrow({

@@ -130,7 +130,7 @@ d('AgentJob (실 DB)', () => {
         createJobWithTurn(i),
         cancelJob(orphan.id, fx.USER_ID),
       ])
-      expect(canceled).toBe(true)
+      expect(canceled).toBeTruthy()
       const job = await prisma.agentJob.findUniqueOrThrow({ where: { id: orphan.id } })
       expect(job.status).toBe('CANCELED')
       const queued = await prisma.agentTurn.count({
@@ -189,7 +189,7 @@ d('AgentJob (실 DB)', () => {
     const { id, jobId } = await createJob(fx.turnInput())
     const started = await startTurn(id)
     expect(started).not.toBeNull()
-    expect(await cancelJob(jobId, fx.USER_ID)).toBe(true)
+    expect(await cancelJob(jobId, fx.USER_ID)).toBeTruthy()
     expect(await prisma.agentJob.findUniqueOrThrow({ where: { id: jobId } })).toMatchObject({
       status: 'CANCELED',
       canceledById: fx.USER_ID,
@@ -233,13 +233,13 @@ d('AgentJob (실 DB)', () => {
       {}
     )
     await expect(runTool(def, ctx, {})).resolves.toEqual({ ok: true })
-    expect(await cancelJob(jobId, fx.USER_ID)).toBe(true)
+    expect(await cancelJob(jobId, fx.USER_ID)).toBeTruthy()
     await expect(runTool(def, ctx, {})).rejects.toThrow('작업이 끝났거나 권한이 바뀌어')
   })
 
   it('cancelJob: QUEUED 턴도 닫고, 취소된 Job 의 QUEUED 턴 claim 은 null', async () => {
     const { id, jobId } = await createJob(fx.turnInput())
-    expect(await cancelJob(jobId, fx.USER_ID)).toBe(true)
+    expect(await cancelJob(jobId, fx.USER_ID)).toEqual([id]) // 닫힌 턴 id 를 돌려준다(답글을 바로 보내도록)
     expect((await prisma.agentTurn.findUniqueOrThrow({ where: { id } })).status).toBe('FAILED')
     expect(await startTurn(id)).toBeNull()
   })

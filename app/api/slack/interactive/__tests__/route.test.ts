@@ -7,11 +7,15 @@ import { resolveSlackMember } from '@/lib/slack/member-link'
 import { syncSlackDecision } from '@/lib/slack/sync-decision'
 import { cancelJob } from '@/lib/agent/jobs/job'
 import { deliverJobCard } from '@/lib/agent/jobs/card'
+import { deliverReply } from '@/lib/agent/turns/reply'
 import { POST } from '../route'
 
+// after() 로 미룬 작업을 모아 두었다가 테스트가 flush 로 끝나기를 기다린다.
+const mockAfter: Promise<unknown>[] = []
+const flush = () => Promise.all(mockAfter.splice(0))
 jest.mock('next/server', () => ({
   after: (fn: () => unknown) => {
-    void fn()
+    mockAfter.push(Promise.resolve().then(fn))
   },
   NextResponse: {
     json: (body: unknown, init?: { status?: number }) => ({
@@ -34,6 +38,7 @@ jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb-test
 jest.mock('@/lib/slack/member-link', () => ({ resolveSlackMember: jest.fn() }))
 jest.mock('@/lib/agent/jobs/job', () => ({ cancelJob: jest.fn() }))
 jest.mock('@/lib/agent/jobs/card', () => ({ deliverJobCard: jest.fn() }))
+jest.mock('@/lib/agent/turns/reply', () => ({ deliverReply: jest.fn() }))
 jest.mock('@/lib/agent/actions/execute', () => ({
   approveAndExecute: jest.fn(),
   rejectAction: jest.fn(),
@@ -188,9 +193,13 @@ describe('작업 카드 취소 버튼(job_cancel)', () => {
       requesterUserId: 'u-req',
       status: 'RUNNING',
     })
-    cancel.mockResolvedValue(true)
+    cancel.mockResolvedValue([])
   })
-  const press = () => POST(click('job_cancel', 'job-1'))
+  const press = async () => {
+    const res = await POST(click('job_cancel', 'job-1'))
+    await flush()
+    return res
+  }
 
   test('요청자 본인 → cancelJob(User.id) + 카드 갱신', async () => {
     member.mockResolvedValue({ userId: 'u-req', role: 'MEMBER' })
@@ -201,6 +210,34 @@ describe('작업 카드 취소 버튼(job_cancel)', () => {
     expect(cancel).toHaveBeenCalledWith('job-1', 'u-req')
     expect(card).toHaveBeenCalledWith('job-1', expect.anything())
     expect(approve).not.toHaveBeenCalled()
+  })
+
+  test('응답은 느린 users.info·취소 잠금을 기다리지 않고 먼저 돌아온다', async () => {
+    let release!: () => void
+    member.mockReturnValue(
+      new Promise((r) => (release = () => r({ userId: 'u-req', role: 'MEMBER' })))
+    )
+    cancel.mockResolvedValue(['t-queued', 't-running'])
+    const res = await POST(click('job_cancel', 'job-1')) // member 가 아직 대기 중
+    expect(res.status).toBe(200)
+    expect(cancel).not.toHaveBeenCalled()
+    release()
+    await flush()
+    expect(cancel).toHaveBeenCalledWith('job-1', 'u-req')
+    // 취소로 닫힌 턴의 안내 답글도 바로 보낸다
+    expect((deliverReply as jest.Mock).mock.calls.map((c) => c[0])).toEqual([
+      't-queued',
+      't-running',
+    ])
+  })
+
+  test('거절된 사용자는 응답 뒤에도 ephemeral 거절 안내를 받는다', async () => {
+    member.mockResolvedValue({ userId: 'u-other', role: 'MEMBER' })
+    const res = await POST(click('job_cancel', 'job-1'))
+    expect(res.status).toBe(200)
+    await flush()
+    expect(ephemeral.mock.calls[0][1].text).toContain('요청자 본인이나 관리자만')
+    expect(cancel).not.toHaveBeenCalled()
   })
 
   test('요청자가 아닌 ADMIN → 허용', async () => {

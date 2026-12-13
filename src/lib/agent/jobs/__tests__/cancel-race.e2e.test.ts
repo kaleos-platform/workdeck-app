@@ -37,7 +37,7 @@ d('claim ↔ cancel 경합 (실 DB)', () => {
     for (let n = 0; n < 50; n++) {
       const { id, jobId } = await createJob(fx.turnInput(`${n + 1}.0`))
       const [started, canceled] = await Promise.all([startTurn(id), cancelJob(jobId, fx.USER_ID)])
-      expect(canceled).toBe(true)
+      expect(canceled).toBeTruthy()
       const job = await prisma.agentJob.findUniqueOrThrow({ where: { id: jobId } })
       expect(job.status).toBe('CANCELED')
       const turn = await prisma.agentTurn.findUniqueOrThrow({ where: { id } })
@@ -57,7 +57,7 @@ d('claim ↔ cancel 경합 (실 DB)', () => {
   it('claim 트랜잭션 안 자격 발급 직전에 취소를 시도하면, 취소는 잠금을 기다렸다가 발급된 자격을 폐기한다', async () => {
     const { id, jobId } = await createJob(fx.turnInput('100.0'))
     const orig = jest.requireActual('@/lib/agent/identity/turn-credential').issueTurnCredential
-    let cancelPromise: Promise<boolean> | null = null
+    let cancelPromise: Promise<string[] | false> | null = null
     let cancelDone = false
     jest.mocked(issueTurnCredential).mockImplementationOnce(async (turn, tx) => {
       cancelPromise = cancelJob(jobId, fx.USER_ID).then((r) => {
@@ -69,7 +69,7 @@ d('claim ↔ cancel 경합 (실 DB)', () => {
       return orig(turn, tx)
     })
     expect(await startTurn(id)).not.toBeNull()
-    expect(await cancelPromise).toBe(true)
+    expect(await cancelPromise).toBeTruthy()
     const cred = await prisma.agentTurnCredential.findUniqueOrThrow({ where: { turnId: id } })
     expect(cred.revokedAt).toBeInstanceOf(Date)
     expect((await prisma.agentTurn.findUniqueOrThrow({ where: { id } })).status).toBe('FAILED')

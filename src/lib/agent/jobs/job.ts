@@ -97,9 +97,9 @@ export async function createJobWithTurn(
 /**
  * Job 취소. claim 과 같은 스레드 advisory lock 을 잡아 둘이 직렬이다(취소가 먼저면 claim 은 QUEUED 를 못 찾고,
  * claim 이 먼저면 취소가 방금 발급된 자격을 폐기한다). 잠금 순서 0 → 1(Job) → 2(턴) → 3(자격).
- * 이미 종료된 Job 이면 false. 사람이 이미 승인한 외부 쓰기는 되돌리거나 멈추지 않는다.
+ * 성공하면 이 취소로 닫힌 턴 id 목록(답글을 바로 보내도록), 이미 종료된 Job 이면 false. 사람이 이미 승인한 외부 쓰기는 되돌리거나 멈추지 않는다.
  */
-export async function cancelJob(jobId: string, byUserId: string): Promise<boolean> {
+export async function cancelJob(jobId: string, byUserId: string): Promise<string[] | false> {
   const job = await prisma.agentJob.findUnique({
     where: { id: jobId },
     select: { spaceId: true, channelId: true, threadTs: true },
@@ -114,6 +114,7 @@ export async function cancelJob(jobId: string, byUserId: string): Promise<boolea
         where: { jobId, status: { in: ['QUEUED', 'RUNNING'] } },
         select: { id: true },
       })
+      const flipped: string[] = []
       for (const t of turns) {
         const { count } = await tx.agentTurn.updateMany({
           where: { id: t.id, status: { in: ['QUEUED', 'RUNNING'] } },
@@ -125,9 +126,12 @@ export async function cancelJob(jobId: string, byUserId: string): Promise<boolea
             replyText: CANCEL_REPLY,
           },
         })
-        if (count === 1) await revokeTurnCredential(t.id, tx)
+        if (count === 1) {
+          flipped.push(t.id)
+          await revokeTurnCredential(t.id, tx)
+        }
       }
-      return true
+      return flipped
     })
   )
 }

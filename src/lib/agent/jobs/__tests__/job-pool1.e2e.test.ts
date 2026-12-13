@@ -55,10 +55,10 @@ d('풀 max=1 에서 Job 트랜잭션 교착 없음 (실 DB)', () => {
   it('cancelJob → 이후 재검증·claim 거부', async () => {
     const { id, jobId } = await createJob(fx.turnInput('2.0'))
     expect(await startTurn(id)).not.toBeNull()
-    expect(await cancelJob(jobId, fx.USER_ID)).toBe(true)
+    expect(await cancelJob(jobId, fx.USER_ID)).toBeTruthy()
     expect(await revalidateTurnScopes(id)).toBeNull()
     const q = await createJob(fx.turnInput('3.0'))
-    expect(await cancelJob(q.jobId, fx.USER_ID)).toBe(true)
+    expect(await cancelJob(q.jobId, fx.USER_ID)).toBeTruthy()
     expect(await startTurn(q.id)).toBeNull()
   })
 

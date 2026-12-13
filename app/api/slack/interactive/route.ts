@@ -17,6 +17,7 @@ import { postResponseUrl } from '@/lib/slack/client'
 import { approveAndExecute, rejectAction } from '@/lib/agent/actions/execute'
 import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { cancelJob } from '@/lib/agent/jobs/job'
+import { deliverReply } from '@/lib/agent/turns/reply'
 import { TERMINAL_JOB_STATUSES, type JobStatus } from '@/lib/agent/jobs/state'
 import { hasRole } from '@/lib/auth/roles'
 import { syncSlackDecision } from '@/lib/slack/sync-decision'
@@ -61,6 +62,7 @@ async function postEphemeral(responseUrl: string, text: string): Promise<void> {
 /**
  * 작업 카드 [취소] 버튼. 승인 분기와 같은 테넌트 가드(team 설치·원본 채널)를 지나고,
  * Slack 연결된 구성원 중 요청자 본인이거나 ADMIN 이상일 때만 cancelJob 을 부른다.
+ * 3초 응답 뒤(after)에 실행되므로 거절·결과 안내는 모두 response_url ephemeral 로 보낸다.
  */
 async function handleJobCancel(payload: BlockActionsPayload, jobId: string) {
   const teamId = payload.team?.id
@@ -94,9 +96,12 @@ async function handleJobCancel(payload: BlockActionsPayload, jobId: string) {
   if (member.userId !== job.requesterUserId && !hasRole(member.role, 'ADMIN')) {
     return reply('요청자 본인이나 관리자만 작업을 취소할 수 있습니다.')
   }
-  if (!(await cancelJob(job.id, member.userId))) return reply('이미 종료된 작업입니다.')
-  // 카드를 바로 취소 상태로 덮는다(3초 응답 뒤에 처리 — 실패해도 tick 이 이어받는다).
-  after(() => deliverJobCard(job.id, { endsAt: Date.now() + 20_000 }))
+  const canceledTurnIds = await cancelJob(job.id, member.userId)
+  if (!canceledTurnIds) return reply('이미 종료된 작업입니다.')
+  // 카드를 바로 취소 상태로 덮고, 취소로 닫힌 턴의 안내 답글도 바로 보낸다(실패해도 tick 이 이어받는다).
+  const deadline = { endsAt: Date.now() + 30_000 }
+  await deliverJobCard(job.id, deadline)
+  for (const id of canceledTurnIds) await deliverReply(id, deadline)
 }
 
 export async function POST(req: NextRequest) {
@@ -164,7 +169,13 @@ export async function POST(req: NextRequest) {
   // 작업 카드 취소 버튼 — 승인 분기보다 먼저 처리한다.
   const jobCancel = payload.actions?.find((a) => a.action_id === JOB_CANCEL_ACTION)
   if (jobCancel?.value) {
-    await handleJobCancel(payload, jobCancel.value)
+    const jobId = jobCancel.value
+    // users.info·취소 잠금이 3초를 넘길 수 있어 200을 먼저 돌려주고 인가·취소·안내는 after()에서 한다.
+    after(() =>
+      handleJobCancel(payload, jobId).catch((err) =>
+        console.error('[slack] 작업 취소 처리 실패:', err)
+      )
+    )
     return NextResponse.json({ ok: true })
   }
 
