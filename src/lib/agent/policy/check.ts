@@ -90,7 +90,7 @@ function violation(
   return hit ? `금지어가 포함돼 있습니다: ${hit}` : null
 }
 
-/** 순수 평가. reject 가 require_approval 보다 우선한다. 해석할 수 없는 규칙은 건너뛰고 로그만 남긴다. */
+/** 순수 평가. reject 가 require_approval 보다 우선한다. 해석할 수 없는 활성 규칙은 fail closed(reject)로 처리하고 로그를 남긴다. */
 export function evaluatePolicy(
   rules: PolicyRuleRow[],
   input: PolicyInput,
@@ -100,15 +100,15 @@ export function evaluatePolicy(
   for (const r of rules) {
     if (!r.enabled) continue
     if (!(r.kind in KIND_SCHEMAS)) {
-      console.error(`[policy] 알 수 없는 규칙 종류를 건너뜁니다 (id=${r.id}, kind=${r.kind})`)
-      continue
+      console.error(`[policy] 알 수 없는 규칙 종류 — 거부합니다 (id=${r.id}, kind=${r.kind})`)
+      return { verdict: 'reject', reason: `규칙 해석 불가: ${r.id}` }
     }
     let reason: string | null
     try {
       reason = violation(r.kind as PolicyKind, r.params, input, now)
     } catch {
-      console.error(`[policy] 규칙 params 가 올바르지 않아 건너뜁니다 (id=${r.id})`)
-      continue
+      console.error(`[policy] 규칙 params 가 올바르지 않아 — 거부합니다 (id=${r.id})`)
+      return { verdict: 'reject', reason: `규칙 해석 불가: ${r.id}` }
     }
     if (reason === null) continue
     if (r.effect === 'require_approval') {

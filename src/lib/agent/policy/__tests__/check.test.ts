@@ -106,15 +106,25 @@ describe('evaluatePolicy 공통', () => {
     })
     expect(evaluatePolicy([a], meta(999), kst(12))).toMatchObject({ verdict: 'require_approval' })
   })
-  it('해석할 수 없는 규칙(모르는 kind·깨진 params)은 건너뛰고 로그만 남긴다', () => {
+  it.each([
+    ['모르는 kind', rule({ id: 'rk', kind: 'unknown_kind', params: {} })],
+    ['깨진 params', rule({ id: 'rk', kind: 'amount_max_krw', params: { maxKrw: 'abc' } })],
+    [
+      'require_approval 규칙의 깨진 params',
+      rule({ id: 'rk', kind: 'banned_words', params: {}, effect: 'require_approval' }),
+    ],
+  ])('해석할 수 없는 활성 규칙(%s)은 fail closed — reject 하고 로그를 남긴다', (_n, bad) => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
-    const bad = [
-      rule({ kind: 'unknown_kind', params: {} }),
-      rule({ kind: 'amount_max_krw', params: { maxKrw: 'abc' } }),
-    ]
-    expect(evaluatePolicy(bad, meta(999), kst(12))).toEqual({ verdict: 'pass' })
+    expect(evaluatePolicy([bad], meta(999), kst(12))).toEqual({
+      verdict: 'reject',
+      reason: '규칙 해석 불가: rk',
+    })
     expect(spy).toHaveBeenCalled()
     spy.mockRestore()
+  })
+  it('비활성인 해석 불가 규칙은 무시한다', () => {
+    const bad = rule({ kind: 'unknown_kind', params: {}, enabled: false })
+    expect(evaluatePolicy([bad], meta(999), kst(12))).toEqual({ verdict: 'pass' })
   })
 })
 
