@@ -125,7 +125,22 @@ export async function runWorkdeckTurn(
       beforeCall: jobId
         ? (index) => beginCall(jobId, t.id, index, Math.max(0, t.deadlineAt.getTime() - Date.now()))
         : undefined,
-      afterCallError: jobId ? (index) => endCall(jobId, index) : undefined,
+      afterCallError: jobId
+        ? async (index) => {
+            // 한 번 더 시도하고, 그래도 실패하면 jobId·index 를 남긴다(상태가 남으면 tick 의 복구 확정이 이어받는다).
+            for (let attempt = 0; attempt < 2; attempt++) {
+              try {
+                return await endCall(jobId, index)
+              } catch (e) {
+                if (attempt === 1)
+                  console.error(
+                    `[workdeck-executor] endCall failed jobId=${jobId} index=${index}`,
+                    e
+                  )
+              }
+            }
+          }
+        : undefined,
     })
   } catch (err) {
     return { ok: false, error: `agent loop: ${String(err)}` }

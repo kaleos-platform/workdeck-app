@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { handleInbound, NOT_LINKED, type InboundEvent } from '../inbound'
-import { CREDIT_EXHAUSTED, NOT_ALLOWED } from '../types'
+import { CREDIT_EXHAUSTED, CREDIT_NOT_CONFIGURED, NOT_ALLOWED } from '../types'
 import { AgentCreditExceededError } from '@/lib/agent/billing/credit-ledger'
 import { resolveEventSpace } from '@/lib/slack/tenant'
 import { resolveSlackMember } from '@/lib/slack/member-link'
@@ -159,6 +159,21 @@ describe('handleInbound', () => {
     expect(drainThread).not.toHaveBeenCalled()
     expect(deliverJobCard).not.toHaveBeenCalled()
   })
+
+  it.each(['price', 'config'] as const)(
+    "예약 거부 사유 '%s' 는 소진이 아니라 설정 안내를 보낸다",
+    async (reason) => {
+      ;(jobsEnabledFor as jest.Mock).mockReturnValue(true)
+      ;(createJobWithTurn as jest.Mock).mockRejectedValue(new AgentCreditExceededError(reason))
+      await expect(handleInbound(ev(), dl)).resolves.toBe('handled')
+      expect(postGateNotice).toHaveBeenCalledWith(
+        expect.objectContaining({ text: CREDIT_NOT_CONFIGURED })
+      )
+      expect(postGateNotice).not.toHaveBeenCalledWith(
+        expect.objectContaining({ text: CREDIT_EXHAUSTED })
+      )
+    }
+  )
 
   it('예약 거부가 아닌 생성 오류는 그대로 올린다', async () => {
     ;(jobsEnabledFor as jest.Mock).mockReturnValue(true)

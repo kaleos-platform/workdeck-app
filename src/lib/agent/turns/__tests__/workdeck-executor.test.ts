@@ -259,6 +259,28 @@ describe('runWorkdeckTurn — Job 턴(크레딧 원장)', () => {
     expect(endCall).toHaveBeenCalledWith('J1', 5)
   })
 
+  it('afterCallError: endCall 이 실패하면 한 번 더 시도하고, 계속 실패하면 jobId·index 를 로그한다', async () => {
+    let hooks: { afterCallError: (i: number) => Promise<void> }
+    loop.mockImplementation(async (a) => {
+      hooks = a
+      return { text: 'x', usage: { inputTokens: 1, outputTokens: 1 }, model: 'm' }
+    })
+    await runWorkdeckTurn(jobTurn(), agent, 'xoxb')
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {})
+    ;(endCall as jest.Mock).mockClear()
+    ;(endCall as jest.Mock).mockRejectedValueOnce(new Error('db')).mockResolvedValueOnce(undefined)
+    await hooks!.afterCallError(7)
+    expect(endCall).toHaveBeenCalledTimes(2)
+    expect(err).not.toHaveBeenCalled()
+    ;(endCall as jest.Mock).mockClear()
+    ;(endCall as jest.Mock).mockRejectedValue(new Error('db'))
+    await hooks!.afterCallError(8)
+    expect(endCall).toHaveBeenCalledTimes(2)
+    expect(err).toHaveBeenCalledWith(expect.stringContaining('jobId=J1 index=8'), expect.any(Error))
+    ;(endCall as jest.Mock).mockReset()
+    err.mockRestore()
+  })
+
   it('Job 이 없는 턴은 훅 없이 recordResponseUsage 만 쓴다', async () => {
     loop.mockImplementation(async (a) => {
       expect(a.beforeCall).toBeUndefined()

@@ -95,6 +95,36 @@ d('AgentJob (실 DB)', () => {
     })
   })
 
+  it('예약 흔적(creditYearMonth)이 없는 고아 Job 도 복구하면서 예약한다', async () => {
+    const prev = process.env.AGENT_CREDIT_RESERVE_MICROUSD
+    process.env.AGENT_CREDIT_RESERVE_MICROUSD = '5000'
+    try {
+      const i = fx.turnInput('orphan.1')
+      const orphan = await prisma.agentJob.create({
+        data: {
+          spaceId: i.spaceId,
+          requesterUserId: i.requesterUserId,
+          channelId: i.channelId,
+          threadTs: i.threadTs,
+          messageTs: i.messageTs,
+          assignedAgentId: i.agentId,
+        },
+      })
+      const r = await createJob(i)
+      expect(r).toMatchObject({ created: true, jobId: orphan.id })
+      const job = await prisma.agentJob.findUniqueOrThrow({ where: { id: orphan.id } })
+      expect(job.creditYearMonth).not.toBeNull()
+      expect(Number(job.creditReservedMicroUsd)).toBe(5000)
+      expect(
+        await prisma.agentCreditEntry.count({ where: { jobId: orphan.id, kind: 'RESERVE' } })
+      ).toBe(1)
+    } finally {
+      if (prev === undefined) delete process.env.AGENT_CREDIT_RESERVE_MICROUSD
+      else process.env.AGENT_CREDIT_RESERVE_MICROUSD = prev
+      await prisma.agentCreditEntry.deleteMany({ where: { spaceId: fx.SPACE_ID } })
+    }
+  })
+
   const orphanOf = (
     i: ReturnType<typeof fx.turnInput>,
     status: 'QUEUED' | 'CANCELED' | 'DONE' | 'FAILED' = 'QUEUED'

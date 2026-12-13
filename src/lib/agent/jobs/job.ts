@@ -61,7 +61,7 @@ export async function createJobWithTurn(
       // 턴 없이 남은 Job(고아)이 있으면 그 아래에 턴을 만들어 복구한다(없으면 영구 P2002 가 된다).
       const orphan = await tx.agentJob.findUnique({
         where: { spaceId_channelId_messageTs: key },
-        select: { id: true },
+        select: { id: true, creditYearMonth: true },
       })
       if (orphan) {
         const locked = await lockJob(tx, orphan.id)
@@ -82,7 +82,8 @@ export async function createJobWithTurn(
           },
           select: { id: true },
         }))
-      if (!orphan) {
+      if (!orphan || orphan.creditYearMonth === null) {
+        // 예약 흔적이 없는 고아 Job 도 여기서 예약한다(멱등 키 job:<id>:reserve).
         // 가격표 확인용 모델은 강제 모드에서만 필요하다(그림자 모드는 가격이 없어도 기록만 한다).
         const model = enforceOn()
           ? resolveModel(

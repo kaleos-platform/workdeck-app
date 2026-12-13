@@ -20,6 +20,7 @@ import { runAndFinishTurn } from './workdeck-executor'
 import { AgentCreditExceededError } from '@/lib/agent/billing/credit-ledger'
 import {
   CREDIT_EXHAUSTED,
+  CREDIT_NOT_CONFIGURED,
   NOT_ALLOWED,
   turnThreadTs,
   type Deadline,
@@ -204,7 +205,10 @@ export async function handleInbound(
   } catch (e) {
     // 강제 모드에서 크레딧 예약이 거부되면 생성 트랜잭션이 롤백돼 Job·턴이 없다. 요청자에게만 알린다.
     if (!(e instanceof AgentCreditExceededError)) throw e
-    await notice('크레딧 소진 안내', CREDIT_EXHAUSTED)
+    await notice(
+      e.reason === 'quota' ? '크레딧 소진 안내' : '크레딧 설정 안내',
+      e.reason === 'quota' ? CREDIT_EXHAUSTED : CREDIT_NOT_CONFIGURED
+    )
     return 'handled'
   }
 
