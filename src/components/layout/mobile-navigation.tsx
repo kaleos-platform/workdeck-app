@@ -42,7 +42,9 @@ function NavigationPanel(props: Props) {
         <SheetContent
           side="left"
           className="w-72 max-w-[85vw] gap-0 border-0 bg-slate-900 p-0 [&>button:last-child]:text-white"
-          onClickCapture={(event) => {
+          // capture 단계에서 닫으면 실제 탭에서는 버튼 onClick 전에 메뉴가 사라져 클릭이 버려진다.
+          // bubble 단계에서 닫아 항목의 onClick 이 먼저 실행되게 한다.
+          onClick={(event) => {
             if ((event.target as HTMLElement).closest('a[href], [data-close-nav]')) setOpen(false)
           }}
         >
