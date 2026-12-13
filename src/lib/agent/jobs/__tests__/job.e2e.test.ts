@@ -71,6 +71,39 @@ d('AgentJob (실 DB)', () => {
     expect(await prisma.agentJob.count({ where: { spaceId: fx.SPACE_ID } })).toBe(0)
   })
 
+  it('턴 없이 남은 고아 Job 이 있으면 그 Job 아래에 턴을 만들어 복구한다', async () => {
+    const i = fx.turnInput('orphan.0')
+    const orphan = await prisma.agentJob.create({
+      data: {
+        spaceId: i.spaceId,
+        requesterUserId: i.requesterUserId,
+        channelId: i.channelId,
+        threadTs: i.threadTs,
+        messageTs: i.messageTs,
+        assignedAgentId: i.agentId,
+      },
+    })
+    const r = await createJob(i)
+    expect(r).toMatchObject({ created: true, jobId: orphan.id })
+    expect(await prisma.agentJob.count({ where: { spaceId: fx.SPACE_ID } })).toBe(1)
+    expect(await prisma.agentTurn.findUnique({ where: { id: r.id } })).toMatchObject({
+      jobId: orphan.id,
+      status: 'QUEUED',
+    })
+  })
+
+  it('setJobStatus 가 쓴 finishedAt·cardDirtyAt 은 세션 TimeZone 과 무관하게 실제 시각(UTC)이다', async () => {
+    const { jobId } = await createJob(fx.turnInput('tz.0'))
+    const before = Date.now()
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SET LOCAL TIME ZONE 'Asia/Seoul'`
+      await setJobStatus(tx, jobId, 'FAILED')
+    })
+    const job = await prisma.agentJob.findUniqueOrThrow({ where: { id: jobId } })
+    expect(Math.abs(job.finishedAt!.getTime() - before)).toBeLessThan(5_000)
+    expect(Math.abs(job.cardDirtyAt!.getTime() - before)).toBeLessThan(5_000)
+  })
+
   it('턴 INSERT 가 실패하면 Job 도 남지 않는다', async () => {
     const i = { ...fx.turnInput(), input: undefined as never }
     await expect(createJobWithTurn(i)).rejects.toThrow()
@@ -130,6 +163,22 @@ d('AgentJob (실 DB)', () => {
     expect((await prisma.agentTurn.findUniqueOrThrow({ where: { id } })).status).toBe('FAILED')
     expect(await startTurn(id)).toBeNull()
   })
+
+  it.each(['DONE', 'FAILED', 'CANCELED'] as const)(
+    'claim 은 종료된 Job(%s)의 QUEUED 턴을 시작하지 않는다(자격·상태 변경 없음)',
+    async (status) => {
+      const { id, jobId } = await createJob(fx.turnInput(`term-${status}.0`))
+      // cancelJob 을 거치지 않고 Job 만 직접 종료 상태로 바꾼다.
+      await prisma.agentJob.update({ where: { id: jobId }, data: { status } })
+      const before = await prisma.agentJob.findUniqueOrThrow({ where: { id: jobId } })
+      expect(await startTurn(id)).toBeNull()
+      expect((await prisma.agentTurn.findUniqueOrThrow({ where: { id } })).status).toBe('QUEUED')
+      expect(await prisma.agentTurnCredential.count({ where: { turnId: id } })).toBe(0)
+      const after = await prisma.agentJob.findUniqueOrThrow({ where: { id: jobId } })
+      expect(after.stateVersion).toBe(before.stateVersion)
+      expect(after.status).toBe(status)
+    }
+  )
 
   it('claim 은 Job 을 RUNNING, finish 는 DONE/FAILED 로 바꾼다', async () => {
     const a = await createJob(fx.turnInput('2.0'))

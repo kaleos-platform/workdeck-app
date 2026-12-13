@@ -5,10 +5,27 @@
 import { prisma } from '@/lib/prisma'
 import { approveAndExecute } from '@/lib/agent/actions/execute'
 import { cancelJob } from '../job'
-import { finishTurn, reapExpired, startTurn } from '@/lib/agent/turns/queue'
+import { finishTurn, startTurn } from '@/lib/agent/turns/queue'
 import { jobFixture, createJob } from './job-fixture'
 
 jest.mock('@/lib/billing/entitlement', () => ({ assertDeckWritable: async () => null }))
+
+// withTxRetry 호출마다 실제 시도 횟수를 기록한다(교착 재시도가 상한 3 을 넘지 않는지 본다).
+const attemptsPerCall: number[] = []
+jest.mock('@/lib/concurrency', () => {
+  const actual = jest.requireActual('@/lib/concurrency')
+  return {
+    ...actual,
+    withTxRetry: (fn: () => Promise<unknown>, opts?: { attempts?: number }) => {
+      let n = 0
+      const idx = attemptsPerCall.push(0) - 1
+      return actual.withTxRetry(() => {
+        attemptsPerCall[idx] = ++n
+        return fn()
+      }, opts)
+    },
+  }
+})
 
 const d = process.env.DATABASE_URL ? describe : describe.skip
 const fx = jobFixture('l1')
@@ -20,6 +37,9 @@ d('잠금 순서 동시 실행 (실 DB)', () => {
     await prisma.$disconnect()
   })
   afterEach(fx.cleanup)
+  beforeEach(() => {
+    attemptsPerCall.length = 0
+  })
 
   it('autoGate · cancelJob · finishTurn · reapExpired 를 30회 동시에 — 예외 없이 직렬 결과와 같다', async () => {
     const outcomes = { executed: 0, pending: 0 }
@@ -49,7 +69,7 @@ d('잠금 순서 동시 실행 (실 DB)', () => {
         }),
         cancelJob(jobId, fx.USER_ID),
         finishTurn(id, { ok: true, text: 'x' }, 'x'),
-        reapExpired({ endsAt: Date.now() + 60_000 }),
+        fx.reapThread(`${n + 1}.0`),
       ])
       for (const r of results) {
         if (r.status === 'rejected') throw r.reason
@@ -75,6 +95,34 @@ d('잠금 순서 동시 실행 (실 DB)', () => {
       await fx.cleanup()
     }
     expect(outcomes.executed + outcomes.pending).toBe(30)
+    expect(attemptsPerCall.length).toBeGreaterThan(0)
+    expect(Math.max(...attemptsPerCall)).toBeLessThanOrEqual(3)
+  })
+
+  it('같은 스레드: QUEUED 형제의 claim 과 기한 지난 RUNNING 형제의 finish 를 동시에 — 교착 없이 직렬 결과', async () => {
+    for (let n = 0; n < 20; n++) {
+      const ts = `${700 + n}.0`
+      const a = await createJob(fx.turnInput(ts))
+      expect(await startTurn(a.id)).not.toBeNull()
+      await prisma.agentTurn.update({
+        where: { id: a.id },
+        data: { deadlineAt: new Date(Date.now() - 1) },
+      })
+      const b = await createJob(fx.turnInput(ts))
+      const [started, finished] = await Promise.all([
+        startTurn(b.id),
+        finishTurn(a.id, { ok: true, text: 'x' }, 'x'),
+      ])
+      // finish 가 먼저면 A DONE, claim 이 기한 정리를 먼저 하면 A FAILED — 어느 쪽이든 B 는 시작된다.
+      expect(started?.id).toBe(b.id)
+      const jobA = await prisma.agentJob.findUniqueOrThrow({ where: { id: a.jobId } })
+      expect(jobA.status).toBe(finished ? 'DONE' : 'FAILED')
+      expect((await prisma.agentJob.findUniqueOrThrow({ where: { id: b.jobId } })).status).toBe(
+        'RUNNING'
+      )
+      await fx.cleanup()
+    }
+    expect(Math.max(...attemptsPerCall)).toBeLessThanOrEqual(3)
   })
 
   it('직렬: Job 진행 중이면 바로 실행되고, Job 이 CANCELED(자격·턴은 살아 있음)이면 BLOCKED·PENDING', async () => {

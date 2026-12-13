@@ -9,7 +9,7 @@ import { prisma } from '@/lib/prisma'
 import { approveAndExecute } from '@/lib/agent/actions/execute'
 import { revalidateTurnScopes } from '@/lib/agent/identity/turn-scopes'
 import { cancelJob } from '../job'
-import { finishTurn, reapExpired, startTurn } from '@/lib/agent/turns/queue'
+import { finishTurn, startTurn } from '@/lib/agent/turns/queue'
 import { jobFixture, createJob } from './job-fixture'
 
 jest.mock('@/lib/billing/entitlement', () => ({ assertDeckWritable: async () => null }))
@@ -24,6 +24,14 @@ d('풀 max=1 에서 Job 트랜잭션 교착 없음 (실 DB)', () => {
     await prisma.$disconnect()
   })
   afterEach(fx.cleanup)
+  let errSpy: jest.SpyInstance
+  beforeEach(() => {
+    errSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    expect(errSpy).not.toHaveBeenCalled() // claim 오류가 삼켜지지 않았다
+    errSpy.mockRestore()
+  })
 
   it('생성 → claim → (작업 자격 바로 실행) → finish', async () => {
     const { id, jobId } = await createJob(fx.turnInput('1.0'))
@@ -46,7 +54,7 @@ d('풀 max=1 에서 Job 트랜잭션 교착 없음 (실 DB)', () => {
 
   it('cancelJob → 이후 재검증·claim 거부', async () => {
     const { id, jobId } = await createJob(fx.turnInput('2.0'))
-    await startTurn(id)
+    expect(await startTurn(id)).not.toBeNull()
     expect(await cancelJob(jobId, fx.USER_ID)).toBe(true)
     expect(await revalidateTurnScopes(id)).toBeNull()
     const q = await createJob(fx.turnInput('3.0'))
@@ -54,11 +62,39 @@ d('풀 max=1 에서 Job 트랜잭션 교착 없음 (실 DB)', () => {
     expect(await startTurn(q.id)).toBeNull()
   })
 
+  it('Job 턴의 executeInTx 없는 내부 액션은 플래그 꺼짐에서도 바로 실행되지 않는다(BLOCKED·PENDING)', async () => {
+    const { id } = await createJob(fx.turnInput('5.0'))
+    const s = (await startTurn(id))!
+    const { actionId } = await fx.makeDraftAction(s.credentialId, s.workId, '막혀야 함')
+    await prisma.agentPendingAction.update({
+      where: { id: actionId },
+      data: { actionType: 'seller-hub.keywords.update', deckKey: 'seller-hub' },
+    })
+    const prev = process.env.AGENT_ROLE_CEILING
+    delete process.env.AGENT_ROLE_CEILING
+    try {
+      const out = await approveAndExecute(actionId, fx.USER_ID, {
+        autoGate: {
+          kind: 'agent',
+          agentId: fx.AGENT_ID,
+          tokenId: `turn:${s.credentialId}`,
+          requiredScope: 'hiring:write',
+        },
+      })
+      expect(out).toMatchObject({ ok: false, status: 'BLOCKED' })
+    } finally {
+      if (prev !== undefined) process.env.AGENT_ROLE_CEILING = prev
+    }
+    expect(
+      (await prisma.agentPendingAction.findUniqueOrThrow({ where: { id: actionId } })).status
+    ).toBe('PENDING')
+  })
+
   it('reapExpired(expireOne)가 Job 을 FAILED 로 닫는다', async () => {
     const { id, jobId } = await createJob(fx.turnInput('4.0'))
-    await startTurn(id)
+    expect(await startTurn(id)).not.toBeNull()
     await prisma.agentTurn.update({ where: { id }, data: { deadlineAt: new Date(Date.now() - 1) } })
-    expect((await reapExpired({ endsAt: Date.now() + 60_000 })).map((r) => r.id)).toContain(id)
+    expect(await fx.reapThread('4.0')).toEqual([id])
     expect((await prisma.agentJob.findUniqueOrThrow({ where: { id: jobId } })).status).toBe(
       'FAILED'
     )

@@ -1,7 +1,7 @@
 /** Job e2e 공통 시드 — 파일마다 suffix 로 id 를 달리해 서로 간섭하지 않는다. */
 import { prisma } from '@/lib/prisma'
 import { createJobWithTurn } from '../job'
-import type { NewTurnInput } from '@/lib/agent/turns/queue'
+import { expireOne, lockThread, type NewTurnInput } from '@/lib/agent/turns/queue'
 
 /** 새 메시지로 만든 Job 은 항상 jobId 가 있다 — 테스트에서 null 처리를 줄인다. */
 export const createJob = async (i: NewTurnInput) => {
@@ -41,6 +41,20 @@ export function jobFixture(suffix: string) {
         untrustedContext: false,
       }
     },
+    /** 테스트 전용: 이 스레드의 기한 지난 턴만 정리한다(reapExpired 는 다른 스위트의 행도 건드린다). 정리한 턴 id 를 돌려준다. */
+    reapThread: (threadTs: string) =>
+      prisma.$transaction(async (tx) => {
+        const key = { spaceId: SPACE_ID, channelId: 'C1', threadTs }
+        await lockThread(tx, key)
+        const now = new Date()
+        const rows = await tx.agentTurn.findMany({
+          where: { ...key, status: { in: ['QUEUED', 'RUNNING'] }, deadlineAt: { lt: now } },
+          select: { id: true },
+        })
+        const done: string[] = []
+        for (const r of rows) if (await expireOne(tx, r.id, now)) done.push(r.id)
+        return done
+      }),
     cleanup: async () => {
       await prisma.toolAuditLog.deleteMany({ where: { spaceId: SPACE_ID } })
       await prisma.agentPendingAction.deleteMany({ where: { spaceId: SPACE_ID } })
