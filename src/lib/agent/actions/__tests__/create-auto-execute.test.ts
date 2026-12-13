@@ -28,6 +28,10 @@ jest.mock('@/lib/slack/notify-auto-executed', () => ({
   resolveApprovalsTarget: jest.fn(),
 }))
 jest.mock('../execute', () => ({ approveAndExecute: jest.fn() }))
+const mockTouch = jest.fn().mockResolvedValue(undefined)
+jest.mock('@/lib/agent/jobs/state', () => ({
+  touchJobCardByWorkId: (...a: unknown[]) => mockTouch(...a),
+}))
 const mockCapture = jest.fn()
 const mockSnapshot = jest.fn()
 jest.mock('../registry', () => ({
@@ -90,6 +94,15 @@ test('skipNotify 면 Slack 승인 알림을 보내지 않고, 아니면 보낸�
   expect(notify).not.toHaveBeenCalled()
   await createPendingAction({ ...draft, actionType: 'ext.action' })
   expect(notify).toHaveBeenCalledWith('a1')
+})
+
+test('Job 카드 갱신은 바로 실행이 끝난 뒤, 승인 대기로 남은 제안에만 한다', async () => {
+  approve.mockResolvedValue({ ok: true, status: 'EXECUTED', result: { planId: 'pl1' } })
+  await createPendingAction({ ...draft, workId: 'w1' })
+  expect(mockTouch).not.toHaveBeenCalled() // 이미 실행됨 — 승인 건수가 늘지 않는다
+  await createPendingAction({ ...draft, actionType: 'ext.action', workId: 'w1' })
+  expect(mockTouch).toHaveBeenCalledTimes(1)
+  expect(mockTouch).toHaveBeenCalledWith(expect.anything(), 'w1')
 })
 
 test('agent: 쓰기 scope+부여자 → 부여자로 승인·실행, executed + resultUrl, 실행 알림만 보낸다', async () => {
