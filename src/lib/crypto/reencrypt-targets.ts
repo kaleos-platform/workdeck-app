@@ -79,7 +79,13 @@ export const REENCRYPT_TARGETS: ReadonlyArray<{
       ['contactNameEnc', 'contactNameIv'],
       ['contactEmailEnc', 'contactEmailIv'],
       ['contactPhoneEnc', 'contactPhoneIv'],
+      ['customerContextEnc', 'customerContextIv'],
     ],
+  },
+  {
+    model: 'InquiryForm',
+    purpose: 'space-secret',
+    pairs: [['identitySecretEnc', 'identitySecretIv']],
   },
   {
     model: 'InquiryMailbox',

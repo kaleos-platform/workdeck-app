@@ -1,3 +1,5 @@
+import Script from 'next/script'
+import { getAppOrigin } from '@/lib/domain'
 import { Header } from '@/components/layout/header'
 import { cn } from '@/lib/utils'
 import { AppLegalFooter } from '@/components/layout/app-legal-footer'
@@ -40,6 +42,8 @@ export async function DeckShell({
   children,
 }: DeckShellProps) {
   const ctx = await resolveSpaceContext()
+  const inquiryFormId = process.env.NEXT_PUBLIC_INQUIRY_FORM_ID
+  const inquiryEnabled = process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED === '1' && !!inquiryFormId
   // 사이드바 작업 공간 카드 — 요청 단위 cache 라 해석기와 같은 조회를 공유한다.
   const spaces =
     'error' in ctx
@@ -54,6 +58,16 @@ export async function DeckShell({
   // h-dvh — iOS 사파리 100vh 는 하단 주소창 뒤까지 포함해 하단 고정 요소가 가려진다
   return (
     <div className="flex h-dvh" data-deck={dataDeck}>
+      {inquiryEnabled && (
+        <Script
+          id="workdeck-app-inquiry"
+          src={`${getAppOrigin()}/inquiry/embed.js`}
+          data-form={inquiryFormId}
+          data-mode="api"
+          data-source="app"
+          strategy="afterInteractive"
+        />
+      )}
       <SpaceFetchGuard spaceId={currentSpaceId} watchSwitch={spaces.length > 1} />
       {/* 좁은 화면은 사이드바를 숨기고 헤더 왼쪽 메뉴 버튼(시트)으로 연다 */}
       <div className="hidden h-full md:block">

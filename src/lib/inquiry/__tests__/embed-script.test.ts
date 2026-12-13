@@ -173,3 +173,7 @@ describe('embed.js', () => {
     })
   })
 })
+
+it('제3자 사이트에서 실행되므로 ES2019 선택적 catch 바인딩을 쓰지 않는다', () => {
+  expect(code).not.toMatch(/catch\s*\{/)
+})

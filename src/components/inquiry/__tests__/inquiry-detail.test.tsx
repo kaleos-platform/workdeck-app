@@ -8,7 +8,7 @@ jest.mock('next/link', () => ({
 jest.mock('../inquiry-delete-button', () => ({ InquiryDeleteButton: () => null }))
 jest.mock('../inquiry-draft-panel', () => ({ InquiryDraftPanel: () => null }))
 
-function mockDetail(aiMeta: unknown) {
+function mockDetail(aiMeta: unknown, customer: unknown = null) {
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
     status: 200,
@@ -36,6 +36,7 @@ function mockDetail(aiMeta: unknown) {
       },
       contact: { name: '홍', email: 'a@b.c', phone: null },
       previous: [],
+      customer,
     }),
   })
 }
@@ -59,4 +60,29 @@ test('FAQ·유형이 없으면 해당 항목을 숨긴다', async () => {
   await screen.findByText('본문')
   expect(screen.queryByText(/자동 FAQ 답변/)).toBeNull()
   expect(screen.queryByText('고객이 고른 유형')).toBeNull()
+  expect(screen.queryByText('로그인 확인됨')).toBeNull()
+  expect(screen.queryByText('에이전트 제보')).toBeNull()
+  expect(screen.queryByText('고객 UID')).toBeNull()
+})
+
+test.each([
+  ['signed', '로그인 확인됨'],
+  ['agent', '에이전트 제보'],
+])('고객 %s 배지와 문맥을 표시한다', async (via, label) => {
+  mockDetail(
+    {},
+    {
+      verified: true,
+      via,
+      account: '고객사',
+      accountId: 'a1',
+      uid: 'u1',
+      page: '/orders',
+      previousCount: 2,
+    }
+  )
+  render(<InquiryDetail id="c1" />)
+  expect(await screen.findByText(label)).toBeInTheDocument()
+  for (const value of ['고객사', 'a1', 'u1', '/orders', '이전 문의 2건'])
+    expect(screen.getByText(value)).toBeInTheDocument()
 })

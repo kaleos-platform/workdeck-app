@@ -18767,6 +18767,9 @@ export const InquiryFormScalarFieldEnum = {
   name: 'name',
   fields: 'fields',
   isActive: 'isActive',
+  identitySecretEnc: 'identitySecretEnc',
+  identitySecretIv: 'identitySecretIv',
+  identityRequired: 'identityRequired',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -18873,6 +18876,11 @@ export const InquiryConversationScalarFieldEnum = {
   contactPhoneEnc: 'contactPhoneEnc',
   contactPhoneIv: 'contactPhoneIv',
   contactEmailHash: 'contactEmailHash',
+  identityVerifiedAt: 'identityVerifiedAt',
+  customerContextEnc: 'customerContextEnc',
+  customerContextIv: 'customerContextIv',
+  requesterSpaceId: 'requesterSpaceId',
+  customerKeyHash: 'customerKeyHash',
   ipHash: 'ipHash',
   userAgent: 'userAgent',
   spamReason: 'spamReason',

@@ -5566,15 +5566,19 @@ enum InquiryMessageChannel {
 }
 
 model InquiryForm {
-  id        String   @id @default(cuid())
-  uuid      String   @unique @default(uuid()) // 공개 폼 주소(/f/<uuid>)
-  spaceId   String
-  brandId   String?
-  name      String
-  fields    Json // 항목 설정 — src/lib/validations/inquiry.ts inquiryFormFieldsSchema
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                String   @id @default(cuid())
+  uuid              String   @unique @default(uuid()) // 공개 폼 주소(/f/<uuid>)
+  spaceId           String
+  brandId           String?
+  name              String
+  fields            Json // 항목 설정 — src/lib/validations/inquiry.ts inquiryFormFieldsSchema
+  isActive          Boolean  @default(true)
+  // 로그인 고객 확인 서명 키 — encryptField('space-secret') 암호문. 발급 응답에서만 원문을 내보낸다
+  identitySecretEnc String?
+  identitySecretIv  String?
+  identityRequired  Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   space         Space                  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   brand         Brand?                 @relation(fields: [brandId], references: [id], onDelete: SetNull)
@@ -5704,6 +5708,13 @@ model InquiryConversation {
   contactPhoneIv   String?
   contactEmailHash String?
 
+  // 로그인 고객 확인 — 서명 검증을 통과한 시각 / 고객 정보 JSON(encryptPii) / 요청 Space(워크덱 앱 문의) / 회원 연결값 HMAC
+  identityVerifiedAt DateTime?
+  customerContextEnc String?
+  customerContextIv  String?
+  requesterSpaceId   String?
+  customerKeyHash    String?
+
   ipHash     String // hashIp(x-vercel-forwarded-for), 없으면 'unknown'
   userAgent  String?
   spamReason String?
@@ -5744,6 +5755,8 @@ model InquiryConversation {
   @@index([formId, ipHash, createdAt])
   @@index([spaceId, status, createdAt])
   @@index([spaceId, brandId, contactEmailHash, createdAt])
+  @@index([spaceId, customerKeyHash, createdAt])
+  @@index([requesterSpaceId, source, createdAt])
 }
 
 // 응대 지식 항목 — 공개 FAQ(고객 대화창 AI 근거) / 내부 지식(답장 초안 근거). brandId null = 공통
