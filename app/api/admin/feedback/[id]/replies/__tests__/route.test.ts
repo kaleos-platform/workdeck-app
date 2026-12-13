@@ -165,7 +165,7 @@ describe('POST replies', () => {
     expect(await status(res)).toBe('SENT')
     const sent = jest.mocked(sendEmail).mock.calls[0][0]
     expect(sent.to).toBe('person@example.com')
-    expect(sent.replyTo).toBe('hello@workdeck.work')
+    expect(sent.replyTo).toBe('cs@workdeck.work')
     expect(sent.idempotencyKey).toBe(`feedback-reply/${reply().id}`)
     expect(auditActions()).toEqual(['userFeedback.replySend', 'userFeedback.replyResult'])
     expect(JSON.stringify(jest.mocked(writeAuditLog).mock.calls)).not.toMatch(/person@|답변입니다/)
@@ -247,10 +247,10 @@ describe('POST replies', () => {
     expect((await send({ clientKey: 'x' })).status).toBe(400)
   })
 
-  it('Reply-To 는 FEEDBACK_REPLY_TO → LEAD_NOTIFY_TO → 기본값 순', async () => {
+  it('Reply-To 는 FEEDBACK_REPLY_TO → 고객센터 주소 순(운영 알림 주소는 쓰지 않는다)', async () => {
     process.env.LEAD_NOTIFY_TO = 'lead@workdeck.work'
     await send()
-    expect(jest.mocked(sendEmail).mock.calls[0][0].replyTo).toBe('lead@workdeck.work')
+    expect(jest.mocked(sendEmail).mock.calls[0][0].replyTo).toBe('cs@workdeck.work')
     db.replies = []
     process.env.FEEDBACK_REPLY_TO = 'fb@workdeck.work'
     await send()

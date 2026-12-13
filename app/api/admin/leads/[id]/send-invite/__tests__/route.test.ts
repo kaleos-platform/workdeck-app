@@ -77,7 +77,7 @@ it('고정 본문·서명 링크·escaped 일반 메시지를 보내고 신청 �
   expect((await call('<b>안내</b> https://evil.example')).status).toBe(200)
   const sent = jest.mocked(sendEmail).mock.calls[0][0]
   expect(sent.to).toBe('person@example.com')
-  expect(sent.replyTo).toBe('hello@workdeck.work')
+  expect(sent.replyTo).toBe('cs@workdeck.work')
   expect(sent.html).toContain(
     'https://app.test/signup?lead=lead-first.signed&amp;redirectTo=%2Fmy-deck'
   )
