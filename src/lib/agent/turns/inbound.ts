@@ -12,6 +12,7 @@ import {
   isUntrusted,
   type SlackFileRef,
 } from './context'
+import { createJobWithTurn, jobsEnabledFor } from '@/lib/agent/jobs/job'
 import { createTurn, drainThread } from './queue'
 import { deliverReply, postGateNotice } from './reply'
 import { runAndFinishTurn } from './workdeck-executor'
@@ -180,8 +181,10 @@ export async function handleInbound(
     notes,
   }
 
-  // 9. 작업 생성(이미 있으면 이어서 진행)
-  const turn = await createTurn({
+  // 9. 작업 생성(이미 있으면 이어서 진행). 코디네이터는 위 selectAgent 결과로 1명에게 라우팅만 한다(LLM 없음).
+  // Job 허용 Space 면 Job+턴을 한 트랜잭션으로 만든다.
+  const create = jobsEnabledFor(spaceId) ? createJobWithTurn : createTurn
+  const turn = await create({
     spaceId,
     agentId: agent.id,
     executor: agent.executor,

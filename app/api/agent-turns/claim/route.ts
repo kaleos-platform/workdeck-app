@@ -47,6 +47,7 @@ export async function GET(request: NextRequest) {
         turn: {
           id: t.id,
           workId: t.workId,
+          jobId: t.jobId,
           // 신뢰 여부를 세션 키에 넣어 trusted 작업이 untrusted Hermes 세션을 이어받지 않게 한다.
           sessionKey: `wd:${t.agentId}:${t.channelId}:${t.threadTs}:${t.untrustedContext ? 'u' : 't'}`,
           untrustedContext: t.untrustedContext,
