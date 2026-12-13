@@ -361,6 +361,8 @@ type KeywordRow = {
   clicks: unknown
   orders1d: unknown
   revenue1d: unknown
+  orders14d: unknown
+  revenue14d: unknown
   removedAt: Date | null
   total: bigint
 }
@@ -428,7 +430,8 @@ export async function queryInefficientKeywords(
       values.push(...having.values)
     }
   } else {
-    if (query.filter === 'zero') resultConditions.push('"orders1d" = 0 AND "adCost" > 0')
+    // 비효율 판정은 14일 기여 주문 기준(「제외 키워드」 화면과 동일). 14일 값이 없는 옛 행은 1일로 폴백.
+    if (query.filter === 'zero') resultConditions.push('"orders14d" = 0 AND "adCost" > 0')
     if (query.filter === 'orders') resultConditions.push('"orders1d" >= 1')
   }
   if (query.excludeRemoved) resultConditions.push('"removedAt" IS NULL')
@@ -447,7 +450,9 @@ export async function queryInefficientKeywords(
           SUM(a.impressions)::bigint AS impressions,
           SUM(a.clicks)::bigint AS clicks,
           SUM(a."orders1d")::bigint AS "orders1d",
-          SUM(a."revenue1d") AS "revenue1d"
+          SUM(a."revenue1d") AS "revenue1d",
+          SUM(COALESCE(a."orders14d", a."orders1d"))::bigint AS "orders14d",
+          SUM(COALESCE(a."revenue14d", a."revenue1d")) AS "revenue14d"
         FROM "AdRecord" a
         WHERE ${conditions.join(' AND ')}
         GROUP BY a.keyword
@@ -489,6 +494,8 @@ export async function queryInefficientKeywords(
       impressions,
       orders1d,
       revenue1d,
+      orders14d: Number(row.orders14d ?? 0),
+      revenue14d: Number(row.revenue14d ?? 0),
       ctr: calculateCTR(clicks, impressions),
       cvr: calculateCVR(orders1d, clicks),
       roas: calculateROAS(revenue1d, adCost),
