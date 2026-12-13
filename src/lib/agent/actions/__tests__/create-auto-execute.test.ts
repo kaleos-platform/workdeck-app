@@ -28,6 +28,7 @@ jest.mock('@/lib/slack/notify-auto-executed', () => ({
 }))
 jest.mock('../execute', () => ({ approveAndExecute: jest.fn() }))
 const mockCapture = jest.fn()
+const mockSnapshot = jest.fn()
 jest.mock('../registry', () => ({
   getActionDefinition: (t: string) => {
     const base = { deckKey: 'seller-hub', paramsSchema: z.object({}), scope: 'sellerhub:write' }
@@ -39,6 +40,8 @@ jest.mock('../registry', () => ({
         external: (p: { learn?: boolean }) => p.learn !== false,
       }
     if (t === 'ver.action') return { ...base, captureBaseVersion: mockCapture }
+    if (t === 'snapver.action')
+      return { ...base, captureBaseVersion: mockCapture, snapshot: mockSnapshot }
     if (t === 'auto.action')
       return {
         ...base,
@@ -272,6 +275,32 @@ test('captureBaseVersion 이 실패하면 제안을 만들지 않는다', async 
   mockCapture.mockRejectedValue(new Error('거래를 찾을 수 없습니다'))
   await expect(createPendingAction({ ...draft, actionType: 'ver.action' })).rejects.toThrow(
     '찾을 수 없습니다'
+  )
+  expect(p.agentPendingAction.create).not.toHaveBeenCalled()
+})
+
+test('snapshot 과 baseVersion 은 같은 상태에서 읽는다 — 사이에 바뀌면 다시 읽는다', async () => {
+  // 1차: 버전 v1 → 스냅샷(옛 상태) → 버전 v2(사이에 바뀜) / 2차: v2 → 스냅샷(새 상태) → v2
+  mockCapture.mockReset()
+  mockSnapshot.mockReset()
+  mockCapture.mockResolvedValueOnce('v1').mockResolvedValue('v2')
+  mockSnapshot.mockResolvedValueOnce({ s: 'old' }).mockResolvedValue({ s: 'new' })
+  approve.mockResolvedValue({ ok: false, status: 'BLOCKED', message: 'm' })
+  await createPendingAction({ ...draft, actionType: 'snapver.action' })
+  expect(p.agentPendingAction.create.mock.calls[0][0].data).toMatchObject({
+    baseVersion: 'v2',
+    beforeState: { s: 'new' },
+  })
+})
+
+test('snapshot 을 읽는 동안 계속 바뀌면 제안을 만들지 않는다', async () => {
+  mockCapture.mockReset()
+  mockSnapshot.mockReset()
+  let n = 0
+  mockCapture.mockImplementation(async () => `v${n++}`)
+  mockSnapshot.mockResolvedValue({})
+  await expect(createPendingAction({ ...draft, actionType: 'snapver.action' })).rejects.toThrow(
+    '계속 바뀌고'
   )
   expect(p.agentPendingAction.create).not.toHaveBeenCalled()
 })
