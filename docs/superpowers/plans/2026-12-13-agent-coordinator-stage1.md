@@ -807,3 +807,12 @@ npx jest -c jest.config.e2e.ts src/lib/agent
 - [high, 1a] executeInTx 롤백 뒤 PENDING 고착 — 반영. 롤백 직후 조건부 갱신으로 FAILED, stale 이면 idempotencyKey 해제, 실제 DB 재제안 테스트 추가(Task 1 7절).
 - 1b 착수 전 조건: 단계별 최소 처리량과 300초 제한이 동시에 성립하는지 검증(Task 9 운영 확인).
 - 1c 착수 전 조건: creditCall 복구 확정(ESTIMATE)과 늦은 실제 커밋의 경합 검증.
+
+## 1a 코드 리뷰 반영 (2026-12-13)
+
+opus 코드 리뷰(막는 문제 2·중요 3·사소 6)와 Codex 적대적 리뷰 2회(1차 high 3, 2차 high 2·medium 1)를 반영했다.
+
+- 반영: 운영 풀 max=1 교착(트랜잭션 안 전역 prisma 제거, 감사 행을 게이트 트랜잭션 전에 생성, pool=1 e2e), executeInTx 액션은 플래그와 무관하게 게이트 트랜잭션 안에서 실행, snapshot·기준 버전을 RepeatableRead 트랜잭션 한 번으로 읽기(ABA 제거), 해석 불가 정책 규칙 fail closed, 사용량 기록 실패 시 1회 재시도 후 턴 실패, 감사 행 denied 마무리, 테스트 env 복원.
+- 보류(알려진 한계): `AGENT_ROLE_CEILING` 꺼짐 상태에서 executeInTx 가 없는 턴 자동 액션 5종(seller-hub.reorder.plan.create, seller-hub.keywords.update, sales-content.setup.apply, coupang-ads.analysis.trigger, recruiting.posting.create_draft)은 게이트 커밋 뒤 실행 직전에 턴·자격을 재확인하지만, 재확인과 쓰기 사이 짧은 경합은 남는다. 1a 이전부터 있던 경로이고(이번에 좁아짐), 플래그를 켜면 이 5종은 BLOCKED(승인 대기)로 바뀌어 사라진다. 플래그 켜기 결정 때 함께 닫는다.
+- 보류: UsageEvent 고유 인덱스 CONCURRENTLY(배포 전 표 크기 확인), banned_words 검사 범위를 본문 필드로 좁히기(정책 규칙 실사용 전).
+- 플래그와 무관한 동작 변경(릴리스 노트): 턴 도구 호출마다 턴 RUNNING·마감 전·에이전트 ACTIVE·요청자 멤버 재검증(호출당 DB 왕복 1회 추가), 턴 경로 게이트가 AgentTurn 을 잠그고 withTxRetry 로 감싼다.
