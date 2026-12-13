@@ -180,25 +180,43 @@ d('agent-jobs-tick (실 DB)', () => {
     )
   })
 
-  it('앞 단계 소진 ②: recover 한 건이 전체 예산(280초)을 거의 다 써도 cards 5건·reconcile 은 실행되고 300초 안에 끝난다', async () => {
-    const orphans = await makeJobs(3)
-    await prisma.agentTurn.updateMany({
-      where: { jobId: { in: orphans } },
-      data: { status: 'DONE', finishedAt: new Date() },
-    })
-    await makeJobs(10)
-    await markPosted(await makeJobs(5))
-    let first = true
-    const r = (await runJobsTick({
-      afterItem: (p) => {
-        if (p === 'recover' && first) {
-          first = false
-          advance(270_000)
-        }
-      },
-    })) as unknown as TickResult
-    expect(r.cards.processed).toBe(5) // 마감이 지났어도 최소 처리량만
-    expect(r.reconcile.processed).toBeGreaterThanOrEqual(5)
-    expect(r.elapsedMs).toBeLessThanOrEqual(300_000)
+  it.each([
+    ['270초', 270_000],
+    ['283초', 283_000],
+  ])(
+    '앞 단계 소진 ②: recover 한 건이 %s 를 쓰고 Slack 호출이 5초씩 걸려도 하드 마감 안에 reconcile 까지 돌고 300초 안에 끝난다',
+    async (_label, spend) => {
+      const orphans = await makeJobs(3)
+      await prisma.agentTurn.updateMany({
+        where: { jobId: { in: orphans } },
+        data: { status: 'DONE', finishedAt: new Date() },
+      })
+      await makeJobs(10)
+      await markPosted(await makeJobs(5))
+      slack.restore()
+      slack = installFakeSlack({ callMs: 5_000, advance })
+      let first = true
+      const r = (await runJobsTick({
+        afterItem: (p) => {
+          if (p === 'recover' && first) {
+            first = false
+            advance(spend)
+          }
+        },
+      })) as unknown as TickResult
+      expect(r.reconcile.processed).toBeGreaterThanOrEqual(5)
+      expect(r.elapsedMs).toBeLessThan(300_000)
+      // 나머지 단계 몫을 남겨 두므로 recover 는 더 시작하지 않는다
+      expect(r.recover.processed).toBe(1)
+      if (spend === 283_000) expect(r.cards.processed).toBe(0)
+      else expect(r.cards.processed).toBeGreaterThan(0)
+    }
+  )
+
+  it('backlog: reconcile 은 남은 검사 대상 수를 보고한다', async () => {
+    await markPosted(await makeJobs(60))
+    const r = (await runJobsTick()) as unknown as TickResult & { reconcile: { remaining: number } }
+    expect(r.reconcile.processed).toBe(50)
+    expect(r.reconcile.remaining).toBe(10)
   })
 })
