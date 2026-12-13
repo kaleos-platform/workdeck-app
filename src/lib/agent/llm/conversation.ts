@@ -103,6 +103,8 @@ export async function appendConversation(
       data: { spaceId: args.spaceId, messages: next as unknown as Prisma.InputJsonValue },
     })
   }
-  if ('$transaction' in db) await db.$transaction(run)
+  // prisma 는 get 트랩만 있는 Proxy 라 `in` 이 항상 false — 함수 존재로 판별한다(tx 클라이언트엔 $transaction 이 없다).
+  if (typeof (db as typeof prisma).$transaction === 'function')
+    await (db as typeof prisma).$transaction(run)
   else await run(db)
 }
