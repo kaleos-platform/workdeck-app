@@ -118,6 +118,56 @@ d('Job 카드 (실 DB)', () => {
     expect(slack.count('chat.postMessage')).toBe(1)
   })
 
+  it('게시 직후 완료 기록 전에 프로세스가 죽어도(점유 만료) 다음 전달은 다시 게시하지 않고 찾아 잇는다', async () => {
+    const { jobId } = await newJob('3.5')
+    // 게시 호출이 도는 동안 DB 에는 점유와 함께 POSTING 이 기록돼 있다.
+    let open!: () => void
+    slack.behaviors.push({ kind: 'gate', gate: new Promise<void>((r) => (open = r)) })
+    const first = deliverJobCard(jobId, dl())
+    await slack.waitForCalls(1)
+    let j = await getJob(jobId)
+    expect(j).toMatchObject({ cardStatus: 'POSTING', cardTs: null })
+    expect(j.cardLeaseId).not.toBeNull()
+    open()
+    await first
+    expect(slack.messages).toHaveLength(1)
+    // 게시는 됐지만 완료 UPDATE 전에 죽은 상태를 되돌려 만든다(점유 만료).
+    await prisma.agentJob.update({
+      where: { id: jobId },
+      data: {
+        cardStatus: 'POSTING',
+        cardTs: null,
+        cardRenderedVersion: 0,
+        cardDirtyAt: new Date(),
+        cardLeaseId: 'dead',
+      },
+    })
+    await prisma.agentJob.update({
+      where: { id: jobId },
+      data: { cardLeaseUntil: new Date(Date.now() - 1_000) },
+    })
+    expect(await deliverJobCard(jobId, dl())).toBe('updated')
+    expect(slack.count('chat.postMessage')).toBe(1) // 재게시 없음
+    expect(slack.count('conversations.replies')).toBe(1)
+    expect(await getJob(jobId)).toMatchObject({
+      cardStatus: 'POSTED',
+      cardTs: slack.messages[0].ts,
+    })
+  })
+
+  it('스레드를 검색할 수 없으면 한 번 미룬 뒤 그대로 게시한다(중복 가능성 감수, FAILED 로 가지 않음)', async () => {
+    const { jobId } = await newJob('4.5')
+    await prisma.agentJob.update({ where: { id: jobId }, data: { cardStatus: 'UNKNOWN' } })
+    slack.behaviors.push({ kind: 'reject', error: 'ratelimited' })
+    expect(await deliverJobCard(jobId, dl())).toBe('retry')
+    expect(slack.count('chat.postMessage')).toBe(0)
+    expect((await getJob(jobId)).cardAttempts).toBe(1)
+    slack.behaviors.push({ kind: 'reject', error: 'ratelimited' })
+    expect(await deliverJobCard(jobId, dl())).toBe('posted')
+    expect(slack.count('chat.postMessage')).toBe(1)
+    expect(await getJob(jobId)).toMatchObject({ cardStatus: 'POSTED', cardAttempts: 0 })
+  })
+
   it('거부가 5회 쌓이면 FAILED 로 빠지고 더는 점유하지 않는다', async () => {
     const { jobId } = await newJob('5.0')
     for (let i = 0; i < 5; i++) {

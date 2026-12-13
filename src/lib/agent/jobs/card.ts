@@ -88,16 +88,17 @@ async function deliver(jobId: string, deadline: Deadline): Promise<CardResult> {
   const now = new Date(Date.now()) // 마감(remainingMs)과 같은 시계를 쓴다
   const leaseId = randomUUID()
   const leaseUntil = new Date(now.getTime() + LEASE_MS)
-  const claimed = await prisma.agentJob.updateMany({
-    where: {
-      id: jobId,
-      cardStatus: { not: 'FAILED' },
-      cardDirtyAt: { not: null },
-      OR: [{ cardLeaseUntil: null }, { cardLeaseUntil: { lt: now } }],
-    },
-    data: { cardLeaseId: leaseId, cardLeaseUntil: leaseUntil },
-  })
-  if (claimed.count === 0) return 'skipped'
+  // 첫 게시(cardTs 없음)는 점유와 함께 POSTING 으로 표시한다 — 게시 뒤 완료 기록 전에 죽으면 다음 점유자가 먼저 찾아본다.
+  const claimed = await prisma.$queryRaw<Array<{ prev: string }>>`
+    UPDATE "AgentJob" j SET
+      "cardLeaseId" = ${leaseId}, "cardLeaseUntil" = ${leaseUntil},
+      "cardStatus" = CASE WHEN j."cardTs" IS NULL AND j."cardStatus" <> 'UNKNOWN' THEN 'POSTING' ELSE j."cardStatus" END
+    FROM (SELECT id, "cardStatus" AS prev FROM "AgentJob" WHERE id = ${jobId}) o
+    WHERE j.id = o.id AND j."cardStatus" <> 'FAILED' AND j."cardDirtyAt" IS NOT NULL
+      AND (j."cardLeaseUntil" IS NULL OR j."cardLeaseUntil" < ${now})
+    RETURNING o.prev`
+  if (claimed.length === 0) return 'skipped'
+  const prevStatus = claimed[0].prev
   const budget: Deadline = { endsAt: Math.min(deadline.endsAt, leaseUntil.getTime()) }
 
   // 점유 뒤 최신 상태를 읽는다(stateVersion 을 먼저 읽어, 이후 변경은 완료 때 더러운 채로 남는다).
@@ -116,12 +117,13 @@ async function deliver(jobId: string, deadline: Deadline): Promise<CardResult> {
     return 'retry'
   }
   // 실패·애매: 시도 +1(5회면 FAILED), 뒤로 보내 다시 더럽힌다. ambiguousPost 면 UNKNOWN 으로 두어 다음에 찾아본다.
-  const fail = async (ambiguousPost: boolean): Promise<CardResult> => {
+  const fail = async (ambiguousPost: boolean, keepSearch = false): Promise<CardResult> => {
     const n = await prisma.$executeRaw`
       UPDATE "AgentJob" SET
         "cardAttempts" = "cardAttempts" + 1,
         "cardStatus" = CASE WHEN "cardAttempts" + 1 >= ${MAX_ATTEMPTS} THEN 'FAILED'
                             WHEN ${ambiguousPost} AND "cardTs" IS NULL THEN 'UNKNOWN'
+                            WHEN NOT ${keepSearch} AND "cardTs" IS NULL AND "cardStatus" = 'POSTING' THEN 'PENDING'
                             ELSE "cardStatus" END,
         "cardRenderedVersion" = 0, "cardDirtyAt" = ${new Date()},
         "cardLeaseId" = NULL, "cardLeaseUntil" = NULL
@@ -163,8 +165,8 @@ async function deliver(jobId: string, deadline: Deadline): Promise<CardResult> {
   }
 
   let ts = job.cardTs
-  if (!ts && job.cardStatus === 'UNKNOWN') {
-    // 게시됐을 수 있다 — 다시 보내기 전에 메타데이터로 찾는다.
+  if (!ts && (prevStatus === 'UNKNOWN' || prevStatus === 'POSTING')) {
+    // 게시됐을 수 있다(응답 유실·완료 기록 전 크래시) — 다시 보내기 전에 메타데이터로 찾는다.
     const found = await findPostedMessage(
       token,
       job.channelId,
@@ -173,7 +175,8 @@ async function deliver(jobId: string, deadline: Deadline): Promise<CardResult> {
       budget
     )
     if (found.kind === 'deadline') return release()
-    if (found.kind === 'unsearchable') return fail(false)
+    // 검색이 두 번째로 막히면 그대로 게시한다: 중복 카드가 생겨도 취소 버튼은 동작하지만, 카드가 영영 없는 쪽이 더 나쁘다.
+    if (found.kind === 'unsearchable' && job.cardAttempts < 1) return fail(false, true)
     if (found.kind === 'found') ts = found.ts
   }
 
