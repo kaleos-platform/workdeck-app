@@ -17,6 +17,11 @@ import type {
   DeterministicSignal,
 } from '@/lib/ai/suggestion-types'
 import type { AnalysisType } from '@/generated/prisma/client'
+import { getNegativeKeywordCandidates } from '@/lib/coupang-ads/negative-keyword-candidates'
+import {
+  NEGATIVE_KEYWORD_RULES,
+  type CampaignNegativeKeywords,
+} from '@/lib/coupang-ads/negative-keyword-rules'
 
 // 제거된 키워드 히스토리
 export interface RemovedKeyword {
@@ -88,7 +93,7 @@ const BREAKEVEN_ROAS = 100
 function evaluateSignals(
   campaigns: CampaignSummary[],
   campaignTargets: Array<{ campaignId: string; targetRoas: unknown; dailyBudget: unknown }>,
-  inefficientKeywords: InefficientKeyword[]
+  negativeKeywordCampaigns: CampaignNegativeKeywords[]
 ): DeterministicSignal[] {
   const signals: DeterministicSignal[] = []
 
@@ -102,20 +107,23 @@ function evaluateSignals(
     targetMap.set(t.campaignId, { targetRoas: roas })
   }
 
-  // 1) 비효율 키워드 → 제거 후보 (이미 통계 유의성 가드 통과한 목록)
-  for (const k of inefficientKeywords) {
-    signals.push({
-      type: 'REMOVE_KEYWORD',
-      priority: 'HIGH',
-      campaignId: k.campaignId,
-      campaignName: k.campaignName,
-      target: k.keyword,
-      metric: 'inefficient_keyword',
-      currentValue: k.adCost,
-      thresholdValue: null,
-      appliedRule: '비효율 키워드(광고비>0·14일 전환=0)',
-      reason: `광고비 ${Math.round(k.adCost).toLocaleString()}원 지출에도 14일 내 전환 0건 (클릭 ${k.clicks}·노출 ${k.impressions}).`,
-    })
+  // 1) 제외 키워드 후보 — 「제외 키워드」 화면과 같은 규칙(getNegativeKeywordCandidates)
+  const R = NEGATIVE_KEYWORD_RULES
+  for (const c of negativeKeywordCampaigns) {
+    for (const k of c.candidates) {
+      signals.push({
+        type: 'REMOVE_KEYWORD',
+        priority: 'HIGH',
+        campaignId: c.campaignId,
+        campaignName: c.campaignName,
+        target: k.keyword,
+        metric: 'negative_keyword_candidate',
+        currentValue: k.adCost30,
+        thresholdValue: null,
+        appliedRule: `제외 키워드 후보(${R.WINDOW_DAYS}일 광고비≥${R.MIN_AD_COST / 10000}만·클릭≥${R.MIN_CLICKS}·14일 주문 0·${R.PROTECT_DAYS}일 주문 보호)`,
+        reason: `${R.WINDOW_DAYS}일 광고비 ${Math.round(k.adCost30).toLocaleString()}원·클릭 ${k.clicks30}회, 14일 주문 0건.`,
+      })
+    }
   }
 
   // 2) 캠페인 ROAS 판정 (목표 있으면 목표 대비, 없으면 손익분기 대비)
@@ -382,6 +390,14 @@ export async function buildAnalysisContext(
     orderBy: { createdAt: 'asc' },
   })
 
+  // 제외 키워드 후보 — 실패해도 분석은 계속(해당 신호만 생략)
+  let negativeKeywordCampaigns: CampaignNegativeKeywords[] = []
+  try {
+    negativeKeywordCampaigns = (await getNegativeKeywordCandidates(workspaceId)).campaigns
+  } catch (err) {
+    console.error('[data-builder] 제외 키워드 후보 조회 실패 — REMOVE_KEYWORD 신호 생략', err)
+  }
+
   return {
     reportType,
     periodStart: startDate.toISOString().split('T')[0],
@@ -394,6 +410,6 @@ export async function buildAnalysisContext(
     recentMemos,
     campaignMetas,
     activeRules: activeRulesRaw,
-    deterministicSignals: evaluateSignals(campaigns, campaignTargets, inefficientKeywords),
+    deterministicSignals: evaluateSignals(campaigns, campaignTargets, negativeKeywordCampaigns),
   }
 }

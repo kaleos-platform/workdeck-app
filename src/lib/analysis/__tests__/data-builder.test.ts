@@ -3,6 +3,11 @@ import { buildAnalysisContext } from '../data-builder'
 
 const mockQueryRaw = jest.fn()
 const mockTargets = jest.fn()
+const mockCandidates = jest.fn()
+
+jest.mock('@/lib/coupang-ads/negative-keyword-candidates', () => ({
+  getNegativeKeywordCandidates: (...args: unknown[]) => mockCandidates(...args),
+}))
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
@@ -31,6 +36,8 @@ function run(rows: unknown[], targets: unknown[] = []) {
   mockQueryRaw.mockReset()
   mockQueryRaw.mockResolvedValueOnce(rows).mockResolvedValueOnce([])
   mockTargets.mockResolvedValue(targets)
+  mockCandidates.mockReset()
+  mockCandidates.mockResolvedValue({ campaigns: [] })
   return buildAnalysisContext('ws', new Date('2026-11-01'), new Date('2026-11-30'))
 }
 
@@ -102,4 +109,72 @@ test('목표가 있으면 기존 목표 ROAS 규칙만 적용(100% 미만 신호
   expect(ctx.deterministicSignals).toEqual([
     expect.objectContaining({ type: 'PAUSE_CAMPAIGN', appliedRule: '목표 ROAS' }),
   ])
+})
+
+describe('REMOVE_KEYWORD 신호 = 제외 키워드 후보', () => {
+  const candidate = (keyword: string) => ({
+    keyword,
+    adCost30: 25000,
+    clicks30: 40,
+    orders30: 0,
+    lastSpendDate: '2026-11-29',
+  })
+  const kwRow = {
+    campaignId: 'c1',
+    campaignName: '새 이름',
+    keyword: '비효율어',
+    adCost: 500,
+    impressions: 9000,
+    clicks: 50,
+    orders: 0,
+  }
+
+  test('후보를 그대로 신호로 만들고, 후보에 없는 키워드(보호·제거·보류)는 내지 않는다', async () => {
+    mockQueryRaw.mockReset()
+    mockQueryRaw
+      .mockResolvedValueOnce([campaignRow({ revenue: 12000 })])
+      .mockResolvedValueOnce([kwRow])
+    mockTargets.mockResolvedValue([])
+    mockCandidates.mockReset()
+    mockCandidates.mockResolvedValue({
+      campaigns: [
+        {
+          campaignId: 'c1',
+          campaignName: '캠페인1',
+          candidates: [candidate('후보어')],
+          protected: [],
+        },
+      ],
+    })
+    const ctx = await buildAnalysisContext('ws', new Date('2026-11-01'), new Date('2026-11-30'))
+    expect(ctx.deterministicSignals).toEqual([
+      expect.objectContaining({
+        type: 'REMOVE_KEYWORD',
+        priority: 'HIGH',
+        campaignId: 'c1',
+        campaignName: '캠페인1',
+        target: '후보어',
+        metric: 'negative_keyword_candidate',
+        currentValue: 25000,
+        thresholdValue: null,
+        appliedRule: '제외 키워드 후보(30일 광고비≥1만·클릭≥10·14일 주문 0·90일 주문 보호)',
+        reason: '30일 광고비 25,000원·클릭 40회, 14일 주문 0건.',
+      }),
+    ])
+    // inefficientKeywords 는 그대로 유지
+    expect(ctx.inefficientKeywords.map((k) => k.keyword)).toEqual(['비효율어'])
+    expect(mockCandidates).toHaveBeenCalledWith('ws')
+  })
+
+  test('후보 조회가 실패해도 분석은 계속되고 REMOVE_KEYWORD 신호만 없다', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    mockQueryRaw.mockReset()
+    mockQueryRaw.mockResolvedValueOnce([campaignRow()]).mockResolvedValueOnce([])
+    mockTargets.mockResolvedValue([])
+    mockCandidates.mockReset()
+    mockCandidates.mockRejectedValue(new Error('boom'))
+    const ctx = await buildAnalysisContext('ws', new Date('2026-11-01'), new Date('2026-11-30'))
+    expect(ctx.deterministicSignals.map((s) => s.type)).toEqual(['ADJUST_BUDGET'])
+    spy.mockRestore()
+  })
 })
