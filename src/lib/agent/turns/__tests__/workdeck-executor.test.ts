@@ -98,7 +98,6 @@ describe('runWorkdeckTurn', () => {
     expect(a).toMatchObject({ persona: '친절하게', model: 'claude-x' })
     expect(a.signal).toBeInstanceOf(AbortSignal)
     expect(a.onUsage).toEqual(expect.any(Function))
-    expect(appendConversation).toHaveBeenCalledWith(expect.objectContaining({ agentKey: 'ag1' }))
   })
 
   it('사용 한도 초과 → 루프 미실행, 사유 안내', async () => {
@@ -224,6 +223,29 @@ describe('runAndFinishTurn', () => {
     await runAndFinishTurn(turn(false), dl)
     expect(finishTurn).toHaveBeenCalledWith('T1', { ok: true, text: '답변' }, '답변')
     expect(deliverReply).toHaveBeenCalledWith('T1', dl)
+  })
+
+  it('턴이 DONE 으로 닫히면(finishTurn true) 대화를 기록한다', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    ;(finishTurn as jest.Mock).mockResolvedValue(true)
+    await runAndFinishTurn(turn(false), dl)
+    expect(appendConversation).toHaveBeenCalledWith(expect.objectContaining({ agentKey: 'ag1' }))
+  })
+
+  it('루프 중 취소돼 finishTurn 이 false 면 대화를 기록하지 않는다', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    ;(finishTurn as jest.Mock).mockResolvedValue(false)
+    await runAndFinishTurn(turn(false), dl)
+    expect(loop).toHaveBeenCalled()
+    expect(appendConversation).not.toHaveBeenCalled()
   })
 
   it('에이전트가 없거나 비활성 → FAILED + 일반 안내, 루프 미실행', async () => {

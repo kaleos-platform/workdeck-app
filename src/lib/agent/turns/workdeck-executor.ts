@@ -24,7 +24,9 @@ const budgetMs = (t: StartedTurn) =>
 export async function runWorkdeckTurn(
   t: StartedTurn,
   agent: MessengerAgent,
-  botToken: string
+  botToken: string,
+  /** 대화 기록은 턴이 실제로 DONE 으로 닫힌 뒤(취소·기한 정리가 아닐 때)에만 써야 해서 호출자에게 미룬다. */
+  deferred: { append?: () => Promise<void> } = {}
 ): Promise<ExecutorResult> {
   // 모델에 보이는 도구 목록을 요청자 역할에 맞추려고 시작 principal 에도 역할을 반영한다(강제는 runTool 의 재검증).
   const requesterRole = roleCeilingEnabled()
@@ -116,14 +118,15 @@ export async function runWorkdeckTurn(
     return { ok: false, error: `agent loop: ${String(err)}` }
   }
 
-  await appendConversation({
-    spaceId: t.spaceId,
-    channelId: t.channelId,
-    threadTs: t.threadTs,
-    userText: t.input.text,
-    assistantText: result.text,
-    agentKey: agent.id,
-  })
+  deferred.append = () =>
+    appendConversation({
+      spaceId: t.spaceId,
+      channelId: t.channelId,
+      threadTs: t.threadTs,
+      userText: t.input.text,
+      assistantText: result.text,
+      agentKey: agent.id,
+    })
   return { ok: true, text: result.text }
 }
 
@@ -153,11 +156,20 @@ export async function runAndFinishTurn(t: StartedTurn, deadline: Deadline): Prom
   if (!inst) return fail('slack installation missing')
 
   let result: ExecutorResult
+  const deferred: { append?: () => Promise<void> } = {}
   try {
-    result = await runWorkdeckTurn(t, agent, decryptBotToken(inst.botToken, inst.botTokenIv))
+    result = await runWorkdeckTurn(
+      t,
+      agent,
+      decryptBotToken(inst.botToken, inst.botTokenIv),
+      deferred
+    )
   } catch (e) {
     result = { ok: false, error: String(e) }
   }
-  await finishTurn(t.id, result, replyTextFor(result))
+  // 취소·기한 정리로 이미 닫힌 턴(false)의 대화는 남기지 않는다.
+  if ((await finishTurn(t.id, result, replyTextFor(result))) && result.ok && deferred.append) {
+    await deferred.append()
+  }
   await deliverReply(t.id, deadline)
 }
