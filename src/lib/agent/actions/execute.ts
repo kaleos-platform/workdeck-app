@@ -296,6 +296,8 @@ export async function approveAndExecute(
       tokenOk &&
       requesterOk &&
       (!ceiling || inTxExec) &&
+      // Job 이 있는 턴은 executeInTx 없는 액션을 바로 실행하지 않는다 — 게이트 커밋 뒤 쓰기 사이에 cancelJob 이 끼어들 수 있다.
+      (turnJobId === null || inTxExec) &&
       member !== undefined &&
       requiredRole !== null &&
       hasRole(member.role as Role, requiredRole)
