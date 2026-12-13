@@ -179,13 +179,42 @@ export async function runAndFinishTurn(t: StartedTurn, deadline: Deadline): Prom
   }
   // 대화 기록은 DONE 전이와 같은 트랜잭션에서 쓴다 — 취소·기한 정리로 이미 닫힌 턴은 전이가 실패해 기록도 없고,
   // 크래시로 기록만 빠지는 일도 없으며, 다음 턴은 이 트랜잭션이 커밋된 뒤에만 시작해 읽기-쓰기 경합이 없다.
-  // 기록이 실패하면 전이가 롤백돼 턴은 DONE 이 되지 않는다(안 a). 그래서 FAILED + 오류 답글로 닫는다
-  // (대화는 비지만 사용자는 실패를 안다). 기록 없이 DONE 으로 끝내(안 b) 이력이 조용히 빠지는 것보다 안전하다.
+  // 기록(append)이 실패하면 전이가 롤백되므로 한 번 더 시도하고, 그래도 실패하면 기록 없이 DONE 으로 끝낸다:
+  // 도구가 이미 실행된 성공한 답을 버리고 오류 답글로 바꾸는 것보다 이력 한 턴이 빠지는 쪽이 낫다(로그로 복구한다).
+  // append 가 아닌 오류(P2028·연결 끊김 등)는 기록 실패로 오인하지 않고 그대로 올린다.
+  const append = deferred.append
+  const tracked = append
+    ? async (tx: Prisma.TransactionClient) => {
+        try {
+          await append(tx)
+        } catch (e) {
+          throw new AppendError(e)
+        }
+      }
+    : undefined
+  const finish = (onFinished?: typeof tracked) =>
+    finishTurn(t.id, result, replyTextFor(result), result.ok ? onFinished : undefined)
   try {
-    await finishTurn(t.id, result, replyTextFor(result), result.ok ? deferred.append : undefined)
+    await finish(tracked)
   } catch (e) {
-    console.error(`[agent] 대화 기록 실패 — 턴을 실패 처리합니다 (turnId=${t.id}):`, e)
-    return fail('conversation append failed')
+    if (!(e instanceof AppendError)) throw e
+    try {
+      await finish(tracked)
+    } catch (e2) {
+      if (!(e2 instanceof AppendError)) throw e2
+      console.error(
+        `[agent] 대화 기록 실패 — 기록 없이 완료 처리합니다 (turnId=${t.id}, 답변 길이=${result.ok ? result.text.length : 0}):`,
+        e2.cause
+      )
+      await finish(undefined)
+    }
   }
   await reply()
+}
+
+/** finishTurn 의 onFinished(대화 기록)에서 난 오류 표지 — 다른 DB 오류와 구분한다. */
+class AppendError extends Error {
+  constructor(readonly cause: unknown) {
+    super('conversation append failed')
+  }
 }

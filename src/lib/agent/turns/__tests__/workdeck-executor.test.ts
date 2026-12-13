@@ -264,22 +264,63 @@ describe('runAndFinishTurn', () => {
     )
   })
 
-  it('대화 기록(전이 트랜잭션)이 실패하면 DONE 으로 끝내지 않고 FAILED + 답글로 닫는다', async () => {
+  const setup = () => {
     ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
     ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
       botToken: 'x',
       botTokenIv: 'x',
     })
-    const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
-    ;(finishTurn as jest.Mock)
-      .mockRejectedValueOnce(new Error('append failed'))
-      .mockResolvedValueOnce(true)
-    await runAndFinishTurn(turn(false), dl)
-    expect((finishTurn as jest.Mock).mock.calls[1][1]).toMatchObject({
-      ok: false,
-      error: 'conversation append failed',
+    return jest.spyOn(console, 'error').mockImplementation(() => {})
+  }
+  // finishTurn 이 onFinished(tx) 를 부르고 그 오류를 그대로 올리는 척한다.
+  const failingAppend = () =>
+    (finishTurn as jest.Mock).mockImplementationOnce(async (_i, _r, _t, onFinished) => {
+      await onFinished({})
+      return true
     })
+
+  it('대화 기록이 한 번 실패하면 한 번 더 시도하고, 성공하면 DONE 으로 끝낸다', async () => {
+    const errSpy = setup()
+    ;(appendConversation as jest.Mock).mockRejectedValueOnce(new Error('boom'))
+    failingAppend()
+    ;(finishTurn as jest.Mock).mockImplementationOnce(async (_i, _r, _t, onFinished) => {
+      await onFinished({})
+      return true
+    })
+    await runAndFinishTurn(turn(false), dl)
+    expect((finishTurn as jest.Mock).mock.calls).toHaveLength(2)
+    expect((finishTurn as jest.Mock).mock.calls[1][1].ok).toBe(true)
+    expect((finishTurn as jest.Mock).mock.calls[1][3]).toBeDefined()
     expect(deliverReply).toHaveBeenCalledWith('T1', dl)
+    errSpy.mockRestore()
+  })
+
+  it('대화 기록이 두 번 실패해도 기록 없이 DONE 으로 끝내 답을 전달하고, turnId 와 오류를 남긴다', async () => {
+    const errSpy = setup()
+    ;(appendConversation as jest.Mock).mockRejectedValue(new Error('boom'))
+    failingAppend()
+    failingAppend()
+    ;(finishTurn as jest.Mock).mockResolvedValueOnce(true)
+    await runAndFinishTurn(turn(false), dl)
+    const calls = (finishTurn as jest.Mock).mock.calls
+    expect(calls).toHaveLength(3)
+    expect(calls[2][1].ok).toBe(true)
+    expect(calls[2][3]).toBeUndefined() // 기록 없이
+    expect(calls.every((c) => c[1].error !== 'conversation append failed')).toBe(true)
+    expect(deliverReply).toHaveBeenCalledWith('T1', dl)
+    expect(errSpy.mock.calls.some((c) => String(c[0]).includes('turnId=T1'))).toBe(true)
+    ;(appendConversation as jest.Mock).mockReset()
+    errSpy.mockRestore()
+  })
+
+  it('기록과 무관한 finishTurn 오류는 기록 실패로 오인하지 않고 그대로 올린다', async () => {
+    const errSpy = setup()
+    ;(finishTurn as jest.Mock).mockRejectedValueOnce(
+      Object.assign(new Error('tx closed'), { code: 'P2028' })
+    )
+    await expect(runAndFinishTurn(turn(false), dl)).rejects.toThrow('tx closed')
+    expect((finishTurn as jest.Mock).mock.calls).toHaveLength(1)
+    expect(deliverReply).not.toHaveBeenCalled()
     errSpy.mockRestore()
   })
 
