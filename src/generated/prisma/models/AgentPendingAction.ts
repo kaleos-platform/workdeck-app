@@ -37,6 +37,7 @@ export type AgentPendingActionMinAggregateOutputType = {
   requesterSlackUserId: string | null
   workId: string | null
   actorTokenId: string | null
+  baseVersion: string | null
   autoExecuted: boolean | null
   notifyError: string | null
   status: $Enums.AgentActionStatus | null
@@ -65,6 +66,7 @@ export type AgentPendingActionMaxAggregateOutputType = {
   requesterSlackUserId: string | null
   workId: string | null
   actorTokenId: string | null
+  baseVersion: string | null
   autoExecuted: boolean | null
   notifyError: string | null
   status: $Enums.AgentActionStatus | null
@@ -95,6 +97,7 @@ export type AgentPendingActionCountAggregateOutputType = {
   requesterSlackUserId: number
   workId: number
   actorTokenId: number
+  baseVersion: number
   autoExecuted: number
   notifyError: number
   status: number
@@ -126,6 +129,7 @@ export type AgentPendingActionMinAggregateInputType = {
   requesterSlackUserId?: true
   workId?: true
   actorTokenId?: true
+  baseVersion?: true
   autoExecuted?: true
   notifyError?: true
   status?: true
@@ -154,6 +158,7 @@ export type AgentPendingActionMaxAggregateInputType = {
   requesterSlackUserId?: true
   workId?: true
   actorTokenId?: true
+  baseVersion?: true
   autoExecuted?: true
   notifyError?: true
   status?: true
@@ -184,6 +189,7 @@ export type AgentPendingActionCountAggregateInputType = {
   requesterSlackUserId?: true
   workId?: true
   actorTokenId?: true
+  baseVersion?: true
   autoExecuted?: true
   notifyError?: true
   status?: true
@@ -288,6 +294,7 @@ export type AgentPendingActionGroupByOutputType = {
   requesterSlackUserId: string | null
   workId: string | null
   actorTokenId: string | null
+  baseVersion: string | null
   autoExecuted: boolean
   notifyError: string | null
   status: $Enums.AgentActionStatus
@@ -340,6 +347,7 @@ export type AgentPendingActionWhereInput = {
   requesterSlackUserId?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   workId?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   actorTokenId?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
+  baseVersion?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   autoExecuted?: Prisma.BoolFilter<"AgentPendingAction"> | boolean
   notifyError?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   status?: Prisma.EnumAgentActionStatusFilter<"AgentPendingAction"> | $Enums.AgentActionStatus
@@ -373,6 +381,7 @@ export type AgentPendingActionOrderByWithRelationInput = {
   requesterSlackUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   workId?: Prisma.SortOrderInput | Prisma.SortOrder
   actorTokenId?: Prisma.SortOrderInput | Prisma.SortOrder
+  baseVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   autoExecuted?: Prisma.SortOrder
   notifyError?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -410,6 +419,7 @@ export type AgentPendingActionWhereUniqueInput = Prisma.AtLeast<{
   requesterSlackUserId?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   workId?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   actorTokenId?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
+  baseVersion?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   autoExecuted?: Prisma.BoolFilter<"AgentPendingAction"> | boolean
   notifyError?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   status?: Prisma.EnumAgentActionStatusFilter<"AgentPendingAction"> | $Enums.AgentActionStatus
@@ -442,6 +452,7 @@ export type AgentPendingActionOrderByWithAggregationInput = {
   requesterSlackUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   workId?: Prisma.SortOrderInput | Prisma.SortOrder
   actorTokenId?: Prisma.SortOrderInput | Prisma.SortOrder
+  baseVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   autoExecuted?: Prisma.SortOrder
   notifyError?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -479,6 +490,7 @@ export type AgentPendingActionScalarWhereWithAggregatesInput = {
   requesterSlackUserId?: Prisma.StringNullableWithAggregatesFilter<"AgentPendingAction"> | string | null
   workId?: Prisma.StringNullableWithAggregatesFilter<"AgentPendingAction"> | string | null
   actorTokenId?: Prisma.StringNullableWithAggregatesFilter<"AgentPendingAction"> | string | null
+  baseVersion?: Prisma.StringNullableWithAggregatesFilter<"AgentPendingAction"> | string | null
   autoExecuted?: Prisma.BoolWithAggregatesFilter<"AgentPendingAction"> | boolean
   notifyError?: Prisma.StringNullableWithAggregatesFilter<"AgentPendingAction"> | string | null
   status?: Prisma.EnumAgentActionStatusWithAggregatesFilter<"AgentPendingAction"> | $Enums.AgentActionStatus
@@ -509,6 +521,7 @@ export type AgentPendingActionCreateInput = {
   requesterSlackUserId?: string | null
   workId?: string | null
   actorTokenId?: string | null
+  baseVersion?: string | null
   autoExecuted?: boolean
   notifyError?: string | null
   status?: $Enums.AgentActionStatus
@@ -542,6 +555,7 @@ export type AgentPendingActionUncheckedCreateInput = {
   requesterSlackUserId?: string | null
   workId?: string | null
   actorTokenId?: string | null
+  baseVersion?: string | null
   autoExecuted?: boolean
   notifyError?: string | null
   status?: $Enums.AgentActionStatus
@@ -573,6 +587,7 @@ export type AgentPendingActionUpdateInput = {
   requesterSlackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actorTokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoExecuted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAgentActionStatusFieldUpdateOperationsInput | $Enums.AgentActionStatus
@@ -606,6 +621,7 @@ export type AgentPendingActionUncheckedUpdateInput = {
   requesterSlackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actorTokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoExecuted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAgentActionStatusFieldUpdateOperationsInput | $Enums.AgentActionStatus
@@ -638,6 +654,7 @@ export type AgentPendingActionCreateManyInput = {
   requesterSlackUserId?: string | null
   workId?: string | null
   actorTokenId?: string | null
+  baseVersion?: string | null
   autoExecuted?: boolean
   notifyError?: string | null
   status?: $Enums.AgentActionStatus
@@ -668,6 +685,7 @@ export type AgentPendingActionUpdateManyMutationInput = {
   requesterSlackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actorTokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoExecuted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAgentActionStatusFieldUpdateOperationsInput | $Enums.AgentActionStatus
@@ -699,6 +717,7 @@ export type AgentPendingActionUncheckedUpdateManyInput = {
   requesterSlackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actorTokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoExecuted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAgentActionStatusFieldUpdateOperationsInput | $Enums.AgentActionStatus
@@ -740,6 +759,7 @@ export type AgentPendingActionCountOrderByAggregateInput = {
   requesterSlackUserId?: Prisma.SortOrder
   workId?: Prisma.SortOrder
   actorTokenId?: Prisma.SortOrder
+  baseVersion?: Prisma.SortOrder
   autoExecuted?: Prisma.SortOrder
   notifyError?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -769,6 +789,7 @@ export type AgentPendingActionMaxOrderByAggregateInput = {
   requesterSlackUserId?: Prisma.SortOrder
   workId?: Prisma.SortOrder
   actorTokenId?: Prisma.SortOrder
+  baseVersion?: Prisma.SortOrder
   autoExecuted?: Prisma.SortOrder
   notifyError?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -797,6 +818,7 @@ export type AgentPendingActionMinOrderByAggregateInput = {
   requesterSlackUserId?: Prisma.SortOrder
   workId?: Prisma.SortOrder
   actorTokenId?: Prisma.SortOrder
+  baseVersion?: Prisma.SortOrder
   autoExecuted?: Prisma.SortOrder
   notifyError?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -895,6 +917,7 @@ export type AgentPendingActionCreateWithoutSpaceInput = {
   requesterSlackUserId?: string | null
   workId?: string | null
   actorTokenId?: string | null
+  baseVersion?: string | null
   autoExecuted?: boolean
   notifyError?: string | null
   status?: $Enums.AgentActionStatus
@@ -926,6 +949,7 @@ export type AgentPendingActionUncheckedCreateWithoutSpaceInput = {
   requesterSlackUserId?: string | null
   workId?: string | null
   actorTokenId?: string | null
+  baseVersion?: string | null
   autoExecuted?: boolean
   notifyError?: string | null
   status?: $Enums.AgentActionStatus
@@ -987,6 +1011,7 @@ export type AgentPendingActionScalarWhereInput = {
   requesterSlackUserId?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   workId?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   actorTokenId?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
+  baseVersion?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   autoExecuted?: Prisma.BoolFilter<"AgentPendingAction"> | boolean
   notifyError?: Prisma.StringNullableFilter<"AgentPendingAction"> | string | null
   status?: Prisma.EnumAgentActionStatusFilter<"AgentPendingAction"> | $Enums.AgentActionStatus
@@ -1017,6 +1042,7 @@ export type AgentPendingActionCreateWithoutBrowserWriteJobInput = {
   requesterSlackUserId?: string | null
   workId?: string | null
   actorTokenId?: string | null
+  baseVersion?: string | null
   autoExecuted?: boolean
   notifyError?: string | null
   status?: $Enums.AgentActionStatus
@@ -1049,6 +1075,7 @@ export type AgentPendingActionUncheckedCreateWithoutBrowserWriteJobInput = {
   requesterSlackUserId?: string | null
   workId?: string | null
   actorTokenId?: string | null
+  baseVersion?: string | null
   autoExecuted?: boolean
   notifyError?: string | null
   status?: $Enums.AgentActionStatus
@@ -1095,6 +1122,7 @@ export type AgentPendingActionUpdateWithoutBrowserWriteJobInput = {
   requesterSlackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actorTokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoExecuted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAgentActionStatusFieldUpdateOperationsInput | $Enums.AgentActionStatus
@@ -1127,6 +1155,7 @@ export type AgentPendingActionUncheckedUpdateWithoutBrowserWriteJobInput = {
   requesterSlackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actorTokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoExecuted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAgentActionStatusFieldUpdateOperationsInput | $Enums.AgentActionStatus
@@ -1157,6 +1186,7 @@ export type AgentPendingActionCreateManySpaceInput = {
   requesterSlackUserId?: string | null
   workId?: string | null
   actorTokenId?: string | null
+  baseVersion?: string | null
   autoExecuted?: boolean
   notifyError?: string | null
   status?: $Enums.AgentActionStatus
@@ -1187,6 +1217,7 @@ export type AgentPendingActionUpdateWithoutSpaceInput = {
   requesterSlackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actorTokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoExecuted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAgentActionStatusFieldUpdateOperationsInput | $Enums.AgentActionStatus
@@ -1218,6 +1249,7 @@ export type AgentPendingActionUncheckedUpdateWithoutSpaceInput = {
   requesterSlackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actorTokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoExecuted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAgentActionStatusFieldUpdateOperationsInput | $Enums.AgentActionStatus
@@ -1249,6 +1281,7 @@ export type AgentPendingActionUncheckedUpdateManyWithoutSpaceInput = {
   requesterSlackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   actorTokenId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  baseVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoExecuted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifyError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAgentActionStatusFieldUpdateOperationsInput | $Enums.AgentActionStatus
@@ -1282,6 +1315,7 @@ export type AgentPendingActionSelect<ExtArgs extends runtime.Types.Extensions.In
   requesterSlackUserId?: boolean
   workId?: boolean
   actorTokenId?: boolean
+  baseVersion?: boolean
   autoExecuted?: boolean
   notifyError?: boolean
   status?: boolean
@@ -1315,6 +1349,7 @@ export type AgentPendingActionSelectCreateManyAndReturn<ExtArgs extends runtime.
   requesterSlackUserId?: boolean
   workId?: boolean
   actorTokenId?: boolean
+  baseVersion?: boolean
   autoExecuted?: boolean
   notifyError?: boolean
   status?: boolean
@@ -1347,6 +1382,7 @@ export type AgentPendingActionSelectUpdateManyAndReturn<ExtArgs extends runtime.
   requesterSlackUserId?: boolean
   workId?: boolean
   actorTokenId?: boolean
+  baseVersion?: boolean
   autoExecuted?: boolean
   notifyError?: boolean
   status?: boolean
@@ -1379,6 +1415,7 @@ export type AgentPendingActionSelectScalar = {
   requesterSlackUserId?: boolean
   workId?: boolean
   actorTokenId?: boolean
+  baseVersion?: boolean
   autoExecuted?: boolean
   notifyError?: boolean
   status?: boolean
@@ -1395,7 +1432,7 @@ export type AgentPendingActionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AgentPendingActionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "deckKey" | "actionType" | "payload" | "summary" | "beforeState" | "source" | "actorType" | "actorId" | "requesterUserId" | "requesterSlackUserId" | "workId" | "actorTokenId" | "autoExecuted" | "notifyError" | "status" | "expiresAt" | "decidedBy" | "decidedAt" | "executedAt" | "result" | "error" | "idempotencyKey" | "slackChannelId" | "slackMessageTs" | "createdAt" | "updatedAt", ExtArgs["result"]["agentPendingAction"]>
+export type AgentPendingActionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "deckKey" | "actionType" | "payload" | "summary" | "beforeState" | "source" | "actorType" | "actorId" | "requesterUserId" | "requesterSlackUserId" | "workId" | "actorTokenId" | "baseVersion" | "autoExecuted" | "notifyError" | "status" | "expiresAt" | "decidedBy" | "decidedAt" | "executedAt" | "result" | "error" | "idempotencyKey" | "slackChannelId" | "slackMessageTs" | "createdAt" | "updatedAt", ExtArgs["result"]["agentPendingAction"]>
 export type AgentPendingActionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   browserWriteJob?: boolean | Prisma.AgentPendingAction$browserWriteJobArgs<ExtArgs>
@@ -1428,6 +1465,7 @@ export type $AgentPendingActionPayload<ExtArgs extends runtime.Types.Extensions.
     requesterSlackUserId: string | null
     workId: string | null
     actorTokenId: string | null
+    baseVersion: string | null
     autoExecuted: boolean
     notifyError: string | null
     status: $Enums.AgentActionStatus
@@ -1881,6 +1919,7 @@ export interface AgentPendingActionFieldRefs {
   readonly requesterSlackUserId: Prisma.FieldRef<"AgentPendingAction", 'String'>
   readonly workId: Prisma.FieldRef<"AgentPendingAction", 'String'>
   readonly actorTokenId: Prisma.FieldRef<"AgentPendingAction", 'String'>
+  readonly baseVersion: Prisma.FieldRef<"AgentPendingAction", 'String'>
   readonly autoExecuted: Prisma.FieldRef<"AgentPendingAction", 'Boolean'>
   readonly notifyError: Prisma.FieldRef<"AgentPendingAction", 'String'>
   readonly status: Prisma.FieldRef<"AgentPendingAction", 'AgentActionStatus'>

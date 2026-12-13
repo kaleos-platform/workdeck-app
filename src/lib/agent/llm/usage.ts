@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import type { Prisma } from '@/generated/prisma/client'
 import type { Actor } from '@/lib/agent/identity/principal'
 
 /**
@@ -87,47 +88,56 @@ export async function checkAndIncrementUsage(spaceId: string): Promise<UsageChec
   return { allowed: true }
 }
 
-export interface UsageMeta {
+export interface ResponseUsageInput {
+  spaceId: string
+  /** 응답 하나당 하나. 같은 키로 다시 부르면 아무것도 하지 않는다(`turn:<id>:resp:<i>`). */
+  idempotencyKey: string
   model: string
   actor: Actor
   requesterUserId: string | null
   workId: string
+  inputTokens: number
+  outputTokens: number
 }
 
-/** 응답의 실제 토큰 사용량을 오늘 집계(rate limit용)와 UsageEvent(행위자별 기록)에 반영한다. */
-export async function recordTokens(
-  spaceId: string,
-  inputTokens: number,
-  outputTokens: number,
-  meta: UsageMeta
-): Promise<void> {
-  const date = todayKst()
-  await prisma.agentLlmUsage.upsert({
-    where: { spaceId_date: { spaceId, date } },
-    create: { spaceId, date, inputTokens, outputTokens },
-    update: {
-      inputTokens: { increment: inputTokens },
-      outputTokens: { increment: outputTokens },
-    },
-  })
-  // 행위자별 기록 실패가 LLM 응답을 막지 않도록 로그만 남긴다.
-  try {
-    await prisma.usageEvent.create({
-      data: {
-        spaceId,
+/**
+ * 모델 응답 하나의 실제 토큰 사용량을 UsageEvent(행위자별 기록)와 오늘 집계(rate limit용)에 한 트랜잭션으로 반영한다.
+ * UsageEvent 를 멱등 키와 함께 먼저 넣고, 이미 있으면(재시도·중복) 집계도 올리지 않는다. 새로 기록했으면 true.
+ * tx 를 주면 그 트랜잭션 안에서 돈다(원장 처리를 덧붙이는 호출자용).
+ */
+export async function recordResponseUsage(
+  tx: Prisma.TransactionClient | undefined,
+  a: ResponseUsageInput
+): Promise<boolean> {
+  if (!tx) return prisma.$transaction((t) => recordResponseUsage(t, a))
+  const created = await tx.usageEvent.createMany({
+    data: [
+      {
+        spaceId: a.spaceId,
         source: 'workdeck',
         provider: 'anthropic',
         planClass: 'payg',
-        model: meta.model,
-        actorType: meta.actor.type,
-        actorId: meta.actor.id,
-        requesterUserId: meta.requesterUserId,
-        inputTokens,
-        outputTokens,
-        workId: meta.workId,
+        model: a.model,
+        actorType: a.actor.type,
+        actorId: a.actor.id,
+        requesterUserId: a.requesterUserId,
+        inputTokens: a.inputTokens,
+        outputTokens: a.outputTokens,
+        workId: a.workId,
+        idempotencyKey: a.idempotencyKey,
       },
-    })
-  } catch (err) {
-    console.error(`[agent] UsageEvent 기록 실패 (spaceId=${spaceId}):`, err)
-  }
+    ],
+    skipDuplicates: true,
+  })
+  if (created.count === 0) return false
+  const date = todayKst()
+  await tx.agentLlmUsage.upsert({
+    where: { spaceId_date: { spaceId: a.spaceId, date } },
+    create: { spaceId: a.spaceId, date, inputTokens: a.inputTokens, outputTokens: a.outputTokens },
+    update: {
+      inputTokens: { increment: a.inputTokens },
+      outputTokens: { increment: a.outputTokens },
+    },
+  })
+  return true
 }

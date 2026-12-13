@@ -601,6 +601,7 @@ model Space {
 
   // ─── 에이전트 승인 큐 (Agent) ───
   agentPendingActions AgentPendingAction[]
+  agentPolicyRules    AgentPolicyRule[]
   browserWriteJobs    BrowserWriteJob[]
 
   // ─── 하이브리드 workdeck 에이전트 (M4) ───
@@ -685,6 +686,8 @@ model AgentPendingAction {
   workId               String?
   // 제안에 쓰인 토큰 id (wd run 승인 흐름용). 없으면 null.
   actorTokenId         String?
+  // 제안 시점의 대상 버전(액션이 정의한 문자열). 실행 때 현재 값과 다르면 실행하지 않는다. null 이면 확인하지 않는다.
+  baseVersion          String?
   // 쓰기 권한으로 승인 없이 바로 실행된 액션(autoGate 전이에서만 true). 표시 분기용.
   autoExecuted         Boolean           @default(false)
   // 바로 실행 알림(Slack) 전송 실패 사유. 실행 결과와 무관, 승인 내역에 「실행 알림 실패」로 표시.
@@ -712,6 +715,24 @@ model AgentPendingAction {
   @@index([status, expiresAt])
   @@index([workId])
   @@index([actorTokenId])
+}
+
+// 에이전트 제안·실행에 거는 규칙 기반 정책(금액 상한·광고 변경 금지 시간대·금지어). 서버는 Prisma 소유자 권한으로만 읽고 쓴다.
+// kind 별 params 형태는 src/lib/agent/policy/check.ts 가 검증한다. effect: reject(제안·실행 거부) | require_approval(바로 실행만 막음).
+model AgentPolicyRule {
+  id          String   @id @default(cuid())
+  spaceId     String
+  kind        String // amount_max_krw | ads_quiet_hours | banned_words
+  params      Json
+  effect      String   @default("reject") // reject | require_approval
+  enabled     Boolean  @default(true)
+  createdById String? // 운영자 스크립트 등록자 표시(User FK 아님)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId, enabled])
 }
 
 // 승인 접수와 외부 저장 결과를 분리한다. RUNNING 작업은 자동 재실행하지 않는다.
@@ -855,6 +876,8 @@ model UsageEvent {
   cachedTokens    Int      @default(0)
   costUsd         Decimal? @db.Decimal(12, 6)
   workId          String?
+  // 응답 하나당 하나(`turn:<id>:resp:<i>`) — 재시도·중복 기록 방지. 옛 기록은 null.
+  idempotencyKey  String?  @unique
   createdAt       DateTime @default(now())
 
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)

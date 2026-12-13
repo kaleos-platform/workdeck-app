@@ -23,6 +23,8 @@ export interface McpToolContext {
   actorTokenId?: string
   // 신뢰할 수 없는 대화 맥락(외부 발신자·Slack Connect 등)의 작업 — directWrite 도구를 막고 쓰기는 승인 큐만 거친다.
   untrustedContext?: boolean
+  // 작업 자격으로 도는 호출이면 AgentTurn.id — runTool 이 도구 호출마다 턴·에이전트·요청자 역할을 다시 읽어 scope 를 다시 계산한다.
+  turnId?: string
 }
 
 /**

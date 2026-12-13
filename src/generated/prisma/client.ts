@@ -105,6 +105,11 @@ export type SpaceInvitation = Prisma.SpaceInvitationModel
  */
 export type AgentPendingAction = Prisma.AgentPendingActionModel
 /**
+ * Model AgentPolicyRule
+ * 
+ */
+export type AgentPolicyRule = Prisma.AgentPolicyRuleModel
+/**
  * Model BrowserWriteJob
  * 
  */

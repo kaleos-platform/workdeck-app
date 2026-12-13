@@ -6,7 +6,11 @@ import { finishToolAudit, startToolAudit } from '@/lib/agent/audit'
 import { getActionDefinition } from '../registry'
 import { ACTION_INTERNAL_ERROR, approveAndExecute } from '../execute'
 import { Prisma } from '@/generated/prisma/client'
+import { StaleBaseVersionError } from '@/lib/agent/tools/errors'
 
+jest.mock('@/lib/agent/policy/check', () => ({
+  checkPolicy: jest.fn(async () => ({ verdict: 'pass' })),
+}))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn(), updateMany: jest.fn(), update: jest.fn() },
@@ -155,4 +159,46 @@ test('EXECUTED 기록 실패는 actionId를 로그에 남기고 다시 던진다
   p.update.mockRejectedValue(new Error('db down'))
   await expect(approveAndExecute('a1', 'u-decider')).rejects.toThrow('db down')
   expect(log).toHaveBeenCalledWith(expect.stringContaining('EXECUTED 기록 실패'), 'a1')
+})
+
+test('기준 버전 불일치(Stale) → FAILED 와 함께 멱등 키를 풀어 다시 제안할 수 있게 한다', async () => {
+  execute.mockRejectedValueOnce(new StaleBaseVersionError())
+  const out = await approveAndExecute('a1', 'u-decider')
+  expect(out).toMatchObject({
+    ok: false,
+    status: 'FAILED',
+    error: expect.stringContaining('다시 확인 필요'),
+  })
+  expect(p.update.mock.calls[0][0].data).toMatchObject({ status: 'FAILED', idempotencyKey: null })
+})
+
+test('일반 실행 오류는 멱등 키를 그대로 둔다', async () => {
+  execute.mockRejectedValueOnce(new Error('boom'))
+  await approveAndExecute('a1', 'u-decider')
+  expect(p.update.mock.calls[0][0].data).not.toHaveProperty('idempotencyKey')
+})
+
+test('실행 컨텍스트에 제안의 baseVersion 을 싣는다', async () => {
+  p.findUnique.mockReset()
+  p.findUnique
+    .mockResolvedValueOnce({
+      status: 'PENDING',
+      spaceId: 's1',
+      deckKey: 'finance',
+      actionType: 'x',
+      payload: {},
+    })
+    .mockResolvedValueOnce({
+      actionType: 'x',
+      spaceId: 's1',
+      actorType: 'agent',
+      actorId: 'ag1',
+      actorTokenId: null,
+      requesterUserId: null,
+      workId: 'wk_1',
+      payload: {},
+      baseVersion: 'v-123',
+    })
+  await approveAndExecute('a1', 'u-decider')
+  expect((execute.mock.calls[0] as unknown[])[0]).toMatchObject({ baseVersion: 'v-123' })
 })
