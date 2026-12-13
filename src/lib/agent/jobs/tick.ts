@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { withTxRetry } from '@/lib/concurrency'
 import { CALL_NEEDS_MS } from '@/lib/agent/turns/reply'
 import { remainingMs, type Deadline } from '@/lib/agent/turns/types'
+import { recoverStaleCall, settleJob, staleCallJobIds } from '@/lib/agent/billing/credit-ledger'
 import { deliverJobCard } from './card'
 import { lockJob, setJobStatus, TERMINAL_JOB_STATUSES } from './state'
 
@@ -17,7 +18,7 @@ const RECONCILE_WINDOW_MS = 72 * 60 * 60 * 1000
 const CANDIDATES = 100
 
 type Hooks = { afterItem?: (phase: string) => void }
-type Counts = { processed: number; remaining: number }
+type Counts = { processed: number; remaining: number; recovered?: number }
 
 /** 각 단계의 몫과 최소 처리량(앞 단계가 마감을 넘겨도 이만큼은 처리한다). */
 export const PHASES = [
@@ -101,6 +102,61 @@ export async function recoverJobs(
     (r) => recoverOne(r.id).then(() => {}),
     hooks
   )
+}
+
+/**
+ * 크레딧 정산 단계. 먼저 유예(5분)를 넘긴 호출 상태를 추정 커밋으로 확정하고(복구 확정, recovered),
+ * 종료됐는데 미정산인 Job 을 finishedAt 오래된 순으로 정산한다(processed). 둘 다 같은 예산 순회를 쓰고,
+ * 항목마다 오류를 격리해(jobId 로 로그) Job 하나가 단계·뒤 단계를 막지 않는다. 호출 상태가 남은 Job 은 건너뛴다(I7).
+ */
+export async function settleJobs(
+  deadline: Deadline,
+  min: number,
+  stopAt = Infinity,
+  hooks?: Hooks
+): Promise<Counts> {
+  const stale = await staleCallJobIds(new Date(), CANDIDATES + 1)
+  const rec = await eachItem(
+    'settle',
+    stale,
+    deadline,
+    min,
+    PHASES[1].itemMs,
+    stopAt,
+    async (id) => {
+      try {
+        await recoverStaleCall(id)
+      } catch (e) {
+        console.error(`[agent-jobs-tick] recoverStaleCall failed jobId=${id}`, e)
+      }
+    },
+    hooks
+  )
+  const ids = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT j.id FROM "AgentJob" j
+    WHERE j.status IN ('DONE', 'FAILED', 'CANCELED') AND j."creditSettledAt" IS NULL AND j."creditCall" IS NULL
+    ORDER BY j."finishedAt" ASC NULLS FIRST LIMIT ${CANDIDATES + 1}`
+  const settled = await eachItem(
+    'settle',
+    ids,
+    deadline,
+    min,
+    PHASES[1].itemMs,
+    stopAt,
+    async (r) => {
+      try {
+        await settleJob(r.id)
+      } catch (e) {
+        console.error(`[agent-jobs-tick] settleJob failed jobId=${r.id}`, e)
+      }
+    },
+    hooks
+  )
+  return {
+    processed: settled.processed,
+    recovered: rec.processed,
+    remaining: settled.remaining + rec.remaining,
+  }
 }
 
 export async function deliverDirtyCards(
@@ -191,7 +247,7 @@ export async function runJobsTick(hooks?: Hooks): Promise<Record<string, unknown
     const start = Date.now()
     const deadline = { endsAt: Math.min(start + ph.shareMs + carry, end) }
     if (ph.name === 'recover') out.recover = await recoverJobs(deadline, ph.min, stopAt, hooks)
-    else if (ph.name === 'settle') out.settle = { skipped: 'credit ledger not enabled (1c)' }
+    else if (ph.name === 'settle') out.settle = await settleJobs(deadline, ph.min, stopAt, hooks)
     else if (ph.name === 'cards')
       out.cards = await deliverDirtyCards(deadline, ph.min, stopAt, hooks)
     else out.reconcile = await reconcileJobCards()

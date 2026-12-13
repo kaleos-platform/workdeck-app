@@ -7,6 +7,7 @@ import { turnPrincipalOf } from '@/lib/agent/identity/turn-credential'
 import { runAgentLoop, type RunAgentLoopArgs } from '@/lib/agent/llm/agent-loop'
 import { appendConversation } from '@/lib/agent/llm/conversation'
 import { checkAndIncrementUsage, recordResponseUsage } from '@/lib/agent/llm/usage'
+import { beginCall, commitResponse, endCall, settleJob } from '@/lib/agent/billing/credit-ledger'
 import { downloadSlackImage, formatTurnPrompt } from './context'
 import { loadMessengerAgents, requesterStillAllowed } from './gate'
 import { EXECUTOR_TIMEOUT_MS, TURN_TIMEOUT_NOTICE, finishTurn, type StartedTurn } from './queue'
@@ -66,18 +67,23 @@ export async function runWorkdeckTurn(
   // 응답마다 사용량을 남긴다(루프가 중간에 실패·취소돼도 이미 낸 비용은 기록된다). 작업이 끝났으면 멈춘다.
   // 멱등 키가 있어 한 번 더 시도해도 중복 집계되지 않는다. 그래도 실패하면 던진다 — 루프가 전파해 턴이 실패(ok:false)로 끝나므로
   // 미기록 비용이 성공 턴으로 남지 않는다(라우터와 같은 방식).
+  // Job 턴은 같은 트랜잭션에서 크레딧 원장도 갱신한다(commitResponse 가 recordResponseUsage 를 포함한다).
+  const jobId = t.jobId
   const onUsage: NonNullable<RunAgentLoopArgs['onUsage']> = async (u) => {
+    const usageInput = {
+      spaceId: t.spaceId,
+      idempotencyKey: `turn:${t.id}:resp:${u.index}`,
+      model: u.model,
+      actor: ctx.actor,
+      requesterUserId: ctx.requesterUserId,
+      workId: ctx.workId,
+      inputTokens: u.inputTokens,
+      outputTokens: u.outputTokens,
+    }
     const record = () =>
-      recordResponseUsage(undefined, {
-        spaceId: t.spaceId,
-        idempotencyKey: `turn:${t.id}:resp:${u.index}`,
-        model: u.model,
-        actor: ctx.actor,
-        requesterUserId: ctx.requesterUserId,
-        workId: ctx.workId,
-        inputTokens: u.inputTokens,
-        outputTokens: u.outputTokens,
-      })
+      jobId
+        ? commitResponse({ ...usageInput, jobId, turnId: t.id, index: u.index })
+        : recordResponseUsage(undefined, usageInput)
     try {
       try {
         await record()
@@ -115,6 +121,26 @@ export async function runWorkdeckTurn(
       images,
       signal,
       onUsage,
+      // 종료·정산 확인, 추가 예약, 호출 상태 기록을 한 트랜잭션에서 하고 그 뒤에만 모델을 부른다. 응답 없는 실패면 상태를 지운다(I7).
+      beforeCall: jobId
+        ? (index) => beginCall(jobId, t.id, index, Math.max(0, t.deadlineAt.getTime() - Date.now()))
+        : undefined,
+      afterCallError: jobId
+        ? async (index) => {
+            // 한 번 더 시도하고, 그래도 실패하면 jobId·index 를 남긴다(상태가 남으면 tick 의 복구 확정이 이어받는다).
+            for (let attempt = 0; attempt < 2; attempt++) {
+              try {
+                return await endCall(jobId, index)
+              } catch (e) {
+                if (attempt === 1)
+                  console.error(
+                    `[workdeck-executor] endCall failed jobId=${jobId} index=${index}`,
+                    e
+                  )
+              }
+            }
+          }
+        : undefined,
     })
   } catch (err) {
     return { ok: false, error: `agent loop: ${String(err)}` }
@@ -207,6 +233,14 @@ export async function runAndFinishTurn(t: StartedTurn, deadline: Deadline): Prom
         e2.cause
       )
       await finish(undefined)
+    }
+  }
+  // 루프가 끝나 진행 중 호출이 없으니 남은 예약을 돌려준다(최선 노력 — 실패하면 jobs tick 이 정산한다).
+  if (t.jobId) {
+    try {
+      await settleJob(t.jobId)
+    } catch (e) {
+      console.error(`[agent] 크레딧 정산 실패 — jobs tick 이 이어받습니다 (jobId=${t.jobId}):`, e)
     }
   }
   await reply()

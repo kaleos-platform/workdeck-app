@@ -253,7 +253,9 @@ export const ModelName = {
   TrialNoticeLog: 'TrialNoticeLog',
   DeckDataPurge: 'DeckDataPurge',
   InquiryReplyDelivery: 'InquiryReplyDelivery',
-  ResendWebhookEvent: 'ResendWebhookEvent'
+  ResendWebhookEvent: 'ResendWebhookEvent',
+  AgentCreditEntry: 'AgentCreditEntry',
+  AgentModelPrice: 'AgentModelPrice'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2046,6 +2048,9 @@ export const WorkspaceAiCreditScalarFieldEnum = {
   textQuota: 'textQuota',
   textTokensUsed: 'textTokensUsed',
   textTokenQuota: 'textTokenQuota',
+  agentCreditQuotaMicroUsd: 'agentCreditQuotaMicroUsd',
+  agentCreditUsedMicroUsd: 'agentCreditUsedMicroUsd',
+  agentCreditReservedMicroUsd: 'agentCreditReservedMicroUsd',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3825,6 +3830,36 @@ export const ResendWebhookEventScalarFieldEnum = {
 } as const
 
 export type ResendWebhookEventScalarFieldEnum = (typeof ResendWebhookEventScalarFieldEnum)[keyof typeof ResendWebhookEventScalarFieldEnum]
+
+
+export const AgentCreditEntryScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  jobId: 'jobId',
+  turnId: 'turnId',
+  kind: 'kind',
+  yearMonth: 'yearMonth',
+  amountMicroUsd: 'amountMicroUsd',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  model: 'model',
+  priced: 'priced',
+  late: 'late',
+  idempotencyKey: 'idempotencyKey',
+  createdAt: 'createdAt'
+} as const
+
+export type AgentCreditEntryScalarFieldEnum = (typeof AgentCreditEntryScalarFieldEnum)[keyof typeof AgentCreditEntryScalarFieldEnum]
+
+
+export const AgentModelPriceScalarFieldEnum = {
+  model: 'model',
+  inputMicroUsdPerMTok: 'inputMicroUsdPerMTok',
+  outputMicroUsdPerMTok: 'outputMicroUsdPerMTok',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgentModelPriceScalarFieldEnum = (typeof AgentModelPriceScalarFieldEnum)[keyof typeof AgentModelPriceScalarFieldEnum]
 
 
 export const SortOrder = {

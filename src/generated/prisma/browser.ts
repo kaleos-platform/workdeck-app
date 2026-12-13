@@ -1034,3 +1034,13 @@ export type InquiryReplyDelivery = Prisma.InquiryReplyDeliveryModel
  * 
  */
 export type ResendWebhookEvent = Prisma.ResendWebhookEventModel
+/**
+ * Model AgentCreditEntry
+ * 
+ */
+export type AgentCreditEntry = Prisma.AgentCreditEntryModel
+/**
+ * Model AgentModelPrice
+ * 
+ */
+export type AgentModelPrice = Prisma.AgentModelPriceModel
