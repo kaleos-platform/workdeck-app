@@ -6,6 +6,7 @@ import type { Prisma } from '@/generated/prisma/client'
 import { decryptField, encryptField } from '@/lib/crypto/field-crypto'
 import { upgradeIfLegacy } from '@/lib/crypto/reencrypt'
 import { getBillingProvider } from './providers/toss'
+import { billingCustomerEmail } from './customer-email'
 import {
   calcAmounts,
   sumLines,
@@ -81,8 +82,10 @@ async function safeCharge(
   provider: ReturnType<typeof getBillingProvider>,
   params: Parameters<ReturnType<typeof getBillingProvider>['charge']>[0]
 ) {
+  // 토스 결제 결과 메일 — 조회는 실패해도 undefined 라 결제 흐름에 영향 없음
+  const customerEmail = params.customerEmail ?? (await billingCustomerEmail(params.customerKey))
   try {
-    return await provider.charge(params)
+    return await provider.charge(customerEmail ? { ...params, customerEmail } : params)
   } catch (e) {
     // 예외 = 승인 여부 불명 (응답 유실·타임아웃). 거절로 단정하면 이중 결제가 난다 → unknown
     return {
