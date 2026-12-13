@@ -376,17 +376,22 @@ export async function recoverStaleCall(jobId: string, now: Date = new Date()): P
 }
 
 /**
- * 복구 대상(유예를 넘긴 호출 상태)을 확정한다. 처리한 수.
- * 호출 상태가 있는 Job 은 진행 중인 것뿐이라 적다 — 시각 비교는 DB 세션 시간대에 기대지 않고 JS 에서 한다.
+ * 복구 대상(유예를 넘긴 호출 상태)인 Job id. 유예 조건을 SQL 에서 먼저 걸어, 살아 있는 긴 호출이 LIMIT 을 채워
+ * 진짜 복구 대상을 굶기지 않게 한다. 시각은 명시적 timestamptz 캐스트로 비교한다(DB 세션 시간대에 기대지 않는다).
  */
+export async function staleCallJobIds(now: Date = new Date(), limit = 200): Promise<string[]> {
+  const cutoff = new Date(now.getTime() - RECOVER_GRACE_MS).toISOString()
+  const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "AgentJob"
+    WHERE "creditCall" IS NOT NULL
+      AND ("creditCall"->>'deadlineAt')::timestamptz <= ${cutoff}::timestamptz
+    ORDER BY "createdAt" ASC LIMIT ${limit}`
+  return rows.map((r) => r.id)
+}
+
+/** 복구 대상을 모두(limit 까지) 확정한다. 처리한 수. tick 은 예산 순회를 위해 staleCallJobIds 를 직접 쓴다. */
 export async function recoverStaleCalls(now: Date = new Date(), limit = 200): Promise<number> {
-  const rows = await prisma.$queryRaw<Array<{ id: string; call: CreditCall }>>`
-    SELECT "id", "creditCall" AS call FROM "AgentJob"
-    WHERE "creditCall" IS NOT NULL ORDER BY "createdAt" ASC LIMIT ${limit}`
   let n = 0
-  for (const r of rows) {
-    if (new Date(r.call.deadlineAt).getTime() + RECOVER_GRACE_MS > now.getTime()) continue
-    if (await recoverStaleCall(r.id, now)) n++
-  }
+  for (const id of await staleCallJobIds(now, limit)) if (await recoverStaleCall(id, now)) n++
   return n
 }
