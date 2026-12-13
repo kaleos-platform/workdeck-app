@@ -240,15 +240,28 @@ const claimInTx = (turnId: string, key: ThreadKey, jobId: string | null, claimed
 
 export const startTurn = (turnId: string): Promise<StartedTurn | null> => claimTurn(turnId)
 
-/** 턴을 DONE/FAILED 로 닫는다. 턴에 Job 이 있으면 Job 을 먼저 잠그고(1 → 2 → 3) 같은 트랜잭션에서 Job 도 닫는다. */
+/**
+ * 턴을 DONE/FAILED 로 닫는다. 턴에 Job 이 있으면 Job 을 먼저 잠그고(1 → 2 → 3) 같은 트랜잭션에서 Job 도 닫는다.
+ * onFinished 는 전이가 실제로 성공했을 때만 같은 트랜잭션 안에서 불린다(대화 기록처럼 DONE 과 함께 커밋돼야 하는 쓰기용).
+ * 이때는 스레드 잠금을 먼저 잡는다(0 → 1 → 2). onFinished 가 던지면 전이 전체가 롤백되고 예외가 전파된다.
+ * 재시도(withTxRetry)될 수 있으므로 onFinished 는 멱등이어야 한다(롤백된 시도의 쓰기는 남지 않는다).
+ */
 export async function finishTurn(
   turnId: string,
   r: ExecutorResult,
-  replyText: string
+  replyText: string,
+  onFinished?: (tx: Prisma.TransactionClient) => Promise<void>
 ): Promise<boolean> {
   const jobId = await jobIdOf(turnId)
+  const threadKey = onFinished
+    ? await prisma.agentTurn.findUnique({
+        where: { id: turnId },
+        select: { spaceId: true, channelId: true, threadTs: true },
+      })
+    : null
   return withTxRetry(() =>
     prisma.$transaction(async (tx) => {
+      if (threadKey) await lockThread(tx, threadKey)
       if (jobId) await lockJob(tx, jobId)
       const { count } = await tx.agentTurn.updateMany({
         where: { id: turnId, status: 'RUNNING' },
@@ -264,6 +277,7 @@ export async function finishTurn(
       if (count !== 1) return false
       await revokeTurnCredential(turnId, tx)
       if (jobId) await setJobStatus(tx, jobId, r.ok ? 'DONE' : 'FAILED')
+      await onFinished?.(tx)
       return true
     })
   )

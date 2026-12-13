@@ -21,9 +21,10 @@ const MAX_TURNS = 20
 async function loadRaw(
   spaceId: string,
   channelId: string,
-  threadTs: string
+  threadTs: string,
+  db: Prisma.TransactionClient | typeof prisma = prisma
 ): Promise<ConversationTurn[]> {
-  const row = await prisma.agentConversation.findUnique({
+  const row = await db.agentConversation.findUnique({
     where: { channelId_threadTs: { channelId, threadTs } },
     select: { spaceId: true, messages: true },
   })
@@ -65,17 +66,21 @@ export async function loadConversation(
 /**
  * 이번 사용자 발화 + 어시스턴트 응답을 스레드에 이어붙인다(최근 20턴 유지).
  * upsert로 스레드 최초 발화면 생성한다. 다른 Space의 행이면 그 기록 없이 새 기록으로 덮어쓴다.
+ * db 로 트랜잭션 클라이언트를 받으면 읽기·쓰기가 그 트랜잭션 안에서 일어난다(호출자가 스레드 잠금으로 직렬화한다).
  */
-export async function appendConversation(args: {
-  spaceId: string
-  channelId: string
-  threadTs: string
-  userText: string
-  assistantText: string
-  agentKey?: string
-}): Promise<void> {
+export async function appendConversation(
+  args: {
+    spaceId: string
+    channelId: string
+    threadTs: string
+    userText: string
+    assistantText: string
+    agentKey?: string
+  },
+  db: Prisma.TransactionClient | typeof prisma = prisma
+): Promise<void> {
   // 원본 행을 읽어 다른 키의 턴은 그대로 두고, 이 키의 턴만 20턴으로 자른다.
-  const all = await loadRaw(args.spaceId, args.channelId, args.threadTs)
+  const all = await loadRaw(args.spaceId, args.channelId, args.threadTs, db)
   const k = args.agentKey
   const tag = k ? { agentKey: k } : {}
   const added: ConversationTurn[] = [
@@ -85,7 +90,7 @@ export async function appendConversation(args: {
   const mine = [...all.filter((t) => t.agentKey === k), ...added].slice(-MAX_TURNS)
   const next = [...all.filter((t) => t.agentKey !== k), ...mine]
 
-  await prisma.agentConversation.upsert({
+  await db.agentConversation.upsert({
     where: { channelId_threadTs: { channelId: args.channelId, threadTs: args.threadTs } },
     create: {
       spaceId: args.spaceId,

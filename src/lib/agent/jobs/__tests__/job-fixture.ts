@@ -56,6 +56,7 @@ export function jobFixture(suffix: string) {
         return done
       }),
     cleanup: async () => {
+      await prisma.agentConversation.deleteMany({ where: { spaceId: SPACE_ID } })
       await prisma.toolAuditLog.deleteMany({ where: { spaceId: SPACE_ID } })
       await prisma.agentPendingAction.deleteMany({ where: { spaceId: SPACE_ID } })
       await prisma.agentTurn.deleteMany({ where: { spaceId: SPACE_ID } })

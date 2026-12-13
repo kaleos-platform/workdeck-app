@@ -1,3 +1,4 @@
+import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { buildToolContext } from '@/lib/agent/tools/run-tool'
@@ -26,8 +27,8 @@ export async function runWorkdeckTurn(
   t: StartedTurn,
   agent: MessengerAgent,
   botToken: string,
-  /** 대화 기록은 턴이 실제로 DONE 으로 닫힌 뒤(취소·기한 정리가 아닐 때)에만 써야 해서 호출자에게 미룬다. */
-  deferred: { append?: () => Promise<void> } = {}
+  /** 대화 기록은 턴이 실제로 DONE 으로 닫힐 때(취소·기한 정리가 아닐 때)만, 그 전이와 같은 트랜잭션에서 써야 해서 호출자에게 미룬다. */
+  deferred: { append?: (tx: Prisma.TransactionClient) => Promise<void> } = {}
 ): Promise<ExecutorResult> {
   // 모델에 보이는 도구 목록을 요청자 역할에 맞추려고 시작 principal 에도 역할을 반영한다(강제는 runTool 의 재검증).
   const requesterRole = roleCeilingEnabled()
@@ -119,15 +120,18 @@ export async function runWorkdeckTurn(
     return { ok: false, error: `agent loop: ${String(err)}` }
   }
 
-  deferred.append = () =>
-    appendConversation({
-      spaceId: t.spaceId,
-      channelId: t.channelId,
-      threadTs: t.threadTs,
-      userText: t.input.text,
-      assistantText: result.text,
-      agentKey: agent.id,
-    })
+  deferred.append = (tx) =>
+    appendConversation(
+      {
+        spaceId: t.spaceId,
+        channelId: t.channelId,
+        threadTs: t.threadTs,
+        userText: t.input.text,
+        assistantText: result.text,
+        agentKey: agent.id,
+      },
+      tx
+    )
   return { ok: true, text: result.text }
 }
 
@@ -162,7 +166,7 @@ export async function runAndFinishTurn(t: StartedTurn, deadline: Deadline): Prom
   if (!inst) return fail('slack installation missing')
 
   let result: ExecutorResult
-  const deferred: { append?: () => Promise<void> } = {}
+  const deferred: { append?: (tx: Prisma.TransactionClient) => Promise<void> } = {}
   try {
     result = await runWorkdeckTurn(
       t,
@@ -173,9 +177,15 @@ export async function runAndFinishTurn(t: StartedTurn, deadline: Deadline): Prom
   } catch (e) {
     result = { ok: false, error: String(e) }
   }
-  // 취소·기한 정리로 이미 닫힌 턴(false)의 대화는 남기지 않는다.
-  if ((await finishTurn(t.id, result, replyTextFor(result))) && result.ok && deferred.append) {
-    await deferred.append()
+  // 대화 기록은 DONE 전이와 같은 트랜잭션에서 쓴다 — 취소·기한 정리로 이미 닫힌 턴은 전이가 실패해 기록도 없고,
+  // 크래시로 기록만 빠지는 일도 없으며, 다음 턴은 이 트랜잭션이 커밋된 뒤에만 시작해 읽기-쓰기 경합이 없다.
+  // 기록이 실패하면 전이가 롤백돼 턴은 DONE 이 되지 않는다(안 a). 그래서 FAILED + 오류 답글로 닫는다
+  // (대화는 비지만 사용자는 실패를 안다). 기록 없이 DONE 으로 끝내(안 b) 이력이 조용히 빠지는 것보다 안전하다.
+  try {
+    await finishTurn(t.id, result, replyTextFor(result), result.ok ? deferred.append : undefined)
+  } catch (e) {
+    console.error(`[agent] 대화 기록 실패 — 턴을 실패 처리합니다 (turnId=${t.id}):`, e)
+    return fail('conversation append failed')
   }
   await reply()
 }

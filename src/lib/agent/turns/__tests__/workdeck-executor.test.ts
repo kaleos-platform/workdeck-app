@@ -223,7 +223,12 @@ describe('runAndFinishTurn', () => {
       botTokenIv: 'x',
     })
     await runAndFinishTurn(turn(false), dl)
-    expect(finishTurn).toHaveBeenCalledWith('T1', { ok: true, text: '답변' }, '답변')
+    expect(finishTurn).toHaveBeenCalledWith(
+      'T1',
+      { ok: true, text: '답변' },
+      '답변',
+      expect.any(Function)
+    )
     expect(deliverReply).toHaveBeenCalledWith('T1', dl)
   })
 
@@ -240,15 +245,48 @@ describe('runAndFinishTurn', () => {
     expect(deliverJobCard).not.toHaveBeenCalled()
   })
 
-  it('턴이 DONE 으로 닫히면(finishTurn true) 대화를 기록한다', async () => {
+  it('대화 기록은 finishTurn 의 전이 트랜잭션 안(onFinished(tx))에서 같은 tx 로 쓴다', async () => {
     ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
     ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
       botToken: 'x',
       botTokenIv: 'x',
     })
-    ;(finishTurn as jest.Mock).mockResolvedValue(true)
+    const tx = { marker: 'tx' }
+    ;(finishTurn as jest.Mock).mockImplementationOnce(async (_i, _r, _t, onFinished) => {
+      expect(appendConversation).not.toHaveBeenCalled() // 전이 전에는 쓰지 않는다
+      await onFinished(tx)
+      return true
+    })
     await runAndFinishTurn(turn(false), dl)
-    expect(appendConversation).toHaveBeenCalledWith(expect.objectContaining({ agentKey: 'ag1' }))
+    expect(appendConversation).toHaveBeenCalledWith(
+      expect.objectContaining({ agentKey: 'ag1' }),
+      tx
+    )
+  })
+
+  it('대화 기록(전이 트랜잭션)이 실패하면 DONE 으로 끝내지 않고 FAILED + 답글로 닫는다', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    ;(finishTurn as jest.Mock)
+      .mockRejectedValueOnce(new Error('append failed'))
+      .mockResolvedValueOnce(true)
+    await runAndFinishTurn(turn(false), dl)
+    expect((finishTurn as jest.Mock).mock.calls[1][1]).toMatchObject({
+      ok: false,
+      error: 'conversation append failed',
+    })
+    expect(deliverReply).toHaveBeenCalledWith('T1', dl)
+    errSpy.mockRestore()
+  })
+
+  it('ok:false 결과는 onFinished 없이 닫는다(대화 미기록)', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([])
+    await runAndFinishTurn(turn(false), dl)
+    expect((finishTurn as jest.Mock).mock.calls[0][3]).toBeUndefined()
   })
 
   it('루프 중 취소돼 finishTurn 이 false 면 대화를 기록하지 않는다', async () => {
