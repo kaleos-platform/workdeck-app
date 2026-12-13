@@ -27,8 +27,8 @@ export function turnScopesFor(a: {
 
 /**
  * 도구 호출마다 부르는 재검증 — 호출 시점의 턴·에이전트·요청자 역할로 scope 를 다시 계산한다.
- * 턴이 RUNNING 이 아니거나 기한이 지났거나, 에이전트가 ACTIVE 가 아니거나, 요청자가 구성원이 아니면 null(거부).
- * 쿼리 한 번(턴 + 에이전트 + 요청자 SpaceMember)으로 읽는다. Job 취소는 Job 이 생기는 1b 에서 더한다.
+ * 턴이 RUNNING 이 아니거나 기한이 지났거나, 에이전트가 ACTIVE 가 아니거나, 요청자가 구성원이 아니거나, Job 이 취소됐으면 null(거부).
+ * 쿼리 한 번(턴 + 에이전트 + 요청자 SpaceMember + Job)으로 읽는다. Job 이 CANCELED 면 거부한다(I1).
  */
 export async function revalidateTurnScopes(
   turnId: string,
@@ -43,17 +43,20 @@ export async function revalidateTurnScopes(
       agentKind: string
       agentScopes: string[]
       role: string | null
+      jobStatus: string | null
     }>
   >`
     SELECT t."status"::text AS "status", t."deadlineAt", t."untrustedContext",
            a."status"::text AS "agentStatus", a."kind"::text AS "agentKind", a."scopes" AS "agentScopes",
-           m."role"::text AS "role"
+           m."role"::text AS "role", j."status" AS "jobStatus"
     FROM "AgentTurn" t
     JOIN "SpaceAgentIdentity" a ON a."id" = t."agentId" AND a."spaceId" = t."spaceId"
+    LEFT JOIN "AgentJob" j ON j."id" = t."jobId"
     LEFT JOIN "SpaceMember" m ON m."spaceId" = t."spaceId" AND m."userId" = t."requesterUserId"
     WHERE t."id" = ${turnId}`
   const r = rows[0]
   if (!r || r.status !== 'RUNNING' || r.deadlineAt <= now) return null
+  if (r.jobStatus === 'CANCELED') return null // Job 취소(I1)
   if (r.agentStatus !== 'ACTIVE' || r.agentKind !== 'agent') return null
   if (!r.role) return null
   return turnScopesFor({

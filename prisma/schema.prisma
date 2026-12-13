@@ -611,6 +611,7 @@ model Space {
   // ─── 에이전트 신원 (AX ①) ───
   agents     SpaceAgent[]
   agentTurns AgentTurn[]
+  agentJobs  AgentJob[]
 
   // ─── 워커 토큰 (Space 범위) ───
   workerTokens WorkerToken[]
@@ -826,6 +827,7 @@ model SpaceAgent {
   allowedUserIds  String[] @default([])
 
   turns              AgentTurn[]
+  jobs               AgentJob[]
   turnCredentials    AgentTurnCredential[]
   workerTokens       WorkerToken[]
   defaultForChannels SpaceSlackChannel[]
@@ -4958,8 +4960,12 @@ model AgentTurn {
   replyAttempts   Int       @default(0)
   replyLeaseUntil DateTime?
 
+  // 이 턴을 감싼 Job(AGENT_JOBS_ENABLED 인 Space 의 새 메신저 턴만). Job 삭제 시 null.
+  jobId String?
+
   space      Space                @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   agent      SpaceAgent           @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  job        AgentJob?            @relation(fields: [jobId], references: [id], onDelete: SetNull)
   credential AgentTurnCredential?
 
   @@unique([spaceId, channelId, messageTs])
@@ -4967,6 +4973,55 @@ model AgentTurn {
   @@index([agentId, status, createdAt])
   @@index([status, deadlineAt])
   @@index([replyStatus, replyLeaseUntil])
+  @@index([jobId])
+}
+
+// 작업(Job) — 메신저 요청 1건을 감싸는 상위 객체. 1단계는 Job 하나에 턴 하나(2단계에서 하위 세션 여러 개).
+// 상태 전이는 src/lib/agent/jobs/job.ts. 카드(card*)·크레딧(credit*) 칼럼은 후속 Task(6·8)가 채운다.
+model AgentJob {
+  id              String @id @default(cuid())
+  spaceId         String
+  requesterUserId String
+  origin          String @default("slack")
+  channelId       String
+  threadTs        String
+  messageTs       String
+
+  status          String    @default("QUEUED") // QUEUED | RUNNING | DONE | FAILED | CANCELED
+  assignedAgentId String
+  canceledById    String?
+  createdAt       DateTime  @default(now())
+  finishedAt      DateTime?
+
+  // 카드(Task 6)
+  stateVersion        Int       @default(1)
+  cardStatus          String    @default("PENDING")
+  cardTs              String?
+  cardRenderedVersion Int       @default(0)
+  cardApprovalCount   Int       @default(0)
+  cardLeaseId         String?
+  cardLeaseUntil      DateTime?
+  cardAttempts        Int       @default(0)
+  cardDirtyAt         DateTime?
+  cardReconciledAt    DateTime?
+
+  // 크레딧(Task 8)
+  creditYearMonth        String?
+  creditReservedMicroUsd BigInt    @default(0)
+  creditUsedMicroUsd     BigInt    @default(0)
+  creditCall             Json?
+  creditSettledAt        DateTime?
+
+  space Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  agent SpaceAgent  @relation(fields: [assignedAgentId], references: [id], onDelete: Cascade)
+  turns AgentTurn[]
+
+  @@unique([spaceId, channelId, messageTs])
+  @@index([cardStatus, cardLeaseUntil])
+  @@index([cardDirtyAt])
+  @@index([cardReconciledAt])
+  @@index([status, createdAt])
+  @@index([finishedAt, creditSettledAt])
 }
 
 // 작업 1건 전용 자격. 승인 대기 제안의 actorTokenId='turn:<id>' 재확인에 쓰이므로

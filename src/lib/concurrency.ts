@@ -17,7 +17,7 @@ export async function mapWithConcurrency<T, R>(
 }
 
 /** 재시도해도 안전한 DB 충돌인가 — Prisma P2034(쓰기 충돌·교착), raw 쿼리 오류 P2010 중 40P01(교착)·40001(직렬화 실패). */
-function isRetryableTxError(err: unknown): boolean {
+export function isRetryableTxError(err: unknown): boolean {
   const e = err as { code?: unknown; meta?: { code?: unknown } } | null
   if (e?.code === 'P2034') return true
   return e?.code === 'P2010' && (e.meta?.code === '40P01' || e.meta?.code === '40001')

@@ -816,3 +816,12 @@ opus 코드 리뷰(막는 문제 2·중요 3·사소 6)와 Codex 적대적 리�
 - 보류(알려진 한계): `AGENT_ROLE_CEILING` 꺼짐 상태에서 executeInTx 가 없는 턴 자동 액션 5종(seller-hub.reorder.plan.create, seller-hub.keywords.update, sales-content.setup.apply, coupang-ads.analysis.trigger, recruiting.posting.create_draft)은 게이트 커밋 뒤 실행 직전에 턴·자격을 재확인하지만, 재확인과 쓰기 사이 짧은 경합은 남는다. 1a 이전부터 있던 경로이고(이번에 좁아짐), 플래그를 켜면 이 5종은 BLOCKED(승인 대기)로 바뀌어 사라진다. 플래그 켜기 결정 때 함께 닫는다.
 - 보류: UsageEvent 고유 인덱스 CONCURRENTLY(배포 전 표 크기 확인), banned_words 검사 범위를 본문 필드로 좁히기(정책 규칙 실사용 전).
 - 플래그와 무관한 동작 변경(릴리스 노트): 턴 도구 호출마다 턴 RUNNING·마감 전·에이전트 ACTIVE·요청자 멤버 재검증(호출당 DB 왕복 1회 추가), 턴 경로 게이트가 AgentTurn 을 잠그고 withTxRetry 로 감싼다.
+
+## 1b 코드 리뷰 반영 (2026-12-13)
+
+Task 4·5, Task 6·7 각각 opus 코드 리뷰와 Codex 적대적 리뷰(총 4회)를 거쳤다.
+
+- 반영: claim catch 를 자격 발급 실패로 좁힘, 종료 Job claim 거부, Job 턴의 비-executeInTx 자동 실행 차단, 고아 Job 복구를 스레드·Job 잠금으로 직렬화, 대화 기록을 DONE 전이 트랜잭션에서 저장(실패 시 1회 재시도 후 기록 없이 DONE)·appendConversation 행 잠금으로 갱신 유실 방지, 카드 POSTING 상태(게시 중 중단 복구)·검색 불가 스레드 1회 미룬 뒤 게시, Slack 응답 본문 읽기 시간 제한, 취소 버튼 즉시 응답 후 after() 처리·실패 시 ephemeral 안내·취소 답글 즉시 전달, 크론 295초 상한과 후속 단계 시간 예약, reconcile SKIP LOCKED, 적체 수 보고.
+- 보류: 크론 항목 실행 중 강제 중단(Codex 4차). 항목 시작 전 검사만 하므로 DB 잠금 대기가 길면 함수가 플랫폼 제한(300초)으로 끊길 수 있다. recoverOne 은 Prisma 대화형 트랜잭션 기본 timeout(5초)으로 묶이고, 끊긴 실행은 카드 리스 만료·멱등 처리로 다음 5분 실행이 이어받는다. 운영 크론 기록에서 300초 초과가 보이면 statement_timeout 을 붙인다.
+- 보류: 취소 요청의 내구성 큐(Codex 4차). after() 처리 중 프로세스가 죽으면 취소가 유실될 수 있으나, 사용자는 카드가 그대로라 다시 누를 수 있다. 오류는 ephemeral 로 알린다.
+- 보류: 마이그레이션의 AgentTurn 인덱스·FK 생성 잠금(표가 작다, 한가한 시간 배포).

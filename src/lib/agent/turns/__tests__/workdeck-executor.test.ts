@@ -3,6 +3,7 @@ import { runAndFinishTurn, runWorkdeckTurn } from '../workdeck-executor'
 import type { StartedTurn } from '../queue'
 import { finishTurn } from '../queue'
 import { deliverReply } from '../reply'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { loadMessengerAgents } from '../gate'
 import { runAgentLoop } from '@/lib/agent/llm/agent-loop'
 import { appendConversation, loadConversation } from '@/lib/agent/llm/conversation'
@@ -30,6 +31,7 @@ jest.mock('../queue', () => ({
   finishTurn: jest.fn(),
 }))
 jest.mock('../reply', () => ({ deliverReply: jest.fn() }))
+jest.mock('@/lib/agent/jobs/card', () => ({ deliverJobCard: jest.fn() }))
 jest.mock('../gate', () => ({
   ...jest.requireActual('../gate'),
   loadMessengerAgents: jest.fn(),
@@ -66,6 +68,7 @@ const turn = (untrustedContext: boolean): StartedTurn => ({
   credentialId: 'cred1',
   credential: 'tok',
   deadlineAt: new Date(Date.now() + 150_000),
+  jobId: null,
 })
 const dl = { endsAt: Date.now() + 280_000 }
 const loop = runAgentLoop as jest.Mock
@@ -97,7 +100,6 @@ describe('runWorkdeckTurn', () => {
     expect(a).toMatchObject({ persona: '친절하게', model: 'claude-x' })
     expect(a.signal).toBeInstanceOf(AbortSignal)
     expect(a.onUsage).toEqual(expect.any(Function))
-    expect(appendConversation).toHaveBeenCalledWith(expect.objectContaining({ agentKey: 'ag1' }))
   })
 
   it('사용 한도 초과 → 루프 미실행, 사유 안내', async () => {
@@ -221,8 +223,123 @@ describe('runAndFinishTurn', () => {
       botTokenIv: 'x',
     })
     await runAndFinishTurn(turn(false), dl)
-    expect(finishTurn).toHaveBeenCalledWith('T1', { ok: true, text: '답변' }, '답변')
+    expect(finishTurn).toHaveBeenCalledWith(
+      'T1',
+      { ok: true, text: '답변' },
+      '답변',
+      expect.any(Function)
+    )
     expect(deliverReply).toHaveBeenCalledWith('T1', dl)
+  })
+
+  it('Job 턴이면 답글 게시 뒤 카드를 갱신하고, Job 이 없으면 카드를 건드리지 않는다', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    await runAndFinishTurn({ ...turn(false), jobId: 'J1' }, dl)
+    expect(deliverJobCard).toHaveBeenCalledWith('J1', dl)
+    ;(deliverJobCard as jest.Mock).mockClear()
+    await runAndFinishTurn(turn(false), dl)
+    expect(deliverJobCard).not.toHaveBeenCalled()
+  })
+
+  it('대화 기록은 finishTurn 의 전이 트랜잭션 안(onFinished(tx))에서 같은 tx 로 쓴다', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    const tx = { marker: 'tx' }
+    ;(finishTurn as jest.Mock).mockImplementationOnce(async (_i, _r, _t, onFinished) => {
+      expect(appendConversation).not.toHaveBeenCalled() // 전이 전에는 쓰지 않는다
+      await onFinished(tx)
+      return true
+    })
+    await runAndFinishTurn(turn(false), dl)
+    expect(appendConversation).toHaveBeenCalledWith(
+      expect.objectContaining({ agentKey: 'ag1' }),
+      tx
+    )
+  })
+
+  const setup = () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    return jest.spyOn(console, 'error').mockImplementation(() => {})
+  }
+  // finishTurn 이 onFinished(tx) 를 부르고 그 오류를 그대로 올리는 척한다.
+  const failingAppend = () =>
+    (finishTurn as jest.Mock).mockImplementationOnce(async (_i, _r, _t, onFinished) => {
+      await onFinished({})
+      return true
+    })
+
+  it('대화 기록이 한 번 실패하면 한 번 더 시도하고, 성공하면 DONE 으로 끝낸다', async () => {
+    const errSpy = setup()
+    ;(appendConversation as jest.Mock).mockRejectedValueOnce(new Error('boom'))
+    failingAppend()
+    ;(finishTurn as jest.Mock).mockImplementationOnce(async (_i, _r, _t, onFinished) => {
+      await onFinished({})
+      return true
+    })
+    await runAndFinishTurn(turn(false), dl)
+    expect((finishTurn as jest.Mock).mock.calls).toHaveLength(2)
+    expect((finishTurn as jest.Mock).mock.calls[1][1].ok).toBe(true)
+    expect((finishTurn as jest.Mock).mock.calls[1][3]).toBeDefined()
+    expect(deliverReply).toHaveBeenCalledWith('T1', dl)
+    errSpy.mockRestore()
+  })
+
+  it('대화 기록이 두 번 실패해도 기록 없이 DONE 으로 끝내 답을 전달하고, turnId 와 오류를 남긴다', async () => {
+    const errSpy = setup()
+    ;(appendConversation as jest.Mock).mockRejectedValue(new Error('boom'))
+    failingAppend()
+    failingAppend()
+    ;(finishTurn as jest.Mock).mockResolvedValueOnce(true)
+    await runAndFinishTurn(turn(false), dl)
+    const calls = (finishTurn as jest.Mock).mock.calls
+    expect(calls).toHaveLength(3)
+    expect(calls[2][1].ok).toBe(true)
+    expect(calls[2][3]).toBeUndefined() // 기록 없이
+    expect(calls.every((c) => c[1].error !== 'conversation append failed')).toBe(true)
+    expect(deliverReply).toHaveBeenCalledWith('T1', dl)
+    expect(errSpy.mock.calls.some((c) => String(c[0]).includes('turnId=T1'))).toBe(true)
+    ;(appendConversation as jest.Mock).mockReset()
+    errSpy.mockRestore()
+  })
+
+  it('기록과 무관한 finishTurn 오류는 기록 실패로 오인하지 않고 그대로 올린다', async () => {
+    const errSpy = setup()
+    ;(finishTurn as jest.Mock).mockRejectedValueOnce(
+      Object.assign(new Error('tx closed'), { code: 'P2028' })
+    )
+    await expect(runAndFinishTurn(turn(false), dl)).rejects.toThrow('tx closed')
+    expect((finishTurn as jest.Mock).mock.calls).toHaveLength(1)
+    expect(deliverReply).not.toHaveBeenCalled()
+    errSpy.mockRestore()
+  })
+
+  it('ok:false 결과는 onFinished 없이 닫는다(대화 미기록)', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([])
+    await runAndFinishTurn(turn(false), dl)
+    expect((finishTurn as jest.Mock).mock.calls[0][3]).toBeUndefined()
+  })
+
+  it('루프 중 취소돼 finishTurn 이 false 면 대화를 기록하지 않는다', async () => {
+    ;(loadMessengerAgents as jest.Mock).mockResolvedValue([agent])
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'x',
+      botTokenIv: 'x',
+    })
+    ;(finishTurn as jest.Mock).mockResolvedValue(false)
+    await runAndFinishTurn(turn(false), dl)
+    expect(loop).toHaveBeenCalled()
+    expect(appendConversation).not.toHaveBeenCalled()
   })
 
   it('에이전트가 없거나 비활성 → FAILED + 일반 안내, 루프 미실행', async () => {

@@ -2,16 +2,23 @@
 import { appendConversation, loadConversation } from '../llm/conversation'
 
 let stored: { spaceId: string; messages: unknown } | null = null
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
-    agentConversation: {
-      findUnique: jest.fn(async () => stored),
-      upsert: jest.fn(async ({ create }: { create: { spaceId: string; messages: unknown } }) => {
-        stored = { spaceId: create.spaceId, messages: create.messages }
-      }),
-    },
-  },
-}))
+jest.mock('@/lib/prisma', () => {
+  const agentConversation = {
+    findUnique: jest.fn(async () => stored),
+    createMany: jest.fn(async ({ data }: { data: { spaceId: string; messages: unknown }[] }) => {
+      stored ??= { spaceId: data[0].spaceId, messages: data[0].messages }
+    }),
+    updateMany: jest.fn(async () => {}),
+    update: jest.fn(async ({ data }: { data: { spaceId: string; messages: unknown } }) => {
+      stored = { spaceId: data.spaceId, messages: data.messages }
+    }),
+  }
+  const prisma = {
+    agentConversation,
+    $transaction: jest.fn(async (fn: (tx: unknown) => Promise<void>) => fn({ agentConversation })),
+  }
+  return { prisma }
+})
 
 const base = { spaceId: 'S1', channelId: 'C1', threadTs: '1.0' }
 

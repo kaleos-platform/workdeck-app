@@ -4,6 +4,8 @@ import { purgeableTurnIds } from '@/lib/agent/turns/queue'
 
 export const runtime = 'nodejs'
 
+const JOB_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
+
 /**
  * GET /api/cron/agent-conversations-sweep — Vercel cron 호출 전용.
  *
@@ -34,5 +36,14 @@ export const GET = withCronRun('/api/cron/agent-conversations-sweep', async () =
     turns += r.count
     if (r.count === 0) break
   }
-  return { deleted: count, inboxDeleted: inbox.count, turnsDeleted: turns }
+  // Job 정리(I5): 종료 30일 + 남은 턴 없음 + 남은 예약 없음. 턴은 위에서 먼저 지워지므로 같은 실행이나 다음 실행에 지워진다.
+  const jobs = await prisma.agentJob.deleteMany({
+    where: {
+      status: { in: ['DONE', 'FAILED', 'CANCELED'] },
+      finishedAt: { lt: new Date(Date.now() - JOB_RETENTION_MS) },
+      creditReservedMicroUsd: 0,
+      turns: { none: {} },
+    },
+  })
+  return { deleted: count, inboxDeleted: inbox.count, turnsDeleted: turns, jobsDeleted: jobs.count }
 })

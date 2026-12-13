@@ -154,6 +154,29 @@ d('도구 호출마다 턴 재검증 (실 DB)', () => {
     expect(await auditOutcomes('e2e_direct_write')).toEqual(['ok', 'denied'])
   })
 
+  it('Job 이 CANCELED 이면(턴은 RUNNING 그대로) directWrite 도구가 거부된다', async () => {
+    const { turn, ctx } = await makeTurn()
+    const job = await prisma.agentJob.create({
+      data: {
+        spaceId: SPACE_ID,
+        requesterUserId: USER_ID,
+        channelId: 'C0E2EREVAL',
+        threadTs: '1.0',
+        messageTs: `job.${turn.id}`,
+        assignedAgentId: AGENT_ID,
+      },
+    })
+    await prisma.agentTurn.update({ where: { id: turn.id }, data: { jobId: job.id } })
+    await expect(runTool(directWrite, ctx, {})).resolves.toEqual({ ok: true })
+    await prisma.agentJob.update({ where: { id: job.id }, data: { status: 'CANCELED' } })
+    execute.mockClear()
+    await expect(runTool(directWrite, ctx, {})).rejects.toThrow('작업이 끝났거나 권한이 바뀌어')
+    expect(execute).not.toHaveBeenCalled()
+    expect((await auditOutcomes('e2e_direct_write')).slice(-2)).toEqual(['ok', 'denied'])
+    await prisma.agentTurn.deleteMany({ where: { spaceId: SPACE_ID } })
+    await prisma.agentJob.deleteMany({ where: { spaceId: SPACE_ID } })
+  })
+
   it('에이전트를 비활성으로 바꾸면 거부된다', async () => {
     const { ctx } = await makeTurn()
     await prisma.spaceAgent.update({ where: { id: AGENT_ID }, data: { status: 'DISABLED' } })

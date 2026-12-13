@@ -136,6 +136,7 @@ describe('GET claim', () => {
       agentId: 'ag1',
       channelId: 'C1',
       threadTs: '1.1',
+      jobId: 'job1',
       requesterUserId: 'u-secret',
       credential: 'wdk_turn_abc',
       deadlineAt: new Date('2026-12-08T00:00:00Z'),
@@ -159,6 +160,7 @@ describe('GET claim', () => {
     const body = (await res.json()) as { turn: Record<string, unknown> }
     expect(claimMock).toHaveBeenCalledWith('ag1', 'w1')
     expect(body.turn.credential).toBe('wdk_turn_abc')
+    expect(body.turn.jobId).toBe('job1')
     expect(body.turn.sessionKey).toBe('wd:ag1:C1:1.1:t')
     expect(body.turn.untrustedContext).toBe(false)
     expect(body.turn.files).toEqual([{ id: 'F1', name: 'a.png', mimetype: 'image/png', size: 3 }])

@@ -8,6 +8,8 @@ import { postMessage } from '@/lib/slack/client'
 import { loadChannelDefaultAgentId, loadMessengerAgents } from '../gate'
 import { fetchThreadHistory } from '../context'
 import { createTurn, drainThread } from '../queue'
+import { createJobWithTurn, jobsEnabledFor } from '@/lib/agent/jobs/job'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { deliverReply, postGateNotice } from '../reply'
 import { loadConversation } from '@/lib/agent/llm/conversation'
 
@@ -18,6 +20,8 @@ jest.mock('@/lib/slack/client')
 jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb-test' }))
 jest.mock('@/lib/agent/llm/conversation')
 jest.mock('../queue')
+jest.mock('@/lib/agent/jobs/job')
+jest.mock('@/lib/agent/jobs/card', () => ({ deliverJobCard: jest.fn() }))
 jest.mock('../reply')
 jest.mock('../workdeck-executor', () => ({ runAndFinishTurn: jest.fn() }))
 jest.mock('../gate', () => ({
@@ -71,6 +75,8 @@ beforeEach(() => {
   ;(resolveSlackMember as jest.Mock).mockResolvedValue({ userId: 'M1', role: 'MEMBER' })
   ;(fetchThreadHistory as jest.Mock).mockResolvedValue({ history: [], historySource: 'none' })
   ;(createTurn as jest.Mock).mockResolvedValue({ id: 'T-1', created: true })
+  ;(jobsEnabledFor as jest.Mock).mockReturnValue(false)
+  ;(createJobWithTurn as jest.Mock).mockResolvedValue({ id: 'T-9', jobId: 'J-1', created: true })
   ;(loadConversation as jest.Mock).mockResolvedValue([])
   ;(routeAgentMessage as jest.Mock).mockResolvedValue({ text: '답' })
 })
@@ -121,6 +127,40 @@ describe('handleInbound', () => {
     )
     expect(drainThread).toHaveBeenCalled()
     expect(deliverReply).toHaveBeenCalledWith('T-1', dl)
+  })
+
+  it('Job 사용 Space → createJobWithTurn(createTurn 대신), 그 턴으로 이어서 처리', async () => {
+    ;(jobsEnabledFor as jest.Mock).mockReturnValue(true)
+    await handleInbound(ev(), dl)
+    expect(jobsEnabledFor).toHaveBeenCalledWith('S1')
+    expect(createTurn).not.toHaveBeenCalled()
+    expect(createJobWithTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ agentId: 'ag1', messageTs: '5.5', requesterUserId: 'M1' })
+    )
+    expect(deliverReply).toHaveBeenCalledWith('T-9', dl)
+    expect(deliverJobCard).toHaveBeenCalledWith('J-1', dl) // 작업 카드 첫 게시
+  })
+
+  it('종료된 고아 Job 이라 턴이 없으면(id:null) 오류 없이 끝나고 실행·답글을 시도하지 않는다', async () => {
+    ;(jobsEnabledFor as jest.Mock).mockReturnValue(true)
+    ;(createJobWithTurn as jest.Mock).mockResolvedValue({ id: null, jobId: 'J-1', created: false })
+    await expect(handleInbound(ev(), dl)).resolves.toBe('handled')
+    expect(drainThread).not.toHaveBeenCalled()
+    expect(deliverReply).not.toHaveBeenCalled()
+  })
+
+  it('Job 목록 밖 Space → createTurn, Job 없음', async () => {
+    await handleInbound(ev(), dl)
+    expect(createJobWithTurn).not.toHaveBeenCalled()
+    expect(createTurn).toHaveBeenCalled()
+    expect(deliverJobCard).not.toHaveBeenCalled() // Job 이 없으면 카드도 없다
+  })
+
+  it('내장 봇은 Job 을 만들지 않는다', async () => {
+    ;(jobsEnabledFor as jest.Mock).mockReturnValue(true)
+    await handleInbound(ev({ kind: 'mention', text: '<@UBOT> 도움' }), dl)
+    expect(createJobWithTurn).not.toHaveBeenCalled()
+    expect(createTurn).not.toHaveBeenCalled()
   })
 
   it('다른 사람 메시지 있는 스레드 → createTurn untrustedContext=true', async () => {
