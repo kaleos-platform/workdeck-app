@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { ActionDefinition, ActionExecContext } from './types'
 import { prisma } from '@/lib/prisma'
 import { requireDeck } from '@/lib/mcp/context'
-import { ToolUserError } from '@/lib/agent/tools/errors'
+import { StaleBaseVersionError, ToolUserError } from '@/lib/agent/tools/errors'
 import { createDraftPosting } from '@/lib/hiring/postings'
 import { postingPositionSchema } from '@/lib/validations/hiring-posts'
 import { buildAppUrl } from '@/lib/domain'
@@ -87,8 +87,12 @@ function editUrl(postingId: string) {
 }
 
 /** 수정 가능한 초안인지 — 같은 Space·DRAFT·미발행·이관 대상 아님 */
-async function assertEditableDraft(spaceId: string, postingId: string) {
-  const posting = await prisma.hiringPosting.findFirst({
+async function assertEditableDraft(
+  spaceId: string,
+  postingId: string,
+  db: Pick<typeof prisma, 'hiringPosting' | 'hiringMigrationRecord'> = prisma
+) {
+  const posting = await db.hiringPosting.findFirst({
     where: { id: postingId, spaceId },
     select: { status: true, publishedAt: true },
   })
@@ -98,7 +102,7 @@ async function assertEditableDraft(spaceId: string, postingId: string) {
       '발행된 적 있는 공고는 수정할 수 없습니다. hiring_propose_posting_draft 로 새 초안을 제안하세요'
     )
   // 오프닝 이관 공고는 행이 바뀌면 남은 지원서 이관이 막힌다
-  const migrated = await prisma.hiringMigrationRecord.findFirst({
+  const migrated = await db.hiringMigrationRecord.findFirst({
     where: { spaceId, targetModel: 'HiringPosting', targetId: postingId },
     select: { id: true },
   })
@@ -136,6 +140,58 @@ const createDraft = def<PostingDraftParams>({
   },
 })
 
+// 쓰기 전체를 한 트랜잭션에서 한다 — 작업 자격 바로 실행은 게이트 트랜잭션 안에서 이 본문을 쓴다.
+async function updateDraftInTx(
+  tx: Prisma.TransactionClient,
+  ctx: ActionExecContext,
+  params: PostingUpdateParams
+) {
+  // 트랜잭션 커넥션만 쓴다 — 운영 풀이 max=1 이라 전역 prisma 를 쓰면 이 트랜잭션이 끝나길 기다리며 교착한다.
+  await requireDeck(ctx.spaceId, DECK, tx)
+  await assertEditableDraft(ctx.spaceId, params.postingId, tx)
+  const closingDate = parseClosingDate(params.closingDate)
+  // 발행과 같은 행 잠금 — 승인 사이에 발행됐으면 반영하지 않는다. 기준 버전(updatedAt)이 있으면 같은 문장에서 확인한다.
+  const locked = await tx.hiringPosting.updateMany({
+    where: {
+      id: params.postingId,
+      spaceId: ctx.spaceId,
+      status: 'DRAFT',
+      publishedAt: null,
+      ...(ctx.baseVersion ? { updatedAt: new Date(ctx.baseVersion) } : {}),
+    },
+    data: {
+      // 바꿀 칼럼이 없어도 UPDATE 가 실행돼 행이 잠기도록 항상 쓴다(withUnpublishedPosting 과 동일)
+      publishedAt: null,
+      ...(params.title !== undefined && { title: params.title }),
+      ...(closingDate !== undefined && { closingDate }),
+    },
+  })
+  if (locked.count !== 1) {
+    // 발행됐는지 먼저 가린다 — 아니면 제안 이후 다른 곳에서 수정된 것이다.
+    const now = await tx.hiringPosting.findFirst({
+      where: { id: params.postingId, spaceId: ctx.spaceId },
+      select: { status: true, publishedAt: true },
+    })
+    if (!now || now.status !== 'DRAFT' || now.publishedAt) {
+      throw new ToolUserError('공고가 이미 발행되어 수정하지 않았습니다')
+    }
+    throw new StaleBaseVersionError()
+  }
+  if (params.positions) {
+    // 웹에서 연결한 직무 기준정보는 같은 이름의 직무에 그대로 이어 붙인다
+    const existing = await tx.hiringPostingPosition.findMany({
+      where: { postingId: params.postingId, spaceId: ctx.spaceId, positionId: { not: null } },
+      select: { name: true, positionId: true },
+    })
+    const linkByName = new Map(existing.map((e) => [e.name, e.positionId!]))
+    await tx.hiringPostingPosition.deleteMany({
+      where: { postingId: params.postingId, spaceId: ctx.spaceId },
+    })
+    await createPositions(tx, ctx.spaceId, params.postingId, params.positions, linkByName)
+  }
+  return { postingId: params.postingId, status: 'DRAFT', editUrl: editUrl(params.postingId) }
+}
+
 const updateDraft = def<PostingUpdateParams>({
   actionType: 'recruiting.posting.update_draft',
   deckKey: DECK,
@@ -150,8 +206,8 @@ const updateDraft = def<PostingUpdateParams>({
     parseClosingDate(params.closingDate)
     await assertEditableDraft(ctx.spaceId, params.postingId)
   },
-  async snapshot(ctx, params) {
-    return prisma.hiringPosting.findFirst({
+  async snapshot(ctx, params, db) {
+    return (db ?? prisma).hiringPosting.findFirst({
       where: { id: params.postingId, spaceId: ctx.spaceId },
       select: {
         title: true,
@@ -163,37 +219,17 @@ const updateDraft = def<PostingUpdateParams>({
       },
     })
   },
-  async execute(ctx, params) {
-    await requireDeck(ctx.spaceId, DECK)
-    await assertEditableDraft(ctx.spaceId, params.postingId)
-    const closingDate = parseClosingDate(params.closingDate)
-    await prisma.$transaction(async (tx) => {
-      // 발행과 같은 행 잠금 — 승인 사이에 발행됐으면 반영하지 않는다
-      const locked = await tx.hiringPosting.updateMany({
-        where: { id: params.postingId, spaceId: ctx.spaceId, status: 'DRAFT', publishedAt: null },
-        data: {
-          // 바꿀 칼럼이 없어도 UPDATE 가 실행돼 행이 잠기도록 항상 쓴다(withUnpublishedPosting 과 동일)
-          publishedAt: null,
-          ...(params.title !== undefined && { title: params.title }),
-          ...(closingDate !== undefined && { closingDate }),
-        },
-      })
-      if (locked.count !== 1) throw new ToolUserError('공고가 이미 발행되어 수정하지 않았습니다')
-      if (params.positions) {
-        // 웹에서 연결한 직무 기준정보는 같은 이름의 직무에 그대로 이어 붙인다
-        const existing = await tx.hiringPostingPosition.findMany({
-          where: { postingId: params.postingId, spaceId: ctx.spaceId, positionId: { not: null } },
-          select: { name: true, positionId: true },
-        })
-        const linkByName = new Map(existing.map((e) => [e.name, e.positionId!]))
-        await tx.hiringPostingPosition.deleteMany({
-          where: { postingId: params.postingId, spaceId: ctx.spaceId },
-        })
-        await createPositions(tx, ctx.spaceId, params.postingId, params.positions, linkByName)
-      }
+  // 제안 시점 버전 = 공고 updatedAt. 실패하면 제안 생성을 거부한다.
+  async captureBaseVersion(ctx, params, db) {
+    const posting = await (db ?? prisma).hiringPosting.findFirst({
+      where: { id: params.postingId, spaceId: ctx.spaceId },
+      select: { updatedAt: true },
     })
-    return { postingId: params.postingId, status: 'DRAFT', editUrl: editUrl(params.postingId) }
+    if (!posting) throw new ToolUserError('공고를 찾을 수 없습니다(hiring_list_postings 로 확인)')
+    return posting.updatedAt.toISOString()
   },
+  executeInTx: updateDraftInTx,
+  execute: (ctx, params) => prisma.$transaction((tx) => updateDraftInTx(tx, ctx, params)),
 })
 
 export const recruitingActions: ActionDefinition[] = [createDraft, updateDraft]

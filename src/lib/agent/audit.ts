@@ -66,7 +66,7 @@ export interface ToolAuditStart {
 }
 
 export interface ToolAuditFinish {
-  outcome: 'ok' | 'error'
+  outcome: 'ok' | 'error' | 'denied'
   error?: string
   durationMs: number
   decryptedCredentialIds: string[]

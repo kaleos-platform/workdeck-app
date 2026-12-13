@@ -14,8 +14,13 @@ export async function getSpaceName(spaceId: string): Promise<string> {
 }
 
 /** Deck이 이 Space에서 활성인지 확인한다. 아니면 throw. */
-export async function requireDeck(spaceId: string, deckKey: string): Promise<void> {
-  const deckInstance = await prisma.deckInstance.findUnique({
+export async function requireDeck(
+  spaceId: string,
+  deckKey: string,
+  /** 트랜잭션 안에서 부르면 그 트랜잭션을 넘긴다(풀 max=1 에서 전역 prisma 를 쓰면 교착). */
+  db: Pick<typeof prisma, 'deckInstance'> = prisma
+): Promise<void> {
+  const deckInstance = await db.deckInstance.findUnique({
     where: { spaceId_deckAppId: { spaceId, deckAppId: deckKey } },
     select: { isActive: true },
   })

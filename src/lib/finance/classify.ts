@@ -12,6 +12,7 @@
  * EXACT 규칙을 학습해 동일 적요를 다음부터 자동 분류한다.
  */
 import { prisma } from '@/lib/prisma'
+import type { Prisma } from '@/generated/prisma/client'
 import { normalizeFinKey } from '@/lib/finance/kifrs-seed'
 import type {
   FinClassRuleMatchType,
@@ -165,13 +166,15 @@ export async function learnRule(
   categoryId: string,
   direction: FinTxnDirection,
   accountId: string,
-  memo?: string | null
+  memo?: string | null,
+  /** 주면 자체 트랜잭션을 열지 않고 이 트랜잭션 안에서 처리한다(호출자의 쓰기와 한꺼번에 커밋·롤백). */
+  tx?: Prisma.TransactionClient
 ): Promise<{ ruleId: string; previousCategoryId: string | null } | null> {
   const matchKey = buildMatchText(input)
   if (!matchKey) return null
 
   // 환불(계정 섹션과 반대 방향) 분류는 학습하지 않는다 — loadSpaceRules 주석 참고.
-  const category = await prisma.finCategory.findUnique({
+  const category = await (tx ?? prisma).finCategory.findUnique({
     where: { id: categoryId },
     select: { type: true },
   })
@@ -179,12 +182,12 @@ export async function learnRule(
   if (fixed && fixed !== direction) return null
 
   const key = { spaceId, accountId, matchKey, direction }
-  return prisma.$transaction(async (tx) => {
-    const prev = await tx.finClassRule.findUnique({
+  const run = async (db: Prisma.TransactionClient) => {
+    const prev = await db.finClassRule.findUnique({
       where: { spaceId_accountId_matchKey_direction: key },
       select: { categoryId: true },
     })
-    const rule = await tx.finClassRule.upsert({
+    const rule = await db.finClassRule.upsert({
       where: { spaceId_accountId_matchKey_direction: key },
       update: {
         categoryId,
@@ -199,7 +202,8 @@ export async function learnRule(
       ruleId: rule.id,
       previousCategoryId: prev && prev.categoryId !== categoryId ? prev.categoryId : null,
     }
-  })
+  }
+  return tx ? run(tx) : prisma.$transaction(run)
 }
 
 /**

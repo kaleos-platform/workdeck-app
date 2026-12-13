@@ -80,6 +80,16 @@ export interface RunAgentLoopArgs {
   model?: string | null // 에이전트별 모델(없으면 env/기본값)
   images?: Array<{ mediaType: string; base64: string }> // 이번 발화에 첨부된 이미지
   signal?: AbortSignal
+  /**
+   * 모델 응답을 받을 때마다(도구 실행 전) 호출된다. 사용량을 응답별로 기록하는 데 쓴다.
+   * 'stop' 을 돌려주면 도구를 실행하지 않고 루프를 끝낸다.
+   */
+  onUsage?: (u: {
+    index: number
+    inputTokens: number
+    outputTokens: number
+    model: string
+  }) => Promise<'continue' | 'stop'>
 }
 
 // name → ToolDefinition 조회맵.
@@ -130,6 +140,12 @@ export async function runAgentLoop(args: RunAgentLoopArgs): Promise<AgentLoopRes
     )
     inputTokens += response.usage.input_tokens
     outputTokens += response.usage.output_tokens
+    const verdict = await args.onUsage?.({
+      index: i,
+      inputTokens: response.usage.input_tokens,
+      outputTokens: response.usage.output_tokens,
+      model,
+    })
 
     // 어시스턴트 응답(전체 content)을 히스토리에 추가 — tool_use 블록 보존 필수.
     messages.push({ role: 'assistant', content: response.content })
@@ -139,6 +155,14 @@ export async function runAgentLoop(args: RunAgentLoopArgs): Promise<AgentLoopRes
       const text = extractText(response.content)
       return {
         text: text || '죄송합니다. 답변을 생성하지 못했습니다.',
+        usage: { inputTokens, outputTokens },
+        model,
+      }
+    }
+
+    if (verdict === 'stop') {
+      return {
+        text: '작업이 끝났거나 크레딧이 부족해 멈췄습니다.',
         usage: { inputTokens, outputTokens },
         model,
       }

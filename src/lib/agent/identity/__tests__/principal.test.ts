@@ -4,6 +4,7 @@ import {
   isDeckWriteScope,
   parseScopes,
   parseStoredScopes,
+  roleCeiling,
 } from '../principal'
 
 const LEGACY = ['draft:create', 'slack:write', 'browser:read', 'browser:write']
@@ -55,5 +56,18 @@ describe('isDeckWriteScope / canPostSlack', () => {
       canPostSlack({ actor: { type: 'system', id: 'workdeck-agent' }, scopes: ALL_SCOPES })
     ).toBe(false)
     expect(canPostSlack({ actor: { type: 'user', id: 'u' }, scopes: ALL_SCOPES })).toBe(true)
+  })
+})
+
+describe('roleCeiling', () => {
+  it('OWNER·ADMIN 은 모든 scope', () => {
+    expect(roleCeiling('OWNER')).toEqual(ALL_SCOPES)
+    expect(roleCeiling('ADMIN')).toEqual(ALL_SCOPES)
+  })
+  it('MEMBER 는 secret:* 만 뺀 전부', () => {
+    const c = roleCeiling('MEMBER')
+    expect(c.some((s) => s.startsWith('secret:'))).toBe(false)
+    expect(c).toHaveLength(ALL_SCOPES.filter((s) => !s.startsWith('secret:')).length)
+    expect(c).toContain('finance:write')
   })
 })

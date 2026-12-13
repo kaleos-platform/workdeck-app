@@ -1,10 +1,11 @@
 import { prisma } from '@/lib/prisma'
 import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { buildToolContext } from '@/lib/agent/tools/run-tool'
+import { roleCeilingEnabled } from '@/lib/agent/identity/principal'
 import { turnPrincipalOf } from '@/lib/agent/identity/turn-credential'
-import { runAgentLoop } from '@/lib/agent/llm/agent-loop'
+import { runAgentLoop, type RunAgentLoopArgs } from '@/lib/agent/llm/agent-loop'
 import { appendConversation } from '@/lib/agent/llm/conversation'
-import { checkAndIncrementUsage, recordTokens } from '@/lib/agent/llm/usage'
+import { checkAndIncrementUsage, recordResponseUsage } from '@/lib/agent/llm/usage'
 import { downloadSlackImage, formatTurnPrompt } from './context'
 import { loadMessengerAgents, requesterStillAllowed } from './gate'
 import { EXECUTOR_TIMEOUT_MS, TURN_TIMEOUT_NOTICE, finishTurn, type StartedTurn } from './queue'
@@ -25,8 +26,22 @@ export async function runWorkdeckTurn(
   agent: MessengerAgent,
   botToken: string
 ): Promise<ExecutorResult> {
+  // 모델에 보이는 도구 목록을 요청자 역할에 맞추려고 시작 principal 에도 역할을 반영한다(강제는 runTool 의 재검증).
+  const requesterRole = roleCeilingEnabled()
+    ? ((
+        await prisma.spaceMember.findUnique({
+          where: { spaceId_userId: { spaceId: t.spaceId, userId: t.requesterUserId } },
+          select: { role: true },
+        })
+      )?.role ?? null)
+    : null
   const ctx = buildToolContext(
-    turnPrincipalOf(t, { id: agent.id, spaceId: t.spaceId, scopes: agent.scopes }, t.credentialId),
+    turnPrincipalOf(
+      t,
+      { id: agent.id, spaceId: t.spaceId, scopes: agent.scopes },
+      t.credentialId,
+      requesterRole
+    ),
     {}
   )
 
@@ -44,6 +59,46 @@ export async function runWorkdeckTurn(
     if (img) images.push({ mediaType: img.mediaType, base64: img.bytes.toString('base64') })
   }
 
+  // 응답마다 사용량을 남긴다(루프가 중간에 실패·취소돼도 이미 낸 비용은 기록된다). 작업이 끝났으면 멈춘다.
+  // 멱등 키가 있어 한 번 더 시도해도 중복 집계되지 않는다. 그래도 실패하면 던진다 — 루프가 전파해 턴이 실패(ok:false)로 끝나므로
+  // 미기록 비용이 성공 턴으로 남지 않는다(라우터와 같은 방식).
+  const onUsage: NonNullable<RunAgentLoopArgs['onUsage']> = async (u) => {
+    const record = () =>
+      recordResponseUsage(undefined, {
+        spaceId: t.spaceId,
+        idempotencyKey: `turn:${t.id}:resp:${u.index}`,
+        model: u.model,
+        actor: ctx.actor,
+        requesterUserId: ctx.requesterUserId,
+        workId: ctx.workId,
+        inputTokens: u.inputTokens,
+        outputTokens: u.outputTokens,
+      })
+    try {
+      try {
+        await record()
+      } catch {
+        await record()
+      }
+    } catch (err) {
+      console.error(
+        `[agent] 응답 사용량 기록 실패 — 턴을 실패 처리합니다 (turnId=${t.id} index=${u.index} model=${u.model} inputTokens=${u.inputTokens} outputTokens=${u.outputTokens}):`,
+        err
+      )
+      throw err
+    }
+    try {
+      const row = await prisma.agentTurn.findUnique({
+        where: { id: t.id },
+        select: { status: true },
+      })
+      return row?.status === 'RUNNING' ? 'continue' : 'stop'
+    } catch (err) {
+      console.error(`[agent] 턴 상태 조회 실패 — 턴을 중단합니다 (turnId=${t.id}):`, err)
+      return 'stop'
+    }
+  }
+
   let result
   try {
     result = await runAgentLoop({
@@ -55,17 +110,12 @@ export async function runWorkdeckTurn(
       model: agent.model,
       images,
       signal,
+      onUsage,
     })
   } catch (err) {
     return { ok: false, error: `agent loop: ${String(err)}` }
   }
 
-  await recordTokens(t.spaceId, result.usage.inputTokens, result.usage.outputTokens, {
-    model: result.model,
-    actor: ctx.actor,
-    requesterUserId: ctx.requesterUserId,
-    workId: ctx.workId,
-  })
   await appendConversation({
     spaceId: t.spaceId,
     channelId: t.channelId,

@@ -10,6 +10,7 @@ import { finishToolAudit, maskSecrets, startToolAudit } from '@/lib/agent/audit'
 import { ToolUserError } from './errors'
 import { newWorkId, normalizeWorkId } from '@/lib/agent/work-id'
 import { resolveRequester, SLACK_USER_RE } from '@/lib/agent/requester'
+import { revalidateTurnScopes } from '@/lib/agent/identity/turn-scopes'
 import type { McpToolContext, ToolDefinition } from './types'
 
 export class ToolScopeError extends ToolUserError {
@@ -83,6 +84,7 @@ export function buildToolContext(
       requesterUserId: principal.turn.requesterUserId,
       requesterSlackUserId: principal.turn.requesterSlackUserId,
       untrustedContext: principal.turn.untrustedContext,
+      turnId: principal.turn.id,
       ...(principal.tokenId ? { actorTokenId: principal.tokenId } : {}),
       decryptedCredentialIds: [],
     }
@@ -227,6 +229,25 @@ export async function runTool(
     requesterUserId: ctx.requesterUserId,
     tool: def.name,
     args,
+  }
+
+  // 작업 자격 호출은 도구마다 호출 시점의 턴·에이전트·요청자 역할로 scope 를 다시 계산한다(MCP·프로세스 안 공통 관문).
+  // 읽기 실패는 거부로 본다(fail closed).
+  if (ctx.turnId) {
+    let fresh: Awaited<ReturnType<typeof revalidateTurnScopes>> = null
+    try {
+      fresh = await revalidateTurnScopes(ctx.turnId)
+    } catch (e) {
+      console.error('[runTool] 작업 재검증 실패', maskSecrets(errorSummary(e)))
+    }
+    if (!fresh) {
+      const err = new ToolUserError('작업이 끝났거나 권한이 바뀌어 도구를 실행할 수 없습니다')
+      await startToolAudit({ ...base, outcome: 'denied', error: err.message }).catch(
+        () => undefined
+      )
+      throw err
+    }
+    ctx = { ...ctx, scopes: fresh }
   }
 
   if (def.scope && !ctx.scopes.includes(def.scope)) {
