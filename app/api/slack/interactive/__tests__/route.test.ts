@@ -5,9 +5,14 @@ import { approveAndExecute, rejectAction } from '@/lib/agent/actions/execute'
 import { postResponseUrl } from '@/lib/slack/client'
 import { resolveSlackMember } from '@/lib/slack/member-link'
 import { syncSlackDecision } from '@/lib/slack/sync-decision'
+import { cancelJob } from '@/lib/agent/jobs/job'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { POST } from '../route'
 
 jest.mock('next/server', () => ({
+  after: (fn: () => unknown) => {
+    void fn()
+  },
   NextResponse: {
     json: (body: unknown, init?: { status?: number }) => ({
       status: init?.status ?? 200,
@@ -18,6 +23,7 @@ jest.mock('next/server', () => ({
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn() },
+    agentJob: { findUnique: jest.fn() },
     slackInstallation: { findUnique: jest.fn() },
   },
 }))
@@ -26,6 +32,8 @@ jest.mock('@/lib/slack/client', () => ({ postResponseUrl: jest.fn().mockResolved
 jest.mock('@/lib/slack/sync-decision', () => ({ syncSlackDecision: jest.fn() }))
 jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb-test' }))
 jest.mock('@/lib/slack/member-link', () => ({ resolveSlackMember: jest.fn() }))
+jest.mock('@/lib/agent/jobs/job', () => ({ cancelJob: jest.fn() }))
+jest.mock('@/lib/agent/jobs/card', () => ({ deliverJobCard: jest.fn() }))
 jest.mock('@/lib/agent/actions/execute', () => ({
   approveAndExecute: jest.fn(),
   rejectAction: jest.fn(),
@@ -33,6 +41,7 @@ jest.mock('@/lib/agent/actions/execute', () => ({
 
 const p = prisma as unknown as {
   agentPendingAction: { findUnique: jest.Mock }
+  agentJob: { findUnique: jest.Mock }
   slackInstallation: { findUnique: jest.Mock }
 }
 const member = resolveSlackMember as jest.Mock
@@ -41,14 +50,14 @@ const approve = approveAndExecute as jest.Mock
 const reject = rejectAction as jest.Mock
 const ephemeral = postResponseUrl as jest.Mock
 
-function click(actionIdName = 'agent_action_approve') {
+function click(actionIdName = 'agent_action_approve', value = 'act-1') {
   const payload = {
     type: 'block_actions',
     user: { id: 'U1' },
     team: { id: 'T1' },
     channel: { id: 'C1' },
     response_url: 'https://hooks.slack.test/r',
-    actions: [{ action_id: actionIdName, value: 'act-1' }],
+    actions: [{ action_id: actionIdName, value }],
   }
   const body = new URLSearchParams({ payload: JSON.stringify(payload) }).toString()
   return { text: async () => body, headers: new Headers() } as unknown as NextRequest
@@ -166,4 +175,96 @@ test('대기 상태가 아닌 액션 → 연결 조회·결정 없이 안내만'
   expect(member).not.toHaveBeenCalled()
   expect(approve).not.toHaveBeenCalled()
   expect(ephemeral.mock.calls[0][1].text).toContain('이미 처리')
+})
+
+describe('작업 카드 취소 버튼(job_cancel)', () => {
+  const cancel = cancelJob as jest.Mock
+  const card = deliverJobCard as jest.Mock
+  beforeEach(() => {
+    p.agentJob.findUnique.mockResolvedValue({
+      id: 'job-1',
+      spaceId: 'space-1',
+      channelId: 'C1',
+      requesterUserId: 'u-req',
+      status: 'RUNNING',
+    })
+    cancel.mockResolvedValue(true)
+  })
+  const press = () => POST(click('job_cancel', 'job-1'))
+
+  test('요청자 본인 → cancelJob(User.id) + 카드 갱신', async () => {
+    member.mockResolvedValue({ userId: 'u-req', role: 'MEMBER' })
+    await press()
+    expect(member).toHaveBeenCalledWith(
+      expect.objectContaining({ spaceId: 'space-1', teamId: 'T1', slackUserId: 'U1' })
+    )
+    expect(cancel).toHaveBeenCalledWith('job-1', 'u-req')
+    expect(card).toHaveBeenCalledWith('job-1', expect.anything())
+    expect(approve).not.toHaveBeenCalled()
+  })
+
+  test('요청자가 아닌 ADMIN → 허용', async () => {
+    member.mockResolvedValue({ userId: 'u-admin', role: 'ADMIN' })
+    await press()
+    expect(cancel).toHaveBeenCalledWith('job-1', 'u-admin')
+  })
+
+  test('요청자가 아닌 MEMBER → 거절 안내, 취소 없음', async () => {
+    member.mockResolvedValue({ userId: 'u-other', role: 'MEMBER' })
+    await press()
+    expect(cancel).not.toHaveBeenCalled()
+    expect(ephemeral.mock.calls[0][1].text).toContain('요청자 본인이나 관리자만')
+  })
+
+  test('다른 team 의 설치 → 조용히 무시', async () => {
+    p.slackInstallation.findUnique.mockResolvedValue({
+      teamId: 'T2',
+      botToken: 'e',
+      botTokenIv: 'v1',
+    })
+    await press()
+    expect(member).not.toHaveBeenCalled()
+    expect(cancel).not.toHaveBeenCalled()
+  })
+
+  test('다른 채널에서 누른 버튼 → 무시', async () => {
+    p.agentJob.findUnique.mockResolvedValue({
+      id: 'job-1',
+      spaceId: 'space-1',
+      channelId: 'C9',
+      requesterUserId: 'u-req',
+      status: 'RUNNING',
+    })
+    await press()
+    expect(member).not.toHaveBeenCalled()
+    expect(cancel).not.toHaveBeenCalled()
+  })
+
+  test('종료된 Job → no-op 안내(Slack 연결 조회 전에 끝냄)', async () => {
+    p.agentJob.findUnique.mockResolvedValue({
+      id: 'job-1',
+      spaceId: 'space-1',
+      channelId: 'C1',
+      requesterUserId: 'u-req',
+      status: 'DONE',
+    })
+    await press()
+    expect(member).not.toHaveBeenCalled()
+    expect(cancel).not.toHaveBeenCalled()
+    expect(ephemeral.mock.calls[0][1].text).toContain('이미')
+  })
+
+  test('Slack 연결 없는 사용자 → 취소 없음 + 안내', async () => {
+    member.mockResolvedValue(null)
+    await press()
+    expect(cancel).not.toHaveBeenCalled()
+    expect(ephemeral.mock.calls[0][1].text).toContain('Slack 연결')
+  })
+
+  test('cancelJob 이 false(경합으로 이미 종료) → 카드 갱신 없이 안내', async () => {
+    member.mockResolvedValue({ userId: 'u-req', role: 'MEMBER' })
+    cancel.mockResolvedValue(false)
+    await press()
+    expect(ephemeral.mock.calls[0][1].text).toContain('이미')
+  })
 })
