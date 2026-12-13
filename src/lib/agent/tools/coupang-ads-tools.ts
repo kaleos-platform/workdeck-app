@@ -90,7 +90,7 @@ const adsGetCampaignTool: ToolDefinition = {
 const adsGetInefficientKeywordsTool: ToolDefinition = {
   name: 'ads_get_inefficient_keywords',
   description:
-    '특정 캠페인(campaignId 필수)의 키워드 집계를 반환합니다. filter="zero"로 지출은 있으나 주문 0인 비효율 키워드, "orders"로 주문 발생 키워드를 조회합니다. from/to(YYYY-MM-DD)·adType으로 필터하고 page/pageSize(기본 50)로 페이지네이션하며 total을 함께 반환합니다.',
+    '특정 캠페인(campaignId 필수)의 키워드 집계를 반환합니다. filter="zero"로 지출은 있으나 14일 기여 주문 0인 비효율 키워드, "orders"로 1일 기여 주문 발생 키워드를 조회합니다. from/to(YYYY-MM-DD)·adType으로 필터하고 page/pageSize(기본 50)로 페이지네이션하며 total을 함께 반환합니다. 각 항목에 orders14d·revenue14d(14일 기여)도 포함됩니다. 제외 키워드로 등록할 후보는 이 목록이 아니라 「제외 키워드」 화면 규칙(30일 광고비≥1만·클릭≥10·90일 주문 보호)을 따릅니다.',
   inputSchema: {
     campaignId: z.string(),
     from: z.string().optional(),
