@@ -136,7 +136,7 @@
     var layout = function () {
       var full = window.innerWidth < 480
       panel.style.cssText =
-        'position:fixed;z-index:2147483000;border:0;background:#fff;' +
+        'position:fixed;z-index:2147483000;border:0;background:#fff;pointer-events:auto;' +
         'display:' +
         (isOpen ? 'block' : 'none') +
         ';' +
