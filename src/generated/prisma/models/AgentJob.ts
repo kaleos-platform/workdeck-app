@@ -990,14 +990,6 @@ export type AgentJobUpdateOneWithoutTurnsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AgentJobUpdateToOneWithWhereWithoutTurnsInput, Prisma.AgentJobUpdateWithoutTurnsInput>, Prisma.AgentJobUncheckedUpdateWithoutTurnsInput>
 }
 
-export type BigIntFieldUpdateOperationsInput = {
-  set?: bigint | number
-  increment?: bigint | number
-  decrement?: bigint | number
-  multiply?: bigint | number
-  divide?: bigint | number
-}
-
 export type AgentJobCreateWithoutSpaceInput = {
   id?: string
   requesterUserId: string
