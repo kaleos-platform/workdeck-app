@@ -3181,6 +3181,11 @@ model WorkspaceAiCredit {
   textTokensUsed Int @default(0)
   textTokenQuota Int @default(300000)
 
+  // 에이전트 Job 토큰 원가 크레딧(micro USD). quota null = env AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD.
+  agentCreditQuotaMicroUsd    BigInt?
+  agentCreditUsedMicroUsd     BigInt  @default(0)
+  agentCreditReservedMicroUsd BigInt  @default(0)
+
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
@@ -5988,4 +5993,34 @@ model ResendWebhookEvent {
 
   @@index([emailId])
   @@index([createdAt])
+}
+
+// 에이전트 크레딧 원장(Job 단위 예약 → 확정). 행은 멱등 키로 한 번만 쓰이고, 칸(WorkspaceAiCredit) 갱신과 같은 트랜잭션이다.
+// Job 정리 뒤에도 남도록 FK 를 두지 않는다.
+model AgentCreditEntry {
+  id             String   @id @default(cuid())
+  spaceId        String
+  jobId          String
+  turnId         String?
+  kind           String // RESERVE | TOPUP | COMMIT | ESTIMATE | RELEASE
+  yearMonth      String
+  amountMicroUsd BigInt
+  inputTokens    Int      @default(0)
+  outputTokens   Int      @default(0)
+  model          String?
+  priced         Boolean  @default(true)
+  late           Boolean  @default(false)
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+
+  @@index([jobId])
+  @@index([spaceId, createdAt])
+}
+
+// 모델별 토큰 원가표(백만 토큰당 micro USD). 행은 운영자가 넣는다(미결정 4) — 없으면 priced=false 로 토큰만 기록한다.
+model AgentModelPrice {
+  model                 String   @id
+  inputMicroUsdPerMTok  BigInt
+  outputMicroUsdPerMTok BigInt
+  updatedAt             DateTime @updatedAt
 }

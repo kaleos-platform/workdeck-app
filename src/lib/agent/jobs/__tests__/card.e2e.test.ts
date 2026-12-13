@@ -34,6 +34,17 @@ const addAction = (workId: string, expiresAt = new Date(Date.now() + 3_600_000))
     },
   })
 
+/** 그림자 모드로 Job 을 만든 뒤(가격표 없이 예약 기록) 강제 환경값은 호출자가 유지한다 — 예약 월만 채워 둔다. */
+async function newJobShadowThenEnforce(threadTs: string) {
+  const prev = process.env.AGENT_CREDIT_ENFORCE
+  delete process.env.AGENT_CREDIT_ENFORCE
+  try {
+    return (await newJob(threadTs)).jobId
+  } finally {
+    if (prev !== undefined) process.env.AGENT_CREDIT_ENFORCE = prev
+  }
+}
+
 d('Job 카드 (실 DB)', () => {
   let slack: ReturnType<typeof installFakeSlack>
   beforeAll(async () => {
@@ -75,6 +86,39 @@ d('Job 카드 (실 DB)', () => {
     expect(j.cardRenderedVersion).toBe(j.stateVersion)
     expect(j.cardDirtyAt).toBeNull()
     expect(j.cardLeaseId).toBeNull()
+  })
+
+  it('크레딧 줄: 강제 모드에서 예약된 Job 에만 "사용 중", 그림자(기본)에서는 그리지 않는다', async () => {
+    const old = {
+      e: process.env.AGENT_CREDIT_ENFORCE,
+      q: process.env.AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD,
+    }
+    try {
+      delete process.env.AGENT_CREDIT_ENFORCE
+      const a = await newJob('9.1')
+      expect(await deliverJobCard(a.jobId, dl())).toBe('posted')
+      expect(JSON.stringify(slack.messages[0])).not.toContain('크레딧')
+      // 강제 모드: 가격표가 있어야 예약되므로 Job 은 그림자 상태로 만들고 카드만 강제로 그린다
+      process.env.AGENT_CREDIT_ENFORCE = '1'
+      const b = await newJobShadowThenEnforce('9.2')
+      expect(await deliverJobCard(b, dl())).toBe('posted')
+      expect(JSON.stringify(slack.messages[1])).toContain('크레딧: 사용 중')
+      // 예약 흔적(creditYearMonth)이 없는 Job(전환 경로)은 강제 모드여도 줄이 없다
+      await prisma.agentJob.update({
+        where: { id: b },
+        data: { creditYearMonth: null, stateVersion: { increment: 1 }, cardDirtyAt: new Date() },
+      })
+      await deliverJobCard(b, dl())
+      expect(JSON.stringify(slack.messages[1])).not.toContain('크레딧')
+    } finally {
+      for (const [k, v] of [
+        ['AGENT_CREDIT_ENFORCE', old.e],
+        ['AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD', old.q],
+      ] as const) {
+        if (v === undefined) delete process.env[k]
+        else process.env[k] = v
+      }
+    }
   })
 
   it('버전이 오르면 update 1회, 같은 버전이면 Slack 호출 0회', async () => {

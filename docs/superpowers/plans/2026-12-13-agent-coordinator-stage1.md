@@ -825,3 +825,12 @@ Task 4·5, Task 6·7 각각 opus 코드 리뷰와 Codex 적대적 리뷰(총 4�
 - 보류: 크론 항목 실행 중 강제 중단(Codex 4차). 항목 시작 전 검사만 하므로 DB 잠금 대기가 길면 함수가 플랫폼 제한(300초)으로 끊길 수 있다. recoverOne 은 Prisma 대화형 트랜잭션 기본 timeout(5초)으로 묶이고, 끊긴 실행은 카드 리스 만료·멱등 처리로 다음 5분 실행이 이어받는다. 운영 크론 기록에서 300초 초과가 보이면 statement_timeout 을 붙인다.
 - 보류: 취소 요청의 내구성 큐(Codex 4차). after() 처리 중 프로세스가 죽으면 취소가 유실될 수 있으나, 사용자는 카드가 그대로라 다시 누를 수 있다. 오류는 ephemeral 로 알린다.
 - 보류: 마이그레이션의 AgentTurn 인덱스·FK 생성 잠금(표가 작다, 한가한 시간 배포).
+
+## 1c 코드 리뷰 반영 (2026-12-13)
+
+opus 1회(blocking 1·important 3·nit 5)와 Codex 2회(1차 high 4, 2차 high 1)를 거쳤다.
+
+- 반영: beginCall 을 한 Job 잠금으로 합침(종료·정산 Job 은 stop, 필요 시 TOPUP, creditCall 기록 — 종료 Job 예약 누수 제거), 강제 모드에서 STEP·RESERVE 설정 누락 fail-closed(reason config), 원장이 만드는 월 칸이 ensureCreditRow 의 env 포함량을 따름, tick 정산·복구를 예산 순회로 옮기고 항목별 오류 격리, 복구 후보는 유예 조건을 SQL 에서 LIMIT 앞에 적용, endCall 실패 1회 재시도·로그, 가격·설정 미비 안내 분리, 예약 흔적 없는 고아 Job 도 예약.
+- 보류: 계속 실패하는 정산·복구 항목이 후보 앞자리를 점유(Codex 2차). 뒤 Job 이 막히려면 101건 이상 지속 실패하거나 실패 항목이 단계 예산을 소진해야 한다. 실패는 jobId 와 함께 로그에 남는다. 운영 로그에 반복 실패가 보이면 실패 항목에 재시도 시각을 둔다.
+- 보류: tick 항목별 timeout 없음(멈춘 DB 호출이 그 단계 나머지를 늦춤, 다음 실행이 이어받음).
+- 강제 켜기 전 운영 설정: AgentModelPrice 행(사용 모델 전부), 월 포함량(WorkspaceAiCredit.agentCreditQuotaMicroUsd 또는 AGENT_CREDIT_MONTHLY_QUOTA_MICROUSD), AGENT_CREDIT_RESERVE_MICROUSD, AGENT_CREDIT_STEP_MICROUSD(양수 필수), 관찰 모드 1주 대조(원장 COMMIT 토큰 = UsageEvent 토큰, 종료 Job 예약 0).
