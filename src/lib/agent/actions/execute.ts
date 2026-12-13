@@ -8,6 +8,7 @@ import { roleCeilingEnabled, type ActorType } from '@/lib/agent/identity/princip
 import { withTxRetry } from '@/lib/concurrency'
 import type { Prisma } from '@/generated/prisma/client'
 import type { ActionExecContext } from './types'
+import { lockJob } from '@/lib/agent/jobs/state'
 import { getActionDefinition } from './registry'
 import { hasRole, type Role } from '@/lib/auth/roles'
 import {
@@ -159,15 +160,15 @@ export async function approveAndExecute(
     autoGate?.kind === 'agent' && autoGate.tokenId?.startsWith('turn:')
       ? autoGate.tokenId.slice('turn:'.length)
       : null
-  // 작업 자격 — 잠글 턴 id 를 잠금 없이 먼저 읽는다(자격의 turnId 는 생성 뒤 바뀌지 않는다).
-  const turnId = turnCredId
-    ? ((
-        await prisma.agentTurnCredential.findUnique({
-          where: { id: turnCredId },
-          select: { turnId: true },
-        })
-      )?.turnId ?? null)
+  // 작업 자격 — 잠글 턴 id·Job id 를 잠금 없이 먼저 읽는다(자격의 turnId·턴의 jobId 는 생성 뒤 바뀌지 않는다).
+  const turnRef = turnCredId
+    ? await prisma.agentTurnCredential.findUnique({
+        where: { id: turnCredId },
+        select: { turnId: true, turn: { select: { jobId: true } } },
+      })
     : null
+  const turnId = turnRef?.turnId ?? null
+  const turnJobId = turnRef?.turn?.jobId ?? null
   // 작업 자격 바로 실행은 executeInTx 를 선언한 액션을 항상(플래그와 무관) 게이트 트랜잭션 안에서 쓰기까지 끝낸다
   // (게이트 뒤 취소·강등이 쓰기 사이에 끼어들지 못하게). 역할 상한 플래그가 켜졌을 때는 추가로 ① 요청자 역할(≥ 승인 필요 역할)을
   // 확인하고 ② 선언이 없는 액션은 승인 대기로 둔다. 플래그가 꺼져 있으면 선언 없는 액션은 게이트 뒤 execute 하되 직전에 턴·자격을 다시 확인한다.
@@ -218,7 +219,8 @@ export async function approveAndExecute(
     attempted = false
     inTxResult = null
     if (!autoGate) return null
-    // 잠금 순서(작업 자격): 턴 → 자격 → 에이전트 → 구성원. 그 밖의 경로는 에이전트 → 토큰 → 구성원 그대로다.
+    // 잠금 순서(작업 자격): Job → 턴 → 자격 → 에이전트 → 구성원. 그 밖의 경로는 에이전트 → 토큰 → 구성원 그대로다.
+    const job = turnJobId !== null ? await lockJob(tx, turnJobId) : null
     const turns =
       turnCredId !== null
         ? await tx.$queryRaw<Array<{ status: string; agentId: string; spaceId: string }>>`
@@ -275,9 +277,11 @@ export async function approveAndExecute(
       autoGate.kind === 'user' ||
       (agent?.status === 'ACTIVE' && agent.scopes.includes(autoGate.requiredScope))
     // 작업 자격이면 턴이 RUNNING 이고 이 에이전트·Space 의 턴이어야 한다.
+    // Job 이 있으면 취소되지 않았어야 한다(I1).
     const turnOk =
       turnCredId === null ||
-      (turns[0]?.status === 'RUNNING' &&
+      (job?.status !== 'CANCELED' &&
+        turns[0]?.status === 'RUNNING' &&
         turns[0].agentId === autoGate.agentId &&
         turns[0].spaceId === pre?.spaceId)
     const requesterOk =
@@ -492,13 +496,18 @@ export async function approveAndExecute(
   if (turnCredId !== null) {
     const cred = await prisma.agentTurnCredential.findUnique({
       where: { id: turnCredId },
-      select: { revokedAt: true, expiresAt: true, turn: { select: { status: true } } },
+      select: {
+        revokedAt: true,
+        expiresAt: true,
+        turn: { select: { status: true, job: { select: { status: true } } } },
+      },
     })
     if (
       !cred ||
       cred.revokedAt !== null ||
       cred.expiresAt <= new Date() ||
-      cred.turn.status !== 'RUNNING'
+      cred.turn.status !== 'RUNNING' ||
+      cred.turn.job?.status === 'CANCELED'
     ) {
       await finishToolAudit(auditId, {
         outcome: 'denied',

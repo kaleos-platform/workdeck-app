@@ -340,6 +340,7 @@ export type SpaceAgentWhereInput = {
   tokens?: Prisma.AgentTokenListRelationFilter
   feedbacks?: Prisma.UserFeedbackListRelationFilter
   turns?: Prisma.AgentTurnListRelationFilter
+  jobs?: Prisma.AgentJobListRelationFilter
   turnCredentials?: Prisma.AgentTurnCredentialListRelationFilter
   workerTokens?: Prisma.WorkerTokenListRelationFilter
   defaultForChannels?: Prisma.SpaceSlackChannelListRelationFilter
@@ -372,6 +373,7 @@ export type SpaceAgentOrderByWithRelationInput = {
   tokens?: Prisma.AgentTokenOrderByRelationAggregateInput
   feedbacks?: Prisma.UserFeedbackOrderByRelationAggregateInput
   turns?: Prisma.AgentTurnOrderByRelationAggregateInput
+  jobs?: Prisma.AgentJobOrderByRelationAggregateInput
   turnCredentials?: Prisma.AgentTurnCredentialOrderByRelationAggregateInput
   workerTokens?: Prisma.WorkerTokenOrderByRelationAggregateInput
   defaultForChannels?: Prisma.SpaceSlackChannelOrderByRelationAggregateInput
@@ -409,6 +411,7 @@ export type SpaceAgentWhereUniqueInput = Prisma.AtLeast<{
   tokens?: Prisma.AgentTokenListRelationFilter
   feedbacks?: Prisma.UserFeedbackListRelationFilter
   turns?: Prisma.AgentTurnListRelationFilter
+  jobs?: Prisma.AgentJobListRelationFilter
   turnCredentials?: Prisma.AgentTurnCredentialListRelationFilter
   workerTokens?: Prisma.WorkerTokenListRelationFilter
   defaultForChannels?: Prisma.SpaceSlackChannelListRelationFilter
@@ -498,6 +501,7 @@ export type SpaceAgentCreateInput = {
   tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelCreateNestedManyWithoutDefaultAgentInput
@@ -529,6 +533,7 @@ export type SpaceAgentUncheckedCreateInput = {
   tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedCreateNestedManyWithoutDefaultAgentInput
@@ -560,6 +565,7 @@ export type SpaceAgentUpdateInput = {
   tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUpdateManyWithoutDefaultAgentNestedInput
@@ -591,6 +597,7 @@ export type SpaceAgentUncheckedUpdateInput = {
   tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUncheckedUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUncheckedUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentNestedInput
@@ -912,6 +919,20 @@ export type SpaceAgentUpdateOneRequiredWithoutTurnsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceAgentUpdateToOneWithWhereWithoutTurnsInput, Prisma.SpaceAgentUpdateWithoutTurnsInput>, Prisma.SpaceAgentUncheckedUpdateWithoutTurnsInput>
 }
 
+export type SpaceAgentCreateNestedOneWithoutJobsInput = {
+  create?: Prisma.XOR<Prisma.SpaceAgentCreateWithoutJobsInput, Prisma.SpaceAgentUncheckedCreateWithoutJobsInput>
+  connectOrCreate?: Prisma.SpaceAgentCreateOrConnectWithoutJobsInput
+  connect?: Prisma.SpaceAgentWhereUniqueInput
+}
+
+export type SpaceAgentUpdateOneRequiredWithoutJobsNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceAgentCreateWithoutJobsInput, Prisma.SpaceAgentUncheckedCreateWithoutJobsInput>
+  connectOrCreate?: Prisma.SpaceAgentCreateOrConnectWithoutJobsInput
+  upsert?: Prisma.SpaceAgentUpsertWithoutJobsInput
+  connect?: Prisma.SpaceAgentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceAgentUpdateToOneWithWhereWithoutJobsInput, Prisma.SpaceAgentUpdateWithoutJobsInput>, Prisma.SpaceAgentUncheckedUpdateWithoutJobsInput>
+}
+
 export type SpaceAgentCreateNestedOneWithoutTurnCredentialsInput = {
   create?: Prisma.XOR<Prisma.SpaceAgentCreateWithoutTurnCredentialsInput, Prisma.SpaceAgentUncheckedCreateWithoutTurnCredentialsInput>
   connectOrCreate?: Prisma.SpaceAgentCreateOrConnectWithoutTurnCredentialsInput
@@ -967,6 +988,7 @@ export type SpaceAgentCreateWithoutSpaceInput = {
   tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelCreateNestedManyWithoutDefaultAgentInput
@@ -997,6 +1019,7 @@ export type SpaceAgentUncheckedCreateWithoutSpaceInput = {
   tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedCreateNestedManyWithoutDefaultAgentInput
@@ -1081,6 +1104,7 @@ export type SpaceAgentCreateWithoutTokensInput = {
   space: Prisma.SpaceCreateNestedOneWithoutAgentsInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelCreateNestedManyWithoutDefaultAgentInput
@@ -1111,6 +1135,7 @@ export type SpaceAgentUncheckedCreateWithoutTokensInput = {
   allowedUserIds?: Prisma.SpaceAgentCreateallowedUserIdsInput | string[]
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedCreateNestedManyWithoutDefaultAgentInput
@@ -1157,6 +1182,7 @@ export type SpaceAgentUpdateWithoutTokensInput = {
   space?: Prisma.SpaceUpdateOneRequiredWithoutAgentsNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUpdateManyWithoutDefaultAgentNestedInput
@@ -1187,6 +1213,7 @@ export type SpaceAgentUncheckedUpdateWithoutTokensInput = {
   allowedUserIds?: Prisma.SpaceAgentUpdateallowedUserIdsInput | string[]
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUncheckedUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUncheckedUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentNestedInput
@@ -1218,6 +1245,7 @@ export type SpaceAgentCreateWithoutDefaultForChannelsInput = {
   tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutAgentInput
 }
@@ -1248,6 +1276,7 @@ export type SpaceAgentUncheckedCreateWithoutDefaultForChannelsInput = {
   tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutAgentInput
 }
@@ -1294,6 +1323,7 @@ export type SpaceAgentUpdateWithoutDefaultForChannelsInput = {
   tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutAgentNestedInput
 }
@@ -1324,6 +1354,7 @@ export type SpaceAgentUncheckedUpdateWithoutDefaultForChannelsInput = {
   tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUncheckedUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUncheckedUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutAgentNestedInput
 }
@@ -1354,6 +1385,7 @@ export type SpaceAgentCreateWithoutWorkerTokensInput = {
   tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelCreateNestedManyWithoutDefaultAgentInput
 }
@@ -1384,6 +1416,7 @@ export type SpaceAgentUncheckedCreateWithoutWorkerTokensInput = {
   tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedCreateNestedManyWithoutDefaultAgentInput
 }
@@ -1430,6 +1463,7 @@ export type SpaceAgentUpdateWithoutWorkerTokensInput = {
   tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUpdateManyWithoutDefaultAgentNestedInput
 }
@@ -1460,6 +1494,7 @@ export type SpaceAgentUncheckedUpdateWithoutWorkerTokensInput = {
   tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUncheckedUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUncheckedUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentNestedInput
 }
@@ -1489,6 +1524,7 @@ export type SpaceAgentCreateWithoutTurnsInput = {
   space: Prisma.SpaceCreateNestedOneWithoutAgentsInput
   tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelCreateNestedManyWithoutDefaultAgentInput
@@ -1519,6 +1555,7 @@ export type SpaceAgentUncheckedCreateWithoutTurnsInput = {
   allowedUserIds?: Prisma.SpaceAgentCreateallowedUserIdsInput | string[]
   tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedCreateNestedManyWithoutDefaultAgentInput
@@ -1565,6 +1602,7 @@ export type SpaceAgentUpdateWithoutTurnsInput = {
   space?: Prisma.SpaceUpdateOneRequiredWithoutAgentsNestedInput
   tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUpdateManyWithoutDefaultAgentNestedInput
@@ -1595,6 +1633,147 @@ export type SpaceAgentUncheckedUpdateWithoutTurnsInput = {
   allowedUserIds?: Prisma.SpaceAgentUpdateallowedUserIdsInput | string[]
   tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUncheckedUpdateManyWithoutAgentNestedInput
+  turnCredentials?: Prisma.AgentTurnCredentialUncheckedUpdateManyWithoutAgentNestedInput
+  workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutAgentNestedInput
+  defaultForChannels?: Prisma.SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentNestedInput
+}
+
+export type SpaceAgentCreateWithoutJobsInput = {
+  id?: string
+  name: string
+  kind: string
+  scopes?: Prisma.SpaceAgentCreatescopesInput | string[]
+  status?: string
+  oauthClientId?: string | null
+  autoExecuteDrafts?: boolean
+  autoExecuteEnabledById?: string | null
+  autoExecuteEnabledAt?: Date | string | null
+  scopesBackup?: Prisma.SpaceAgentCreatescopesBackupInput | string[]
+  writeGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  scopesVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  executor?: string
+  persona?: string | null
+  model?: string | null
+  callWord?: string | null
+  iconUrl?: string | null
+  restrictMembers?: boolean
+  allowedUserIds?: Prisma.SpaceAgentCreateallowedUserIdsInput | string[]
+  space: Prisma.SpaceCreateNestedOneWithoutAgentsInput
+  tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
+  turns?: Prisma.AgentTurnCreateNestedManyWithoutAgentInput
+  turnCredentials?: Prisma.AgentTurnCredentialCreateNestedManyWithoutAgentInput
+  workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutAgentInput
+  defaultForChannels?: Prisma.SpaceSlackChannelCreateNestedManyWithoutDefaultAgentInput
+}
+
+export type SpaceAgentUncheckedCreateWithoutJobsInput = {
+  id?: string
+  spaceId: string
+  name: string
+  kind: string
+  scopes?: Prisma.SpaceAgentCreatescopesInput | string[]
+  status?: string
+  oauthClientId?: string | null
+  autoExecuteDrafts?: boolean
+  autoExecuteEnabledById?: string | null
+  autoExecuteEnabledAt?: Date | string | null
+  scopesBackup?: Prisma.SpaceAgentCreatescopesBackupInput | string[]
+  writeGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  scopesVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  executor?: string
+  persona?: string | null
+  model?: string | null
+  callWord?: string | null
+  iconUrl?: string | null
+  restrictMembers?: boolean
+  allowedUserIds?: Prisma.SpaceAgentCreateallowedUserIdsInput | string[]
+  tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
+  turns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutAgentInput
+  turnCredentials?: Prisma.AgentTurnCredentialUncheckedCreateNestedManyWithoutAgentInput
+  workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutAgentInput
+  defaultForChannels?: Prisma.SpaceSlackChannelUncheckedCreateNestedManyWithoutDefaultAgentInput
+}
+
+export type SpaceAgentCreateOrConnectWithoutJobsInput = {
+  where: Prisma.SpaceAgentWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceAgentCreateWithoutJobsInput, Prisma.SpaceAgentUncheckedCreateWithoutJobsInput>
+}
+
+export type SpaceAgentUpsertWithoutJobsInput = {
+  update: Prisma.XOR<Prisma.SpaceAgentUpdateWithoutJobsInput, Prisma.SpaceAgentUncheckedUpdateWithoutJobsInput>
+  create: Prisma.XOR<Prisma.SpaceAgentCreateWithoutJobsInput, Prisma.SpaceAgentUncheckedCreateWithoutJobsInput>
+  where?: Prisma.SpaceAgentWhereInput
+}
+
+export type SpaceAgentUpdateToOneWithWhereWithoutJobsInput = {
+  where?: Prisma.SpaceAgentWhereInput
+  data: Prisma.XOR<Prisma.SpaceAgentUpdateWithoutJobsInput, Prisma.SpaceAgentUncheckedUpdateWithoutJobsInput>
+}
+
+export type SpaceAgentUpdateWithoutJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  scopes?: Prisma.SpaceAgentUpdatescopesInput | string[]
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  oauthClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecuteDrafts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoExecuteEnabledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecuteEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scopesBackup?: Prisma.SpaceAgentUpdatescopesBackupInput | string[]
+  writeGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  scopesVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  executor?: Prisma.StringFieldUpdateOperationsInput | string
+  persona?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  restrictMembers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedUserIds?: Prisma.SpaceAgentUpdateallowedUserIdsInput | string[]
+  space?: Prisma.SpaceUpdateOneRequiredWithoutAgentsNestedInput
+  tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
+  turns?: Prisma.AgentTurnUpdateManyWithoutAgentNestedInput
+  turnCredentials?: Prisma.AgentTurnCredentialUpdateManyWithoutAgentNestedInput
+  workerTokens?: Prisma.WorkerTokenUpdateManyWithoutAgentNestedInput
+  defaultForChannels?: Prisma.SpaceSlackChannelUpdateManyWithoutDefaultAgentNestedInput
+}
+
+export type SpaceAgentUncheckedUpdateWithoutJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  scopes?: Prisma.SpaceAgentUpdatescopesInput | string[]
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  oauthClientId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecuteDrafts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autoExecuteEnabledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecuteEnabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  scopesBackup?: Prisma.SpaceAgentUpdatescopesBackupInput | string[]
+  writeGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  scopesVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  executor?: Prisma.StringFieldUpdateOperationsInput | string
+  persona?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  callWord?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  iconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  restrictMembers?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedUserIds?: Prisma.SpaceAgentUpdateallowedUserIdsInput | string[]
+  tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
+  turns?: Prisma.AgentTurnUncheckedUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentNestedInput
@@ -1626,6 +1805,7 @@ export type SpaceAgentCreateWithoutTurnCredentialsInput = {
   tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelCreateNestedManyWithoutDefaultAgentInput
 }
@@ -1656,6 +1836,7 @@ export type SpaceAgentUncheckedCreateWithoutTurnCredentialsInput = {
   tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
   feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedCreateNestedManyWithoutDefaultAgentInput
 }
@@ -1702,6 +1883,7 @@ export type SpaceAgentUpdateWithoutTurnCredentialsInput = {
   tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUpdateManyWithoutDefaultAgentNestedInput
 }
@@ -1732,6 +1914,7 @@ export type SpaceAgentUncheckedUpdateWithoutTurnCredentialsInput = {
   tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUncheckedUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUncheckedUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentNestedInput
 }
@@ -1761,6 +1944,7 @@ export type SpaceAgentCreateWithoutFeedbacksInput = {
   space: Prisma.SpaceCreateNestedOneWithoutAgentsInput
   tokens?: Prisma.AgentTokenCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelCreateNestedManyWithoutDefaultAgentInput
@@ -1791,6 +1975,7 @@ export type SpaceAgentUncheckedCreateWithoutFeedbacksInput = {
   allowedUserIds?: Prisma.SpaceAgentCreateallowedUserIdsInput | string[]
   tokens?: Prisma.AgentTokenUncheckedCreateNestedManyWithoutAgentInput
   turns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutAgentInput
+  jobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutAgentInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedCreateNestedManyWithoutAgentInput
   workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutAgentInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedCreateNestedManyWithoutDefaultAgentInput
@@ -1837,6 +2022,7 @@ export type SpaceAgentUpdateWithoutFeedbacksInput = {
   space?: Prisma.SpaceUpdateOneRequiredWithoutAgentsNestedInput
   tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUpdateManyWithoutDefaultAgentNestedInput
@@ -1867,6 +2053,7 @@ export type SpaceAgentUncheckedUpdateWithoutFeedbacksInput = {
   allowedUserIds?: Prisma.SpaceAgentUpdateallowedUserIdsInput | string[]
   tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUncheckedUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUncheckedUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentNestedInput
@@ -1921,6 +2108,7 @@ export type SpaceAgentUpdateWithoutSpaceInput = {
   tokens?: Prisma.AgentTokenUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUpdateManyWithoutDefaultAgentNestedInput
@@ -1951,6 +2139,7 @@ export type SpaceAgentUncheckedUpdateWithoutSpaceInput = {
   tokens?: Prisma.AgentTokenUncheckedUpdateManyWithoutAgentNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutAgentNestedInput
   turns?: Prisma.AgentTurnUncheckedUpdateManyWithoutAgentNestedInput
+  jobs?: Prisma.AgentJobUncheckedUpdateManyWithoutAgentNestedInput
   turnCredentials?: Prisma.AgentTurnCredentialUncheckedUpdateManyWithoutAgentNestedInput
   workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutAgentNestedInput
   defaultForChannels?: Prisma.SpaceSlackChannelUncheckedUpdateManyWithoutDefaultAgentNestedInput
@@ -1989,6 +2178,7 @@ export type SpaceAgentCountOutputType = {
   tokens: number
   feedbacks: number
   turns: number
+  jobs: number
   turnCredentials: number
   workerTokens: number
   defaultForChannels: number
@@ -1998,6 +2188,7 @@ export type SpaceAgentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   tokens?: boolean | SpaceAgentCountOutputTypeCountTokensArgs
   feedbacks?: boolean | SpaceAgentCountOutputTypeCountFeedbacksArgs
   turns?: boolean | SpaceAgentCountOutputTypeCountTurnsArgs
+  jobs?: boolean | SpaceAgentCountOutputTypeCountJobsArgs
   turnCredentials?: boolean | SpaceAgentCountOutputTypeCountTurnCredentialsArgs
   workerTokens?: boolean | SpaceAgentCountOutputTypeCountWorkerTokensArgs
   defaultForChannels?: boolean | SpaceAgentCountOutputTypeCountDefaultForChannelsArgs
@@ -2032,6 +2223,13 @@ export type SpaceAgentCountOutputTypeCountFeedbacksArgs<ExtArgs extends runtime.
  */
 export type SpaceAgentCountOutputTypeCountTurnsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AgentTurnWhereInput
+}
+
+/**
+ * SpaceAgentCountOutputType without action
+ */
+export type SpaceAgentCountOutputTypeCountJobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AgentJobWhereInput
 }
 
 /**
@@ -2083,6 +2281,7 @@ export type SpaceAgentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   tokens?: boolean | Prisma.SpaceAgent$tokensArgs<ExtArgs>
   feedbacks?: boolean | Prisma.SpaceAgent$feedbacksArgs<ExtArgs>
   turns?: boolean | Prisma.SpaceAgent$turnsArgs<ExtArgs>
+  jobs?: boolean | Prisma.SpaceAgent$jobsArgs<ExtArgs>
   turnCredentials?: boolean | Prisma.SpaceAgent$turnCredentialsArgs<ExtArgs>
   workerTokens?: boolean | Prisma.SpaceAgent$workerTokensArgs<ExtArgs>
   defaultForChannels?: boolean | Prisma.SpaceAgent$defaultForChannelsArgs<ExtArgs>
@@ -2172,6 +2371,7 @@ export type SpaceAgentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   tokens?: boolean | Prisma.SpaceAgent$tokensArgs<ExtArgs>
   feedbacks?: boolean | Prisma.SpaceAgent$feedbacksArgs<ExtArgs>
   turns?: boolean | Prisma.SpaceAgent$turnsArgs<ExtArgs>
+  jobs?: boolean | Prisma.SpaceAgent$jobsArgs<ExtArgs>
   turnCredentials?: boolean | Prisma.SpaceAgent$turnCredentialsArgs<ExtArgs>
   workerTokens?: boolean | Prisma.SpaceAgent$workerTokensArgs<ExtArgs>
   defaultForChannels?: boolean | Prisma.SpaceAgent$defaultForChannelsArgs<ExtArgs>
@@ -2191,6 +2391,7 @@ export type $SpaceAgentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     tokens: Prisma.$AgentTokenPayload<ExtArgs>[]
     feedbacks: Prisma.$UserFeedbackPayload<ExtArgs>[]
     turns: Prisma.$AgentTurnPayload<ExtArgs>[]
+    jobs: Prisma.$AgentJobPayload<ExtArgs>[]
     turnCredentials: Prisma.$AgentTurnCredentialPayload<ExtArgs>[]
     workerTokens: Prisma.$WorkerTokenPayload<ExtArgs>[]
     defaultForChannels: Prisma.$SpaceSlackChannelPayload<ExtArgs>[]
@@ -2616,6 +2817,7 @@ export interface Prisma__SpaceAgentClient<T, Null = never, ExtArgs extends runti
   tokens<T extends Prisma.SpaceAgent$tokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceAgent$tokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   feedbacks<T extends Prisma.SpaceAgent$feedbacksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceAgent$feedbacksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserFeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   turns<T extends Prisma.SpaceAgent$turnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceAgent$turnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentTurnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  jobs<T extends Prisma.SpaceAgent$jobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceAgent$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   turnCredentials<T extends Prisma.SpaceAgent$turnCredentialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceAgent$turnCredentialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentTurnCredentialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workerTokens<T extends Prisma.SpaceAgent$workerTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceAgent$workerTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkerTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   defaultForChannels<T extends Prisma.SpaceAgent$defaultForChannelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceAgent$defaultForChannelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SpaceSlackChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3135,6 +3337,30 @@ export type SpaceAgent$turnsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.AgentTurnScalarFieldEnum | Prisma.AgentTurnScalarFieldEnum[]
+}
+
+/**
+ * SpaceAgent.jobs
+ */
+export type SpaceAgent$jobsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgentJob
+   */
+  select?: Prisma.AgentJobSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AgentJob
+   */
+  omit?: Prisma.AgentJobOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AgentJobInclude<ExtArgs> | null
+  where?: Prisma.AgentJobWhereInput
+  orderBy?: Prisma.AgentJobOrderByWithRelationInput | Prisma.AgentJobOrderByWithRelationInput[]
+  cursor?: Prisma.AgentJobWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AgentJobScalarFieldEnum | Prisma.AgentJobScalarFieldEnum[]
 }
 
 /**

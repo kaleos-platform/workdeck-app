@@ -66,6 +66,7 @@ const turn = (untrustedContext: boolean): StartedTurn => ({
   credentialId: 'cred1',
   credential: 'tok',
   deadlineAt: new Date(Date.now() + 150_000),
+  jobId: null,
 })
 const dl = { endsAt: Date.now() + 280_000 }
 const loop = runAgentLoop as jest.Mock

@@ -332,6 +332,36 @@ describe('작업 자격 바로 실행', () => {
     mockDefs.current = null
   })
 
+  describe('Job 이 있는 턴', () => {
+    const withJob = () =>
+      p.agentTurnCredential.findUnique.mockResolvedValue({
+        ...liveCred,
+        turn: { status: 'RUNNING', jobId: 'job1' },
+      })
+
+    test('Job 을 가장 먼저(턴보다 앞) 잠그고, 진행 중이면 실행한다', async () => {
+      withJob()
+      tx.$queryRaw.mockResolvedValueOnce([{ status: 'RUNNING' }])
+      setupTurn()
+      const r = await approveAndExecute('a1', 'admin1', turnGate)
+      expect(r).toMatchObject({ ok: true, status: 'EXECUTED' })
+      const sqls = tx.$queryRaw.mock.calls.map((c) => String(c[0]))
+      expect(sqls[0]).toContain('"AgentJob"')
+      expect(sqls[0]).toContain('FOR UPDATE')
+      expect(sqls[1]).toContain('"AgentTurn"')
+    })
+
+    test('Job 이 CANCELED(자격·턴은 살아 있음) → BLOCKED, 전이·실행 없음', async () => {
+      withJob()
+      tx.$queryRaw.mockResolvedValueOnce([{ status: 'CANCELED' }])
+      setupTurn()
+      const r = await approveAndExecute('a1', 'admin1', turnGate)
+      expect(r).toMatchObject({ ok: false, status: 'BLOCKED' })
+      expect(tx.agentPendingAction.updateMany).not.toHaveBeenCalled()
+      expect(execute).not.toHaveBeenCalled()
+    })
+  })
+
   test.each([
     ['턴이 RUNNING 이 아님', { turn: { ...okTurn, status: 'FAILED' } }],
     ['턴 행 없음', { turn: null }],

@@ -116,18 +116,14 @@ describe('startTurn 실패 경로', () => {
     expect(store[0].status).toBe('QUEUED') // 가짜 DB 는 건드리지 않았다
   })
 
-  it('자격 발급 실패 → null, FAILED+PENDING+일반 실패 안내', async () => {
+  it('자격 발급 실패 → null, 트랜잭션이 롤백돼 턴을 FAILED 로 바꾸지 않는다', async () => {
     seed(1)
+    jest.spyOn(console, 'error').mockImplementation(() => {})
     jest.mocked(issueTurnCredential).mockRejectedValue(new Error('boom'))
     expect(await startTurn('t0')).toBeNull()
     const calls = jest
       .mocked(prisma.agentTurn.updateMany)
       .mock.calls.map((c) => c[0] as { data: Record<string, unknown> })
-    const fail = calls.find((c) => c.data.status === 'FAILED')!
-    expect(fail.data).toMatchObject({
-      status: 'FAILED',
-      replyStatus: 'PENDING',
-      replyText: '죄송해요, 지금은 답변을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.',
-    })
+    expect(calls.find((c) => c.data.status === 'FAILED')).toBeUndefined()
   })
 })

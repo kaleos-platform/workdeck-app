@@ -850,6 +850,11 @@ export type WorkerToken = Prisma.WorkerTokenModel
  */
 export type AgentTurn = Prisma.AgentTurnModel
 /**
+ * Model AgentJob
+ * 
+ */
+export type AgentJob = Prisma.AgentJobModel
+/**
  * Model AgentTurnCredential
  * 
  */

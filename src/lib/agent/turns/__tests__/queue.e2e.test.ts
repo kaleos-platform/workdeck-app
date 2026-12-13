@@ -1,5 +1,6 @@
 /** AgentTurn 큐·스레드 직렬화 e2e — 실 DB, 실제 동시 실행. */
 import { prisma } from '@/lib/prisma'
+import { issueTurnCredential } from '@/lib/agent/identity/turn-credential'
 import {
   TURN_TIMEOUT_NOTICE,
   claimHermesTurn,
@@ -9,6 +10,12 @@ import {
   stalledThreads,
   startTurn,
 } from '../queue'
+
+// 자격 발급 실패를 주입하기 위해 기본은 원본을 그대로 부르는 래퍼로 바꾼다.
+jest.mock('@/lib/agent/identity/turn-credential', () => {
+  const actual = jest.requireActual('@/lib/agent/identity/turn-credential')
+  return { ...actual, issueTurnCredential: jest.fn(actual.issueTurnCredential) }
+})
 
 const RUN = Boolean(process.env.DATABASE_URL)
 const d = RUN ? describe : describe.skip
@@ -73,6 +80,27 @@ d('AgentTurn 큐 (실 DB)', () => {
     await prisma.$disconnect()
   })
   afterEach(() => prisma.agentTurn.deleteMany({ where: { spaceId: SPACE_ID } }))
+
+  it('자격 발급 실패 → 트랜잭션 롤백, 턴은 QUEUED 그대로·자격 없음', async () => {
+    const id = await mk('7.0')
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.mocked(issueTurnCredential).mockRejectedValueOnce(new Error('boom'))
+    expect(await startTurn(id)).toBeNull()
+    expect(await prisma.agentTurn.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      status: 'QUEUED',
+      startedAt: null,
+    })
+    expect(await prisma.agentTurnCredential.findUnique({ where: { turnId: id } })).toBeNull()
+    // 다음 시도는 정상 시작
+    expect(await startTurn(id)).not.toBeNull()
+  })
+
+  it('Job 없는 턴은 claim/finish 가 Job 을 건드리지 않는다(jobId null)', async () => {
+    const id = await mk('8.0')
+    const t = await startTurn(id)
+    expect(t?.jobId).toBeNull()
+    expect(await finishTurn(id, { ok: true, text: 'x' }, 'x')).toBe(true)
+  })
 
   it('같은 스레드 두 작업 동시 startTurn → RUNNING 하나, 오래된 것 먼저', async () => {
     const a = await mk('1.0')
