@@ -2,6 +2,7 @@
 // approveAndExecute autoGate — 게이트 트랜잭션 안에서 scope·부여자·토큰·결정자 소속/역할을 다시 확인한다. 안 맞으면 전이하지 않는다.
 import { prisma } from '@/lib/prisma'
 import { approveAndExecute } from '../execute'
+import { finishToolAudit, startToolAudit } from '@/lib/agent/audit'
 
 jest.mock('@/lib/agent/policy/check', () => ({
   checkPolicy: jest.fn(async () => ({ verdict: 'pass' })),
@@ -216,6 +217,13 @@ const turnGate = {
   },
 }
 const okTurn = { status: 'RUNNING', agentId: 'ag1', spaceId: 'sp1' }
+// 자격 행 조회 — 잠글 턴 id 와 쓰기 직전 재확인(턴 RUNNING·자격 유효)에 같이 쓴다.
+const liveCred = {
+  turnId: 'turn1',
+  revokedAt: null,
+  expiresAt: new Date(Date.now() + 3_600_000),
+  turn: { status: 'RUNNING' },
+}
 function setupTurn(over: { turn?: unknown; members?: unknown[]; cred?: unknown } = {}) {
   tx.$queryRaw.mockResolvedValueOnce(
     over.turn === undefined ? [okTurn] : [over.turn].filter(Boolean)
@@ -229,7 +237,7 @@ function setupTurn(over: { turn?: unknown; members?: unknown[]; cred?: unknown }
 
 describe('작업 자격 바로 실행', () => {
   beforeEach(() => {
-    p.agentTurnCredential.findUnique.mockResolvedValue({ turnId: 'turn1' })
+    p.agentTurnCredential.findUnique.mockResolvedValue(liveCred)
     p.agentPendingAction.findUnique.mockReset()
     p.agentPendingAction.findUnique
       .mockResolvedValueOnce({
@@ -277,6 +285,51 @@ describe('작업 자격 바로 실행', () => {
     expect(sqls[3]).toContain('"SpaceMember"')
     for (const q of sqls) expect(q).toContain('FOR UPDATE')
     expect(execute).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    ['턴이 끝남', { ...liveCred, turn: { status: 'FAILED' } }],
+    ['자격 폐기', { ...liveCred, revokedAt: new Date() }],
+    ['자격 만료', { ...liveCred, expiresAt: new Date(Date.now() - 1000) }],
+  ])('플래그 꺼짐: 게이트 뒤 쓰기 직전에 %s → 실행하지 않고 FAILED', async (_n, cred) => {
+    setupTurn()
+    // 첫 호출(잠글 턴 id)은 살아 있고, 쓰기 직전 재확인에서 닫혀 있다
+    p.agentTurnCredential.findUnique.mockResolvedValueOnce(liveCred).mockResolvedValueOnce(cred)
+    const r = await approveAndExecute('a1', 'admin1', turnGate)
+    expect(r).toMatchObject({ ok: false, status: 'FAILED' })
+    expect(execute).not.toHaveBeenCalled()
+  })
+
+  test('플래그 꺼짐이어도 executeInTx 가 있으면 게이트 트랜잭션 안에서 실행한다(감사 행은 트랜잭션 전에)', async () => {
+    mockDefs.current = { paramsSchema: { parse: (v: unknown) => v }, execute, executeInTx }
+    setupTurn()
+    const order: string[] = []
+    ;(startToolAudit as jest.Mock).mockImplementationOnce(async () => {
+      order.push('audit')
+      return 'aud1'
+    })
+    p.$transaction.mockImplementationOnce((fn: (t: typeof tx) => unknown) => {
+      order.push('tx')
+      return fn(tx)
+    })
+    const r = await approveAndExecute('a1', 'admin1', turnGate)
+    expect(r).toMatchObject({ ok: true, status: 'EXECUTED', result: { planId: 'pl-tx' } })
+    expect(executeInTx).toHaveBeenCalledWith(tx, expect.anything(), { a: 1 })
+    expect(execute).not.toHaveBeenCalled()
+    expect(order).toEqual(['audit', 'tx'])
+    mockDefs.current = null
+  })
+
+  test('executeInTx 게이트가 닫히면 만든 감사 행을 denied 로 마무리한다', async () => {
+    mockDefs.current = { paramsSchema: { parse: (v: unknown) => v }, execute, executeInTx }
+    setupTurn({ turn: { ...okTurn, status: 'FAILED' } })
+    const r = await approveAndExecute('a1', 'admin1', turnGate)
+    expect(r).toMatchObject({ ok: false, status: 'BLOCKED' })
+    expect(finishToolAudit).toHaveBeenCalledWith(
+      'aud1',
+      expect.objectContaining({ outcome: 'denied' })
+    )
+    mockDefs.current = null
   })
 
   test.each([

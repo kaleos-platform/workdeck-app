@@ -87,8 +87,12 @@ function editUrl(postingId: string) {
 }
 
 /** 수정 가능한 초안인지 — 같은 Space·DRAFT·미발행·이관 대상 아님 */
-async function assertEditableDraft(spaceId: string, postingId: string) {
-  const posting = await prisma.hiringPosting.findFirst({
+async function assertEditableDraft(
+  spaceId: string,
+  postingId: string,
+  db: Pick<typeof prisma, 'hiringPosting' | 'hiringMigrationRecord'> = prisma
+) {
+  const posting = await db.hiringPosting.findFirst({
     where: { id: postingId, spaceId },
     select: { status: true, publishedAt: true },
   })
@@ -98,7 +102,7 @@ async function assertEditableDraft(spaceId: string, postingId: string) {
       '발행된 적 있는 공고는 수정할 수 없습니다. hiring_propose_posting_draft 로 새 초안을 제안하세요'
     )
   // 오프닝 이관 공고는 행이 바뀌면 남은 지원서 이관이 막힌다
-  const migrated = await prisma.hiringMigrationRecord.findFirst({
+  const migrated = await db.hiringMigrationRecord.findFirst({
     where: { spaceId, targetModel: 'HiringPosting', targetId: postingId },
     select: { id: true },
   })
@@ -142,8 +146,9 @@ async function updateDraftInTx(
   ctx: ActionExecContext,
   params: PostingUpdateParams
 ) {
-  await requireDeck(ctx.spaceId, DECK)
-  await assertEditableDraft(ctx.spaceId, params.postingId)
+  // 트랜잭션 커넥션만 쓴다 — 운영 풀이 max=1 이라 전역 prisma 를 쓰면 이 트랜잭션이 끝나길 기다리며 교착한다.
+  await requireDeck(ctx.spaceId, DECK, tx)
+  await assertEditableDraft(ctx.spaceId, params.postingId, tx)
   const closingDate = parseClosingDate(params.closingDate)
   // 발행과 같은 행 잠금 — 승인 사이에 발행됐으면 반영하지 않는다. 기준 버전(updatedAt)이 있으면 같은 문장에서 확인한다.
   const locked = await tx.hiringPosting.updateMany({

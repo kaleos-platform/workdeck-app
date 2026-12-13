@@ -38,6 +38,7 @@ d('작업 자격 바로 실행 — 게이트·쓰기 한 트랜잭션 (실 DB)',
   let credId: string
   let actionId: string
   let seq = 0
+  let originalCeiling: string | undefined
 
   const cleanup = async () => {
     await prisma.toolAuditLog.deleteMany({ where: { spaceId: SPACE_ID } })
@@ -55,6 +56,7 @@ d('작업 자격 바로 실행 — 게이트·쓰기 한 트랜잭션 (실 DB)',
 
   beforeAll(async () => {
     await cleanup()
+    originalCeiling = process.env.AGENT_ROLE_CEILING
     process.env.AGENT_ROLE_CEILING = '1'
     await prisma.user.create({
       data: { id: USER_ID, email: 'e2e-autotx@throwaway.test', name: 'A' },
@@ -82,7 +84,8 @@ d('작업 자격 바로 실행 — 게이트·쓰기 한 트랜잭션 (실 DB)',
     })
   })
   afterAll(async () => {
-    delete process.env.AGENT_ROLE_CEILING
+    if (originalCeiling === undefined) delete process.env.AGENT_ROLE_CEILING
+    else process.env.AGENT_ROLE_CEILING = originalCeiling
     await cleanup()
     await prisma.$disconnect()
   })
@@ -187,50 +190,58 @@ d('작업 자격 바로 실행 — 게이트·쓰기 한 트랜잭션 (실 DB)',
       })
     })
 
-  it('쓰기 직전에 멈춘 게이트와 동시에 시작한 취소: 쓰기가 먼저 커밋된 뒤 취소가 성공한다', async () => {
-    let release!: () => void
-    const released = new Promise<void>((r) => (release = r))
-    let locked!: () => void
-    const lockedP = new Promise<void>((r) => (locked = r))
-    // 다른 커넥션이 거래 행을 잠가 executeInTx 를 막는다.
-    const holder = prisma.$transaction(
-      async (tx) => {
-        await tx.$queryRaw`SELECT "id" FROM "FinTransaction" WHERE "id" = ${txnId} FOR UPDATE`
-        locked()
-        await released
-      },
-      { timeout: 30_000 }
-    )
-    await lockedP
+  it.each([
+    ['역할 상한 플래그 켬', '1'],
+    ['역할 상한 플래그 끔(기본 배포)', undefined],
+  ])(
+    '쓰기 직전에 멈춘 게이트와 동시에 시작한 취소: 쓰기가 먼저 커밋된 뒤 취소가 성공한다 — %s',
+    async (_name, flag) => {
+      if (flag === undefined) delete process.env.AGENT_ROLE_CEILING
+      else process.env.AGENT_ROLE_CEILING = flag
+      let release!: () => void
+      const released = new Promise<void>((r) => (release = r))
+      let locked!: () => void
+      const lockedP = new Promise<void>((r) => (locked = r))
+      // 다른 커넥션이 거래 행을 잠가 executeInTx 를 막는다.
+      const holder = prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`SELECT "id" FROM "FinTransaction" WHERE "id" = ${txnId} FOR UPDATE`
+          locked()
+          await released
+        },
+        { timeout: 30_000 }
+      )
+      await lockedP
 
-    const order: string[] = []
-    const gateP = gate().then((r) => {
-      order.push('gate')
-      return r
-    })
-    // 게이트 트랜잭션이 APPROVED 전이를 하고 거래 행 잠금에서 기다리는 지점
-    await waitForLockWait('%FinTransaction%FOR UPDATE%')
-    const cancelP = cancel().then(() => {
-      order.push('cancel')
-    })
-    // 취소는 게이트가 쥔 턴 행 잠금을 기다린다
-    await waitForLockWait('%AgentTurn%FOR UPDATE%')
-    expect(order).toEqual([])
+      const order: string[] = []
+      const gateP = gate().then((r) => {
+        order.push('gate')
+        return r
+      })
+      // 게이트 트랜잭션이 APPROVED 전이를 하고 거래 행 잠금에서 기다리는 지점
+      await waitForLockWait('%FinTransaction%FOR UPDATE%')
+      const cancelP = cancel().then(() => {
+        order.push('cancel')
+      })
+      // 취소는 게이트가 쥔 턴 행 잠금을 기다린다
+      await waitForLockWait('%AgentTurn%FOR UPDATE%')
+      expect(order).toEqual([])
 
-    release()
-    await holder
-    const out = await gateP
-    await cancelP
+      release()
+      await holder
+      const out = await gateP
+      await cancelP
 
-    expect(out).toMatchObject({ ok: true, status: 'EXECUTED' })
-    expect(order).toEqual(['gate', 'cancel'])
-    const txn = await prisma.finTransaction.findUnique({ where: { id: txnId } })
-    expect(txn).toMatchObject({ categoryId, classStatus: 'CLASSIFIED' })
-    expect((await prisma.agentPendingAction.findUnique({ where: { id: actionId } }))?.status).toBe(
-      'EXECUTED'
-    )
-    expect((await prisma.agentTurn.findUnique({ where: { id: turnId } }))?.status).toBe('FAILED')
-  })
+      expect(out).toMatchObject({ ok: true, status: 'EXECUTED' })
+      expect(order).toEqual(['gate', 'cancel'])
+      const txn = await prisma.finTransaction.findUnique({ where: { id: txnId } })
+      expect(txn).toMatchObject({ categoryId, classStatus: 'CLASSIFIED' })
+      expect(
+        (await prisma.agentPendingAction.findUnique({ where: { id: actionId } }))?.status
+      ).toBe('EXECUTED')
+      expect((await prisma.agentTurn.findUnique({ where: { id: turnId } }))?.status).toBe('FAILED')
+    }
+  )
 
   it('취소가 먼저 커밋되면 게이트가 열리지 않는다(PENDING 유지, 거래 그대로)', async () => {
     await cancel()

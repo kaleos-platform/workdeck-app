@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
-import { finishToolAudit, maskSecrets, startToolAudit } from '@/lib/agent/audit'
+import { AUDIT_UNAVAILABLE, finishToolAudit, maskSecrets, startToolAudit } from '@/lib/agent/audit'
 import { isPrismaError } from '@/lib/agent/tools/run-tool'
 import { StaleBaseVersionError } from '@/lib/agent/tools/errors'
 import { checkPolicy } from '@/lib/agent/policy/check'
@@ -101,6 +101,9 @@ export async function approveAndExecute(
       actionType: true,
       payload: true,
       requesterUserId: true,
+      actorType: true,
+      actorId: true,
+      workId: true,
     },
   })
   if (pre?.status === 'PENDING') {
@@ -165,19 +168,51 @@ export async function approveAndExecute(
         })
       )?.turnId ?? null)
     : null
-  // 역할 상한 플래그가 켜졌을 때 작업 자격 바로 실행은 ① 요청자 역할(≥ 승인 필요 역할)을 확인하고 ② executeInTx 를
-  // 선언한 액션만 게이트 트랜잭션 안에서 쓰기까지 끝낸다(게이트 뒤 취소·강등이 쓰기 사이에 끼어들지 못하게).
-  // 선언이 없는 액션은 승인 대기로 둔다.
+  // 작업 자격 바로 실행은 executeInTx 를 선언한 액션을 항상(플래그와 무관) 게이트 트랜잭션 안에서 쓰기까지 끝낸다
+  // (게이트 뒤 취소·강등이 쓰기 사이에 끼어들지 못하게). 역할 상한 플래그가 켜졌을 때는 추가로 ① 요청자 역할(≥ 승인 필요 역할)을
+  // 확인하고 ② 선언이 없는 액션은 승인 대기로 둔다. 플래그가 꺼져 있으면 선언 없는 액션은 게이트 뒤 execute 하되 직전에 턴·자격을 다시 확인한다.
   const ceiling = turnCredId !== null && roleCeilingEnabled()
   const inTxExec =
-    ceiling && pre !== null && getActionDefinition(pre.actionType)?.executeInTx !== undefined
+    turnCredId !== null &&
+    pre !== null &&
+    getActionDefinition(pre.actionType)?.executeInTx !== undefined
 
   // 게이트 트랜잭션 안에서 바로 실행을 끝낸 결과(inTxExec 일 때만). 재시도 때마다 비운다.
   let inTxResult = null as { result: unknown } | null
   // 쓰기 시도가 시작됐는가(전이 성공 뒤) — 이 뒤의 오류는 실행 실패로 다룬다. 감사 행은 재시도해도 하나만 만든다.
   let attempted = false as boolean
-  let inTxAuditId = null as string | null
   let inTxStarted = 0
+
+  // 게이트 트랜잭션 안에서는 전역 prisma 를 쓰지 않는다(운영 풀 max=1 — 트랜잭션이 커넥션을 쥔 채 다른 쿼리를 기다리면 교착).
+  // 그래서 실행 의도 감사 행은 트랜잭션을 열기 **전에** 남긴다. 못 남기면 실행하지 않는다.
+  let inTxAuditId = null as string | null
+  if (inTxExec && pre?.status === 'PENDING') {
+    try {
+      inTxAuditId = await startToolAudit({
+        spaceId: pre.spaceId,
+        workId: pre.workId ?? `act_${actionId}`,
+        actor: { type: pre.actorType as ActorType, id: pre.actorId },
+        requesterUserId: pre.requesterUserId,
+        tool: `action:${pre.actionType}`,
+        args: (pre.payload ?? {}) as Record<string, unknown>,
+        actionId,
+        deciderUserId: deciderId,
+      })
+    } catch {
+      return { ok: false, status: 'BLOCKED', message: AUDIT_UNAVAILABLE }
+    }
+  }
+  const auditStarted = Date.now()
+  // 게이트가 닫혔거나 실행하지 못한 경우에도 만든 감사 행은 반드시 마무리한다.
+  const closeInTxAudit = async (outcome: 'ok' | 'error' | 'denied', error?: string) => {
+    if (!inTxAuditId) return
+    await finishToolAudit(inTxAuditId, {
+      outcome,
+      ...(error ? { error } : {}),
+      durationMs: Date.now() - (inTxStarted || auditStarted),
+      decryptedCredentialIds: [],
+    })
+  }
 
   const runGate = async (tx: Prisma.TransactionClient) => {
     attempted = false
@@ -299,17 +334,6 @@ export async function approveAndExecute(
       autoExecuted: true,
       actorName: agentRow?.name,
     }
-    // 실행 의도를 먼저 남긴다(별도 커넥션). 못 남기면 실행하지 않는다.
-    inTxAuditId ??= await startToolAudit({
-      spaceId: ctx.spaceId,
-      workId: ctx.workId,
-      actor: ctx.actor,
-      requesterUserId: ctx.requesterUserId,
-      tool: `action:${row.actionType}`,
-      args: (row.payload ?? {}) as Record<string, unknown>,
-      actionId,
-      deciderUserId: deciderId,
-    })
     inTxStarted = Date.now()
     const result = await def.executeInTx(tx, ctx, def.paramsSchema.parse(row.payload))
     await tx.agentPendingAction.update({
@@ -329,17 +353,13 @@ export async function approveAndExecute(
     try {
       gate = await withTxRetry(() => prisma.$transaction(runGate, { timeout: 20_000 }))
     } catch (err) {
-      if (!attempted) throw err
+      if (!attempted) {
+        await closeInTxAudit('error', executionError(err))
+        throw err
+      }
       // 쓰기 시도 중 오류 — 트랜잭션이 롤백돼 전이도 사라졌다. 제안을 FAILED 로 닫는다(StaleBaseVersion 이면 재제안 허용).
       const error = executionError(err)
-      if (inTxAuditId) {
-        await finishToolAudit(inTxAuditId, {
-          outcome: 'error',
-          error,
-          durationMs: Date.now() - inTxStarted,
-          decryptedCredentialIds: [],
-        })
-      }
+      await closeInTxAudit('error', error)
       // 이 정리가 실패하면 로그만 남긴다 — 만료 크론이 PENDING 을 닫는다(최대 72시간 재제안이 막힐 수 있다).
       await prisma.agentPendingAction
         .updateMany({
@@ -356,9 +376,11 @@ export async function approveAndExecute(
     }
   }
   if (gate === null) {
+    await closeInTxAudit('denied')
     return { ok: false, status: 'BLOCKED', message: '바로 실행 조건이 맞지 않습니다' }
   }
   if (gate.count !== 1) {
+    await closeInTxAudit('denied')
     // count=0 의 사유를 나눠야 사용자가 영문을 안다.
     const current = await prisma.agentPendingAction.findUnique({
       where: { id: actionId },
@@ -380,13 +402,7 @@ export async function approveAndExecute(
 
   if (inTxResult !== null) {
     // 게이트 트랜잭션 안에서 쓰기·EXECUTED 기록이 끝났다 — 감사 행만 마무리한다.
-    if (inTxAuditId) {
-      await finishToolAudit(inTxAuditId, {
-        outcome: 'ok',
-        durationMs: Date.now() - inTxStarted,
-        decryptedCredentialIds: [],
-      })
-    }
+    await closeInTxAudit('ok')
     return { ok: true, status: 'EXECUTED', result: inTxResult.result }
   }
 
@@ -471,6 +487,27 @@ export async function approveAndExecute(
   // (EXECUTED 갱신이 실패하면 예외가 호출자에게 올라가고 상태는 APPROVED로 남는다 — 게이트가 PENDING만
   // 통과시키므로 재실행되지 않는다. 감사 행에는 ok가 남는다.)
   const started = Date.now()
+  // 작업 자격 바로 실행(executeInTx 없음, 역할 상한 플래그 꺼짐)은 게이트 커밋과 쓰기 사이에 턴 종료·자격 폐기가 끼어들 수 있다 —
+  // 쓰기 직전에 턴이 RUNNING 이고 자격이 살아 있는지 다시 확인한다.
+  if (turnCredId !== null) {
+    const cred = await prisma.agentTurnCredential.findUnique({
+      where: { id: turnCredId },
+      select: { revokedAt: true, expiresAt: true, turn: { select: { status: true } } },
+    })
+    if (
+      !cred ||
+      cred.revokedAt !== null ||
+      cred.expiresAt <= new Date() ||
+      cred.turn.status !== 'RUNNING'
+    ) {
+      await finishToolAudit(auditId, {
+        outcome: 'denied',
+        durationMs: Date.now() - started,
+        decryptedCredentialIds: [],
+      })
+      return fail('작업이 끝났거나 자격이 폐기되어 실행하지 않았습니다', true)
+    }
+  }
   let result: unknown
   try {
     const parsed = def.paramsSchema.parse(action.payload)
