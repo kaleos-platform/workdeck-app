@@ -158,16 +158,16 @@ describe('runWorkdeckTurn', () => {
     expect(recordResponseUsage).toHaveBeenCalledTimes(2)
   })
 
-  it('재시도까지 실패하면 onUsage 가 stop 을 돌려준다', async () => {
+  it('재시도까지 실패하면 onUsage 가 던진다(루프가 전파해 턴이 실패한다)', async () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
-    ;(recordResponseUsage as jest.Mock).mockRejectedValue(new Error('db'))
-    const verdicts: string[] = []
+    ;(recordResponseUsage as jest.Mock)
+      .mockRejectedValueOnce(new Error('db'))
+      .mockRejectedValueOnce(new Error('db'))
     loop.mockImplementation(async (a) => {
-      verdicts.push(await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' }))
+      await a.onUsage({ index: 0, inputTokens: 1, outputTokens: 1, model: 'm' })
       return { text: '답변', usage: { inputTokens: 1, outputTokens: 1 }, model: 'm' }
     })
-    await runWorkdeckTurn(turn(false), agent, 'xoxb')
-    expect(verdicts).toEqual(['stop'])
+    expect((await runWorkdeckTurn(turn(false), agent, 'xoxb')).ok).toBe(false)
     expect(recordResponseUsage).toHaveBeenCalledTimes(2)
     spy.mockRestore()
   })

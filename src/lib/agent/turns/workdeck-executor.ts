@@ -60,32 +60,41 @@ export async function runWorkdeckTurn(
   }
 
   // 응답마다 사용량을 남긴다(루프가 중간에 실패·취소돼도 이미 낸 비용은 기록된다). 작업이 끝났으면 멈춘다.
-  // 멱등 키가 있어 한 번 더 시도해도 중복 집계되지 않는다. 그래도 실패하면 미청구로 이어지지 않도록 턴을 끝낸다('stop').
+  // 멱등 키가 있어 한 번 더 시도해도 중복 집계되지 않는다. 그래도 실패하면 던진다 — 루프가 전파해 턴이 실패(ok:false)로 끝나므로
+  // 미기록 비용이 성공 턴으로 남지 않는다(라우터와 같은 방식).
   const onUsage: NonNullable<RunAgentLoopArgs['onUsage']> = async (u) => {
+    const record = () =>
+      recordResponseUsage(undefined, {
+        spaceId: t.spaceId,
+        idempotencyKey: `turn:${t.id}:resp:${u.index}`,
+        model: u.model,
+        actor: ctx.actor,
+        requesterUserId: ctx.requesterUserId,
+        workId: ctx.workId,
+        inputTokens: u.inputTokens,
+        outputTokens: u.outputTokens,
+      })
     try {
-      const record = () =>
-        recordResponseUsage(undefined, {
-          spaceId: t.spaceId,
-          idempotencyKey: `turn:${t.id}:resp:${u.index}`,
-          model: u.model,
-          actor: ctx.actor,
-          requesterUserId: ctx.requesterUserId,
-          workId: ctx.workId,
-          inputTokens: u.inputTokens,
-          outputTokens: u.outputTokens,
-        })
       try {
         await record()
       } catch {
         await record()
       }
+    } catch (err) {
+      console.error(
+        `[agent] 응답 사용량 기록 실패 — 턴을 실패 처리합니다 (turnId=${t.id} index=${u.index} model=${u.model} inputTokens=${u.inputTokens} outputTokens=${u.outputTokens}):`,
+        err
+      )
+      throw err
+    }
+    try {
       const row = await prisma.agentTurn.findUnique({
         where: { id: t.id },
         select: { status: true },
       })
       return row?.status === 'RUNNING' ? 'continue' : 'stop'
     } catch (err) {
-      console.error(`[agent] 응답 사용량 기록 실패 — 턴을 중단합니다 (turnId=${t.id}):`, err)
+      console.error(`[agent] 턴 상태 조회 실패 — 턴을 중단합니다 (turnId=${t.id}):`, err)
       return 'stop'
     }
   }
