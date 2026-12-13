@@ -217,6 +217,7 @@ export const ModelName = {
   AdminAuditLog: 'AdminAuditLog',
   WorkerToken: 'WorkerToken',
   AgentTurn: 'AgentTurn',
+  AgentJob: 'AgentJob',
   AgentTurnCredential: 'AgentTurnCredential',
   SlackEventInbox: 'SlackEventInbox',
   KeywordRankSnapshot: 'KeywordRankSnapshot',
@@ -3121,10 +3122,44 @@ export const AgentTurnScalarFieldEnum = {
   replyText: 'replyText',
   replyTs: 'replyTs',
   replyAttempts: 'replyAttempts',
-  replyLeaseUntil: 'replyLeaseUntil'
+  replyLeaseUntil: 'replyLeaseUntil',
+  jobId: 'jobId'
 } as const
 
 export type AgentTurnScalarFieldEnum = (typeof AgentTurnScalarFieldEnum)[keyof typeof AgentTurnScalarFieldEnum]
+
+
+export const AgentJobScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  requesterUserId: 'requesterUserId',
+  origin: 'origin',
+  channelId: 'channelId',
+  threadTs: 'threadTs',
+  messageTs: 'messageTs',
+  status: 'status',
+  assignedAgentId: 'assignedAgentId',
+  canceledById: 'canceledById',
+  createdAt: 'createdAt',
+  finishedAt: 'finishedAt',
+  stateVersion: 'stateVersion',
+  cardStatus: 'cardStatus',
+  cardTs: 'cardTs',
+  cardRenderedVersion: 'cardRenderedVersion',
+  cardApprovalCount: 'cardApprovalCount',
+  cardLeaseId: 'cardLeaseId',
+  cardLeaseUntil: 'cardLeaseUntil',
+  cardAttempts: 'cardAttempts',
+  cardDirtyAt: 'cardDirtyAt',
+  cardReconciledAt: 'cardReconciledAt',
+  creditYearMonth: 'creditYearMonth',
+  creditReservedMicroUsd: 'creditReservedMicroUsd',
+  creditUsedMicroUsd: 'creditUsedMicroUsd',
+  creditCall: 'creditCall',
+  creditSettledAt: 'creditSettledAt'
+} as const
+
+export type AgentJobScalarFieldEnum = (typeof AgentJobScalarFieldEnum)[keyof typeof AgentJobScalarFieldEnum]
 
 
 export const AgentTurnCredentialScalarFieldEnum = {

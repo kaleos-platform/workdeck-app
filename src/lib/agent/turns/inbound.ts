@@ -12,6 +12,8 @@ import {
   isUntrusted,
   type SlackFileRef,
 } from './context'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
+import { createJobWithTurn, jobsEnabledFor } from '@/lib/agent/jobs/job'
 import { createTurn, drainThread } from './queue'
 import { deliverReply, postGateNotice } from './reply'
 import { runAndFinishTurn } from './workdeck-executor'
@@ -180,8 +182,10 @@ export async function handleInbound(
     notes,
   }
 
-  // 9. 작업 생성(이미 있으면 이어서 진행)
-  const turn = await createTurn({
+  // 9. 작업 생성(이미 있으면 이어서 진행). 코디네이터는 위 selectAgent 결과로 1명에게 라우팅만 한다(LLM 없음).
+  // Job 허용 Space 면 Job+턴을 한 트랜잭션으로 만든다.
+  const create = jobsEnabledFor(spaceId) ? createJobWithTurn : createTurn
+  const turn = await create({
     spaceId,
     agentId: agent.id,
     executor: agent.executor,
@@ -193,6 +197,13 @@ export async function handleInbound(
     input,
     untrustedContext,
   })
+
+  // 이미 종료된 Job 의 고아 복구: 만들어진 턴이 없어 실행할 것이 없다(카드는 tick 이 갱신한다).
+  if (turn.id === null) return 'handled'
+
+  // 9-1. 작업 카드 첫 게시(실패해도 흐름을 막지 않는다. 못 보내면 tick 이 이어받는다).
+  const jobId = 'jobId' in turn ? (turn.jobId as string | null) : null
+  if (jobId) await deliverJobCard(jobId, deadline)
 
   // 10. workdeck 실행기는 여기서 돌린다(hermes 는 외부 워커가 가져간다).
   if (agent.executor === 'workdeck') {

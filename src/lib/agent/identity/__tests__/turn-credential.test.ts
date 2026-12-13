@@ -216,6 +216,16 @@ describe('verifyTurnCredential — 요청자 구성원 확인', () => {
     expect(await verifyTurnCredential(RAW, NOW)).toBeNull()
   })
 
+  it('취소된 Job 의 작업 자격 → null, 진행 중 Job 이거나 Job 이 없으면 통과', async () => {
+    p.spaceMember.findUnique.mockResolvedValue({ role: 'ADMIN' })
+    p.agentTurnCredential.findUnique.mockResolvedValue(row({}, { job: { status: 'CANCELED' } }))
+    expect(await verifyTurnCredential(RAW, NOW)).toBeNull()
+    p.agentTurnCredential.findUnique.mockResolvedValue(row({}, { job: { status: 'RUNNING' } }))
+    expect(await verifyTurnCredential(RAW, NOW)).not.toBeNull()
+    p.agentTurnCredential.findUnique.mockResolvedValue(row({}, { job: null }))
+    expect(await verifyTurnCredential(RAW, NOW)).not.toBeNull()
+  })
+
   it('플래그가 켜지면 MEMBER 요청자는 secret:* scope 를 받지 못한다', async () => {
     process.env.AGENT_ROLE_CEILING = '1'
     p.agentTurnCredential.findUnique.mockResolvedValue(row())
@@ -249,6 +259,11 @@ describe('revalidateTurnScopes', () => {
     expect(p.$queryRaw).toHaveBeenCalledTimes(1)
   })
 
+  it('Job 이 진행 중이면 통과한다', async () => {
+    p.$queryRaw.mockResolvedValue([{ ...base, jobStatus: 'RUNNING' }])
+    expect(await revalidateTurnScopes('t1', NOW)).toEqual(['sellerhub:write', 'secret:read'])
+  })
+
   it('플래그가 켜지면 강등된 요청자의 secret:* 가 빠진다', async () => {
     process.env.AGENT_ROLE_CEILING = '1'
     p.$queryRaw.mockResolvedValue([{ ...base, role: 'MEMBER' }])
@@ -261,6 +276,7 @@ describe('revalidateTurnScopes', () => {
     ['턴 기한 지남', [{ ...base, deadlineAt: NOW }]],
     ['에이전트 비활성', [{ ...base, agentStatus: 'DISABLED' }]],
     ['요청자 구성원 아님', [{ ...base, role: null }]],
+    ['Job 취소됨', [{ ...base, jobStatus: 'CANCELED' }]],
   ])('%s → null', async (_n, rows) => {
     p.$queryRaw.mockResolvedValue(rows)
     expect(await revalidateTurnScopes('t1', NOW)).toBeNull()

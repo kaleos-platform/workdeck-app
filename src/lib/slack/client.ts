@@ -12,19 +12,23 @@ export interface SlackApiResponse {
   [key: string]: unknown
 }
 
-async function fetchWithTimeout(
+/** 타임아웃은 본문 읽기(read)까지 덮는다 — 헤더 뒤 본문이 멈춰도 호출이 무한정 매달리지 않는다. */
+async function fetchWithTimeout<T>(
   url: string,
   init: RequestInit,
+  read: (res: Response) => Promise<T>,
   timeoutMs = DEFAULT_TIMEOUT_MS
-): Promise<Response> {
+): Promise<T> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    return await fetch(url, { ...init, signal: controller.signal })
+    return await read(await fetch(url, { ...init, signal: controller.signal }))
   } finally {
     clearTimeout(timer)
   }
 }
+
+const readJson = async (res: Response) => (await res.json()) as SlackApiResponse
 
 /** JSON body로 Slack Web API 메서드를 호출한다(bot 토큰 Bearer 인증). */
 export async function slackApi(
@@ -32,15 +36,18 @@ export async function slackApi(
   method: string,
   body: Record<string, unknown>
 ): Promise<SlackApiResponse> {
-  const res = await fetchWithTimeout(`${SLACK_API_BASE}/${method}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      Authorization: `Bearer ${token}`,
+  return fetchWithTimeout(
+    `${SLACK_API_BASE}/${method}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(body),
     },
-    body: JSON.stringify(body),
-  })
-  return (await res.json()) as SlackApiResponse
+    readJson
+  )
 }
 
 /** 조회용 Web API(GET, 쿼리스트링). users.info 처럼 JSON body 를 받지 않는 메서드에 쓴다. */
@@ -50,12 +57,12 @@ export async function slackGet(
   params: Record<string, string>,
   timeoutMs = DEFAULT_TIMEOUT_MS
 ): Promise<SlackApiResponse> {
-  const res = await fetchWithTimeout(
+  return fetchWithTimeout(
     `${SLACK_API_BASE}/${method}?${new URLSearchParams(params)}`,
     { method: 'GET', headers: { Authorization: `Bearer ${token}` } },
+    readJson,
     timeoutMs
   )
-  return (await res.json()) as SlackApiResponse
 }
 
 /** chat.postMessage — 성공 시 { ok, ts, channel } 반환. thread_ts 지정 시 스레드 답글. */
@@ -82,12 +89,17 @@ export async function postResponseUrl(
   responseUrl: string,
   body: Record<string, unknown>
 ): Promise<void> {
-  const res = await fetchWithTimeout(responseUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (!res.ok) throw new Error(`slack response_url ${res.status}`)
+  await fetchWithTimeout(
+    responseUrl,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+    async (res) => {
+      if (!res.ok) throw new Error(`slack response_url ${res.status}`)
+    }
+  )
 }
 
 /**
@@ -108,10 +120,13 @@ export async function oauthV2Access(code: string, redirectUri: string): Promise<
     redirect_uri: redirectUri,
   })
 
-  const res = await fetchWithTimeout(`${SLACK_API_BASE}/oauth.v2.access`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: form.toString(),
-  })
-  return (await res.json()) as SlackApiResponse
+  return fetchWithTimeout(
+    `${SLACK_API_BASE}/oauth.v2.access`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form.toString(),
+    },
+    readJson
+  )
 }

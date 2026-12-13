@@ -103,4 +103,30 @@ d('메신저 게이트웨이 스키마', () => {
     expect(inbox.status).toBe('RECEIVED')
     expect(inbox.attempts).toBe(0)
   })
+
+  it('AgentJob: (spaceId, channelId, messageTs) 유일, 기본값, 삭제 시 턴 jobId 는 null(SetNull)', async () => {
+    const jobData = {
+      spaceId: SPACE_ID,
+      requesterUserId: 'u-e2e',
+      channelId: 'C1',
+      threadTs: '4.4',
+      messageTs: '4.4',
+      assignedAgentId: agentId,
+    }
+    const job = await prisma.agentJob.create({ data: jobData })
+    expect(job).toMatchObject({
+      status: 'QUEUED',
+      origin: 'slack',
+      stateVersion: 1,
+      cardStatus: 'PENDING',
+      cardRenderedVersion: 0,
+      creditReservedMicroUsd: BigInt(0),
+      creditUsedMicroUsd: BigInt(0),
+    })
+    await expect(prisma.agentJob.create({ data: jobData })).rejects.toMatchObject({ code: 'P2002' })
+    const turn = await makeTurn(agentId, '4.4', 'w-c7-5')
+    await prisma.agentTurn.update({ where: { id: turn.id }, data: { jobId: job.id } })
+    await prisma.agentJob.delete({ where: { id: job.id } })
+    expect((await prisma.agentTurn.findUniqueOrThrow({ where: { id: turn.id } })).jobId).toBeNull()
+  })
 })
