@@ -198,6 +198,9 @@ export async function handleInbound(
     untrustedContext,
   })
 
+  // 이미 종료된 Job 의 고아 복구: 만들어진 턴이 없어 실행할 것이 없다(카드는 tick 이 갱신한다).
+  if (turn.id === null) return 'handled'
+
   // 9-1. 작업 카드 첫 게시(실패해도 흐름을 막지 않는다. 못 보내면 tick 이 이어받는다).
   const jobId = 'jobId' in turn ? (turn.jobId as string | null) : null
   if (jobId) await deliverJobCard(jobId, deadline)

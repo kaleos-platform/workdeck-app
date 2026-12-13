@@ -6,7 +6,7 @@ import { expireOne, lockThread, type NewTurnInput } from '@/lib/agent/turns/queu
 /** 새 메시지로 만든 Job 은 항상 jobId 가 있다 — 테스트에서 null 처리를 줄인다. */
 export const createJob = async (i: NewTurnInput) => {
   const r = await createJobWithTurn(i)
-  return { ...r, jobId: r.jobId as string }
+  return { ...r, id: r.id as string, jobId: r.jobId as string }
 }
 
 export const input = {

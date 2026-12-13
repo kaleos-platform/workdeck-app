@@ -95,6 +95,57 @@ d('AgentJob (실 DB)', () => {
     })
   })
 
+  const orphanOf = (
+    i: ReturnType<typeof fx.turnInput>,
+    status: 'QUEUED' | 'CANCELED' | 'DONE' | 'FAILED' = 'QUEUED'
+  ) =>
+    prisma.agentJob.create({
+      data: {
+        spaceId: i.spaceId,
+        requesterUserId: i.requesterUserId,
+        channelId: i.channelId,
+        threadTs: i.threadTs,
+        messageTs: i.messageTs,
+        assignedAgentId: i.agentId,
+        status,
+      },
+    })
+
+  it.each(['CANCELED', 'DONE', 'FAILED'] as const)(
+    '이미 %s 인 고아 Job 아래에는 턴을 만들지 않는다',
+    async (status) => {
+      const i = fx.turnInput(`term-${status}.0`)
+      const orphan = await orphanOf(i, status)
+      const r = await createJobWithTurn(i)
+      expect(r).toEqual({ id: null, jobId: orphan.id, created: false })
+      expect(await prisma.agentTurn.count({ where: { spaceId: fx.SPACE_ID } })).toBe(0)
+    }
+  )
+
+  it('고아 복구와 cancelJob 이 동시에 20회 — 종료된 Job 밑에 QUEUED 턴이 남지 않는다', async () => {
+    for (let n = 0; n < 20; n++) {
+      const i = fx.turnInput(`race-${n}.0`)
+      const orphan = await orphanOf(i)
+      const [r, canceled] = await Promise.all([
+        createJobWithTurn(i),
+        cancelJob(orphan.id, fx.USER_ID),
+      ])
+      expect(canceled).toBe(true)
+      const job = await prisma.agentJob.findUniqueOrThrow({ where: { id: orphan.id } })
+      expect(job.status).toBe('CANCELED')
+      const queued = await prisma.agentTurn.count({
+        where: { jobId: orphan.id, status: { in: ['QUEUED', 'RUNNING'] } },
+      })
+      expect(queued).toBe(0)
+      if (r.id) {
+        // 복구가 먼저였으면 취소가 그 턴을 FAILED 로 닫았다.
+        expect((await prisma.agentTurn.findUniqueOrThrow({ where: { id: r.id } })).status).toBe(
+          'FAILED'
+        )
+      }
+    }
+  })
+
   it('setJobStatus 가 쓴 finishedAt·cardDirtyAt 은 세션 TimeZone 과 무관하게 실제 시각(UTC)이다', async () => {
     const { jobId } = await createJob(fx.turnInput('tz.0'))
     const before = Date.now()

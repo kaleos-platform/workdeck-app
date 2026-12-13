@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { withTxRetry } from '@/lib/concurrency'
 import { revokeTurnCredential } from '@/lib/agent/identity/turn-credential'
 import { lockThread, newTurnData, type NewTurnInput } from '@/lib/agent/turns/queue'
-import { lockJob, setJobStatus } from './state'
+import { lockJob, setJobStatus, TERMINAL_JOB_STATUSES } from './state'
 
 export { setJobStatus } from './state'
 
@@ -42,22 +42,31 @@ async function findExisting(i: NewTurnInput): Promise<Existing | null> {
 /**
  * Job 과 첫 턴을 한 트랜잭션에서 만든다(Job 만 있고 턴이 없는 상태가 생기지 않는다). 같은 메시지면 기존 것을 돌려준다.
  * 인터랙티브 트랜잭션 안의 P2002 는 트랜잭션을 깨므로 안에서 잡지 않고, 밖에서 재조회한다.
- * 잠금 순서: 1(새 Job 행) → 2(새 턴 행). 크레딧 예약(Task 8)은 둘 사이에 들어간다.
+ * 잠금 순서: 0(스레드) → 1(Job) → 2(새 턴 행) — cancelJob 과 같다. 크레딧 예약(Task 8)은 둘 사이에 들어간다.
+ * 고아 Job 이 이미 종료(DONE/FAILED/CANCELED)면 턴을 만들지 않고 id:null 을 돌려준다(실행될 것이 없다).
  */
 export async function createJobWithTurn(
   i: NewTurnInput
-): Promise<{ id: string; jobId: string | null; created: boolean }> {
+): Promise<{ id: string | null; jobId: string | null; created: boolean }> {
   const existing = await findExisting(i)
   if (existing) return { ...existing, created: false }
   const key = keyOf(i)
   try {
     return await prisma.$transaction(async (tx) => {
+      // 취소와 직렬화하려고 스레드 잠금을 먼저 잡는다(고아 복구 턴이 종료된 Job 밑에 QUEUED 로 남지 않게).
+      await lockThread(tx, i)
       // 턴 없이 남은 Job(고아)이 있으면 그 아래에 턴을 만들어 복구한다(없으면 영구 P2002 가 된다).
+      const orphan = await tx.agentJob.findUnique({
+        where: { spaceId_channelId_messageTs: key },
+        select: { id: true },
+      })
+      if (orphan) {
+        const locked = await lockJob(tx, orphan.id)
+        if (!locked || TERMINAL_JOB_STATUSES.includes(locked.status))
+          return { id: null, jobId: orphan.id, created: false }
+      }
       const job =
-        (await tx.agentJob.findUnique({
-          where: { spaceId_channelId_messageTs: key },
-          select: { id: true },
-        })) ??
+        orphan ??
         (await tx.agentJob.create({
           data: {
             spaceId: i.spaceId,

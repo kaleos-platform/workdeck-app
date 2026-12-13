@@ -141,6 +141,14 @@ describe('handleInbound', () => {
     expect(deliverJobCard).toHaveBeenCalledWith('J-1', dl) // 작업 카드 첫 게시
   })
 
+  it('종료된 고아 Job 이라 턴이 없으면(id:null) 오류 없이 끝나고 실행·답글을 시도하지 않는다', async () => {
+    ;(jobsEnabledFor as jest.Mock).mockReturnValue(true)
+    ;(createJobWithTurn as jest.Mock).mockResolvedValue({ id: null, jobId: 'J-1', created: false })
+    await expect(handleInbound(ev(), dl)).resolves.toBe('handled')
+    expect(drainThread).not.toHaveBeenCalled()
+    expect(deliverReply).not.toHaveBeenCalled()
+  })
+
   it('Job 목록 밖 Space → createTurn, Job 없음', async () => {
     await handleInbound(ev(), dl)
     expect(createJobWithTurn).not.toHaveBeenCalled()
