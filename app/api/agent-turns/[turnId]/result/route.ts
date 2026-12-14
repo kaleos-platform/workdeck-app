@@ -1,6 +1,7 @@
 import { after, NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { drainThread, finishTurn } from '@/lib/agent/turns/queue'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { deliverReply } from '@/lib/agent/turns/reply'
 import { runAndFinishTurn } from '@/lib/agent/turns/workdeck-executor'
 import { requireAgentWorker } from '@/lib/agent/turns/worker'
@@ -51,7 +52,7 @@ export async function POST(
 
   const turn = await prisma.agentTurn.findFirst({
     where: { id: turnId, agentId: worker.agentId, spaceId: worker.spaceId, executor: 'hermes' },
-    select: { id: true, spaceId: true, channelId: true, threadTs: true },
+    select: { id: true, spaceId: true, channelId: true, threadTs: true, jobId: true },
   })
   if (!turn) return NextResponse.json({ message: '작업을 찾을 수 없습니다' }, { status: 404 })
 
@@ -69,6 +70,9 @@ export async function POST(
   const deadline = { endsAt: start + PROCESS_BUDGET_MS }
   after(() =>
     deliverReply(turn.id, deadline)
+      // Job 카드를 바로 갱신한다(실패해도 tick 이 이어받는다).
+      .then(() => (turn.jobId ? deliverJobCard(turn.jobId, deadline) : undefined))
+      .catch((err) => console.error('[agent-turns] Job 카드 갱신 에러:', err))
       .then(() => drainThread(turn, deadline, (t) => runAndFinishTurn(t, deadline)))
       .catch((err) => console.error('[agent-turns] 답글·후속 처리 에러:', err))
   )

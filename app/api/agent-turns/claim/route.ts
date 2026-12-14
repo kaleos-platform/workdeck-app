@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from 'next/server'
+import { after, NextResponse, type NextRequest } from 'next/server'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { claimHermesTurn, finishTurn } from '@/lib/agent/turns/queue'
 import { loadMessengerAgents, requesterStillAllowed } from '@/lib/agent/turns/gate'
 import { NOT_ALLOWED, replyTextFor, type ExecutorResult } from '@/lib/agent/turns/types'
@@ -41,6 +42,15 @@ export async function GET(request: NextRequest) {
       where: { id: t.requesterUserId },
       select: { name: true },
     })
+    // RUNNING 이 된 Job 카드를 바로 갱신한다(실패해도 tick 이 이어받는다).
+    const { jobId } = t
+    if (jobId) {
+      after(() =>
+        deliverJobCard(jobId, { endsAt: Date.now() + 30_000 }).catch((err) =>
+          console.error('[agent-turns] Job 카드 갱신 에러:', err)
+        )
+      )
+    }
     // requesterUserId·url_private 등 커넥터가 몰라도 되는 값은 내보내지 않는다.
     return NextResponse.json(
       {
