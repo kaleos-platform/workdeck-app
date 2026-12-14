@@ -256,7 +256,8 @@ export const ModelName = {
   ResendWebhookEvent: 'ResendWebhookEvent',
   AgentCreditEntry: 'AgentCreditEntry',
   AgentModelPrice: 'AgentModelPrice',
-  ServiceNotice: 'ServiceNotice'
+  ServiceNotice: 'ServiceNotice',
+  AccountDeletionJob: 'AccountDeletionJob'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3883,6 +3884,25 @@ export const ServiceNoticeScalarFieldEnum = {
 } as const
 
 export type ServiceNoticeScalarFieldEnum = (typeof ServiceNoticeScalarFieldEnum)[keyof typeof ServiceNoticeScalarFieldEnum]
+
+
+export const AccountDeletionJobScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  soloSpaceIds: 'soloSpaceIds',
+  stage: 'stage',
+  blockReason: 'blockReason',
+  blockDetail: 'blockDetail',
+  attempts: 'attempts',
+  leaseUntil: 'leaseUntil',
+  lastError: 'lastError',
+  actorUserId: 'actorUserId',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AccountDeletionJobScalarFieldEnum = (typeof AccountDeletionJobScalarFieldEnum)[keyof typeof AccountDeletionJobScalarFieldEnum]
 
 
 export const SortOrder = {

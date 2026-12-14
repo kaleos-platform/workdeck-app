@@ -6062,3 +6062,31 @@ model ServiceNotice {
 
   @@index([active, startsAt])
 }
+
+enum AccountDeletionStage {
+  APPROVED // 삭제 승인됨 — DB 삭제 전
+  DB_DONE // DB 행 삭제 완료 — 스토리지 정리 남음
+  FILES_DONE // 스토리지 정리 완료 — Supabase Auth 삭제 남음
+  DONE
+  BLOCKED // 실행 직전 재검사 실패(종료 상태, 자동 재시도 없음)
+}
+
+// 계정 삭제 작업 원장. FK 없음 — User 가 지워진 뒤에도 파일·Auth 정리 재시도와 감사에 남는다.
+model AccountDeletionJob {
+  id           String               @id @default(cuid())
+  userId       String
+  soloSpaceIds String[] // DB 단계에서 확정된 삭제 Space
+  stage        AccountDeletionStage @default(APPROVED)
+  blockReason  String?
+  blockDetail  Json?
+  attempts     Int                  @default(0)
+  leaseUntil   DateTime?
+  lastError    String?
+  actorUserId  String // 승인한 운영자
+  reason       String // ADMIN_DELETE | WITHDRAWAL
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([stage, leaseUntil])
+  @@index([userId])
+}

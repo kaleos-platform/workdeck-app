@@ -3,6 +3,7 @@ import { withCronRun } from '@/lib/cron/with-cron-run'
 import { removeCleanupFiles } from '@/lib/hiring/cleanup-storage'
 import { HIRING_FILES_BUCKET } from '@/lib/hiring/storage'
 import { processFileDeletions } from '@/lib/hiring/delete'
+import { processDeletionJobs } from '@/lib/account/delete-user'
 
 export const runtime = 'nodejs'
 
@@ -92,11 +93,14 @@ export const GET = withCronRun(
       // 삭제된 공고·지원자 첨부 원장 재시도(실패해도 기존 정리 결과에는 영향 없음, 건수만 기록)
       const fileDeletions = await processFileDeletions().catch(() => null)
       const fileDeletionFailed = fileDeletions ? fileDeletions.failed : 0
+      // 계정 삭제 작업의 남은 단계(파일 sweep·Auth 삭제) 재시도
+      const accountDeletions = await processDeletionJobs().catch(() => null)
       return {
         status: failed || blocked || fileDeletionFailed ? 'partial' : 'ok',
         completion: 'pending',
         fileDeletionsProcessed: fileDeletions?.processed ?? null,
         fileDeletionsFailed: fileDeletions?.failed ?? null,
+        accountDeletionsPending: accountDeletions?.pending ?? null,
         referenced,
         active,
         quarantined,

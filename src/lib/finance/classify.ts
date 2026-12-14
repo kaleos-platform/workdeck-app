@@ -174,7 +174,7 @@ export async function learnRule(
   if (!matchKey) return null
 
   // 환불(계정 섹션과 반대 방향) 분류는 학습하지 않는다 — loadSpaceRules 주석 참고.
-  const category = await (tx ?? prisma).finCategory.findUnique({
+  const category = await (tx ? tx.finCategory : prisma.finCategory).findUnique({
     where: { id: categoryId },
     select: { type: true },
   })
