@@ -3,7 +3,7 @@ import { AdminPermission } from '@/generated/prisma/enums'
 
 const permissionsSchema = z
   .array(z.enum(AdminPermission))
-  .max(12)
+  .max(13)
   .transform((list) => [...new Set(list)])
 
 export const addOperatorSchema = z.object({
