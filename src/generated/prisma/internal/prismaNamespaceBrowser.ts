@@ -255,7 +255,8 @@ export const ModelName = {
   InquiryReplyDelivery: 'InquiryReplyDelivery',
   ResendWebhookEvent: 'ResendWebhookEvent',
   AgentCreditEntry: 'AgentCreditEntry',
-  AgentModelPrice: 'AgentModelPrice'
+  AgentModelPrice: 'AgentModelPrice',
+  ServiceNotice: 'ServiceNotice'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3860,6 +3861,23 @@ export const AgentModelPriceScalarFieldEnum = {
 } as const
 
 export type AgentModelPriceScalarFieldEnum = (typeof AgentModelPriceScalarFieldEnum)[keyof typeof AgentModelPriceScalarFieldEnum]
+
+
+export const ServiceNoticeScalarFieldEnum = {
+  id: 'id',
+  level: 'level',
+  message: 'message',
+  linkUrl: 'linkUrl',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  active: 'active',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ServiceNoticeScalarFieldEnum = (typeof ServiceNoticeScalarFieldEnum)[keyof typeof ServiceNoticeScalarFieldEnum]
 
 
 export const SortOrder = {

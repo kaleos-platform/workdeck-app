@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils'
 import { AppLegalFooter } from '@/components/layout/app-legal-footer'
 import { Sidebar } from '@/components/layout/sidebar'
 import { MobileNavigation } from '@/components/layout/mobile-navigation'
+import { ServiceNoticeBanner } from '@/components/layout/service-notice-banner'
+import { getActiveServiceNotice } from '@/lib/service-notice'
 import { SpaceFetchGuard } from '@/components/layout/space-fetch-guard'
 import { resolveSpaceContext } from '@/lib/api-helpers'
 import { listMemberships } from '@/lib/spaces/current-space'
@@ -54,6 +56,7 @@ export async function DeckShell({
           role: m.role,
         }))
   const currentSpaceId = 'error' in ctx ? null : ctx.space.id
+  const notice = await getActiveServiceNotice()
   const sidebarProps = { variant, mode, activeDecks, isOwner, role, spaces, currentSpaceId }
   // h-dvh — iOS 사파리 100vh 는 하단 주소창 뒤까지 포함해 하단 고정 요소가 가려진다
   return (
@@ -74,6 +77,7 @@ export async function DeckShell({
         <Sidebar {...sidebarProps} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <ServiceNoticeBanner initial={notice} />
         <div className="flex items-center border-b md:block md:border-0">
           <MobileNavigation {...sidebarProps} />
           <div className="min-w-0 flex-1">

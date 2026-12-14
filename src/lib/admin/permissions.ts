@@ -20,6 +20,7 @@ export const ADMIN_PERMISSIONS: readonly {
   { key: 'INTEGRATIONS', label: '플랫폼 연동', href: '/admin/integrations' },
   { key: 'RECOVERY', label: '복구 관리', href: '/admin/recovery' },
   { key: 'ERRORS', label: '오류', href: '/admin/errors' },
+  { key: 'NOTICES', label: '서비스 공지', href: '/admin/notices' },
   { key: 'OPERATORS', label: '운영자 권한', href: '/admin/operators' },
 ]
 

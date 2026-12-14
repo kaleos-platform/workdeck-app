@@ -41,7 +41,7 @@ beforeEach(() => {
   fetchWithMfa.mockResolvedValue({ ok: true, json: async () => ({}) })
 })
 
-it('권한 요약: 전체(12) / 라벨 Badge / 4개 초과 시 외 N', () => {
+it('권한 요약: 전체(13) / 라벨 Badge / 4개 초과 시 외 N', () => {
   setup([
     me,
     other(['USERS', 'BILLING']),
@@ -49,7 +49,7 @@ it('권한 요약: 전체(12) / 라벨 Badge / 4개 초과 시 외 N', () => {
   ])
   // 모바일 행 목록과 데스크톱 표가 같은 내용을 그린다 — 표 기준으로 확인, 행 목록은 같은 수만큼
   const table = within(screen.getByRole('table'))
-  expect(table.getByText('전체(12)')).toBeInTheDocument()
+  expect(table.getByText('전체(13)')).toBeInTheDocument()
   expect(table.getAllByText('결제')).toHaveLength(2)
   expect(table.getByText('외 2')).toBeInTheDocument()
   expect(table.getByText('me@x.com (나)')).toBeInTheDocument()

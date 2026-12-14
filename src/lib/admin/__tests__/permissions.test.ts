@@ -6,7 +6,7 @@ describe('admin permissions', () => {
     const keys = ADMIN_PERMISSIONS.map((p) => p.key)
     expect(new Set(keys).size).toBe(keys.length)
     expect([...keys].sort()).toEqual(Object.values(AdminPermission).sort())
-    expect(keys).toHaveLength(12)
+    expect(keys).toHaveLength(13)
     expect(ALL_ADMIN_PERMISSIONS).toEqual(keys)
   })
 
@@ -16,5 +16,6 @@ describe('admin permissions', () => {
 
   it('라벨 조회', () => {
     expect(adminPermissionLabel('OPERATORS')).toBe('운영자 권한')
+    expect(adminPermissionLabel('NOTICES')).toBe('서비스 공지')
   })
 })

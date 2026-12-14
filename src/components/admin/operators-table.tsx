@@ -66,7 +66,7 @@ async function send(url: string, method: string, body?: unknown): Promise<string
   }
 }
 
-/** 12개 Checkbox(2열). lockReason(key)이 있으면 비활성 + 사유 표시. */
+/** 13개 Checkbox(2열). lockReason(key)이 있으면 비활성 + 사유 표시. */
 function PermissionGrid({
   checked,
   onToggle,
