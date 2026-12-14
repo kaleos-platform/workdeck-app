@@ -4880,7 +4880,8 @@ model BillingMethod {
 // 결제 이력. orderId 유니크 = 중복 결제 방지 멱등키.
 model BillingCharge {
   id           String              @id @default(cuid())
-  spaceId      String
+  // 계정·Space 삭제 뒤에도 결제 기록은 전자상거래법에 따라 5년 보관 → Space 삭제 시 null 로 분리(SetNull)
+  spaceId      String?
   orderId      String              @unique // sub_{subId}_{yearMonth} | prorate_{itemId}
   amount       Int // VAT 포함 결제액
   supplyAmount Int // 공급가
@@ -4892,8 +4893,15 @@ model BillingCharge {
   periodStart  DateTime
   periodEnd    DateTime
   breakdown    Json // deck별 라인 [{deckAppId, price, type}]
+  payerEmail   String? // 결제 요청 시점 결제 메일 주소(토스 customerEmail) — 보관 기록의 결제자 식별
+  cardSummary  String? // 결제 요청 시점 결제수단 "신한 ****1234"
 
-  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  // Space 삭제로 분리될 때 채우는 스냅샷 (spaceId 가 null 인 행만 의미 있음)
+  detachedAt         DateTime?
+  spaceNameSnapshot  String?
+  ownerEmailAtDetach String? // 분리 시점 OWNER 이메일 — 결제자가 아닐 수 있음(payerEmail 없는 이전 결제 보완용)
+
+  space Space? @relation(fields: [spaceId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

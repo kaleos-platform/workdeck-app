@@ -2633,10 +2633,12 @@ export type SpaceCreateNestedOneWithoutBillingChargesInput = {
   connect?: Prisma.SpaceWhereUniqueInput
 }
 
-export type SpaceUpdateOneRequiredWithoutBillingChargesNestedInput = {
+export type SpaceUpdateOneWithoutBillingChargesNestedInput = {
   create?: Prisma.XOR<Prisma.SpaceCreateWithoutBillingChargesInput, Prisma.SpaceUncheckedCreateWithoutBillingChargesInput>
   connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutBillingChargesInput
   upsert?: Prisma.SpaceUpsertWithoutBillingChargesInput
+  disconnect?: Prisma.SpaceWhereInput | boolean
+  delete?: Prisma.SpaceWhereInput | boolean
   connect?: Prisma.SpaceWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutBillingChargesInput, Prisma.SpaceUpdateWithoutBillingChargesInput>, Prisma.SpaceUncheckedUpdateWithoutBillingChargesInput>
 }

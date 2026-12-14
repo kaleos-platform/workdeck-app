@@ -158,3 +158,26 @@ test('다른 업무의 추가 결제 중에도 전체 구독 종료를 보류한
   expect((await POST(req())).status).toBe(503)
   expect(tx.spaceSubscription.update).not.toHaveBeenCalled()
 })
+test('삭제된 Space 의 보관 결제(spaceId null)는 Space 잠금·구독 정리 없이 환불 상태만 반영한다', async () => {
+  const detached = { ...charge, spaceId: null }
+  jest.mocked(prisma.billingCharge.findUnique).mockResolvedValue(detached as never)
+  tx.billingCharge.findUnique.mockResolvedValue(detached)
+  expect((await POST(req())).status).toBe(200)
+  expect(tx.$queryRaw).not.toHaveBeenCalled()
+  expect(tx.billingCharge.updateMany).toHaveBeenCalledWith({
+    where: { id: 'c', status: 'PAID' },
+    data: { status: 'REFUNDED' },
+  })
+  expect(tx.spaceSubscription.findUnique).not.toHaveBeenCalled()
+})
+test('Space 잠금 대기 중 Space 가 삭제되면 다시 읽은 spaceId(null) 기준으로 환불만 반영한다', async () => {
+  tx.billingCharge.findUnique.mockResolvedValue({ ...charge, spaceId: null })
+  expect((await POST(req())).status).toBe(200)
+  expect(tx.$queryRaw).toHaveBeenCalledTimes(1)
+  expect(tx.billingCharge.updateMany).toHaveBeenCalledWith({
+    where: { id: 'c', status: 'PAID' },
+    data: { status: 'REFUNDED' },
+  })
+  expect(tx.spaceSubscription.findUnique).not.toHaveBeenCalled()
+  expect(tx.subscriptionItem.updateMany).not.toHaveBeenCalled()
+})

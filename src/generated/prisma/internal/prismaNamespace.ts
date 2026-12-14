@@ -18685,6 +18685,11 @@ export const BillingChargeScalarFieldEnum = {
   periodStart: 'periodStart',
   periodEnd: 'periodEnd',
   breakdown: 'breakdown',
+  payerEmail: 'payerEmail',
+  cardSummary: 'cardSummary',
+  detachedAt: 'detachedAt',
+  spaceNameSnapshot: 'spaceNameSnapshot',
+  ownerEmailAtDetach: 'ownerEmailAtDetach',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

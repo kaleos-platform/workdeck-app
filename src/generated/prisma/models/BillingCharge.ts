@@ -51,6 +51,11 @@ export type BillingChargeMinAggregateOutputType = {
   failReason: string | null
   periodStart: Date | null
   periodEnd: Date | null
+  payerEmail: string | null
+  cardSummary: string | null
+  detachedAt: Date | null
+  spaceNameSnapshot: string | null
+  ownerEmailAtDetach: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +73,11 @@ export type BillingChargeMaxAggregateOutputType = {
   failReason: string | null
   periodStart: Date | null
   periodEnd: Date | null
+  payerEmail: string | null
+  cardSummary: string | null
+  detachedAt: Date | null
+  spaceNameSnapshot: string | null
+  ownerEmailAtDetach: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -86,6 +96,11 @@ export type BillingChargeCountAggregateOutputType = {
   periodStart: number
   periodEnd: number
   breakdown: number
+  payerEmail: number
+  cardSummary: number
+  detachedAt: number
+  spaceNameSnapshot: number
+  ownerEmailAtDetach: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -117,6 +132,11 @@ export type BillingChargeMinAggregateInputType = {
   failReason?: true
   periodStart?: true
   periodEnd?: true
+  payerEmail?: true
+  cardSummary?: true
+  detachedAt?: true
+  spaceNameSnapshot?: true
+  ownerEmailAtDetach?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -134,6 +154,11 @@ export type BillingChargeMaxAggregateInputType = {
   failReason?: true
   periodStart?: true
   periodEnd?: true
+  payerEmail?: true
+  cardSummary?: true
+  detachedAt?: true
+  spaceNameSnapshot?: true
+  ownerEmailAtDetach?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -152,6 +177,11 @@ export type BillingChargeCountAggregateInputType = {
   periodStart?: true
   periodEnd?: true
   breakdown?: true
+  payerEmail?: true
+  cardSummary?: true
+  detachedAt?: true
+  spaceNameSnapshot?: true
+  ownerEmailAtDetach?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -245,7 +275,7 @@ export type BillingChargeGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type BillingChargeGroupByOutputType = {
   id: string
-  spaceId: string
+  spaceId: string | null
   orderId: string
   amount: number
   supplyAmount: number
@@ -257,6 +287,11 @@ export type BillingChargeGroupByOutputType = {
   periodStart: Date
   periodEnd: Date
   breakdown: runtime.JsonValue
+  payerEmail: string | null
+  cardSummary: string | null
+  detachedAt: Date | null
+  spaceNameSnapshot: string | null
+  ownerEmailAtDetach: string | null
   createdAt: Date
   updatedAt: Date
   _count: BillingChargeCountAggregateOutputType | null
@@ -286,7 +321,7 @@ export type BillingChargeWhereInput = {
   OR?: Prisma.BillingChargeWhereInput[]
   NOT?: Prisma.BillingChargeWhereInput | Prisma.BillingChargeWhereInput[]
   id?: Prisma.StringFilter<"BillingCharge"> | string
-  spaceId?: Prisma.StringFilter<"BillingCharge"> | string
+  spaceId?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
   orderId?: Prisma.StringFilter<"BillingCharge"> | string
   amount?: Prisma.IntFilter<"BillingCharge"> | number
   supplyAmount?: Prisma.IntFilter<"BillingCharge"> | number
@@ -298,14 +333,19 @@ export type BillingChargeWhereInput = {
   periodStart?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
   periodEnd?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
   breakdown?: Prisma.JsonFilter<"BillingCharge">
+  payerEmail?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
+  cardSummary?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
+  detachedAt?: Prisma.DateTimeNullableFilter<"BillingCharge"> | Date | string | null
+  spaceNameSnapshot?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
+  ownerEmailAtDetach?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
-  space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
+  space?: Prisma.XOR<Prisma.SpaceNullableScalarRelationFilter, Prisma.SpaceWhereInput> | null
 }
 
 export type BillingChargeOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  spaceId?: Prisma.SortOrder
+  spaceId?: Prisma.SortOrderInput | Prisma.SortOrder
   orderId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   supplyAmount?: Prisma.SortOrder
@@ -317,6 +357,11 @@ export type BillingChargeOrderByWithRelationInput = {
   periodStart?: Prisma.SortOrder
   periodEnd?: Prisma.SortOrder
   breakdown?: Prisma.SortOrder
+  payerEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  cardSummary?: Prisma.SortOrderInput | Prisma.SortOrder
+  detachedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  spaceNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerEmailAtDetach?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
@@ -328,7 +373,7 @@ export type BillingChargeWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.BillingChargeWhereInput | Prisma.BillingChargeWhereInput[]
   OR?: Prisma.BillingChargeWhereInput[]
   NOT?: Prisma.BillingChargeWhereInput | Prisma.BillingChargeWhereInput[]
-  spaceId?: Prisma.StringFilter<"BillingCharge"> | string
+  spaceId?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
   amount?: Prisma.IntFilter<"BillingCharge"> | number
   supplyAmount?: Prisma.IntFilter<"BillingCharge"> | number
   vatAmount?: Prisma.IntFilter<"BillingCharge"> | number
@@ -339,14 +384,19 @@ export type BillingChargeWhereUniqueInput = Prisma.AtLeast<{
   periodStart?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
   periodEnd?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
   breakdown?: Prisma.JsonFilter<"BillingCharge">
+  payerEmail?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
+  cardSummary?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
+  detachedAt?: Prisma.DateTimeNullableFilter<"BillingCharge"> | Date | string | null
+  spaceNameSnapshot?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
+  ownerEmailAtDetach?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
-  space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
+  space?: Prisma.XOR<Prisma.SpaceNullableScalarRelationFilter, Prisma.SpaceWhereInput> | null
 }, "id" | "orderId">
 
 export type BillingChargeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  spaceId?: Prisma.SortOrder
+  spaceId?: Prisma.SortOrderInput | Prisma.SortOrder
   orderId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   supplyAmount?: Prisma.SortOrder
@@ -358,6 +408,11 @@ export type BillingChargeOrderByWithAggregationInput = {
   periodStart?: Prisma.SortOrder
   periodEnd?: Prisma.SortOrder
   breakdown?: Prisma.SortOrder
+  payerEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  cardSummary?: Prisma.SortOrderInput | Prisma.SortOrder
+  detachedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  spaceNameSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  ownerEmailAtDetach?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BillingChargeCountOrderByAggregateInput
@@ -372,7 +427,7 @@ export type BillingChargeScalarWhereWithAggregatesInput = {
   OR?: Prisma.BillingChargeScalarWhereWithAggregatesInput[]
   NOT?: Prisma.BillingChargeScalarWhereWithAggregatesInput | Prisma.BillingChargeScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"BillingCharge"> | string
-  spaceId?: Prisma.StringWithAggregatesFilter<"BillingCharge"> | string
+  spaceId?: Prisma.StringNullableWithAggregatesFilter<"BillingCharge"> | string | null
   orderId?: Prisma.StringWithAggregatesFilter<"BillingCharge"> | string
   amount?: Prisma.IntWithAggregatesFilter<"BillingCharge"> | number
   supplyAmount?: Prisma.IntWithAggregatesFilter<"BillingCharge"> | number
@@ -384,6 +439,11 @@ export type BillingChargeScalarWhereWithAggregatesInput = {
   periodStart?: Prisma.DateTimeWithAggregatesFilter<"BillingCharge"> | Date | string
   periodEnd?: Prisma.DateTimeWithAggregatesFilter<"BillingCharge"> | Date | string
   breakdown?: Prisma.JsonWithAggregatesFilter<"BillingCharge">
+  payerEmail?: Prisma.StringNullableWithAggregatesFilter<"BillingCharge"> | string | null
+  cardSummary?: Prisma.StringNullableWithAggregatesFilter<"BillingCharge"> | string | null
+  detachedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"BillingCharge"> | Date | string | null
+  spaceNameSnapshot?: Prisma.StringNullableWithAggregatesFilter<"BillingCharge"> | string | null
+  ownerEmailAtDetach?: Prisma.StringNullableWithAggregatesFilter<"BillingCharge"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"BillingCharge"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"BillingCharge"> | Date | string
 }
@@ -401,14 +461,19 @@ export type BillingChargeCreateInput = {
   periodStart: Date | string
   periodEnd: Date | string
   breakdown: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: string | null
+  cardSummary?: string | null
+  detachedAt?: Date | string | null
+  spaceNameSnapshot?: string | null
+  ownerEmailAtDetach?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  space: Prisma.SpaceCreateNestedOneWithoutBillingChargesInput
+  space?: Prisma.SpaceCreateNestedOneWithoutBillingChargesInput
 }
 
 export type BillingChargeUncheckedCreateInput = {
   id?: string
-  spaceId: string
+  spaceId?: string | null
   orderId: string
   amount: number
   supplyAmount: number
@@ -420,6 +485,11 @@ export type BillingChargeUncheckedCreateInput = {
   periodStart: Date | string
   periodEnd: Date | string
   breakdown: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: string | null
+  cardSummary?: string | null
+  detachedAt?: Date | string | null
+  spaceNameSnapshot?: string | null
+  ownerEmailAtDetach?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -437,14 +507,19 @@ export type BillingChargeUpdateInput = {
   periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakdown?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  spaceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerEmailAtDetach?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  space?: Prisma.SpaceUpdateOneRequiredWithoutBillingChargesNestedInput
+  space?: Prisma.SpaceUpdateOneWithoutBillingChargesNestedInput
 }
 
 export type BillingChargeUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   supplyAmount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -456,13 +531,18 @@ export type BillingChargeUncheckedUpdateInput = {
   periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakdown?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  spaceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerEmailAtDetach?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type BillingChargeCreateManyInput = {
   id?: string
-  spaceId: string
+  spaceId?: string | null
   orderId: string
   amount: number
   supplyAmount: number
@@ -474,6 +554,11 @@ export type BillingChargeCreateManyInput = {
   periodStart: Date | string
   periodEnd: Date | string
   breakdown: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: string | null
+  cardSummary?: string | null
+  detachedAt?: Date | string | null
+  spaceNameSnapshot?: string | null
+  ownerEmailAtDetach?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -491,13 +576,18 @@ export type BillingChargeUpdateManyMutationInput = {
   periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakdown?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  spaceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerEmailAtDetach?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type BillingChargeUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.IntFieldUpdateOperationsInput | number
   supplyAmount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -509,6 +599,11 @@ export type BillingChargeUncheckedUpdateManyInput = {
   periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakdown?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  spaceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerEmailAtDetach?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -537,6 +632,11 @@ export type BillingChargeCountOrderByAggregateInput = {
   periodStart?: Prisma.SortOrder
   periodEnd?: Prisma.SortOrder
   breakdown?: Prisma.SortOrder
+  payerEmail?: Prisma.SortOrder
+  cardSummary?: Prisma.SortOrder
+  detachedAt?: Prisma.SortOrder
+  spaceNameSnapshot?: Prisma.SortOrder
+  ownerEmailAtDetach?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -560,6 +660,11 @@ export type BillingChargeMaxOrderByAggregateInput = {
   failReason?: Prisma.SortOrder
   periodStart?: Prisma.SortOrder
   periodEnd?: Prisma.SortOrder
+  payerEmail?: Prisma.SortOrder
+  cardSummary?: Prisma.SortOrder
+  detachedAt?: Prisma.SortOrder
+  spaceNameSnapshot?: Prisma.SortOrder
+  ownerEmailAtDetach?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -577,6 +682,11 @@ export type BillingChargeMinOrderByAggregateInput = {
   failReason?: Prisma.SortOrder
   periodStart?: Prisma.SortOrder
   periodEnd?: Prisma.SortOrder
+  payerEmail?: Prisma.SortOrder
+  cardSummary?: Prisma.SortOrder
+  detachedAt?: Prisma.SortOrder
+  spaceNameSnapshot?: Prisma.SortOrder
+  ownerEmailAtDetach?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -646,6 +756,11 @@ export type BillingChargeCreateWithoutSpaceInput = {
   periodStart: Date | string
   periodEnd: Date | string
   breakdown: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: string | null
+  cardSummary?: string | null
+  detachedAt?: Date | string | null
+  spaceNameSnapshot?: string | null
+  ownerEmailAtDetach?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -663,6 +778,11 @@ export type BillingChargeUncheckedCreateWithoutSpaceInput = {
   periodStart: Date | string
   periodEnd: Date | string
   breakdown: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: string | null
+  cardSummary?: string | null
+  detachedAt?: Date | string | null
+  spaceNameSnapshot?: string | null
+  ownerEmailAtDetach?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -698,7 +818,7 @@ export type BillingChargeScalarWhereInput = {
   OR?: Prisma.BillingChargeScalarWhereInput[]
   NOT?: Prisma.BillingChargeScalarWhereInput | Prisma.BillingChargeScalarWhereInput[]
   id?: Prisma.StringFilter<"BillingCharge"> | string
-  spaceId?: Prisma.StringFilter<"BillingCharge"> | string
+  spaceId?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
   orderId?: Prisma.StringFilter<"BillingCharge"> | string
   amount?: Prisma.IntFilter<"BillingCharge"> | number
   supplyAmount?: Prisma.IntFilter<"BillingCharge"> | number
@@ -710,6 +830,11 @@ export type BillingChargeScalarWhereInput = {
   periodStart?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
   periodEnd?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
   breakdown?: Prisma.JsonFilter<"BillingCharge">
+  payerEmail?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
+  cardSummary?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
+  detachedAt?: Prisma.DateTimeNullableFilter<"BillingCharge"> | Date | string | null
+  spaceNameSnapshot?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
+  ownerEmailAtDetach?: Prisma.StringNullableFilter<"BillingCharge"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BillingCharge"> | Date | string
 }
@@ -727,6 +852,11 @@ export type BillingChargeCreateManySpaceInput = {
   periodStart: Date | string
   periodEnd: Date | string
   breakdown: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: string | null
+  cardSummary?: string | null
+  detachedAt?: Date | string | null
+  spaceNameSnapshot?: string | null
+  ownerEmailAtDetach?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -744,6 +874,11 @@ export type BillingChargeUpdateWithoutSpaceInput = {
   periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakdown?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  spaceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerEmailAtDetach?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -761,6 +896,11 @@ export type BillingChargeUncheckedUpdateWithoutSpaceInput = {
   periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakdown?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  spaceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerEmailAtDetach?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -778,6 +918,11 @@ export type BillingChargeUncheckedUpdateManyWithoutSpaceInput = {
   periodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   periodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakdown?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  payerEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cardSummary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  spaceNameSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerEmailAtDetach?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -798,9 +943,14 @@ export type BillingChargeSelect<ExtArgs extends runtime.Types.Extensions.Interna
   periodStart?: boolean
   periodEnd?: boolean
   breakdown?: boolean
+  payerEmail?: boolean
+  cardSummary?: boolean
+  detachedAt?: boolean
+  spaceNameSnapshot?: boolean
+  ownerEmailAtDetach?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  space?: boolean | Prisma.BillingCharge$spaceArgs<ExtArgs>
 }, ExtArgs["result"]["billingCharge"]>
 
 export type BillingChargeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -817,9 +967,14 @@ export type BillingChargeSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   periodStart?: boolean
   periodEnd?: boolean
   breakdown?: boolean
+  payerEmail?: boolean
+  cardSummary?: boolean
+  detachedAt?: boolean
+  spaceNameSnapshot?: boolean
+  ownerEmailAtDetach?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  space?: boolean | Prisma.BillingCharge$spaceArgs<ExtArgs>
 }, ExtArgs["result"]["billingCharge"]>
 
 export type BillingChargeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -836,9 +991,14 @@ export type BillingChargeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   periodStart?: boolean
   periodEnd?: boolean
   breakdown?: boolean
+  payerEmail?: boolean
+  cardSummary?: boolean
+  detachedAt?: boolean
+  spaceNameSnapshot?: boolean
+  ownerEmailAtDetach?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  space?: boolean | Prisma.BillingCharge$spaceArgs<ExtArgs>
 }, ExtArgs["result"]["billingCharge"]>
 
 export type BillingChargeSelectScalar = {
@@ -855,29 +1015,34 @@ export type BillingChargeSelectScalar = {
   periodStart?: boolean
   periodEnd?: boolean
   breakdown?: boolean
+  payerEmail?: boolean
+  cardSummary?: boolean
+  detachedAt?: boolean
+  spaceNameSnapshot?: boolean
+  ownerEmailAtDetach?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BillingChargeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "orderId" | "amount" | "supplyAmount" | "vatAmount" | "status" | "provider" | "paymentKey" | "failReason" | "periodStart" | "periodEnd" | "breakdown" | "createdAt" | "updatedAt", ExtArgs["result"]["billingCharge"]>
+export type BillingChargeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "orderId" | "amount" | "supplyAmount" | "vatAmount" | "status" | "provider" | "paymentKey" | "failReason" | "periodStart" | "periodEnd" | "breakdown" | "payerEmail" | "cardSummary" | "detachedAt" | "spaceNameSnapshot" | "ownerEmailAtDetach" | "createdAt" | "updatedAt", ExtArgs["result"]["billingCharge"]>
 export type BillingChargeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  space?: boolean | Prisma.BillingCharge$spaceArgs<ExtArgs>
 }
 export type BillingChargeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  space?: boolean | Prisma.BillingCharge$spaceArgs<ExtArgs>
 }
 export type BillingChargeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
+  space?: boolean | Prisma.BillingCharge$spaceArgs<ExtArgs>
 }
 
 export type $BillingChargePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BillingCharge"
   objects: {
-    space: Prisma.$SpacePayload<ExtArgs>
+    space: Prisma.$SpacePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    spaceId: string
+    spaceId: string | null
     orderId: string
     amount: number
     supplyAmount: number
@@ -889,6 +1054,11 @@ export type $BillingChargePayload<ExtArgs extends runtime.Types.Extensions.Inter
     periodStart: Date
     periodEnd: Date
     breakdown: runtime.JsonValue
+    payerEmail: string | null
+    cardSummary: string | null
+    detachedAt: Date | null
+    spaceNameSnapshot: string | null
+    ownerEmailAtDetach: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["billingCharge"]>
@@ -1285,7 +1455,7 @@ readonly fields: BillingChargeFieldRefs;
  */
 export interface Prisma__BillingChargeClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  space<T extends Prisma.SpaceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceDefaultArgs<ExtArgs>>): Prisma.Prisma__SpaceClient<runtime.Types.Result.GetResult<Prisma.$SpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  space<T extends Prisma.BillingCharge$spaceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BillingCharge$spaceArgs<ExtArgs>>): Prisma.Prisma__SpaceClient<runtime.Types.Result.GetResult<Prisma.$SpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1328,6 +1498,11 @@ export interface BillingChargeFieldRefs {
   readonly periodStart: Prisma.FieldRef<"BillingCharge", 'DateTime'>
   readonly periodEnd: Prisma.FieldRef<"BillingCharge", 'DateTime'>
   readonly breakdown: Prisma.FieldRef<"BillingCharge", 'Json'>
+  readonly payerEmail: Prisma.FieldRef<"BillingCharge", 'String'>
+  readonly cardSummary: Prisma.FieldRef<"BillingCharge", 'String'>
+  readonly detachedAt: Prisma.FieldRef<"BillingCharge", 'DateTime'>
+  readonly spaceNameSnapshot: Prisma.FieldRef<"BillingCharge", 'String'>
+  readonly ownerEmailAtDetach: Prisma.FieldRef<"BillingCharge", 'String'>
   readonly createdAt: Prisma.FieldRef<"BillingCharge", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"BillingCharge", 'DateTime'>
 }
@@ -1723,6 +1898,25 @@ export type BillingChargeDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many BillingCharges to delete.
    */
   limit?: number
+}
+
+/**
+ * BillingCharge.space
+ */
+export type BillingCharge$spaceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Space
+   */
+  select?: Prisma.SpaceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Space
+   */
+  omit?: Prisma.SpaceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SpaceInclude<ExtArgs> | null
+  where?: Prisma.SpaceWhereInput
 }
 
 /**

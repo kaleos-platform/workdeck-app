@@ -24,6 +24,9 @@ jest.mock('@/lib/prisma', () => {
     space: { deleteMany: jest.fn() },
     userFeedbackAttachment: { findMany: jest.fn() },
     feedbackFileDeletion: { create: jest.fn(), delete: jest.fn() },
+    billingCharge: { findFirst: jest.fn(), updateMany: jest.fn() },
+    spaceSubscription: { findFirst: jest.fn() },
+    deckDataPurge: { findFirst: jest.fn() },
     $executeRaw: jest.fn(),
     $transaction: jest.fn(),
   }
@@ -48,7 +51,17 @@ beforeEach(() => {
   jest.mocked(prisma.reorderPlan.findMany).mockResolvedValue([])
   jest.mocked(prisma.userFeedbackAttachment.findMany).mockResolvedValue([])
   jest.mocked(prisma.feedbackFileDeletion.create).mockResolvedValue({ id: 'L1' } as never)
+  jest.mocked(prisma.billingCharge.findFirst).mockResolvedValue(null)
+  jest.mocked(prisma.spaceSubscription.findFirst).mockResolvedValue(null)
+  jest.mocked(prisma.deckDataPurge.findFirst).mockResolvedValue(null)
 })
+
+const soloSpace = () =>
+  jest
+    .mocked(prisma.spaceMember.findMany)
+    .mockResolvedValue([
+      { role: 'OWNER', space: { id: 's1', name: '혼자 쓰는 공간', _count: { members: 1 } } },
+    ] as never)
 
 it('첨부 조회 전에 User·UserFeedback 행을 먼저 잠근다', async () => {
   await call()
@@ -100,4 +113,42 @@ it('removeFeedbackFiles가 throw해도 탈퇴는 성공', async () => {
   jest.mocked(removeFeedbackFiles).mockRejectedValue(new Error('x'))
   expect((await call()).status).toBe(200)
   expect(prisma.feedbackFileDeletion.delete).not.toHaveBeenCalled()
+})
+it('solo Space 결제 기록은 Space 삭제 전에 식별 스냅샷을 남긴다', async () => {
+  soloSpace()
+  expect((await call()).status).toBe(200)
+  expect(prisma.billingCharge.updateMany).toHaveBeenCalledWith({
+    where: { spaceId: 's1' },
+    data: {
+      detachedAt: expect.any(Date),
+      spaceNameSnapshot: '혼자 쓰는 공간',
+      ownerEmailAtDetach: 'a@b.c',
+    },
+  })
+  expect(jest.mocked(prisma.billingCharge.updateMany).mock.invocationCallOrder[0]).toBeLessThan(
+    jest.mocked(prisma.space.deleteMany).mock.invocationCallOrder[0]
+  )
+})
+it.each([
+  [
+    '처리 중 결제가',
+    () => jest.mocked(prisma.billingCharge.findFirst).mockResolvedValue({ id: 'c1' } as never),
+  ],
+  [
+    '유료 구독이',
+    () => jest.mocked(prisma.spaceSubscription.findFirst).mockResolvedValue({ id: 'sub' } as never),
+  ],
+  [
+    '데이터 파기 실행이',
+    () => jest.mocked(prisma.deckDataPurge.findFirst).mockResolvedValue({ id: 'p' } as never),
+  ],
+])('solo Space 에 %s 있으면 409 로 막고 아무것도 지우지 않는다', async (_label, arrange) => {
+  soloSpace()
+  arrange()
+  const res = await call()
+  expect(res.status).toBe(409)
+  expect(await res.json()).toMatchObject({ blockingSpaces: [{ id: 's1', name: '혼자 쓰는 공간' }] })
+  expect(prisma.billingCharge.updateMany).not.toHaveBeenCalled()
+  expect(prisma.space.deleteMany).not.toHaveBeenCalled()
+  expect(prisma.user.delete).not.toHaveBeenCalled()
 })

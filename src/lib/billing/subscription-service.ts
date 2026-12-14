@@ -80,10 +80,19 @@ export function assertCheckoutOpen(spaceId: string) {
 // "결제 없이 접근 허용" 또는 "재시도 영구 차단" 상태가 된다 (Codex P1 2건).
 async function safeCharge(
   provider: ReturnType<typeof getBillingProvider>,
-  params: Parameters<ReturnType<typeof getBillingProvider>['charge']>[0]
+  params: Parameters<ReturnType<typeof getBillingProvider>['charge']>[0],
+  cardSummary: string | null
 ) {
   // 토스 결제 결과 메일 — 조회는 실패해도 undefined 라 결제 흐름에 영향 없음
   const customerEmail = params.customerEmail ?? (await billingCustomerEmail(params.customerKey))
+  // 결제 기록 보관용 결제자·결제수단 — 계정이 삭제돼도 이 결제가 누구 것이었는지 남긴다.
+  // 승인 전에 기록해 응답 유실(unknown)에도 남게 한다. 기록 실패는 결제를 막지 않는다.
+  await prisma.billingCharge
+    .updateMany({
+      where: { orderId: params.orderId },
+      data: { payerEmail: customerEmail ?? null, cardSummary },
+    })
+    .catch(() => console.warn('[billing] 결제자 기록 실패'))
   try {
     return await provider.charge(customerEmail ? { ...params, customerEmail } : params)
   } catch (e) {
@@ -120,9 +129,10 @@ async function lookupOrder(
 // 조회도 실패하면 pending(청구 PENDING 유지 — 새 orderId 로 재청구하지 않는다).
 async function settleCharge(
   provider: ReturnType<typeof getBillingProvider>,
-  params: Parameters<ReturnType<typeof getBillingProvider>['charge']>[0]
+  params: Parameters<ReturnType<typeof getBillingProvider>['charge']>[0],
+  cardSummary: string | null
 ): Promise<SettleOutcome> {
-  const result = await safeCharge(provider, params)
+  const result = await safeCharge(provider, params, cardSummary)
   if (result.ok) return { kind: 'paid', paymentKey: result.paymentKey }
   if (!result.unknown) return { kind: 'failed', reason: result.failReason ?? '결제 실패' }
   const found = await lookupOrder(provider, params.orderId)
@@ -183,7 +193,7 @@ async function reconcilePending(
 // (토스는 승인된 orderId 만 재사용을 막는다 — 정기결제 재시도와 같은 방식. 새 orderId 로 재시도하면
 // 응답 유실 후 실제로는 승인된 건과 이중 결제될 수 있다). PENDING·PAID 면 null → 호출부가 409.
 async function createOrReclaimCharge(
-  data: Prisma.BillingChargeUncheckedCreateInput,
+  data: Prisma.BillingChargeUncheckedCreateInput & { spaceId: string },
   renewal = false,
   now = new Date()
 ) {
@@ -577,13 +587,17 @@ export async function startSubscription(spaceId: string, requestedDeckIds: strin
     })
     if (!charge) throw new BillingError('이미 처리 중인 결제가 있습니다', 409)
 
-    const outcome = await settleCharge(provider, {
-      billingKey: method.decryptedBillingKey,
-      customerKey: subscription.customerKey!,
-      orderId,
-      orderName: orderName(lines),
-      amount: amounts.amount,
-    })
+    const outcome = await settleCharge(
+      provider,
+      {
+        billingKey: method.decryptedBillingKey,
+        customerKey: subscription.customerKey!,
+        orderId,
+        orderName: orderName(lines),
+        amount: amounts.amount,
+      },
+      method.cardSummary
+    )
     if (outcome.kind === 'pending') throw new BillingError(CHECKING_MESSAGE, 409)
     if (outcome.kind === 'failed') {
       await prisma.billingCharge.update({
@@ -735,13 +749,17 @@ export async function addDeck(spaceId: string, deckAppId: string) {
     })
     if (!charge) throw new BillingError('이미 처리 중인 결제가 있습니다', 409)
 
-    const outcome = await settleCharge(provider, {
-      billingKey: method.decryptedBillingKey,
-      customerKey: subscription.customerKey!,
-      orderId,
-      orderName: `워크덱 ${deckLabel(deckAppId)} (일할)`,
-      amount: amounts.amount,
-    })
+    const outcome = await settleCharge(
+      provider,
+      {
+        billingKey: method.decryptedBillingKey,
+        customerKey: subscription.customerKey!,
+        orderId,
+        orderName: `워크덱 ${deckLabel(deckAppId)} (일할)`,
+        amount: amounts.amount,
+      },
+      method.cardSummary
+    )
     if (outcome.kind === 'pending') throw new BillingError(CHECKING_MESSAGE, 409)
     if (outcome.kind === 'failed') {
       await prisma.billingCharge.update({
@@ -1088,13 +1106,17 @@ export async function runDueCharges(now = new Date()) {
         continue
       }
 
-      const result = await safeCharge(provider, {
-        billingKey: method.decryptedBillingKey,
-        customerKey: sub.customerKey!,
-        orderId,
-        orderName: orderName(lines),
-        amount: amounts.amount,
-      })
+      const result = await safeCharge(
+        provider,
+        {
+          billingKey: method.decryptedBillingKey,
+          customerKey: sub.customerKey!,
+          orderId,
+          orderName: orderName(lines),
+          amount: amounts.amount,
+        },
+        method.cardSummary
+      )
 
       if (result.ok) {
         await prisma.$transaction([
@@ -1248,13 +1270,17 @@ export async function runReservedStarts(now = new Date()) {
           if (!method) {
             failReason = '결제수단 없음'
           } else {
-            const outcome = await settleCharge(provider, {
-              billingKey: method.decryptedBillingKey,
-              customerKey: sub.customerKey!,
-              orderId,
-              orderName: `워크덱 ${deckLabel(item.deckAppId)} (체험 종료 후 일할)`,
-              amount: amounts.amount,
-            })
+            const outcome = await settleCharge(
+              provider,
+              {
+                billingKey: method.decryptedBillingKey,
+                customerKey: sub.customerKey!,
+                orderId,
+                orderName: `워크덱 ${deckLabel(item.deckAppId)} (체험 종료 후 일할)`,
+                amount: amounts.amount,
+              },
+              method.cardSummary
+            )
             if (outcome.kind === 'pending') {
               push('pending')
               continue
