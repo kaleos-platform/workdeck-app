@@ -1,5 +1,7 @@
 import { withCronRun } from '@/lib/cron/with-cron-run'
 import { runDeckDataPurge } from '@/lib/billing/data-purge'
+import { dailyWithdrawalHousekeeping } from '@/lib/account/withdrawal'
+import { sendSystemNotification } from '@/lib/slack/send-notification'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -12,12 +14,21 @@ export const maxDuration = 300
  */
 export const GET = withCronRun(
   '/api/cron/deck-data-purge',
-  async (request) =>
-    runDeckDataPurge({
-      dryRun: request.nextUrl.searchParams.get('dryRun') === '1',
+  async (request) => {
+    const dryRun = request.nextUrl.searchParams.get('dryRun') === '1'
+    const purge = await runDeckDataPurge({
+      dryRun,
       noticeEnabled: process.env.DATA_PURGE_NOTICE_ENABLED === '1',
       purgeEnabled: process.env.DATA_PURGE_ENABLED === '1',
-    }),
+    })
+    // 회원 탈퇴: 삭제 승인 대기 건수 운영 알림 + 3년 지난 보관 해시 파기(하루 1회)
+    const withdrawal = dryRun
+      ? null
+      : await dailyWithdrawalHousekeeping((text) =>
+          sendSystemNotification({ blocks: [{ type: 'section', text: { type: 'mrkdwn', text } }], text })
+        ).catch(() => null)
+    return { ...purge, withdrawal }
+  },
   'cron-secret',
   (detail) =>
     (detail.notice as { failed: number }).failed === 0 &&

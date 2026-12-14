@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { isUserWithdrawn } from '@/lib/account/withdrawn'
 import { ShieldCheck, KeyRound, LayoutGrid, AlertTriangle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
@@ -111,6 +112,8 @@ export default async function OAuthConsentPage({
   }
 
   const userId = claims.sub
+  // 탈퇴 신청 계정은 새 AI 앱 연결을 승인할 수 없다.
+  if (await isUserWithdrawn(userId)) redirect('/withdrawn')
 
   // 인증 상세 조회 — 에러 또는 이미 동의(redirect) 브랜치 처리
   const { data: authData, error } =

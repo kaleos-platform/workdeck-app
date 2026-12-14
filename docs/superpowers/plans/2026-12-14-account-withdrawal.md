@@ -99,6 +99,17 @@
 - 약관 탈퇴 조항: 「유료 이용 중이면 이용 기간 종료 후 처리」 추가.
 - FAQ 「탈퇴하고 싶어요」 확정.
 
+### 2단계 구현 메모 (2026-12-15)
+
+- 탈퇴를 막는 유료 구독은 **삭제될(혼자 쓰는) 공간**만 본다. 공동 소유 공간은 남으므로 막지 않는다(계획의 "소유한 모든 공간"에서 좁힘).
+- 탈퇴 즉시 차단: `User.withdrawalStatus`(getUser·MCP 주체·OAuth 동의 화면) + Supabase ban·`app_metadata.withdrawn`(Proxy). 전 기기 로그아웃은 신청 라우트가 본인 클라이언트로 `signOut({scope:'global'})`. ban 반영 실패는 `authBanSynced=false` → 5분 cron 재시도.
+- 자동 고객 메일 제외는 체험 안내·파기 안내 두 곳만(공용 발송 함수는 그대로). 미구독 데이터 파기는 **소유자 전원이 탈퇴 중**인 공간만 `owner_withdrawing` 으로 멈춘다(공동 소유 공간은 그대로 판정).
+- 운영 스위치: `ACCOUNT_WITHDRAWAL_ENABLED=1`(기본 꺼짐), `CUSTOMER_HMAC_KEY`(없으면 신청 실패 — 해시 없이 보관하지 않음). 매일 10:00 KST `deck-data-purge` cron 에 「삭제 승인 대기 N건」 알림·3년 지난 해시 파기를 붙였다.
+- 알려진 한계(후속): 유예 30일 동안 탈퇴자 공간의 공개 채용 공고·문의 폼은 그대로 열려 있다(접수된 개인정보는 삭제 승인 때 함께 삭제). 복구 시 `ban_duration:'none'` 이라 탈퇴 전부터 걸린 운영자 정지도 함께 풀린다 — 정지 계정은 탈퇴 대상이 되기 어렵지만 복구 전에 확인.
+
+- 코드 리뷰(opus, 2026-12-15) 반영: 체험 중 구독 예약도 탈퇴 차단(유예 중 체험 종료 → 탈퇴자 카드 청구 방지), 탈퇴 중 공동 소유자는 「남는 소유자」로 세지 않음 + 신청 시 소유 공간 전부 잠금(동시 신청), 삭제가 BLOCKED 되면 cron 경로에서도 PURGING→WITHDRAWN 되돌림, 혼자 쓰는 공간의 대기 초대 폐기, ban 반영 예외는 탈퇴를 되돌리지 않음, OAuth 승인 POST 탈퇴 검사, 복구 시 해시 계산을 ban 해제 앞으로, 로그인 화면 banned 안내, `/withdrawn?until` 범위 검사, 처리방침·약관 「운영자 확인 후 순차 삭제」.
+- 리뷰 보류(후속): 공동 소유 공간의 파기 안내 메일이 탈퇴 중 소유자에게도 감(LOW), 공동 소유 공간에서 탈퇴자 명의 에이전트 turn 생성 가능성 확인, ban 반영이 실패한 5분 창 안에 재로그인하면 /login 왕복 가능(관리 API 장애 때만), BLOCKED 작업 Slack 알림. `CUSTOMER_HMAC_KEY` 는 교체 금지(교체하면 3년치 해시 무효).
+
 ## 변경 파일(예상)
 - 1단계: `prisma/schema.prisma`(안 A: BillingCharge FK SetNull·스냅샷 열 / AccountDeletionJob) + 마이그레이션(RLS 잠금·부분 유니크 포함), `app/api/billing/toss/webhook/route.ts`(spaceId null 가드), `src/lib/account/delete-user.ts`(신규), `app/api/admin/users/[id]/route.ts`(호출로 축소), `app/api/cron/hiring-upload-cleanup/route.ts`(작업 원장 재시도), 만료 파기를 붙일 기존 일일 cron 1곳, 테스트.
 - 2단계: schema(User.withdrawalStatus·withdrawnAt·purgeApprovedBy/At, WithdrawnCustomer), `src/lib/account/withdrawal.ts`·`ban.ts`, `app/api/account/withdrawal/route.ts`, 어드민 복구·삭제 대기 API·화면, `entitlement.ts`, 인증 공통 경로, `/settings/account` UI, 처리방침·약관·FAQ, 테스트.

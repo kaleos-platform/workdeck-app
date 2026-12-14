@@ -1,4 +1,5 @@
 // deck 단위 entitlement — DB 래퍼. 순수 판정 로직은 entitlement-core.ts.
+import { withdrawnTrialDecks } from '@/lib/account/withdrawn'
 import { prisma } from '@/lib/prisma'
 import type { Prisma } from '@/generated/prisma/client'
 import {
@@ -166,7 +167,17 @@ export async function findTrialUsedElsewhere(
     },
     select: { deckAppId: true },
   })
-  return [...new Set(rows.map((r) => r.deckAppId))]
+  const used = new Set(rows.map((r) => r.deckAppId))
+  // 탈퇴 후 같은 이메일로 다시 가입한 소유자 — 보관된 이메일 해시로 이전 체험을 이어 센다(3년).
+  if (process.env.CUSTOMER_HMAC_KEY) {
+    const owners = await db.spaceMember.findMany({
+      where: { spaceId, role: 'OWNER' },
+      select: { user: { select: { email: true } } },
+    })
+    const rest = deckAppIds.filter((id) => !used.has(id))
+    for (const id of await withdrawnTrialDecks(owners.map((o) => o.user.email), rest, db)) used.add(id)
+  }
+  return [...used]
 }
 
 // 업무별 최초 활성화 시 7일. 비활성화·재추가·동시 요청도 기존 종료일을 덮어쓰지 않는다.

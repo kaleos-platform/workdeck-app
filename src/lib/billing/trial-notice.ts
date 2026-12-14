@@ -174,7 +174,8 @@ async function decide(spaceId: string, deckAppId: string, now: Date): Promise<De
       select: { createdAt: true },
     }),
     prisma.spaceMember.findMany({
-      where: { spaceId, role: 'OWNER' },
+      // 탈퇴 신청한 소유자에게는 체험 안내를 보내지 않는다
+      where: { spaceId, role: 'OWNER', user: { withdrawalStatus: null } },
       select: { userId: true, user: { select: { email: true } } },
     }),
   ])
