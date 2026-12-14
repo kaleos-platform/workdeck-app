@@ -2247,6 +2247,23 @@ export type EnumDeckDataPurgeStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumDeckDataPurgeStatusFilter<$PrismaModel>
 }
 
+export type EnumServiceNoticeLevelFilter<$PrismaModel = never> = {
+  equals?: $Enums.ServiceNoticeLevel | Prisma.EnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.ServiceNoticeLevel[] | Prisma.ListEnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ServiceNoticeLevel[] | Prisma.ListEnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumServiceNoticeLevelFilter<$PrismaModel> | $Enums.ServiceNoticeLevel
+}
+
+export type EnumServiceNoticeLevelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ServiceNoticeLevel | Prisma.EnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.ServiceNoticeLevel[] | Prisma.ListEnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ServiceNoticeLevel[] | Prisma.ListEnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumServiceNoticeLevelWithAggregatesFilter<$PrismaModel> | $Enums.ServiceNoticeLevel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumServiceNoticeLevelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumServiceNoticeLevelFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -4424,6 +4441,23 @@ export type NestedEnumDeckDataPurgeStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDeckDataPurgeStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDeckDataPurgeStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumServiceNoticeLevelFilter<$PrismaModel = never> = {
+  equals?: $Enums.ServiceNoticeLevel | Prisma.EnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.ServiceNoticeLevel[] | Prisma.ListEnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ServiceNoticeLevel[] | Prisma.ListEnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumServiceNoticeLevelFilter<$PrismaModel> | $Enums.ServiceNoticeLevel
+}
+
+export type NestedEnumServiceNoticeLevelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ServiceNoticeLevel | Prisma.EnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.ServiceNoticeLevel[] | Prisma.ListEnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ServiceNoticeLevel[] | Prisma.ListEnumServiceNoticeLevelFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumServiceNoticeLevelWithAggregatesFilter<$PrismaModel> | $Enums.ServiceNoticeLevel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumServiceNoticeLevelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumServiceNoticeLevelFilter<$PrismaModel>
 }
 
 

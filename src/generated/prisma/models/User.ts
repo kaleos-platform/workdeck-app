@@ -214,6 +214,8 @@ export type UserWhereInput = {
   signupSource?: Prisma.JsonNullableFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeListRelationFilter
+  serviceNoticesUpdated?: Prisma.ServiceNoticeListRelationFilter
   workspace?: Prisma.XOR<Prisma.WorkspaceNullableScalarRelationFilter, Prisma.WorkspaceWhereInput> | null
   spaceMemberships?: Prisma.SpaceMemberListRelationFilter
   openingMigrationJobs?: Prisma.OpeningMigrationJobListRelationFilter
@@ -233,6 +235,8 @@ export type UserOrderByWithRelationInput = {
   signupSource?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  serviceNoticesCreated?: Prisma.ServiceNoticeOrderByRelationAggregateInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeOrderByRelationAggregateInput
   workspace?: Prisma.WorkspaceOrderByWithRelationInput
   spaceMemberships?: Prisma.SpaceMemberOrderByRelationAggregateInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobOrderByRelationAggregateInput
@@ -255,6 +259,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   signupSource?: Prisma.JsonNullableFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeListRelationFilter
+  serviceNoticesUpdated?: Prisma.ServiceNoticeListRelationFilter
   workspace?: Prisma.XOR<Prisma.WorkspaceNullableScalarRelationFilter, Prisma.WorkspaceWhereInput> | null
   spaceMemberships?: Prisma.SpaceMemberListRelationFilter
   openingMigrationJobs?: Prisma.OpeningMigrationJobListRelationFilter
@@ -306,6 +312,8 @@ export type UserCreateInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
@@ -325,6 +333,8 @@ export type UserUncheckedCreateInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
@@ -344,6 +354,8 @@ export type UserUpdateInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
@@ -363,6 +375,8 @@ export type UserUncheckedUpdateInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
@@ -582,6 +596,38 @@ export type UserUpdateOneWithoutFeedbackRepliesSentNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFeedbackRepliesSentInput, Prisma.UserUpdateWithoutFeedbackRepliesSentInput>, Prisma.UserUncheckedUpdateWithoutFeedbackRepliesSentInput>
 }
 
+export type UserCreateNestedOneWithoutServiceNoticesCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutServiceNoticesCreatedInput, Prisma.UserUncheckedCreateWithoutServiceNoticesCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutServiceNoticesCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutServiceNoticesUpdatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutServiceNoticesUpdatedInput, Prisma.UserUncheckedCreateWithoutServiceNoticesUpdatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutServiceNoticesUpdatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutServiceNoticesCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutServiceNoticesCreatedInput, Prisma.UserUncheckedCreateWithoutServiceNoticesCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutServiceNoticesCreatedInput
+  upsert?: Prisma.UserUpsertWithoutServiceNoticesCreatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutServiceNoticesCreatedInput, Prisma.UserUpdateWithoutServiceNoticesCreatedInput>, Prisma.UserUncheckedUpdateWithoutServiceNoticesCreatedInput>
+}
+
+export type UserUpdateOneWithoutServiceNoticesUpdatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutServiceNoticesUpdatedInput, Prisma.UserUncheckedCreateWithoutServiceNoticesUpdatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutServiceNoticesUpdatedInput
+  upsert?: Prisma.UserUpsertWithoutServiceNoticesUpdatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutServiceNoticesUpdatedInput, Prisma.UserUpdateWithoutServiceNoticesUpdatedInput>, Prisma.UserUncheckedUpdateWithoutServiceNoticesUpdatedInput>
+}
+
 export type UserCreateWithoutWorkspaceInput = {
   id: string
   email: string
@@ -593,6 +639,8 @@ export type UserCreateWithoutWorkspaceInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeCreateNestedManyWithoutUpdatedByInput
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
@@ -611,6 +659,8 @@ export type UserUncheckedCreateWithoutWorkspaceInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutUpdatedByInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
@@ -645,6 +695,8 @@ export type UserUpdateWithoutWorkspaceInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUpdateManyWithoutUpdatedByNestedInput
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
@@ -663,6 +715,8 @@ export type UserUncheckedUpdateWithoutWorkspaceInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutUpdatedByNestedInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -681,6 +735,8 @@ export type UserCreateWithoutSpaceMembershipsInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
@@ -699,6 +755,8 @@ export type UserUncheckedCreateWithoutSpaceMembershipsInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
@@ -733,6 +791,8 @@ export type UserUpdateWithoutSpaceMembershipsInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
@@ -751,6 +811,8 @@ export type UserUncheckedUpdateWithoutSpaceMembershipsInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -769,6 +831,8 @@ export type UserCreateWithoutReorderPlansInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
@@ -787,6 +851,8 @@ export type UserUncheckedCreateWithoutReorderPlansInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
@@ -821,6 +887,8 @@ export type UserUpdateWithoutReorderPlansInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
@@ -839,6 +907,8 @@ export type UserUncheckedUpdateWithoutReorderPlansInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
@@ -857,6 +927,8 @@ export type UserCreateWithoutOpeningMigrationJobsInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
@@ -875,6 +947,8 @@ export type UserUncheckedCreateWithoutOpeningMigrationJobsInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
@@ -909,6 +983,8 @@ export type UserUpdateWithoutOpeningMigrationJobsInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
@@ -927,6 +1003,8 @@ export type UserUncheckedUpdateWithoutOpeningMigrationJobsInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -945,6 +1023,8 @@ export type UserCreateWithoutFeedbacksInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
@@ -963,6 +1043,8 @@ export type UserUncheckedCreateWithoutFeedbacksInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
@@ -997,6 +1079,8 @@ export type UserUpdateWithoutFeedbacksInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
@@ -1015,6 +1099,8 @@ export type UserUncheckedUpdateWithoutFeedbacksInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
@@ -1033,6 +1119,8 @@ export type UserCreateWithoutFeedbackRepliesSentInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
@@ -1051,6 +1139,8 @@ export type UserUncheckedCreateWithoutFeedbackRepliesSentInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutCreatedByInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutUpdatedByInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
@@ -1085,6 +1175,8 @@ export type UserUpdateWithoutFeedbackRepliesSentInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
@@ -1103,11 +1195,205 @@ export type UserUncheckedUpdateWithoutFeedbackRepliesSentInput = {
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutCreatedByNestedInput
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutUpdatedByNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
   feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutServiceNoticesCreatedInput = {
+  id: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  mfaRequired?: boolean
+  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  serviceNoticesUpdated?: Prisma.ServiceNoticeCreateNestedManyWithoutUpdatedByInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
+  spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
+  openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
+  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutUserInput
+  feedbackRepliesSent?: Prisma.UserFeedbackReplyCreateNestedManyWithoutSenderInput
+}
+
+export type UserUncheckedCreateWithoutServiceNoticesCreatedInput = {
+  id: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  mfaRequired?: boolean
+  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutUpdatedByInput
+  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
+  spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
+  openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedCreateNestedManyWithoutSenderInput
+}
+
+export type UserCreateOrConnectWithoutServiceNoticesCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutServiceNoticesCreatedInput, Prisma.UserUncheckedCreateWithoutServiceNoticesCreatedInput>
+}
+
+export type UserCreateWithoutServiceNoticesUpdatedInput = {
+  id: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  mfaRequired?: boolean
+  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeCreateNestedManyWithoutCreatedByInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
+  spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
+  openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
+  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
+  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutUserInput
+  feedbackRepliesSent?: Prisma.UserFeedbackReplyCreateNestedManyWithoutSenderInput
+}
+
+export type UserUncheckedCreateWithoutServiceNoticesUpdatedInput = {
+  id: string
+  email: string
+  name?: string | null
+  avatarUrl?: string | null
+  platformRole?: $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  mfaRequired?: boolean
+  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutCreatedByInput
+  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
+  spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
+  openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
+  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutUserInput
+  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedCreateNestedManyWithoutSenderInput
+}
+
+export type UserCreateOrConnectWithoutServiceNoticesUpdatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutServiceNoticesUpdatedInput, Prisma.UserUncheckedCreateWithoutServiceNoticesUpdatedInput>
+}
+
+export type UserUpsertWithoutServiceNoticesCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutServiceNoticesCreatedInput, Prisma.UserUncheckedUpdateWithoutServiceNoticesCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutServiceNoticesCreatedInput, Prisma.UserUncheckedCreateWithoutServiceNoticesCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutServiceNoticesCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutServiceNoticesCreatedInput, Prisma.UserUncheckedUpdateWithoutServiceNoticesCreatedInput>
+}
+
+export type UserUpdateWithoutServiceNoticesCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUpdateManyWithoutUpdatedByNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
+  spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
+  openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
+  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutUserNestedInput
+  feedbackRepliesSent?: Prisma.UserFeedbackReplyUpdateManyWithoutSenderNestedInput
+}
+
+export type UserUncheckedUpdateWithoutServiceNoticesCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutUpdatedByNestedInput
+  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
+  spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
+  openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedUpdateManyWithoutSenderNestedInput
+}
+
+export type UserUpsertWithoutServiceNoticesUpdatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutServiceNoticesUpdatedInput, Prisma.UserUncheckedUpdateWithoutServiceNoticesUpdatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutServiceNoticesUpdatedInput, Prisma.UserUncheckedCreateWithoutServiceNoticesUpdatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutServiceNoticesUpdatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutServiceNoticesUpdatedInput, Prisma.UserUncheckedUpdateWithoutServiceNoticesUpdatedInput>
+}
+
+export type UserUpdateWithoutServiceNoticesUpdatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUpdateManyWithoutCreatedByNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
+  spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
+  openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
+  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
+  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutUserNestedInput
+  feedbackRepliesSent?: Prisma.UserFeedbackReplyUpdateManyWithoutSenderNestedInput
+}
+
+export type UserUncheckedUpdateWithoutServiceNoticesUpdatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
+  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutCreatedByNestedInput
+  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
+  spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
+  openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
+  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 
@@ -1116,6 +1402,8 @@ export type UserUncheckedUpdateWithoutFeedbackRepliesSentInput = {
  */
 
 export type UserCountOutputType = {
+  serviceNoticesCreated: number
+  serviceNoticesUpdated: number
   spaceMemberships: number
   openingMigrationJobs: number
   reorderPlans: number
@@ -1124,6 +1412,8 @@ export type UserCountOutputType = {
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  serviceNoticesCreated?: boolean | UserCountOutputTypeCountServiceNoticesCreatedArgs
+  serviceNoticesUpdated?: boolean | UserCountOutputTypeCountServiceNoticesUpdatedArgs
   spaceMemberships?: boolean | UserCountOutputTypeCountSpaceMembershipsArgs
   openingMigrationJobs?: boolean | UserCountOutputTypeCountOpeningMigrationJobsArgs
   reorderPlans?: boolean | UserCountOutputTypeCountReorderPlansArgs
@@ -1139,6 +1429,20 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the UserCountOutputType
    */
   select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountServiceNoticesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ServiceNoticeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountServiceNoticesUpdatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ServiceNoticeWhereInput
 }
 
 /**
@@ -1188,6 +1492,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   signupSource?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  serviceNoticesCreated?: boolean | Prisma.User$serviceNoticesCreatedArgs<ExtArgs>
+  serviceNoticesUpdated?: boolean | Prisma.User$serviceNoticesUpdatedArgs<ExtArgs>
   workspace?: boolean | Prisma.User$workspaceArgs<ExtArgs>
   spaceMemberships?: boolean | Prisma.User$spaceMembershipsArgs<ExtArgs>
   openingMigrationJobs?: boolean | Prisma.User$openingMigrationJobsArgs<ExtArgs>
@@ -1238,6 +1544,8 @@ export type UserSelectScalar = {
 
 export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "avatarUrl" | "platformRole" | "adminPermissions" | "mfaRequired" | "signupSource" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  serviceNoticesCreated?: boolean | Prisma.User$serviceNoticesCreatedArgs<ExtArgs>
+  serviceNoticesUpdated?: boolean | Prisma.User$serviceNoticesUpdatedArgs<ExtArgs>
   workspace?: boolean | Prisma.User$workspaceArgs<ExtArgs>
   spaceMemberships?: boolean | Prisma.User$spaceMembershipsArgs<ExtArgs>
   openingMigrationJobs?: boolean | Prisma.User$openingMigrationJobsArgs<ExtArgs>
@@ -1252,6 +1560,8 @@ export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
+    serviceNoticesCreated: Prisma.$ServiceNoticePayload<ExtArgs>[]
+    serviceNoticesUpdated: Prisma.$ServiceNoticePayload<ExtArgs>[]
     workspace: Prisma.$WorkspacePayload<ExtArgs> | null
     spaceMemberships: Prisma.$SpaceMemberPayload<ExtArgs>[]
     openingMigrationJobs: Prisma.$OpeningMigrationJobPayload<ExtArgs>[]
@@ -1664,6 +1974,8 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  serviceNoticesCreated<T extends Prisma.User$serviceNoticesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$serviceNoticesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServiceNoticePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  serviceNoticesUpdated<T extends Prisma.User$serviceNoticesUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$serviceNoticesUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServiceNoticePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workspace<T extends Prisma.User$workspaceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$workspaceArgs<ExtArgs>>): Prisma.Prisma__WorkspaceClient<runtime.Types.Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   spaceMemberships<T extends Prisma.User$spaceMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$spaceMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SpaceMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   openingMigrationJobs<T extends Prisma.User$openingMigrationJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$openingMigrationJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OpeningMigrationJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2094,6 +2406,54 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Users to delete.
    */
   limit?: number
+}
+
+/**
+ * User.serviceNoticesCreated
+ */
+export type User$serviceNoticesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ServiceNotice
+   */
+  select?: Prisma.ServiceNoticeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ServiceNotice
+   */
+  omit?: Prisma.ServiceNoticeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ServiceNoticeInclude<ExtArgs> | null
+  where?: Prisma.ServiceNoticeWhereInput
+  orderBy?: Prisma.ServiceNoticeOrderByWithRelationInput | Prisma.ServiceNoticeOrderByWithRelationInput[]
+  cursor?: Prisma.ServiceNoticeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ServiceNoticeScalarFieldEnum | Prisma.ServiceNoticeScalarFieldEnum[]
+}
+
+/**
+ * User.serviceNoticesUpdated
+ */
+export type User$serviceNoticesUpdatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ServiceNotice
+   */
+  select?: Prisma.ServiceNoticeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ServiceNotice
+   */
+  omit?: Prisma.ServiceNoticeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ServiceNoticeInclude<ExtArgs> | null
+  where?: Prisma.ServiceNoticeWhereInput
+  orderBy?: Prisma.ServiceNoticeOrderByWithRelationInput | Prisma.ServiceNoticeOrderByWithRelationInput[]
+  cursor?: Prisma.ServiceNoticeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ServiceNoticeScalarFieldEnum | Prisma.ServiceNoticeScalarFieldEnum[]
 }
 
 /**
