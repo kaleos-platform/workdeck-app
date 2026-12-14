@@ -454,10 +454,6 @@ export type KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput = {
   deleteMany?: Prisma.KeywordStatusScalarWhereInput | Prisma.KeywordStatusScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type KeywordStatusCreateWithoutWorkspaceInput = {
   id?: string
   campaignId: string

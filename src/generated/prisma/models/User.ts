@@ -30,6 +30,10 @@ export type UserMinAggregateOutputType = {
   name: string | null
   avatarUrl: string | null
   platformRole: $Enums.PlatformRole | null
+  withdrawalStatus: $Enums.WithdrawalStatus | null
+  withdrawnAt: Date | null
+  withdrawalReason: string | null
+  authBanSynced: boolean | null
   mfaRequired: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -41,6 +45,10 @@ export type UserMaxAggregateOutputType = {
   name: string | null
   avatarUrl: string | null
   platformRole: $Enums.PlatformRole | null
+  withdrawalStatus: $Enums.WithdrawalStatus | null
+  withdrawnAt: Date | null
+  withdrawalReason: string | null
+  authBanSynced: boolean | null
   mfaRequired: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -53,6 +61,10 @@ export type UserCountAggregateOutputType = {
   avatarUrl: number
   platformRole: number
   adminPermissions: number
+  withdrawalStatus: number
+  withdrawnAt: number
+  withdrawalReason: number
+  authBanSynced: number
   mfaRequired: number
   signupSource: number
   createdAt: number
@@ -67,6 +79,10 @@ export type UserMinAggregateInputType = {
   name?: true
   avatarUrl?: true
   platformRole?: true
+  withdrawalStatus?: true
+  withdrawnAt?: true
+  withdrawalReason?: true
+  authBanSynced?: true
   mfaRequired?: true
   createdAt?: true
   updatedAt?: true
@@ -78,6 +94,10 @@ export type UserMaxAggregateInputType = {
   name?: true
   avatarUrl?: true
   platformRole?: true
+  withdrawalStatus?: true
+  withdrawnAt?: true
+  withdrawalReason?: true
+  authBanSynced?: true
   mfaRequired?: true
   createdAt?: true
   updatedAt?: true
@@ -90,6 +110,10 @@ export type UserCountAggregateInputType = {
   avatarUrl?: true
   platformRole?: true
   adminPermissions?: true
+  withdrawalStatus?: true
+  withdrawnAt?: true
+  withdrawalReason?: true
+  authBanSynced?: true
   mfaRequired?: true
   signupSource?: true
   createdAt?: true
@@ -176,6 +200,10 @@ export type UserGroupByOutputType = {
   avatarUrl: string | null
   platformRole: $Enums.PlatformRole | null
   adminPermissions: $Enums.AdminPermission[]
+  withdrawalStatus: $Enums.WithdrawalStatus | null
+  withdrawnAt: Date | null
+  withdrawalReason: string | null
+  authBanSynced: boolean
   mfaRequired: boolean
   signupSource: runtime.JsonValue | null
   createdAt: Date
@@ -210,6 +238,10 @@ export type UserWhereInput = {
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   platformRole?: Prisma.EnumPlatformRoleNullableFilter<"User"> | $Enums.PlatformRole | null
   adminPermissions?: Prisma.EnumAdminPermissionNullableListFilter<"User">
+  withdrawalStatus?: Prisma.EnumWithdrawalStatusNullableFilter<"User"> | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  withdrawalReason?: Prisma.StringNullableFilter<"User"> | string | null
+  authBanSynced?: Prisma.BoolFilter<"User"> | boolean
   mfaRequired?: Prisma.BoolFilter<"User"> | boolean
   signupSource?: Prisma.JsonNullableFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -231,6 +263,10 @@ export type UserOrderByWithRelationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   platformRole?: Prisma.SortOrderInput | Prisma.SortOrder
   adminPermissions?: Prisma.SortOrder
+  withdrawalStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  withdrawnAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  withdrawalReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  authBanSynced?: Prisma.SortOrder
   mfaRequired?: Prisma.SortOrder
   signupSource?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -255,6 +291,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
   platformRole?: Prisma.EnumPlatformRoleNullableFilter<"User"> | $Enums.PlatformRole | null
   adminPermissions?: Prisma.EnumAdminPermissionNullableListFilter<"User">
+  withdrawalStatus?: Prisma.EnumWithdrawalStatusNullableFilter<"User"> | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  withdrawalReason?: Prisma.StringNullableFilter<"User"> | string | null
+  authBanSynced?: Prisma.BoolFilter<"User"> | boolean
   mfaRequired?: Prisma.BoolFilter<"User"> | boolean
   signupSource?: Prisma.JsonNullableFilter<"User">
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -276,6 +316,10 @@ export type UserOrderByWithAggregationInput = {
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   platformRole?: Prisma.SortOrderInput | Prisma.SortOrder
   adminPermissions?: Prisma.SortOrder
+  withdrawalStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  withdrawnAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  withdrawalReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  authBanSynced?: Prisma.SortOrder
   mfaRequired?: Prisma.SortOrder
   signupSource?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -295,6 +339,10 @@ export type UserScalarWhereWithAggregatesInput = {
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   platformRole?: Prisma.EnumPlatformRoleNullableWithAggregatesFilter<"User"> | $Enums.PlatformRole | null
   adminPermissions?: Prisma.EnumAdminPermissionNullableListFilter<"User">
+  withdrawalStatus?: Prisma.EnumWithdrawalStatusNullableWithAggregatesFilter<"User"> | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  withdrawalReason?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  authBanSynced?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   mfaRequired?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   signupSource?: Prisma.JsonNullableWithAggregatesFilter<"User">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -308,6 +356,10 @@ export type UserCreateInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -329,6 +381,10 @@ export type UserUncheckedCreateInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -350,6 +406,10 @@ export type UserUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -371,6 +431,10 @@ export type UserUncheckedUpdateInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -392,6 +456,10 @@ export type UserCreateManyInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -405,6 +473,10 @@ export type UserUpdateManyMutationInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -418,6 +490,10 @@ export type UserUncheckedUpdateManyInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -439,6 +515,10 @@ export type UserCountOrderByAggregateInput = {
   avatarUrl?: Prisma.SortOrder
   platformRole?: Prisma.SortOrder
   adminPermissions?: Prisma.SortOrder
+  withdrawalStatus?: Prisma.SortOrder
+  withdrawnAt?: Prisma.SortOrder
+  withdrawalReason?: Prisma.SortOrder
+  authBanSynced?: Prisma.SortOrder
   mfaRequired?: Prisma.SortOrder
   signupSource?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -451,6 +531,10 @@ export type UserMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   platformRole?: Prisma.SortOrder
+  withdrawalStatus?: Prisma.SortOrder
+  withdrawnAt?: Prisma.SortOrder
+  withdrawalReason?: Prisma.SortOrder
+  authBanSynced?: Prisma.SortOrder
   mfaRequired?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -462,6 +546,10 @@ export type UserMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
   platformRole?: Prisma.SortOrder
+  withdrawalStatus?: Prisma.SortOrder
+  withdrawnAt?: Prisma.SortOrder
+  withdrawalReason?: Prisma.SortOrder
+  authBanSynced?: Prisma.SortOrder
   mfaRequired?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -496,6 +584,14 @@ export type NullableEnumPlatformRoleFieldUpdateOperationsInput = {
 export type UserUpdateadminPermissionsInput = {
   set?: $Enums.AdminPermission[]
   push?: $Enums.AdminPermission | $Enums.AdminPermission[]
+}
+
+export type NullableEnumWithdrawalStatusFieldUpdateOperationsInput = {
+  set?: $Enums.WithdrawalStatus | null
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type BoolFieldUpdateOperationsInput = {
@@ -635,6 +731,10 @@ export type UserCreateWithoutWorkspaceInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -655,6 +755,10 @@ export type UserUncheckedCreateWithoutWorkspaceInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -691,6 +795,10 @@ export type UserUpdateWithoutWorkspaceInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -711,6 +819,10 @@ export type UserUncheckedUpdateWithoutWorkspaceInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -731,6 +843,10 @@ export type UserCreateWithoutSpaceMembershipsInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -751,6 +867,10 @@ export type UserUncheckedCreateWithoutSpaceMembershipsInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -787,6 +907,10 @@ export type UserUpdateWithoutSpaceMembershipsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -807,6 +931,10 @@ export type UserUncheckedUpdateWithoutSpaceMembershipsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -827,6 +955,10 @@ export type UserCreateWithoutReorderPlansInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -847,6 +979,10 @@ export type UserUncheckedCreateWithoutReorderPlansInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -883,6 +1019,10 @@ export type UserUpdateWithoutReorderPlansInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -903,6 +1043,10 @@ export type UserUncheckedUpdateWithoutReorderPlansInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -923,6 +1067,10 @@ export type UserCreateWithoutOpeningMigrationJobsInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -943,6 +1091,10 @@ export type UserUncheckedCreateWithoutOpeningMigrationJobsInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -979,6 +1131,10 @@ export type UserUpdateWithoutOpeningMigrationJobsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -999,6 +1155,10 @@ export type UserUncheckedUpdateWithoutOpeningMigrationJobsInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1019,6 +1179,10 @@ export type UserCreateWithoutFeedbacksInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1039,6 +1203,10 @@ export type UserUncheckedCreateWithoutFeedbacksInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1075,6 +1243,10 @@ export type UserUpdateWithoutFeedbacksInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1095,6 +1267,10 @@ export type UserUncheckedUpdateWithoutFeedbacksInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1115,6 +1291,10 @@ export type UserCreateWithoutFeedbackRepliesSentInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1135,6 +1315,10 @@ export type UserUncheckedCreateWithoutFeedbackRepliesSentInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1171,6 +1355,10 @@ export type UserUpdateWithoutFeedbackRepliesSentInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1191,6 +1379,10 @@ export type UserUncheckedUpdateWithoutFeedbackRepliesSentInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1211,6 +1403,10 @@ export type UserCreateWithoutServiceNoticesCreatedInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1231,6 +1427,10 @@ export type UserUncheckedCreateWithoutServiceNoticesCreatedInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1256,6 +1456,10 @@ export type UserCreateWithoutServiceNoticesUpdatedInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1276,6 +1480,10 @@ export type UserUncheckedCreateWithoutServiceNoticesUpdatedInput = {
   avatarUrl?: string | null
   platformRole?: $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: $Enums.WithdrawalStatus | null
+  withdrawnAt?: Date | string | null
+  withdrawalReason?: string | null
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -1312,6 +1520,10 @@ export type UserUpdateWithoutServiceNoticesCreatedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1332,6 +1544,10 @@ export type UserUncheckedUpdateWithoutServiceNoticesCreatedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1363,6 +1579,10 @@ export type UserUpdateWithoutServiceNoticesUpdatedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1383,6 +1603,10 @@ export type UserUncheckedUpdateWithoutServiceNoticesUpdatedInput = {
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
   adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
+  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
   mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1488,6 +1712,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   avatarUrl?: boolean
   platformRole?: boolean
   adminPermissions?: boolean
+  withdrawalStatus?: boolean
+  withdrawnAt?: boolean
+  withdrawalReason?: boolean
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: boolean
   createdAt?: boolean
@@ -1510,6 +1738,10 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   avatarUrl?: boolean
   platformRole?: boolean
   adminPermissions?: boolean
+  withdrawalStatus?: boolean
+  withdrawnAt?: boolean
+  withdrawalReason?: boolean
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: boolean
   createdAt?: boolean
@@ -1523,6 +1755,10 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   avatarUrl?: boolean
   platformRole?: boolean
   adminPermissions?: boolean
+  withdrawalStatus?: boolean
+  withdrawnAt?: boolean
+  withdrawalReason?: boolean
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: boolean
   createdAt?: boolean
@@ -1536,13 +1772,17 @@ export type UserSelectScalar = {
   avatarUrl?: boolean
   platformRole?: boolean
   adminPermissions?: boolean
+  withdrawalStatus?: boolean
+  withdrawnAt?: boolean
+  withdrawalReason?: boolean
+  authBanSynced?: boolean
   mfaRequired?: boolean
   signupSource?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "avatarUrl" | "platformRole" | "adminPermissions" | "mfaRequired" | "signupSource" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "avatarUrl" | "platformRole" | "adminPermissions" | "withdrawalStatus" | "withdrawnAt" | "withdrawalReason" | "authBanSynced" | "mfaRequired" | "signupSource" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   serviceNoticesCreated?: boolean | Prisma.User$serviceNoticesCreatedArgs<ExtArgs>
   serviceNoticesUpdated?: boolean | Prisma.User$serviceNoticesUpdatedArgs<ExtArgs>
@@ -1576,6 +1816,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     avatarUrl: string | null
     platformRole: $Enums.PlatformRole | null
     adminPermissions: $Enums.AdminPermission[]
+    withdrawalStatus: $Enums.WithdrawalStatus | null
+    withdrawnAt: Date | null
+    withdrawalReason: string | null
+    authBanSynced: boolean
     mfaRequired: boolean
     signupSource: runtime.JsonValue | null
     createdAt: Date
@@ -2017,6 +2261,10 @@ export interface UserFieldRefs {
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
   readonly platformRole: Prisma.FieldRef<"User", 'PlatformRole'>
   readonly adminPermissions: Prisma.FieldRef<"User", 'AdminPermission[]'>
+  readonly withdrawalStatus: Prisma.FieldRef<"User", 'WithdrawalStatus'>
+  readonly withdrawnAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly withdrawalReason: Prisma.FieldRef<"User", 'String'>
+  readonly authBanSynced: Prisma.FieldRef<"User", 'Boolean'>
   readonly mfaRequired: Prisma.FieldRef<"User", 'Boolean'>
   readonly signupSource: Prisma.FieldRef<"User", 'Json'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>

@@ -50,7 +50,7 @@ export async function updateSession(request: NextRequest) {
   if (pathname === '/d/coupang-ads' || /^\/d\/coupang-ads\/campaigns\/[^/]+$/.test(pathname)) {
     // 이 두 화면은 서버의 getUser·권한 검사를 유지한다. Proxy에서는 서명·만료 검증과 갱신만 한다.
     const { data, error } = await supabase.auth.getClaims()
-    return result(!error && Boolean(data?.claims?.sub))
+    return result(!error && Boolean(data?.claims?.sub) && !data?.claims?.app_metadata?.withdrawn)
   }
 
   // 나머지 경로는 기존 서버 사용자 조회를 유지한다.
@@ -59,5 +59,7 @@ export async function updateSession(request: NextRequest) {
     error,
   } = await supabase.auth.getUser()
 
-  return result(!error && Boolean(user))
+  // 탈퇴 신청 계정(app_metadata.withdrawn — src/lib/account/withdrawal.ts syncAuthBan)은 미인증 —
+  // 세션이 남아 있어도 /login ↔ 앱 화면 왕복 리다이렉트가 생기지 않게 한다.
+  return result(!error && Boolean(user) && !user?.app_metadata?.withdrawn)
 }

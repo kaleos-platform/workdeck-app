@@ -54,8 +54,12 @@ export async function resolveUserPrincipal(
   clientId: string,
   requestedSpaceId: string | null
 ): Promise<Resolution> {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } })
-  if (!user) return null
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, withdrawalStatus: true },
+  })
+  // 탈퇴 신청 계정의 OAuth 토큰은 거부한다(세션 폐기 전 남은 토큰 포함).
+  if (!user || user.withdrawalStatus) return null
 
   const bound = await prisma.spaceAgent.findUnique({
     where: { oauthClientId: clientId },

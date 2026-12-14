@@ -40,7 +40,7 @@ export type DeletableResult = { ok: true; soloSpaces: SpaceRef[] } | ({ ok: fals
 export async function checkUserDeletable(
   userId: string,
   db: Db = prisma,
-  opts: { billing?: boolean } = {}
+  opts: { billing?: boolean; reservations?: boolean } = {}
 ): Promise<DeletableResult> {
   const user = await db.user.findUnique({ where: { id: userId }, select: { platformRole: true } })
   if (!user) return { ok: false, reason: 'NOT_FOUND' }
@@ -59,7 +59,13 @@ export async function checkUserDeletable(
   for (const m of memberships) {
     if (m.role !== 'OWNER' || m.space._count.members < 2) continue
     const otherOwners = await db.spaceMember.count({
-      where: { spaceId: m.space.id, role: 'OWNER', userId: { not: userId } },
+      // 탈퇴 신청 중인 공동 소유자는 남는 소유자가 아니다(삭제 예정·로그인 불가).
+      where: {
+        spaceId: m.space.id,
+        role: 'OWNER',
+        userId: { not: userId },
+        user: { withdrawalStatus: null },
+      },
     })
     if (otherOwners === 0) blockingSpaces.push({ id: m.space.id, name: m.space.name })
   }
@@ -96,14 +102,18 @@ export async function checkUserDeletable(
         where: { spaceId: space.id, status: 'PENDING' },
         select: { id: true },
       })
-      // 체험 중 구독 예약(awaitingTrialEnd, 결제 전)은 유료가 아니다 — subscription-admin 과 같은 기준
+      // 체험 중 구독 예약(awaitingTrialEnd, 결제 전)은 즉시 삭제엔 유료가 아니다 — subscription-admin 과 같은 기준.
+      // 탈퇴(reservations)는 공간이 30일 남아 체험 종료 때 청구되므로 예약도 막는다.
       const paidSub = await db.spaceSubscription.findFirst({
         where: {
           spaceId: space.id,
           exemptFlag: false,
           status: { in: ['ACTIVE', 'PAST_DUE'] },
           items: {
-            some: { status: { in: ['ACTIVE', 'CANCEL_AT_PERIOD_END'] }, awaitingTrialEnd: false },
+            some: {
+              status: { in: ['ACTIVE', 'CANCEL_AT_PERIOD_END'] },
+              ...(opts.reservations ? {} : { awaitingTrialEnd: false }),
+            },
           },
         },
         select: { id: true },
@@ -123,9 +133,10 @@ const LEASE_MS = 5 * 60 * 1000
 export function createDeletionJob(
   userId: string,
   actorUserId: string,
-  reason: 'ADMIN_DELETE' | 'WITHDRAWAL'
+  reason: 'ADMIN_DELETE' | 'WITHDRAWAL',
+  db: Db = prisma
 ) {
-  return prisma.accountDeletionJob.create({
+  return db.accountDeletionJob.create({
     data: { userId, actorUserId, reason },
     select: { id: true },
   })
@@ -204,6 +215,14 @@ export async function executeUserDeletion(jobId: string): Promise<ExecuteResult>
         blockDetail: block as unknown as Prisma.InputJsonValue,
         leaseUntil: null,
       }).catch(() => undefined)
+      // 탈퇴 삭제가 막히면(승인 요청이든 cron 재시도든) 유예 상태로 되돌려 운영자가 사유를 보고 다시 처리한다.
+      if (job.reason === 'WITHDRAWAL')
+        await prisma.user
+          .updateMany({
+            where: { id: job.userId, withdrawalStatus: 'PURGING' },
+            data: { withdrawalStatus: 'WITHDRAWN' },
+          })
+          .catch(() => undefined)
       return { status: 'BLOCKED', block }
     }
   }

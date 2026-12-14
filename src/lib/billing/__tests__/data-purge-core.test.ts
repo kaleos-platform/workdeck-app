@@ -93,6 +93,15 @@ describe('judge', () => {
       'eligible'
     )
   })
+  test('owner_withdrawing: 소유자 전원이 탈퇴 중이면 다른 조건이 충족돼도 대상이 아니다', () => {
+    expect(reason(base({ ownerWithdrawing: true }))).toBe('owner_withdrawing')
+    expect(reason(base({ ownerWithdrawing: false }))).toBe('eligible')
+  })
+  test('owner_withdrawing: 승인된 원장 실행 단계에서도 막는다', () => {
+    expect(
+      reason(base({ ownerWithdrawing: true, approval: { status: 'APPROVED', trialEndsAt } }))
+    ).toBe('owner_withdrawing')
+  })
   test('실행 단계: 승인 상태·스냅샷', () => {
     expect(reason(base({ approval: { status: 'PENDING_APPROVAL', trialEndsAt } }))).toBe(
       'not_approved'
@@ -121,6 +130,12 @@ describe('안내 시점 3종(plan §3)', () => {
     })
     expect(judgeNotice(noticeInput(new Date(eligibleAt.getTime() - day(7))))).toEqual({
       noticeDue: true,
+    })
+  })
+  test('소유자가 탈퇴 중이면 안내도 보내지 않는다', () => {
+    expect(judgeNotice({ ...noticeInput(eligibleAt), ownerWithdrawing: true })).toEqual({
+      noticeDue: false,
+      reason: 'owner_withdrawing',
     })
   })
   test('안내도 구조 조건을 따른다', () => {

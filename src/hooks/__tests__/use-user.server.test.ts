@@ -25,6 +25,7 @@ test('사용자와 멤버십은 렌더링 안에서 공유하고 다음 요청�
         membershipCalls++
         return { space: { id: where.userId, name: where.userId }, role: 'OWNER' }
       } } } }
+      if (id === '@/lib/account/withdrawn') return { isUserWithdrawn: async () => false }
       if (id === '@/lib/coupang-ads/server-timing') return { measureCoupangAds: (_name, fn) => fn() }
       if (id === 'next/server') return { NextResponse: { json: (_body, init) => ({ status: init.status }) } }
       if (id === 'next/headers') return { headers: async () => new Headers() }
