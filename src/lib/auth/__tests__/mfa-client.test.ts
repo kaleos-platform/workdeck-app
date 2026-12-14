@@ -51,6 +51,15 @@ describe('fetchWithMfa', () => {
     expect(stepUp).not.toHaveBeenCalled()
   })
 
+  test('403 본문의 maxAgeSec 를 단계 인증에 넘긴다(30일 안 aal2 여도 다시 묻게)', async () => {
+    const stepUp = jest.fn(async () => 'verified' as const)
+    fetchMock
+      .mockResolvedValueOnce(Response.json({ code: 'MFA_REQUIRED', maxAgeSec: 900 }, { status: 403 }))
+      .mockResolvedValueOnce(okRes(2))
+    await fetchWithMfa('/api/x', init, { stepUp })
+    expect(stepUp).toHaveBeenCalledWith(900)
+  })
+
   test('verified → 같은 인자로 정확히 2회 요청하고 두 번째 응답 반환', async () => {
     fetchMock.mockResolvedValueOnce(mfaRes()).mockResolvedValueOnce(okRes(2))
     const res = await fetchWithMfa('/api/x', init, { stepUp: async () => 'verified' })

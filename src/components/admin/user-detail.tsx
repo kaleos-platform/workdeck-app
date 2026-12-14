@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { toast } from 'sonner'
 import { Checkbox } from '@/components/ui/checkbox'
 import { fetchWithMfa } from '@/lib/auth/mfa-client'
 import { buildAppUrl } from '@/lib/domain'
@@ -92,6 +94,11 @@ export function UserDetail({ userId }: { userId: string }) {
   )
   const [blockingSpaces, setBlockingSpaces] = useState<{ id: string; name: string }[]>([])
 
+  const [resetOpen, setResetOpen] = useState(false)
+  const [resetPending, setResetPending] = useState(false)
+  const [resetReason, setResetReason] = useState('')
+  const [resetEvidence, setResetEvidence] = useState('')
+
   const load = useCallback(async () => {
     setLoading(true)
     const res = await fetch(`/api/admin/users/${userId}`)
@@ -121,6 +128,34 @@ export function UserDetail({ userId }: { userId: string }) {
       if (res.ok) await load()
     } finally {
       setBanPending(false)
+    }
+  }
+
+  async function resetMfa() {
+    setResetPending(true)
+    try {
+      const res = await fetchWithMfa(`/api/admin/users/${userId}/mfa-reset`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: resetReason, evidence: resetEvidence }),
+      })
+      const data = await res.json().catch(() => null)
+      const mailNote = data?.notified === false && data?.deleted > 0 ? ' (안내 메일 발송 실패)' : ''
+      if (res.ok) {
+        toast.success(`인증 앱 ${data?.deleted ?? 0}개를 초기화했습니다${mailNote}`)
+      } else if (data?.failed > 0) {
+        toast.error(`일부만 초기화됨: 성공 ${data.deleted}개, 실패 ${data.failed}개${mailNote}`)
+      } else {
+        toast.error(data?.message ?? '인증 앱 초기화에 실패했습니다')
+      }
+      if (res.ok || data?.failed > 0) {
+        setResetOpen(false)
+        setResetReason('')
+        setResetEvidence('')
+        await load()
+      }
+    } finally {
+      setResetPending(false)
     }
   }
 
@@ -330,6 +365,16 @@ export function UserDetail({ userId }: { userId: string }) {
                 {user.totpEnrolled === null ? '—' : user.totpEnrolled ? '인증 앱 등록' : '미등록'}
               </span>
             </div>
+            {user.totpEnrolled === true && !user.isOperator && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2 max-sm:min-h-11"
+                onClick={() => setResetOpen(true)}
+              >
+                인증 앱 초기화
+              </Button>
+            )}
             {user.isOperator && <p className="text-xs text-muted-foreground">운영자는 항상 필수</p>}
             {(user.isOperator || user.mfaRequired) && user.totpEnrolled === false && (
               <p className="text-xs text-muted-foreground">
@@ -610,6 +655,49 @@ export function UserDetail({ userId }: { userId: string }) {
               onClick={handleDelete}
             >
               {deletePending ? '삭제 중...' : '영구 삭제'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={resetOpen} onOpenChange={(open) => !resetPending && setResetOpen(open)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>인증 앱 초기화</DialogTitle>
+            <DialogDescription>
+              이 사용자의 인증 앱 등록을 모두 지웁니다. 본인 확인을 마친 뒤에만 진행하세요.
+              사용자에게 안내 메일이 갑니다.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3 text-sm">
+            <label className="flex flex-col gap-1">
+              확인 근거(문의 번호·확인한 항목 이름 — 카드 번호·결제일 같은 값은 적지 않음)
+              <Textarea
+                value={resetEvidence}
+                onChange={(e) => setResetEvidence(e.target.value)}
+                maxLength={500}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              사유
+              <Textarea
+                value={resetReason}
+                onChange={(e) => setResetReason(e.target.value)}
+                maxLength={500}
+              />
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" disabled={resetPending} onClick={() => setResetOpen(false)}>
+              취소
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={
+                resetPending || resetReason.trim().length < 5 || resetEvidence.trim().length < 5
+              }
+              onClick={resetMfa}
+            >
+              {resetPending ? '초기화 중...' : '초기화'}
             </Button>
           </DialogFooter>
         </DialogContent>
