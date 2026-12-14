@@ -54,3 +54,15 @@ test('위험 구역 계정 정지 스위치에 접근 가능한 이름이 있다
   render(<UserDetail userId="u1" />)
   expect(await screen.findByRole('switch', { name: '계정 정지' })).toBeInTheDocument()
 })
+
+test.each([
+  ['등록한 일반 사용자는 초기화 버튼이 보인다', { totpEnrolled: true }, true],
+  ['미등록이면 안 보인다', { totpEnrolled: false }, false],
+  ['운영자는 안 보인다', { totpEnrolled: true, isOperator: true }, false],
+])('%s', async (_, over, visible) => {
+  mockUser(over)
+  render(<UserDetail userId="u1" />)
+  await screen.findByLabelText('2단계 인증 필수')
+  const btn = screen.queryByRole('button', { name: '인증 앱 초기화' })
+  expect(!!btn).toBe(visible)
+})

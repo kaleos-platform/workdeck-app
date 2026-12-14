@@ -9,13 +9,14 @@ type AmrEntry = { method: string; timestamp: number } | string
 
 export function isMfaFresh(
   aal: { currentLevel: string | null; currentAuthenticationMethods: ReadonlyArray<AmrEntry> },
-  nowSec = Math.floor(Date.now() / 1000)
+  nowSec = Math.floor(Date.now() / 1000),
+  maxAgeSec = MFA_REMEMBER_SEC
 ): boolean {
   if (aal.currentLevel !== 'aal2') return false
   const totp = aal.currentAuthenticationMethods.find(
     (m): m is { method: string; timestamp: number } => typeof m === 'object' && m.method === 'totp'
   )
-  return !!totp && nowSec - totp.timestamp <= MFA_REMEMBER_SEC
+  return !!totp && nowSec - totp.timestamp <= maxAgeSec
 }
 
 export function mfaStepUpPath(next: string): string {

@@ -14,8 +14,12 @@ export async function isAal2Fresh(): Promise<boolean> {
   return !error && !!data && isMfaFresh(data)
 }
 
-const mfaRequired = () =>
-  NextResponse.json({ message: '2단계 인증이 필요합니다', code: 'MFA_REQUIRED' }, { status: 403 })
+// maxAgeSec: 기본(30일)보다 짧은 인증 시각을 요구할 때 — 클라이언트 단계 인증이 이미 aal2 여도 다시 묻게 한다.
+const mfaRequired = (maxAgeSec?: number) =>
+  NextResponse.json(
+    { message: '2단계 인증이 필요합니다', code: 'MFA_REQUIRED', ...(maxAgeSec && { maxAgeSec }) },
+    { status: 403 }
+  )
 
 /**
  * 현재 사용자에게 2단계 인증이 필수인지 — 계정 단위 mfaRequired 또는 운영자.
@@ -47,4 +51,12 @@ export async function requireAal2(
 /** 비상 해제와 무관하게 실제 aal2를 요구한다 — 비밀값 "보기"처럼 평문이 나가는 경로용. */
 export async function requireFreshAal2(): Promise<NextResponse | null> {
   return (await isAal2Fresh()) ? null : mfaRequired()
+}
+
+/** 비상 해제와 무관하게 aal2 이고 TOTP 인증이 maxAgeSec 이내일 때만 통과 — 타 계정 인증 초기화 같은 고위험 쓰기용. */
+export async function requireRecentAal2(maxAgeSec: number): Promise<NextResponse | null> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  const ok = !error && !!data && isMfaFresh(data, Math.floor(Date.now() / 1000), maxAgeSec)
+  return ok ? null : mfaRequired(maxAgeSec)
 }

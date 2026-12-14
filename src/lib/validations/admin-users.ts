@@ -32,3 +32,8 @@ export type UpdateMembershipInput = z.infer<typeof updateMembershipSchema>
 export const mfaRequiredSchema = z.object({
   mfaRequired: z.boolean(),
 })
+
+export const mfaResetSchema = z.object({
+  reason: z.string().trim().min(5).max(500),
+  evidence: z.string().trim().min(5).max(500),
+})
