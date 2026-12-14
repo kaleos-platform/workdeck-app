@@ -6,9 +6,8 @@ import { prisma } from '@/lib/prisma'
 import { errorResponse } from '@/lib/api-helpers'
 import { authenticateWorker, workerWorkspaceWhere } from '@/lib/worker-auth'
 import { buildAnalysisContext } from '@/lib/analysis/data-builder'
-import { getSystemPrompt } from '@/lib/ai/prompts'
 
-/** POST — PENDING → PROCESSING 전환 + 분석 컨텍스트(프롬프트) 반환 */
+/** POST — PENDING → PROCESSING 전환 + 분석 컨텍스트 반환 */
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ reportId: string }> }
@@ -41,14 +40,10 @@ export async function POST(
       report.reportType
     )
 
-    // 시스템 프롬프트 + 사용자 프롬프트 생성
-    const systemPrompt = getSystemPrompt(report.reportType, context.activeRules)
-
     return NextResponse.json({
       reportId,
       workspaceId: report.workspaceId,
       context: {
-        systemPrompt,
         campaigns: context.campaigns,
         inefficientKeywords: context.inefficientKeywords,
         removedKeywords: context.removedKeywords,

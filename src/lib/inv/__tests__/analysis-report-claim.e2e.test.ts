@@ -3,7 +3,7 @@
  *
  * PENDING 리포트에 두 요청이 동시에 도달하면 정확히 하나만 claim 성공(200)하고
  * 나머지는 404를 받아야 한다. DB에서 PROCESSING 전환도 정확히 1회만 발생해야 한다.
- * authenticateWorker mock(레거시 범위) + buildAnalysisContext/getSystemPrompt mock. DB URL 없으면 skip.
+ * authenticateWorker mock(레거시 범위) + buildAnalysisContext mock. DB URL 없으면 skip.
  */
 import path from 'path'
 import { config } from 'dotenv'
@@ -25,15 +25,8 @@ jest.mock('@/lib/analysis/data-builder', () => ({
   buildAnalysisContext: jest.fn(),
 }))
 
-// getSystemPrompt mock
-jest.mock('@/lib/ai/prompts', () => ({
-  __esModule: true,
-  getSystemPrompt: jest.fn(),
-}))
-
 import { authenticateWorker } from '@/lib/worker-auth'
 import { buildAnalysisContext } from '@/lib/analysis/data-builder'
-import { getSystemPrompt } from '@/lib/ai/prompts'
 import { POST } from '../../../../app/api/analysis/reports/[reportId]/run/route'
 
 const WS_ID = 'e2e00000-0000-4000-8000-0000000000a1'
@@ -95,9 +88,6 @@ d('POST /analysis/reports/[reportId]/run — 동시 claim 원자성 (dev DB)', (
       periodEnd: new Date('2026-07-07T23:59:59Z'),
       reportType: 'DAILY_REVIEW',
     })
-
-    // getSystemPrompt — 빈 문자열 반환
-    ;(getSystemPrompt as jest.Mock).mockReturnValue('')
   })
 
   afterAll(async () => {
