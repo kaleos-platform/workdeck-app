@@ -147,6 +147,37 @@ d('구독 서비스 e2e (모킹 PG + 실 DB)', () => {
     // 빌링키는 암호화 저장 — 평문 노출 없음
     const method = await prisma.billingMethod.findFirst({ where: { spaceId: SPACE_ID } })
     expect(method?.billingKey).not.toBe('bk_test_123')
+
+    // 결제 기록 보관용 — 결제 요청 시점의 결제수단·결제 메일을 청구 행에 남긴다(이 Space 는 OWNER 없음 → 메일 없음)
+    const charge = await prisma.billingCharge.findFirst({ where: { spaceId: SPACE_ID } })
+    expect(charge).toMatchObject({ cardSummary: '신한 ****1234', payerEmail: null })
+  })
+
+  it('Space 를 지워도 결제 기록은 spaceId 만 비운 채 남는다 (전자상거래법 5년 보관)', async () => {
+    const spaceId = 'e2e-billing-detach-0001'
+    await prisma.space.create({ data: { id: spaceId, name: 'e2e-detach' } })
+    const row = await prisma.billingCharge.create({
+      data: {
+        spaceId,
+        orderId: `e2e_detach_${Date.now()}`,
+        amount: 1100,
+        supplyAmount: 1000,
+        vatAmount: 100,
+        status: 'PAID',
+        provider: 'toss',
+        periodStart: new Date(),
+        periodEnd: new Date(),
+        breakdown: [],
+      },
+    })
+    try {
+      await prisma.space.delete({ where: { id: spaceId } })
+      const kept = await prisma.billingCharge.findUnique({ where: { id: row.id } })
+      expect(kept).toMatchObject({ spaceId: null, status: 'PAID', amount: 1100 })
+    } finally {
+      await prisma.billingCharge.deleteMany({ where: { id: row.id } })
+      await prisma.space.deleteMany({ where: { id: spaceId } })
+    }
   })
 
   it('cron 멱등: 같은 주기 2회 실행 → 결제 1건', async () => {

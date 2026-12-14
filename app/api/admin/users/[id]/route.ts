@@ -6,6 +6,15 @@ import { getVerifiedTotpUserIds } from '@/lib/admin/mfa-status'
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
 import { Prisma } from '@/generated/prisma/client'
 import { removeFeedbackFiles } from '@/lib/feedback/storage'
+import { isPurgeRunning } from '@/lib/billing/purge-lock'
+
+// 결제가 진행 중이거나 유료 구독이 살아 있는 Space 는 결제 결과 확정·구독 정리 전에 지우지 않는다.
+class MembershipChangedError extends Error {}
+class BillingBlockedError extends Error {
+  constructor(readonly blockingSpaces: { id: string; name: string }[]) {
+    super('BILLING_BLOCKED')
+  }
+}
 
 // GET /api/admin/users/[id] — 사용자 상세 (Space 멤버십·설치 deck·구독상태·Supabase Auth 상태)
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -90,7 +99,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   })
 }
 
-// DELETE /api/admin/users/[id] — 계정 삭제 (5단계 절차, AdminAuditLog 선기록)
+// DELETE /api/admin/users/[id] — 계정 삭제 (DB 트랜잭션 → 파일 정리 → 감사 로그 → Auth 삭제)
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
@@ -151,10 +160,12 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     )
   }
 
-  // 2) 유일 멤버인 Space는 삭제 대상 (cascade로 DeckInstance/구독/청구 등 연쇄 삭제)
-  const soloSpaceIds = memberships
+  // 2) 유일 멤버인 Space는 삭제 대상 (cascade로 DeckInstance/구독 등 연쇄 삭제, 결제 기록은 분리 보관)
+  const soloSpaces = memberships
     .filter((m) => m.space._count.members === 1)
-    .map((m) => m.space.id)
+    .map((m) => m.space)
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
+  const soloSpaceIds = soloSpaces.map((s) => s.id)
 
   // ReorderPlan.createdBy는 onDelete: Restrict(prisma/schema.prisma) — 삭제되지 않고 남는 Space
   // (= solo가 아닌 Space)에 이 사용자가 만든 발주 계획이 있으면 user.delete가 FK 위반으로 실패한다.
@@ -203,6 +214,50 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
         led = { id: row.id, paths }
       }
       if (soloSpaceIds.length > 0) {
+        // 결제 웹훅·청구 생성과 같은 Space 행 잠금(id 순) — 판정 뒤 삭제 전까지 결제 상태가 바뀌지 않게 한다.
+        const blocked: { id: string; name: string }[] = []
+        for (const space of soloSpaces) {
+          await tx.$executeRaw`SELECT 1 FROM "Space" WHERE id = ${space.id} FOR UPDATE`
+          // 잠근 뒤 다시 읽는다 — 판정 사이 초대 수락으로 멤버가 늘었으면 남의 공간을 지우지 않는다.
+          const [members, current] = await Promise.all([
+            tx.spaceMember.count({ where: { spaceId: space.id } }),
+            tx.space.findUnique({ where: { id: space.id }, select: { name: true } }),
+          ])
+          if (members !== 1 || !current) throw new MembershipChangedError()
+          space.name = current.name
+          const [pending, paidSub, purging] = await Promise.all([
+            tx.billingCharge.findFirst({
+              where: { spaceId: space.id, status: 'PENDING' },
+              select: { id: true },
+            }),
+            tx.spaceSubscription.findFirst({
+              where: {
+                spaceId: space.id,
+                exemptFlag: false,
+                status: { in: ['ACTIVE', 'PAST_DUE'] },
+                // 체험 중 구독 예약(awaitingTrialEnd, 결제 전)은 유료가 아니다 — subscription-admin 과 같은 기준
+                items: {
+                  some: {
+                    status: { in: ['ACTIVE', 'CANCEL_AT_PERIOD_END'] },
+                    awaitingTrialEnd: false,
+                  },
+                },
+              },
+              select: { id: true },
+            }),
+            isPurgeRunning(tx, space.id),
+          ])
+          if (pending || paidSub || purging) blocked.push({ id: space.id, name: space.name })
+        }
+        if (blocked.length > 0) throw new BillingBlockedError(blocked)
+        // 결제 기록은 전자상거래법상 5년 보관 — Space 삭제 시 FK(SetNull)로 분리되므로 식별 스냅샷을 먼저 남긴다.
+        const detachedAt = new Date()
+        for (const space of soloSpaces) {
+          await tx.billingCharge.updateMany({
+            where: { spaceId: space.id },
+            data: { detachedAt, spaceNameSnapshot: space.name, ownerEmailAtDetach: target.email },
+          })
+        }
         await tx.hiringPostingPosition.deleteMany({ where: { spaceId: { in: soloSpaceIds } } })
         await tx.space.deleteMany({ where: { id: { in: soloSpaceIds } } })
       }
@@ -210,6 +265,19 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
       return led
     })
   } catch (e) {
+    if (e instanceof MembershipChangedError) {
+      return errorResponse(
+        '삭제 중 Space 멤버 구성이 바뀌었습니다. 새로고침 후 다시 시도하세요.',
+        409
+      )
+    }
+    if (e instanceof BillingBlockedError) {
+      return errorResponse(
+        '결제가 처리 중이거나 유료 구독이 남아 있는 Space가 있어 삭제할 수 없습니다. 결제 확정·구독 종료 후 다시 시도하세요.',
+        409,
+        { blockingSpaces: e.blockingSpaces }
+      )
+    }
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003') {
       return errorResponse(
         '알려지지 않은 참조 제약(FK)에 걸려 삭제할 수 없습니다. 해당 데이터를 먼저 정리하세요.',
