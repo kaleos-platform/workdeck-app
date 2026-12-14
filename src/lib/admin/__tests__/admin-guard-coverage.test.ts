@@ -32,6 +32,8 @@ const PERMISSION_BY_PREFIX: [string, string][] = [
   ['app/api/admin/errors', 'ERRORS'],
   ['app/admin/operators', 'OPERATORS'],
   ['app/api/admin/operators', 'OPERATORS'],
+  ['app/admin/notices', 'NOTICES'],
+  ['app/api/admin/notices', 'NOTICES'],
 ]
 
 // 가드 대상이 아닌 파일(명시 허용)

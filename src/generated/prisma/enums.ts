@@ -100,7 +100,8 @@ export const AdminPermission = {
   INTEGRATIONS: 'INTEGRATIONS',
   RECOVERY: 'RECOVERY',
   ERRORS: 'ERRORS',
-  OPERATORS: 'OPERATORS'
+  OPERATORS: 'OPERATORS',
+  NOTICES: 'NOTICES'
 } as const
 
 export type AdminPermission = (typeof AdminPermission)[keyof typeof AdminPermission]
@@ -1040,3 +1041,12 @@ export const DeckDataPurgeStatus = {
 } as const
 
 export type DeckDataPurgeStatus = (typeof DeckDataPurgeStatus)[keyof typeof DeckDataPurgeStatus]
+
+
+export const ServiceNoticeLevel = {
+  INFO: 'INFO',
+  WARNING: 'WARNING',
+  OUTAGE: 'OUTAGE'
+} as const
+
+export type ServiceNoticeLevel = (typeof ServiceNoticeLevel)[keyof typeof ServiceNoticeLevel]

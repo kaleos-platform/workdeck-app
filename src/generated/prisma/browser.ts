@@ -1044,3 +1044,8 @@ export type AgentCreditEntry = Prisma.AgentCreditEntryModel
  * 
  */
 export type AgentModelPrice = Prisma.AgentModelPriceModel
+/**
+ * Model ServiceNotice
+ * 
+ */
+export type ServiceNotice = Prisma.ServiceNoticeModel
