@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/client'
 import { mfaStepUpPath } from './mfa-policy'
 
 export type MfaStepUpResult = 'verified' | 'cancelled' | 'enroll' | 'unavailable'
-type MfaDeps = { stepUp: () => Promise<MfaStepUpResult> }
+type MfaDeps = { stepUp: (maxAgeSec?: number) => Promise<MfaStepUpResult> }
 
 const CANCELLED_MESSAGE = '2단계 인증을 취소해 저장하지 않았습니다'
 const RETRY_FAILED_MESSAGE = '인증은 완료됐지만 저장하지 못했습니다. 다시 시도해 주세요'
@@ -19,7 +19,8 @@ function mfaError(message: string, code: string) {
 
 // 다이얼로그 모듈은 필요할 때만 불러와 mfa-client 를 가볍게 둔다.
 const defaultDeps: MfaDeps = {
-  stepUp: async () => (await import('@/components/auth/mfa-step-up-dialog')).requestMfaStepUp(),
+  stepUp: async (maxAgeSec) =>
+    (await import('@/components/auth/mfa-step-up-dialog')).requestMfaStepUp(maxAgeSec),
 }
 
 // 단계 인증은 한 번에 하나만 — 동시에 MFA_REQUIRED 를 받은 요청들이 같은 Promise 를 공유한다.
@@ -27,13 +28,14 @@ let stepUpInFlight: Promise<MfaStepUpResult> | null = null
 // 인증 뒤 재전송은 MFA_REQUIRED 를 받은 순서대로 직렬 실행한다(연속 클릭 시 마지막 클릭이 마지막에 반영).
 let resendChain: Promise<void> = Promise.resolve()
 
-async function isMfaRequired(res: Response): Promise<boolean> {
-  if (res.status !== 403) return false
+// MFA_REQUIRED 면 { maxAgeSec } (없으면 기본 30일), 아니면 null
+async function mfaRequirement(res: Response): Promise<{ maxAgeSec?: number } | null> {
+  if (res.status !== 403) return null
   const body = (await res
     .clone()
     .json()
-    .catch(() => null)) as { code?: string } | null
-  return body?.code === 'MFA_REQUIRED'
+    .catch(() => null)) as { code?: string; maxAgeSec?: number } | null
+  return body?.code === 'MFA_REQUIRED' ? { maxAgeSec: body.maxAgeSec } : null
 }
 
 /**
@@ -47,14 +49,15 @@ export async function fetchWithMfa(
   deps: MfaDeps = defaultDeps
 ): Promise<Response> {
   const res = await fetch(input, init)
-  if (!(await isMfaRequired(res))) return res
+  const required = await mfaRequirement(res)
+  if (!required) return res
 
   // 재전송 순번은 MFA_REQUIRED 를 받은 시점에 동기적으로 확정한다.
   const prev = resendChain
   let release!: () => void
   resendChain = new Promise<void>((resolve) => (release = resolve))
   try {
-    stepUpInFlight ??= deps.stepUp().finally(() => {
+    stepUpInFlight ??= deps.stepUp(required.maxAgeSec).finally(() => {
       stepUpInFlight = null
     })
     const result = await stepUpInFlight
@@ -72,7 +75,7 @@ export async function fetchWithMfa(
     // 인증으로 갱신된 세션이 저장소(쿠키)에 반영되도록 한 번 읽고 재전송한다.
     await createClient().auth.getSession()
     const retried = await fetch(input, init)
-    if (await isMfaRequired(retried)) {
+    if (await mfaRequirement(retried)) {
       toast.error(RETRY_FAILED_MESSAGE)
       return mfaError(RETRY_FAILED_MESSAGE, 'MFA_RETRY_FAILED')
     }
