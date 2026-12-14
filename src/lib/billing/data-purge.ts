@@ -94,7 +94,10 @@ async function loadInputs(
       where: { targetSpaceId: spaceId },
       select: { status: true },
     }),
-    db.spaceMember.findMany({ where: { spaceId, role: 'OWNER' }, select: { userId: true } }),
+    db.spaceMember.findMany({
+      where: { spaceId, role: 'OWNER' },
+      select: { userId: true, user: { select: { withdrawalStatus: true } } },
+    }),
   ])
   const ownerIds = owners.map((o) => o.userId)
   // 안내는 모든 OWNER 에게 나가야 완료로 본다 — 가장 늦은 발송 시각 기준(없거나 일부 미발송이면 null).
@@ -127,6 +130,8 @@ async function loadInputs(
       hasReservedItem: reservedCount > 0,
       charges,
       migrationJobStatuses: jobs.map((j) => j.status),
+      // 공동 소유 공간은 남는 소유자가 있으므로 그대로 판정 — 소유자 전원이 탈퇴 중일 때만 멈춘다.
+      ownerWithdrawing: owners.length > 0 && owners.every((o) => o.user.withdrawalStatus !== null),
     },
     spaceName: access.space.name,
     deckName: access.product.name,

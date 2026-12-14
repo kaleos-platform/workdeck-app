@@ -31,6 +31,7 @@ test('사용자와 멤버십은 렌더링 안에서 공유하고 다음 요청�
       if (id === '@/lib/spaces/current-space') return membershipModule.exports
       if (id === '@/lib/spaces/current-space-cookie' || id === './current-space-cookie') return cookieModule.exports
       if (id === 'server-only') return {}
+      if (id === '@/lib/account/withdrawn') return { isUserWithdrawn: async () => false }
       // resolveSpaceContext 경로가 쓰지 않는 의존성 — 실제 모듈은 DB·암호화를 끌어온다
       if (id === '@/lib/billing/entitlement') return { assertDeckWritable: async () => null }
       if (id === '@/lib/worker-auth') return {}

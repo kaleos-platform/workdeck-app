@@ -1,6 +1,7 @@
 import { AccountSettingsForm } from '@/components/settings/account-settings-form'
 import { MfaCard } from '@/components/settings/mfa-card'
 import { OAuthGrantsCard } from '@/components/settings/oauth-grants-card'
+import { WithdrawalCard } from '@/components/settings/withdrawal-card'
 import { isMfaRequiredForCurrentUser } from '@/lib/auth/mfa'
 import { createClient } from '@/lib/supabase/server'
 
@@ -24,6 +25,7 @@ export default async function AccountSettingsPage() {
       <AccountSettingsForm />
       {showMfa && <MfaCard />}
       <OAuthGrantsCard />
+      <WithdrawalCard />
     </div>
   )
 }

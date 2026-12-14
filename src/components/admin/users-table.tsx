@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { ROLE_LABEL } from '@/components/layout/space-switcher'
+import { WithdrawalBadge, type WithdrawalStatus } from '@/components/admin/withdrawal-badge'
 import {
   Select,
   SelectContent,
@@ -35,6 +36,8 @@ type AdminUserListItem = {
   isOperator: boolean
   mfaRequired: boolean
   totpEnrolled: boolean | null
+  withdrawalStatus: WithdrawalStatus
+  withdrawnAt: string | null
   spaceMemberships: { spaceId: string; spaceName: string; role: keyof typeof ROLE_LABEL }[]
 }
 
@@ -113,6 +116,7 @@ export function UsersTable() {
   const [role, setRole] = useState(ALL)
   const [spaces, setSpaces] = useState(ALL)
   const [mfa, setMfa] = useState(ALL)
+  const [withdrawal, setWithdrawal] = useState(ALL)
   const [sort, setSort] = useState<SortKey>('createdAt')
   const [dir, setDir] = useState<SortDir>('desc')
   const [users, setUsers] = useState<AdminUserListItem[]>([])
@@ -137,6 +141,7 @@ export function UsersTable() {
     if (role !== ALL) params.set('role', role)
     if (spaces !== ALL) params.set('spaces', spaces)
     if (mfa !== ALL) params.set('mfa', mfa)
+    if (withdrawal !== ALL) params.set('withdrawal', withdrawal)
     return params
   }
 
@@ -169,7 +174,7 @@ export function UsersTable() {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- buildParams 는 아래 값들로만 결정된다
-  }, [debouncedQ, debouncedSource, role, spaces, mfa, sort, dir])
+  }, [debouncedQ, debouncedSource, role, spaces, mfa, withdrawal, sort, dir])
 
   async function loadMore() {
     if (nextOffset === null) return
@@ -246,6 +251,20 @@ export function UsersTable() {
             <SelectItem value="off">2단계 인증: 꺼짐</SelectItem>
           </SelectContent>
         </Select>
+        <Select value={withdrawal} onValueChange={setWithdrawal}>
+          <SelectTrigger
+            className="w-40 data-[size=default]:h-11 sm:data-[size=default]:h-9"
+            aria-label="탈퇴 상태 필터"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>탈퇴 상태: 전체</SelectItem>
+            <SelectItem value="requested">탈퇴 신청</SelectItem>
+            <SelectItem value="due">삭제 가능</SelectItem>
+            <SelectItem value="purging">삭제 진행 중</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="flex gap-2 sm:hidden">
@@ -291,6 +310,11 @@ export function UsersTable() {
               className="flex min-h-11 flex-col gap-1 rounded-md border p-3 text-sm"
             >
               <span className="font-medium break-all">{u.email}</span>
+              {u.withdrawalStatus && (
+                <span>
+                  <WithdrawalBadge status={u.withdrawalStatus} withdrawnAt={u.withdrawnAt} />
+                </span>
+              )}
               <span className="text-muted-foreground">{u.name ?? '-'}</span>
               {u.spaceMemberships.length > 0 ? (
                 <span className="flex flex-col">
@@ -332,12 +356,13 @@ export function UsersTable() {
               <TableHead>가입 경로</TableHead>
               <SortHead label="가입일" k="createdAt" sort={sort} dir={dir} onSort={onSort} />
               <TableHead>2단계 인증</TableHead>
+              <TableHead>상태</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 && !loading && (
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground">
+                <TableCell colSpan={8} className="text-center text-muted-foreground">
                   결과가 없습니다
                 </TableCell>
               </TableRow>
@@ -381,6 +406,13 @@ export function UsersTable() {
                     </span>
                   ) : (
                     <span className="text-muted-foreground">꺼짐</span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {u.withdrawalStatus ? (
+                    <WithdrawalBadge status={u.withdrawalStatus} withdrawnAt={u.withdrawnAt} />
+                  ) : (
+                    <span className="text-muted-foreground">정상</span>
                   )}
                 </TableCell>
               </TableRow>

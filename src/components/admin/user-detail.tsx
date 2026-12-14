@@ -13,6 +13,12 @@ import { toast } from 'sonner'
 import { Checkbox } from '@/components/ui/checkbox'
 import { fetchWithMfa } from '@/lib/auth/mfa-client'
 import { buildAppUrl } from '@/lib/domain'
+import { WITHDRAWAL_REASONS, type WithdrawalReason } from '@/lib/account/withdrawal-reasons'
+import {
+  isPurgeDue,
+  WithdrawalBadge,
+  type WithdrawalStatus,
+} from '@/components/admin/withdrawal-badge'
 import {
   Table,
   TableBody,
@@ -61,6 +67,10 @@ type AdminUserDetail = {
   isOperator: boolean
   mfaRequired: boolean
   totpEnrolled: boolean | null
+  withdrawalStatus: WithdrawalStatus
+  withdrawnAt: string | null
+  withdrawalReason: WithdrawalReason | null
+  purgeEligibleAt: string | null
   spaceMemberships: SpaceMembership[]
 }
 
@@ -83,6 +93,10 @@ export function UserDetail({ userId }: { userId: string }) {
   const [deleteConfirmEmail, setDeleteConfirmEmail] = useState('')
   const [deletePending, setDeletePending] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [wdDialog, setWdDialog] = useState<'restore' | 'approve' | null>(null)
+  const [wdEmail, setWdEmail] = useState('')
+  const [wdPending, setWdPending] = useState(false)
+  const [wdError, setWdError] = useState<string | null>(null)
   const [addSpaceId, setAddSpaceId] = useState('')
   const [addRole, setAddRole] = useState<'ADMIN' | 'MEMBER'>('ADMIN')
   const [addPending, setAddPending] = useState(false)
@@ -273,6 +287,42 @@ export function UserDetail({ userId }: { userId: string }) {
     }
   }
 
+  // 탈퇴 복구·삭제 승인 — 응답 message 를 그대로 보여 준다(200 이어도 cleanupPending 이면 안내)
+  async function runWithdrawalAction(kind: 'restore' | 'approve') {
+    setWdPending(true)
+    setWdError(null)
+    try {
+      const res = await fetchWithMfa(`/api/admin/users/${userId}/withdrawal/${kind}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(kind === 'approve' ? { email: wdEmail.trim() } : {}),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        setWdError(data?.message ?? '처리하지 못했습니다')
+        return
+      }
+      if (kind === 'restore') {
+        toast.success('탈퇴를 취소하고 계정을 복구했습니다')
+      } else if (data?.cleanupPending) {
+        toast.success('삭제를 승인했습니다. 남은 정리는 자동으로 이어서 처리됩니다')
+      } else {
+        toast.success('삭제를 승인했고 처리를 마쳤습니다')
+      }
+      setWdDialog(null)
+      setWdEmail('')
+      if (kind === 'approve' && !data?.cleanupPending) {
+        router.push('/admin/users')
+        return
+      }
+      await load()
+    } catch {
+      setWdError('요청에 실패했습니다. 잠시 후 다시 시도해 주세요')
+    } finally {
+      setWdPending(false)
+    }
+  }
+
   async function handleDelete() {
     setDeletePending(true)
     setDeleteError(null)
@@ -301,6 +351,12 @@ export function UserDetail({ userId }: { userId: string }) {
   const solelyOwnedSoloSpaces = user.spaceMemberships.filter((m) => m.memberCount === 1)
   const banned = isCurrentlyBanned(authInfo?.bannedUntil ?? null)
   const emailMatches = deleteConfirmEmail.trim() === user.email
+  const withdrawalRequested = user.withdrawalStatus === 'WITHDRAWN'
+  const purgeDue = withdrawalRequested && isPurgeDue(user.withdrawnAt)
+  const wdDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('ko-KR') : '-')
+  // 혼자 쓰는(멤버 1명) OWNER 공간은 삭제되고, 나머지는 멤버 자격만 빠진다
+  const wdDeleted = user.spaceMemberships.filter((m) => m.role === 'OWNER' && m.memberCount === 1)
+  const wdKept = user.spaceMemberships.filter((m) => !(m.role === 'OWNER' && m.memberCount === 1))
 
   return (
     <div className="flex flex-col gap-6">
@@ -314,12 +370,74 @@ export function UserDetail({ userId }: { userId: string }) {
           </Link>
           <h1 className="text-lg font-semibold break-all">{user.email}</h1>
         </div>
-        {user.isOperator && (
-          <Badge variant="secondary" className="self-start sm:self-auto">
-            운영자
-          </Badge>
-        )}
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <WithdrawalBadge status={user.withdrawalStatus} withdrawnAt={user.withdrawnAt} />
+          {user.isOperator && <Badge variant="secondary">운영자</Badge>}
+        </div>
       </div>
+
+      {user.withdrawalStatus && (
+        <Card className="border-amber-200 dark:border-amber-800">
+          <CardHeader>
+            <CardTitle>탈퇴 신청</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <dt className="text-muted-foreground">신청일</dt>
+                <dd>{wdDate(user.withdrawnAt)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">삭제 가능일</dt>
+                <dd>{wdDate(user.purgeEligibleAt)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">이유</dt>
+                <dd>{user.withdrawalReason ? WITHDRAWAL_REASONS[user.withdrawalReason] : '-'}</dd>
+              </div>
+            </dl>
+            <p className="text-muted-foreground">
+              삭제될 작업 공간:{' '}
+              {wdDeleted.length > 0 ? wdDeleted.map((m) => `「${m.spaceName}」`).join(' ') : '없음'}
+              {' · '}멤버 자격만 빠짐:{' '}
+              {wdKept.length > 0 ? wdKept.map((m) => `「${m.spaceName}」`).join(' ') : '없음'}
+            </p>
+            {user.withdrawalStatus === 'PURGING' ? (
+              <p className="text-muted-foreground">삭제가 진행 중입니다.</p>
+            ) : (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <Button
+                  variant="outline"
+                  className="h-11 sm:h-9"
+                  onClick={() => {
+                    setWdError(null)
+                    setWdDialog('restore')
+                  }}
+                >
+                  복구
+                </Button>
+                <Button
+                  variant="destructive"
+                  className="h-11 sm:h-9"
+                  disabled={!purgeDue}
+                  onClick={() => {
+                    setWdError(null)
+                    setWdEmail('')
+                    setWdDialog('approve')
+                  }}
+                >
+                  삭제 승인
+                </Button>
+                {!purgeDue && (
+                  <span className="text-xs text-muted-foreground">
+                    삭제 승인은 삭제 가능일({wdDate(user.purgeEligibleAt)}) 이후에만 켜집니다.
+                  </span>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -601,6 +719,50 @@ export function UserDetail({ userId }: { userId: string }) {
         </CardContent>
       </Card>
 
+      <Dialog open={wdDialog !== null} onOpenChange={(o) => !wdPending && !o && setWdDialog(null)}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {wdDialog === 'approve' ? '삭제 승인' : '탈퇴 복구'} — {user.email}
+            </DialogTitle>
+            <DialogDescription>
+              {wdDialog === 'approve'
+                ? '승인하면 계정과 혼자 쓰는 작업 공간의 데이터가 영구 삭제되며 되돌릴 수 없습니다.'
+                : '탈퇴 신청을 취소하고 로그인 차단을 풀어 계정을 되돌립니다. 고객이 cs@ 로 요청한 건만 복구하세요.'}
+            </DialogDescription>
+          </DialogHeader>
+          {wdDialog === 'approve' && (
+            <div className="flex flex-col gap-2">
+              <label htmlFor="wd-email" className="text-sm text-muted-foreground">
+                확인을 위해 이메일 주소({user.email})를 입력하세요
+              </label>
+              <Input
+                id="wd-email"
+                value={wdEmail}
+                onChange={(e) => setWdEmail(e.target.value)}
+                placeholder={user.email}
+              />
+            </div>
+          )}
+          {wdError && (
+            <p role="alert" className="text-sm text-destructive">
+              {wdError}
+            </p>
+          )}
+          <DialogFooter>
+            <Button variant="outline" disabled={wdPending} onClick={() => setWdDialog(null)}>
+              취소
+            </Button>
+            <Button
+              variant={wdDialog === 'approve' ? 'destructive' : 'default'}
+              disabled={wdPending || (wdDialog === 'approve' && wdEmail.trim() !== user.email)}
+              onClick={() => wdDialog && runWithdrawalAction(wdDialog)}
+            >
+              {wdPending ? '처리 중...' : wdDialog === 'approve' ? '삭제 승인' : '복구'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent>
           <DialogHeader>

@@ -257,7 +257,8 @@ export const ModelName = {
   AgentCreditEntry: 'AgentCreditEntry',
   AgentModelPrice: 'AgentModelPrice',
   ServiceNotice: 'ServiceNotice',
-  AccountDeletionJob: 'AccountDeletionJob'
+  AccountDeletionJob: 'AccountDeletionJob',
+  WithdrawnCustomer: 'WithdrawnCustomer'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -283,6 +284,10 @@ export const UserScalarFieldEnum = {
   avatarUrl: 'avatarUrl',
   platformRole: 'platformRole',
   adminPermissions: 'adminPermissions',
+  withdrawalStatus: 'withdrawalStatus',
+  withdrawnAt: 'withdrawnAt',
+  withdrawalReason: 'withdrawalReason',
+  authBanSynced: 'authBanSynced',
   mfaRequired: 'mfaRequired',
   signupSource: 'signupSource',
   createdAt: 'createdAt',
@@ -3903,6 +3908,17 @@ export const AccountDeletionJobScalarFieldEnum = {
 } as const
 
 export type AccountDeletionJobScalarFieldEnum = (typeof AccountDeletionJobScalarFieldEnum)[keyof typeof AccountDeletionJobScalarFieldEnum]
+
+
+export const WithdrawnCustomerScalarFieldEnum = {
+  id: 'id',
+  emailHash: 'emailHash',
+  trialDeckIds: 'trialDeckIds',
+  withdrawnAt: 'withdrawnAt',
+  deleteAfter: 'deleteAfter'
+} as const
+
+export type WithdrawnCustomerScalarFieldEnum = (typeof WithdrawnCustomerScalarFieldEnum)[keyof typeof WithdrawnCustomerScalarFieldEnum]
 
 
 export const SortOrder = {

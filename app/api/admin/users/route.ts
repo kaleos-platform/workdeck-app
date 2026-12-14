@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAdminPermission } from '@/lib/admin/auth'
 import { prisma } from '@/lib/prisma'
 import { getVerifiedTotpUserIds } from '@/lib/admin/mfa-status'
+import { purgeDueBefore } from '@/lib/account/withdrawal'
 import type { Prisma } from '@/generated/prisma/client'
 
 const PAGE_SIZE = 50
@@ -41,6 +42,7 @@ export async function GET(request: NextRequest) {
   const role = url.searchParams.get('role') // operator | owner | admin | member
   const spaces = url.searchParams.get('spaces') // some | none
   const mfa = url.searchParams.get('mfa') // required | off
+  const withdrawal = url.searchParams.get('withdrawal') // requested | due | purging
   const sortParam = url.searchParams.get('sort') ?? 'createdAt'
   const sortKey = (sortParam in SORTS ? sortParam : 'createdAt') as keyof typeof SORTS
   const dir = url.searchParams.get('dir') === 'asc' ? 'asc' : 'desc'
@@ -69,6 +71,11 @@ export async function GET(request: NextRequest) {
   // 운영자는 mfaRequired 와 무관하게 항상 2단계 인증 필수
   if (mfa === 'required') and.push({ OR: [{ mfaRequired: true }, { platformRole: 'OPERATOR' }] })
   if (mfa === 'off') and.push({ mfaRequired: false, platformRole: null })
+  // 탈퇴 상태 — 신청(유예 중)·삭제 가능(유예 30일 지남)·삭제 진행 중
+  if (withdrawal === 'requested') and.push({ withdrawalStatus: 'WITHDRAWN' })
+  if (withdrawal === 'due')
+    and.push({ withdrawalStatus: 'WITHDRAWN', withdrawnAt: { lte: purgeDueBefore(new Date()) } })
+  if (withdrawal === 'purging') and.push({ withdrawalStatus: 'PURGING' })
 
   const where: Prisma.UserWhereInput = {
     ...(q
@@ -95,6 +102,8 @@ export async function GET(request: NextRequest) {
       platformRole: true,
       mfaRequired: true,
       signupSource: true,
+      withdrawalStatus: true,
+      withdrawnAt: true,
       spaceMemberships: {
         select: {
           role: true,
@@ -118,6 +127,8 @@ export async function GET(request: NextRequest) {
       name: u.name,
       createdAt: u.createdAt,
       signupSource: u.signupSource,
+      withdrawalStatus: u.withdrawalStatus,
+      withdrawnAt: u.withdrawnAt,
       isOperator: u.platformRole === 'OPERATOR',
       mfaRequired: u.mfaRequired,
       totpEnrolled: enrolled ? enrolled.has(u.id) : null,
