@@ -3,11 +3,16 @@ import { NextRequest } from 'next/server'
 import { GET } from '../route'
 import { prisma } from '@/lib/prisma'
 import { removeCleanupFiles } from '@/lib/hiring/cleanup-storage'
+import { processDeletionJobs } from '@/lib/account/delete-user'
+jest.mock('@/lib/account/delete-user', () => ({ processDeletionJobs: jest.fn() }))
 jest.mock('@/lib/cron/with-cron-run', () => ({ withCronRun: (_: string, fn: unknown) => fn }))
 jest.mock('@/lib/hiring/cleanup-storage', () => ({ removeCleanupFiles: jest.fn() }))
 jest.mock('@/lib/prisma', () => ({ prisma: { $transaction: jest.fn() } }))
 
-beforeEach(() => jest.resetAllMocks())
+beforeEach(() => {
+  jest.resetAllMocks()
+  jest.mocked(processDeletionJobs).mockResolvedValue({ processed: 0, done: 0, pending: 0 })
+})
 it('참조가 있는 건은 Storage를 지우지 않는다', async () => {
   ;(prisma.$transaction as jest.Mock).mockResolvedValueOnce([{ outcome: 'referenced', token: null, paths: [] }]).mockResolvedValueOnce([]).mockResolvedValueOnce([{ due: 0, lag_seconds: 0, quarantined_total: 0, failed_total: 0 }])
   const result = await GET(new NextRequest('http://localhost/cleanup'))

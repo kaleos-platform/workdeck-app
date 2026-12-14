@@ -17,6 +17,7 @@
   - **1a 결제 기록 보존:** schema(SetNull·스냅샷·payerEmail·cardSummary 열) + 결제 시점 저장 + 웹훅 재조회 분기 + 소비처 null 처리 + 기존 어드민 DELETE 에 스냅샷 채우기·PENDING/유료 구독 차단 + 처리방침 **결제 기록 문장만**(30일 파기·이메일 해시 3년은 2단계 고지). cascade 유실을 막는 핵심이라 먼저 출시.
   - **1b:** `delete-user.ts` 공통 모듈 + `AccountDeletionJob` 원장·lease·cron 재시도·Space 잠금 규약.
   - 5년 만료 파기 cron 은 2031년까지 대상 0건 → 1a 에서 제외, 코드 주석·백로그로 남김.
+  - **1b 구현 메모(2026-12-14):** `src/lib/account/delete-user.ts`(`checkUserDeletable`·`createDeletionJob`·`executeUserDeletion`·`processDeletionJobs`), 원장 `AccountDeletionJob`(마이그레이션 `20261214130000_account_deletion_job`, RLS 잠금). 계획과 다른 점: ① 부분 유니크 인덱스는 저장소 선례가 없고 Prisma 스키마로 표현되지 않아 생략 — 동시 실행은 lease claim 으로 막고, 어드민 중복 요청은 두 번째 작업이 `NOT_FOUND`로 BLOCKED. ② 지원자 파일은 DB 경로 원장 대신 `{spaceId}/` 접두사 sweep 만 사용(두 번 조회해 비었고 `HiringFileDeletion` 원장이 비어야 AUTH_DONE). ③ 반복 실패 알림은 `console.error` 로그만(`ponytail:` 주석) — 실제 발생 시 Slack 으로 올림. 사전 판정(잠금 없음)에 막히면 작업을 만들지 않는다. **리뷰 반영:** 단계 순서를 DB_DONE → Auth 삭제(AUTH_DONE) → 파일 sweep(DONE)으로 바꿔 파일 정리가 밀려도 삭제된 사용자가 세션으로 계정을 되살리지 못하게 함. 감사 로그는 DB 삭제 트랜잭션 안. lease 시각을 소유 토큰으로 써 모든 단계 갱신을 조건부로. cron 은 1회 1건(60초 제한). 완료 판정은 원장 행 수 대신 버킷 재조회. 새 모델 추가로 `finance/classify.ts` 의 `(tx ?? prisma)` 가 TS2321(타입 비교 깊이)로 깨져 delegate 단위로 분기.
   - **1a 구현 메모(2026-12-14):** 결제자·카드 기록은 모든 승인 경로가 지나는 `safeCharge` 한 곳에서 승인 요청 직전에 청구 행에 쓴다(`payerEmail`=토스에 보낸 `customerEmail`, `cardSummary`=그 결제에 쓴 기본 결제수단 `BillingMethod.cardSummary`). 어드민 DELETE 는 solo Space 를 id 순으로 `FOR UPDATE` 잠근 뒤 PENDING 결제·유료 구독(면제 제외)·파기 실행 중이면 409, 통과하면 결제 행에 스냅샷을 채우고 Space 삭제. `HiringMigrationRecord` 선삭제·작업 원장은 1b. 마이그레이션 `20261214120000_billing_charge_keep_on_space_delete`.
 - **1단계(먼저 출시):** 결제 기록 보존(FK SetNull·결제 시점 이메일/카드 저장) + 어드민 삭제 보강(공통 삭제 판정·실행 함수, Restrict FK 전부 처리, 삭제 작업 원장) + **처리방침 결제 기록 보관 문구(결제자 이메일 5년)** — 보관 방식이 바뀌는 출시와 고지를 같이 낸다(Codex 3차 지적 4). 고객 업무 화면 변화 없음.
 - **2단계:** 셀프 탈퇴(신청·유예·복구·승인 삭제) + 체험 판정 보관 + 설정 화면 + 처리방침·약관·FAQ.
@@ -45,15 +46,15 @@
 - `executeUserDeletion(jobId)` — 승인·요청된 작업만 실행:
   1. 작업 claim: `UPDATE AccountDeletionJob SET leaseUntil=now+5분, attempts+1 WHERE id=? AND stage NOT IN (DONE, BLOCKED) AND (leaseUntil IS NULL OR leaseUntil < now)` — 0행이면 다른 실행이 진행 중이라 종료.
   2. (stage=APPROVED) 트랜잭션: User·UserFeedback `FOR UPDATE` → solo Space 잠금(위 규약) → `checkUserDeletable` 재검사 — **실패면 stage=`BLOCKED`(종료 상태, 자동 재시도 없음)** 로 기록하고 끝(2단계 탈퇴면 `withdrawalStatus` 를 `WITHDRAWN` 으로 되돌려 운영자가 복구·재승인 가능) → 결제 기록 스냅샷(안 A) → 피드백 첨부 원장(기존) → 지원자 파일 경로 `recordFileDeletions` → `HiringPostingPosition`·`HiringMigrationRecord` 선삭제 → `space.deleteMany` → `user.delete` → stage=`DB_DONE`. 모두 한 트랜잭션.
-  3. (DB_DONE) 피드백 첨부 삭제(기존) + solo Space 마다 `sweepSpaceFiles` → **완료 판정은 버킷 접두사 재조회가 비고, 해당 Space 의 `HiringFileDeletion`·피드백 첨부 원장 행이 남지 않았을 때만** stage=`FILES_DONE`. 목록 조회 실패·잔여가 있으면 stage 유지(다음 claim 에서 재시도). (Codex 2차 지적 5)
-  4. (FILES_DONE) Supabase `auth.admin.deleteUser`(이미 없으면 성공으로 간주) → stage=`DONE`.
+  3. (DB_DONE) 피드백 첨부 삭제(기존) + solo Space 마다 `sweepSpaceFiles` → **완료 판정은 버킷 접두사 재조회가 비고, 해당 Space 의 `HiringFileDeletion`·피드백 첨부 원장 행이 남지 않았을 때만** stage=`AUTH_DONE`. 목록 조회 실패·잔여가 있으면 stage 유지(다음 claim 에서 재시도). (Codex 2차 지적 5)
+  4. (AUTH_DONE) Supabase `auth.admin.deleteUser`(이미 없으면 성공으로 간주) → stage=`DONE`.
   5. 감사 로그는 DB 커밋 뒤 기록(현행 유지). 라우트 머리 주석 "선기록"은 실제와 달라 고친다.
 - 어드민 DELETE 는 작업 생성(stage=APPROVED, actor=운영자)과 즉시 실행을 한 요청에서 하고, 응답은 실행 결과(완료/파일 정리 중/차단)를 그대로 보여준다.
 
 ### 삭제 작업 원장 `AccountDeletionJob` (신규, FK 없음 — User 삭제 뒤에도 남음)
-- `id`, `userId`(문자열), `authUserId`, `soloSpaceIds String[]`(DB 단계에서 확정), `stage`(`APPROVED`|`DB_DONE`|`FILES_DONE`|`DONE`|`BLOCKED`), `blockReason`, `attempts`, `leaseUntil`, `lastError`, `actor`, `reason`(`ADMIN_DELETE`|`WITHDRAWAL`), `createdAt`, `updatedAt`.
+- `id`, `userId`(문자열), `authUserId`, `soloSpaceIds String[]`(DB 단계에서 확정), `stage`(`APPROVED`|`DB_DONE`|`AUTH_DONE`|`DONE`|`BLOCKED`), `blockReason`, `attempts`, `leaseUntil`, `lastError`, `actor`, `reason`(`ADMIN_DELETE`|`WITHDRAWAL`), `createdAt`, `updatedAt`.
 - 사용자당 진행 중 작업 1개: 부분 유니크 인덱스 `UNIQUE(userId) WHERE stage NOT IN ('DONE','BLOCKED')`(마이그레이션 SQL). (Codex 2차 지적 4)
-- 재시도: 기존 `hiring-upload-cleanup` cron(5분)에 「stage 가 `DB_DONE`·`FILES_DONE` 이거나 lease 만료된 `APPROVED`」를 claim 해 이어 처리(cron 추가 없음). `attempts` 10회 넘으면 Slack 운영 알림 후 계속 시도하되 알림은 하루 1회.
+- 재시도: 기존 `hiring-upload-cleanup` cron(5분)에 「stage 가 `DB_DONE`·`AUTH_DONE` 이거나 lease 만료된 `APPROVED`」를 claim 해 이어 처리(cron 추가 없음). `attempts` 10회 넘으면 Slack 운영 알림 후 계속 시도하되 알림은 하루 1회.
 
 ### 미구독 데이터 파기와의 관계
 - `runDeckDataPurge`(`src/lib/billing/data-purge.ts`)는 업무 데이터만 지우고 Space·결제는 남기므로 결제 보관 대상 아님. 1단계 변경 없음.
@@ -103,7 +104,7 @@
 - 2단계: schema(User.withdrawalStatus·withdrawnAt·purgeApprovedBy/At, WithdrawnCustomer), `src/lib/account/withdrawal.ts`·`ban.ts`, `app/api/account/withdrawal/route.ts`, 어드민 복구·삭제 대기 API·화면, `entitlement.ts`, 인증 공통 경로, `/settings/account` UI, 처리방침·약관·FAQ, 테스트.
 
 ## 검증
-- 1단계: `checkUserDeletable` 단위(운영자·유일 OWNER·ReorderPlan·HiringMigrationRecord 있는 solo Space 통과), `executeUserDeletion` 통합(solo Space 결제 행 `spaceId` null + 스냅샷 열 채움·멱등, Auth 실패 시 stage `FILES_DONE` 유지→재시도 `DONE`, sweep 호출), 기존 어드민 삭제 테스트 유지. preview 에서 임시 계정(결제 기록·지원자 파일 있는 solo Space) 어드민 삭제 → 결제 행 `spaceId` null·스냅샷·Storage 비움·Auth 삭제 확인.
+- 1단계: `checkUserDeletable` 단위(운영자·유일 OWNER·ReorderPlan·HiringMigrationRecord 있는 solo Space 통과), `executeUserDeletion` 통합(solo Space 결제 행 `spaceId` null + 스냅샷 열 채움·멱등, Auth 실패 시 stage `AUTH_DONE` 유지→재시도 `DONE`, sweep 호출), 기존 어드민 삭제 테스트 유지. preview 에서 임시 계정(결제 기록·지원자 파일 있는 solo Space) 어드민 삭제 → 결제 행 `spaceId` null·스냅샷·Storage 비움·Auth 삭제 확인.
 - 2단계: 조건 판정, 신청(ban·토큰 폐기·보관 행), 복구/승인 경합(조건부 전이 0행), 재가입 체험 차단, preview 에서 탈퇴→로그인 차단→복구→재탈퇴→승인 삭제.
 
 ## 롤백
@@ -122,7 +123,7 @@
 2. [critical] 미구독 파기가 유예를 깨뜨림 → 2단계에서 파기 후보·실행 직전 `OWNER_WITHDRAWING` SKIP, 신청이 같은 잠금. 반영.
 3. [high] PURGING 전이와 작업 생성 사이 중단 → 한 트랜잭션, 재검사 실패 시 BLOCKED+WITHDRAWN 복귀. 반영.
 4. [high] 차단된 작업 재시도·중복 실행 → BLOCKED 종료 상태, 부분 유니크, lease claim. 반영.
-5. [high] sweep 실패를 완료로 오인 → 재조회 비고 원장 소진 시에만 FILES_DONE. 반영.
+5. [high] sweep 실패를 완료로 오인 → 재조회 비고 원장 소진 시에만 AUTH_DONE. 반영.
 6. [high] getUser 외 경로·기발급 토큰/URL → 차단 경계 목록화·테스트, signOut global, 서명 URL 잔여 위험 명시. 반영(목록화는 2단계 구현 첫 작업).
 7. [high] 삭제 뒤 환불 미반영·보관 기록 식별 불가 → 안 A(SetNull)로 환불 반영 해소. 식별 정보는 결제자 이메일 원문 5년 보관으로 **에디 확정**.
 8. [high] 1단계 롤백이 유실 재발 → 안 A 는 FK 가 DB 에 남아 해소. 안 A **에디 확정**.

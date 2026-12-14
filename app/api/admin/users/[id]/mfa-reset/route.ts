@@ -104,7 +104,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     deleted,
     failed,
     notified,
-  }).catch((e) => console.error('[mfa-reset] done 감사 기록 실패', { userId: id, error: String(e) }))
+  }).catch((e) =>
+    console.error('[mfa-reset] done 감사 기록 실패', { userId: id, error: String(e) })
+  )
 
   if (failed > 0) return NextResponse.json({ deleted, failed, notified }, { status: 502 })
   return NextResponse.json({ ok: true, deleted, failed: 0, notified })
