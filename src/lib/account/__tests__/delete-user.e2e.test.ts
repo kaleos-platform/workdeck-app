@@ -44,6 +44,7 @@ d('계정 삭제 e2e (실 DB)', () => {
   afterAll(async () => {
     await prisma.billingCharge.deleteMany({ where: { id: chargeId } })
     await prisma.accountDeletionJob.deleteMany({ where: { userId } })
+    await prisma.adminAuditLog.deleteMany({ where: { targetType: 'user', targetId: userId } })
     await prisma.space.deleteMany({ where: { id: spaceId } })
     await prisma.user.deleteMany({ where: { id: userId } })
     await prisma.$disconnect()
@@ -64,6 +65,10 @@ d('계정 삭제 e2e (실 DB)', () => {
     })
     const job = await prisma.accountDeletionJob.findUnique({ where: { id: jobId } })
     expect(job).toMatchObject({ stage: 'DONE', soloSpaceIds: [spaceId], leaseUntil: null })
+
+    expect(
+      await prisma.adminAuditLog.count({ where: { action: 'user.delete', targetId: userId } })
+    ).toBe(1)
 
     // 다시 실행해도 그대로 DONE
     expect(await executeUserDeletion(jobId)).toEqual({ status: 'DONE', soloSpaceIds: [spaceId] })

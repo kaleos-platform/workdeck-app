@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "AccountDeletionStage" AS ENUM ('APPROVED', 'DB_DONE', 'FILES_DONE', 'DONE', 'BLOCKED');
+CREATE TYPE "AccountDeletionStage" AS ENUM ('APPROVED', 'DB_DONE', 'AUTH_DONE', 'DONE', 'BLOCKED');
 
 -- CreateTable
 CREATE TABLE "AccountDeletionJob" (

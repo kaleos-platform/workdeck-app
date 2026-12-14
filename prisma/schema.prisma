@@ -6065,8 +6065,8 @@ model ServiceNotice {
 
 enum AccountDeletionStage {
   APPROVED // 삭제 승인됨 — DB 삭제 전
-  DB_DONE // DB 행 삭제 완료 — 스토리지 정리 남음
-  FILES_DONE // 스토리지 정리 완료 — Supabase Auth 삭제 남음
+  DB_DONE // DB 행 삭제 완료 — Supabase Auth 삭제 남음
+  AUTH_DONE // Auth 삭제 완료 — 스토리지 정리 남음
   DONE
   BLOCKED // 실행 직전 재검사 실패(종료 상태, 자동 재시도 없음)
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { getVerifiedTotpUserIds } from '@/lib/admin/mfa-status'
@@ -162,21 +162,14 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     })
   }
 
-  // DB 삭제 커밋 뒤 감사 로그 — actorUserId 는 FK 가 없어 대상 삭제 뒤에도 기록된다.
-  await writeAuditLog(auth.user.id, 'user.delete', 'user', id, {
-    email: target.email,
-    deletedSpaceIds: result.soloSpaceIds,
-    jobId: job.id,
-  })
-
   if (result.status === 'PENDING') {
-    // 파일·로그인 계정 정리는 cron 이 이어서 처리한다.
+    // 로그인 계정·파일 정리는 cron 이 이어서 처리한다(감사 로그는 DB 삭제와 함께 기록됨).
     return NextResponse.json({
       ok: true,
       deletedSpaceIds: result.soloSpaceIds,
       cleanupPending: result.stage,
       message:
-        '계정 데이터는 삭제했습니다. 첨부 파일·로그인 계정 정리는 자동으로 이어서 처리합니다.',
+        '계정 데이터는 삭제했습니다. 로그인 계정·첨부 파일 정리는 자동으로 이어서 처리합니다.',
     })
   }
   return NextResponse.json({ ok: true, deletedSpaceIds: result.soloSpaceIds })

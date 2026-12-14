@@ -2,11 +2,15 @@
 import { prisma } from '@/lib/prisma'
 import { removeFeedbackFiles } from '@/lib/feedback/storage'
 import { sweepSpaceFiles } from '@/lib/hiring/purge'
+import { listCleanupFiles } from '@/lib/hiring/cleanup-storage'
+import { writeAuditLog } from '@/lib/admin/auth'
 import { checkUserDeletable, executeUserDeletion, processDeletionJobs } from '../delete-user'
 
 const deleteUser = jest.fn()
 jest.mock('@/lib/feedback/storage', () => ({ removeFeedbackFiles: jest.fn() }))
 jest.mock('@/lib/hiring/purge', () => ({ sweepSpaceFiles: jest.fn() }))
+jest.mock('@/lib/hiring/cleanup-storage', () => ({ listCleanupFiles: jest.fn() }))
+jest.mock('@/lib/admin/auth', () => ({ writeAuditLog: jest.fn() }))
 jest.mock('@/lib/supabase/admin', () => ({
   getSupabaseAdminClient: () => ({ auth: { admin: { deleteUser } } }),
 }))
@@ -17,7 +21,6 @@ jest.mock('@/lib/prisma', () => {
     reorderPlan: { findMany: jest.fn() },
     hiringPostingPosition: { deleteMany: jest.fn() },
     hiringMigrationRecord: { deleteMany: jest.fn() },
-    hiringFileDeletion: { count: jest.fn() },
     space: { deleteMany: jest.fn() },
     userFeedbackAttachment: { findMany: jest.fn() },
     feedbackFileDeletion: { create: jest.fn(), delete: jest.fn() },
@@ -27,7 +30,6 @@ jest.mock('@/lib/prisma', () => {
     accountDeletionJob: {
       updateMany: jest.fn(),
       findUniqueOrThrow: jest.fn(),
-      update: jest.fn(),
       findMany: jest.fn(),
     },
     $executeRaw: jest.fn(),
@@ -39,13 +41,24 @@ jest.mock('@/lib/prisma', () => {
 
 const db = jest.mocked(prisma)
 const job = (over: Record<string, unknown> = {}) =>
-  ({ id: 'j1', userId: 'u1', stage: 'APPROVED', soloSpaceIds: [], ...over }) as never
+  ({
+    id: 'j1',
+    userId: 'u1',
+    actorUserId: 'op',
+    reason: 'ADMIN_DELETE',
+    stage: 'APPROVED',
+    soloSpaceIds: [],
+    ...over,
+  }) as never
 const solo = (name = '혼자 쓰는 공간', members = 1) =>
   db.spaceMember.findMany.mockResolvedValue([
     { role: 'OWNER', space: { id: 's1-space-id', name, _count: { members } } },
   ] as never)
+// 첫 updateMany 는 lease claim — 이후 단계 갱신은 lease 조건부
 const stageUpdates = () =>
-  db.accountDeletionJob.update.mock.calls.map((c) => (c[0] as { data: { stage?: string } }).data)
+  db.accountDeletionJob.updateMany.mock.calls
+    .slice(1)
+    .map((c) => (c[0] as { data: { stage?: string } }).data)
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -58,7 +71,7 @@ beforeEach(() => {
   db.billingCharge.findFirst.mockResolvedValue(null)
   db.spaceSubscription.findFirst.mockResolvedValue(null)
   db.deckDataPurge.findFirst.mockResolvedValue(null)
-  db.hiringFileDeletion.count.mockResolvedValue(0)
+  jest.mocked(listCleanupFiles).mockResolvedValue([])
   db.accountDeletionJob.updateMany.mockResolvedValue({ count: 1 })
   db.accountDeletionJob.findUniqueOrThrow.mockResolvedValue(job())
   jest.mocked(sweepSpaceFiles).mockResolvedValue(0)
@@ -96,7 +109,7 @@ describe('checkUserDeletable', () => {
 })
 
 describe('executeUserDeletion', () => {
-  it('끝까지 진행: DB 삭제 → 파일 sweep → Auth 삭제, 결제 기록 스냅샷은 Space 삭제 전', async () => {
+  it('끝까지 진행: DB 삭제(+감사 로그) → Auth 삭제 → 파일 sweep, 결제 기록 스냅샷은 Space 삭제 전', async () => {
     solo()
     const r = await executeUserDeletion('j1')
     expect(r).toEqual({ status: 'DONE', soloSpaceIds: ['s1-space-id'] })
@@ -114,7 +127,23 @@ describe('executeUserDeletion', () => {
     expect(db.user.delete).toHaveBeenCalledWith({ where: { id: 'u1' } })
     expect(sweepSpaceFiles).toHaveBeenCalledWith('s1-space-id')
     expect(deleteUser).toHaveBeenCalledWith('u1')
-    expect(stageUpdates().map((d) => d.stage)).toEqual(['DB_DONE', 'FILES_DONE', 'DONE'])
+    expect(deleteUser.mock.invocationCallOrder[0]).toBeLessThan(
+      jest.mocked(sweepSpaceFiles).mock.invocationCallOrder[0]
+    )
+    expect(writeAuditLog).toHaveBeenCalledWith(
+      'op',
+      'user.delete',
+      'user',
+      'u1',
+      { email: 'a@b.c', deletedSpaceIds: ['s1-space-id'], jobId: 'j1', reason: 'ADMIN_DELETE' },
+      expect.anything()
+    )
+    // 모든 단계 갱신은 claim 한 lease 가 그대로일 때만
+    const leases = db.accountDeletionJob.updateMany.mock.calls
+      .slice(1)
+      .map((c) => (c[0] as { where: { leaseUntil: Date } }).where.leaseUntil)
+    expect(new Set(leases.map((d) => d.getTime())).size).toBe(1)
+    expect(stageUpdates().map((d) => d.stage)).toEqual(['DB_DONE', 'AUTH_DONE', 'DONE'])
   })
 
   it('잠근 뒤 결제 상태에 걸리면 BLOCKED 로 끝내고 아무것도 지우지 않는다', async () => {
@@ -141,22 +170,23 @@ describe('executeUserDeletion', () => {
     expect(db.space.deleteMany).not.toHaveBeenCalled()
   })
 
-  it('파일이 남으면 DB_DONE 유지·lease 해제(cron 재시도), Auth 는 건드리지 않는다', async () => {
+  it('파일이 남으면 AUTH_DONE 유지·lease 해제(cron 재시도) — 로그인 계정은 이미 삭제', async () => {
     solo()
-    jest.mocked(sweepSpaceFiles).mockResolvedValueOnce(3).mockResolvedValueOnce(1)
+    jest.mocked(listCleanupFiles).mockResolvedValueOnce(['s1-space-id/a.pdf'])
     const r = await executeUserDeletion('j1')
-    expect(r).toMatchObject({ status: 'PENDING', stage: 'DB_DONE' })
-    expect(deleteUser).not.toHaveBeenCalled()
+    expect(r).toMatchObject({ status: 'PENDING', stage: 'AUTH_DONE' })
+    expect(deleteUser).toHaveBeenCalled()
     expect(stageUpdates().at(-1)).toEqual({ leaseUntil: null, lastError: 'storage files remain' })
   })
 
-  it('Auth 삭제 실패는 FILES_DONE 유지, 이미 없는 Auth 사용자(404)는 성공', async () => {
-    db.accountDeletionJob.findUniqueOrThrow.mockResolvedValue(job({ stage: 'FILES_DONE' }))
+  it('Auth 삭제 실패는 DB_DONE 유지·파일 단계로 안 감, 이미 없는 Auth 사용자(404)는 성공', async () => {
+    db.accountDeletionJob.findUniqueOrThrow.mockResolvedValue(job({ stage: 'DB_DONE' }))
     deleteUser.mockResolvedValueOnce({ error: { status: 500 } })
     expect(await executeUserDeletion('j1')).toMatchObject({
       status: 'PENDING',
-      stage: 'FILES_DONE',
+      stage: 'DB_DONE',
     })
+    expect(sweepSpaceFiles).not.toHaveBeenCalled()
     deleteUser.mockResolvedValueOnce({ error: { status: 404 } })
     expect(await executeUserDeletion('j1')).toMatchObject({ status: 'DONE' })
   })
@@ -186,6 +216,17 @@ describe('executeUserDeletion', () => {
 
 it('processDeletionJobs 는 남은 단계 작업을 이어 처리한다', async () => {
   db.accountDeletionJob.findMany.mockResolvedValue([{ id: 'j1', attempts: 1 }] as never)
-  db.accountDeletionJob.findUniqueOrThrow.mockResolvedValue(job({ stage: 'FILES_DONE' }))
+  db.accountDeletionJob.findUniqueOrThrow.mockResolvedValue(job({ stage: 'AUTH_DONE' }))
   expect(await processDeletionJobs()).toEqual({ processed: 1, done: 1, pending: 0 })
+})
+
+it('다른 실행에 lease 를 빼앗기면 DB 트랜잭션을 롤백(예외)하고 단계를 덮어쓰지 않는다', async () => {
+  solo()
+  db.accountDeletionJob.updateMany
+    .mockResolvedValueOnce({ count: 1 }) // claim
+    .mockResolvedValueOnce({ count: 0 }) // DB_DONE 전이 — lease 잃음
+  const r = await executeUserDeletion('j1')
+  expect(r).toMatchObject({ status: 'PENDING', stage: 'APPROVED' })
+  expect(writeAuditLog).not.toHaveBeenCalled()
+  expect(deleteUser).not.toHaveBeenCalled()
 })

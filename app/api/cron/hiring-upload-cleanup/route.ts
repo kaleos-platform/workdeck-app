@@ -96,7 +96,14 @@ export const GET = withCronRun(
       // 계정 삭제 작업의 남은 단계(파일 sweep·Auth 삭제) 재시도
       const accountDeletions = await processDeletionJobs().catch(() => null)
       return {
-        status: failed || blocked || fileDeletionFailed ? 'partial' : 'ok',
+        status:
+          failed ||
+          blocked ||
+          fileDeletionFailed ||
+          !accountDeletions ||
+          accountDeletions.pending > 0
+            ? 'partial'
+            : 'ok',
         completion: 'pending',
         fileDeletionsProcessed: fileDeletions?.processed ?? null,
         fileDeletionsFailed: fileDeletions?.failed ?? null,

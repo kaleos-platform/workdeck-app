@@ -3,13 +3,16 @@ import { Prisma } from '@/generated/prisma/client'
 import { isPurgeRunning } from '@/lib/billing/purge-lock'
 import { removeFeedbackFiles } from '@/lib/feedback/storage'
 import { sweepSpaceFiles } from '@/lib/hiring/purge'
+import { listCleanupFiles } from '@/lib/hiring/cleanup-storage'
+import { HIRING_ASSETS_BUCKET, HIRING_FILES_BUCKET } from '@/lib/hiring/storage'
+import { writeAuditLog } from '@/lib/admin/auth'
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
 
 /**
  * 계정 삭제 공통 판정·실행. 어드민 삭제와 (2단계) 셀프 탈퇴 승인 삭제가 같은 경로를 쓴다.
  *
  * 실행은 AccountDeletionJob 원장 단계로 나뉜다:
- * APPROVED → (DB 트랜잭션) DB_DONE → (스토리지 정리) FILES_DONE → (Supabase Auth 삭제) DONE.
+ * APPROVED → (DB 트랜잭션·감사 로그) DB_DONE → (Supabase Auth 삭제) AUTH_DONE → (스토리지 정리) DONE.
  * 실행 직전 재검사에 걸리면 BLOCKED(종료). DB_DONE 이후 실패는 단계를 유지하고 cron 이 이어서 처리한다.
  */
 
@@ -136,20 +139,24 @@ class Blocked extends Error {
 
 export type ExecuteResult =
   | { status: 'DONE'; soloSpaceIds: string[] }
-  | { status: 'PENDING'; stage: 'DB_DONE' | 'FILES_DONE' | 'APPROVED'; soloSpaceIds: string[] }
+  | { status: 'PENDING'; stage: 'APPROVED' | 'DB_DONE' | 'AUTH_DONE'; soloSpaceIds: string[] }
   | { status: 'BLOCKED'; block: DeletionBlock }
   | { status: 'BUSY' } // 다른 실행이 lease 를 잡고 있음
+
+class LeaseLost extends Error {}
 
 /** 작업을 끝까지(또는 막히는 단계까지) 진행한다. 같은 작업을 여러 번 불러도 안전하다(lease claim). */
 export async function executeUserDeletion(jobId: string): Promise<ExecuteResult> {
   const now = new Date()
+  // 잡은 lease 시각이 소유 토큰 — 이후 갱신은 모두 이 값이 그대로일 때만 한다(만료 후 다른 실행이 잡았으면 0행).
+  const lease = new Date(now.getTime() + LEASE_MS)
   const claimed = await prisma.accountDeletionJob.updateMany({
     where: {
       id: jobId,
       stage: { notIn: ['DONE', 'BLOCKED'] },
       OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }],
     },
-    data: { leaseUntil: new Date(now.getTime() + LEASE_MS), attempts: { increment: 1 } },
+    data: { leaseUntil: lease, attempts: { increment: 1 } },
   })
   const job = await prisma.accountDeletionJob.findUniqueOrThrow({ where: { id: jobId } })
   if (claimed.count === 0) {
@@ -161,21 +168,25 @@ export async function executeUserDeletion(jobId: string): Promise<ExecuteResult>
 
   let stage = job.stage
   let soloSpaceIds = job.soloSpaceIds
-  const fail = async (message: string) => {
-    await prisma.accountDeletionJob.update({
-      where: { id: jobId },
-      data: { leaseUntil: null, lastError: message },
+  const save = async (data: Prisma.AccountDeletionJobUpdateManyMutationInput) => {
+    const r = await prisma.accountDeletionJob.updateMany({
+      where: { id: jobId, leaseUntil: lease },
+      data,
     })
-    return {
-      status: 'PENDING' as const,
-      stage: stage as 'APPROVED' | 'DB_DONE' | 'FILES_DONE',
-      soloSpaceIds,
-    }
+    if (r.count === 0) throw new LeaseLost()
   }
+  const pending = (message: string) =>
+    save({ leaseUntil: null, lastError: message })
+      .catch(() => undefined)
+      .then(() => ({
+        status: 'PENDING' as const,
+        stage: stage as 'APPROVED' | 'DB_DONE' | 'AUTH_DONE',
+        soloSpaceIds,
+      }))
 
   if (stage === 'APPROVED') {
     try {
-      const db = await deleteRows(job.userId, jobId)
+      const db = await deleteRows(job, lease)
       soloSpaceIds = db.soloSpaceIds
       stage = 'DB_DONE'
       if (db.feedbackLedger) await cleanupFeedbackFiles(db.feedbackLedger)
@@ -184,54 +195,52 @@ export async function executeUserDeletion(jobId: string): Promise<ExecuteResult>
         e instanceof Blocked
           ? e.block
           : e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003'
-            ? {
-                reason: 'FK',
-                fkField: String(e.meta?.field_name ?? e.meta?.constraint ?? '') || null,
-              }
+            ? { reason: 'FK', fkField: JSON.stringify(e.meta ?? null) }
             : null
-      if (!block) return fail('db step failed')
-      await prisma.accountDeletionJob.update({
-        where: { id: jobId },
-        data: {
-          stage: 'BLOCKED',
-          blockReason: block.reason,
-          blockDetail: block as unknown as Prisma.InputJsonValue,
-          leaseUntil: null,
-        },
-      })
+      if (!block) return pending('db step failed')
+      await save({
+        stage: 'BLOCKED',
+        blockReason: block.reason,
+        blockDetail: block as unknown as Prisma.InputJsonValue,
+        leaseUntil: null,
+      }).catch(() => undefined)
       return { status: 'BLOCKED', block }
     }
   }
 
-  if (stage === 'DB_DONE') {
-    try {
+  try {
+    // 로그인 계정을 파일 정리보다 먼저 지운다 — 파일 정리가 밀려도 삭제된 사용자가 세션으로 계정을 되살리지 못하게.
+    if (stage === 'DB_DONE') {
+      const { error } = await getSupabaseAdminClient().auth.admin.deleteUser(job.userId)
+      // 이미 없는 Auth 사용자는 성공으로 본다(이전 실행이 지운 뒤 응답이 유실된 경우).
+      if (error && error.status !== 404) return pending('auth delete failed')
+      await save({ stage: 'AUTH_DONE' })
+      stage = 'AUTH_DONE'
+    }
+
+    if (stage === 'AUTH_DONE') {
       for (const spaceId of soloSpaceIds) {
         await sweepSpaceFiles(spaceId)
-        // 재조회가 비고 원장 행이 남지 않았을 때만 완료 — 목록 실패·삭제 실패는 다음 실행에서 다시 시도
-        const left = await sweepSpaceFiles(spaceId)
-        const ledger = await prisma.hiringFileDeletion.count({ where: { spaceId } })
-        if (left > 0 || ledger > 0) return fail('storage files remain')
+        // 다시 조회해 비었을 때만 완료 — 삭제 실패분은 파일 원장 cron 이 재시도하고, 이 작업도 다음 실행에서 다시 본다.
+        for (const bucket of [HIRING_FILES_BUCKET, HIRING_ASSETS_BUCKET]) {
+          if ((await listCleanupFiles(bucket, spaceId)).length > 0)
+            return pending('storage files remain')
+        }
       }
-    } catch {
-      return fail('storage sweep failed')
+      await save({ stage: 'DONE', leaseUntil: null, lastError: null })
     }
-    await prisma.accountDeletionJob.update({ where: { id: jobId }, data: { stage: 'FILES_DONE' } })
-    stage = 'FILES_DONE'
-  }
-
-  if (stage === 'FILES_DONE') {
-    const { error } = await getSupabaseAdminClient().auth.admin.deleteUser(job.userId)
-    // 이미 없는 Auth 사용자는 성공으로 본다(이전 실행이 지운 뒤 응답이 유실된 경우).
-    if (error && error.status !== 404) return fail('auth delete failed')
-    await prisma.accountDeletionJob.update({
-      where: { id: jobId },
-      data: { stage: 'DONE', leaseUntil: null, lastError: null },
-    })
+  } catch (e) {
+    if (e instanceof LeaseLost) return { status: 'BUSY' }
+    return pending('cleanup step failed')
   }
   return { status: 'DONE', soloSpaceIds }
 }
 
-async function deleteRows(userId: string, jobId: string) {
+async function deleteRows(
+  job: { id: string; userId: string; actorUserId: string; reason: string },
+  lease: Date
+) {
+  const userId = job.userId
   return prisma.$transaction(
     async (tx) => {
       // 의견 제출(createMany+원장 삭제)과 경합해 첨부 경로를 놓치지 않도록 User·UserFeedback 을 먼저 잠근다.
@@ -264,9 +273,9 @@ async function deleteRows(userId: string, jobId: string) {
         feedbackLedger = { id: row.id, paths }
       }
 
+      const owner = await tx.user.findUnique({ where: { id: userId }, select: { email: true } })
       if (ids.length > 0) {
         // 결제 기록은 전자상거래법상 5년 보관 — Space 삭제 시 FK(SetNull)로 분리되므로 식별 스냅샷을 먼저 남긴다.
-        const owner = await tx.user.findUnique({ where: { id: userId }, select: { email: true } })
         const detachedAt = new Date()
         for (const space of check.soloSpaces) {
           await tx.billingCharge.updateMany({
@@ -284,10 +293,21 @@ async function deleteRows(userId: string, jobId: string) {
         await tx.space.deleteMany({ where: { id: { in: ids } } })
       }
       await tx.user.delete({ where: { id: userId } })
-      await tx.accountDeletionJob.update({
-        where: { id: jobId },
+      // lease 를 잃었으면(다른 실행이 잡음) 롤백한다.
+      const moved = await tx.accountDeletionJob.updateMany({
+        where: { id: job.id, leaseUntil: lease },
         data: { stage: 'DB_DONE', soloSpaceIds: ids },
       })
+      if (moved.count === 0) throw new LeaseLost()
+      // 감사 로그는 삭제와 같은 트랜잭션 — cron 이 이어 실행한 삭제도 빠짐없이 남는다.
+      await writeAuditLog(
+        job.actorUserId,
+        'user.delete',
+        'user',
+        userId,
+        { email: owner?.email ?? null, deletedSpaceIds: ids, jobId: job.id, reason: job.reason },
+        tx
+      )
       return { soloSpaceIds: ids, feedbackLedger }
     },
     { timeout: 30_000 }
@@ -304,13 +324,14 @@ async function cleanupFeedbackFiles(ledger: { id: string; paths: string[] }) {
   }
 }
 
-/** cron: DB 단계 이후 남은 작업(파일·Auth)과 실행 중 죽은 작업을 이어 처리한다. */
-export async function processDeletionJobs(limit = 5) {
+/** cron: DB 단계 이후 남은 작업(Auth·파일)과 실행 중 죽은 작업을 이어 처리한다. */
+// cron(maxDuration 60s, 다른 정리 작업 뒤)에서 큰 공간 sweep 이 시간을 넘기지 않게 한 번에 1건만 처리한다.
+export async function processDeletionJobs(limit = 1) {
   const now = new Date()
   const jobs = await prisma.accountDeletionJob.findMany({
     where: {
       OR: [
-        { stage: { in: ['DB_DONE', 'FILES_DONE'] } },
+        { stage: { in: ['DB_DONE', 'AUTH_DONE'] } },
         // 갓 만든 작업은 요청 처리 중일 수 있어 건드리지 않는다
         { stage: 'APPROVED', createdAt: { lt: new Date(now.getTime() - LEASE_MS) } },
       ],
