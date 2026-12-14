@@ -89,7 +89,9 @@ async function safeCharge(
   // 승인 전에 기록해 응답 유실(unknown)에도 남게 한다. 기록 실패는 결제를 막지 않는다.
   await prisma.billingCharge
     .updateMany({
-      where: { orderId: params.orderId },
+      // 첫 요청 값만 남긴다 — 결과 불명 주문을 같은 orderId 로 다시 보내면 토스는 처음 승인 건을 유지한다.
+      // (FAILED 재사용은 createOrReclaimCharge 가 값을 비워 새 결제수단으로 다시 기록된다)
+      where: { orderId: params.orderId, payerEmail: null, cardSummary: null },
       data: { payerEmail: customerEmail ?? null, cardSummary },
     })
     .catch(() => console.warn('[billing] 결제자 기록 실패'))
@@ -271,6 +273,8 @@ async function createOrReclaimCharge(
       data: {
         status: 'PENDING',
         failReason: null,
+        // 실패한 주문은 새 시도로 결제자·결제수단을 다시 기록한다(결과 불명 PENDING 은 첫 값 유지)
+        ...(existing.status === 'FAILED' ? { payerEmail: null, cardSummary: null } : {}),
         supplyAmount: data.supplyAmount,
         vatAmount: data.vatAmount,
         amount: data.amount,

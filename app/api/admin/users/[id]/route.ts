@@ -9,6 +9,7 @@ import { removeFeedbackFiles } from '@/lib/feedback/storage'
 import { isPurgeRunning } from '@/lib/billing/purge-lock'
 
 // 결제가 진행 중이거나 유료 구독이 살아 있는 Space 는 결제 결과 확정·구독 정리 전에 지우지 않는다.
+class MembershipChangedError extends Error {}
 class BillingBlockedError extends Error {
   constructor(readonly blockingSpaces: { id: string; name: string }[]) {
     super('BILLING_BLOCKED')
@@ -217,6 +218,13 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
         const blocked: { id: string; name: string }[] = []
         for (const space of soloSpaces) {
           await tx.$executeRaw`SELECT 1 FROM "Space" WHERE id = ${space.id} FOR UPDATE`
+          // 잠근 뒤 다시 읽는다 — 판정 사이 초대 수락으로 멤버가 늘었으면 남의 공간을 지우지 않는다.
+          const [members, current] = await Promise.all([
+            tx.spaceMember.count({ where: { spaceId: space.id } }),
+            tx.space.findUnique({ where: { id: space.id }, select: { name: true } }),
+          ])
+          if (members !== 1 || !current) throw new MembershipChangedError()
+          space.name = current.name
           const [pending, paidSub, purging] = await Promise.all([
             tx.billingCharge.findFirst({
               where: { spaceId: space.id, status: 'PENDING' },
@@ -227,7 +235,13 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
                 spaceId: space.id,
                 exemptFlag: false,
                 status: { in: ['ACTIVE', 'PAST_DUE'] },
-                items: { some: { status: { in: ['ACTIVE', 'CANCEL_AT_PERIOD_END'] } } },
+                // 체험 중 구독 예약(awaitingTrialEnd, 결제 전)은 유료가 아니다 — subscription-admin 과 같은 기준
+                items: {
+                  some: {
+                    status: { in: ['ACTIVE', 'CANCEL_AT_PERIOD_END'] },
+                    awaitingTrialEnd: false,
+                  },
+                },
               },
               select: { id: true },
             }),
@@ -251,6 +265,12 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
       return led
     })
   } catch (e) {
+    if (e instanceof MembershipChangedError) {
+      return errorResponse(
+        '삭제 중 Space 멤버 구성이 바뀌었습니다. 새로고침 후 다시 시도하세요.',
+        409
+      )
+    }
     if (e instanceof BillingBlockedError) {
       return errorResponse(
         '결제가 처리 중이거나 유료 구독이 남아 있는 Space가 있어 삭제할 수 없습니다. 결제 확정·구독 종료 후 다시 시도하세요.',

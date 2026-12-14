@@ -37,6 +37,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ spa
       where: { spaceId },
       orderBy: { createdAt: 'desc' },
       take: 50,
+      omit: { payerEmail: true, cardSummary: true, ownerEmailAtDetach: true },
     }),
   ])
 

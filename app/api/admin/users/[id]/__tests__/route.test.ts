@@ -21,7 +21,7 @@ jest.mock('@/lib/prisma', () => {
     spaceMember: { findMany: jest.fn(), count: jest.fn() },
     reorderPlan: { findMany: jest.fn() },
     hiringPostingPosition: { deleteMany: jest.fn() },
-    space: { deleteMany: jest.fn() },
+    space: { deleteMany: jest.fn(), findUnique: jest.fn() },
     userFeedbackAttachment: { findMany: jest.fn() },
     feedbackFileDeletion: { create: jest.fn(), delete: jest.fn() },
     billingCharge: { findFirst: jest.fn(), updateMany: jest.fn() },
@@ -54,6 +54,8 @@ beforeEach(() => {
   jest.mocked(prisma.billingCharge.findFirst).mockResolvedValue(null)
   jest.mocked(prisma.spaceSubscription.findFirst).mockResolvedValue(null)
   jest.mocked(prisma.deckDataPurge.findFirst).mockResolvedValue(null)
+  jest.mocked(prisma.spaceMember.count).mockResolvedValue(1)
+  jest.mocked(prisma.space.findUnique).mockResolvedValue({ name: '혼자 쓰는 공간' } as never)
 })
 
 const soloSpace = () =>
@@ -151,4 +153,19 @@ it.each([
   expect(prisma.billingCharge.updateMany).not.toHaveBeenCalled()
   expect(prisma.space.deleteMany).not.toHaveBeenCalled()
   expect(prisma.user.delete).not.toHaveBeenCalled()
+})
+it('잠근 뒤 멤버가 늘었으면(초대 수락) Space 를 지우지 않고 409', async () => {
+  soloSpace()
+  jest.mocked(prisma.spaceMember.count).mockResolvedValue(2)
+  expect((await call()).status).toBe(409)
+  expect(prisma.space.deleteMany).not.toHaveBeenCalled()
+  expect(prisma.user.delete).not.toHaveBeenCalled()
+})
+it('스냅샷 이름은 잠근 뒤 다시 읽은 Space 이름', async () => {
+  soloSpace()
+  jest.mocked(prisma.space.findUnique).mockResolvedValue({ name: '바뀐 이름' } as never)
+  expect((await call()).status).toBe(200)
+  expect(prisma.billingCharge.updateMany).toHaveBeenCalledWith(
+    expect.objectContaining({ data: expect.objectContaining({ spaceNameSnapshot: '바뀐 이름' }) })
+  )
 })
