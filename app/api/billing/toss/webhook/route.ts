@@ -65,8 +65,11 @@ export async function POST(request: NextRequest) {
 
   try {
     await prisma.$transaction(async (tx) => {
-      // 신규 청구 준비·관리자 정책 변경과 같은 Space 행을 잠근다.
-      await tx.$queryRaw`SELECT id FROM "Space" WHERE id = ${charge.spaceId} FOR UPDATE`
+      // 신규 청구 준비·관리자 정책 변경·계정 삭제와 같은 Space 행을 잠근다.
+      // 삭제된 Space 의 보관 결제(spaceId null)는 잠글 Space 가 없다.
+      if (charge.spaceId)
+        await tx.$queryRaw`SELECT id FROM "Space" WHERE id = ${charge.spaceId} FOR UPDATE`
+      // 잠금 대기 중 Space 가 삭제됐을 수 있으므로 spaceId 는 다시 읽은 값으로 판단한다.
       const current = await tx.billingCharge.findUnique({ where: { id: charge.id } })
       if (!current || !['PAID', 'REFUNDED'].includes(current.status))
         throw new Error('CHARGE_NOT_SETTLED')
@@ -75,8 +78,11 @@ export async function POST(request: NextRequest) {
         where: { id: current.id, status: 'PAID' },
         data: { status: 'REFUNDED' },
       })
+      // Space 가 삭제됐으면 환불 상태만 남기고 구독 정리는 없다.
+      const spaceId = current.spaceId
+      if (!spaceId) return
       const subscription = await tx.spaceSubscription.findUnique({
-        where: { spaceId: current.spaceId },
+        where: { spaceId },
       })
       // 지연된 과거 환불 웹훅으로 새 결제 주기의 권한을 제거하지 않는다.
       if (
@@ -88,7 +94,7 @@ export async function POST(request: NextRequest) {
       if (deckIds.length === 0) return
       const otherCharges = await tx.billingCharge.findMany({
         where: {
-          spaceId: current.spaceId,
+          spaceId,
           id: { not: current.id },
           status: { in: ['PAID', 'PENDING'] },
           periodEnd: { gte: current.periodEnd },
@@ -115,7 +121,7 @@ export async function POST(request: NextRequest) {
         data: { status: 'ENDED', endedAt: new Date(), lockedPrice: null },
       })
       // 남은 업무가 없으면 구독 종료, 체험 예약만 남으면 결제일을 예약 시작일로 다시 맞춘다.
-      await realignReservationOnly(tx, subscription.id, current.spaceId)
+      await realignReservationOnly(tx, subscription.id, spaceId)
     })
   } catch {
     return NextResponse.json({ error: 'refund sync failed' }, { status: 503 })

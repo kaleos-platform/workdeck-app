@@ -35,6 +35,8 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
       take: 20,
       include: { space: { select: { id: true, name: true } } },
+      // 화면에 쓰지 않는 결제자 식별 정보는 내려보내지 않는다
+      omit: { payerEmail: true, cardSummary: true, ownerEmailAtDetach: true },
     }),
     prisma.spaceSubscription.groupBy({
       by: ['status'],
