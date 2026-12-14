@@ -106,7 +106,8 @@ export function NoticesManager({ notices }: { notices: NoticeRow[] }) {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [deleting, setDeleting] = useState<NoticeRow | null>(null)
-  const [now] = useState(() => Date.now())
+  // 상태(예약·표시 중) 기준 시각. 저장 뒤 갱신해야 방금 만든 공지가 「예약」으로 보이지 않는다
+  const [now, setNow] = useState(() => Date.now())
 
   const set = <K extends keyof typeof EMPTY>(k: K, v: (typeof EMPTY)[K]) =>
     setForm((f) => ({ ...f, [k]: v }))
@@ -132,6 +133,7 @@ export function NoticesManager({ notices }: { notices: NoticeRow[] }) {
     setPending(false)
     if (err) return setError(err)
     after?.()
+    setNow(Date.now())
     router.refresh()
   }
 
