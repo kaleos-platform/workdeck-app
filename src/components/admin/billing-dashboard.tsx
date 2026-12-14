@@ -51,7 +51,9 @@ type ChargeRow = {
   periodEnd: string
   paymentKey: string | null
   createdAt: string
-  space: { id: string; name: string }
+  // 삭제된 Space 의 보관 결제는 null — spaceNameSnapshot 으로 표시
+  space: { id: string; name: string } | null
+  spaceNameSnapshot: string | null
 }
 
 type Overview = {
@@ -286,7 +288,7 @@ export function BillingDashboard() {
               {data.recentCharges.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-card">
-                    {c.space.name}
+                    {c.space?.name ?? `삭제된 공간(${c.spaceNameSnapshot ?? '이름 없음'})`}
                   </TableCell>
                   <TableCell className="font-mono text-xs">{c.orderId}</TableCell>
                   <TableCell>{formatKrw(c.amount)}</TableCell>

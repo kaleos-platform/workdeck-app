@@ -89,13 +89,7 @@ it('factor 2개 삭제: start→삭제→메일→done 순서와 감사 payload'
   const res = await call()
   expect(res.status).toBe(200)
   expect(await res.json()).toEqual({ ok: true, deleted: 2, failed: 0, notified: true })
-  expect(order).toEqual([
-    'user.mfa.reset.start',
-    'delete',
-    'delete',
-    'mail',
-    'user.mfa.reset.done',
-  ])
+  expect(order).toEqual(['user.mfa.reset.start', 'delete', 'delete', 'mail', 'user.mfa.reset.done'])
   expect(deleteFactor).toHaveBeenCalledWith({ id: 'f1', userId: 'u-2' })
   const calls = (writeAuditLog as jest.Mock).mock.calls
   expect(calls[0]).toEqual([

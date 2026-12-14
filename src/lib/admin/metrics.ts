@@ -89,7 +89,8 @@ export async function getAdminMetrics(): Promise<AdminMetrics> {
 
   const paid = paidCustomerDelta(
     now,
-    paidCharges,
+    // 삭제된 Space 의 보관 결제(spaceId null)는 유료 고객 집계에서 뺀다
+    paidCharges.flatMap((c) => (c.spaceId ? [{ ...c, spaceId: c.spaceId }] : [])),
     subs.map(({ items, ...s }) => ({ ...s, hasActiveItem: items.length > 0 }))
   )
   // in: [] 은 0행 정상 반환

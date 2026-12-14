@@ -1049,3 +1049,8 @@ export type AgentModelPrice = Prisma.AgentModelPriceModel
  * 
  */
 export type ServiceNotice = Prisma.ServiceNoticeModel
+/**
+ * Model AccountDeletionJob
+ * 
+ */
+export type AccountDeletionJob = Prisma.AccountDeletionJobModel

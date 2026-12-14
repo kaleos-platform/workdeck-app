@@ -1,39 +1,29 @@
 /** @jest-environment node */
 import { DELETE } from '../route'
 import { prisma } from '@/lib/prisma'
-import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
-import { removeFeedbackFiles } from '@/lib/feedback/storage'
+import { requireAdminPermission } from '@/lib/admin/auth'
+import {
+  checkUserDeletable,
+  createDeletionJob,
+  executeUserDeletion,
+} from '@/lib/account/delete-user'
 
 jest.mock('@/lib/admin/auth', () => ({
   requireAdminPermission: jest.fn(),
   writeAuditLog: jest.fn(),
 }))
 jest.mock('@/lib/admin/mfa-status', () => ({ getVerifiedTotpUserIds: jest.fn() }))
-jest.mock('@/lib/feedback/storage', () => ({ removeFeedbackFiles: jest.fn() }))
-jest.mock('@/lib/supabase/admin', () => ({
-  getSupabaseAdminClient: () => ({
-    auth: { admin: { deleteUser: jest.fn().mockResolvedValue({ error: null }) } },
-  }),
+jest.mock('@/lib/supabase/admin', () => ({ getSupabaseAdminClient: jest.fn() }))
+jest.mock('@/lib/account/delete-user', () => ({
+  checkUserDeletable: jest.fn(),
+  createDeletionJob: jest.fn(),
+  executeUserDeletion: jest.fn(),
 }))
-jest.mock('@/lib/prisma', () => {
-  const p = {
-    user: { findUnique: jest.fn(), delete: jest.fn() },
-    spaceMember: { findMany: jest.fn(), count: jest.fn() },
-    reorderPlan: { findMany: jest.fn() },
-    hiringPostingPosition: { deleteMany: jest.fn() },
-    space: { deleteMany: jest.fn() },
-    userFeedbackAttachment: { findMany: jest.fn() },
-    feedbackFileDeletion: { create: jest.fn(), delete: jest.fn() },
-    $executeRaw: jest.fn(),
-    $transaction: jest.fn(),
-  }
-  p.$transaction.mockImplementation((fn: (tx: unknown) => unknown) => fn(p))
-  return { prisma: p }
-})
+jest.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique: jest.fn() } } }))
 
-const call = () =>
-  DELETE(new Request('https://admin.test/api/admin/users/u1', { method: 'DELETE' }), {
-    params: Promise.resolve({ id: 'u1' }),
+const call = (id = 'u1') =>
+  DELETE(new Request(`https://admin.test/api/admin/users/${id}`, { method: 'DELETE' }), {
+    params: Promise.resolve({ id }),
   })
 
 beforeEach(() => {
@@ -41,63 +31,59 @@ beforeEach(() => {
   jest
     .mocked(requireAdminPermission)
     .mockResolvedValue({ ok: true, user: { id: 'op', email: 'o@x.com' } } as never)
-  jest
-    .mocked(prisma.user.findUnique)
-    .mockResolvedValue({ id: 'u1', email: 'a@b.c', platformRole: 'USER' } as never)
-  jest.mocked(prisma.spaceMember.findMany).mockResolvedValue([])
-  jest.mocked(prisma.reorderPlan.findMany).mockResolvedValue([])
-  jest.mocked(prisma.userFeedbackAttachment.findMany).mockResolvedValue([])
-  jest.mocked(prisma.feedbackFileDeletion.create).mockResolvedValue({ id: 'L1' } as never)
+  jest.mocked(prisma.user.findUnique).mockResolvedValue({ email: 'a@b.c' } as never)
+  jest.mocked(checkUserDeletable).mockResolvedValue({ ok: true, soloSpaces: [] })
+  jest.mocked(createDeletionJob).mockResolvedValue({ id: 'j1' })
+  jest.mocked(executeUserDeletion).mockResolvedValue({ status: 'DONE', soloSpaceIds: ['s1'] })
 })
 
-it('첨부 조회 전에 User·UserFeedback 행을 먼저 잠근다', async () => {
-  await call()
-  const raw = jest.mocked(prisma.$executeRaw).mock
-  expect(raw.calls).toHaveLength(2)
-  expect((raw.calls[0][0] as unknown as string[]).join('?')).toContain('"User"')
-  expect((raw.calls[1][0] as unknown as string[]).join('?')).toContain('"UserFeedback"')
-  const find = jest.mocked(prisma.userFeedbackAttachment.findMany).mock.invocationCallOrder[0]
-  expect(raw.invocationCallOrder[1]).toBeLessThan(find)
+it('USERS 권한으로 작업을 만들어 실행한다(감사 로그는 삭제 트랜잭션 안에서 기록)', async () => {
+  const res = await call()
+  expect(res.status).toBe(200)
+  expect(await res.json()).toEqual({ ok: true, deletedSpaceIds: ['s1'] })
   expect(requireAdminPermission).toHaveBeenCalledWith('USERS')
+  expect(createDeletionJob).toHaveBeenCalledWith('u1', 'op', 'ADMIN_DELETE')
 })
-it('미삭제 첨부가 없으면 원장을 만들지 않는다', async () => {
-  expect((await call()).status).toBe(200)
-  expect(prisma.feedbackFileDeletion.create).not.toHaveBeenCalled()
-  expect(removeFeedbackFiles).not.toHaveBeenCalled()
+
+it('본인 계정은 삭제 불가', async () => {
+  expect((await call('op')).status).toBe(400)
+  expect(createDeletionJob).not.toHaveBeenCalled()
 })
-it('첨부가 있으면 user.delete 전에 원장을 만들고 commit 후 삭제·원장 제거', async () => {
-  jest.mocked(prisma.userFeedbackAttachment.findMany).mockResolvedValue([
-    { path: 'p/1', sizeBytes: 10 },
-    { path: 'p/2', sizeBytes: 20 },
-  ] as never)
-  jest.mocked(removeFeedbackFiles).mockResolvedValue({ removed: ['p/1', 'p/2'], failed: [] })
-  expect((await call()).status).toBe(200)
-  expect(prisma.userFeedbackAttachment.findMany).toHaveBeenCalledWith({
-    where: { feedback: { userId: 'u1' }, deletedAt: null },
-    select: { path: true, sizeBytes: true },
+
+it('사전 판정에 막히면 작업을 만들지 않고 상세를 돌려준다', async () => {
+  jest.mocked(checkUserDeletable).mockResolvedValue({
+    ok: false,
+    reason: 'SOLE_OWNER',
+    blockingSpaces: [{ id: 's', name: 'S' }],
   })
-  expect(prisma.feedbackFileDeletion.create).toHaveBeenCalledWith({
-    data: { paths: ['p/1', 'p/2'], bytes: 30 },
+  const res = await call()
+  expect(res.status).toBe(400)
+  expect(await res.json()).toMatchObject({ blockingSpaces: [{ id: 's', name: 'S' }] })
+  expect(createDeletionJob).not.toHaveBeenCalled()
+})
+
+it('실행 직전 결제 상태로 막히면 409 + blockingSpaces', async () => {
+  jest.mocked(executeUserDeletion).mockResolvedValue({
+    status: 'BLOCKED',
+    block: { reason: 'BILLING', blockingSpaces: [{ id: 's1', name: 'S1' }] },
   })
-  expect(jest.mocked(prisma.feedbackFileDeletion.create).mock.invocationCallOrder[0]).toBeLessThan(
-    jest.mocked(prisma.user.delete).mock.invocationCallOrder[0]
-  )
-  expect(prisma.feedbackFileDeletion.delete).toHaveBeenCalledWith({ where: { id: 'L1' } })
-  expect(writeAuditLog).toHaveBeenCalled()
+  const res = await call()
+  expect(res.status).toBe(409)
+  expect(await res.json()).toMatchObject({ blockingSpaces: [{ id: 's1', name: 'S1' }] })
 })
-it('파일 삭제 실패해도 탈퇴는 성공하고 원장은 남는다', async () => {
+
+it('DB 삭제 뒤 파일·Auth 정리가 남으면 성공 응답 + cleanupPending', async () => {
   jest
-    .mocked(prisma.userFeedbackAttachment.findMany)
-    .mockResolvedValue([{ path: 'p/1', sizeBytes: 10 }] as never)
-  jest.mocked(removeFeedbackFiles).mockResolvedValue({ removed: [], failed: ['p/1'] })
-  expect((await call()).status).toBe(200)
-  expect(prisma.feedbackFileDeletion.delete).not.toHaveBeenCalled()
+    .mocked(executeUserDeletion)
+    .mockResolvedValue({ status: 'PENDING', stage: 'AUTH_DONE', soloSpaceIds: ['s1'] })
+  const res = await call()
+  expect(res.status).toBe(200)
+  expect(await res.json()).toMatchObject({ ok: true, cleanupPending: 'AUTH_DONE' })
 })
-it('removeFeedbackFiles가 throw해도 탈퇴는 성공', async () => {
+
+it('DB 단계 전에 실패하면 503 (cron 재시도)', async () => {
   jest
-    .mocked(prisma.userFeedbackAttachment.findMany)
-    .mockResolvedValue([{ path: 'p/1', sizeBytes: 10 }] as never)
-  jest.mocked(removeFeedbackFiles).mockRejectedValue(new Error('x'))
-  expect((await call()).status).toBe(200)
-  expect(prisma.feedbackFileDeletion.delete).not.toHaveBeenCalled()
+    .mocked(executeUserDeletion)
+    .mockResolvedValue({ status: 'PENDING', stage: 'APPROVED', soloSpaceIds: [] })
+  expect((await call()).status).toBe(503)
 })

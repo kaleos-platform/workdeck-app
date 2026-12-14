@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server'
-import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
+import { requireAdminPermission } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { getVerifiedTotpUserIds } from '@/lib/admin/mfa-status'
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
-import { Prisma } from '@/generated/prisma/client'
-import { removeFeedbackFiles } from '@/lib/feedback/storage'
+import {
+  checkUserDeletable,
+  createDeletionJob,
+  executeUserDeletion,
+  type DeletionBlock,
+} from '@/lib/account/delete-user'
 
 // GET /api/admin/users/[id] — 사용자 상세 (Space 멤버십·설치 deck·구독상태·Supabase Auth 상태)
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -90,167 +94,83 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   })
 }
 
-// DELETE /api/admin/users/[id] — 계정 삭제 (5단계 절차, AdminAuditLog 선기록)
+// 삭제 차단 사유 → 응답. 상세(blockingSpaces 등)는 화면이 그대로 보여준다.
+function blockedResponse(block: DeletionBlock) {
+  const { reason, ...detail } = block
+  switch (reason) {
+    case 'NOT_FOUND':
+      return errorResponse('사용자를 찾을 수 없습니다', 404)
+    case 'OPERATOR':
+      return errorResponse(
+        '운영자 계정은 어드민에서 변경할 수 없습니다. scripts/grant-operator.mjs로 권한을 회수한 뒤 처리하세요.',
+        400
+      )
+    case 'SOLE_OWNER':
+      return errorResponse(
+        '이 사용자가 유일한 소유자(OWNER)인 Space가 있어 삭제할 수 없습니다. 먼저 소유권을 이양하세요.',
+        400,
+        detail
+      )
+    case 'REORDER_PLAN':
+      return errorResponse(
+        '이 사용자가 다른 Space에 남긴 발주 계획이 있어 삭제할 수 없습니다. 해당 발주 계획을 먼저 정리하거나 다른 담당자로 이관하세요.',
+        400,
+        detail
+      )
+    case 'BILLING':
+      return errorResponse(
+        '결제가 처리 중이거나 유료 구독이 남아 있는 Space가 있어 삭제할 수 없습니다. 결제 확정·구독 종료 후 다시 시도하세요.',
+        409,
+        detail
+      )
+    case 'MEMBERSHIP_CHANGED':
+      return errorResponse(
+        '삭제 중 Space 멤버 구성이 바뀌었습니다. 새로고침 후 다시 시도하세요.',
+        409
+      )
+    case 'FK':
+      return errorResponse(
+        '알려지지 않은 참조 제약(FK)에 걸려 삭제할 수 없습니다. 해당 데이터를 먼저 정리하세요.',
+        409,
+        { prismaCode: 'P2003', ...detail }
+      )
+  }
+}
+
+// DELETE /api/admin/users/[id] — 계정 삭제. 판정·실행은 src/lib/account/delete-user.ts (작업 원장 단계 실행)
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdminPermission('USERS')
   if (!auth.ok) return auth.response
 
   const { id } = await params
-
-  const target = await prisma.user.findUnique({
-    where: { id },
-    select: { id: true, email: true, platformRole: true },
-  })
-  if (!target) return errorResponse('사용자를 찾을 수 없습니다', 404)
-
   if (id === auth.user.id) {
     return errorResponse('본인 계정은 어드민에서 삭제할 수 없습니다', 400)
   }
-  if (target.platformRole === 'OPERATOR') {
-    return errorResponse(
-      '운영자 계정은 어드민에서 변경할 수 없습니다. scripts/grant-operator.mjs로 권한을 회수한 뒤 처리하세요.',
-      400
-    )
-  }
+  const target = await prisma.user.findUnique({ where: { id }, select: { email: true } })
+  if (!target) return errorResponse('사용자를 찾을 수 없습니다', 404)
 
-  const memberships = await prisma.spaceMember.findMany({
-    where: { userId: id },
-    select: {
-      role: true,
-      space: {
-        select: {
-          id: true,
-          name: true,
-          _count: { select: { members: true } },
-        },
-      },
-    },
-  })
+  // 빠른 사전 판정 — 막히면 작업을 만들지 않는다(실행 직전 트랜잭션 안에서 결제 상태까지 다시 판정).
+  const pre = await checkUserDeletable(id)
+  if (!pre.ok) return blockedResponse(pre)
 
-  // 1) 유일 OWNER이면서 멤버 2인 이상인 Space가 있으면 거부 — 소유권 이양 필요
-  //    "유일 OWNER" 여부는 해당 Space의 OWNER 수를 실제로 세어 판정한다(본인 제외 OWNER 0명).
-  const ownerCandidateSpaces = memberships.filter(
-    (m) => m.role === 'OWNER' && m.space._count.members >= 2
-  )
-  const blockingSpaces: { id: string; name: string }[] = []
-  await Promise.all(
-    ownerCandidateSpaces.map(async (m) => {
-      const otherOwnerCount = await prisma.spaceMember.count({
-        where: { spaceId: m.space.id, role: 'OWNER', userId: { not: id } },
-      })
-      if (otherOwnerCount === 0) {
-        blockingSpaces.push({ id: m.space.id, name: m.space.name })
-      }
+  const job = await createDeletionJob(id, auth.user.id, 'ADMIN_DELETE')
+  const result = await executeUserDeletion(job.id)
+  if (result.status === 'BLOCKED') return blockedResponse(result.block)
+  if (result.status === 'BUSY' || (result.status === 'PENDING' && result.stage === 'APPROVED')) {
+    return errorResponse('삭제를 처리하지 못했습니다. 잠시 후 자동으로 다시 시도합니다.', 503, {
+      jobId: job.id,
     })
-  )
-  if (blockingSpaces.length > 0) {
-    return errorResponse(
-      '이 사용자가 유일한 소유자(OWNER)인 Space가 있어 삭제할 수 없습니다. 먼저 소유권을 이양하세요.',
-      400,
-      { blockingSpaces }
-    )
   }
 
-  // 2) 유일 멤버인 Space는 삭제 대상 (cascade로 DeckInstance/구독/청구 등 연쇄 삭제)
-  const soloSpaceIds = memberships
-    .filter((m) => m.space._count.members === 1)
-    .map((m) => m.space.id)
-
-  // ReorderPlan.createdBy는 onDelete: Restrict(prisma/schema.prisma) — 삭제되지 않고 남는 Space
-  // (= solo가 아닌 Space)에 이 사용자가 만든 발주 계획이 있으면 user.delete가 FK 위반으로 실패한다.
-  // 데이터를 임의로 지우거나 이관하지 않고 사전 검증으로 거부한다.
-  const blockingReorderPlans = await prisma.reorderPlan.findMany({
-    where:
-      soloSpaceIds.length > 0
-        ? { createdById: id, spaceId: { notIn: soloSpaceIds } }
-        : { createdById: id },
-    select: { id: true, spaceId: true, space: { select: { name: true } } },
-  })
-  if (blockingReorderPlans.length > 0) {
-    return errorResponse(
-      '이 사용자가 다른 Space에 남긴 발주 계획이 있어 삭제할 수 없습니다. 해당 발주 계획을 먼저 정리하거나 다른 담당자로 이관하세요.',
-      400,
-      {
-        blockingReorderPlans: blockingReorderPlans.map((p) => ({
-          id: p.id,
-          spaceId: p.spaceId,
-          spaceName: p.space.name,
-        })),
-      }
-    )
-  }
-
-  // 2)(3) 하나의 트랜잭션으로: solo Space 삭제 + User 삭제 (Workspace/잔여 SpaceMember cascade)
-  // HiringPostingPosition.spaceId는 onDelete: Restrict라 Space 자신이 지워질 때 먼저 정리해야
-  // space.deleteMany가 FK 위반으로 실패하지 않는다(이 데이터는 어차피 지워질 Space 소속이라 보존할 이유가 없음).
-  let ledger: { id: string; paths: string[] } | null
-  try {
-    ledger = await prisma.$transaction(async (tx) => {
-      // 제출(createMany+원장 삭제)과 경합해 경로를 놓치지 않도록 User·UserFeedback 행을 먼저 잠근다.
-      await tx.$executeRaw`SELECT 1 FROM "User" WHERE id = ${id} FOR UPDATE`
-      await tx.$executeRaw`SELECT 1 FROM "UserFeedback" WHERE "userId" = ${id} FOR UPDATE`
-      // 의견 첨부 파일은 user.delete(Cascade)로 행이 사라지므로 경로를 삭제 원장에 먼저 남긴다.
-      let led: { id: string; paths: string[] } | null = null
-      const files = await tx.userFeedbackAttachment.findMany({
-        where: { feedback: { userId: id }, deletedAt: null },
-        select: { path: true, sizeBytes: true },
-      })
-      if (files.length > 0) {
-        const paths = files.map((f) => f.path)
-        const row = await tx.feedbackFileDeletion.create({
-          data: { paths, bytes: files.reduce((n, f) => n + f.sizeBytes, 0) },
-        })
-        led = { id: row.id, paths }
-      }
-      if (soloSpaceIds.length > 0) {
-        await tx.hiringPostingPosition.deleteMany({ where: { spaceId: { in: soloSpaceIds } } })
-        await tx.space.deleteMany({ where: { id: { in: soloSpaceIds } } })
-      }
-      await tx.user.delete({ where: { id } })
-      return led
+  if (result.status === 'PENDING') {
+    // 로그인 계정·파일 정리는 cron 이 이어서 처리한다(감사 로그는 DB 삭제와 함께 기록됨).
+    return NextResponse.json({
+      ok: true,
+      deletedSpaceIds: result.soloSpaceIds,
+      cleanupPending: result.stage,
+      message:
+        '계정 데이터는 삭제했습니다. 로그인 계정·첨부 파일 정리는 자동으로 이어서 처리합니다.',
     })
-  } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003') {
-      return errorResponse(
-        '알려지지 않은 참조 제약(FK)에 걸려 삭제할 수 없습니다. 해당 데이터를 먼저 정리하세요.',
-        409,
-        { prismaCode: e.code, fkField: e.meta?.field_name ?? e.meta?.constraint ?? null }
-      )
-    }
-    throw e
   }
-
-  // commit 후 즉시 파일 삭제 시도 — 실패 시 원장이 남아 cron이 재시도한다(탈퇴 응답에는 영향 없음).
-  if (ledger) {
-    try {
-      const { failed } = await removeFeedbackFiles(ledger.paths)
-      if (failed.length === 0)
-        await prisma.feedbackFileDeletion.delete({ where: { id: ledger.id } })
-    } catch {
-      // 원장 유지 — cron 재시도 (경로는 로그에 남기지 않는다)
-      console.error('[feedback] withdrawal cleanup failed')
-    }
-  }
-
-  // 5) AuditLog는 트랜잭션 성공 이후 기록 — actorUserId는 FK가 없어 대상 유저 삭제 후에도 기록 가능
-  await writeAuditLog(auth.user.id, 'user.delete', 'user', id, {
-    email: target.email,
-    deletedSpaceIds: soloSpaceIds,
-  })
-
-  // 4) DB 성공 후 Supabase Auth 삭제 — 실패해도 DB 삭제는 되돌리지 않음
-  const supabaseAdmin = getSupabaseAdminClient()
-  const { error: authDeleteError } = await supabaseAdmin.auth.admin.deleteUser(id)
-  if (authDeleteError) {
-    return NextResponse.json(
-      {
-        message:
-          'DB 삭제는 완료되었으나 Supabase Auth 계정 삭제에 실패했습니다. 수동 확인이 필요합니다.',
-        authError: authDeleteError.message,
-      },
-      { status: 500 }
-    )
-  }
-
-  return NextResponse.json({ ok: true, deletedSpaceIds: soloSpaceIds })
+  return NextResponse.json({ ok: true, deletedSpaceIds: result.soloSpaceIds })
 }
