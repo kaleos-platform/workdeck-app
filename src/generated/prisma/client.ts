@@ -1076,3 +1076,8 @@ export type ServiceNotice = Prisma.ServiceNoticeModel
  * 
  */
 export type AccountDeletionJob = Prisma.AccountDeletionJobModel
+/**
+ * Model WithdrawnCustomer
+ * 
+ */
+export type WithdrawnCustomer = Prisma.WithdrawnCustomerModel

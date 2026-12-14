@@ -37,6 +37,9 @@ function getAuthErrorMessage(error: AuthError): string {
   if (msg.includes('user not found')) {
     return '등록되지 않은 이메일입니다. 회원가입을 진행해주세요.'
   }
+  if (msg.includes('banned')) {
+    return '탈퇴를 신청했거나 이용이 정지된 계정입니다. 복구는 고객센터로 문의해주세요.'
+  }
   if (msg.includes('too many requests')) {
     return '너무 많은 로그인 시도가 감지되었습니다. 잠시 후 다시 시도해주세요.'
   }

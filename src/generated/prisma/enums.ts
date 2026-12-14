@@ -1061,3 +1061,11 @@ export const AccountDeletionStage = {
 } as const
 
 export type AccountDeletionStage = (typeof AccountDeletionStage)[keyof typeof AccountDeletionStage]
+
+
+export const WithdrawalStatus = {
+  WITHDRAWN: 'WITHDRAWN',
+  PURGING: 'PURGING'
+} as const
+
+export type WithdrawalStatus = (typeof WithdrawalStatus)[keyof typeof WithdrawalStatus]

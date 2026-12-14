@@ -60,7 +60,10 @@ const sections = [
   },
   {
     title: '제9조 (계약 해지)',
-    body: `이용자는 언제든지 서비스 내 설정을 통해 이용계약 해지(회원탈퇴)를 신청할 수 있으며, 회사는 관련 법령에 따라 이를 즉시 처리합니다.`,
+    body: `① 이용자는 언제든지 서비스 내 설정(계정 설정)에서 이용계약 해지(회원 탈퇴)를 신청할 수 있습니다.
+② 유료 서비스를 이용 중인 경우 구독을 해지하고 이용 기간이 끝난 뒤에 탈퇴를 신청할 수 있으며, 다른 이용자가 있는 워크스페이스의 유일한 소유자는 소유권을 넘긴 뒤 신청할 수 있습니다.
+③ 탈퇴를 신청하면 즉시 로그인이 차단되고, 30일의 유예 기간이 지난 뒤 확인을 거쳐 계정과 혼자 쓰는 워크스페이스의 데이터를 순차적으로 삭제합니다. 법령에 따라 보관해야 하는 정보는 개인정보처리방침에 따라 보관합니다.
+④ 이용자는 유예 기간 안에 ${CONTACT_EMAIL}로 요청하여 탈퇴를 취소하고 계정을 복구할 수 있습니다.`,
   },
   {
     title: '제10조 (분쟁 해결)',
@@ -78,7 +81,7 @@ export default function TermsPage() {
       <div className="mx-auto max-w-3xl space-y-10">
         <div className="space-y-3">
           <h1 className="text-3xl font-bold tracking-tight break-keep sm:text-4xl">이용약관</h1>
-          <p className="text-sm break-keep text-muted-foreground">시행일: 2026년 8월 5일</p>
+          <p className="text-sm break-keep text-muted-foreground">시행일: 2026년 12월 15일</p>
         </div>
 
         <div className="space-y-8">

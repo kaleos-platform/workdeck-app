@@ -19,6 +19,7 @@ export type PurgeReason =
   | 'migration_in_progress'
   | 'not_approved'
   | 'trial_changed'
+  | 'owner_withdrawing'
 
 export type PurgeJudgeInput = {
   now: Date
@@ -34,6 +35,8 @@ export type PurgeJudgeInput = {
   hasReservedItem: boolean
   /** 그 공간의 모든 청구 */
   charges: Array<{ status: string; paymentKey: string | null; breakdown: unknown }>
+  /** 공간 OWNER 중 탈퇴 신청한 사람이 있다 — 30일 유예 동안 데이터를 지우지 않는다(복구 가능해야 함) */
+  ownerWithdrawing?: boolean
   /** 그 공간을 대상으로 하는 오프닝 이전 작업 상태들 */
   migrationJobStatuses: string[]
   /** 실행 단계에서만 — 승인된 원장 행. 판정 단계(후보 생성)에서는 생략. */
@@ -46,6 +49,7 @@ const SETTLED_JOB = ['DONE', 'GRANT_MANUAL', 'HELD', 'FAILED']
 
 /** 판정 시각과 무관한 구조 조건. 막는 사유가 있으면 반환한다. */
 function structuralBlock(input: PurgeJudgeInput): PurgeReason | null {
+  if (input.ownerWithdrawing) return 'owner_withdrawing'
   if (!input.trialEndsAt || !input.locked) return 'not_locked'
   if (!input.hasPurger) return 'no_purger'
   if (input.hasReservedItem) return 'reserved'

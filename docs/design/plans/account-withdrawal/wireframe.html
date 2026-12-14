@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>회원 탈퇴 — 와이어프레임</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;background:#f4f4f5;color:#18181b;font-size:13px;line-height:1.5}
+.frame{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:24px;margin:24px auto;max-width:900px;position:relative}
+.frame.m{max-width:390px;padding:16px}
+.ftitle{font-size:12px;color:#71717a;margin:0 0 12px;font-weight:600}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 6px}
+.sub{color:#71717a;margin:0 0 16px}
+.card{border:1px solid #e4e4e7;border-radius:8px;padding:16px;margin-bottom:14px}
+.card.ghost{background:#fafafa;color:#a1a1aa}
+.card.danger{border-color:#fecaca}
+.btn{display:inline-block;border-radius:6px;padding:7px 14px;font-weight:600;background:#18181b;color:#fff;white-space:nowrap}
+.btn.o{background:#fff;color:#18181b;border:1px solid #d4d4d8}.btn.d{background:#dc2626}.btn.do{background:#fff;color:#dc2626;border:1px solid #fca5a5}.btn.dis{opacity:.4}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.muted{color:#71717a}.small{font-size:11px}
+.badge{display:inline-block;border:1px solid #d4d4d8;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
+.warn{background:#fffbeb;border-color:#fde68a;color:#b45309}.err{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#18181b;color:#fff;font-size:11px;font-weight:700;margin-right:6px;flex:none}
+.note{border-left:3px solid #d4d4d8;padding:6px 10px;background:#fafafa;margin:8px 0}
+.list{margin:4px 0 0;padding-left:18px}.list li{margin:2px 0}
+.input{border:1px solid #d4d4d8;border-radius:6px;padding:7px 10px;color:#a1a1aa;margin-top:4px}
+.dialog{border:1px solid #d4d4d8;border-radius:12px;padding:20px;max-width:520px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.sec{margin:12px 0}.sec b{display:block;margin-bottom:2px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #f4f4f5;font-size:12px}th{color:#71717a;font-weight:600}
+.filters{display:flex;gap:8px;margin-bottom:12px}.filters span{border:1px solid #d4d4d8;border-radius:6px;padding:6px 10px;color:#71717a}
+.state{font-size:11px;color:#71717a;margin:16px 0 6px;font-weight:600}
+</style></head><body>
+
+<!-- 1. 계정 설정 -->
+<div class="frame">
+  <p class="ftitle">A. 계정 설정 /settings/account — 데스크톱</p>
+  <h1>계정 설정</h1>
+  <p class="sub">로그인 계정 정보, 비밀번호, 연결된 AI 앱을 관리합니다.</p>
+  <div class="card ghost">AccountSettingsForm — 이메일·이름·비밀번호 (변경 없음)</div>
+  <div class="card ghost">OAuthGrantsCard — 연결된 AI 앱 (변경 없음)</div>
+
+  <p class="state">상태 ① 탈퇴할 수 있음</p>
+  <div class="card danger">
+    <div class="row">
+      <div><h2><span class="n">1</span>회원 탈퇴</h2>
+        <div class="muted">탈퇴하면 바로 로그인할 수 없고, 30일 뒤 계정과 혼자 쓰는 작업 공간의 데이터가 삭제됩니다.</div></div>
+      <span class="btn do">회원 탈퇴</span>
+    </div>
+  </div>
+
+  <p class="state">상태 ② 유료 구독 중 — 버튼 대신 이유와 할 일</p>
+  <div class="card danger">
+    <h2><span class="n">2</span>회원 탈퇴</h2>
+    <div class="note">「AML 상점」 작업 공간에 이용 중인 유료 구독이 있습니다(재고 관리 · 이용 종료 2027-01-10).<br>구독을 해지하면 이용 기간이 끝난 뒤 탈퇴할 수 있습니다.</div>
+    <span class="btn o">구독 관리로 이동</span>
+  </div>
+
+  <p class="state">상태 ③ 혼자 소유한 공유 작업 공간 — 소유권 넘기기 필요</p>
+  <div class="card danger">
+    <h2><span class="n">3</span>회원 탈퇴</h2>
+    <div class="note">다른 멤버가 있는 「크림드 운영팀」 작업 공간의 유일한 소유자입니다.<br>다른 멤버에게 소유자 권한을 넘긴 뒤 탈퇴할 수 있습니다.</div>
+    <span class="btn o">멤버 관리로 이동</span>
+  </div>
+</div>
+
+<!-- 2. 확인 Dialog -->
+<div class="frame">
+  <p class="ftitle">B. 탈퇴 확인 — Dialog (「회원 탈퇴」 클릭)</p>
+  <div class="dialog">
+    <h2>회원 탈퇴</h2>
+    <div class="sec"><b><span class="n">4</span>삭제되는 것 (탈퇴 30일 뒤)</b>
+      <ul class="list"><li>로그인 계정 hello@example.com</li><li>혼자 쓰는 작업 공간 「AML 상점」과 그 안의 모든 데이터(상품·재고·지원자 파일 등)</li></ul></div>
+    <div class="sec"><b>남는 것</b>
+      <ul class="list"><li>「크림드 운영팀」 — 다른 소유자가 있어 공간은 그대로 남고, 내 멤버 자격만 빠집니다</li></ul></div>
+    <div class="sec"><b>법령·정책에 따라 보관되는 것</b>
+      <ul class="list"><li>결제 기록(주문번호·금액·카드 끝 4자리·결제 안내 이메일): 5년</li><li>체험 중복 방지용 이메일 암호화값·체험한 업무: 3년</li></ul></div>
+    <div class="note"><span class="n">5</span>30일 안에 마음이 바뀌면 cs@workdeck.work 로 알려 주세요. 계정을 그대로 되돌려 드립니다.</div>
+    <div class="sec"><b><span class="n">6</span>탈퇴 이유 (선택) — Select</b><div class="input">선택 안 함 ▾ (필요 없어짐 · 가격 부담 · 다른 서비스 이용 · 사용이 어려움 · 기타)</div></div>
+    <div class="sec"><b><span class="n">7</span>확인을 위해 「탈퇴」를 입력하세요 — Input</b><div class="input">탈퇴</div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><span class="btn o">취소</span><span class="btn d dis">탈퇴 신청</span></div>
+    <p class="small muted" style="text-align:right;margin:6px 0 0">2단계 인증을 쓰는 계정은 신청 전에 인증 코드를 한 번 더 묻습니다.</p>
+  </div>
+</div>
+
+<!-- 3. 접수 안내 -->
+<div class="frame">
+  <p class="ftitle">C. 신청 직후 — 로그아웃 후 안내 페이지 /withdrawn (+ 접수 메일)</p>
+  <div style="max-width:440px;margin:24px auto;text-align:center">
+    <h1 style="font-size:20px"><span class="n">8</span>탈퇴 신청이 접수됐습니다</h1>
+    <p class="muted">이 계정으로는 더 이상 로그인할 수 없습니다.<br>2027-01-14 이후 계정과 데이터를 순차적으로 삭제합니다.</p>
+    <div class="note" style="text-align:left">그 전에 되돌리고 싶으면 cs@workdeck.work 로 가입한 이메일 주소에서 메일을 보내 주세요.<br>같은 내용을 hello@example.com 으로도 보냈습니다.</div>
+    <span class="btn o">워크덱 홈으로</span>
+  </div>
+</div>
+
+<!-- 4. 어드민 목록 -->
+<div class="frame">
+  <p class="ftitle">D. 어드민 사용자 목록 /admin/users — UsersTable</p>
+  <h1 style="font-size:18px">사용자</h1>
+  <div class="filters"><span>이메일 또는 이름으로 검색</span><span>가입 경로</span><span>전체 권한 ▾</span><span style="border-color:#18181b;color:#18181b"><span class="n">9</span>탈퇴 상태: 전체 ▾ (탈퇴 신청 · 삭제 가능)</span></div>
+  <table><tr><th>이메일</th><th>이름</th><th>가입일</th><th>상태</th></tr>
+    <tr><td>owner@ameaning.co.kr</td><td>김에디</td><td>2026-08-02</td><td><span class="badge">정상</span></td></tr>
+    <tr><td>shop@example.com</td><td>박상점</td><td>2026-10-11</td><td><span class="n">10</span><span class="badge warn">탈퇴 신청 · D-12</span></td></tr>
+    <tr><td>leave@example.com</td><td>이탈퇴</td><td>2026-09-03</td><td><span class="badge err">삭제 가능</span></td></tr>
+  </table>
+</div>
+
+<!-- 5. 어드민 상세 -->
+<div class="frame">
+  <p class="ftitle">E. 어드민 사용자 상세 /admin/users/[id] — user-detail</p>
+  <div class="row"><h1 style="font-size:18px">leave@example.com</h1><span class="badge err">삭제 가능</span></div>
+  <div class="card" style="border-color:#fde68a;margin-top:12px">
+    <h2><span class="n">11</span>탈퇴 신청</h2>
+    <div class="muted">신청 2026-11-10 · 삭제 가능 2026-12-10 · 이유: 가격 부담<br>삭제될 작업 공간: 「이탈퇴 상점」(멤버 1명) · 멤버 자격만 빠짐: 없음</div>
+    <div class="row" style="justify-content:flex-start;margin-top:10px"><span class="btn o">복구</span><span class="btn d">삭제 승인</span><span class="small muted">삭제 승인은 30일이 지난 뒤에만 켜집니다. 승인 시 이메일 입력 확인(기존 계정 삭제와 같은 방식).</span></div>
+  </div>
+  <div class="card ghost">기본 정보 · Space 멤버십 · 위험 구역(계정 즉시 삭제) — 변경 없음</div>
+</div>
+
+<!-- 6. 모바일 -->
+<div class="frame m">
+  <p class="ftitle">F. 모바일 390 — 계정 설정 탈퇴 구역 / 확인 Dialog</p>
+  <div class="card danger">
+    <h2><span class="n">12</span>회원 탈퇴</h2>
+    <div class="muted">탈퇴하면 바로 로그인할 수 없고, 30일 뒤 계정과 혼자 쓰는 작업 공간의 데이터가 삭제됩니다.</div>
+    <span class="btn do" style="display:block;text-align:center;margin-top:10px">회원 탈퇴</span>
+  </div>
+  <div class="dialog" style="padding:14px">
+    <h2>회원 탈퇴</h2>
+    <div class="muted small">삭제되는 것 · 남는 것 · 보관되는 것 (데스크톱과 같은 내용, 세로 스크롤)</div>
+    <div class="input">탈퇴 이유 (선택) ▾</div>
+    <div class="input">「탈퇴」 입력</div>
+    <span class="btn d dis" style="display:block;text-align:center;margin-top:10px">탈퇴 신청</span>
+    <span class="btn o" style="display:block;text-align:center;margin-top:6px">취소</span>
+  </div>
+</div>
+</body></html>

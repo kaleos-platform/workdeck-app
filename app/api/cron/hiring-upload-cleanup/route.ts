@@ -4,6 +4,7 @@ import { removeCleanupFiles } from '@/lib/hiring/cleanup-storage'
 import { HIRING_FILES_BUCKET } from '@/lib/hiring/storage'
 import { processFileDeletions } from '@/lib/hiring/delete'
 import { processDeletionJobs } from '@/lib/account/delete-user'
+import { retryPendingAuthBans } from '@/lib/account/withdrawal'
 
 export const runtime = 'nodejs'
 
@@ -95,19 +96,24 @@ export const GET = withCronRun(
       const fileDeletionFailed = fileDeletions ? fileDeletions.failed : 0
       // 계정 삭제 작업의 남은 단계(파일 sweep·Auth 삭제) 재시도
       const accountDeletions = await processDeletionJobs().catch(() => null)
+      // 탈퇴 신청 후 로그인 차단(Supabase ban) 반영이 실패한 계정 재시도
+      const authBans = await retryPendingAuthBans().catch(() => null)
       return {
         status:
           failed ||
           blocked ||
           fileDeletionFailed ||
           !accountDeletions ||
-          accountDeletions.pending > 0
+          accountDeletions.pending > 0 ||
+          !authBans ||
+          authBans.pending > 0
             ? 'partial'
             : 'ok',
         completion: 'pending',
         fileDeletionsProcessed: fileDeletions?.processed ?? null,
         fileDeletionsFailed: fileDeletions?.failed ?? null,
         accountDeletionsPending: accountDeletions?.pending ?? null,
+        authBansPending: authBans?.pending ?? null,
         referenced,
         active,
         quarantined,
