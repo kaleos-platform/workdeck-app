@@ -670,7 +670,7 @@ export function UserDetail({ userId }: { userId: string }) {
           </DialogHeader>
           <div className="flex flex-col gap-3 text-sm">
             <label className="flex flex-col gap-1">
-              확인 근거(문의 번호·확인한 항목)
+              확인 근거(문의 번호·확인한 항목 이름 — 카드 번호·결제일 같은 값은 적지 않음)
               <Textarea
                 value={resetEvidence}
                 onChange={(e) => setResetEvidence(e.target.value)}

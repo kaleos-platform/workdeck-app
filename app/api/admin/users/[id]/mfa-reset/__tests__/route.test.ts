@@ -129,6 +129,16 @@ it('start 감사가 실패하면 삭제하지 않는다', async () => {
   expect(deleteFactor).not.toHaveBeenCalled()
 })
 
+it('done 감사가 실패해도 실제 결과(200)를 돌려준다', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
+  ;(writeAuditLog as jest.Mock)
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(new Error('audit fail'))
+  const res = await call()
+  expect(res.status).toBe(200)
+  expect(await res.json()).toMatchObject({ ok: true, deleted: 2 })
+})
+
 it('listFactors 실패는 502', async () => {
   listFactors.mockResolvedValue({ data: null, error: { message: 'x' } })
   expect((await call()).status).toBe(502)

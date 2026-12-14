@@ -98,12 +98,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const notified = deleted > 0 ? await notifyReset(target.email) : false
 
+  // 삭제·메일은 이미 끝났다 — done 기록 실패로 500 을 주면 운영자가 실패로 알고 재시도한다. start 기록은 남아 있다.
   await writeAuditLog(auth.user.id, 'user.mfa.reset.done', 'user', id, {
     email: target.email,
     deleted,
     failed,
     notified,
-  })
+  }).catch((e) => console.error('[mfa-reset] done 감사 기록 실패', { userId: id, error: String(e) }))
 
   if (failed > 0) return NextResponse.json({ deleted, failed, notified }, { status: 502 })
   return NextResponse.json({ ok: true, deleted, failed: 0, notified })
