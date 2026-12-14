@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { authenticateWorker } from '@/lib/worker-auth'
 import { claimHermesTurn, drainThread, finishTurn } from '@/lib/agent/turns/queue'
 import { deliverReply } from '@/lib/agent/turns/reply'
+import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { downloadSlackImage } from '@/lib/agent/turns/context'
 import { requireAgentWorker } from '@/lib/agent/turns/worker'
 import { loadMessengerAgents, requesterStillAllowed } from '@/lib/agent/turns/gate'
@@ -52,6 +53,7 @@ jest.mock('@/lib/agent/turns/gate', () => ({
   requesterStillAllowed: jest.fn(),
 }))
 jest.mock('@/lib/agent/turns/reply', () => ({ deliverReply: jest.fn() }))
+jest.mock('@/lib/agent/jobs/card', () => ({ deliverJobCard: jest.fn() }))
 jest.mock('@/lib/agent/turns/workdeck-executor', () => ({ runAndFinishTurn: jest.fn() }))
 jest.mock('@/lib/agent/turns/context', () => ({
   ...jest.requireActual('@/lib/agent/turns/context'),
@@ -171,6 +173,49 @@ describe('GET claim', () => {
       select: { name: true },
     })
     expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+  it('jobId 가 있으면 응답 뒤 Job 카드를 갱신한다(실패해도 응답 유지)', async () => {
+    const err = jest.spyOn(console, 'error').mockImplementation(() => {})
+    ;(deliverJobCard as jest.Mock).mockRejectedValue(new Error('slack down'))
+    claimMock.mockResolvedValue({
+      id: 't1',
+      workId: 'wk1',
+      spaceId: 'sp1',
+      untrustedContext: false,
+      agentId: 'ag1',
+      channelId: 'C1',
+      threadTs: '1.1',
+      jobId: 'job1',
+      requesterUserId: 'u1',
+      credential: 'wdk_turn_abc',
+      deadlineAt: new Date('2026-12-08T00:00:00Z'),
+      input: { text: 'hi', history: [], historySource: 'none', files: [], notes: [] },
+    })
+    const res = await claim(req())
+    expect(res.status).toBe(200)
+    expect(afterMock).toHaveBeenCalledTimes(1)
+    await afterMock.mock.calls[0][0]()
+    expect(deliverJobCard).toHaveBeenCalledWith('job1', { endsAt: expect.any(Number) })
+    err.mockRestore()
+  })
+  it('jobId 가 없으면 Job 카드를 갱신하지 않는다', async () => {
+    claimMock.mockResolvedValue({
+      id: 't1',
+      workId: 'wk1',
+      spaceId: 'sp1',
+      untrustedContext: false,
+      agentId: 'ag1',
+      channelId: 'C1',
+      threadTs: '1.1',
+      jobId: null,
+      requesterUserId: 'u1',
+      credential: 'wdk_turn_abc',
+      deadlineAt: new Date('2026-12-08T00:00:00Z'),
+      input: { text: 'hi', history: [], historySource: 'none', files: [], notes: [] },
+    })
+    await claim(req())
+    for (const [fn] of afterMock.mock.calls) await fn()
+    expect(deliverJobCard).not.toHaveBeenCalled()
   })
   it('I1: untrusted 작업은 untrustedContext=true, sessionKey 접미사 u', async () => {
     claimMock.mockResolvedValue({
@@ -343,6 +388,22 @@ describe('POST result', () => {
     await afterMock.mock.calls[0][0]()
     expect(deliver).toHaveBeenCalledTimes(1)
     expect(drain).toHaveBeenCalledTimes(1)
+  })
+  it('jobId 가 있으면 답글 뒤 Job 카드를 갱신한다', async () => {
+    findTurn.mockResolvedValue({ ...turn, jobId: 'job1' })
+    finish.mockResolvedValue(true)
+    drain.mockResolvedValue(undefined)
+    await postResult(req('http://x', { ok: true, text: '답' }), p)
+    await afterMock.mock.calls[0][0]()
+    expect(deliverJobCard).toHaveBeenCalledWith('job1', { endsAt: expect.any(Number) })
+  })
+  it('jobId 가 없으면 Job 카드를 갱신하지 않는다', async () => {
+    findTurn.mockResolvedValue({ ...turn, jobId: null })
+    finish.mockResolvedValue(true)
+    drain.mockResolvedValue(undefined)
+    await postResult(req('http://x', { ok: true, text: '답' }), p)
+    await afterMock.mock.calls[0][0]()
+    expect(deliverJobCard).not.toHaveBeenCalled()
   })
   it('늦은 제출(이미 FAILED)은 {duplicate, status} 와 경고, 정상 중복(DONE)은 경고 없음', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
