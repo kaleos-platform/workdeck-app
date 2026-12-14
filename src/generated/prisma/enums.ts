@@ -1050,3 +1050,14 @@ export const ServiceNoticeLevel = {
 } as const
 
 export type ServiceNoticeLevel = (typeof ServiceNoticeLevel)[keyof typeof ServiceNoticeLevel]
+
+
+export const AccountDeletionStage = {
+  APPROVED: 'APPROVED',
+  DB_DONE: 'DB_DONE',
+  AUTH_DONE: 'AUTH_DONE',
+  DONE: 'DONE',
+  BLOCKED: 'BLOCKED'
+} as const
+
+export type AccountDeletionStage = (typeof AccountDeletionStage)[keyof typeof AccountDeletionStage]

@@ -2264,6 +2264,23 @@ export type EnumServiceNoticeLevelWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumServiceNoticeLevelFilter<$PrismaModel>
 }
 
+export type EnumAccountDeletionStageFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountDeletionStage | Prisma.EnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountDeletionStage[] | Prisma.ListEnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountDeletionStage[] | Prisma.ListEnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountDeletionStageFilter<$PrismaModel> | $Enums.AccountDeletionStage
+}
+
+export type EnumAccountDeletionStageWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountDeletionStage | Prisma.EnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountDeletionStage[] | Prisma.ListEnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountDeletionStage[] | Prisma.ListEnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountDeletionStageWithAggregatesFilter<$PrismaModel> | $Enums.AccountDeletionStage
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAccountDeletionStageFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAccountDeletionStageFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -4458,6 +4475,23 @@ export type NestedEnumServiceNoticeLevelWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumServiceNoticeLevelFilter<$PrismaModel>
   _max?: Prisma.NestedEnumServiceNoticeLevelFilter<$PrismaModel>
+}
+
+export type NestedEnumAccountDeletionStageFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountDeletionStage | Prisma.EnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountDeletionStage[] | Prisma.ListEnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountDeletionStage[] | Prisma.ListEnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountDeletionStageFilter<$PrismaModel> | $Enums.AccountDeletionStage
+}
+
+export type NestedEnumAccountDeletionStageWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AccountDeletionStage | Prisma.EnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  in?: $Enums.AccountDeletionStage[] | Prisma.ListEnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AccountDeletionStage[] | Prisma.ListEnumAccountDeletionStageFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAccountDeletionStageWithAggregatesFilter<$PrismaModel> | $Enums.AccountDeletionStage
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAccountDeletionStageFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAccountDeletionStageFilter<$PrismaModel>
 }
 
 
