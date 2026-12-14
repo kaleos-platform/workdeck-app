@@ -12,7 +12,7 @@ jest.mock('@/lib/prisma', () => ({
   prisma: { user: { findUnique: (...a: unknown[]) => findUnique(...a) } },
 }))
 
-import { requireAal2, requireFreshAal2 } from '../mfa'
+import { requireAal2, requireFreshAal2, requireRecentAal2 } from '../mfa'
 
 const AAL1 = { data: { currentLevel: 'aal1', currentAuthenticationMethods: [] }, error: null }
 const AAL2 = {
@@ -96,4 +96,26 @@ test('ignoreUserFlag 면 mfaRequired=false 여도 aal1 이면 403, 비상 해제
 test('requireFreshAal2 는 mfaRequired=false 여도 aal1 이면 403', async () => {
   getAal.mockResolvedValue(AAL1)
   expect((await requireFreshAal2())?.status).toBe(403)
+})
+
+const aal2At = (ageSec: number) => ({
+  data: {
+    currentLevel: 'aal2',
+    currentAuthenticationMethods: [
+      { method: 'totp', timestamp: Math.floor(Date.now() / 1000) - ageSec },
+    ],
+  },
+  error: null,
+})
+
+test('requireRecentAal2: 비상 해제여도 aal1 이면 403, 15분 초과도 403, 이내면 통과', async () => {
+  process.env.ADMIN_REQUIRE_MFA = 'false'
+  getAal.mockResolvedValue(AAL1)
+  expect((await requireRecentAal2(900))?.status).toBe(403)
+  getAal.mockResolvedValue(aal2At(901))
+  const stale = await requireRecentAal2(900)
+  expect(stale?.status).toBe(403)
+  await expect(stale?.json()).resolves.toMatchObject({ code: 'MFA_REQUIRED', maxAgeSec: 900 })
+  getAal.mockResolvedValue(aal2At(60))
+  expect(await requireRecentAal2(900)).toBeNull()
 })

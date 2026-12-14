@@ -52,9 +52,12 @@ test('DB 예외 → undefined (결제를 막지 않음)', async () => {
 
 test('조회가 시간 제한을 넘으면 undefined', async () => {
   jest.useFakeTimers()
-  mock.spaceSubscription.findUnique.mockReturnValue(new Promise(() => {}))
-  const p = billingCustomerEmail('ck1')
-  jest.advanceTimersByTime(2_000)
-  await expect(p).resolves.toBeUndefined()
-  jest.useRealTimers()
+  try {
+    mock.spaceSubscription.findUnique.mockReturnValue(new Promise(() => {}))
+    const p = billingCustomerEmail('ck1')
+    jest.advanceTimersByTime(2_000)
+    await expect(p).resolves.toBeUndefined()
+  } finally {
+    jest.useRealTimers()
+  }
 })
