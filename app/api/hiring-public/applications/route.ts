@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { hashIp } from '@/lib/sc/utm'
 import { errorResponse } from '@/lib/api-helpers'
+import { isSpaceOwnerWithdrawing } from '@/lib/account/withdrawn'
 import { fileFieldError } from '@/lib/hiring/file-fields'
 import { typedSubmissionError } from '@/lib/hiring/form-values'
 import {
@@ -101,7 +102,13 @@ export async function POST(req: NextRequest) {
       stores: { select: { storeId: true, store: { select: { spaceId: true } } } },
     },
   })
-  if (!posting || posting.status === 'DRAFT' || posting.status === 'ARCHIVED') {
+  // 소유자 전원이 탈퇴 신청한 공간의 공고는 없는 공고처럼 다룬다(유예 중 개인정보 접수 방지)
+  if (
+    !posting ||
+    posting.status === 'DRAFT' ||
+    posting.status === 'ARCHIVED' ||
+    (await isSpaceOwnerWithdrawing(posting.spaceId))
+  ) {
     return errorResponse('공고를 찾을 수 없습니다', 404)
   }
   if (posting.status !== 'ACTIVE' || isHiringDeadlinePassed(posting.closingDate)) {

@@ -366,7 +366,7 @@ export async function processDeletionJobs(limit = 1) {
     const r = await executeUserDeletion(job.id).catch(() => null)
     if (r?.status === 'DONE') done++
     else pending++
-    // ponytail: 로그 알림만 — 반복 실패가 실제로 생기면 Slack 운영 알림(하루 1회)으로 올린다.
+    // 반복 실패는 로그 + 매일 운영 알림(dailyWithdrawalHousekeeping 의 재시도 10회 초과 건수).
     if (r?.status !== 'DONE' && job.attempts >= 10)
       console.error('[account] deletion job stuck', { jobId: job.id, attempts: job.attempts + 1 })
   }

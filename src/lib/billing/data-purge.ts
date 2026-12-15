@@ -99,7 +99,8 @@ async function loadInputs(
       select: { userId: true, user: { select: { withdrawalStatus: true } } },
     }),
   ])
-  const ownerIds = owners.map((o) => o.userId)
+  // 안내 수신·발송 완료 판정은 탈퇴 신청하지 않은 소유자 기준(탈퇴자에게는 안내하지 않는다)
+  const ownerIds = owners.filter((o) => o.user.withdrawalStatus === null).map((o) => o.userId)
   // 안내는 모든 OWNER 에게 나가야 완료로 본다 — 가장 늦은 발송 시각 기준(없거나 일부 미발송이면 null).
   const logs = ownerIds.length
     ? await db.trialNoticeLog.findMany({

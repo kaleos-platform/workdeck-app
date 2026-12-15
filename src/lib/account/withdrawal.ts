@@ -316,10 +316,23 @@ export async function dailyWithdrawalHousekeeping(
       withdrawnAt: { lte: purgeDueBefore(now) },
     },
   })
-  if (due > 0)
-    await notify(
-      `회원 탈퇴 삭제 승인 대기 ${due}건 — 어드민 사용자 목록에서 「탈퇴 상태: 삭제 가능」으로 확인하세요.`
-    ).catch(() => undefined)
+  // 지난 하루 동안 막힌 삭제 작업·10회 넘게 재시도 중인 작업 — 운영자가 사유를 보고 처리해야 한다.
+  const [blocked, stuck] = await Promise.all([
+    prisma.accountDeletionJob.count({
+      where: { stage: 'BLOCKED', updatedAt: { gte: new Date(now.getTime() - DAY_MS) } },
+    }),
+    prisma.accountDeletionJob.count({
+      where: { stage: { in: ['APPROVED', 'DB_DONE', 'AUTH_DONE'] }, attempts: { gte: 10 } },
+    }),
+  ])
+  const lines = [
+    due > 0 &&
+      `회원 탈퇴 삭제 승인 대기 ${due}건 — 어드민 사용자 목록에서 「탈퇴 상태: 삭제 가능」으로 확인하세요.`,
+    blocked > 0 &&
+      `계정 삭제가 막힌 작업 ${blocked}건(지난 24시간) — 사용자 상세에서 사유를 확인하고 다시 처리하세요.`,
+    stuck > 0 && `계정 삭제 재시도가 10회를 넘은 작업 ${stuck}건 — 로그(deletion job stuck)를 확인하세요.`,
+  ].filter(Boolean)
+  if (lines.length > 0) await notify(lines.join('\n')).catch(() => undefined)
   const purged = await prisma.withdrawnCustomer.deleteMany({ where: { deleteAfter: { lt: now } } })
-  return { due, purgedHashes: purged.count }
+  return { due, blocked, stuck, purgedHashes: purged.count }
 }

@@ -14,6 +14,18 @@ export async function isUserWithdrawn(userId: string): Promise<boolean> {
   return Boolean(row?.withdrawalStatus)
 }
 
+/**
+ * 소유자 전원이 탈퇴 신청한 공간인지 — 유예 30일 동안 공개 접수(채용 지원·문의)를 받지 않는다.
+ * 받은 개인정보는 아무도 열람하지 못한 채 삭제 승인 때 지워지기 때문이다. 공동 소유 공간은 그대로.
+ */
+export async function isSpaceOwnerWithdrawing(spaceId: string): Promise<boolean> {
+  const owners = await prisma.spaceMember.findMany({
+    where: { spaceId, role: 'OWNER' },
+    select: { user: { select: { withdrawalStatus: true } } },
+  })
+  return owners.length > 0 && owners.every((o) => o.user.withdrawalStatus !== null)
+}
+
 /** 체험 중복 방지용 이메일 해시. 키가 없으면 throw — 해시 없이 보관 행을 만들지 않는다. */
 export function customerEmailHash(email: string) {
   return hmacBlindIndex('CUSTOMER_HMAC_KEY', email.trim().toLowerCase())
