@@ -3,6 +3,7 @@ import {
   adminUrlFor,
   ago,
   buildTodoReport,
+  ADMIN_LINK_HINT,
   CONTEXT_LINE,
   slotOf,
   type ChannelOutcome,
@@ -147,12 +148,24 @@ describe('buildTodoReport', () => {
       adminUrl: 'https://sell.smartstore.naver.com',
     }
     const am = text(build([o]))
-    expect(am.startsWith(`${CONTEXT_LINE}\n\n*주문 처리 — 오늘 할 일*`)).toBe(true)
+    expect(am.startsWith(`${CONTEXT_LINE}${ADMIN_LINK_HINT}\n\n*주문 처리 — 오늘 할 일*`)).toBe(
+      true
+    )
     expect(am).toContain('• <https://sell.smartstore.naver.com|스토어ch1(naver)> · 1001 · ')
     const pm = text(build([o], 'pm', ['ch1|1001']))
-    expect(pm.startsWith(`${CONTEXT_LINE}\n\n*주문 처리 — 오늘 아직 안 알린 할 일*`)).toBe(true)
+    expect(
+      pm.startsWith(`${CONTEXT_LINE}${ADMIN_LINK_HINT}\n\n*주문 처리 — 오늘 아직 안 알린 할 일*`)
+    ).toBe(true)
     // 관리자 URL 이 없으면 채널명만
     expect(text(build([judged({ B: [f('1')] })]))).toContain('• 스토어ch1(naver) · 1 · ')
+  })
+
+  it('링크 걸린 채널명이 없으면(카페24만) 맥락 줄에 채널명 안내를 붙이지 않는다', () => {
+    const t = text(
+      build([{ ...judged({ B: [f('1')] }), channel: '자사몰(cafe24)', adminUrl: null }])
+    )
+    expect(t.startsWith(`${CONTEXT_LINE}\n\n`)).toBe(true)
+    expect(t).not.toContain('채널명을 누르면')
   })
 
   it('adminUrlFor: 저장한 관리자 URL 우선, 없으면 쿠팡·네이버 첫 화면, 카페24·이상한 값은 링크 없음', () => {

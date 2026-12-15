@@ -239,7 +239,9 @@ const GROUPS = [
   { id: 'OLD', title: '오래된 미처리 — 채널에서 직접 확인', link: null },
 ] as const
 export const CONTEXT_LINE =
-  '주문 대조 알림 — 판매채널 주문과 워크덱 배송 등록을 비교해 사람이 확인할 주문만 모았습니다. 채널명을 누르면 채널 관리자 화면이 열립니다.'
+  '주문 대조 알림 — 판매채널 주문과 워크덱 배송 등록을 비교해 사람이 확인할 주문만 모았습니다.'
+/** 메시지에 링크 걸린 채널명이 하나라도 있을 때만 맥락 줄 뒤에 붙인다. */
+export const ADMIN_LINK_HINT = ' 채널명을 누르면 채널 관리자 화면이 열립니다.'
 const MAX_ITEMS = 20
 const MAX_SECTION = 2800 // Slack section text 3000자 제한
 
@@ -344,6 +346,7 @@ export function buildTodoReport(input: {
 
   const lines: string[] = []
   const shownKeys: string[] = []
+  let linked = false
   if (total > 0) {
     lines.push(slot === 'am' ? '*주문 처리 — 오늘 할 일*' : '*주문 처리 — 오늘 아직 안 알린 할 일*')
     for (const g of groups) {
@@ -355,6 +358,7 @@ export function buildTodoReport(input: {
       for (const it of g.items.slice(0, MAX_ITEMS)) {
         lines.push(itemLine(g.id, it, now))
         shownKeys.push(it.fullKey)
+        if (it.adminUrl) linked = true
       }
       if (g.items.length > MAX_ITEMS) lines.push(`외 ${g.items.length - MAX_ITEMS}건`)
     }
@@ -391,7 +395,7 @@ export function buildTodoReport(input: {
     .join(' · ')
   return {
     text: total ? `주문 처리 할 일 — ${summary}` : lines[0],
-    blocks: pack([CONTEXT_LINE, '', ...lines]).map((t) => ({
+    blocks: pack([CONTEXT_LINE + (linked ? ADMIN_LINK_HINT : ''), '', ...lines]).map((t) => ({
       type: 'section',
       text: { type: 'mrkdwn', text: t },
     })),
