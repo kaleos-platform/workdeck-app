@@ -1,30 +1,21 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AlertTriangle, ChevronDown, Loader2 } from 'lucide-react'
+import { AlertTriangle, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   kstDateKey,
   type CampaignNegativeKeywords,
   type NegativeKeywordCandidatesResponse,
 } from '@/lib/coupang-ads/negative-keyword-rules'
+import { CampaignCard } from './campaign-card'
 
 const API_ACTION = '/api/coupang-ads/negative-keywords'
 const won = (n: number) => `${n.toLocaleString('ko-KR')}원`
 
-type Action = 'remove' | 'undo' | 'dismiss' | 'undismiss'
+type Action = 'remove' | 'undo' | 'dismiss' | 'undismiss' | 'relevant' | 'unrelevant'
 
 /** POST 공통 — 실패하면 서버 error 메시지로 throw */
 async function postAction(
@@ -91,9 +82,9 @@ export function NegativeKeywordsView() {
       return next.length ? { campaignId, keywords: next } : null
     })
 
-  const handleDismiss = async (c: CampaignNegativeKeywords) => {
-    if (selection?.campaignId !== c.campaignId) return
-    const keywords = selection.keywords
+  const clearSelection = () => setSelection(null)
+
+  const handleDismiss = async (c: CampaignNegativeKeywords, keywords: string[]) => {
     setBusy(true)
     try {
       await postAction('dismiss', c.campaignId, keywords)
@@ -115,26 +106,58 @@ export function NegativeKeywordsView() {
     }
   }
 
-  const handleRemoveCopy = async (c: CampaignNegativeKeywords) => {
-    if (selection?.campaignId !== c.campaignId || removingRef.current) return
+  /** 「관련 있음」 — 관련성 검토 목록에서만 90일 숨김 */
+  const handleRelevant = async (c: CampaignNegativeKeywords, keywords: string[]) => {
+    setBusy(true)
+    try {
+      await postAction('relevant', c.campaignId, keywords)
+      setSelection(null)
+      patchCampaign(c.campaignId, (x) => ({
+        ...x,
+        review: x.review.filter((k) => !keywords.includes(k.keyword)),
+      }))
+      toast.success(`${c.campaignName} — ${keywords.length}개를 관련 있음으로 표시했습니다`, {
+        action: {
+          label: '되돌리기',
+          onClick: () =>
+            postAction('unrelevant', c.campaignId, keywords).then(load, (e) =>
+              toast.error(e.message)
+            ),
+        },
+      })
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : '처리하지 못했습니다')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** 클립보드 복사 → 제거 기록. 성공하면 true */
+  const handleRemoveCopy = async (c: CampaignNegativeKeywords, keywords: string[]) => {
+    if (removingRef.current) return false
     removingRef.current = true
-    const keywords = selection.keywords
     // 사용자 제스처 안에서 가장 먼저 복사. 실패하면 제거 기록도 남기지 않는다.
     try {
       await navigator.clipboard.writeText(keywords.join(','))
     } catch {
       toast.error('클립보드에 복사하지 못했습니다. 제거 표시는 하지 않았습니다')
       removingRef.current = false
-      return
+      return false
     }
     setBusy(true)
     try {
       const { removedAt, count: removed = 0 } = await postAction('remove', c.campaignId, keywords)
-      setSelection(null)
+      setSelection((prev) => {
+        const left = prev?.keywords.filter((k) => !keywords.includes(k)) ?? []
+        return prev && left.length ? { ...prev, keywords: left } : null
+      })
       patchCampaign(c.campaignId, (x) => ({
         ...x,
         removedCount: x.removedCount + removed,
         candidates: x.candidates.filter((k) => !keywords.includes(k.keyword)),
+        termCandidates: x.termCandidates.filter((k) => !keywords.includes(k.keyword)),
+        marginLoss: x.marginLoss.filter((k) => !keywords.includes(k.keyword)),
+        review: x.review.filter((k) => !keywords.includes(k.keyword)),
       }))
       toast.success(`${c.campaignName} — ${keywords.length}개 제거 표시, 클립보드에 복사됨`, {
         action: {
@@ -150,8 +173,10 @@ export function NegativeKeywordsView() {
               .catch((e) => toast.error(e.message)),
         },
       })
+      return true
     } catch {
       toast.error('복사는 됐지만 제거 기록에 실패했습니다. 다시 눌러 주세요')
+      return false
     } finally {
       setBusy(false)
       removingRef.current = false
@@ -176,9 +201,6 @@ export function NegativeKeywordsView() {
   }
 
   const { rules: r, period } = data
-  const withCandidates = data.campaigns.filter((c) => c.candidates.length > 0)
-  const withoutCandidates = data.campaigns.filter((c) => c.candidates.length === 0)
-
   return (
     <div className="space-y-4">
       <div>
@@ -212,143 +234,28 @@ export function NegativeKeywordsView() {
         </Alert>
       )}
 
-      {withCandidates.length === 0 && (
+      {data.campaigns.map((c) => (
+        <CampaignCard
+          key={c.campaignId}
+          c={c}
+          selected={selection?.campaignId === c.campaignId ? selection.keywords : []}
+          busy={busy}
+          onToggle={(keywords, checked) => toggle(c.campaignId, keywords, checked)}
+          onClearSelection={clearSelection}
+          onDismiss={(keywords) => handleDismiss(c, keywords)}
+          onRemoveCopy={(keywords) => handleRemoveCopy(c, keywords)}
+          onRelevant={(keywords) => handleRelevant(c, keywords)}
+          onReload={load}
+        />
+      ))}
+
+      {data.campaigns.length === 0 && (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-sm font-medium">지금 제외할 키워드가 없습니다</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              위 기준을 모두 만족하는 검색어가 생기면 여기에 나타납니다.
-            </p>
+            <p className="text-sm font-medium">광고 캠페인이 없습니다</p>
           </CardContent>
         </Card>
       )}
-
-      {withCandidates.map((c) => {
-        const sel = selection?.campaignId === c.campaignId ? selection.keywords : []
-        const all = sel.length === c.candidates.length
-        return (
-          <Card key={c.campaignId} data-testid={`campaign-${c.campaignId}`}>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <CardTitle className="text-base">{c.campaignName}</CardTitle>
-              <span className="text-xs text-muted-foreground">
-                워크덱에서 제거한 키워드 {c.removedCount}개
-              </span>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-8">
-                      <Checkbox
-                        aria-label={`${c.campaignName} 전체 선택`}
-                        checked={all}
-                        onCheckedChange={(v) =>
-                          toggle(
-                            c.campaignId,
-                            c.candidates.map((k) => k.keyword),
-                            v === true
-                          )
-                        }
-                      />
-                    </TableHead>
-                    <TableHead>검색어</TableHead>
-                    <TableHead className="hidden text-right md:table-cell">30일 광고비</TableHead>
-                    <TableHead className="hidden text-right md:table-cell">클릭</TableHead>
-                    <TableHead className="hidden text-right md:table-cell">14일 주문</TableHead>
-                    <TableHead className="hidden md:table-cell">마지막 지출일</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {c.candidates.map((k) => (
-                    <TableRow key={k.keyword}>
-                      <TableCell>
-                        <Checkbox
-                          aria-label={`${k.keyword} 선택`}
-                          checked={sel.includes(k.keyword)}
-                          onCheckedChange={(v) => toggle(c.campaignId, [k.keyword], v === true)}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <div className="font-medium">{k.keyword}</div>
-                        {/* 모바일은 지표를 검색어 아래 한 줄로 */}
-                        <div className="text-xs text-muted-foreground md:hidden">
-                          {won(k.adCost30)} · 클릭 {k.clicks30} · 주문 {k.orders30} ·{' '}
-                          {k.lastSpendDate ?? '-'}
-                        </div>
-                      </TableCell>
-                      <TableCell className="hidden text-right tabular-nums md:table-cell">
-                        {won(k.adCost30)}
-                      </TableCell>
-                      <TableCell className="hidden text-right tabular-nums md:table-cell">
-                        {k.clicks30}
-                      </TableCell>
-                      <TableCell className="hidden text-right tabular-nums md:table-cell">
-                        {k.orders30}
-                      </TableCell>
-                      <TableCell className="hidden md:table-cell">
-                        {k.lastSpendDate ?? '-'}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              <div className="flex flex-wrap justify-end gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busy || sel.length === 0}
-                  onClick={() => handleDismiss(c)}
-                >
-                  제외 안 함
-                </Button>
-                <Button
-                  size="sm"
-                  disabled={busy || sel.length === 0}
-                  onClick={() => handleRemoveCopy(c)}
-                >
-                  제거 후 복사 ({sel.length}개 선택)
-                </Button>
-              </div>
-              <ProtectedList c={c} />
-            </CardContent>
-          </Card>
-        )
-      })}
-
-      {withoutCandidates.map((c) => (
-        <div
-          key={c.campaignId}
-          className="rounded-lg border px-4 py-3 text-sm text-muted-foreground"
-        >
-          <span className="font-medium text-foreground">{c.campaignName}</span> — 제외 후보 없음
-          {c.protected.length > 0 && (
-            <div className="mt-2">
-              <ProtectedList c={c} />
-            </div>
-          )}
-        </div>
-      ))}
     </div>
-  )
-}
-
-/** 90일 주문이 있어 제외 대상이 아닌 키워드 — 선택 불가, 이유만 표시 */
-function ProtectedList({ c }: { c: CampaignNegativeKeywords }) {
-  if (c.protected.length === 0) return null
-  return (
-    <details className="group rounded-md border px-3 py-2 text-sm">
-      <summary className="flex cursor-pointer items-center gap-1 text-muted-foreground">
-        <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
-        90일 주문 있어 제외 {c.protected.length}개
-      </summary>
-      <ul className="mt-2 space-y-1 text-xs">
-        {c.protected.map((p) => (
-          <li key={p.keyword}>
-            <b>{p.keyword}</b> · 90일 주문 {p.orders90}건 · 매출 {won(p.revenue90)} · ROAS{' '}
-            {p.roas90 === null ? '-' : `${p.roas90}%`}
-          </li>
-        ))}
-      </ul>
-    </details>
   )
 }
