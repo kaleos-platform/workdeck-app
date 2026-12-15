@@ -13,9 +13,12 @@ import { getActionDefinition } from './registry'
 import { hasRole, type Role } from '@/lib/auth/roles'
 import {
   deciderDenial,
+  hasAutoExecGrant,
   isExternalAction,
   needsWebReview,
   requiredDecisionRole,
+  startOfTodayKst,
+  trustedDailyLimit,
   WEB_REVIEW_REQUIRED,
 } from './decision-policy'
 
@@ -78,6 +81,8 @@ export async function approveAndExecute(
      * scope 회수·토큰 폐기·결정자 강등/제거와 행 잠금으로 직렬화된다.
      *  - agent: 토큰 필수, writeGrants[requiredScope].userId === deciderId
      *  - integration: deciderId 는 MCP principal 이 인증한 구성원(호출자가 보장), 부여자 대조는 하지 않는다
+     *  - user·integration 공통(신뢰 계정): 잠근 결정자 행의 autoExecGrants[requiredScope] 가 있어야 하고 하루 한도 안이어야 한다.
+     *    grant 가 있으면 ADMIN 요구를 대신한다(OWNER 요구는 대신하지 않는다).
      */
     autoGate?: {
       kind: 'agent' | 'integration' | 'user'
@@ -111,7 +116,10 @@ export async function approveAndExecute(
     // 결정자 역할 검사 — Slack·웹·MCP 승인 경로가 모두 이 함수를 지나므로 여기서 한 번에 닫는다.
     // 검사와 아래 updateMany 게이트 사이에 짧은 창이 있다: 그 사이 결정자 역할 강등이나
     // approvalLimitKrw·payload 변경은 반영되지 않는다(payload 는 생성 후 불변, 역할 변경은 드묾).
-    const denial = await deciderDenial(pre, deciderId, 'approve')
+    // 바로 실행(신뢰 계정)은 grant 가 ADMIN 요구를 대신한다 — 사람 승인 경로(autoGate 없음)는 그대로.
+    const trustedScope =
+      opts.autoGate && opts.autoGate.kind !== 'agent' ? opts.autoGate.requiredScope : undefined
+    const denial = await deciderDenial(pre, deciderId, 'approve', trustedScope)
     if (denial) return { ok: false, status: 'FORBIDDEN', message: denial }
     if (!opts.webReviewed && needsWebReview(pre)) {
       return { ok: false, status: 'BLOCKED', message: WEB_REVIEW_REQUIRED }
@@ -253,12 +261,12 @@ export async function approveAndExecute(
     const requesterId = ceiling ? (pre?.requesterUserId ?? null) : null
     const members =
       requesterId !== null
-        ? await tx.$queryRaw<Array<{ userId: string; role: string }>>`
-          SELECT "userId", "role"::text AS "role" FROM "SpaceMember"
+        ? await tx.$queryRaw<Array<{ userId: string; role: string; autoExecGrants: unknown }>>`
+          SELECT "userId", "role"::text AS "role", "autoExecGrants" FROM "SpaceMember"
           WHERE "spaceId" = ${pre?.spaceId} AND "userId" IN (${deciderId}, ${requesterId})
           ORDER BY "userId" FOR UPDATE`
-        : await tx.$queryRaw<Array<{ userId?: string; role: string }>>`
-          SELECT "role"::text AS "role" FROM "SpaceMember"
+        : await tx.$queryRaw<Array<{ userId?: string; role: string; autoExecGrants: unknown }>>`
+          SELECT "role"::text AS "role", "autoExecGrants" FROM "SpaceMember"
           WHERE "spaceId" = ${pre?.spaceId} AND "userId" = ${deciderId} FOR UPDATE`
     const agent = agents[0]
     const token = tokens[0]
@@ -289,7 +297,27 @@ export async function approveAndExecute(
       (requester !== undefined &&
         requiredRole !== null &&
         hasRole(requester.role as Role, requiredRole))
+    // 신뢰 계정(user·integration) — 잠근 행의 grant 와 하루 한도를 같은 트랜잭션에서 확인한다.
+    // 같은 구성원의 게이트는 위 행 잠금으로 줄 서므로 동시 요청도 한 건씩 센다.
+    let trustedOk = true
+    let trusted = false
+    if (autoGate.kind !== 'agent') {
+      trusted =
+        member !== undefined && hasAutoExecGrant(member.autoExecGrants, autoGate.requiredScope)
+      trustedOk =
+        trusted &&
+        (await tx.agentPendingAction.count({
+          where: {
+            decidedBy: deciderId,
+            autoExecuted: true,
+            actorType: { in: ['user', 'integration'] },
+            decidedAt: { gte: startOfTodayKst(now) },
+            status: { in: ['APPROVED', 'EXECUTED', 'FAILED'] },
+          },
+        })) < trustedDailyLimit()
+    }
     const open =
+      trustedOk &&
       turnOk &&
       agentOk &&
       grantOk &&
@@ -300,7 +328,7 @@ export async function approveAndExecute(
       (turnJobId === null || inTxExec) &&
       member !== undefined &&
       requiredRole !== null &&
-      hasRole(member.role as Role, requiredRole)
+      (hasRole(member.role as Role, requiredRole) || (trusted && requiredRole === 'ADMIN'))
     if (!open) return null
     const transitioned = await transition(tx)
     if (!inTxExec || transitioned.count !== 1) return transitioned

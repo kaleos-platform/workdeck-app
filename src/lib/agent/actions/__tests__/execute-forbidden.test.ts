@@ -53,7 +53,8 @@ test('결정 권한이 없으면 FORBIDDEN, 상태 전이 없음(승인)', async
   expect(denial).toHaveBeenCalledWith(
     expect.objectContaining({ spaceId: 's1' }),
     'u-member',
-    'approve'
+    'approve',
+    undefined // 사람 승인 경로는 신뢰 계정 예외를 쓰지 않는다
   )
 })
 

@@ -37,6 +37,7 @@ const row = {
   actorType: 'agent',
   actorId: 'ag1',
   decidedBy: 'admin1',
+  autoExecuted: true,
 }
 
 beforeEach(() => {
@@ -138,4 +139,20 @@ describe('resolveApprovalsTarget', () => {
     p.spaceSlackChannel.findFirst.mockResolvedValue(null)
     await expect(resolveApprovalsTarget('sp1')).resolves.toBeNull()
   })
+})
+
+test('신뢰 계정(user·integration) 바로 실행은 표시를 붙이고, 에이전트 바로 실행은 붙이지 않는다', async () => {
+  await notifyAutoExecuted('a1')
+  expect(post.mock.calls[0][1].text).not.toContain('신뢰 계정')
+  p.agentPendingAction.findUnique.mockResolvedValue({ ...row, actorType: 'user' })
+  await notifyAutoExecuted('a1')
+  expect(post.mock.calls[1][1].text).toContain('실행 (신뢰 계정 바로 실행):')
+  p.agentPendingAction.findUnique.mockResolvedValue({
+    ...row,
+    actorType: 'integration',
+    status: 'FAILED',
+    error: 'x',
+  })
+  await notifyAutoExecuted('a1')
+  expect(post.mock.calls[2][1].text).toContain('실행 실패 (신뢰 계정 바로 실행):')
 })

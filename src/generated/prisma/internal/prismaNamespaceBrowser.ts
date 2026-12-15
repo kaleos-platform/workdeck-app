@@ -477,6 +477,7 @@ export const SpaceMemberScalarFieldEnum = {
   userId: 'userId',
   role: 'role',
   slackUserId: 'slackUserId',
+  autoExecGrants: 'autoExecGrants',
   createdAt: 'createdAt'
 } as const
 

@@ -46,6 +46,30 @@ export function spendKrwOf(action: {
   return parsed.success ? def.spendKrw(parsed.data) : undefined
 }
 
+/** 신뢰 계정 grant 가 이 scope 에 있는지(SpaceMember.autoExecGrants). */
+export function hasAutoExecGrant(grants: unknown, scope: string): boolean {
+  return (
+    typeof grants === 'object' &&
+    grants !== null &&
+    Object.prototype.hasOwnProperty.call(grants, scope) &&
+    Boolean((grants as Record<string, unknown>)[scope])
+  )
+}
+
+/** 신뢰 계정(user·integration) 바로 실행의 결정자별 하루 한도. env AGENT_TRUSTED_DAILY_LIMIT, 기본 50. */
+export function trustedDailyLimit(): number {
+  const raw = process.env.AGENT_TRUSTED_DAILY_LIMIT
+  const n = raw ? Number(raw) : NaN
+  return Number.isInteger(n) && n >= 0 ? n : 50
+}
+
+/** 오늘 0시(KST)의 UTC 시각 — 하루 한도의 집계 시작점. */
+export function startOfTodayKst(now: Date): Date {
+  const KST = 9 * 3600_000
+  const DAY = 24 * 3600_000
+  return new Date(Math.floor((now.getTime() + KST) / DAY) * DAY - KST)
+}
+
 /**
  * 결정자 검사 — 승인의 행위자는 항상 Space 구성원이다(에이전트·워커·레거시 'slack:U…' 문자열은 거부).
  * 통과면 null, 거부면 사람에게 보여줄 사유.
@@ -53,15 +77,19 @@ export function spendKrwOf(action: {
 export async function deciderDenial(
   action: { spaceId: string; actionType: string; payload: unknown },
   deciderId: string,
-  decision: 'approve' | 'reject'
+  decision: 'approve' | 'reject',
+  /** 바로 실행(신뢰 계정) 경로에서만 넘긴다 — 이 scope 의 grant 가 있으면 ADMIN 요구를 대신한다. 사람 승인 경로는 넘기지 않는다. */
+  trustedScope?: string
 ): Promise<string | null> {
   const member = await prisma.spaceMember.findUnique({
     where: { spaceId_userId: { spaceId: action.spaceId, userId: deciderId } },
-    select: { role: true },
+    select: { role: true, autoExecGrants: true },
   })
   if (!member) return '이 공간의 구성원만 결정할 수 있습니다.'
   const required = await requiredDecisionRole(action, decision)
   if (hasRole(member.role as Role, required)) return null
+  if (trustedScope && required === 'ADMIN' && hasAutoExecGrant(member.autoExecGrants, trustedScope))
+    return null
   if (required !== 'OWNER') return '승인 권한이 없습니다(ADMIN 이상 필요).'
   return getActionDefinition(action.actionType)?.spendKrw
     ? '지출 제안은 OWNER(회사 대표 계정)만 승인할 수 있습니다. 워크덱 승인 화면에서 승인하세요.'
