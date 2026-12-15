@@ -1,30 +1,36 @@
-/** 대사 실행 — DB 로드 → 게이트 → (diagnose 리포트 | 판정) → PipelineOperation(RECONCILE) + Slack. */
+/** 대사 실행 — DB 로드 → 게이트 → (diagnose 리포트 | 판정) → PipelineOperation(RECONCILE) + Slack 「오늘 할 일」. */
+import { buildAppUrl } from '@/lib/domain'
 import { prisma } from '@/lib/prisma'
 import { escapeMrkdwn } from '@/lib/slack/mrkdwn'
 import { sendSpaceNotification } from '@/lib/slack/send-notification'
 import { normalizeAlias } from '@/lib/sh/product-matching'
 import {
+  ARRIVAL_GUARANTEE,
   counts as verdictCounts,
   diagnose,
   evaluateGate,
   judge,
   judgeWindowFor,
+  keyOf,
   type DiagnoseReport,
   type ExcelOrder,
+  type Finding,
   type JudgeWindow,
   type ObsLine,
   type ScanLine,
   type Verdict,
 } from './reconcile'
+import { isCancelled, normalizeOrderNumber } from './normalize'
 import { cleanupStaleOperations, purgeOldScanLines } from './operations'
-import { parseMatchRule, type ObserveCursor } from './types'
+import { kstMidnight, parseMatchRule, type MatchRule, type ObserveCursor } from './types'
 
 const DAY = 86_400_000
 
+type Ch = { channel: string; channelId: string }
 export type ChannelOutcome =
-  | { channel: string; mode: 'diagnose'; report: DiagnoseReport }
-  | { channel: string; mode: 'judge'; verdict: Verdict }
-  | { channel: string; mode: 'unjudgeable'; reasons: string[] }
+  | (Ch & { mode: 'diagnose'; report: DiagnoseReport })
+  | (Ch & { mode: 'judge'; verdict: Verdict; old: Finding[] })
+  | (Ch & { mode: 'unjudgeable'; reasons: string[] })
 
 type SettingRow = Awaited<ReturnType<typeof loadSettings>>[number]
 
@@ -126,10 +132,10 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
 }
 
 export async function reconcileChannel(s: SettingRow, now: Date): Promise<ChannelOutcome> {
-  const channel = `${s.channel.name}(${s.adapter})`
+  const ch = { channel: `${s.channel.name}(${s.adapter})`, channelId: s.channelId }
   const inp = await loadChannelInputs(s, now)
   if (s.reconcileMode !== 'judge') {
-    return { channel, mode: 'diagnose', report: diagnose({ obs: inp.obs, excel: inp.excel }) }
+    return { ...ch, mode: 'diagnose', report: diagnose({ obs: inp.obs, excel: inp.excel }) }
   }
   const reasons = evaluateGate({
     now,
@@ -141,53 +147,247 @@ export async function reconcileChannel(s: SettingRow, now: Date): Promise<Channe
       counts: inp.lastScan.counts as never,
     },
   })
-  if (reasons.length) return { channel, mode: 'unjudgeable', reasons }
+  if (reasons.length) return { ...ch, mode: 'unjudgeable', reasons }
+  const rule = parseMatchRule(s.matchKeyRule)
   return {
-    channel,
+    ...ch,
     mode: 'judge',
+    old: await loadOldUnprocessed(s.channelId, rule, now),
     verdict: judge({
       now,
       window: inp.window,
       obs: inp.obs,
       scan: inp.scanLines,
       excel: inp.excel,
-      rule: parseMatchRule(s.matchKeyRule),
+      rule,
     }),
   }
 }
 
+/** 결제 30~90일 전인데 아직 출고·송장이 없는 관측 행 — 판정 입력(30일)과 분리해 「오래된 미처리」로만 보인다. */
+async function loadOldUnprocessed(channelId: string, rule: MatchRule, now: Date) {
+  const rows = await prisma.channelOrderLine.findMany({
+    where: {
+      channelId,
+      // ponytail: 90일 상한 — 더 오래된 미처리는 리포트에서 빠진다. 필요해지면 상한을 늘린다.
+      paidAt: { gte: new Date(now.getTime() - 90 * DAY), lt: new Date(now.getTime() - 30 * DAY) },
+      dispatchedAt: null,
+      trackingNumber: null,
+      deliveryKind: { not: ARRIVAL_GUARANTEE },
+    },
+    select: {
+      externalLineKey: true,
+      externalOrderId: true,
+      productName: true,
+      paidAt: true,
+      channelStatus: true,
+      claimStatus: true,
+    },
+  })
+  return rows
+    .filter((r) => !isCancelled(r))
+    .map(
+      (r): Finding => ({
+        ref: r.externalOrderId,
+        note: '결제 30일 넘은 미처리',
+        key: rule
+          ? keyOf({ key: r.externalLineKey, orderId: r.externalOrderId }, rule.field)
+          : normalizeOrderNumber(r.externalOrderId),
+        productName: r.productName,
+        paidAt: r.paidAt,
+      })
+    )
+}
+
+// ─── Slack 「오늘 할 일」 리포트 ─────────────────────────────────────────────
+
 const pct = (m: number, t: number) => (t ? `${Math.round((m / t) * 100)}%` : '-')
 
-export function formatReport(outcomes: ChannelOutcome[]): string {
-  const out: string[] = ['*주문 관측 대사 리포트*']
-  for (const o of outcomes) {
-    const name = escapeMrkdwn(o.channel)
-    if (o.mode === 'diagnose') {
-      const r = o.report
-      out.push(
-        `\n*${name}* — 키 진단 모드(판정 안 함)`,
-        `관측 ${r.observed}행 / 엑셀 ${r.excelTotal}건(이 채널 연결 ${r.excelLinked}, 미연결 ${r.excelUnlinked})`,
-        `관측 주문번호 형식: ${r.obsPatterns.map((p) => `${p.pattern}×${p.count}`).join(', ') || '-'}`,
-        `엑셀 주문번호 형식: ${r.excelPatterns.map((p) => `${p.pattern}×${p.count}`).join(', ') || '-'}`,
-        `후보 키 일치율: ${r.matchRates.map((m) => `${m.field} ${pct(m.matched, m.total)}(${m.matched}/${m.total})`).join(', ')}`
-      )
-    } else if (o.mode === 'unjudgeable') {
-      out.push(`\n*${name}* — 판정 불가(성공 아님): ${o.reasons.join(', ')}`)
-    } else {
-      const c = verdictCounts(o.verdict)
-      out.push(
-        `\n*${name}* — A ${c.A} · B ${c.B} · C ${c.C} · D ${c.D} · E ${c.E} · F(상태 시차, 정보) ${c.F}`
-      )
-      for (const k of ['A', 'C', 'D', 'E', 'B'] as const) {
-        for (const f of o.verdict[k].slice(0, 10)) {
-          out.push(
-            `  ${k} ${escapeMrkdwn(f.ref.slice(0, 40))} — ${escapeMrkdwn(f.note.slice(0, 80))}`
-          )
+const REASON_KO: Record<string, string> = {
+  observe_failed_recent: '최근 수집 실패',
+  cursor_lag: '수집 지연',
+  catching_up: '밀린 수집 처리 중',
+  scan_missing: '전수 조회 없음',
+  scan_incomplete: '전수 조회 불완전',
+  scan_period_short: '전수 조회 기간 부족',
+}
+
+const ORDERS_PATH = '/d/seller-ops/shipping/orders'
+/** 순서 = 중복 제거 우선순위. 한 주문은 앞 묶음에 한 번만. */
+const GROUPS = [
+  { id: 'B', title: '배송 등록 안 된 주문', path: '/d/seller-ops/shipping/registration' },
+  { id: 'E', title: '등록했지만 채널에 송장이 안 들어간 주문', path: ORDERS_PATH },
+  { id: 'A', title: '등록 수량·주문이 채널과 다른 주문', path: ORDERS_PATH },
+  { id: 'D', title: '채널에서 취소됐는데 배송 묶음에 남은 주문', path: ORDERS_PATH },
+  { id: 'OLD', title: '오래된 미처리 — 채널에서 직접 확인', path: null },
+] as const
+const MAX_ITEMS = 20
+const MAX_SECTION = 2800 // Slack section text 3000자 제한
+
+type Item = { fullKey: string; channel: string; f: Finding; overdue?: Date }
+
+const cut = (s: string, n: number) => escapeMrkdwn(s.length > n ? `${s.slice(0, n)}…` : s)
+/** 1일 미만은 시간, 그 이상은 일. */
+export function ago(d: Date, now: Date): string {
+  const ms = Math.max(0, now.getTime() - d.getTime())
+  return ms < DAY ? `${Math.floor(ms / 3_600_000)}시간` : `${Math.floor(ms / DAY)}일`
+}
+
+function itemLine(group: string, it: Item, now: Date): string {
+  const { f } = it
+  const parts = [cut(it.channel, 20), cut(f.ref, 30)]
+  if (f.productName) parts.push(cut(f.productName, 30))
+  if (group === 'E') parts.push(f.dueAt ? `기한 ${ago(f.dueAt, now)} 지남` : '출고 기한 지남')
+  else if (f.code === 'excel_missing_in_obs') parts.push('등록했는데 채널 주문에 없음')
+  else {
+    if (f.code === 'qty_lt_excel') parts.push(`등록 ${f.registered}개 · 채널 ${f.channelQty}개`)
+    if (f.paidAt) parts.push(`${ago(f.paidAt, now)} 전 결제`)
+  }
+  const warn = it.overdue ? ` · ⚠ 출고 기한 ${ago(it.overdue, now)} 지남` : ''
+  return `• ${parts.join(' · ')}${warn}`
+}
+
+/** 줄들을 section 텍스트 길이 제한 안으로 나눈다. */
+function pack(lines: string[]): string[] {
+  const out: string[] = []
+  let cur = ''
+  for (const l of lines) {
+    if (cur && cur.length + 1 + l.length > MAX_SECTION) {
+      out.push(cur)
+      cur = l
+    } else cur = cur ? `${cur}\n${l}` : l
+  }
+  if (cur) out.push(cur)
+  return out
+}
+
+export type TodoReport = { text: string; blocks: unknown[]; shownKeys: string[] }
+
+/**
+ * 대사 결과 → 사람이 처리할 일 묶음. C·F·수집 내부 A(scan_vs_obs)는 제외.
+ * am: 할 일 전체(0건이면 「이상 없음」). pm: reportedKeys 에 없는 할 일만, 없으면 null(발송 안 함).
+ */
+export function buildTodoReport(input: {
+  outcomes: ChannelOutcome[]
+  now: Date
+  slot: 'am' | 'pm'
+  spaceId: string
+  reportedKeys?: Set<string>
+}): TodoReport | null {
+  const { outcomes, now, slot, spaceId } = input
+  const reported = slot === 'pm' ? (input.reportedKeys ?? new Set<string>()) : new Set<string>()
+  const judged = outcomes.filter((o) => o.mode === 'judge')
+  const seen = new Set<string>()
+  const groups = GROUPS.map((g) => ({ ...g, items: [] as Item[] }))
+  const fk = (o: Ch, f: Finding) => `${o.channelId}|${f.key ?? normalizeOrderNumber(f.ref)}`
+  const pick = (o: (typeof judged)[number], id: (typeof GROUPS)[number]['id']): Finding[] =>
+    id === 'OLD'
+      ? o.old
+      : id === 'A'
+        ? o.verdict.A.filter((f) => f.code !== 'scan_vs_obs')
+        : o.verdict[id]
+  for (const g of groups) {
+    for (const o of judged) {
+      // 같은 주문의 가장 이른 출고 기한(B 항목 ⚠ 표시용)
+      const due = new Map<string, Date>()
+      if (g.id === 'B')
+        for (const f of o.verdict.E) {
+          const k = fk(o, f)
+          if (f.dueAt && (!due.has(k) || f.dueAt < due.get(k)!)) due.set(k, f.dueAt)
         }
+      for (const f of pick(o, g.id)) {
+        const k = fk(o, f)
+        if (seen.has(k)) continue
+        seen.add(k)
+        if (reported.has(k)) continue
+        g.items.push({ fullKey: k, channel: o.channel, f, overdue: due.get(k) })
       }
     }
   }
-  return out.join('\n')
+
+  const total = groups.reduce((n, g) => n + g.items.length, 0)
+  const unjudgeable = outcomes.filter((o) => o.mode === 'unjudgeable')
+  const diagnoses = slot === 'am' ? outcomes.filter((o) => o.mode === 'diagnose') : []
+  if (slot === 'pm' && total === 0) return null
+
+  const lines: string[] = []
+  const shownKeys: string[] = []
+  if (total > 0) {
+    lines.push(
+      slot === 'am' ? '*주문 처리 — 오늘 할 일*' : '*주문 처리 — 오전 이후 새로 생긴 할 일*'
+    )
+    for (const g of groups) {
+      if (!g.items.length) continue
+      const link = g.path
+        ? ` · <${buildAppUrl(`${g.path}?spaceId=${encodeURIComponent(spaceId)}`)}|워크덱에서 열기>`
+        : ''
+      lines.push('', `*${g.title}* ${g.items.length}건${link}`)
+      for (const it of g.items.slice(0, MAX_ITEMS)) {
+        lines.push(itemLine(g.id, it, now))
+        shownKeys.push(it.fullKey)
+      }
+      if (g.items.length > MAX_ITEMS) lines.push(`외 ${g.items.length - MAX_ITEMS}건`)
+    }
+  } else if (judged.length) {
+    lines.push(unjudgeable.length ? '확인한 채널은 주문 처리 이상 없음' : '주문 처리 이상 없음')
+  }
+  if (unjudgeable.length)
+    lines.push(
+      '',
+      `수집 문제로 확인 못 한 채널: ${unjudgeable
+        .map(
+          (o) =>
+            `${cut(o.channel, 20)}(${[...new Set(o.reasons.map((r) => REASON_KO[r] ?? r))].join(', ')})`
+        )
+        .join(', ')}`
+    )
+  for (const o of diagnoses) {
+    const r = o.report
+    lines.push(
+      '',
+      `*${cut(o.channel, 20)}* — 키 진단 모드(판정 안 함)`,
+      `관측 ${r.observed}행 / 엑셀 ${r.excelTotal}건(이 채널 연결 ${r.excelLinked}, 미연결 ${r.excelUnlinked})`,
+      `관측 주문번호 형식: ${r.obsPatterns.map((p) => `${cut(p.pattern, 30)}×${p.count}`).join(', ') || '-'}`,
+      `엑셀 주문번호 형식: ${r.excelPatterns.map((p) => `${cut(p.pattern, 30)}×${p.count}`).join(', ') || '-'}`,
+      `후보 키 일치율: ${r.matchRates.map((m) => `${m.field} ${pct(m.matched, m.total)}(${m.matched}/${m.total})`).join(', ')}`
+    )
+  }
+  while (lines[0] === '') lines.shift()
+  if (!lines.length) return null
+
+  const summary = groups
+    .filter((g) => g.items.length)
+    .map((g) => `${g.title} ${g.items.length}건`)
+    .join(' · ')
+  return {
+    text: total ? `주문 처리 할 일 — ${summary}` : lines[0],
+    blocks: pack(lines).map((t) => ({ type: 'section', text: { type: 'mrkdwn', text: t } })),
+    shownKeys,
+  }
+}
+
+const KST_H = 9 * 3_600_000
+/** 오전(KST 12시 전) 회차 = 전체, 그 뒤 = 신규만. 정확한 09·18시 비교는 안 한다(cron 지연·수동 실행). */
+export const slotOf = (now: Date): 'am' | 'pm' =>
+  new Date(now.getTime() + KST_H).getUTCHours() < 12 ? 'am' : 'pm'
+
+/** 같은 KST 날짜의 다른 RECONCILE 회차가 실제로 Slack 에 보낸 항목 키 합집합. */
+async function reportedKeysToday(spaceId: string, now: Date, excludeId: string) {
+  const ops = await prisma.pipelineOperation.findMany({
+    where: {
+      spaceId,
+      kind: 'RECONCILE',
+      id: { not: excludeId },
+      startedAt: { gte: new Date(kstMidnight(now)), lte: now },
+    },
+    select: { counts: true },
+  })
+  const keys = new Set<string>()
+  for (const op of ops) {
+    const r = (op.counts as { reportedKeys?: unknown } | null)?.reportedKeys
+    if (Array.isArray(r)) for (const k of r) if (typeof k === 'string') keys.add(k)
+  }
+  return keys
 }
 
 /** 모든 Space 의 관측 채널을 대사한다. */
@@ -199,7 +399,8 @@ export async function runReconcile(now = new Date()) {
     distinct: ['spaceId'],
     select: { spaceId: true },
   })
-  const summary: Array<{ spaceId: string; channels: number; status: string }> = []
+  const slot = slotOf(now)
+  const summary: Array<{ spaceId: string; channels: number; status: string; sent: boolean }> = []
   for (const { spaceId } of spaces) {
     const op = await prisma.pipelineOperation.create({
       data: { spaceId, kind: 'RECONCILE', startedAt: now },
@@ -208,25 +409,33 @@ export async function runReconcile(now = new Date()) {
       const outcomes: ChannelOutcome[] = []
       for (const s of await loadSettings(spaceId)) outcomes.push(await reconcileChannel(s, now))
       const status = outcomes.some((o) => o.mode === 'unjudgeable') ? 'PARTIAL' : 'SUCCEEDED'
+      const counts: Record<string, unknown> = Object.fromEntries(
+        outcomes.map((o) => [
+          o.channel,
+          o.mode === 'judge'
+            ? { ...verdictCounts(o.verdict), old: o.old.length }
+            : o.mode === 'unjudgeable'
+              ? { unjudgeable: o.reasons }
+              : { diagnose: { observed: o.report.observed, excel: o.report.excelTotal } },
+        ])
+      )
+      const report = buildTodoReport({
+        outcomes,
+        now,
+        slot,
+        spaceId,
+        reportedKeys: slot === 'pm' ? await reportedKeysToday(spaceId, now, op.id) : undefined,
+      })
+      const sent = report
+        ? await sendSpaceNotification({ spaceId, text: report.text, blocks: report.blocks })
+        : false
+      // 실제로 전달된 항목만 "보고됨" — 발송 실패·미설정이면 다음 회차에 다시 신규로 나온다.
+      if (sent) counts.reportedKeys = report!.shownKeys
       await prisma.pipelineOperation.update({
         where: { id: op.id },
-        data: {
-          status,
-          finishedAt: new Date(),
-          counts: Object.fromEntries(
-            outcomes.map((o) => [
-              o.channel,
-              o.mode === 'judge'
-                ? verdictCounts(o.verdict)
-                : o.mode === 'unjudgeable'
-                  ? { unjudgeable: o.reasons }
-                  : { diagnose: { observed: o.report.observed, excel: o.report.excelTotal } },
-            ])
-          ),
-        },
+        data: { status, finishedAt: new Date(), counts: counts as never },
       })
-      await sendSpaceNotification({ spaceId, text: formatReport(outcomes) })
-      summary.push({ spaceId, channels: outcomes.length, status })
+      summary.push({ spaceId, channels: outcomes.length, status, sent })
     } catch (err) {
       console.error(
         '[channel-orders-reconcile] 실패',
@@ -237,7 +446,7 @@ export async function runReconcile(now = new Date()) {
         where: { id: op.id },
         data: { status: 'FAILED', error: 'unknown', finishedAt: new Date() },
       })
-      summary.push({ spaceId, channels: 0, status: 'FAILED' })
+      summary.push({ spaceId, channels: 0, status: 'FAILED', sent: false })
     }
   }
   return { spaces: summary }
