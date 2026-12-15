@@ -287,8 +287,10 @@ export function classifyKeywords(
     const be = opts.breakevens?.get(r.campaignId)
     const mAd = r.marginAdCost ?? 0
     const mRev = r.marginRevenue ?? 0
+    const marginDismissed = !!(status?.dismissedUntil && status.dismissedUntil > now)
     if (
       be &&
+      !marginDismissed &&
       mAd > 0 &&
       (r.marginClicks ?? 0) >= R.MARGIN_MIN_CLICKS &&
       (r.marginOrders ?? 0) >= 1 &&

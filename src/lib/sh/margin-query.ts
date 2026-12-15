@@ -419,9 +419,6 @@ export async function queryProductMargin(
     ...new Set(options.filter((o) => o.product.useProductionCost).map((o) => o.product.id)),
   ])
   /** 원가를 알 수 없음(생산차수 단가·수동 원가 둘 다 없음) — 0원으로 계산돼 마진이 부풀려진다 */
-  const costMissingOf = (opt: (typeof options)[number]): boolean =>
-    !(opt.product.useProductionCost && productionUnitCosts.get(opt.product.id) != null) &&
-    opt.costPrice == null
   const unitCostOf = (opt: (typeof options)[number]): number => {
     const derived = opt.product.useProductionCost
       ? productionUnitCosts.get(opt.product.id)
@@ -429,6 +426,8 @@ export async function queryProductMargin(
     if (derived != null) return derived
     return costExVat(opt.costPrice == null ? null : Number(opt.costPrice), opt.costVatIncluded)
   }
+  // 0원 원가도 미입력으로 본다(sales-analytics 의 !unitCost 판정과 같은 기준)
+  const costMissingOf = (opt: (typeof options)[number]): boolean => !(unitCostOf(opt) > 0)
 
   // ── 행 구성 ───────────────────────────────────────────────────────────
   const allRows = [...acc.entries()]

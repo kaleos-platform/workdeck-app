@@ -70,6 +70,12 @@ export async function GET(request: NextRequest) {
     WHERE "workspaceId" = ${workspaceId} AND "campaignId" = ${campaignId}
       AND "keyword" IS NOT NULL AND "keyword" <> ''
       AND "date" >= ${start90} AND "date" < ${end}
+      AND NOT EXISTS (
+        SELECT 1 FROM "KeywordStatus" ks
+        WHERE ks."workspaceId" = ${workspaceId} AND ks."campaignId" = ${campaignId}
+          AND ks."keyword" = "AdRecord"."keyword"
+          AND (ks."removedAt" IS NOT NULL OR ks."dismissedUntil" > now())
+      )
     GROUP BY "keyword"
     HAVING SUM("adCost") FILTER (WHERE "date" >= ${start30}) > 0
   `)
@@ -105,6 +111,7 @@ export async function POST(request: NextRequest) {
   } catch {
     return errorResponse('요청 형식이 올바르지 않습니다', 400)
   }
+  if (!body || typeof body !== 'object') return errorResponse('요청 형식이 올바르지 않습니다', 400)
   if (typeof body.campaignId !== 'string' || !body.campaignId) {
     return errorResponse('campaignId 가 필요합니다', 400)
   }
@@ -129,7 +136,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// DELETE /api/coupang-ads/negative-keyword-terms?campaignId=&id=  (또는 &term=)
+// DELETE /api/coupang-ads/negative-keyword-terms?campaignId=&id=
 export async function DELETE(request: NextRequest) {
   if (request.headers.get('x-worker-api-key')) return errorResponse('허용되지 않는 요청입니다', 403)
   const resolved = await resolveWorkspace({ write: true })

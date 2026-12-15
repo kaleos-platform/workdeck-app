@@ -225,6 +225,18 @@ describe('마진 손실', () => {
     expect(c.marginLoss).toHaveLength(1)
     expect(c.protected).toEqual([])
   })
+  it('「제외 안 함」 기간이면 마진 손실에서도 숨김, 지나면 다시 나옴', () => {
+    const k = loss({ marginRevenue: 100_000 })
+    const st = (d: string): KeywordStatusRow => ({
+      campaignId: 'c1',
+      keyword: 'kw',
+      removedAt: null,
+      dismissedUntil: new Date(d),
+      relevantUntil: null,
+    })
+    expect(ml([k], { be: 300, statuses: [st('2026-12-20')] })).toEqual([])
+    expect(ml([k], { be: 300, statuses: [st('2026-11-01')] })).toHaveLength(1)
+  })
 })
 
 describe('window', () => {

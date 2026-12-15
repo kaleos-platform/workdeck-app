@@ -157,7 +157,7 @@ describe('REMOVE_KEYWORD 신호 = 제외 키워드 후보', () => {
         metric: 'negative_keyword_candidate',
         currentValue: 25000,
         thresholdValue: null,
-        appliedRule: '제외 키워드 후보(30일 광고비≥1만·클릭≥10·14일 주문 0·90일 주문 보호)',
+        appliedRule: '제외 키워드 후보(30일 광고비≥10,000원·클릭≥10·14일 주문 0·90일 주문 보호)',
         reason: '30일 광고비 25,000원·클릭 40회, 14일 주문 0건.',
       }),
     ])

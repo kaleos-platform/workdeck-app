@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { NEGATIVE_KEYWORD_RULES, kstDateKey } from '@/lib/coupang-ads/negative-keyword-rules'
 import { EXTERNAL_SOURCE_COUPANG_ROCKET_GROWTH } from '@/lib/inv/external-sources'
 import { queryProductMargin, type AdAttributionSink } from '@/lib/sh/margin-query'
+import { resolveCoupangWorkspaceForSpace } from '@/lib/inv/resolve-coupang-workspace'
 
 /**
  * 캠페인 손익분기 ROAS 제안값 — 브랜드 운영(seller-hub) 데이터로 계산한다.
@@ -20,6 +21,8 @@ export type SuggestionHoldReason =
   | 'NO_MARGIN_DATA'
   | 'NON_POSITIVE_MARGIN'
   | 'OUT_OF_RANGE'
+  | 'WORKSPACE_MISMATCH'
+  | 'NO_AD_SPEND'
 
 export const HOLD_REASON_LABEL: Record<SuggestionHoldReason, string> = {
   NO_SPACE: '작업 공간에 연결되지 않은 워크스페이스입니다',
@@ -30,6 +33,8 @@ export const HOLD_REASON_LABEL: Record<SuggestionHoldReason, string> = {
   NO_MARGIN_DATA: '마진을 계산할 판매 데이터가 없어 제안을 보류했습니다',
   NON_POSITIVE_MARGIN: '광고비 빼기 전 마진이 0 이하라 제안을 보류했습니다',
   OUT_OF_RANGE: '계산된 손익분기 ROAS 가 허용 범위를 벗어나 제안을 보류했습니다',
+  WORKSPACE_MISMATCH: '브랜드 운영에 연결된 쿠팡 계정이 이 광고 계정과 달라 제안할 수 없습니다',
+  NO_AD_SPEND: '최근 90일 이 캠페인 광고비가 없어 제안할 수 없습니다',
 }
 
 export interface BreakevenSuggestion {
@@ -67,6 +72,7 @@ export function computeBreakevenSuggestion(input: {
   const coverage = campaignAdTotal > 0 ? attributed / campaignAdTotal : 0
   const hold = (holdReason: SuggestionHoldReason) => ({ breakevenRoas: null, coverage, holdReason })
 
+  if (campaignAdTotal <= 0) return hold('NO_AD_SPEND')
   if (coverage < NEGATIVE_KEYWORD_RULES.BREAKEVEN_MIN_COVERAGE) return hold('LOW_COVERAGE')
 
   let missing = 0
@@ -126,6 +132,10 @@ export async function suggestCampaignBreakeven(
     select: { isActive: true },
   })
   if (!deck?.isActive) return out('SELLER_OPS_INACTIVE')
+
+  // 마진 집계가 읽는 쿠팡 워크스페이스(로켓그로스 위치 연결)가 이 광고 계정과 같아야 한다
+  const paired = await resolveCoupangWorkspaceForSpace(spaceId)
+  if (!paired || paired.workspaceId !== workspaceId) return out('WORKSPACE_MISMATCH')
 
   // 쿠팡 채널을 하나로 정할 수 있어야 한다 — 로켓그로스 연동 채널 1개 + 이름에 「쿠팡」이 든 다른 채널 없음
   const channels = await prisma.channel.findMany({

@@ -20,7 +20,11 @@ export async function GET(_request: NextRequest, { params }: Ctx) {
     where: { workspaceId_campaignId: { workspaceId, campaignId } },
     select: { breakevenRoas: true, source: true, updatedAt: true },
   })
-  const suggestion = await suggestCampaignBreakeven(workspaceId, campaignId)
+  // 제안값 계산(브랜드 운영 마진 집계)이 실패해도 저장값 조회·비우기는 되게 한다
+  const suggestion = await suggestCampaignBreakeven(workspaceId, campaignId).catch((err) => {
+    console.error('[breakeven] 제안값 계산 실패', err)
+    return null
+  })
   return NextResponse.json({
     campaignId,
     breakevenRoas: saved?.breakevenRoas ?? null,
@@ -45,6 +49,7 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
   } catch {
     return errorResponse('요청 형식이 올바르지 않습니다', 400)
   }
+  if (!body || typeof body !== 'object') return errorResponse('요청 형식이 올바르지 않습니다', 400)
   const { BREAKEVEN_MIN_ROAS: min, BREAKEVEN_MAX_ROAS: max } = NEGATIVE_KEYWORD_RULES
   const v = body.breakevenRoas
   if (v !== null && (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max)) {
