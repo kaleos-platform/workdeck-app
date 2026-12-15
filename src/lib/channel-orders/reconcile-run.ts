@@ -313,9 +313,7 @@ export function buildTodoReport(input: {
   const lines: string[] = []
   const shownKeys: string[] = []
   if (total > 0) {
-    lines.push(
-      slot === 'am' ? '*주문 처리 — 오늘 할 일*' : '*주문 처리 — 오전 이후 새로 생긴 할 일*'
-    )
+    lines.push(slot === 'am' ? '*주문 처리 — 오늘 할 일*' : '*주문 처리 — 오늘 아직 안 알린 할 일*')
     for (const g of groups) {
       if (!g.items.length) continue
       const link = g.path
@@ -419,22 +417,36 @@ export async function runReconcile(now = new Date()) {
               : { diagnose: { observed: o.report.observed, excel: o.report.excelTotal } },
         ])
       )
-      const report = buildTodoReport({
-        outcomes,
-        now,
-        slot,
-        spaceId,
-        reportedKeys: slot === 'pm' ? await reportedKeysToday(spaceId, now, op.id) : undefined,
-      })
-      const sent = report
-        ? await sendSpaceNotification({ spaceId, text: report.text, blocks: report.blocks })
-        : false
-      // 실제로 전달된 항목만 "보고됨" — 발송 실패·미설정이면 다음 회차에 다시 신규로 나온다.
-      if (sent) counts.reportedKeys = report!.shownKeys
+      // 판정 기록을 먼저 남긴다 — 리포트 생성·발송이 실패해도 A~F 건수는 보존.
       await prisma.pipelineOperation.update({
         where: { id: op.id },
         data: { status, finishedAt: new Date(), counts: counts as never },
       })
+      let sent = false
+      try {
+        const report = buildTodoReport({
+          outcomes,
+          now,
+          slot,
+          spaceId,
+          reportedKeys: slot === 'pm' ? await reportedKeysToday(spaceId, now, op.id) : undefined,
+        })
+        sent = report
+          ? await sendSpaceNotification({ spaceId, text: report.text, blocks: report.blocks })
+          : false
+        // 실제로 전달된 항목만 "보고됨" — 발송 실패·미설정이면 다음 회차에 다시 나온다.
+        if (sent)
+          await prisma.pipelineOperation.update({
+            where: { id: op.id },
+            data: { counts: { ...counts, reportedKeys: report!.shownKeys } as never },
+          })
+      } catch (err) {
+        console.error(
+          '[channel-orders-reconcile] 리포트 실패',
+          spaceId,
+          err instanceof Error ? err.message : err
+        )
+      }
       summary.push({ spaceId, channels: outcomes.length, status, sent })
     } catch (err) {
       console.error(

@@ -116,7 +116,7 @@ describe('buildTodoReport', () => {
   it('오후: 오늘 이미 보낸 항목은 빼고, 새 할 일이 없으면 null', () => {
     const o = [judged({ B: [f('1'), f('2')] })]
     const r = build(o, 'pm', ['ch1|1'])
-    expect(text(r)).toContain('오전 이후 새로 생긴 할 일')
+    expect(text(r)).toContain('오늘 아직 안 알린 할 일')
     expect(text(r)).not.toContain('상품1')
     expect(r?.shownKeys).toEqual(['ch1|2'])
     expect(build(o, 'pm', ['ch1|1', 'ch1|2'])).toBeNull()
