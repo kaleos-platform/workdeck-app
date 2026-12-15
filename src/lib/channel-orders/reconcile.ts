@@ -130,7 +130,21 @@ export function statusCategory(status: string, claimStatus?: string | null): Sta
 
 // ─── 판정 A~F ─────────────────────────────────────────────────────────────────
 
-export type Finding = { ref: string; note: string }
+/** A 의 출처 — 배송 등록(엑셀) 대조인지, 수집(관측↔전수)끼리의 차이인지. */
+export type FindingCode = 'excel_missing_in_obs' | 'qty_lt_excel' | 'scan_vs_obs'
+/** ref·note 는 기록용. 나머지는 Slack 할 일 리포트 표시용(분류에 쓰지 않음). */
+export type Finding = {
+  ref: string
+  note: string
+  /** judge 가 실제로 대조에 쓴 주문 키(매칭 규칙 기준) — 리포트 중복 제거용 */
+  key?: string
+  code?: FindingCode
+  productName?: string
+  paidAt?: Date
+  dueAt?: Date
+  registered?: number
+  channelQty?: number
+}
 /** F 는 정보(상태 시차) — 이상으로 세지 않는다. */
 export type Verdict = {
   A: Finding[]
@@ -170,14 +184,19 @@ export function judge(input: {
   const obsByKey = new Map(obs.map((l) => [l.key, l]))
   for (const s of scan) {
     const o = obsByKey.get(s.key)
-    if (!o) v.A.push({ ref: s.orderId, note: '전수 조회에는 있으나 관측에 없음' })
+    if (!o)
+      v.A.push({ ref: s.orderId, note: '전수 조회에는 있으나 관측에 없음', code: 'scan_vs_obs' })
     else if (o.quantity !== s.quantity)
-      v.A.push({ ref: s.orderId, note: `수량 차이 관측 ${o.quantity} / 전수 ${s.quantity}` })
+      v.A.push({
+        ref: s.orderId,
+        note: `수량 차이 관측 ${o.quantity} / 전수 ${s.quantity}`,
+        code: 'scan_vs_obs',
+      })
     else if (statusCategory(o.status, o.claimStatus) !== statusCategory(s.status)) {
       const note = `상태 범주 차이 ${statusCategory(o.status, o.claimStatus)} / ${statusCategory(s.status)}`
       if (o.lastSeenAt.getTime() < W.to.getTime())
         v.F.push({ ref: s.orderId, note: `${note} (관측이 전수 조회보다 먼저 본 시차)` })
-      else v.A.push({ ref: s.orderId, note })
+      else v.A.push({ ref: s.orderId, note, code: 'scan_vs_obs' })
     }
   }
 
@@ -199,6 +218,10 @@ export function judge(input: {
       v.E.push({
         ref: l.orderId,
         note: `${l.productName} · 출고기한 ${hours(l.shippingDueAt)}시간 경과`,
+        key: rule ? keyOf(l, rule.field) : normalizeOrderNumber(l.orderId),
+        productName: l.productName,
+        paidAt: l.paidAt,
+        dueAt: l.shippingDueAt,
       })
   }
 
@@ -230,19 +253,40 @@ export function judge(input: {
   for (const [k, g] of groups) {
     const lines = obsGroups.get(k)
     if (!lines) {
-      v.A.push({ ref: k, note: '엑셀에는 있으나 관측에 없음' })
+      v.A.push({
+        ref: k,
+        note: '엑셀에는 있으나 관측에 없음',
+        key: k,
+        code: 'excel_missing_in_obs',
+        registered: g.qty,
+      })
       continue
     }
     const live = lines.filter(
       (l) => !isCancelled({ channelStatus: l.status, claimStatus: l.claimStatus })
     )
     if (live.length < lines.length && !g.completed) {
-      v.D.push({ ref: lines[0].orderId, note: '채널 취소 — 엑셀 미완료 묶음에 남아 있음' })
+      v.D.push({
+        ref: lines[0].orderId,
+        note: '채널 취소 — 엑셀 미완료 묶음에 남아 있음',
+        key: k,
+        productName: lines[0].productName,
+        paidAt: lines[0].paidAt,
+      })
     }
     if (live.length === 0) continue
     const obsQty = live.reduce((n, l) => n + l.quantity, 0)
     if (obsQty < g.qty)
-      v.A.push({ ref: lines[0].orderId, note: `수량 합계 관측 ${obsQty} < 엑셀 ${g.qty}` })
+      v.A.push({
+        ref: lines[0].orderId,
+        note: `수량 합계 관측 ${obsQty} < 엑셀 ${g.qty}`,
+        key: k,
+        code: 'qty_lt_excel',
+        productName: live[0].productName,
+        paidAt: live[0].paidAt,
+        registered: g.qty,
+        channelQty: obsQty,
+      })
     else if (obsQty > g.qty)
       v.C.push({ ref: lines[0].orderId, note: `수량 합계 관측 ${obsQty} > 엑셀 ${g.qty}` })
     else {
@@ -269,6 +313,9 @@ export function judge(input: {
       v.B.push({
         ref: first.orderId,
         note: `${first.productName} · 결제 후 ${hours(first.paidAt)}시간`,
+        key: k,
+        productName: first.productName,
+        paidAt: first.paidAt,
       })
   }
   return v
