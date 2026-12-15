@@ -5,6 +5,10 @@ import { prisma } from '@/lib/prisma'
 import { createPublicApplication } from '@/lib/hiring/applications'
 import { queueApplicantReceipt } from '@/lib/hiring/mail'
 
+let mockOwnerWithdrawing = false
+jest.mock('@/lib/account/withdrawn', () => ({
+  isSpaceOwnerWithdrawing: async () => mockOwnerWithdrawing,
+}))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     hiringPosting: { findUnique: jest.fn() },
@@ -225,4 +229,25 @@ it('발행 상태여도 마감일이 지난 공고의 제출을 거부한다', a
   )
   expect(response.status).toBe(410)
   expect(createPublicApplication).not.toHaveBeenCalled()
+})
+
+it('소유자 전원이 탈퇴 신청한 공간의 공고는 없는 공고로 거부한다', async () => {
+  jest
+    .mocked(prisma.hiringPosting.findUnique)
+    .mockResolvedValue({ spaceId: 's', status: 'ACTIVE', closingDate: null } as never)
+  mockOwnerWithdrawing = true
+  try {
+    const form = new FormData()
+    form.set(
+      'payload',
+      JSON.stringify({ postingUuid: 'post-uuid', entries: standardEntries, privacyAgreed: true })
+    )
+    const response = await POST(
+      new NextRequest('http://localhost/api/hiring-public/applications', { method: 'POST', body: form })
+    )
+    expect(response.status).toBe(404)
+    expect(createPublicApplication).not.toHaveBeenCalled()
+  } finally {
+    mockOwnerWithdrawing = false
+  }
 })

@@ -9,6 +9,7 @@
  * - 스팸 판정·짧은 본문·AI 불가(설정·공급자·한도·타임아웃·오류)는 모두 질문 없음(200)으로 낮춘다.
  * - 로그에는 본문을 남기지 않는다.
  */
+import { isSpaceOwnerWithdrawing } from '@/lib/account/withdrawn'
 import { prisma } from '@/lib/prisma'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { generateTextForSpace, resolveSpaceAiProvider } from '@/lib/ai/resolve'
@@ -163,7 +164,9 @@ export async function followupInquiry(args: {
     where: { spaceId_deckAppId: { spaceId: form.spaceId, deckAppId: INQUIRY_DECK_ID } },
     select: { isActive: true },
   })
-  if (!instance?.isActive) return { ok: false, reason: 'NOT_FOUND' }
+  // 덱이 꺼졌거나 소유자 전원이 탈퇴 신청한 공간은 접수하지 않는다
+  if (!instance?.isActive || (await isSpaceOwnerWithdrawing(form.spaceId)))
+    return { ok: false, reason: 'NOT_FOUND' }
 
   // 스팸·짧은 본문 — AI 없이 빈 질문(스팸이라고 알리지 않는다)
   if (

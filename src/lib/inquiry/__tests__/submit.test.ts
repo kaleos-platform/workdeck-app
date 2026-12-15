@@ -18,6 +18,10 @@ import { publicInquirySubmissionSchema } from '@/lib/validations/inquiry'
 import type { PublicInquirySubmission } from '@/lib/validations/inquiry'
 
 const incrementStat = jest.fn()
+let mockOwnerWithdrawing = false
+jest.mock('@/lib/account/withdrawn', () => ({
+  isSpaceOwnerWithdrawing: async () => mockOwnerWithdrawing,
+}))
 jest.mock('../chat-stats', () => ({
   incrementChatStat: (...a: unknown[]) => incrementStat(...a),
 }))
@@ -653,6 +657,16 @@ describe('보완 규칙', () => {
     mockState.deckActive = false
     expect(await submit()).toEqual({ ok: false, reason: 'NOT_FOUND' })
     expect(mockState.rows).toHaveLength(0)
+  })
+
+  it('소유자 전원이 탈퇴 신청한 공간이면 NOT_FOUND(저장 없음)', async () => {
+    mockOwnerWithdrawing = true
+    try {
+      expect(await submit()).toEqual({ ok: false, reason: 'NOT_FOUND' })
+      expect(mockState.rows).toHaveLength(0)
+    } finally {
+      mockOwnerWithdrawing = false
+    }
   })
 
   it('폼에서 꺼진 phone·company 는 값이 와도 저장하지 않는다', async () => {
