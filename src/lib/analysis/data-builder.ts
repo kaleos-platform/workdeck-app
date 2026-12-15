@@ -120,7 +120,7 @@ function evaluateSignals(
         metric: 'negative_keyword_candidate',
         currentValue: k.adCost30,
         thresholdValue: null,
-        appliedRule: `제외 키워드 후보(${R.WINDOW_DAYS}일 광고비≥${R.MIN_AD_COST / 10000}만·클릭≥${R.MIN_CLICKS}·14일 주문 0·${R.PROTECT_DAYS}일 주문 보호)`,
+        appliedRule: `제외 키워드 후보(${R.WINDOW_DAYS}일 광고비≥${Math.round(c.minAdCost ?? R.MIN_AD_COST).toLocaleString()}원${c.breakevenRoas ? `(손익분기 ROAS ${c.breakevenRoas}% 기준 CPA)` : ''}·클릭≥${R.MIN_CLICKS}·14일 주문 0·${R.PROTECT_DAYS}일 주문 보호)`,
         reason: `${R.WINDOW_DAYS}일 광고비 ${Math.round(k.adCost30).toLocaleString()}원·클릭 ${k.clicks30}회, 14일 주문 0건.`,
       })
     }

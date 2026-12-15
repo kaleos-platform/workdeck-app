@@ -21,10 +21,10 @@ export async function getNegativeKeywordCandidates(
   workspaceId: string,
   now = new Date()
 ): Promise<NegativeKeywordCandidatesResponse> {
-  const { end, start30, start90 } = negativeKeywordWindow(now)
+  const { end, start30, start90, marginStart, marginEnd } = negativeKeywordWindow(now)
   const graceDays = NEGATIVE_KEYWORD_RULES.SPENDING_AFTER_REMOVAL_GRACE_DAYS + 1
 
-  const [aggRaw, statuses, nameRows, metas, spendRaw] = await Promise.all([
+  const [aggRaw, statuses, nameRows, metas, spendRaw, terms, breakevenRows] = await Promise.all([
     prisma.$queryRaw<
       Array<{
         campaignId: string
@@ -36,26 +36,43 @@ export async function getNegativeKeywordCandidates(
         adCost90: Num
         orders90: Num
         revenue90: Num
+        revenue30: Num
+        marginAdCost: Num
+        marginClicks: Num
+        marginOrders: Num
+        marginRevenue: Num
       }>
     >`
       SELECT "campaignId", "keyword",
         SUM("adCost") FILTER (WHERE "date" >= ${start30}) AS "adCost30",
         SUM("clicks") FILTER (WHERE "date" >= ${start30}) AS "clicks30",
         SUM(COALESCE("orders14d", "orders1d")) FILTER (WHERE "date" >= ${start30}) AS "orders30",
+        SUM(COALESCE("revenue14d", "revenue1d")) FILTER (WHERE "date" >= ${start30}) AS "revenue30",
         to_char(MAX("date") FILTER (WHERE "date" >= ${start30} AND "adCost" > 0) + interval '9 hours', 'YYYY-MM-DD') AS "lastSpendDate",
-        SUM("adCost") AS "adCost90",
-        SUM(COALESCE("orders14d", "orders1d")) AS "orders90",
-        SUM(COALESCE("revenue14d", "revenue1d")) AS "revenue90"
+        SUM("adCost") FILTER (WHERE "date" >= ${start90}) AS "adCost90",
+        SUM(COALESCE("orders14d", "orders1d")) FILTER (WHERE "date" >= ${start90}) AS "orders90",
+        SUM(COALESCE("revenue14d", "revenue1d")) FILTER (WHERE "date" >= ${start90}) AS "revenue90",
+        SUM("adCost") FILTER (WHERE "date" < ${marginEnd}) AS "marginAdCost",
+        SUM("clicks") FILTER (WHERE "date" < ${marginEnd}) AS "marginClicks",
+        SUM(COALESCE("orders14d", "orders1d")) FILTER (WHERE "date" < ${marginEnd}) AS "marginOrders",
+        SUM(COALESCE("revenue14d", "revenue1d")) FILTER (WHERE "date" < ${marginEnd}) AS "marginRevenue"
       FROM "AdRecord"
       WHERE "workspaceId" = ${workspaceId}
         AND "keyword" IS NOT NULL AND "keyword" <> ''
-        AND "date" >= ${start90} AND "date" < ${end}
+        AND "date" >= ${marginStart} AND "date" < ${end}
       GROUP BY "campaignId", "keyword"
       HAVING SUM("adCost") FILTER (WHERE "date" >= ${start30}) > 0
+          OR SUM("adCost") FILTER (WHERE "date" < ${marginEnd}) > 0
     `,
     prisma.keywordStatus.findMany({
       where: { workspaceId },
-      select: { campaignId: true, keyword: true, removedAt: true, dismissedUntil: true },
+      select: {
+        campaignId: true,
+        keyword: true,
+        removedAt: true,
+        dismissedUntil: true,
+        relevantUntil: true,
+      },
     }),
     prisma.$queryRaw<Array<{ campaignId: string; campaignName: string }>>`
       SELECT DISTINCT ON ("campaignId") "campaignId", "campaignName"
@@ -96,6 +113,15 @@ export async function getNegativeKeywordCandidates(
       GROUP BY ks."campaignId", ks."keyword", ks."removedAt"
       ORDER BY MAX(r."date") DESC, SUM(r."adCost") DESC
     `,
+    prisma.negativeKeywordTerm.findMany({
+      where: { workspaceId },
+      select: { campaignId: true, term: true, normalized: true },
+      orderBy: { createdAt: 'asc' },
+    }),
+    prisma.campaignBreakeven.findMany({
+      where: { workspaceId },
+      select: { campaignId: true, breakevenRoas: true },
+    }),
   ])
 
   const names = new Map(nameRows.map((n) => [n.campaignId, n.campaignName]))
@@ -111,7 +137,13 @@ export async function getNegativeKeywordCandidates(
     adCost90: Number(r.adCost90 ?? 0),
     orders90: Number(r.orders90 ?? 0),
     revenue90: Number(r.revenue90 ?? 0),
+    revenue30: Number(r.revenue30 ?? 0),
+    marginAdCost: Number(r.marginAdCost ?? 0),
+    marginClicks: Number(r.marginClicks ?? 0),
+    marginOrders: Number(r.marginOrders ?? 0),
+    marginRevenue: Number(r.marginRevenue ?? 0),
   }))
+  const breakevens = new Map(breakevenRows.map((b) => [b.campaignId, b.breakevenRoas]))
 
   const spendingAfterRemoval: SpendingAfterRemovalKeyword[] = spendRaw.map((r) => ({
     campaignId: r.campaignId,
@@ -126,7 +158,7 @@ export async function getNegativeKeywordCandidates(
   return {
     rules: NEGATIVE_KEYWORD_RULES,
     period: { start: kstDateKey(start30), end: kstDateKey(new Date(end.getTime() - DAY_MS)) },
-    campaigns: classifyKeywords(rows, statuses, names, now),
+    campaigns: classifyKeywords(rows, statuses, names, now, { terms, breakevens }),
     spendingAfterRemoval,
   }
 }

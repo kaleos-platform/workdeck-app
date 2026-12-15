@@ -25,6 +25,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { getTodayStrKst } from '@/lib/date-range'
 import { notifyCampaignsChanged } from '@/hooks/use-campaign-navigation'
+import { BreakevenDialog } from '@/components/coupang-ads/negative-keywords/breakeven-dialog'
 
 export type CampaignTarget = {
   id: string
@@ -77,6 +78,7 @@ export function CampaignTargetSection({
   const [targets, setTargets] = useState<CampaignTarget[]>(initialTargets ?? [])
   const [summary, setSummary] = useState<CampaignTargetSummary | null>(initialSummary ?? null)
   const [historyDialogOpen, setHistoryDialogOpen] = useState(false)
+  const [breakevenOpen, setBreakevenOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
   // 설정 Dialog
@@ -297,6 +299,11 @@ export function CampaignTargetSection({
 
   return (
     <>
+      <BreakevenDialog
+        campaignId={campaignId}
+        open={breakevenOpen}
+        onOpenChange={setBreakevenOpen}
+      />
       {/* ── 통합 카드 (mode 미지정 시) ── */}
       {showCombinedCard && (
         <Card className="h-full py-0">
@@ -312,6 +319,15 @@ export function CampaignTargetSection({
                 )}
               </div>
               <div className="flex items-center gap-2">
+                {/* 제외 키워드 마진 손실 판정 기준 — 같은 설정 팝업을 연다 */}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 shrink-0 px-2 text-xs text-muted-foreground hover:text-foreground"
+                  onClick={() => setBreakevenOpen(true)}
+                >
+                  손익분기 ROAS 설정
+                </Button>
                 {targets.length > 0 && (
                   <Button
                     size="sm"
