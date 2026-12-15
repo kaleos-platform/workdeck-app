@@ -246,6 +246,15 @@ describe('판정 창 W 와 상태 시차', () => {
     })
     expect(v.A).toHaveLength(0)
   })
+  it('결제가 W 직전이고 이미 출고된 주문이 W 안에 등록돼 있으면 A 가 아니다', () => {
+    const v = j({
+      obs: [obs({ key: 'L1', orderId: 'O1', paidAt: outside, dispatchedAt: hAgo(100) })],
+      excel: [excel('O1', 1, { orderDate: WIN.from })],
+    })
+    expect(v.A).toHaveLength(0)
+    expect(v.C).toHaveLength(0)
+    expect(v.B).toHaveLength(0)
+  })
   it('W 날짜 범위 안(7일 전) 엑셀 행은 대조한다', () => {
     const v = j({
       excel: [excel('O7', 1, { orderDate: new Date(NOW.getTime() - 7 * 86_400_000) })],

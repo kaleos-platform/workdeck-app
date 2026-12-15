@@ -1,5 +1,13 @@
 import type { Finding, Verdict } from '../reconcile'
-import { ago, buildTodoReport, slotOf, type ChannelOutcome } from '../reconcile-run'
+import {
+  adminUrlFor,
+  ago,
+  buildTodoReport,
+  ADMIN_LINK_HINT,
+  CONTEXT_LINE,
+  slotOf,
+  type ChannelOutcome,
+} from '../reconcile-run'
 
 const NOW = new Date('2026-12-15T00:00:00.000Z') // 09:00 KST
 const hAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000)
@@ -79,7 +87,13 @@ describe('buildTodoReport', () => {
     expect(t).toContain('40일 전 결제')
     for (const k of ['상품7', '상품8', '상품9']) expect(t).not.toContain(k)
     expect(t).not.toMatch(/(^|\s)[A-F]\s\d/)
-    expect(t).toContain('/d/seller-ops/shipping/registration?spaceId=s1|워크덱에서 열기>')
+    expect(t).toContain('/d/seller-ops/shipping/registration?spaceId=s1|배송 등록하러 가기>')
+    expect(
+      t.match(/\/d\/seller-ops\/shipping\/orders\?spaceId=s1\|배송 주문 목록 열기>/g)
+    ).toHaveLength(3)
+    expect(t).not.toContain('워크덱에서 열기')
+    // 오래된 미처리는 워크덱 화면에 그 주문이 없어 워크덱 링크를 달지 않는다
+    expect(t.split('\n').find((l) => l.includes('오래된 미처리'))).not.toContain('<http')
   })
 
   it('0건 채널·0건 묶음은 안 보이고, 판정 불가 채널은 맨 아래 한 줄', () => {
@@ -103,7 +117,10 @@ describe('buildTodoReport', () => {
   })
 
   it('오전 할 일 0건: 판정 채널이 있으면 「주문 처리 이상 없음」, 판정 불가뿐이면 그 문구 없음', () => {
-    expect(text(build([judged({ C: [f('7')], F: [f('8')] })]))).toBe('주문 처리 이상 없음')
+    const ok = build([judged({ C: [f('7')], F: [f('8')] })])
+    expect(text(ok)).toBe(`${CONTEXT_LINE}\n\n주문 처리 이상 없음`)
+    expect(ok?.text).toBe('주문 처리 이상 없음')
+    expect(build([])).toBeNull()
     const onlyBad = text(
       build([
         { channel: 'x(naver)', channelId: 'c', mode: 'unjudgeable', reasons: ['scan_missing'] },
@@ -123,6 +140,41 @@ describe('buildTodoReport', () => {
     expect(build([judged({})], 'pm')).toBeNull()
     // 오전에 B 로 보낸 주문이 오후에 E 로 옮겨가도 신규가 아니다
     expect(build([judged({ E: [f('1', { dueAt: hAgo(2) })] })], 'pm', ['ch1|1'])).toBeNull()
+  })
+
+  it('맨 위 맥락 줄(오전·오후 모두) + 채널명은 채널 관리자 링크, 주문번호는 그대로', () => {
+    const o: ChannelOutcome = {
+      ...judged({ B: [f('1001'), f('2')] }),
+      adminUrl: 'https://sell.smartstore.naver.com',
+    }
+    const am = text(build([o]))
+    expect(am.startsWith(`${CONTEXT_LINE}${ADMIN_LINK_HINT}\n\n*주문 처리 — 오늘 할 일*`)).toBe(
+      true
+    )
+    expect(am).toContain('• <https://sell.smartstore.naver.com|스토어ch1(naver)> · 1001 · ')
+    const pm = text(build([o], 'pm', ['ch1|1001']))
+    expect(
+      pm.startsWith(`${CONTEXT_LINE}${ADMIN_LINK_HINT}\n\n*주문 처리 — 오늘 아직 안 알린 할 일*`)
+    ).toBe(true)
+    // 관리자 URL 이 없으면 채널명만
+    expect(text(build([judged({ B: [f('1')] })]))).toContain('• 스토어ch1(naver) · 1 · ')
+  })
+
+  it('링크 걸린 채널명이 없으면(카페24만) 맥락 줄에 채널명 안내를 붙이지 않는다', () => {
+    const t = text(
+      build([{ ...judged({ B: [f('1')] }), channel: '자사몰(cafe24)', adminUrl: null }])
+    )
+    expect(t.startsWith(`${CONTEXT_LINE}\n\n`)).toBe(true)
+    expect(t).not.toContain('채널명을 누르면')
+  })
+
+  it('adminUrlFor: 저장한 관리자 URL 우선, 없으면 쿠팡·네이버 첫 화면, 카페24·이상한 값은 링크 없음', () => {
+    expect(adminUrlFor('coupang', 'https://wing.coupang.com/x')).toBe('https://wing.coupang.com/x')
+    expect(adminUrlFor('coupang', null)).toBe('https://wing.coupang.com')
+    expect(adminUrlFor('naver', null)).toBe('https://sell.smartstore.naver.com')
+    expect(adminUrlFor('cafe24', null)).toBeNull()
+    expect(adminUrlFor('cafe24', 'https://a.com/x|y>')).toBeNull()
+    expect(adminUrlFor('cafe24', 'javascript:alert(1)')).toBeNull()
   })
 
   it('긴 입력도 section 마다 3000자 이내, 묶음당 20건 + 외 N건', () => {

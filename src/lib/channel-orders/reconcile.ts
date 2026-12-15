@@ -244,14 +244,21 @@ export function judge(input: {
     g.targets.push(...e.targets)
     groups.set(k, g)
   }
-  const obsGroups = new Map<string, ObsLine[]>()
-  for (const l of obs) {
-    const k = keyOf(l, rule.field)
-    obsGroups.set(k, [...(obsGroups.get(k) ?? []), l])
+  const groupBy = (ls: ObsLine[]) => {
+    const m = new Map<string, ObsLine[]>()
+    for (const l of ls) {
+      const k = keyOf(l, rule.field)
+      m.set(k, [...(m.get(k) ?? []), l])
+    }
+    return m
   }
+  // B 후보는 판정 범위(obs)만. 엑셀 짝 찾기는 로드된 관측 전체(30일) — 결제가 W 직전이고 이미 출고된 주문이
+  // 범위 필터에서 빠져 「엑셀에는 있으나 관측에 없음」으로 잘못 잡히지 않게.
+  const obsGroups = groupBy(obs)
+  const allObsGroups = groupBy(input.obs)
 
   for (const [k, g] of groups) {
-    const lines = obsGroups.get(k)
+    const lines = allObsGroups.get(k)
     if (!lines) {
       v.A.push({
         ref: k,
