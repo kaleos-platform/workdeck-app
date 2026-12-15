@@ -1,4 +1,4 @@
-/** POST — 워커가 읽은 주문 행 적재. OBSERVE 는 lease 소유 확인(아니면 409), FULL_SCAN 은 전수 조회 행. 개인정보 필드는 400. */
+/** POST — 워커가 읽은 주문 행 적재. OBSERVE·REFRESH 는 lease 소유 확인(아니면 409), FULL_SCAN 은 전수 조회 행. 개인정보 필드는 400. */
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { errorResponse } from '@/lib/api-helpers'
@@ -25,7 +25,8 @@ export async function POST(request: NextRequest) {
   try {
     if (op.kind === 'FULL_SCAN')
       return NextResponse.json(await ingestScanLines(op.id, parsed.data.lines))
-    if (op.kind === 'OBSERVE') return NextResponse.json(await ingestLines(op.id, parsed.data.lines))
+    if (op.kind === 'OBSERVE' || op.kind === 'REFRESH')
+      return NextResponse.json(await ingestLines(op.id, parsed.data.lines))
     return errorResponse('operation 종류가 올바르지 않습니다', 400)
   } catch (err) {
     return channelOrderErrorResponse(err)

@@ -1,8 +1,8 @@
-/** POST — 워커 실행 마감. OBSERVE 는 전체 성공 + lease 소유일 때만 커서 전진(오래된 finish 는 409). */
+/** POST — 워커 실행 마감. OBSERVE 는 전체 성공 + lease 소유일 때만 커서 전진(오래된 finish 는 409). REFRESH 는 커서 무관. */
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { errorResponse } from '@/lib/api-helpers'
-import { finishFullScan, finishObserve } from '@/lib/channel-orders/operations'
+import { finishFullScan, finishObserve, finishRefresh } from '@/lib/channel-orders/operations'
 import {
   channelOrderErrorResponse,
   loadOwnedOperation,
@@ -29,6 +29,14 @@ const Scan = z.object({
   errorCode: z.string().max(40).optional(),
 })
 
+const Refresh = z.object({
+  operationId: z.string().min(1),
+  success: z.boolean(),
+  cancelledOrderIds: z.array(z.string().min(1).max(100)).max(1000).optional(),
+  failedOrders: z.number().int().min(0).optional(),
+  errorCode: z.string().max(40).optional(),
+})
+
 export async function POST(request: NextRequest) {
   const resolved = await resolveWorkerSpace(request.headers)
   if ('error' in resolved) return resolved.error
@@ -42,6 +50,14 @@ export async function POST(request: NextRequest) {
       const p = Scan.safeParse(body)
       if (!p.success) return errorResponse('입력값이 올바르지 않습니다', 400)
       const r = await finishFullScan(p.data, new Date())
+      return r.accepted
+        ? NextResponse.json(r)
+        : errorResponse('만료되었거나 이미 마감된 operation 입니다', 409)
+    }
+    if (op.kind === 'REFRESH') {
+      const p = Refresh.safeParse(body)
+      if (!p.success) return errorResponse('입력값이 올바르지 않습니다', 400)
+      const r = await finishRefresh(p.data, new Date())
       return r.accepted
         ? NextResponse.json(r)
         : errorResponse('만료되었거나 이미 마감된 operation 입니다', 409)

@@ -156,7 +156,10 @@ export function isCancelledRefetchError(e: unknown): boolean {
  * 재조회가 막힌 전량 취소 주문 → 취소 목록 항목(returnItems)으로 취소 행을 만든다.
  * 키는 주문서와 같은 shipmentBoxId:vendorItemId. 수령인 등 개인정보 필드는 읽지 않는다.
  */
-export function cancelReceiptLines(orderId: string, receipts: Record<string, unknown>[]): OrderLine[] {
+export function cancelReceiptLines(
+  orderId: string,
+  receipts: Record<string, unknown>[]
+): OrderLine[] {
   const lines: OrderLine[] = []
   for (const r of receipts) {
     // ponytail: 취소 목록엔 결제 시각이 없어 접수 시각으로 대신한다(전량 취소는 보통 결제 직후). 판정 창 소속만 쓰임.
@@ -245,6 +248,54 @@ export async function observeCoupang(
       token = next
     }
   }
+}
+
+/** 단건 재조회에서 그 주문만 건너뛸 오류 — 구조 이상·400(취소 외)·404. 인증·429·5xx·시한은 전체 중단. */
+const skippable = (e: unknown) => {
+  const status = (e as { status?: unknown } | null)?.status
+  return e instanceof StructureError || status === 400 || status === 404
+}
+const REFRESH_PAGE_ORDERS = 50
+
+/**
+ * 미종결 재조회 — 서버가 준 주문번호마다 `{orderId}/ordersheets` 를 다시 읽어 일반 행으로 적재한다(parseSheet 화이트리스트).
+ * 400 「취소 또는 반품」(isCancelledRefetchError) 은 취소 주문으로 모아 돌려준다(서버가 그 주문의 미종결 줄에 표식).
+ * 고장 난 주문 하나가 뒤 주문을 막지 않게 주문 단위 오류는 건너뛰고 센다. 50주문마다 1페이지로 적재.
+ */
+export async function refreshCoupang(
+  get: CoupangGet,
+  vendorId: string,
+  orderIds: string[],
+  hooks: Hooks<OrderLine>
+): Promise<{ cancelled: string[]; failed: number }> {
+  const cancelled: string[] = []
+  let failed = 0
+  let rows: OrderLine[] = []
+  for (let i = 0; i < orderIds.length; i++) {
+    hooks.check()
+    const orderId = orderIds[i]
+    try {
+      const body = rec(
+        await get(
+          `${API}/v4/vendors/${vendorId}/${orderId}/ordersheets`,
+          undefined,
+          hooks.timeoutMs?.()
+        )
+      )
+      if (!body || !Array.isArray(body.data) || body.data.length === 0)
+        throw new StructureError('주문 재조회 결과 없음')
+      rows.push(...body.data.flatMap(parseSheet))
+    } catch (e) {
+      if (isCancelledRefetchError(e)) cancelled.push(orderId)
+      else if (skippable(e)) failed++
+      else throw e
+    }
+    if ((i + 1) % REFRESH_PAGE_ORDERS === 0 || i === orderIds.length - 1) {
+      if (rows.length) await hooks.page(rows)
+      rows = []
+    }
+  }
+  return { cancelled, failed }
 }
 
 export async function scanCoupang(

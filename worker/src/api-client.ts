@@ -550,6 +550,8 @@ export type ChannelOrdersStart = {
   secret?: NaverCommerceStoreSecret | null
   /** 쿠팡 — 비밀 아님. 워커 자격증명과 대조한다. */
   vendorId?: string | null
+  /** REFRESH — 다시 읽을 주문번호(서버가 미종결 줄에서 골라 준다). windows 는 오지 않는다. */
+  orders?: string[]
 }
 export type ChannelOrdersFinish =
   | {
@@ -571,6 +573,13 @@ export type ChannelOrdersFinish =
       structureOk: boolean
       errorCode?: string
     }
+  | {
+      operationId: string
+      success: boolean
+      cancelledOrderIds: string[]
+      failedOrders: number
+      errorCode?: string
+    }
 
 /** GET /api/collection/channel-orders/plan — Space 워커 토큰(N배송과 같은 토큰) */
 export async function getChannelOrdersPlan(
@@ -583,7 +592,7 @@ export async function getChannelOrdersPlan(
 
 /** POST /api/collection/channel-orders/plan — 실행 시작(409 busy·404 는 WorkerApiError.status) */
 export async function startChannelOrders(
-  body: { channelId: string; kind: 'OBSERVE' | 'FULL_SCAN' },
+  body: { channelId: string; kind: 'OBSERVE' | 'FULL_SCAN' | 'REFRESH' },
   apiKey?: string
 ): Promise<ChannelOrdersStart> {
   const response = await workerFetch('/api/collection/channel-orders/plan', {
