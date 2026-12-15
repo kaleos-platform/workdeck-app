@@ -95,6 +95,8 @@ function world({
   event = EVENT(),
   now = T0,
   noWrite = false,
+  issueTitle = 'Title',
+  issueCulprit = 'x',
 } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'analyze-'))
   const cfg = {
@@ -152,8 +154,8 @@ function world({
       if (url.includes('/issues/?'))
         return f.issues.map((i) => ({
           ...i,
-          title: 'Title',
-          culprit: 'x',
+          title: issueTitle,
+          culprit: issueCulprit,
           metadata: { type: 'PrismaClientKnownRequestError' },
           level: 'error',
           count: '9',
@@ -513,12 +515,72 @@ test('--no-write: Sentry 메모·이슈·Slack 모두 쓰지 않음, 재선정 �
   assert.equal(f.created.length, 0)
 })
 
-test('정보 부족 이벤트(스택 없음) → analyze-failed, 컨테이너·이슈 없음', async () => {
-  const f = world({ comments: withReq(), event: { message: 'x', entries: [] } })
+test('근거 전혀 없음(제목·route·culprit 없음) → analyze-failed insufficient-no-context, 컨테이너·이슈 없음', async () => {
+  const f = world({
+    comments: withReq(),
+    event: { message: 'x', entries: [] },
+    issueTitle: '',
+    issueCulprit: '',
+  })
   await f.run()
-  assert.equal(failedNote(f), 'autofix:analyze-failed insufficient-message-only')
+  assert.equal(failedNote(f), 'autofix:analyze-failed insufficient-no-context')
   assert.equal(f.dockerRuns.length, 0)
   assert.equal(f.created.length, 0)
+})
+
+test('limited: 메시지만 있는 이벤트도 분석 — conf high→mid, auto yes→no 강제, 본문에 근거 수준', async () => {
+  const f = world({
+    comments: withReq(),
+    event: { message: 'x', entries: [] },
+    verdict: '{"verdict":"fix","conf":"high","auto":"yes"}',
+  })
+  const r = await f.run()
+  assert.equal(r.results[0].status, 'analyzed')
+  assert.equal(f.dockerRuns.length, 1)
+  const sig = lib.analyzedSig(A.id, NONCE, 'fix', 'mid', 'no', 101, SECRET)
+  assert.equal(
+    f.notes[1],
+    `autofix:analyzed id=${NONCE} verdict=fix conf=mid auto=no issue=101 sig=${sig}`
+  )
+  const lines = f.created[0].body.split('\n')
+  assert.equal(lines[0], `요청 ID: ${NONCE}`) // 중복 검색용 첫 줄은 그대로
+  assert.equal(lines[1], '근거 수준: 제한(insufficient-message-only)')
+  assert.ok(f.created[0].body.includes('확신도: 중간'))
+  assert.ok(f.created[0].body.includes('러너 자동 수정: 불가'))
+})
+
+test('limited: 컨텍스트는 제한 사실만, 프롬프트는 analyze-limited, 출력 검사는 그대로(원문 조각 누출 거부)', async () => {
+  const f = world({
+    comments: withReq(),
+    event: { message: 'x', entries: [] },
+    issueTitle: 'Order sync failed',
+    analysis: `${REALISTIC_ANALYSIS}\nqq-secret-fragment-9z`,
+  })
+  let prompt
+  f.onAnalyze = () => {
+    const ctxDir = fs.readdirSync(path.join(f.cfg.stateDir, 'analyze-work'))[0]
+    prompt = fs.readFileSync(
+      path.join(f.cfg.stateDir, 'analyze-work', ctxDir, 'ctx', 'prompt.md'),
+      'utf8'
+    )
+  }
+  await f.run()
+  assert.ok(prompt.includes('근거 수준: 제한'))
+  assert.ok(prompt.includes('title: Order sync failed'))
+  assert.ok(prompt.includes('rg'))
+  // 컨텍스트에 없던 문자열은 누출 검사 대상이 아니므로 통과, 이슈가 만들어진다
+  assert.equal(f.created.length, 1)
+})
+
+test('limited: 분석에 이슈 메시지 원문 조각이 있으면 기존 검사로 거부', async () => {
+  const f = world({
+    comments: withReq(),
+    event: { message: 'zzfragment-leaky-secret-value-42', entries: [] },
+    analysis: `${REALISTIC_ANALYSIS}\nzzfragment-leaky-secret-value-42`,
+  })
+  await f.run()
+  assert.equal(f.created.length, 0)
+  assert.match(failedNote(f), /^autofix:analyze-failed source-fragment/)
 })
 
 test('Sentry 이벤트 조회 실패 → 일시 오류(분석 메모도 안 씀)', async () => {

@@ -2,6 +2,10 @@
 import {
   canApprove,
   deriveStage,
+  msUntilNextRun,
+  parseFixRequest,
+  parseHistory,
+  reasonText,
   parseAutofixState,
   parseTriage,
   shouldWriteNote,
@@ -286,4 +290,55 @@ test('분석 요청은 수정안 승인 흐름(ready·approve·진행 중 runnin
   expect(
     shouldWriteNote({ kind: 'running', until: '2026-11-26T23:00:00Z' }, 'analyze-request', now)
   ).toBe(true)
+})
+
+const AN_REQ = 'autofix:analyze-request id=20261214-020000-abcd1234 by=admin sig=' + 'a'.repeat(32)
+
+test('수정 요청 → 분석 요청 → 분석 실패여도 fixPending 유지', () => {
+  const notes = [
+    c('autofix:request', '2026-12-14T01:00:00Z'),
+    c(AN_REQ, '2026-12-14T02:00:00Z'),
+    c('autofix:analyze-failed insufficient-no-context', '2026-12-14T02:10:00Z'),
+  ]
+  expect(parseAutofixState(notes).kind).toBe('analyze-failed')
+  expect(parseFixRequest(notes)).toMatchObject({
+    fixPending: true,
+    fixRequestAt: '2026-12-14T01:00:00Z',
+    fixRunnerAfter: false, // 분석 러너 메모는 수정 처리로 보지 않는다
+  })
+})
+
+test('수정 요청 뒤 수정 결과가 있으면 fixPending 아님, 요청 없으면 아님', () => {
+  expect(
+    parseFixRequest([
+      c('autofix:request', '2026-12-14T01:00:00Z'),
+      c('autofix:failed boom', '2026-12-14T04:40:00Z'),
+    ]).fixPending
+  ).toBe(false)
+  expect(parseFixRequest([c(AN_REQ, '2026-12-14T02:00:00Z')]).fixPending).toBe(false)
+  expect(parseFixRequest([c('autofix:request', '2026-12-14T01:00:00Z')])).toMatchObject({
+    fixPending: true,
+    fixRunnerAfter: false,
+  })
+})
+
+test('처리 이력은 시간순·유효 메모만·사유 포함', () => {
+  const h = parseHistory([
+    c('autofix:analyze-failed insufficient-no-context', '2026-12-14T02:10:00Z'),
+    c('잡담', '2026-12-14T01:30:00Z'),
+    c('autofix:request', '2026-12-14T01:00:00Z'),
+  ])
+  expect(h).toEqual([
+    { at: '2026-12-14T01:00:00Z', kind: 'request' },
+    { at: '2026-12-14T02:10:00Z', kind: 'analyze-failed', reason: 'insufficient-no-context' },
+  ])
+  expect(reasonText('insufficient-no-context')).toContain('근거가 없음')
+  expect(reasonText('insufficient-library-only')).toContain('라이브러리')
+})
+
+test('다음 정기 처리까지 시간(KST 04:30)', () => {
+  // 2026-12-14T18:30:00Z = KST 12-15 03:30 → 1시간
+  expect(msUntilNextRun(Date.parse('2026-12-14T18:30:00Z'))).toBe(3_600_000)
+  // KST 04:30 정각이면 다음날 → 24시간
+  expect(msUntilNextRun(Date.parse('2026-12-14T19:30:00Z'))).toBe(86_400_000)
 })

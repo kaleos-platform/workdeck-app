@@ -82,8 +82,18 @@ export function unfixableNote(code, hint) {
 }
 
 // 선정 판단. 반환: { eligible, priority, why }
-export function judgeIssue(notes, now) {
-  if (notes.length === 0) return { eligible: true, priority: 1 }
+// 분석 요청 흐름 노트는 수정 요청 판단에서 뺀다(request → analyze-request → analyze-failed 여도 수정 요청이 살아 있게).
+// `analysis`(수정 러너의 분석만 결과)는 수정 흐름의 종결 상태라 빼지 않는다
+export const withoutAnalyzeNotes = (notes) =>
+  notes.filter((n) => !/^analyze-/.test(n.kind) && n.kind !== 'analyzing' && n.kind !== 'analyzed')
+
+export function judgeIssue(allNotes, now) {
+  const notes = withoutAnalyzeNotes(allNotes)
+  // 분석 흐름 노트만 있으면 이전처럼 자동 선정하지 않는다(운영자가 분석 결과를 보고 수정 요청)
+  if (notes.length === 0)
+    return allNotes.length === 0
+      ? { eligible: true, priority: 1 }
+      : { eligible: false, why: allNotes[allNotes.length - 1].kind }
   let lastReq = -1
   notes.forEach((n, i) => {
     if (n.kind === 'request') lastReq = i
@@ -116,7 +126,7 @@ export function pickCandidates({
 }) {
   const out = []
   for (const issue of issues) {
-    const notes = parseNotes(notesById.get(issue.id) ?? [])
+    const notes = withoutAnalyzeNotes(parseNotes(notesById.get(issue.id) ?? []))
     // 정보 부족으로 끝난 이슈: 그때 본 lastSeen(Sentry 시계) 뒤로 새 이벤트가 없으면 건너뛴다. 운영자 request 가 최신이면 무시
     const seen = unfixableSeen[issue.shortId]
     if (
@@ -375,6 +385,101 @@ export function classifyEvent(issue, event) {
     if (label && label[0] !== R) out.label = label[0]
   }
   return out
+}
+
+// 분석 전용 분류(analyze.mjs 만 쓴다 — classifyEvent·hasUsableException 은 자동 수정 선정 기준이라 바꾸지 않는다).
+// full: 기존 usable 이거나 synthetic(type 없음) 예외에 in-app 프레임이 있음. limited: 스택 없이 맥락만. none: 맥락도 없음
+export function classifyForAnalysis(issue, event) {
+  if (classifyEvent(issue, event).usable) return { mode: 'full' }
+  const synthetic = exceptionValues(event).some(
+    (v) => (v?.mechanism?.synthetic || !v?.type) && (v?.stacktrace?.frames ?? []).some(isInAppFrame)
+  )
+  if (synthetic) return { mode: 'full' }
+  const f = extractLimitedFacts(issue, event)
+  if (!f.title && !f.route && !f.culprit) return { mode: 'none', reason: 'insufficient-no-context' }
+  return { mode: 'limited', reason: f.reason }
+}
+
+// 제목·메시지: 첫 따옴표·{·=·< 앞까지, scrub 이 바꾸면·@·4자리 숫자·긴 토큰·절대 경로가 있으면 버린다. 최대 120자
+function limitedText(s) {
+  const cut = String(s ?? '')
+    .split(/["'`{=<]/)[0]
+    .trim()
+  if (!cut || scrubText(cut) !== cut) return ''
+  if (/@|\d{4,}|\S{40,}|(^|[\s(])\/[\w.-]+\//.test(cut)) return ''
+  return cut.slice(0, 120)
+}
+
+const FRAME_PREFIX =
+  /^(?:app:\/\/\/|webpack-internal:\/\/\/(?:\([\w-]+\)\/)?|webpack:\/\/[^/]*\/|\/var\/task\/|\.\/)/
+const REPO_PATH = /^(?:src|app|scripts|worker)\/[\w@./()[\]-]+$/
+const ISO = /^\d{4}-\d{2}-\d{2}T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?$/
+
+// 스택 없는 이벤트에서 허용 목록으로만 만든 사실. Codex 입력 전용
+export function extractLimitedFacts(issue, event) {
+  const values = exceptionValues(event)
+  const base = extractFacts(issue, event)
+  const tag = (k) => (event?.tags ?? []).find((t) => t.key === k)?.value
+  const cls = classifyEvent(issue, event)
+  const frames = []
+  const libs = []
+  for (const f of values.flatMap((v) => v.stacktrace?.frames ?? []).reverse()) {
+    const file = String(frameFile(f) ?? '')
+    const pkg = file
+      .match(/node_modules\/((?:@[\w.-]+\/)?[\w.-]+)/g)
+      ?.pop()
+      ?.slice(13)
+    const fn = /^[A-Za-z_$][\w$.]{0,60}$/.test(String(f.function ?? '')) ? f.function : null
+    if (pkg) {
+      if (fn && !libs.includes(`${pkg}:${fn}`)) libs.push(`${pkg}:${fn}`)
+      continue
+    }
+    const rel = file.replace(FRAME_PREFIX, '')
+    if (!REPO_PATH.test(rel) || rel.includes('..')) continue
+    frames.push({ file: rel, line: Number.isInteger(f.lineno) ? f.lineno : null, fn: fn ?? '?' })
+  }
+  const route = safeRoute(tag('transaction'))
+  const culprit = safeRoute(issue?.culprit)
+  const iso = (t) => (typeof t === 'string' && ISO.test(t) ? t : null)
+  const num = (n) => (Number.isFinite(Number(n)) ? Number(n) : null)
+  return {
+    ...base,
+    type: '?',
+    title: limitedText(issue?.title),
+    message: limitedText(event?.message ?? values[values.length - 1]?.value),
+    route: route === '?' ? '' : route, // scanTexts 가 문자열로 쓴다
+    culprit: culprit === '?' ? null : culprit,
+    frames: frames.slice(0, 8),
+    libFrames: libs.slice(0, 8),
+    count: num(issue?.count),
+    userCount: num(issue?.userCount),
+    firstSeen: iso(issue?.firstSeen),
+    lastSeen: iso(issue?.lastSeen),
+    label: cls.label ?? null,
+    reason: cls.reason,
+  }
+}
+
+export function buildLimitedContext(facts) {
+  const line = (k, v) => (v === null || v === undefined || v === '' ? [] : [`${k}: ${v}`])
+  const body = [
+    `근거 수준: 제한(스택 없음, 사유=${facts.reason})`,
+    `shortId: ${facts.shortId}`,
+    ...line('title', facts.title),
+    ...line('message', facts.message),
+    ...line('route', facts.route),
+    ...line('culprit', facts.culprit),
+    ...line('log label', facts.label),
+    ...line('count', facts.count),
+    ...line('userCount', facts.userCount),
+    ...line('firstSeen', facts.firstSeen),
+    ...line('lastSeen', facts.lastSeen),
+    'repo frames (최근 호출 먼저):',
+    ...facts.frames.map((f) => `  - ${f.file}${f.line ? `:${f.line}` : ''} ${f.fn}`),
+    'library frames (패키지:함수):',
+    ...facts.libFrames.map((l) => `  - ${l}`),
+  ].join('\n')
+  return ['# 오류 컨텍스트', '', FENCE_NOTE, '', fence(body)].join('\n') + '\n'
 }
 
 // hits: { path, line }[] | null(grep 오류). 허용 경로의 단일 위치만 locator 로 인정
@@ -1015,9 +1120,10 @@ export const analyzeFailCode = (s) =>
 
 // 이슈 본문: 첫 줄 고정 `요청 ID: <nonce>`(중복 검색용) → 고정 요약 → 모델 분석(코드펜스, 신뢰 불가).
 // 모델 출력 검사가 끝난 뒤에 붙이는 머리말이다. 전체 6000자 상한(분석 부분만 잘린다)
-export function buildAnalysisIssueBody({ nonce, shortId, verdict, conf, auto, analysis }) {
+export function buildAnalysisIssueBody({ nonce, shortId, verdict, conf, auto, analysis, basis }) {
   const head = [
     `요청 ID: ${nonce}`,
+    ...(basis ? [basis] : []), // 첫 줄은 중복 검색용 고정 머리말이라 그 바로 아래에 둔다
     '',
     '## 요약',
     '',
