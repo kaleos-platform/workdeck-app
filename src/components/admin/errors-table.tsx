@@ -277,7 +277,7 @@ function FixPendingNote({ row: r }: { row: ErrorRow }) {
         {r.stage !== 'requested' && '수정 요청됨 · '}정기 처리 매일 {AUTOFIX_RUN_KST} 시작 · 요청 건
         우선, 한 번에 최대 3건
       </span>
-      <span>다음 처리 약 {hours}시간 뒤</span>
+      <span suppressHydrationWarning>다음 처리 약 {hours}시간 뒤</span>
       {delayed && (
         <span className="font-medium text-amber-700 dark:text-amber-400">
           지연 — 러너 상태 확인 필요

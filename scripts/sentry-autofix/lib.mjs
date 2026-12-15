@@ -355,17 +355,20 @@ const flaggedInApp = (f) => Boolean(f?.inApp ?? f?.in_app)
 const isInAppFrame = (f) => flaggedInApp(f) && !isRuntimeFile(frameFile(f))
 const allFrames = (values) => values.flatMap((v) => v.stacktrace?.frames ?? [])
 
+// attachStacktrace 합성 예외(console 라벨 이벤트) — Sentry 가 type 을 채워 저장해도 자동 수정 선정은 예전처럼 라벨 경로로 본다
+const isSynthetic = (v) => v?.mechanism?.synthetic === true
+
 // 예외·in-app 프레임이 없으면 Codex 를 돌리지 않는다(정보 부족)
 export function hasUsableException(event) {
   return exceptionValues(event).some(
-    (v) => v?.type && (v.stacktrace?.frames ?? []).some(isInAppFrame)
+    (v) => v?.type && !isSynthetic(v) && (v.stacktrace?.frames ?? []).some(isInAppFrame)
   )
 }
 
 // 사용 불가 사유 분류. 예외 스택이 없을 때만 로그 라벨 `[name]` 로 위치를 찾아볼 수 있다
 export function classifyEvent(issue, event) {
   if (hasUsableException(event)) return { usable: true }
-  const typed = exceptionValues(event).filter((v) => v?.type)
+  const typed = exceptionValues(event).filter((v) => v?.type && !isSynthetic(v))
   let reason = 'insufficient-message-only'
   if (typed.length) {
     if (
@@ -396,7 +399,8 @@ export function classifyForAnalysis(issue, event) {
   )
   if (synthetic) return { mode: 'full' }
   const f = extractLimitedFacts(issue, event)
-  if (!f.title && !f.route && !f.culprit) return { mode: 'none', reason: 'insufficient-no-context' }
+  if (!f.title && !f.route && !f.culprit && !f.label && !f.frames.length && !f.libFrames.length)
+    return { mode: 'none', reason: 'insufficient-no-context' }
   return { mode: 'limited', reason: f.reason }
 }
 
@@ -406,7 +410,7 @@ function limitedText(s) {
     .split(/["'`{=<]/)[0]
     .trim()
   if (!cut || scrubText(cut) !== cut) return ''
-  if (/@|\d{4,}|\S{40,}|(^|[\s(])\/[\w.-]+\//.test(cut)) return ''
+  if (/@|\d{4,}|\S{40,}|:\/\/|\?|(^|[\s(])\/[\w.-]+\//.test(cut)) return ''
   return cut.slice(0, 120)
 }
 

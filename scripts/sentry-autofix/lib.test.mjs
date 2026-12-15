@@ -3511,3 +3511,36 @@ test('limited 사실: 깨끗한 제목은 따옴표 앞까지만, 120자 상한'
   assert.equal(lib.extractLimitedFacts({ title: 'a'.repeat(300) }, msgEvent('')).title, '')
   assert.equal(lib.extractLimitedFacts({ title: 'ab '.repeat(60) }, msgEvent('')).title.length, 120)
 })
+
+test('classifyEvent — Sentry 가 합성 예외에 type 을 채워도 자동 수정 선정은 라벨 경로', () => {
+  const ev = {
+    message: '[order-sync] 실패',
+    entries: [
+      {
+        type: 'exception',
+        data: {
+          values: [
+            {
+              type: 'Error',
+              value: '[order-sync] 실패',
+              mechanism: { type: 'generic', synthetic: true },
+              stacktrace: { frames: [{ filename: 'src/lib/order.ts', lineno: 3, inApp: true }] },
+            },
+          ],
+        },
+      },
+    ],
+  }
+  const c = lib.classifyEvent({ title: '[order-sync] 실패' }, ev)
+  assert.equal(c.usable, false)
+  assert.equal(c.reason, 'insufficient-message-only')
+  assert.equal(c.label, '[order-sync]')
+  assert.equal(lib.classifyForAnalysis({ title: '[order-sync] 실패' }, ev).mode, 'full')
+})
+
+test('extractLimitedFacts — URL·쿼리 든 제목은 버리고, 라벨만 있어도 limited', () => {
+  const f = lib.extractLimitedFacts({ title: 'fetch failed https://a.io/r/AbCd' }, {})
+  assert.equal(f.title, '')
+  const ev = { message: '[order-sync] 2026건 실패' }
+  assert.equal(lib.classifyForAnalysis({ title: '[order-sync] 2026건 실패' }, ev).mode, 'limited')
+})
