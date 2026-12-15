@@ -308,6 +308,8 @@ export async function approveAndExecute(
         trusted &&
         (await tx.agentPendingAction.count({
           where: {
+            // Space 단위 — 직렬화 잠금(구성원 행)이 (spaceId, userId) 라 집계도 같은 단위로 센다.
+            spaceId: pre?.spaceId,
             decidedBy: deciderId,
             autoExecuted: true,
             actorType: { in: ['user', 'integration'] },

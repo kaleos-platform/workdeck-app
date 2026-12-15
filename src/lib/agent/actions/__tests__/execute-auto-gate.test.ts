@@ -234,6 +234,7 @@ describe('신뢰 계정(user·integration) 게이트', () => {
     expect(tx.agentPendingAction.updateMany).not.toHaveBeenCalled()
     expect(tx.agentPendingAction.count).toHaveBeenCalledWith({
       where: expect.objectContaining({
+        spaceId: expect.any(String),
         decidedBy: 'member1',
         autoExecuted: true,
         actorType: { in: ['user', 'integration'] },

@@ -763,6 +763,7 @@ model AgentPendingAction {
   @@index([status, expiresAt])
   @@index([workId])
   @@index([actorTokenId])
+  @@index([spaceId, decidedBy, decidedAt])
 }
 
 // 에이전트 제안·실행에 거는 규칙 기반 정책(금액 상한·광고 변경 금지 시간대·금지어). 서버는 Prisma 소유자 권한으로만 읽고 쓴다.

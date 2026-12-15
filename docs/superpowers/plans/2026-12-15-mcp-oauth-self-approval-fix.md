@@ -112,3 +112,11 @@
 2. [high] 해제가 실행 직전에 반영 안 됨 → 게이트 안에서 잠근 행의 grant 재확인, 해제 API 같은 행 잠금. 부여자 강등 정책 명시.
 3. [high] MEMBER grant 가 결정자 역할 검사에 막힘 → autoGate·유효 grant 일 때 ADMIN 요구를 대신, OWNER 요구 액션은 제외.
 4. [medium] 감사 원자성·표시 → grant 변경과 감사 같은 트랜잭션, 기존 `autoExecuted`+`actorType` 으로 표시.
+
+## 코드 리뷰 반영(2026-12-15, opus)
+
+- [MEDIUM] 하루 한도가 Space 가 다른 동시 요청에서 줄 서지 않음 → 집계를 Space 단위(`spaceId` 조건)로 바꿔 잠금 단위와 맞춤. 한도는 "구성원 × Space 하루 50건".
+- [LOW] 집계 인덱스 → `AgentPendingAction(spaceId, decidedBy, decidedAt)` 인덱스 추가(같은 마이그레이션).
+- [LOW] 경합 테스트는 모의 count 라 직렬화를 증명하지 못함 → 단위 테스트는 경계값만, 동시 2건 경합은 배포 후 dev DB 확인 항목으로 남김.
+- [LOW] auto-exec API 의 MFA 비상 해제 → 이웃 정책 변경 라우트(approval-limit)와 같은 `requireAal2({ ignoreUserFlag: true })` 유지(비상 해제는 MFA 장애 때 운영 수단).
+- [질문] 받은 구성원이 강등돼도 grant 유지 → 의도. grant 는 OWNER 가 그 사람에게 준 업무 범위라 역할과 독립. OWNER 가 해제한다. MEMBER 에게도 줄 수 있는 설계와 일관.
