@@ -93,7 +93,9 @@ function SelectTable<T extends { keyword: string }>({
                 <span className="font-medium">{r.keyword}</span>
                 {sub?.(r)}
               </div>
-              <div className="text-xs text-muted-foreground md:hidden">{mobile(r)}</div>
+              <div className="text-xs break-keep whitespace-normal text-muted-foreground md:hidden">
+                {mobile(r)}
+              </div>
             </TableCell>
             {cols.map((c) => (
               <TableCell
@@ -284,7 +286,7 @@ export function CampaignCard({
                       onToggle={onToggle}
                       sub={(k) => k.recovered && <Badge variant="secondary">회복</Badge>}
                       mobile={(k) =>
-                        `${won(k.adCost)} · 클릭 ${k.clicks} · 주문 ${k.orders} · ROAS ${k.roas}% · 최근 30일 ${k.roas30 === null ? '-' : `${k.roas30}%`} · 손실 ${won(k.estimatedLoss)}`
+                        `손실 ${won(k.estimatedLoss)} · ROAS ${k.roas}% · ${won(k.adCost)} · 클릭 ${k.clicks} · 주문 ${k.orders} · 최근 30일 ${k.roas30 === null ? '-' : `${k.roas30}%`}`
                       }
                       cols={[
                         { head: '90일 광고비', cell: (k) => won(k.adCost), className: num },

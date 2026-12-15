@@ -206,9 +206,8 @@ export function NegativeKeywordsView() {
       <div>
         <h1 className="text-xl font-semibold">제외 키워드</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          최근 {r.WINDOW_DAYS}일({period.start} ~ {period.end}) 광고비{' '}
-          {(r.MIN_AD_COST / 10_000).toLocaleString('ko-KR')}만 원 이상 · 클릭 {r.MIN_CLICKS}회 이상
-          · 주문 0 · {r.PROTECT_DAYS}일 주문 없음 — 최근 14일 주문은 확정 전
+          최근 {r.WINDOW_DAYS}일({period.start} ~ {period.end}) 기준 · 캠페인마다 기준이 달라 카드
+          안에 표시해요 — 최근 14일 주문은 확정 전
         </p>
       </div>
 
