@@ -73,6 +73,29 @@ export type QueryProductMarginOptions = {
   sales?: ProductSalesResult
   /** true 면 페이지네이션 없이 전 행을 돌려준다(랭킹 합성용). */
   unpaginated?: boolean
+  /**
+   * 광고비 귀속 결과를 캠페인 단위로 받아 가는 출력 자리(제외 키워드 손익분기 제안용).
+   * 채워 주기만 하며 계산·반환값에는 영향이 없다.
+   */
+  adAttribution?: AdAttributionSink
+}
+
+/** 캠페인별 광고비 총액 + 옵션별 귀속액(유니버스 안쪽 옵션만) */
+export type AdAttributionSink = {
+  total: Map<string, number>
+  byOption: Map<string, Map<string, number>>
+}
+
+function recordAdAttribution(
+  sink: AdAttributionSink | undefined,
+  campaignId: string,
+  optionId: string,
+  amount: number
+) {
+  if (!sink) return
+  const m = sink.byOption.get(campaignId) ?? new Map<string, number>()
+  m.set(optionId, (m.get(optionId) ?? 0) + amount)
+  sink.byOption.set(campaignId, m)
 }
 
 export async function queryProductMargin(
@@ -286,6 +309,12 @@ export async function queryProductMargin(
       _sum: { adCost: true },
     })
     adCostTotal = adRows.reduce((s, r) => s + Number(r._sum.adCost ?? 0), 0)
+    if (opts.adAttribution) {
+      for (const r of adRows) {
+        const t = opts.adAttribution.total
+        t.set(r.campaignId, (t.get(r.campaignId) ?? 0) + Number(r._sum.adCost ?? 0))
+      }
+    }
 
     const leftoverByCampaign = new Map<string, number>()
     for (const r of adRows) {
@@ -298,6 +327,7 @@ export async function queryProductMargin(
           if (!optionIdSet.has(a.optionId)) continue
           const part = amount * a.weight
           bump(a.optionId, { adCost: part })
+          recordAdAttribution(opts.adAttribution, r.campaignId, a.optionId, part)
           landed += part
         }
         adCostAttributedByBridge += landed
@@ -363,6 +393,7 @@ export async function queryProductMargin(
             const optShare = optTotal > 0 ? row.revenue / optTotal : 1 / optRows.length
             const part = productAd * optShare
             bump(row.optionId, { adCost: part })
+            recordAdAttribution(opts.adAttribution, campaignId, row.optionId, part)
             adCostAttributedByCampaignMap += part
           }
         }
@@ -387,6 +418,10 @@ export async function queryProductMargin(
   const productionUnitCosts = await loadProductionUnitCosts(spaceId, [
     ...new Set(options.filter((o) => o.product.useProductionCost).map((o) => o.product.id)),
   ])
+  /** 원가를 알 수 없음(생산차수 단가·수동 원가 둘 다 없음) — 0원으로 계산돼 마진이 부풀려진다 */
+  const costMissingOf = (opt: (typeof options)[number]): boolean =>
+    !(opt.product.useProductionCost && productionUnitCosts.get(opt.product.id) != null) &&
+    opt.costPrice == null
   const unitCostOf = (opt: (typeof options)[number]): number => {
     const derived = opt.product.useProductionCost
       ? productionUnitCosts.get(opt.product.id)
@@ -423,6 +458,7 @@ export async function queryProductMargin(
         contributionProfit,
         contributionMarginRatio: a.revenue > 0 ? contributionProfit / a.revenue : null,
         unitCost,
+        costMissing: costMissingOf(opt),
       }
     })
     .filter((r) => r.revenue !== 0 || r.adCost !== 0 || r.quantity !== 0)

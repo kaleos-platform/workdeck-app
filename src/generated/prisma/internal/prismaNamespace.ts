@@ -390,6 +390,8 @@ export const ModelName = {
   AdRecord: 'AdRecord',
   CampaignMeta: 'CampaignMeta',
   KeywordStatus: 'KeywordStatus',
+  NegativeKeywordTerm: 'NegativeKeywordTerm',
+  CampaignBreakeven: 'CampaignBreakeven',
   CampaignTarget: 'CampaignTarget',
   ProductStatus: 'ProductStatus',
   DailyMemo: 'DailyMemo',
@@ -607,7 +609,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "workspace" | "reportUpload" | "adRecord" | "campaignMeta" | "keywordStatus" | "campaignTarget" | "productStatus" | "dailyMemo" | "space" | "spaceMember" | "spaceInvitation" | "agentPendingAction" | "agentPolicyRule" | "browserWriteJob" | "spaceAgentSetting" | "spaceAgent" | "toolAuditLog" | "usageEvent" | "platformCredential" | "spaceCredential" | "spaceSecret" | "agentToken" | "agentLlmUsage" | "agentConversation" | "slackInstallation" | "spaceSlackChannel" | "deckApp" | "deckInstance" | "coupangCredential" | "coupangApiCredential" | "coupangSourceSetting" | "coupangProductItem" | "coupangWriteJob" | "collectionSchedule" | "coupangBackfillJob" | "collectionRun" | "analysisReport" | "executionTask" | "safetyLimits" | "analysisRule" | "analysisSchedule" | "businessAgent" | "agentLog" | "workerHeartbeat" | "cronRun" | "inventoryUpload" | "inventoryRecord" | "inventoryExcludedProduct" | "inventoryAnalysis" | "invProductGroup" | "invProduct" | "adCampaignProductMap" | "productExtractionJob" | "productExtractionSource" | "invProductOption" | "invStorageLocation" | "invMovement" | "invStockLevel" | "invReorderConfig" | "invImportHistory" | "invReconciliation" | "invLocationProductMap" | "invReconExcludedCode" | "invLocationProductMapItem" | "invSettings" | "delShippingMethod" | "delShippingMethodLabel" | "delBatch" | "delOrder" | "delOrderItem" | "channelProductAlias" | "channelProductAliasFulfillment" | "delColumnMappingPreset" | "delIntegrationHistory" | "brand" | "channelTypeDef" | "channel" | "channelFeeRate" | "productionRun" | "productionRunItem" | "productionRunSet" | "productionRunCost" | "pricingScenario" | "pricingScenarioChannel" | "pricingScenarioItem" | "productPricingSettings" | "spaceOptionCodeAlias" | "spaceAtomicWord" | "productListing" | "productListingItem" | "channelStockMovement" | "delOrderItemFulfillment" | "channelProduct" | "keywordMaster" | "keywordMasterLink" | "channelKeywordRule" | "keywordChangeLog" | "product" | "productPersona" | "persona" | "brandProfile" | "salesContentOnboarding" | "scOnboardingResource" | "spaceAiSetting" | "workspaceAiCredit" | "imageGenerationLog" | "textGenerationLog" | "template" | "salesContentChannel" | "content" | "contentDeployment" | "contentClickEvent" | "channelCredential" | "deploymentMetric" | "salesContentJob" | "contentVersion" | "contentAsset" | "ideation" | "ideationProduct" | "improvementRule" | "reorderPlan" | "reorderPlanSet" | "reorderPlanItem" | "reorderPlanAccuracy" | "finAccount" | "finLiability" | "finCategory" | "finClassRule" | "finMappingPreset" | "finImport" | "finStagedRow" | "finTransaction" | "finBalanceSnapshot" | "finLiabilitySnapshot" | "hiringStore" | "hiringPosition" | "hiringPosting" | "hiringPostingMailSetting" | "hiringDailyDigestLog" | "hiringPostingPosition" | "hiringPostingStore" | "hiringPostingManager" | "hiringContent" | "hiringDetailTemplate" | "hiringApplication" | "hiringApplicationStore" | "hiringUploadSession" | "hiringUploadCleanup" | "hiringCleanupCursor" | "hiringMigrationRecord" | "hiringApplicationFile" | "hiringComment" | "hiringApplicationNotification" | "hiringBlacklist" | "hiringMessageTemplate" | "hiringMessageSeed" | "billingDeckProduct" | "spaceDeckAccess" | "spaceSubscription" | "subscriptionItem" | "billingMethod" | "billingCharge" | "adminAuditLog" | "workerToken" | "agentTurn" | "agentJob" | "agentTurnCredential" | "slackEventInbox" | "keywordRankSnapshot" | "marketingLead" | "scNotionConnection" | "scDriveConnection" | "scSource" | "scSourceVersion" | "scMedia" | "scPublishRequest" | "scMediaCopy" | "openingMigrationJob" | "channelFulfillmentSetting" | "channelOrderLine" | "channelOrderScanLine" | "pipelineOperation" | "hiringFileDeletion" | "companyProfile" | "userFeedback" | "userFeedbackReply" | "userFeedbackAttachment" | "feedbackFileDeletion" | "inquiryForm" | "inquirySettings" | "inquiryBrandSetting" | "inquiryFollowupLog" | "inquiryChatDailyStat" | "inquiryMailbox" | "inquiryConversation" | "inquiryKnowledgeItem" | "inquiryMessage" | "inquirySlackTombstone" | "trialNoticeLog" | "deckDataPurge" | "inquiryReplyDelivery" | "resendWebhookEvent" | "agentCreditEntry" | "agentModelPrice" | "serviceNotice" | "accountDeletionJob" | "withdrawnCustomer"
+    modelProps: "user" | "workspace" | "reportUpload" | "adRecord" | "campaignMeta" | "keywordStatus" | "negativeKeywordTerm" | "campaignBreakeven" | "campaignTarget" | "productStatus" | "dailyMemo" | "space" | "spaceMember" | "spaceInvitation" | "agentPendingAction" | "agentPolicyRule" | "browserWriteJob" | "spaceAgentSetting" | "spaceAgent" | "toolAuditLog" | "usageEvent" | "platformCredential" | "spaceCredential" | "spaceSecret" | "agentToken" | "agentLlmUsage" | "agentConversation" | "slackInstallation" | "spaceSlackChannel" | "deckApp" | "deckInstance" | "coupangCredential" | "coupangApiCredential" | "coupangSourceSetting" | "coupangProductItem" | "coupangWriteJob" | "collectionSchedule" | "coupangBackfillJob" | "collectionRun" | "analysisReport" | "executionTask" | "safetyLimits" | "analysisRule" | "analysisSchedule" | "businessAgent" | "agentLog" | "workerHeartbeat" | "cronRun" | "inventoryUpload" | "inventoryRecord" | "inventoryExcludedProduct" | "inventoryAnalysis" | "invProductGroup" | "invProduct" | "adCampaignProductMap" | "productExtractionJob" | "productExtractionSource" | "invProductOption" | "invStorageLocation" | "invMovement" | "invStockLevel" | "invReorderConfig" | "invImportHistory" | "invReconciliation" | "invLocationProductMap" | "invReconExcludedCode" | "invLocationProductMapItem" | "invSettings" | "delShippingMethod" | "delShippingMethodLabel" | "delBatch" | "delOrder" | "delOrderItem" | "channelProductAlias" | "channelProductAliasFulfillment" | "delColumnMappingPreset" | "delIntegrationHistory" | "brand" | "channelTypeDef" | "channel" | "channelFeeRate" | "productionRun" | "productionRunItem" | "productionRunSet" | "productionRunCost" | "pricingScenario" | "pricingScenarioChannel" | "pricingScenarioItem" | "productPricingSettings" | "spaceOptionCodeAlias" | "spaceAtomicWord" | "productListing" | "productListingItem" | "channelStockMovement" | "delOrderItemFulfillment" | "channelProduct" | "keywordMaster" | "keywordMasterLink" | "channelKeywordRule" | "keywordChangeLog" | "product" | "productPersona" | "persona" | "brandProfile" | "salesContentOnboarding" | "scOnboardingResource" | "spaceAiSetting" | "workspaceAiCredit" | "imageGenerationLog" | "textGenerationLog" | "template" | "salesContentChannel" | "content" | "contentDeployment" | "contentClickEvent" | "channelCredential" | "deploymentMetric" | "salesContentJob" | "contentVersion" | "contentAsset" | "ideation" | "ideationProduct" | "improvementRule" | "reorderPlan" | "reorderPlanSet" | "reorderPlanItem" | "reorderPlanAccuracy" | "finAccount" | "finLiability" | "finCategory" | "finClassRule" | "finMappingPreset" | "finImport" | "finStagedRow" | "finTransaction" | "finBalanceSnapshot" | "finLiabilitySnapshot" | "hiringStore" | "hiringPosition" | "hiringPosting" | "hiringPostingMailSetting" | "hiringDailyDigestLog" | "hiringPostingPosition" | "hiringPostingStore" | "hiringPostingManager" | "hiringContent" | "hiringDetailTemplate" | "hiringApplication" | "hiringApplicationStore" | "hiringUploadSession" | "hiringUploadCleanup" | "hiringCleanupCursor" | "hiringMigrationRecord" | "hiringApplicationFile" | "hiringComment" | "hiringApplicationNotification" | "hiringBlacklist" | "hiringMessageTemplate" | "hiringMessageSeed" | "billingDeckProduct" | "spaceDeckAccess" | "spaceSubscription" | "subscriptionItem" | "billingMethod" | "billingCharge" | "adminAuditLog" | "workerToken" | "agentTurn" | "agentJob" | "agentTurnCredential" | "slackEventInbox" | "keywordRankSnapshot" | "marketingLead" | "scNotionConnection" | "scDriveConnection" | "scSource" | "scSourceVersion" | "scMedia" | "scPublishRequest" | "scMediaCopy" | "openingMigrationJob" | "channelFulfillmentSetting" | "channelOrderLine" | "channelOrderScanLine" | "pipelineOperation" | "hiringFileDeletion" | "companyProfile" | "userFeedback" | "userFeedbackReply" | "userFeedbackAttachment" | "feedbackFileDeletion" | "inquiryForm" | "inquirySettings" | "inquiryBrandSetting" | "inquiryFollowupLog" | "inquiryChatDailyStat" | "inquiryMailbox" | "inquiryConversation" | "inquiryKnowledgeItem" | "inquiryMessage" | "inquirySlackTombstone" | "trialNoticeLog" | "deckDataPurge" | "inquiryReplyDelivery" | "resendWebhookEvent" | "agentCreditEntry" | "agentModelPrice" | "serviceNotice" | "accountDeletionJob" | "withdrawnCustomer"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1052,6 +1054,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.KeywordStatusCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.KeywordStatusCountAggregateOutputType> | number
+        }
+      }
+    }
+    NegativeKeywordTerm: {
+      payload: Prisma.$NegativeKeywordTermPayload<ExtArgs>
+      fields: Prisma.NegativeKeywordTermFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NegativeKeywordTermFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NegativeKeywordTermFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload>
+        }
+        findFirst: {
+          args: Prisma.NegativeKeywordTermFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NegativeKeywordTermFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload>
+        }
+        findMany: {
+          args: Prisma.NegativeKeywordTermFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload>[]
+        }
+        create: {
+          args: Prisma.NegativeKeywordTermCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload>
+        }
+        createMany: {
+          args: Prisma.NegativeKeywordTermCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NegativeKeywordTermCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload>[]
+        }
+        delete: {
+          args: Prisma.NegativeKeywordTermDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload>
+        }
+        update: {
+          args: Prisma.NegativeKeywordTermUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload>
+        }
+        deleteMany: {
+          args: Prisma.NegativeKeywordTermDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NegativeKeywordTermUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NegativeKeywordTermUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload>[]
+        }
+        upsert: {
+          args: Prisma.NegativeKeywordTermUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NegativeKeywordTermPayload>
+        }
+        aggregate: {
+          args: Prisma.NegativeKeywordTermAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNegativeKeywordTerm>
+        }
+        groupBy: {
+          args: Prisma.NegativeKeywordTermGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NegativeKeywordTermGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NegativeKeywordTermCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NegativeKeywordTermCountAggregateOutputType> | number
+        }
+      }
+    }
+    CampaignBreakeven: {
+      payload: Prisma.$CampaignBreakevenPayload<ExtArgs>
+      fields: Prisma.CampaignBreakevenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CampaignBreakevenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CampaignBreakevenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload>
+        }
+        findFirst: {
+          args: Prisma.CampaignBreakevenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CampaignBreakevenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload>
+        }
+        findMany: {
+          args: Prisma.CampaignBreakevenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload>[]
+        }
+        create: {
+          args: Prisma.CampaignBreakevenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload>
+        }
+        createMany: {
+          args: Prisma.CampaignBreakevenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CampaignBreakevenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload>[]
+        }
+        delete: {
+          args: Prisma.CampaignBreakevenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload>
+        }
+        update: {
+          args: Prisma.CampaignBreakevenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload>
+        }
+        deleteMany: {
+          args: Prisma.CampaignBreakevenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CampaignBreakevenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CampaignBreakevenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload>[]
+        }
+        upsert: {
+          args: Prisma.CampaignBreakevenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignBreakevenPayload>
+        }
+        aggregate: {
+          args: Prisma.CampaignBreakevenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCampaignBreakeven>
+        }
+        groupBy: {
+          args: Prisma.CampaignBreakevenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CampaignBreakevenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CampaignBreakevenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CampaignBreakevenCountAggregateOutputType> | number
         }
       }
     }
@@ -16148,11 +16298,36 @@ export const KeywordStatusScalarFieldEnum = {
   removedAt: 'removedAt',
   removedMemo: 'removedMemo',
   dismissedUntil: 'dismissedUntil',
+  relevantUntil: 'relevantUntil',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type KeywordStatusScalarFieldEnum = (typeof KeywordStatusScalarFieldEnum)[keyof typeof KeywordStatusScalarFieldEnum]
+
+
+export const NegativeKeywordTermScalarFieldEnum = {
+  id: 'id',
+  workspaceId: 'workspaceId',
+  campaignId: 'campaignId',
+  term: 'term',
+  normalized: 'normalized',
+  createdAt: 'createdAt'
+} as const
+
+export type NegativeKeywordTermScalarFieldEnum = (typeof NegativeKeywordTermScalarFieldEnum)[keyof typeof NegativeKeywordTermScalarFieldEnum]
+
+
+export const CampaignBreakevenScalarFieldEnum = {
+  id: 'id',
+  workspaceId: 'workspaceId',
+  campaignId: 'campaignId',
+  breakevenRoas: 'breakevenRoas',
+  source: 'source',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CampaignBreakevenScalarFieldEnum = (typeof CampaignBreakevenScalarFieldEnum)[keyof typeof CampaignBreakevenScalarFieldEnum]
 
 
 export const CampaignTargetScalarFieldEnum = {
@@ -21443,6 +21618,8 @@ export type GlobalOmitConfig = {
   adRecord?: Prisma.AdRecordOmit
   campaignMeta?: Prisma.CampaignMetaOmit
   keywordStatus?: Prisma.KeywordStatusOmit
+  negativeKeywordTerm?: Prisma.NegativeKeywordTermOmit
+  campaignBreakeven?: Prisma.CampaignBreakevenOmit
   campaignTarget?: Prisma.CampaignTargetOmit
   productStatus?: Prisma.ProductStatusOmit
   dailyMemo?: Prisma.DailyMemoOmit

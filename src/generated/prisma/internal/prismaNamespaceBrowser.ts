@@ -57,6 +57,8 @@ export const ModelName = {
   AdRecord: 'AdRecord',
   CampaignMeta: 'CampaignMeta',
   KeywordStatus: 'KeywordStatus',
+  NegativeKeywordTerm: 'NegativeKeywordTerm',
+  CampaignBreakeven: 'CampaignBreakeven',
   CampaignTarget: 'CampaignTarget',
   ProductStatus: 'ProductStatus',
   DailyMemo: 'DailyMemo',
@@ -383,11 +385,36 @@ export const KeywordStatusScalarFieldEnum = {
   removedAt: 'removedAt',
   removedMemo: 'removedMemo',
   dismissedUntil: 'dismissedUntil',
+  relevantUntil: 'relevantUntil',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type KeywordStatusScalarFieldEnum = (typeof KeywordStatusScalarFieldEnum)[keyof typeof KeywordStatusScalarFieldEnum]
+
+
+export const NegativeKeywordTermScalarFieldEnum = {
+  id: 'id',
+  workspaceId: 'workspaceId',
+  campaignId: 'campaignId',
+  term: 'term',
+  normalized: 'normalized',
+  createdAt: 'createdAt'
+} as const
+
+export type NegativeKeywordTermScalarFieldEnum = (typeof NegativeKeywordTermScalarFieldEnum)[keyof typeof NegativeKeywordTermScalarFieldEnum]
+
+
+export const CampaignBreakevenScalarFieldEnum = {
+  id: 'id',
+  workspaceId: 'workspaceId',
+  campaignId: 'campaignId',
+  breakevenRoas: 'breakevenRoas',
+  source: 'source',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CampaignBreakevenScalarFieldEnum = (typeof CampaignBreakevenScalarFieldEnum)[keyof typeof CampaignBreakevenScalarFieldEnum]
 
 
 export const CampaignTargetScalarFieldEnum = {

@@ -252,6 +252,8 @@ model Workspace {
   dailyMemos      DailyMemo[]
   campaignMetas   CampaignMeta[]
   keywordStatuses KeywordStatus[]
+  negativeKeywordTerms NegativeKeywordTerm[]
+  campaignBreakevens   CampaignBreakeven[]
   campaignTargets CampaignTarget[]
   productStatuses ProductStatus[]
 
@@ -396,6 +398,8 @@ model KeywordStatus {
   removedMemo    String?
   // 「제외 안 함」 — 이 시각까지 제외 키워드 후보에서 숨긴다(removedAt 과 무관)
   dismissedUntil DateTime?
+  // 「관련 있음」 — 이 시각까지 관련성 검토 목록에서만 숨긴다(효율 판정·dismissedUntil 과 무관)
+  relevantUntil  DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -403,6 +407,35 @@ model KeywordStatus {
 
   @@unique([workspaceId, campaignId, keyword])
   @@index([workspaceId, campaignId])
+}
+
+// 캠페인별 제외 단어 사전 — 공백 무시 부분 일치(normalized = NFC·공백 제거·소문자)
+model NegativeKeywordTerm {
+  id          String   @id @default(cuid())
+  workspaceId String
+  campaignId  String
+  term        String
+  normalized  String
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, campaignId, normalized])
+  @@index([workspaceId, campaignId])
+}
+
+// 캠페인별 손익분기 ROAS(%) 현재값 — 마진 손실 판정·주문 0 후보 광고비 하한에 쓴다
+model CampaignBreakeven {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  campaignId    String
+  breakevenRoas Float
+  source        String   @default("manual") // manual | seller-ops
+  updatedAt     DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, campaignId])
 }
 
 // 캠페인 일 예산 / 목표 ROAS 설정 이력 (effectiveDate 기반)

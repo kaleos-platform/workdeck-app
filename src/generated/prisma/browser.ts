@@ -48,6 +48,16 @@ export type CampaignMeta = Prisma.CampaignMetaModel
  */
 export type KeywordStatus = Prisma.KeywordStatusModel
 /**
+ * Model NegativeKeywordTerm
+ * 
+ */
+export type NegativeKeywordTerm = Prisma.NegativeKeywordTermModel
+/**
+ * Model CampaignBreakeven
+ * 
+ */
+export type CampaignBreakeven = Prisma.CampaignBreakevenModel
+/**
  * Model CampaignTarget
  * 
  */
