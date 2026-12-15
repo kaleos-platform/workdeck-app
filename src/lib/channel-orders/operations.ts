@@ -16,6 +16,7 @@ import {
   REFRESH_DAYS,
   REFRESH_MAX_ORDERS,
   REFRESH_MIN_AGE_DAYS,
+  REFRESH_RECENT_DAYS,
   SCAN_DAYS,
   kstMidnight,
   toErrorCode,
@@ -406,7 +407,7 @@ export type StartedRefresh = {
 }
 
 /**
- * 결제 후 3~30일 미종결 관측 줄의 주문을 골라 REFRESH operation 을 만든다(observeLease 공유 — 증분과 동시 쓰기 금지).
+ * 결제 후 3~90일 미종결 관측 줄의 주문을 골라 REFRESH operation 을 만든다(observeLease 공유 — 증분과 동시 쓰기 금지).
  * 커서·전수 조회는 건드리지 않는다. 대상 목록은 counts.orders 에 남겨 finish 의 취소 신고를 검증한다.
  */
 export async function startRefresh(channelId: string, now: Date): Promise<StartedRefresh> {
@@ -427,7 +428,15 @@ export async function startRefresh(channelId: string, now: Date): Promise<Starte
     })
     const paid = new Map<string, Date>()
     for (const l of lines) if (!paid.has(l.externalOrderId)) paid.set(l.externalOrderId, l.paidAt)
-    const orders = [...paid.keys()].slice(0, REFRESH_MAX_ORDERS)
+    // 결제 30일 이내 먼저(조치 가능성이 큼), 그 뒤 30~90일. 각 구간 안은 lastSeenAt 오래된 순 유지(stable sort).
+    const recentFrom = now.getTime() - REFRESH_RECENT_DAYS * DAY
+    const orders = [...paid.keys()]
+      .sort(
+        (a, b) =>
+          Number((paid.get(a) as Date).getTime() < recentFrom) -
+          Number((paid.get(b) as Date).getTime() < recentFrom)
+      )
+      .slice(0, REFRESH_MAX_ORDERS)
     const days = [...new Set(orders.map((o) => kstMidnight(paid.get(o) as Date)))].sort(
       (a, b) => a - b
     )

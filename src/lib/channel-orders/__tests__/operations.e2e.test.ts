@@ -883,18 +883,19 @@ d('채널 주문 관측 lease·커서(dev DB)', () => {
         where: { channelId_externalLineKey: { channelId: CH, externalLineKey: key } },
       })
 
-    it('대상: 결제 3~30일·미발송·송장 없음·미취소(claimStatus null 포함), 관측이 오래 못 본 것부터', async () => {
+    it('대상: 결제 3~90일·미발송·송장 없음·미취소(claimStatus null 포함), 30일 이내 먼저·같은 구간은 관측이 오래 못 본 것부터', async () => {
       await seed('R1', { lastSeenAt: ago(2) })
       await seed('R2', { lastSeenAt: ago(5), claimStatus: 'HOLD' })
       await seed('R3', { paidAt: ago(2) }) // 최근 — 증분이 읽음
-      await seed('R4', { paidAt: ago(31) }) // 30일 초과
+      await seed('R4', { paidAt: ago(91) }) // 90일 초과
+      await seed('R9', { paidAt: ago(60), lastSeenAt: ago(50) }) // 30~90일 — 가장 오래 못 봤어도 30일 이내 뒤
       await seed('R5', { dispatchedAt: ago(9) })
       await seed('R6', { trackingNumber: 'T1' })
       await seed('R7', { claimStatus: 'CANCEL' })
       await seed('R8', { channelStatus: 'CANCEL_DONE' })
       const r = await startRefresh(CH, now)
-      expect(r.orders).toEqual(['OID-R2', 'OID-R1'])
-      expect(r.windows).toHaveLength(1) // 둘 다 결제일 같은 KST 일자
+      expect(r.orders).toEqual(['OID-R2', 'OID-R1', 'OID-R9'])
+      expect(r.windows).toHaveLength(2) // R1·R2 같은 KST 일자 + R9
       // 증분과 같은 lease — 진행 중엔 증분이 busy
       await expect(startObserve(CH, now)).rejects.toMatchObject({ code: 'busy' })
     })

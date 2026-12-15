@@ -29,9 +29,12 @@ export type OperationKind = 'OBSERVE' | 'FULL_SCAN' | 'REFRESH' | 'RECONCILE'
 
 /**
  * 미종결 재조회(REFRESH): 증분 창(8일)을 벗어난 미종결 줄을 하루 1번 다시 읽는다.
- * 결제 후 30일 이내, 최근 3일은 증분이 이미 다시 읽으므로 제외(쿠팡 생성일 창과 결제일 차이 여유 5일).
+ * 결제 후 90일 이내(리포트 「오래된 미처리」 묶음 30~90일과 같은 상한 — 상태가 굳은 주문이 잡음으로 쌓이지 않게),
+ * 최근 3일은 증분이 이미 다시 읽으므로 제외(쿠팡 생성일 창과 결제일 차이 여유 5일).
+ * 순서: 결제 30일 이내를 먼저, 같은 구간 안에서는 관측이 오래 못 본 것부터(매일 돌아가며 기회).
  */
-export const REFRESH_DAYS = 30
+export const REFRESH_DAYS = 90
+export const REFRESH_RECENT_DAYS = 30
 export const REFRESH_MIN_AGE_DAYS = 3
 export const REFRESH_MAX_ORDERS = 200
 /** 쿠팡 단건 재조회 400 「취소 또는 반품」으로 서버가 단 취소 표식 — 되돌릴 때 이 값으로 찾는다. */
