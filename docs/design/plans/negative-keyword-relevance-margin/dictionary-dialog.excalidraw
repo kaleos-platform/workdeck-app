@@ -1,0 +1,113 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "tt",
+   "x": 0,
+   "y": 0,
+   "text": "제외 단어 사전 — Dialog (캠페인별)",
+   "fontSize": 18
+  },
+  {
+   "type": "rectangle",
+   "id": "dlg",
+   "x": 0,
+   "y": 40,
+   "width": 620,
+   "height": 420,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "text",
+   "id": "h",
+   "x": 24,
+   "y": 56,
+   "text": "선클렌징 패드 ROAS 350 — 제외 단어",
+   "fontSize": 16
+  },
+  {
+   "type": "text",
+   "id": "d",
+   "x": 24,
+   "y": 84,
+   "text": "이 단어가 들어간 검색어는 광고비와 상관없이 「제외 후보」에 올라와요.\n띄어쓰기는 무시하고 찾아요. 주문이 있는 검색어는 후보로 올리지 않아요.",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "in",
+   "x": 24,
+   "y": 128,
+   "width": 440,
+   "height": 36,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   ① 단어 입력 (2글자 이상) — Input   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "add",
+   "x": 476,
+   "y": 128,
+   "width": 120,
+   "height": 36,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   추가 — Button   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "prev",
+   "x": 24,
+   "y": 172,
+   "text": "② 미리보기: 「티슈」 → 이 캠페인 검색어 14개가 걸려요 (그중 주문 있음 1개: 유아 클렌징티슈)",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "list",
+   "x": 24,
+   "y": 200,
+   "width": 572,
+   "height": 170,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "  ③ 등록된 단어 — 칩 목록(Badge + 삭제 ×)  \n  티슈 (14) · 애터미 (2) · 노워시 (1) · 미셀라 (1) · 알로에 (1) · 아이쓱 (1)  \n  괄호 = 지금 걸리는 검색어 수  ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "close",
+   "x": 476,
+   "y": 400,
+   "width": 120,
+   "height": 36,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   닫기 — Button   ",
+    "fontSize": 12
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

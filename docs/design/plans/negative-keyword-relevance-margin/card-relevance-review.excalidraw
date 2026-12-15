@@ -1,0 +1,161 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "tt",
+   "x": 0,
+   "y": 0,
+   "text": "제외 키워드 — 캠페인 카드 (데스크톱 900)",
+   "fontSize": 18
+  },
+  {
+   "type": "rectangle",
+   "id": "frame",
+   "x": 0,
+   "y": 40,
+   "width": 900,
+   "height": 40,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   기준 한 줄 · 「제거했는데 지출 중」 Alert (지금과 같음)   ",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "ch",
+   "x": 0,
+   "y": 96,
+   "width": 900,
+   "height": 56,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   선클렌징 패드 ROAS 350   |  손익분기 ROAS 286% · 설정  |  ① 제외 단어 6개 (누르면 사전 팝업)   ",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "tabs",
+   "x": 24,
+   "y": 164,
+   "width": 852,
+   "height": 40,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   Tabs:  제외 후보 2  |  마진 손실 3  |  ② 관련성 검토 27   ",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "text",
+   "id": "crit",
+   "x": 24,
+   "y": 214,
+   "text": "③ 최근 30일 광고비 3천 원 이상 · 주문 0건 · 아직 검토하지 않은 검색어 — 광고비 큰 순",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "thead",
+   "x": 24,
+   "y": 240,
+   "width": 852,
+   "height": 32,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   □ | 검색어 | 30일 광고비 | 클릭 | 노출 | 판단 — Table   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r1",
+   "x": 24,
+   "y": 272,
+   "width": 852,
+   "height": 32,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   □ | 애터미 클렌징티슈 | 9,798원 | 2 | 2 | ④ [상품과 안 맞음] [관련 있음]   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r2",
+   "x": 24,
+   "y": 304,
+   "width": 852,
+   "height": 32,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   □ | 눈 닦는 티슈 | 6,920원 | 2 | 14 | [상품과 안 맞음] [관련 있음]   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r3",
+   "x": 24,
+   "y": 336,
+   "width": 852,
+   "height": 32,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   □ | 패드 클렌징 순한 | 4,210원 | 3 | 41 | [상품과 안 맞음] [관련 있음]   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "bulk",
+   "x": 24,
+   "y": 380,
+   "width": 852,
+   "height": 36,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   ⑤ 선택 2개:  [관련 있음 (90일 숨김)]   [상품과 안 맞음 → 제거 후 복사]   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "pop",
+   "x": 420,
+   "y": 430,
+   "width": 456,
+   "height": 120,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "  ⑥ 「상품과 안 맞음」 뒤 Popover:  \n  이 단어도 사전에 넣을까요?  \n  [티슈] [애터미]  (검색어에서 뽑은 후보, 선택)  \n  → 지금 이 캠페인에서 14개 검색어가 걸려요  \n  [건너뛰기] [사전에 추가]  ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "note",
+   "x": 24,
+   "y": 440,
+   "text": "⑦ 「관련 있음」은 이 목록에서만 숨김.\n효율 기준(제외 후보·마진 손실)은 계속 판정.",
+   "fontSize": 12
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

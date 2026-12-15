@@ -32,6 +32,7 @@ export type KeywordStatusMinAggregateOutputType = {
   removedAt: Date | null
   removedMemo: string | null
   dismissedUntil: Date | null
+  relevantUntil: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -44,6 +45,7 @@ export type KeywordStatusMaxAggregateOutputType = {
   removedAt: Date | null
   removedMemo: string | null
   dismissedUntil: Date | null
+  relevantUntil: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +58,7 @@ export type KeywordStatusCountAggregateOutputType = {
   removedAt: number
   removedMemo: number
   dismissedUntil: number
+  relevantUntil: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -70,6 +73,7 @@ export type KeywordStatusMinAggregateInputType = {
   removedAt?: true
   removedMemo?: true
   dismissedUntil?: true
+  relevantUntil?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +86,7 @@ export type KeywordStatusMaxAggregateInputType = {
   removedAt?: true
   removedMemo?: true
   dismissedUntil?: true
+  relevantUntil?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -94,6 +99,7 @@ export type KeywordStatusCountAggregateInputType = {
   removedAt?: true
   removedMemo?: true
   dismissedUntil?: true
+  relevantUntil?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -179,6 +185,7 @@ export type KeywordStatusGroupByOutputType = {
   removedAt: Date | null
   removedMemo: string | null
   dismissedUntil: Date | null
+  relevantUntil: Date | null
   createdAt: Date
   updatedAt: Date
   _count: KeywordStatusCountAggregateOutputType | null
@@ -212,6 +219,7 @@ export type KeywordStatusWhereInput = {
   removedAt?: Prisma.DateTimeNullableFilter<"KeywordStatus"> | Date | string | null
   removedMemo?: Prisma.StringNullableFilter<"KeywordStatus"> | string | null
   dismissedUntil?: Prisma.DateTimeNullableFilter<"KeywordStatus"> | Date | string | null
+  relevantUntil?: Prisma.DateTimeNullableFilter<"KeywordStatus"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"KeywordStatus"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"KeywordStatus"> | Date | string
   workspace?: Prisma.XOR<Prisma.WorkspaceScalarRelationFilter, Prisma.WorkspaceWhereInput>
@@ -225,6 +233,7 @@ export type KeywordStatusOrderByWithRelationInput = {
   removedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   removedMemo?: Prisma.SortOrderInput | Prisma.SortOrder
   dismissedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  relevantUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   workspace?: Prisma.WorkspaceOrderByWithRelationInput
@@ -242,6 +251,7 @@ export type KeywordStatusWhereUniqueInput = Prisma.AtLeast<{
   removedAt?: Prisma.DateTimeNullableFilter<"KeywordStatus"> | Date | string | null
   removedMemo?: Prisma.StringNullableFilter<"KeywordStatus"> | string | null
   dismissedUntil?: Prisma.DateTimeNullableFilter<"KeywordStatus"> | Date | string | null
+  relevantUntil?: Prisma.DateTimeNullableFilter<"KeywordStatus"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"KeywordStatus"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"KeywordStatus"> | Date | string
   workspace?: Prisma.XOR<Prisma.WorkspaceScalarRelationFilter, Prisma.WorkspaceWhereInput>
@@ -255,6 +265,7 @@ export type KeywordStatusOrderByWithAggregationInput = {
   removedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   removedMemo?: Prisma.SortOrderInput | Prisma.SortOrder
   dismissedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  relevantUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.KeywordStatusCountOrderByAggregateInput
@@ -273,6 +284,7 @@ export type KeywordStatusScalarWhereWithAggregatesInput = {
   removedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"KeywordStatus"> | Date | string | null
   removedMemo?: Prisma.StringNullableWithAggregatesFilter<"KeywordStatus"> | string | null
   dismissedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"KeywordStatus"> | Date | string | null
+  relevantUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"KeywordStatus"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"KeywordStatus"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"KeywordStatus"> | Date | string
 }
@@ -284,6 +296,7 @@ export type KeywordStatusCreateInput = {
   removedAt?: Date | string | null
   removedMemo?: string | null
   dismissedUntil?: Date | string | null
+  relevantUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   workspace: Prisma.WorkspaceCreateNestedOneWithoutKeywordStatusesInput
@@ -297,6 +310,7 @@ export type KeywordStatusUncheckedCreateInput = {
   removedAt?: Date | string | null
   removedMemo?: string | null
   dismissedUntil?: Date | string | null
+  relevantUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -308,6 +322,7 @@ export type KeywordStatusUpdateInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dismissedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  relevantUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutKeywordStatusesNestedInput
@@ -321,6 +336,7 @@ export type KeywordStatusUncheckedUpdateInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dismissedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  relevantUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -333,6 +349,7 @@ export type KeywordStatusCreateManyInput = {
   removedAt?: Date | string | null
   removedMemo?: string | null
   dismissedUntil?: Date | string | null
+  relevantUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -344,6 +361,7 @@ export type KeywordStatusUpdateManyMutationInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dismissedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  relevantUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -356,6 +374,7 @@ export type KeywordStatusUncheckedUpdateManyInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dismissedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  relevantUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -384,6 +403,7 @@ export type KeywordStatusCountOrderByAggregateInput = {
   removedAt?: Prisma.SortOrder
   removedMemo?: Prisma.SortOrder
   dismissedUntil?: Prisma.SortOrder
+  relevantUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -396,6 +416,7 @@ export type KeywordStatusMaxOrderByAggregateInput = {
   removedAt?: Prisma.SortOrder
   removedMemo?: Prisma.SortOrder
   dismissedUntil?: Prisma.SortOrder
+  relevantUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -408,6 +429,7 @@ export type KeywordStatusMinOrderByAggregateInput = {
   removedAt?: Prisma.SortOrder
   removedMemo?: Prisma.SortOrder
   dismissedUntil?: Prisma.SortOrder
+  relevantUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -461,6 +483,7 @@ export type KeywordStatusCreateWithoutWorkspaceInput = {
   removedAt?: Date | string | null
   removedMemo?: string | null
   dismissedUntil?: Date | string | null
+  relevantUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -472,6 +495,7 @@ export type KeywordStatusUncheckedCreateWithoutWorkspaceInput = {
   removedAt?: Date | string | null
   removedMemo?: string | null
   dismissedUntil?: Date | string | null
+  relevantUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -513,6 +537,7 @@ export type KeywordStatusScalarWhereInput = {
   removedAt?: Prisma.DateTimeNullableFilter<"KeywordStatus"> | Date | string | null
   removedMemo?: Prisma.StringNullableFilter<"KeywordStatus"> | string | null
   dismissedUntil?: Prisma.DateTimeNullableFilter<"KeywordStatus"> | Date | string | null
+  relevantUntil?: Prisma.DateTimeNullableFilter<"KeywordStatus"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"KeywordStatus"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"KeywordStatus"> | Date | string
 }
@@ -524,6 +549,7 @@ export type KeywordStatusCreateManyWorkspaceInput = {
   removedAt?: Date | string | null
   removedMemo?: string | null
   dismissedUntil?: Date | string | null
+  relevantUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -535,6 +561,7 @@ export type KeywordStatusUpdateWithoutWorkspaceInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dismissedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  relevantUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -546,6 +573,7 @@ export type KeywordStatusUncheckedUpdateWithoutWorkspaceInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dismissedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  relevantUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -557,6 +585,7 @@ export type KeywordStatusUncheckedUpdateManyWithoutWorkspaceInput = {
   removedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   removedMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dismissedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  relevantUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -571,6 +600,7 @@ export type KeywordStatusSelect<ExtArgs extends runtime.Types.Extensions.Interna
   removedAt?: boolean
   removedMemo?: boolean
   dismissedUntil?: boolean
+  relevantUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
@@ -584,6 +614,7 @@ export type KeywordStatusSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   removedAt?: boolean
   removedMemo?: boolean
   dismissedUntil?: boolean
+  relevantUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
@@ -597,6 +628,7 @@ export type KeywordStatusSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   removedAt?: boolean
   removedMemo?: boolean
   dismissedUntil?: boolean
+  relevantUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
@@ -610,11 +642,12 @@ export type KeywordStatusSelectScalar = {
   removedAt?: boolean
   removedMemo?: boolean
   dismissedUntil?: boolean
+  relevantUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type KeywordStatusOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "workspaceId" | "campaignId" | "keyword" | "removedAt" | "removedMemo" | "dismissedUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["keywordStatus"]>
+export type KeywordStatusOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "workspaceId" | "campaignId" | "keyword" | "removedAt" | "removedMemo" | "dismissedUntil" | "relevantUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["keywordStatus"]>
 export type KeywordStatusInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   workspace?: boolean | Prisma.WorkspaceDefaultArgs<ExtArgs>
 }
@@ -638,6 +671,7 @@ export type $KeywordStatusPayload<ExtArgs extends runtime.Types.Extensions.Inter
     removedAt: Date | null
     removedMemo: string | null
     dismissedUntil: Date | null
+    relevantUntil: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["keywordStatus"]>
@@ -1071,6 +1105,7 @@ export interface KeywordStatusFieldRefs {
   readonly removedAt: Prisma.FieldRef<"KeywordStatus", 'DateTime'>
   readonly removedMemo: Prisma.FieldRef<"KeywordStatus", 'String'>
   readonly dismissedUntil: Prisma.FieldRef<"KeywordStatus", 'DateTime'>
+  readonly relevantUntil: Prisma.FieldRef<"KeywordStatus", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"KeywordStatus", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"KeywordStatus", 'DateTime'>
 }

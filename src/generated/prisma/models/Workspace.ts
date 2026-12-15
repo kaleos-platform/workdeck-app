@@ -189,6 +189,8 @@ export type WorkspaceWhereInput = {
   dailyMemos?: Prisma.DailyMemoListRelationFilter
   campaignMetas?: Prisma.CampaignMetaListRelationFilter
   keywordStatuses?: Prisma.KeywordStatusListRelationFilter
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermListRelationFilter
+  campaignBreakevens?: Prisma.CampaignBreakevenListRelationFilter
   campaignTargets?: Prisma.CampaignTargetListRelationFilter
   productStatuses?: Prisma.ProductStatusListRelationFilter
   analysisReports?: Prisma.AnalysisReportListRelationFilter
@@ -223,6 +225,8 @@ export type WorkspaceOrderByWithRelationInput = {
   dailyMemos?: Prisma.DailyMemoOrderByRelationAggregateInput
   campaignMetas?: Prisma.CampaignMetaOrderByRelationAggregateInput
   keywordStatuses?: Prisma.KeywordStatusOrderByRelationAggregateInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermOrderByRelationAggregateInput
+  campaignBreakevens?: Prisma.CampaignBreakevenOrderByRelationAggregateInput
   campaignTargets?: Prisma.CampaignTargetOrderByRelationAggregateInput
   productStatuses?: Prisma.ProductStatusOrderByRelationAggregateInput
   analysisReports?: Prisma.AnalysisReportOrderByRelationAggregateInput
@@ -260,6 +264,8 @@ export type WorkspaceWhereUniqueInput = Prisma.AtLeast<{
   dailyMemos?: Prisma.DailyMemoListRelationFilter
   campaignMetas?: Prisma.CampaignMetaListRelationFilter
   keywordStatuses?: Prisma.KeywordStatusListRelationFilter
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermListRelationFilter
+  campaignBreakevens?: Prisma.CampaignBreakevenListRelationFilter
   campaignTargets?: Prisma.CampaignTargetListRelationFilter
   productStatuses?: Prisma.ProductStatusListRelationFilter
   analysisReports?: Prisma.AnalysisReportListRelationFilter
@@ -314,6 +320,8 @@ export type WorkspaceCreateInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -346,6 +354,8 @@ export type WorkspaceUncheckedCreateInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -378,6 +388,8 @@ export type WorkspaceUpdateInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -410,6 +422,8 @@ export type WorkspaceUncheckedUpdateInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -573,6 +587,34 @@ export type WorkspaceUpdateOneRequiredWithoutKeywordStatusesNestedInput = {
   upsert?: Prisma.WorkspaceUpsertWithoutKeywordStatusesInput
   connect?: Prisma.WorkspaceWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.WorkspaceUpdateToOneWithWhereWithoutKeywordStatusesInput, Prisma.WorkspaceUpdateWithoutKeywordStatusesInput>, Prisma.WorkspaceUncheckedUpdateWithoutKeywordStatusesInput>
+}
+
+export type WorkspaceCreateNestedOneWithoutNegativeKeywordTermsInput = {
+  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutNegativeKeywordTermsInput, Prisma.WorkspaceUncheckedCreateWithoutNegativeKeywordTermsInput>
+  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutNegativeKeywordTermsInput
+  connect?: Prisma.WorkspaceWhereUniqueInput
+}
+
+export type WorkspaceUpdateOneRequiredWithoutNegativeKeywordTermsNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutNegativeKeywordTermsInput, Prisma.WorkspaceUncheckedCreateWithoutNegativeKeywordTermsInput>
+  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutNegativeKeywordTermsInput
+  upsert?: Prisma.WorkspaceUpsertWithoutNegativeKeywordTermsInput
+  connect?: Prisma.WorkspaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkspaceUpdateToOneWithWhereWithoutNegativeKeywordTermsInput, Prisma.WorkspaceUpdateWithoutNegativeKeywordTermsInput>, Prisma.WorkspaceUncheckedUpdateWithoutNegativeKeywordTermsInput>
+}
+
+export type WorkspaceCreateNestedOneWithoutCampaignBreakevensInput = {
+  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutCampaignBreakevensInput, Prisma.WorkspaceUncheckedCreateWithoutCampaignBreakevensInput>
+  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutCampaignBreakevensInput
+  connect?: Prisma.WorkspaceWhereUniqueInput
+}
+
+export type WorkspaceUpdateOneRequiredWithoutCampaignBreakevensNestedInput = {
+  create?: Prisma.XOR<Prisma.WorkspaceCreateWithoutCampaignBreakevensInput, Prisma.WorkspaceUncheckedCreateWithoutCampaignBreakevensInput>
+  connectOrCreate?: Prisma.WorkspaceCreateOrConnectWithoutCampaignBreakevensInput
+  upsert?: Prisma.WorkspaceUpsertWithoutCampaignBreakevensInput
+  connect?: Prisma.WorkspaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WorkspaceUpdateToOneWithWhereWithoutCampaignBreakevensInput, Prisma.WorkspaceUpdateWithoutCampaignBreakevensInput>, Prisma.WorkspaceUncheckedUpdateWithoutCampaignBreakevensInput>
 }
 
 export type WorkspaceCreateNestedOneWithoutCampaignTargetsInput = {
@@ -897,6 +939,8 @@ export type WorkspaceCreateWithoutOwnerInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -928,6 +972,8 @@ export type WorkspaceUncheckedCreateWithoutOwnerInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -975,6 +1021,8 @@ export type WorkspaceUpdateWithoutOwnerInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -1006,6 +1054,8 @@ export type WorkspaceUncheckedUpdateWithoutOwnerInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1037,6 +1087,8 @@ export type WorkspaceCreateWithoutReportUploadsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -1068,6 +1120,8 @@ export type WorkspaceUncheckedCreateWithoutReportUploadsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1115,6 +1169,8 @@ export type WorkspaceUpdateWithoutReportUploadsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -1146,6 +1202,8 @@ export type WorkspaceUncheckedUpdateWithoutReportUploadsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1177,6 +1235,8 @@ export type WorkspaceCreateWithoutAdRecordsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -1208,6 +1268,8 @@ export type WorkspaceUncheckedCreateWithoutAdRecordsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1255,6 +1317,8 @@ export type WorkspaceUpdateWithoutAdRecordsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -1286,6 +1350,8 @@ export type WorkspaceUncheckedUpdateWithoutAdRecordsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1317,6 +1383,8 @@ export type WorkspaceCreateWithoutCampaignMetasInput = {
   adRecords?: Prisma.AdRecordCreateNestedManyWithoutWorkspaceInput
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -1348,6 +1416,8 @@ export type WorkspaceUncheckedCreateWithoutCampaignMetasInput = {
   adRecords?: Prisma.AdRecordUncheckedCreateNestedManyWithoutWorkspaceInput
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1395,6 +1465,8 @@ export type WorkspaceUpdateWithoutCampaignMetasInput = {
   adRecords?: Prisma.AdRecordUpdateManyWithoutWorkspaceNestedInput
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -1426,6 +1498,8 @@ export type WorkspaceUncheckedUpdateWithoutCampaignMetasInput = {
   adRecords?: Prisma.AdRecordUncheckedUpdateManyWithoutWorkspaceNestedInput
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1457,6 +1531,8 @@ export type WorkspaceCreateWithoutKeywordStatusesInput = {
   adRecords?: Prisma.AdRecordCreateNestedManyWithoutWorkspaceInput
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -1488,6 +1564,8 @@ export type WorkspaceUncheckedCreateWithoutKeywordStatusesInput = {
   adRecords?: Prisma.AdRecordUncheckedCreateNestedManyWithoutWorkspaceInput
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1535,6 +1613,8 @@ export type WorkspaceUpdateWithoutKeywordStatusesInput = {
   adRecords?: Prisma.AdRecordUpdateManyWithoutWorkspaceNestedInput
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -1566,6 +1646,304 @@ export type WorkspaceUncheckedUpdateWithoutKeywordStatusesInput = {
   adRecords?: Prisma.AdRecordUncheckedUpdateManyWithoutWorkspaceNestedInput
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
+  productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
+  executionTasks?: Prisma.ExecutionTaskUncheckedUpdateManyWithoutWorkspaceNestedInput
+  safetyLimits?: Prisma.SafetyLimitsUncheckedUpdateOneWithoutWorkspaceNestedInput
+  businessAgent?: Prisma.BusinessAgentUncheckedUpdateOneWithoutWorkspaceNestedInput
+  analysisRules?: Prisma.AnalysisRuleUncheckedUpdateManyWithoutWorkspaceNestedInput
+  analysisSchedule?: Prisma.AnalysisScheduleUncheckedUpdateOneWithoutWorkspaceNestedInput
+  coupangCredential?: Prisma.CoupangCredentialUncheckedUpdateOneWithoutWorkspaceNestedInput
+  coupangApiCredential?: Prisma.CoupangApiCredentialUncheckedUpdateOneWithoutWorkspaceNestedInput
+  coupangSourceSetting?: Prisma.CoupangSourceSettingUncheckedUpdateOneWithoutWorkspaceNestedInput
+  collectionSchedule?: Prisma.CollectionScheduleUncheckedUpdateOneWithoutWorkspaceNestedInput
+  collectionRuns?: Prisma.CollectionRunUncheckedUpdateManyWithoutWorkspaceNestedInput
+  coupangBackfillJobs?: Prisma.CoupangBackfillJobUncheckedUpdateManyWithoutWorkspaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedUpdateManyWithoutWorkspaceNestedInput
+  inventoryUploads?: Prisma.InventoryUploadUncheckedUpdateManyWithoutWorkspaceNestedInput
+  inventoryRecords?: Prisma.InventoryRecordUncheckedUpdateManyWithoutWorkspaceNestedInput
+  inventoryExcludedProducts?: Prisma.InventoryExcludedProductUncheckedUpdateManyWithoutWorkspaceNestedInput
+  inventoryAnalyses?: Prisma.InventoryAnalysisUncheckedUpdateManyWithoutWorkspaceNestedInput
+}
+
+export type WorkspaceCreateWithoutNegativeKeywordTermsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutWorkspaceInput
+  space?: Prisma.SpaceCreateNestedOneWithoutWorkspaceInput
+  reportUploads?: Prisma.ReportUploadCreateNestedManyWithoutWorkspaceInput
+  adRecords?: Prisma.AdRecordCreateNestedManyWithoutWorkspaceInput
+  dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
+  campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
+  keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
+  campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
+  productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
+  analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
+  executionTasks?: Prisma.ExecutionTaskCreateNestedManyWithoutWorkspaceInput
+  safetyLimits?: Prisma.SafetyLimitsCreateNestedOneWithoutWorkspaceInput
+  businessAgent?: Prisma.BusinessAgentCreateNestedOneWithoutWorkspaceInput
+  analysisRules?: Prisma.AnalysisRuleCreateNestedManyWithoutWorkspaceInput
+  analysisSchedule?: Prisma.AnalysisScheduleCreateNestedOneWithoutWorkspaceInput
+  coupangCredential?: Prisma.CoupangCredentialCreateNestedOneWithoutWorkspaceInput
+  coupangApiCredential?: Prisma.CoupangApiCredentialCreateNestedOneWithoutWorkspaceInput
+  coupangSourceSetting?: Prisma.CoupangSourceSettingCreateNestedOneWithoutWorkspaceInput
+  collectionSchedule?: Prisma.CollectionScheduleCreateNestedOneWithoutWorkspaceInput
+  collectionRuns?: Prisma.CollectionRunCreateNestedManyWithoutWorkspaceInput
+  coupangBackfillJobs?: Prisma.CoupangBackfillJobCreateNestedManyWithoutWorkspaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobCreateNestedManyWithoutWorkspaceInput
+  inventoryUploads?: Prisma.InventoryUploadCreateNestedManyWithoutWorkspaceInput
+  inventoryRecords?: Prisma.InventoryRecordCreateNestedManyWithoutWorkspaceInput
+  inventoryExcludedProducts?: Prisma.InventoryExcludedProductCreateNestedManyWithoutWorkspaceInput
+  inventoryAnalyses?: Prisma.InventoryAnalysisCreateNestedManyWithoutWorkspaceInput
+}
+
+export type WorkspaceUncheckedCreateWithoutNegativeKeywordTermsInput = {
+  id?: string
+  name: string
+  ownerId: string
+  spaceId?: string | null
+  createdAt?: Date | string
+  reportUploads?: Prisma.ReportUploadUncheckedCreateNestedManyWithoutWorkspaceInput
+  adRecords?: Prisma.AdRecordUncheckedCreateNestedManyWithoutWorkspaceInput
+  dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
+  keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
+  productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
+  executionTasks?: Prisma.ExecutionTaskUncheckedCreateNestedManyWithoutWorkspaceInput
+  safetyLimits?: Prisma.SafetyLimitsUncheckedCreateNestedOneWithoutWorkspaceInput
+  businessAgent?: Prisma.BusinessAgentUncheckedCreateNestedOneWithoutWorkspaceInput
+  analysisRules?: Prisma.AnalysisRuleUncheckedCreateNestedManyWithoutWorkspaceInput
+  analysisSchedule?: Prisma.AnalysisScheduleUncheckedCreateNestedOneWithoutWorkspaceInput
+  coupangCredential?: Prisma.CoupangCredentialUncheckedCreateNestedOneWithoutWorkspaceInput
+  coupangApiCredential?: Prisma.CoupangApiCredentialUncheckedCreateNestedOneWithoutWorkspaceInput
+  coupangSourceSetting?: Prisma.CoupangSourceSettingUncheckedCreateNestedOneWithoutWorkspaceInput
+  collectionSchedule?: Prisma.CollectionScheduleUncheckedCreateNestedOneWithoutWorkspaceInput
+  collectionRuns?: Prisma.CollectionRunUncheckedCreateNestedManyWithoutWorkspaceInput
+  coupangBackfillJobs?: Prisma.CoupangBackfillJobUncheckedCreateNestedManyWithoutWorkspaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedCreateNestedManyWithoutWorkspaceInput
+  inventoryUploads?: Prisma.InventoryUploadUncheckedCreateNestedManyWithoutWorkspaceInput
+  inventoryRecords?: Prisma.InventoryRecordUncheckedCreateNestedManyWithoutWorkspaceInput
+  inventoryExcludedProducts?: Prisma.InventoryExcludedProductUncheckedCreateNestedManyWithoutWorkspaceInput
+  inventoryAnalyses?: Prisma.InventoryAnalysisUncheckedCreateNestedManyWithoutWorkspaceInput
+}
+
+export type WorkspaceCreateOrConnectWithoutNegativeKeywordTermsInput = {
+  where: Prisma.WorkspaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkspaceCreateWithoutNegativeKeywordTermsInput, Prisma.WorkspaceUncheckedCreateWithoutNegativeKeywordTermsInput>
+}
+
+export type WorkspaceUpsertWithoutNegativeKeywordTermsInput = {
+  update: Prisma.XOR<Prisma.WorkspaceUpdateWithoutNegativeKeywordTermsInput, Prisma.WorkspaceUncheckedUpdateWithoutNegativeKeywordTermsInput>
+  create: Prisma.XOR<Prisma.WorkspaceCreateWithoutNegativeKeywordTermsInput, Prisma.WorkspaceUncheckedCreateWithoutNegativeKeywordTermsInput>
+  where?: Prisma.WorkspaceWhereInput
+}
+
+export type WorkspaceUpdateToOneWithWhereWithoutNegativeKeywordTermsInput = {
+  where?: Prisma.WorkspaceWhereInput
+  data: Prisma.XOR<Prisma.WorkspaceUpdateWithoutNegativeKeywordTermsInput, Prisma.WorkspaceUncheckedUpdateWithoutNegativeKeywordTermsInput>
+}
+
+export type WorkspaceUpdateWithoutNegativeKeywordTermsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutWorkspaceNestedInput
+  space?: Prisma.SpaceUpdateOneWithoutWorkspaceNestedInput
+  reportUploads?: Prisma.ReportUploadUpdateManyWithoutWorkspaceNestedInput
+  adRecords?: Prisma.AdRecordUpdateManyWithoutWorkspaceNestedInput
+  dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
+  campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
+  keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
+  campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
+  productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
+  analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
+  executionTasks?: Prisma.ExecutionTaskUpdateManyWithoutWorkspaceNestedInput
+  safetyLimits?: Prisma.SafetyLimitsUpdateOneWithoutWorkspaceNestedInput
+  businessAgent?: Prisma.BusinessAgentUpdateOneWithoutWorkspaceNestedInput
+  analysisRules?: Prisma.AnalysisRuleUpdateManyWithoutWorkspaceNestedInput
+  analysisSchedule?: Prisma.AnalysisScheduleUpdateOneWithoutWorkspaceNestedInput
+  coupangCredential?: Prisma.CoupangCredentialUpdateOneWithoutWorkspaceNestedInput
+  coupangApiCredential?: Prisma.CoupangApiCredentialUpdateOneWithoutWorkspaceNestedInput
+  coupangSourceSetting?: Prisma.CoupangSourceSettingUpdateOneWithoutWorkspaceNestedInput
+  collectionSchedule?: Prisma.CollectionScheduleUpdateOneWithoutWorkspaceNestedInput
+  collectionRuns?: Prisma.CollectionRunUpdateManyWithoutWorkspaceNestedInput
+  coupangBackfillJobs?: Prisma.CoupangBackfillJobUpdateManyWithoutWorkspaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUpdateManyWithoutWorkspaceNestedInput
+  inventoryUploads?: Prisma.InventoryUploadUpdateManyWithoutWorkspaceNestedInput
+  inventoryRecords?: Prisma.InventoryRecordUpdateManyWithoutWorkspaceNestedInput
+  inventoryExcludedProducts?: Prisma.InventoryExcludedProductUpdateManyWithoutWorkspaceNestedInput
+  inventoryAnalyses?: Prisma.InventoryAnalysisUpdateManyWithoutWorkspaceNestedInput
+}
+
+export type WorkspaceUncheckedUpdateWithoutNegativeKeywordTermsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reportUploads?: Prisma.ReportUploadUncheckedUpdateManyWithoutWorkspaceNestedInput
+  adRecords?: Prisma.AdRecordUncheckedUpdateManyWithoutWorkspaceNestedInput
+  dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
+  keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
+  productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
+  executionTasks?: Prisma.ExecutionTaskUncheckedUpdateManyWithoutWorkspaceNestedInput
+  safetyLimits?: Prisma.SafetyLimitsUncheckedUpdateOneWithoutWorkspaceNestedInput
+  businessAgent?: Prisma.BusinessAgentUncheckedUpdateOneWithoutWorkspaceNestedInput
+  analysisRules?: Prisma.AnalysisRuleUncheckedUpdateManyWithoutWorkspaceNestedInput
+  analysisSchedule?: Prisma.AnalysisScheduleUncheckedUpdateOneWithoutWorkspaceNestedInput
+  coupangCredential?: Prisma.CoupangCredentialUncheckedUpdateOneWithoutWorkspaceNestedInput
+  coupangApiCredential?: Prisma.CoupangApiCredentialUncheckedUpdateOneWithoutWorkspaceNestedInput
+  coupangSourceSetting?: Prisma.CoupangSourceSettingUncheckedUpdateOneWithoutWorkspaceNestedInput
+  collectionSchedule?: Prisma.CollectionScheduleUncheckedUpdateOneWithoutWorkspaceNestedInput
+  collectionRuns?: Prisma.CollectionRunUncheckedUpdateManyWithoutWorkspaceNestedInput
+  coupangBackfillJobs?: Prisma.CoupangBackfillJobUncheckedUpdateManyWithoutWorkspaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedUpdateManyWithoutWorkspaceNestedInput
+  inventoryUploads?: Prisma.InventoryUploadUncheckedUpdateManyWithoutWorkspaceNestedInput
+  inventoryRecords?: Prisma.InventoryRecordUncheckedUpdateManyWithoutWorkspaceNestedInput
+  inventoryExcludedProducts?: Prisma.InventoryExcludedProductUncheckedUpdateManyWithoutWorkspaceNestedInput
+  inventoryAnalyses?: Prisma.InventoryAnalysisUncheckedUpdateManyWithoutWorkspaceNestedInput
+}
+
+export type WorkspaceCreateWithoutCampaignBreakevensInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutWorkspaceInput
+  space?: Prisma.SpaceCreateNestedOneWithoutWorkspaceInput
+  reportUploads?: Prisma.ReportUploadCreateNestedManyWithoutWorkspaceInput
+  adRecords?: Prisma.AdRecordCreateNestedManyWithoutWorkspaceInput
+  dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
+  campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
+  keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
+  productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
+  analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
+  executionTasks?: Prisma.ExecutionTaskCreateNestedManyWithoutWorkspaceInput
+  safetyLimits?: Prisma.SafetyLimitsCreateNestedOneWithoutWorkspaceInput
+  businessAgent?: Prisma.BusinessAgentCreateNestedOneWithoutWorkspaceInput
+  analysisRules?: Prisma.AnalysisRuleCreateNestedManyWithoutWorkspaceInput
+  analysisSchedule?: Prisma.AnalysisScheduleCreateNestedOneWithoutWorkspaceInput
+  coupangCredential?: Prisma.CoupangCredentialCreateNestedOneWithoutWorkspaceInput
+  coupangApiCredential?: Prisma.CoupangApiCredentialCreateNestedOneWithoutWorkspaceInput
+  coupangSourceSetting?: Prisma.CoupangSourceSettingCreateNestedOneWithoutWorkspaceInput
+  collectionSchedule?: Prisma.CollectionScheduleCreateNestedOneWithoutWorkspaceInput
+  collectionRuns?: Prisma.CollectionRunCreateNestedManyWithoutWorkspaceInput
+  coupangBackfillJobs?: Prisma.CoupangBackfillJobCreateNestedManyWithoutWorkspaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobCreateNestedManyWithoutWorkspaceInput
+  inventoryUploads?: Prisma.InventoryUploadCreateNestedManyWithoutWorkspaceInput
+  inventoryRecords?: Prisma.InventoryRecordCreateNestedManyWithoutWorkspaceInput
+  inventoryExcludedProducts?: Prisma.InventoryExcludedProductCreateNestedManyWithoutWorkspaceInput
+  inventoryAnalyses?: Prisma.InventoryAnalysisCreateNestedManyWithoutWorkspaceInput
+}
+
+export type WorkspaceUncheckedCreateWithoutCampaignBreakevensInput = {
+  id?: string
+  name: string
+  ownerId: string
+  spaceId?: string | null
+  createdAt?: Date | string
+  reportUploads?: Prisma.ReportUploadUncheckedCreateNestedManyWithoutWorkspaceInput
+  adRecords?: Prisma.AdRecordUncheckedCreateNestedManyWithoutWorkspaceInput
+  dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
+  keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
+  productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
+  executionTasks?: Prisma.ExecutionTaskUncheckedCreateNestedManyWithoutWorkspaceInput
+  safetyLimits?: Prisma.SafetyLimitsUncheckedCreateNestedOneWithoutWorkspaceInput
+  businessAgent?: Prisma.BusinessAgentUncheckedCreateNestedOneWithoutWorkspaceInput
+  analysisRules?: Prisma.AnalysisRuleUncheckedCreateNestedManyWithoutWorkspaceInput
+  analysisSchedule?: Prisma.AnalysisScheduleUncheckedCreateNestedOneWithoutWorkspaceInput
+  coupangCredential?: Prisma.CoupangCredentialUncheckedCreateNestedOneWithoutWorkspaceInput
+  coupangApiCredential?: Prisma.CoupangApiCredentialUncheckedCreateNestedOneWithoutWorkspaceInput
+  coupangSourceSetting?: Prisma.CoupangSourceSettingUncheckedCreateNestedOneWithoutWorkspaceInput
+  collectionSchedule?: Prisma.CollectionScheduleUncheckedCreateNestedOneWithoutWorkspaceInput
+  collectionRuns?: Prisma.CollectionRunUncheckedCreateNestedManyWithoutWorkspaceInput
+  coupangBackfillJobs?: Prisma.CoupangBackfillJobUncheckedCreateNestedManyWithoutWorkspaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedCreateNestedManyWithoutWorkspaceInput
+  inventoryUploads?: Prisma.InventoryUploadUncheckedCreateNestedManyWithoutWorkspaceInput
+  inventoryRecords?: Prisma.InventoryRecordUncheckedCreateNestedManyWithoutWorkspaceInput
+  inventoryExcludedProducts?: Prisma.InventoryExcludedProductUncheckedCreateNestedManyWithoutWorkspaceInput
+  inventoryAnalyses?: Prisma.InventoryAnalysisUncheckedCreateNestedManyWithoutWorkspaceInput
+}
+
+export type WorkspaceCreateOrConnectWithoutCampaignBreakevensInput = {
+  where: Prisma.WorkspaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.WorkspaceCreateWithoutCampaignBreakevensInput, Prisma.WorkspaceUncheckedCreateWithoutCampaignBreakevensInput>
+}
+
+export type WorkspaceUpsertWithoutCampaignBreakevensInput = {
+  update: Prisma.XOR<Prisma.WorkspaceUpdateWithoutCampaignBreakevensInput, Prisma.WorkspaceUncheckedUpdateWithoutCampaignBreakevensInput>
+  create: Prisma.XOR<Prisma.WorkspaceCreateWithoutCampaignBreakevensInput, Prisma.WorkspaceUncheckedCreateWithoutCampaignBreakevensInput>
+  where?: Prisma.WorkspaceWhereInput
+}
+
+export type WorkspaceUpdateToOneWithWhereWithoutCampaignBreakevensInput = {
+  where?: Prisma.WorkspaceWhereInput
+  data: Prisma.XOR<Prisma.WorkspaceUpdateWithoutCampaignBreakevensInput, Prisma.WorkspaceUncheckedUpdateWithoutCampaignBreakevensInput>
+}
+
+export type WorkspaceUpdateWithoutCampaignBreakevensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutWorkspaceNestedInput
+  space?: Prisma.SpaceUpdateOneWithoutWorkspaceNestedInput
+  reportUploads?: Prisma.ReportUploadUpdateManyWithoutWorkspaceNestedInput
+  adRecords?: Prisma.AdRecordUpdateManyWithoutWorkspaceNestedInput
+  dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
+  campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
+  keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
+  productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
+  analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
+  executionTasks?: Prisma.ExecutionTaskUpdateManyWithoutWorkspaceNestedInput
+  safetyLimits?: Prisma.SafetyLimitsUpdateOneWithoutWorkspaceNestedInput
+  businessAgent?: Prisma.BusinessAgentUpdateOneWithoutWorkspaceNestedInput
+  analysisRules?: Prisma.AnalysisRuleUpdateManyWithoutWorkspaceNestedInput
+  analysisSchedule?: Prisma.AnalysisScheduleUpdateOneWithoutWorkspaceNestedInput
+  coupangCredential?: Prisma.CoupangCredentialUpdateOneWithoutWorkspaceNestedInput
+  coupangApiCredential?: Prisma.CoupangApiCredentialUpdateOneWithoutWorkspaceNestedInput
+  coupangSourceSetting?: Prisma.CoupangSourceSettingUpdateOneWithoutWorkspaceNestedInput
+  collectionSchedule?: Prisma.CollectionScheduleUpdateOneWithoutWorkspaceNestedInput
+  collectionRuns?: Prisma.CollectionRunUpdateManyWithoutWorkspaceNestedInput
+  coupangBackfillJobs?: Prisma.CoupangBackfillJobUpdateManyWithoutWorkspaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUpdateManyWithoutWorkspaceNestedInput
+  inventoryUploads?: Prisma.InventoryUploadUpdateManyWithoutWorkspaceNestedInput
+  inventoryRecords?: Prisma.InventoryRecordUpdateManyWithoutWorkspaceNestedInput
+  inventoryExcludedProducts?: Prisma.InventoryExcludedProductUpdateManyWithoutWorkspaceNestedInput
+  inventoryAnalyses?: Prisma.InventoryAnalysisUpdateManyWithoutWorkspaceNestedInput
+}
+
+export type WorkspaceUncheckedUpdateWithoutCampaignBreakevensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reportUploads?: Prisma.ReportUploadUncheckedUpdateManyWithoutWorkspaceNestedInput
+  adRecords?: Prisma.AdRecordUncheckedUpdateManyWithoutWorkspaceNestedInput
+  dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
+  keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1598,6 +1976,8 @@ export type WorkspaceCreateWithoutCampaignTargetsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
   executionTasks?: Prisma.ExecutionTaskCreateNestedManyWithoutWorkspaceInput
@@ -1629,6 +2009,8 @@ export type WorkspaceUncheckedCreateWithoutCampaignTargetsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
   executionTasks?: Prisma.ExecutionTaskUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1676,6 +2058,8 @@ export type WorkspaceUpdateWithoutCampaignTargetsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
   executionTasks?: Prisma.ExecutionTaskUpdateManyWithoutWorkspaceNestedInput
@@ -1707,6 +2091,8 @@ export type WorkspaceUncheckedUpdateWithoutCampaignTargetsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
   executionTasks?: Prisma.ExecutionTaskUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1738,6 +2124,8 @@ export type WorkspaceCreateWithoutProductStatusesInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
   executionTasks?: Prisma.ExecutionTaskCreateNestedManyWithoutWorkspaceInput
@@ -1769,6 +2157,8 @@ export type WorkspaceUncheckedCreateWithoutProductStatusesInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
   executionTasks?: Prisma.ExecutionTaskUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1816,6 +2206,8 @@ export type WorkspaceUpdateWithoutProductStatusesInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
   executionTasks?: Prisma.ExecutionTaskUpdateManyWithoutWorkspaceNestedInput
@@ -1847,6 +2239,8 @@ export type WorkspaceUncheckedUpdateWithoutProductStatusesInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
   executionTasks?: Prisma.ExecutionTaskUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -1877,6 +2271,8 @@ export type WorkspaceCreateWithoutDailyMemosInput = {
   adRecords?: Prisma.AdRecordCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -1908,6 +2304,8 @@ export type WorkspaceUncheckedCreateWithoutDailyMemosInput = {
   adRecords?: Prisma.AdRecordUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -1955,6 +2353,8 @@ export type WorkspaceUpdateWithoutDailyMemosInput = {
   adRecords?: Prisma.AdRecordUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -1986,6 +2386,8 @@ export type WorkspaceUncheckedUpdateWithoutDailyMemosInput = {
   adRecords?: Prisma.AdRecordUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -2017,6 +2419,8 @@ export type WorkspaceCreateWithoutSpaceInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -2048,6 +2452,8 @@ export type WorkspaceUncheckedCreateWithoutSpaceInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -2095,6 +2501,8 @@ export type WorkspaceUpdateWithoutSpaceInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -2126,6 +2534,8 @@ export type WorkspaceUncheckedUpdateWithoutSpaceInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -2158,6 +2568,8 @@ export type WorkspaceCreateWithoutCoupangCredentialInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -2189,6 +2601,8 @@ export type WorkspaceUncheckedCreateWithoutCoupangCredentialInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -2236,6 +2650,8 @@ export type WorkspaceUpdateWithoutCoupangCredentialInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -2267,6 +2683,8 @@ export type WorkspaceUncheckedUpdateWithoutCoupangCredentialInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -2298,6 +2716,8 @@ export type WorkspaceCreateWithoutCoupangApiCredentialInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -2329,6 +2749,8 @@ export type WorkspaceUncheckedCreateWithoutCoupangApiCredentialInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -2376,6 +2798,8 @@ export type WorkspaceUpdateWithoutCoupangApiCredentialInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -2407,6 +2831,8 @@ export type WorkspaceUncheckedUpdateWithoutCoupangApiCredentialInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -2438,6 +2864,8 @@ export type WorkspaceCreateWithoutCoupangSourceSettingInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -2469,6 +2897,8 @@ export type WorkspaceUncheckedCreateWithoutCoupangSourceSettingInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -2516,6 +2946,8 @@ export type WorkspaceUpdateWithoutCoupangSourceSettingInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -2547,6 +2979,8 @@ export type WorkspaceUncheckedUpdateWithoutCoupangSourceSettingInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -2578,6 +3012,8 @@ export type WorkspaceCreateWithoutCoupangWriteJobsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -2609,6 +3045,8 @@ export type WorkspaceUncheckedCreateWithoutCoupangWriteJobsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -2656,6 +3094,8 @@ export type WorkspaceUpdateWithoutCoupangWriteJobsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -2687,6 +3127,8 @@ export type WorkspaceUncheckedUpdateWithoutCoupangWriteJobsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -2718,6 +3160,8 @@ export type WorkspaceCreateWithoutCollectionScheduleInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -2749,6 +3193,8 @@ export type WorkspaceUncheckedCreateWithoutCollectionScheduleInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -2796,6 +3242,8 @@ export type WorkspaceUpdateWithoutCollectionScheduleInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -2827,6 +3275,8 @@ export type WorkspaceUncheckedUpdateWithoutCollectionScheduleInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -2858,6 +3308,8 @@ export type WorkspaceCreateWithoutCoupangBackfillJobsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -2889,6 +3341,8 @@ export type WorkspaceUncheckedCreateWithoutCoupangBackfillJobsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -2936,6 +3390,8 @@ export type WorkspaceUpdateWithoutCoupangBackfillJobsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -2967,6 +3423,8 @@ export type WorkspaceUncheckedUpdateWithoutCoupangBackfillJobsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -2998,6 +3456,8 @@ export type WorkspaceCreateWithoutCollectionRunsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -3029,6 +3489,8 @@ export type WorkspaceUncheckedCreateWithoutCollectionRunsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -3076,6 +3538,8 @@ export type WorkspaceUpdateWithoutCollectionRunsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -3107,6 +3571,8 @@ export type WorkspaceUncheckedUpdateWithoutCollectionRunsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -3138,6 +3604,8 @@ export type WorkspaceCreateWithoutAnalysisReportsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   executionTasks?: Prisma.ExecutionTaskCreateNestedManyWithoutWorkspaceInput
@@ -3169,6 +3637,8 @@ export type WorkspaceUncheckedCreateWithoutAnalysisReportsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   executionTasks?: Prisma.ExecutionTaskUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -3216,6 +3686,8 @@ export type WorkspaceUpdateWithoutAnalysisReportsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   executionTasks?: Prisma.ExecutionTaskUpdateManyWithoutWorkspaceNestedInput
@@ -3247,6 +3719,8 @@ export type WorkspaceUncheckedUpdateWithoutAnalysisReportsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   executionTasks?: Prisma.ExecutionTaskUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -3278,6 +3752,8 @@ export type WorkspaceCreateWithoutExecutionTasksInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -3309,6 +3785,8 @@ export type WorkspaceUncheckedCreateWithoutExecutionTasksInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -3356,6 +3834,8 @@ export type WorkspaceUpdateWithoutExecutionTasksInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -3387,6 +3867,8 @@ export type WorkspaceUncheckedUpdateWithoutExecutionTasksInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -3418,6 +3900,8 @@ export type WorkspaceCreateWithoutSafetyLimitsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -3449,6 +3933,8 @@ export type WorkspaceUncheckedCreateWithoutSafetyLimitsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -3496,6 +3982,8 @@ export type WorkspaceUpdateWithoutSafetyLimitsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -3527,6 +4015,8 @@ export type WorkspaceUncheckedUpdateWithoutSafetyLimitsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -3558,6 +4048,8 @@ export type WorkspaceCreateWithoutAnalysisRulesInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -3589,6 +4081,8 @@ export type WorkspaceUncheckedCreateWithoutAnalysisRulesInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -3636,6 +4130,8 @@ export type WorkspaceUpdateWithoutAnalysisRulesInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -3667,6 +4163,8 @@ export type WorkspaceUncheckedUpdateWithoutAnalysisRulesInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -3698,6 +4196,8 @@ export type WorkspaceCreateWithoutAnalysisScheduleInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -3729,6 +4229,8 @@ export type WorkspaceUncheckedCreateWithoutAnalysisScheduleInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -3776,6 +4278,8 @@ export type WorkspaceUpdateWithoutAnalysisScheduleInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -3807,6 +4311,8 @@ export type WorkspaceUncheckedUpdateWithoutAnalysisScheduleInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -3838,6 +4344,8 @@ export type WorkspaceCreateWithoutBusinessAgentInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -3869,6 +4377,8 @@ export type WorkspaceUncheckedCreateWithoutBusinessAgentInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -3916,6 +4426,8 @@ export type WorkspaceUpdateWithoutBusinessAgentInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -3947,6 +4459,8 @@ export type WorkspaceUncheckedUpdateWithoutBusinessAgentInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -3978,6 +4492,8 @@ export type WorkspaceCreateWithoutInventoryUploadsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -4009,6 +4525,8 @@ export type WorkspaceUncheckedCreateWithoutInventoryUploadsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -4056,6 +4574,8 @@ export type WorkspaceUpdateWithoutInventoryUploadsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -4087,6 +4607,8 @@ export type WorkspaceUncheckedUpdateWithoutInventoryUploadsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -4118,6 +4640,8 @@ export type WorkspaceCreateWithoutInventoryRecordsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -4149,6 +4673,8 @@ export type WorkspaceUncheckedCreateWithoutInventoryRecordsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -4196,6 +4722,8 @@ export type WorkspaceUpdateWithoutInventoryRecordsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -4227,6 +4755,8 @@ export type WorkspaceUncheckedUpdateWithoutInventoryRecordsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -4258,6 +4788,8 @@ export type WorkspaceCreateWithoutInventoryExcludedProductsInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -4289,6 +4821,8 @@ export type WorkspaceUncheckedCreateWithoutInventoryExcludedProductsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -4336,6 +4870,8 @@ export type WorkspaceUpdateWithoutInventoryExcludedProductsInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -4367,6 +4903,8 @@ export type WorkspaceUncheckedUpdateWithoutInventoryExcludedProductsInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -4398,6 +4936,8 @@ export type WorkspaceCreateWithoutInventoryAnalysesInput = {
   dailyMemos?: Prisma.DailyMemoCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportCreateNestedManyWithoutWorkspaceInput
@@ -4429,6 +4969,8 @@ export type WorkspaceUncheckedCreateWithoutInventoryAnalysesInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignMetas?: Prisma.CampaignMetaUncheckedCreateNestedManyWithoutWorkspaceInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedCreateNestedManyWithoutWorkspaceInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedCreateNestedManyWithoutWorkspaceInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedCreateNestedManyWithoutWorkspaceInput
   campaignTargets?: Prisma.CampaignTargetUncheckedCreateNestedManyWithoutWorkspaceInput
   productStatuses?: Prisma.ProductStatusUncheckedCreateNestedManyWithoutWorkspaceInput
   analysisReports?: Prisma.AnalysisReportUncheckedCreateNestedManyWithoutWorkspaceInput
@@ -4476,6 +5018,8 @@ export type WorkspaceUpdateWithoutInventoryAnalysesInput = {
   dailyMemos?: Prisma.DailyMemoUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUpdateManyWithoutWorkspaceNestedInput
@@ -4507,6 +5051,8 @@ export type WorkspaceUncheckedUpdateWithoutInventoryAnalysesInput = {
   dailyMemos?: Prisma.DailyMemoUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignMetas?: Prisma.CampaignMetaUncheckedUpdateManyWithoutWorkspaceNestedInput
   keywordStatuses?: Prisma.KeywordStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
+  negativeKeywordTerms?: Prisma.NegativeKeywordTermUncheckedUpdateManyWithoutWorkspaceNestedInput
+  campaignBreakevens?: Prisma.CampaignBreakevenUncheckedUpdateManyWithoutWorkspaceNestedInput
   campaignTargets?: Prisma.CampaignTargetUncheckedUpdateManyWithoutWorkspaceNestedInput
   productStatuses?: Prisma.ProductStatusUncheckedUpdateManyWithoutWorkspaceNestedInput
   analysisReports?: Prisma.AnalysisReportUncheckedUpdateManyWithoutWorkspaceNestedInput
@@ -4538,6 +5084,8 @@ export type WorkspaceCountOutputType = {
   dailyMemos: number
   campaignMetas: number
   keywordStatuses: number
+  negativeKeywordTerms: number
+  campaignBreakevens: number
   campaignTargets: number
   productStatuses: number
   analysisReports: number
@@ -4558,6 +5106,8 @@ export type WorkspaceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   dailyMemos?: boolean | WorkspaceCountOutputTypeCountDailyMemosArgs
   campaignMetas?: boolean | WorkspaceCountOutputTypeCountCampaignMetasArgs
   keywordStatuses?: boolean | WorkspaceCountOutputTypeCountKeywordStatusesArgs
+  negativeKeywordTerms?: boolean | WorkspaceCountOutputTypeCountNegativeKeywordTermsArgs
+  campaignBreakevens?: boolean | WorkspaceCountOutputTypeCountCampaignBreakevensArgs
   campaignTargets?: boolean | WorkspaceCountOutputTypeCountCampaignTargetsArgs
   productStatuses?: boolean | WorkspaceCountOutputTypeCountProductStatusesArgs
   analysisReports?: boolean | WorkspaceCountOutputTypeCountAnalysisReportsArgs
@@ -4615,6 +5165,20 @@ export type WorkspaceCountOutputTypeCountCampaignMetasArgs<ExtArgs extends runti
  */
 export type WorkspaceCountOutputTypeCountKeywordStatusesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.KeywordStatusWhereInput
+}
+
+/**
+ * WorkspaceCountOutputType without action
+ */
+export type WorkspaceCountOutputTypeCountNegativeKeywordTermsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NegativeKeywordTermWhereInput
+}
+
+/**
+ * WorkspaceCountOutputType without action
+ */
+export type WorkspaceCountOutputTypeCountCampaignBreakevensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CampaignBreakevenWhereInput
 }
 
 /**
@@ -4715,6 +5279,8 @@ export type WorkspaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   dailyMemos?: boolean | Prisma.Workspace$dailyMemosArgs<ExtArgs>
   campaignMetas?: boolean | Prisma.Workspace$campaignMetasArgs<ExtArgs>
   keywordStatuses?: boolean | Prisma.Workspace$keywordStatusesArgs<ExtArgs>
+  negativeKeywordTerms?: boolean | Prisma.Workspace$negativeKeywordTermsArgs<ExtArgs>
+  campaignBreakevens?: boolean | Prisma.Workspace$campaignBreakevensArgs<ExtArgs>
   campaignTargets?: boolean | Prisma.Workspace$campaignTargetsArgs<ExtArgs>
   productStatuses?: boolean | Prisma.Workspace$productStatusesArgs<ExtArgs>
   analysisReports?: boolean | Prisma.Workspace$analysisReportsArgs<ExtArgs>
@@ -4774,6 +5340,8 @@ export type WorkspaceInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   dailyMemos?: boolean | Prisma.Workspace$dailyMemosArgs<ExtArgs>
   campaignMetas?: boolean | Prisma.Workspace$campaignMetasArgs<ExtArgs>
   keywordStatuses?: boolean | Prisma.Workspace$keywordStatusesArgs<ExtArgs>
+  negativeKeywordTerms?: boolean | Prisma.Workspace$negativeKeywordTermsArgs<ExtArgs>
+  campaignBreakevens?: boolean | Prisma.Workspace$campaignBreakevensArgs<ExtArgs>
   campaignTargets?: boolean | Prisma.Workspace$campaignTargetsArgs<ExtArgs>
   productStatuses?: boolean | Prisma.Workspace$productStatusesArgs<ExtArgs>
   analysisReports?: boolean | Prisma.Workspace$analysisReportsArgs<ExtArgs>
@@ -4814,6 +5382,8 @@ export type $WorkspacePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     dailyMemos: Prisma.$DailyMemoPayload<ExtArgs>[]
     campaignMetas: Prisma.$CampaignMetaPayload<ExtArgs>[]
     keywordStatuses: Prisma.$KeywordStatusPayload<ExtArgs>[]
+    negativeKeywordTerms: Prisma.$NegativeKeywordTermPayload<ExtArgs>[]
+    campaignBreakevens: Prisma.$CampaignBreakevenPayload<ExtArgs>[]
     campaignTargets: Prisma.$CampaignTargetPayload<ExtArgs>[]
     productStatuses: Prisma.$ProductStatusPayload<ExtArgs>[]
     analysisReports: Prisma.$AnalysisReportPayload<ExtArgs>[]
@@ -5241,6 +5811,8 @@ export interface Prisma__WorkspaceClient<T, Null = never, ExtArgs extends runtim
   dailyMemos<T extends Prisma.Workspace$dailyMemosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$dailyMemosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyMemoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   campaignMetas<T extends Prisma.Workspace$campaignMetasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$campaignMetasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignMetaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   keywordStatuses<T extends Prisma.Workspace$keywordStatusesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$keywordStatusesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KeywordStatusPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  negativeKeywordTerms<T extends Prisma.Workspace$negativeKeywordTermsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$negativeKeywordTermsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NegativeKeywordTermPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  campaignBreakevens<T extends Prisma.Workspace$campaignBreakevensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$campaignBreakevensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignBreakevenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   campaignTargets<T extends Prisma.Workspace$campaignTargetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$campaignTargetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignTargetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   productStatuses<T extends Prisma.Workspace$productStatusesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$productStatusesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductStatusPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   analysisReports<T extends Prisma.Workspace$analysisReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Workspace$analysisReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5826,6 +6398,54 @@ export type Workspace$keywordStatusesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.KeywordStatusScalarFieldEnum | Prisma.KeywordStatusScalarFieldEnum[]
+}
+
+/**
+ * Workspace.negativeKeywordTerms
+ */
+export type Workspace$negativeKeywordTermsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NegativeKeywordTerm
+   */
+  select?: Prisma.NegativeKeywordTermSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NegativeKeywordTerm
+   */
+  omit?: Prisma.NegativeKeywordTermOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NegativeKeywordTermInclude<ExtArgs> | null
+  where?: Prisma.NegativeKeywordTermWhereInput
+  orderBy?: Prisma.NegativeKeywordTermOrderByWithRelationInput | Prisma.NegativeKeywordTermOrderByWithRelationInput[]
+  cursor?: Prisma.NegativeKeywordTermWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NegativeKeywordTermScalarFieldEnum | Prisma.NegativeKeywordTermScalarFieldEnum[]
+}
+
+/**
+ * Workspace.campaignBreakevens
+ */
+export type Workspace$campaignBreakevensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CampaignBreakeven
+   */
+  select?: Prisma.CampaignBreakevenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CampaignBreakeven
+   */
+  omit?: Prisma.CampaignBreakevenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampaignBreakevenInclude<ExtArgs> | null
+  where?: Prisma.CampaignBreakevenWhereInput
+  orderBy?: Prisma.CampaignBreakevenOrderByWithRelationInput | Prisma.CampaignBreakevenOrderByWithRelationInput[]
+  cursor?: Prisma.CampaignBreakevenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CampaignBreakevenScalarFieldEnum | Prisma.CampaignBreakevenScalarFieldEnum[]
 }
 
 /**
