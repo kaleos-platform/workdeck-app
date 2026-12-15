@@ -8,7 +8,7 @@ import {
   type ObsLine,
   type ScanLine,
 } from '../reconcile'
-import { formatReport } from '../reconcile-run'
+import { buildTodoReport } from '../reconcile-run'
 
 const NOW = new Date('2026-11-23T03:00:00.000Z') // 월요일 12:00 KST
 const hAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000)
@@ -371,7 +371,13 @@ describe('diagnose 모드 출력', () => {
         { orderNumber: 'AB-9988', channelLinked: false },
       ],
     })
-    const text = formatReport([{ channel: '스토어(naver)', mode: 'diagnose', report }])
+    const r = buildTodoReport({
+      outcomes: [{ channel: '스토어(naver)', channelId: 'ch1', mode: 'diagnose', report }],
+      now: NOW,
+      slot: 'am',
+      spaceId: 's1',
+    })
+    const text = JSON.stringify(r?.blocks)
     expect(text).not.toContain('2026112312345')
     expect(text).not.toContain('AB-9988')
     expect(text).not.toContain('비밀상품')
