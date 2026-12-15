@@ -26,7 +26,8 @@ import { kstMidnight, parseMatchRule, type MatchRule, type ObserveCursor } from 
 
 const DAY = 86_400_000
 
-type Ch = { channel: string; channelId: string }
+/** adminUrl = 채널 관리자 화면(리포트에서 채널명 링크). 주문 상세 딥링크 형식은 근거가 없어 쓰지 않는다. */
+type Ch = { channel: string; channelId: string; adminUrl?: string | null }
 export type ChannelOutcome =
   | (Ch & { mode: 'diagnose'; report: DiagnoseReport })
   | (Ch & { mode: 'judge'; verdict: Verdict; old: Finding[] })
@@ -37,7 +38,7 @@ type SettingRow = Awaited<ReturnType<typeof loadSettings>>[number]
 const loadSettings = (spaceId: string) =>
   prisma.channelFulfillmentSetting.findMany({
     where: { spaceId, observeEnabled: true },
-    include: { channel: { select: { id: true, name: true } } },
+    include: { channel: { select: { id: true, name: true, adminUrl: true } } },
   })
 
 async function loadChannelInputs(s: SettingRow, now: Date) {
@@ -52,9 +53,8 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
     prisma.channelOrderLine.findMany({
       where: {
         channelId,
+        // 30일 전체 — B·E 판정 범위(paidAt∈W 또는 미종결)는 judge() 가 거르고, 엑셀 짝 찾기는 전체에서 한다.
         paidAt: { gte: new Date(now.getTime() - 30 * DAY) },
-        // 판정은 paidAt∈W 또는 미종결(결제일 무관)만 본다 — 정확한 필터는 judge() 가 한다.
-        OR: [{ paidAt: { gte: window.from } }, { dispatchedAt: null }],
       },
     }),
     prisma.channelProductAlias.findMany({
@@ -131,8 +131,21 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
   return { obs, excel, scanLines, lastScan, recentObserve, window }
 }
 
+/** 채널에 저장한 관리자 URL 우선. 없으면 공식 관리자 첫 화면 — 카페24는 관리자 경로 근거가 없어 링크 없음. */
+const ADMIN_HOME: Record<string, string> = {
+  coupang: 'https://wing.coupang.com',
+  naver: 'https://sell.smartstore.naver.com',
+}
+const SAFE_URL = /^https:\/\/[^\s|<>]+$/
+export const adminUrlFor = (adapter: string, adminUrl: string | null | undefined) =>
+  adminUrl && SAFE_URL.test(adminUrl) ? adminUrl : (ADMIN_HOME[adapter] ?? null)
+
 export async function reconcileChannel(s: SettingRow, now: Date): Promise<ChannelOutcome> {
-  const ch = { channel: `${s.channel.name}(${s.adapter})`, channelId: s.channelId }
+  const ch = {
+    channel: `${s.channel.name}(${s.adapter})`,
+    channelId: s.channelId,
+    adminUrl: adminUrlFor(s.adapter, s.channel.adminUrl),
+  }
   const inp = await loadChannelInputs(s, now)
   if (s.reconcileMode !== 'judge') {
     return { ...ch, mode: 'diagnose', report: diagnose({ obs: inp.obs, excel: inp.excel }) }
@@ -212,19 +225,31 @@ const REASON_KO: Record<string, string> = {
   scan_period_short: '전수 조회 기간 부족',
 }
 
-const ORDERS_PATH = '/d/seller-ops/shipping/orders'
-/** 순서 = 중복 제거 우선순위. 한 주문은 앞 묶음에 한 번만. */
+const ORDERS = { path: '/d/seller-ops/shipping/orders', label: '배송 주문 목록 열기' }
+/** 순서 = 중복 제거 우선순위. 한 주문은 앞 묶음에 한 번만. link = 그 주문을 다루는 워크덱 화면(없으면 채널에서만 확인). */
 const GROUPS = [
-  { id: 'B', title: '배송 등록 안 된 주문', path: '/d/seller-ops/shipping/registration' },
-  { id: 'E', title: '등록했지만 채널에 송장이 안 들어간 주문', path: ORDERS_PATH },
-  { id: 'A', title: '등록 수량·주문이 채널과 다른 주문', path: ORDERS_PATH },
-  { id: 'D', title: '채널에서 취소됐는데 배송 묶음에 남은 주문', path: ORDERS_PATH },
-  { id: 'OLD', title: '오래된 미처리 — 채널에서 직접 확인', path: null },
+  {
+    id: 'B',
+    title: '배송 등록 안 된 주문',
+    link: { path: '/d/seller-ops/shipping/registration', label: '배송 등록하러 가기' },
+  },
+  { id: 'E', title: '등록했지만 채널에 송장이 안 들어간 주문', link: ORDERS },
+  { id: 'A', title: '등록 수량·주문이 채널과 다른 주문', link: ORDERS },
+  { id: 'D', title: '채널에서 취소됐는데 배송 묶음에 남은 주문', link: ORDERS },
+  { id: 'OLD', title: '오래된 미처리 — 채널에서 직접 확인', link: null },
 ] as const
+export const CONTEXT_LINE =
+  '주문 대조 알림 — 판매채널 주문과 워크덱 배송 등록을 비교해 사람이 확인할 주문만 모았습니다. 채널명을 누르면 채널 관리자 화면이 열립니다.'
 const MAX_ITEMS = 20
 const MAX_SECTION = 2800 // Slack section text 3000자 제한
 
-type Item = { fullKey: string; channel: string; f: Finding; overdue?: Date }
+type Item = {
+  fullKey: string
+  channel: string
+  adminUrl?: string | null
+  f: Finding
+  overdue?: Date
+}
 
 const cut = (s: string, n: number) => escapeMrkdwn(s.length > n ? `${s.slice(0, n)}…` : s)
 /** 1일 미만은 시간, 그 이상은 일. */
@@ -235,7 +260,8 @@ export function ago(d: Date, now: Date): string {
 
 function itemLine(group: string, it: Item, now: Date): string {
   const { f } = it
-  const parts = [cut(it.channel, 20), cut(f.ref, 30)]
+  const name = cut(it.channel, 20)
+  const parts = [it.adminUrl ? `<${it.adminUrl}|${name}>` : name, cut(f.ref, 30)]
   if (f.productName) parts.push(cut(f.productName, 30))
   if (group === 'E') parts.push(f.dueAt ? `기한 ${ago(f.dueAt, now)} 지남` : '출고 기한 지남')
   else if (f.code === 'excel_missing_in_obs') parts.push('등록했는데 채널 주문에 없음')
@@ -300,7 +326,13 @@ export function buildTodoReport(input: {
         if (seen.has(k)) continue
         seen.add(k)
         if (reported.has(k)) continue
-        g.items.push({ fullKey: k, channel: o.channel, f, overdue: due.get(k) })
+        g.items.push({
+          fullKey: k,
+          channel: o.channel,
+          adminUrl: o.adminUrl,
+          f,
+          overdue: due.get(k),
+        })
       }
     }
   }
@@ -316,8 +348,8 @@ export function buildTodoReport(input: {
     lines.push(slot === 'am' ? '*주문 처리 — 오늘 할 일*' : '*주문 처리 — 오늘 아직 안 알린 할 일*')
     for (const g of groups) {
       if (!g.items.length) continue
-      const link = g.path
-        ? ` · <${buildAppUrl(`${g.path}?spaceId=${encodeURIComponent(spaceId)}`)}|워크덱에서 열기>`
+      const link = g.link
+        ? ` · <${buildAppUrl(`${g.link.path}?spaceId=${encodeURIComponent(spaceId)}`)}|${g.link.label}>`
         : ''
       lines.push('', `*${g.title}* ${g.items.length}건${link}`)
       for (const it of g.items.slice(0, MAX_ITEMS)) {
@@ -359,7 +391,10 @@ export function buildTodoReport(input: {
     .join(' · ')
   return {
     text: total ? `주문 처리 할 일 — ${summary}` : lines[0],
-    blocks: pack(lines).map((t) => ({ type: 'section', text: { type: 'mrkdwn', text: t } })),
+    blocks: pack([CONTEXT_LINE, '', ...lines]).map((t) => ({
+      type: 'section',
+      text: { type: 'mrkdwn', text: t },
+    })),
     shownKeys,
   }
 }
