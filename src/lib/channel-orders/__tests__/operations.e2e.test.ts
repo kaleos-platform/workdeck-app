@@ -102,7 +102,7 @@ const healthyRun = async (t0: Date, scanLines: ReturnType<typeof scanLine>[] = [
 const judgeSettingRow = () =>
   prisma.channelFulfillmentSetting.findUniqueOrThrow({
     where: { channelId: CH },
-    include: { channel: { select: { id: true, name: true } } },
+    include: { channel: { select: { id: true, name: true, adminUrl: true } } },
   })
 
 const c24Order = (
