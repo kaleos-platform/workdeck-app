@@ -386,3 +386,88 @@ describe('runChannelOrders — 쿠팡', () => {
     })
   })
 })
+
+describe('runChannelOrders — REFRESH(쿠팡 미종결 재조회)', () => {
+  const refreshGet: CoupangGet = async (path) => {
+    if (path.includes('/9/'))
+      throw Object.assign(new Error('쿠팡 API 호출 실패 [400]'), {
+        status: 400,
+        body: '해당 주문이 취소 또는 반품 되었습니다.',
+      })
+    if (path.includes('/7/')) return { data: [] }
+    return { data: [sheet(1)] }
+  }
+  const refresh = (f: ChannelOrdersFinish) =>
+    f as Extract<ChannelOrdersFinish, { cancelledOrderIds: string[] }>
+
+  it('주문 재조회 → 적재 + 취소 신고, 커서용 값(through 등) 없이 마감. 네이버 채널은 시작하지 않는다', async () => {
+    const { deps, fake } = makeDeps(
+      {
+        coupangGet: () => refreshGet,
+        getPlan: async () => ({
+          items: [
+            { channelId: 'nv', adapter: 'naver', storeKey: 's1' },
+            { channelId: 'cp', adapter: 'coupang', storeKey: null },
+          ],
+        }),
+      },
+      { windows: undefined, orders: ['1', '9'], secret: undefined }
+    )
+    const total = await runChannelOrders('REFRESH', 'coupang', deps)
+    expect(fake.starts).toEqual([{ channelId: 'cp', kind: 'REFRESH' }])
+    expect(fake.ingests).toHaveLength(1)
+    expect(fake.finishes).toEqual([
+      { operationId: 'op-REFRESH', success: true, cancelledOrderIds: ['9'], failedOrders: 0 },
+    ])
+    expect(total.ok).toBe(1)
+  })
+
+  it('대상 0건도 성공, 건너뛴 주문이 있으면 api_error 로 실패 마감(취소 신고는 그대로)', async () => {
+    const zero = makeDeps({ coupangGet: () => refreshGet }, { orders: [] }, 'coupang')
+    await runChannelOrders('REFRESH', undefined, zero.deps)
+    expect(refresh(zero.fake.finishes[0])).toMatchObject({ success: true, failedOrders: 0 })
+
+    const bad = makeDeps({ coupangGet: () => refreshGet }, { orders: ['7', '9'] }, 'coupang')
+    const total = await runChannelOrders('REFRESH', undefined, bad.deps)
+    expect(bad.fake.finishes[0]).toEqual({
+      operationId: 'op-REFRESH',
+      success: false,
+      cancelledOrderIds: ['9'],
+      failedOrders: 1,
+      errorCode: 'api_error',
+    })
+    expect(total.failed).toBe(1)
+  })
+
+  it('start 응답에 orders 가 없으면 structure_invalid', async () => {
+    const { deps, fake } = makeDeps({ coupangGet: () => refreshGet }, {}, 'coupang')
+    await runChannelOrders('REFRESH', undefined, deps)
+    expect(refresh(fake.finishes[0])).toMatchObject({
+      success: false,
+      errorCode: 'structure_invalid',
+    })
+  })
+
+  it('전체 예산(14분)은 채널 사이에 공유 — 다 쓰면 다음 채널은 시작하지 않는다', async () => {
+    let t = 0
+    const { deps, fake } = makeDeps(
+      {
+        now: () => t,
+        coupangGet: () => async () => {
+          t += 15 * 60_000 // 첫 호출이 예산을 다 쓴다
+          return { data: [sheet(1)] }
+        },
+        getPlan: async () => ({
+          items: [
+            { channelId: 'c1', adapter: 'coupang', storeKey: null },
+            { channelId: 'c2', adapter: 'coupang', storeKey: null },
+          ],
+        }),
+      },
+      { orders: ['1', '2'] }
+    )
+    await runChannelOrders('REFRESH', undefined, deps)
+    expect(fake.starts.map((s) => s.channelId)).toEqual(['c1'])
+    expect(refresh(fake.finishes[0])).toMatchObject({ success: false, errorCode: 'timeout' })
+  })
+})

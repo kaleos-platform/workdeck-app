@@ -12,6 +12,11 @@ import {
   ChannelOrderError,
   LEASE_MS,
   OBSERVE_MAX_WINDOWS,
+  REFRESH_CANCEL_MARK,
+  REFRESH_DAYS,
+  REFRESH_MAX_ORDERS,
+  REFRESH_MIN_AGE_DAYS,
+  REFRESH_RECENT_DAYS,
   SCAN_DAYS,
   kstMidnight,
   toErrorCode,
@@ -59,7 +64,7 @@ export function scanWindows(now: Date): Window[] {
 export async function cleanupStaleOperations(now: Date): Promise<number> {
   const r = await prisma.pipelineOperation.updateMany({
     where: {
-      kind: { in: ['OBSERVE', 'FULL_SCAN'] },
+      kind: { in: ['OBSERVE', 'FULL_SCAN', 'REFRESH'] },
       status: 'STARTED',
       startedAt: { lt: new Date(now.getTime() - LEASE_MS) },
     },
@@ -84,8 +89,8 @@ export type StartedObserve = {
   windows: Window[]
 }
 
-/** observeEnabled 채널의 lease 를 조건부로 잡고 OBSERVE operation 을 만든다. 이미 실행 중이면 busy. */
-export async function startObserve(channelId: string, now: Date): Promise<StartedObserve> {
+/** observeEnabled 채널의 observeLease 를 조건부로 잡는다(OBSERVE·REFRESH 공용). 이미 실행 중이면 busy. */
+async function takeLease(channelId: string, now: Date) {
   await cleanupStaleOperations(now)
   const setting = await prisma.channelFulfillmentSetting.findUnique({ where: { channelId } })
   if (!setting || !setting.observeEnabled) {
@@ -100,6 +105,12 @@ export async function startObserve(channelId: string, now: Date): Promise<Starte
       AND "adapter" = ${setting.adapter} AND "storeKey" IS NOT DISTINCT FROM ${setting.storeKey}
       AND ("observeLease" IS NULL OR ("observeLease"->>'until')::bigint <= ${now.getTime()})`
   if (got !== 1) throw new ChannelOrderError('busy', '이미 실행 중입니다')
+  return { setting, operationId }
+}
+
+/** lease 를 잡고 OBSERVE operation 을 만든다. */
+export async function startObserve(channelId: string, now: Date): Promise<StartedObserve> {
+  const { setting, operationId } = await takeLease(channelId, now)
   const cursor = asCursor(setting.observeCursor)
   const windows = planWindows(setting.adapter as Adapter, cursor, now, OBSERVE_MAX_WINDOWS)
   try {
@@ -369,4 +380,151 @@ export async function purgeOldScanLines(now: Date): Promise<number> {
     where: { operation: { startedAt: { lt: new Date(now.getTime() - 14 * 86_400_000) } } },
   })
   return r.count
+}
+
+// ─── 미종결 재조회(REFRESH) ──────────────────────────────────────────────────
+
+/** 미종결 = 발송일·송장 없음 + 취소 아님(normalize.isCancelled 와 같은 규칙). claimStatus null 은 따로 포함(NOT ILIKE 가 null 이면 빠지는 함정). */
+const unresolvedWhere = {
+  dispatchedAt: null,
+  trackingNumber: null,
+  NOT: { channelStatus: { contains: 'CANCEL', mode: 'insensitive' } },
+  OR: [
+    { claimStatus: null },
+    { NOT: { claimStatus: { contains: 'CANCEL', mode: 'insensitive' } } },
+  ],
+} satisfies Prisma.ChannelOrderLineWhereInput
+
+export type StartedRefresh = {
+  operationId: string
+  spaceId: string
+  adapter: Adapter
+  storeKey: string | null
+  /** 다시 읽을 주문번호(최대 REFRESH_MAX_ORDERS) — 관측이 가장 오래 못 본 것부터 */
+  orders: string[]
+  /** 대상 주문 결제일의 KST 일자 창(카페24 목록 재조회용) */
+  windows: Window[]
+}
+
+/**
+ * 결제 후 3~90일 미종결 관측 줄의 주문을 골라 REFRESH operation 을 만든다(observeLease 공유 — 증분과 동시 쓰기 금지).
+ * 커서·전수 조회는 건드리지 않는다. 대상 목록은 counts.orders 에 남겨 finish 의 취소 신고를 검증한다.
+ */
+export async function startRefresh(channelId: string, now: Date): Promise<StartedRefresh> {
+  const { setting, operationId } = await takeLease(channelId, now)
+  try {
+    const lines = await prisma.channelOrderLine.findMany({
+      where: {
+        channelId,
+        paidAt: {
+          gte: new Date(now.getTime() - REFRESH_DAYS * DAY),
+          lt: new Date(now.getTime() - REFRESH_MIN_AGE_DAYS * DAY),
+        },
+        ...unresolvedWhere,
+      },
+      select: { externalOrderId: true, paidAt: true },
+      // 재조회·관측이 본 줄은 lastSeenAt 이 갱신돼 뒤로 밀린다 — 상한을 넘어도 굶지 않게.
+      orderBy: { lastSeenAt: 'asc' },
+    })
+    const paid = new Map<string, Date>()
+    for (const l of lines) if (!paid.has(l.externalOrderId)) paid.set(l.externalOrderId, l.paidAt)
+    // 결제 30일 이내 먼저(조치 가능성이 큼), 그 뒤 30~90일. 각 구간 안은 lastSeenAt 오래된 순 유지(stable sort).
+    const recentFrom = now.getTime() - REFRESH_RECENT_DAYS * DAY
+    const orders = [...paid.keys()]
+      .sort(
+        (a, b) =>
+          Number((paid.get(a) as Date).getTime() < recentFrom) -
+          Number((paid.get(b) as Date).getTime() < recentFrom)
+      )
+      .slice(0, REFRESH_MAX_ORDERS)
+    const days = [...new Set(orders.map((o) => kstMidnight(paid.get(o) as Date)))].sort(
+      (a, b) => a - b
+    )
+    const windows = days.map((t) => ({ from: new Date(t), to: new Date(t + DAY - 1) }))
+    await prisma.pipelineOperation.create({
+      data: {
+        id: operationId,
+        spaceId: setting.spaceId,
+        channelId,
+        kind: 'REFRESH',
+        startedAt: now,
+        counts: { orders, totalOrders: paid.size },
+      },
+    })
+    return {
+      operationId,
+      spaceId: setting.spaceId,
+      adapter: setting.adapter as Adapter,
+      storeKey: setting.storeKey,
+      orders,
+      windows,
+    }
+  } catch (err) {
+    await releaseLease(channelId, operationId)
+    throw err
+  }
+}
+
+export type FinishRefreshInput = {
+  operationId: string
+  success: boolean
+  /** 쿠팡 단건 재조회가 400 「취소 또는 반품」으로 거부한 주문번호 — 계획 목록에 있는 것만 반영 */
+  cancelledOrderIds?: string[]
+  /** 건너뛴(구조 이상·404 등) 주문 수 */
+  failedOrders?: number
+  errorCode?: string
+}
+
+/**
+ * REFRESH 마감 — 커서는 읽지도 쓰지도 않는다. 취소 신고는 success 여부와 무관하게(주문 단위 증거) 그 주문의
+ * 미종결 줄에만 REFRESH_CANCEL_MARK 를 단다(rawHash '' — 다음 실데이터 적재가 반드시 덮는다).
+ */
+export async function finishRefresh(
+  input: FinishRefreshInput,
+  now: Date
+): Promise<{ accepted: boolean; status: 'SUCCEEDED' | 'FAILED'; cancelled?: number }> {
+  return prisma.$transaction(
+    async (tx) => {
+      const found = await tx.pipelineOperation.findUnique({ where: { id: input.operationId } })
+      if (!found || found.kind !== 'REFRESH' || !found.channelId) {
+        throw new ChannelOrderError('not_found', 'operation 을 찾을 수 없습니다')
+      }
+      const channelId = found.channelId
+      const { owned } = await lockLease(tx, channelId, found.id, now)
+      const op = await tx.pipelineOperation.findUniqueOrThrow({ where: { id: found.id } })
+      if (op.status !== 'STARTED') return { accepted: false, status: 'FAILED' as const }
+      const planned = new Set(((op.counts as { orders?: string[] }).orders ?? []).map(String))
+      const ids = [...new Set(input.cancelledOrderIds ?? [])].filter((id) => planned.has(id))
+      const status = owned && input.success ? ('SUCCEEDED' as const) : ('FAILED' as const)
+      const closed = await tx.pipelineOperation.updateMany({
+        where: { id: op.id, status: 'STARTED' },
+        data: {
+          status,
+          error:
+            status === 'SUCCEEDED' ? null : owned ? toErrorCode(input.errorCode) : 'lease_lost',
+          counts: {
+            ...(op.counts as object),
+            cancelledOrderIds: owned ? ids : [],
+            failedOrders: input.failedOrders ?? 0,
+            ingestCalls: op.ingestCalls,
+            ingestRows: op.ingestRows,
+          },
+          finishedAt: now,
+        },
+      })
+      if (closed.count !== 1 || !owned) return { accepted: false, status: 'FAILED' as const }
+      const marked = ids.length
+        ? await tx.channelOrderLine.updateMany({
+            where: { channelId, externalOrderId: { in: ids }, ...unresolvedWhere },
+            data: { claimStatus: REFRESH_CANCEL_MARK, rawHash: '' },
+          })
+        : { count: 0 }
+      await tx.channelFulfillmentSetting.update({
+        where: { channelId },
+        data: { observeLease: Prisma.DbNull },
+      })
+      return { accepted: true, status, cancelled: marked.count }
+    },
+    { timeout: 20_000 }
+  )
 }
