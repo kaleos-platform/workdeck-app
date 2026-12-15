@@ -27,11 +27,13 @@ import {
   type ScanLine,
   type TimeWindow,
 } from './common.js'
-import { observeCoupang, scanCoupang, type CoupangGet } from './coupang.js'
+import { observeCoupang, refreshCoupang, scanCoupang, type CoupangGet } from './coupang.js'
 import { createNaverHttp, observeNaver, scanNaver, type NaverHttp } from './naver.js'
 
 const MAX_INGEST_LINES = 300
 export const DEADLINE_MS = 12 * 60_000
+/** REFRESH 실행 전체(모든 채널·요청 공유) 예산 — 08:10 시작이면 08:24 전에 끝나 08:30 일일 수집과 겹치지 않는다. */
+export const REFRESH_BUDGET_MS = 14 * 60_000
 
 export type ChannelOrdersDeps = {
   /** space 워커 토큰 목록(N배송과 같은 NAVER_NBAESONG_WORKER_TOKENS). 비면 [undefined]. */
@@ -119,7 +121,8 @@ async function runOne(
   d: ChannelOrdersDeps,
   key: string | undefined,
   item: ChannelOrdersPlanItem,
-  kind: 'OBSERVE' | 'FULL_SCAN'
+  kind: 'OBSERVE' | 'FULL_SCAN' | 'REFRESH',
+  stopAt = Infinity
 ): Promise<Outcome> {
   const tag = `[channel-orders] channel=${item.channelId} ${item.adapter} ${kind}`
   let start
@@ -134,8 +137,9 @@ async function runOne(
     return 'failed'
   }
 
-  const deadline = d.now() + d.deadlineMs
+  const deadline = Math.min(d.now() + d.deadlineMs, stopAt)
   let windows: TimeWindow[] = []
+  let refreshed: { cancelled: string[]; failed: number } | undefined
   const count = { requested: 0, ingested: 0, rows: 0 }
   const check = () => {
     if (d.now() >= deadline) throw new DeadlineError()
@@ -176,7 +180,10 @@ async function runOne(
     } else {
       const get = d.coupangGet(await coupangConfig(d, start.vendorId))
       const vendorId = start.vendorId as string
-      if (kind === 'OBSERVE')
+      if (kind === 'REFRESH') {
+        if (!Array.isArray(start.orders)) throw new StructureError('재조회 대상 목록이 없습니다')
+        refreshed = await refreshCoupang(get, vendorId, start.orders, hooks as Hooks<OrderLine>)
+      } else if (kind === 'OBSERVE')
         await observeCoupang(get, vendorId, windows, hooks as Hooks<OrderLine>)
       else await scanCoupang(get, vendorId, windows, hooks as Hooks<ScanLine>)
     }
@@ -191,8 +198,13 @@ async function runOne(
       : e
   }
 
-  const errorCode = error ? errorCodeOf(error) : undefined
-  const success = !error && windows.length > 0
+  // REFRESH: 대상 0건도 성공. 건너뛴 주문이 있으면 실패로 마감(api_error)하되 적재·취소 신고는 반영된다.
+  const errorCode = error
+    ? errorCodeOf(error)
+    : refreshed && refreshed.failed > 0
+      ? 'api_error'
+      : undefined
+  const success = kind === 'REFRESH' ? !errorCode && !!refreshed : !error && windows.length > 0
   // CoupangApiError 의 message 는 본문을 담지 않지만 방어적으로 status/reason 만 남긴다.
   if (error)
     d.log(
@@ -206,26 +218,34 @@ async function runOne(
   let result: { accepted: boolean; status: string }
   try {
     result = await d.finish(
-      kind === 'OBSERVE'
+      kind === 'REFRESH'
         ? {
             operationId: start.operationId,
             success,
-            ...(success ? { through: windows[windows.length - 1].to } : {}),
-            pagesRequested: count.requested,
-            pagesIngested: count.ingested,
-            rows: count.rows,
+            cancelledOrderIds: refreshed?.cancelled ?? [],
+            failedOrders: refreshed?.failed ?? 0,
             ...(errorCode ? { errorCode } : {}),
           }
-        : {
-            operationId: start.operationId,
-            success,
-            periodFrom: windows[0]?.from ?? nowIso,
-            periodTo: windows.length ? windows[windows.length - 1].to : nowIso,
-            pagesRequested: count.requested,
-            pagesReceived: count.ingested,
-            structureOk: !(error instanceof StructureError),
-            ...(errorCode ? { errorCode } : {}),
-          },
+        : kind === 'OBSERVE'
+          ? {
+              operationId: start.operationId,
+              success,
+              ...(success ? { through: windows[windows.length - 1].to } : {}),
+              pagesRequested: count.requested,
+              pagesIngested: count.ingested,
+              rows: count.rows,
+              ...(errorCode ? { errorCode } : {}),
+            }
+          : {
+              operationId: start.operationId,
+              success,
+              periodFrom: windows[0]?.from ?? nowIso,
+              periodTo: windows.length ? windows[windows.length - 1].to : nowIso,
+              pagesRequested: count.requested,
+              pagesReceived: count.ingested,
+              structureOk: !(error instanceof StructureError),
+              ...(errorCode ? { errorCode } : {}),
+            },
       key
     )
   } catch (e) {
@@ -235,22 +255,26 @@ async function runOne(
   const ok = success && result.accepted && result.status === 'SUCCEEDED'
   if (!error)
     d.log(
-      `${tag} ${ok ? '완료' : '종료'} status=${result.status} accepted=${result.accepted} pages=${count.ingested} rows=${count.rows}`
+      `${tag} ${ok ? '완료' : '종료'} status=${result.status} accepted=${result.accepted} pages=${count.ingested} rows=${count.rows}${
+        refreshed ? ` cancelled=${refreshed.cancelled.length} failedOrders=${refreshed.failed}` : ''
+      }`
     )
   return ok ? 'ok' : 'failed'
 }
 
 /**
- * mode OBSERVE = 증분 관측만, DAILY = 증분 관측 뒤 전수 조회(대사 직전).
+ * mode OBSERVE = 증분 관측만, DAILY = 증분 관측 뒤 전수 조회(대사 직전),
+ * REFRESH = 쿠팡 미종결 재조회만(네이버는 변경 시각 기준 증분이라 대상 아님) — 전체 REFRESH_BUDGET_MS 안에서.
  * adapter 를 주면 그 어댑터 채널만 — 네이버·쿠팡을 따로 돌릴 때 쓴다.
  */
 export async function runChannelOrders(
-  mode: 'OBSERVE' | 'DAILY',
+  mode: 'OBSERVE' | 'DAILY' | 'REFRESH',
   adapter?: 'naver' | 'coupang',
   overrides?: Partial<ChannelOrdersDeps>
 ): Promise<Record<Outcome | 'planFailed', number>> {
   const d = { ...defaultDeps, ...overrides }
   const total = { ok: 0, failed: 0, skipped: 0, planFailed: 0 }
+  const stopAt = mode === 'REFRESH' ? d.now() + REFRESH_BUDGET_MS : Infinity
   for (const key of d.keys()) {
     let items: ChannelOrdersPlanItem[]
     try {
@@ -263,10 +287,13 @@ export async function runChannelOrders(
     for (const item of items) {
       if (item.adapter !== 'naver' && item.adapter !== 'coupang') continue
       if (adapter && item.adapter !== adapter) continue
+      if (mode === 'REFRESH' && (item.adapter !== 'coupang' || d.now() >= stopAt)) continue
       for (const kind of mode === 'DAILY'
         ? (['OBSERVE', 'FULL_SCAN'] as const)
-        : (['OBSERVE'] as const)) {
-        total[await runOne(d, key, item, kind)]++
+        : mode === 'REFRESH'
+          ? (['REFRESH'] as const)
+          : (['OBSERVE'] as const)) {
+        total[await runOne(d, key, item, kind, stopAt)]++
       }
     }
   }

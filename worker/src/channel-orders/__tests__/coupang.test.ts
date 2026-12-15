@@ -5,6 +5,7 @@ import {
   observeCoupang,
   parseCancelPage,
   parseSheet,
+  refreshCoupang,
   scanCoupang,
   type CoupangGet,
 } from '../coupang.js'
@@ -230,5 +231,78 @@ describe('observeCoupang / scanCoupang', () => {
       channelStatus: 'ACCEPT',
       paidAt: '2026-11-24T00:01:00.000Z',
     })
+  })
+})
+
+describe('refreshCoupang(미종결 재조회)', () => {
+  const err = (status: number, body = '') =>
+    Object.assign(new Error(`쿠팡 API 호출 실패 [${status}]`), { status, body })
+  const byOrder =
+    (m: Record<string, () => unknown>): CoupangGet =>
+    async (path) => {
+      const id = /\/(\d+)\/ordersheets$/.exec(path)?.[1] as string
+      return m[id]()
+    }
+
+  it('주문마다 단건 조회 → 일반 행 적재(개인정보 없음), 400 취소·반품은 취소 목록으로, 고장 주문은 건너뛰고 센다', async () => {
+    const paths: string[] = []
+    const get: CoupangGet = async (path, q) => {
+      paths.push(path)
+      return byOrder({
+        '1': () => ({ data: [sheet(1, [{}], { orderId: 1, status: 'DELIVERING' })] }),
+        '2': () => {
+          throw err(400, '{"code":400,"message":"해당 주문이 취소 또는 반품 되었습니다."}')
+        },
+        '3': () => ({ data: [] }), // 결과 없음 — 건너뜀
+        '4': () => {
+          throw err(404)
+        },
+        '5': () => {
+          throw err(400, '{"message":"잘못된 요청"}')
+        },
+        '6': () => ({ data: [sheet(6, [{}], { orderId: 6 })] }),
+      })(path, q)
+    }
+    const { h, pages } = hooks<OrderLine>()
+    const r = await refreshCoupang(get, 'A001', ['1', '2', '3', '4', '5', '6'], h)
+    expect(r).toEqual({ cancelled: ['2'], failed: 3 })
+    expect(paths).toEqual(
+      ['1', '2', '3', '4', '5', '6'].map(
+        (id) => `/v2/providers/openapi/apis/api/v4/vendors/A001/${id}/ordersheets`
+      )
+    )
+    expect(pages).toHaveLength(1)
+    expect(pages[0].map((l) => [l.externalOrderId, l.channelStatus])).toEqual([
+      ['1', 'DELIVERING'],
+      ['6', 'ACCEPT'],
+    ])
+    expect(JSON.stringify(pages)).not.toMatch(/수령인|주문자|P123456789/)
+  })
+
+  it('인증·429·5xx 는 전체 중단', async () => {
+    for (const status of [401, 403, 429, 500]) {
+      const get = byOrder({
+        '1': () => {
+          throw err(status)
+        },
+      })
+      await expect(refreshCoupang(get, 'A001', ['1', '2'], hooks<OrderLine>().h)).rejects.toThrow(
+        `[${status}]`
+      )
+    }
+  })
+
+  it('50주문마다 1페이지로 적재, 대상 0건이면 호출·적재 없음', async () => {
+    const ids = Array.from({ length: 51 }, (_, i) => String(i + 1))
+    const get: CoupangGet = async (path) => {
+      const id = Number(/\/(\d+)\/ordersheets$/.exec(path)?.[1])
+      return { data: [sheet(id, [{}], { orderId: id })] }
+    }
+    const { h, pages } = hooks<OrderLine>()
+    await refreshCoupang(get, 'A001', ids, h)
+    expect(pages.map((p) => p.length)).toEqual([50, 1])
+    const empty = hooks<OrderLine>()
+    expect(await refreshCoupang(get, 'A001', [], empty.h)).toEqual({ cancelled: [], failed: 0 })
+    expect(empty.pages).toEqual([])
   })
 })
