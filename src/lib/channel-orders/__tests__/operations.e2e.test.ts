@@ -7,19 +7,21 @@ import { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { cafe24Get } from '@/lib/cafe24/client'
 import { resolveAnyDeckContext } from '@/lib/api-helpers'
-import { runCafe24Daily, runCafe24Observe } from '../adapters/cafe24'
+import { runCafe24Daily, runCafe24Observe, runCafe24Refresh } from '../adapters/cafe24'
 import { ingestLines, ingestScanLines } from '../ingest'
 import {
   cleanupStaleOperations,
   finishFullScan,
   finishObserve,
+  finishRefresh,
   planWindows,
   scanWindows,
   startFullScan,
   startObserve,
+  startRefresh,
 } from '../operations'
 import { reconcileChannel } from '../reconcile-run'
-import { ChannelOrderError, type ObserveCursor } from '../types'
+import { ChannelOrderError, REFRESH_CANCEL_MARK, type ObserveCursor } from '../types'
 import { PUT as putObserveSetting } from '../../../../app/api/channels/[channelId]/order-observe/route'
 
 jest.mock('@/lib/cafe24/client', () => ({
@@ -852,6 +854,114 @@ d('채널 주문 관측 lease·커서(dev DB)', () => {
       await expect(ingestLines(started.operationId, [line('Z1')])).rejects.toBeInstanceOf(
         ChannelOrderError
       )
+    })
+  })
+
+  describe('미종결 재조회(REFRESH)', () => {
+    const now = new Date()
+    const ago = (days: number) => new Date(now.getTime() - days * DAY)
+    /** 관측 행 직접 생성(lease 없이) — key 는 order_item_code, 주문번호는 OID-<key>. */
+    const seed = (key: string, over: Record<string, unknown> = {}) =>
+      prisma.channelOrderLine.create({
+        data: {
+          spaceId: SP,
+          channelId: CH,
+          externalLineKey: key,
+          externalOrderId: `OID-${key}`,
+          paidAt: ago(10),
+          productName: '상품',
+          quantity: 1,
+          channelStatus: 'N20',
+          deliveryKind: 'NORMAL',
+          rawHash: 'seed',
+          lastSeenAt: ago(1),
+          ...over,
+        },
+      })
+    const rowOf = (key: string) =>
+      prisma.channelOrderLine.findUniqueOrThrow({
+        where: { channelId_externalLineKey: { channelId: CH, externalLineKey: key } },
+      })
+
+    it('대상: 결제 3~30일·미발송·송장 없음·미취소(claimStatus null 포함), 관측이 오래 못 본 것부터', async () => {
+      await seed('R1', { lastSeenAt: ago(2) })
+      await seed('R2', { lastSeenAt: ago(5), claimStatus: 'HOLD' })
+      await seed('R3', { paidAt: ago(2) }) // 최근 — 증분이 읽음
+      await seed('R4', { paidAt: ago(31) }) // 30일 초과
+      await seed('R5', { dispatchedAt: ago(9) })
+      await seed('R6', { trackingNumber: 'T1' })
+      await seed('R7', { claimStatus: 'CANCEL' })
+      await seed('R8', { channelStatus: 'CANCEL_DONE' })
+      const r = await startRefresh(CH, now)
+      expect(r.orders).toEqual(['OID-R2', 'OID-R1'])
+      expect(r.windows).toHaveLength(1) // 둘 다 결제일 같은 KST 일자
+      // 증분과 같은 lease — 진행 중엔 증분이 busy
+      await expect(startObserve(CH, now)).rejects.toMatchObject({ code: 'busy' })
+    })
+
+    it('finish: 계획된 주문의 미종결 줄만 취소 표식, 커서 불변, lease 해제, 두 번째 finish 거부', async () => {
+      const cursor = { at: ago(0.01).toISOString(), catchingUp: false }
+      await prisma.channelFulfillmentSetting.update({
+        where: { channelId: CH },
+        data: { observeCursor: cursor },
+      })
+      await seed('C1')
+      await seed('C2')
+      const r = await startRefresh(CH, now)
+      // 같은 주문의 이미 발송된 줄(대상 선정 뒤 생겼다고 가정) — 표식 대상 아님
+      await seed('C1b', { externalOrderId: 'OID-C1', trackingNumber: 'T9', dispatchedAt: ago(1) })
+      const fin = await finishRefresh(
+        {
+          operationId: r.operationId,
+          success: false,
+          cancelledOrderIds: ['OID-C1', 'OID-NOT-PLANNED'],
+          failedOrders: 1,
+          errorCode: 'api_error',
+        },
+        now
+      )
+      expect(fin).toMatchObject({ accepted: true, status: 'FAILED', cancelled: 1 })
+      expect(await rowOf('C1')).toMatchObject({ claimStatus: REFRESH_CANCEL_MARK, rawHash: '' })
+      expect(await rowOf('C1b')).toMatchObject({ claimStatus: null })
+      expect(await rowOf('C2')).toMatchObject({ claimStatus: null, rawHash: 'seed' })
+      const op = await prisma.pipelineOperation.findUniqueOrThrow({ where: { id: r.operationId } })
+      expect(op).toMatchObject({ kind: 'REFRESH', status: 'FAILED', error: 'api_error' })
+      expect(op.counts).toMatchObject({ cancelledOrderIds: ['OID-C1'], failedOrders: 1 })
+      expect(await cursorOf()).toEqual(cursor)
+      expect(
+        (await prisma.channelFulfillmentSetting.findUniqueOrThrow({ where: { channelId: CH } }))
+          .observeLease
+      ).toBeNull()
+      expect(
+        (await finishRefresh({ operationId: r.operationId, success: true }, now)).accepted
+      ).toBe(false)
+      // 표식 줄은 다음 재조회 대상이 아니다
+      expect((await startRefresh(CH, now)).orders).toEqual(['OID-C2'])
+    })
+
+    it('카페24: 대상 결제일 창만 목록 재조회 → 발송된 주문이 갱신된다', async () => {
+      await seed('K1')
+      serveCafe24([
+        c24Order('K1', ago(10), 'N40', { tracking_no: '777', shipped_date: ago(1).toISOString() }),
+        c24Order('K9', ago(20), 'N20'), // 대상 일자 밖 — 읽지 않음
+      ])
+      const res = await runCafe24Refresh(CH, Date.now() + 60_000, now)
+      expect(res).toMatchObject({ status: 'SUCCEEDED', orders: 1, windows: 1, rows: 1 })
+      expect(mockGet).toHaveBeenCalledTimes(1)
+      const row = await rowOf('K1')
+      expect(row).toMatchObject({ channelStatus: 'N40', trackingNumber: '777' })
+      expect(row.dispatchedAt).not.toBeNull()
+      expect(
+        await prisma.channelOrderLine.count({ where: { channelId: CH, externalLineKey: 'K9' } })
+      ).toBe(0)
+    })
+
+    it('카페24: 시한이 지났으면 읽지 않고 timeout 으로 마감(lease 해제)', async () => {
+      await seed('K2')
+      const res = await runCafe24Refresh(CH, Date.now() - 1, now)
+      expect(res).toMatchObject({ status: 'FAILED', error: 'timeout' })
+      expect(mockGet).not.toHaveBeenCalled()
+      await expect(startObserve(CH, new Date())).resolves.toBeTruthy()
     })
   })
 })

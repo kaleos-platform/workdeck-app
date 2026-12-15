@@ -6,7 +6,14 @@
 import { Cafe24Error, cafe24Get } from '@/lib/cafe24/client'
 import { prisma } from '@/lib/prisma'
 import { ingestLines, ingestScanLines } from '../ingest'
-import { finishFullScan, finishObserve, startFullScan, startObserve } from '../operations'
+import {
+  finishFullScan,
+  finishObserve,
+  finishRefresh,
+  startFullScan,
+  startObserve,
+  startRefresh,
+} from '../operations'
 import {
   ChannelOrderError,
   MAX_INGEST_LINES,
@@ -260,6 +267,57 @@ export async function runCafe24FullScan(channelId: string, now = new Date()) {
     new Date()
   )
   return { channelId, status: fin.status }
+}
+
+class RefreshDeadline extends Error {}
+
+/**
+ * 미종결 재조회(하루 1번): 증분 창(8일) 밖 미종결 주문의 결제 KST 일자만 운영 검증된 목록 조회(fetchWindow)로 다시 읽는다.
+ * 카페24 취소 주문은 목록에 canceled/C* 상태로 오므로 취소 신고는 없다. deadline(ms) 을 넘기면 다음 창을 읽지 않고 timeout 마감.
+ */
+export async function runCafe24Refresh(channelId: string, deadline: number, now = new Date()) {
+  let started
+  try {
+    started = await startRefresh(channelId, now)
+  } catch (err) {
+    if (err instanceof ChannelOrderError) return { channelId, skipped: err.code }
+    throw err
+  }
+  const stats = { requested: 0, received: 0 }
+  let rows = 0
+  let errorCode: string | undefined
+  try {
+    for (const w of started.windows) {
+      if (Date.now() >= deadline) throw new RefreshDeadline()
+      await fetchWindow(
+        started.spaceId,
+        started.storeKey,
+        w.from,
+        w.to,
+        async (page) => {
+          for (const part of chunks(page.map((r) => r.line))) {
+            await ingestLines(started.operationId, part)
+          }
+          rows += page.length
+        },
+        stats
+      )
+    }
+  } catch (err) {
+    errorCode = err instanceof RefreshDeadline ? 'timeout' : errorCodeOf(err)
+  }
+  const fin = await finishRefresh(
+    { operationId: started.operationId, success: !errorCode, errorCode },
+    new Date()
+  ).catch(() => ({ status: 'FAILED' as const }))
+  return {
+    channelId,
+    status: fin.status,
+    orders: started.orders.length,
+    windows: started.windows.length,
+    rows,
+    ...(errorCode ? { error: errorCode } : {}),
+  }
 }
 
 /** 대사 직전 일일 실행: 증분 관측을 먼저 끝내(같은 lease 규칙) 관측 상태를 최신으로 만든 뒤 전수 조회한다. */

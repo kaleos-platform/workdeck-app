@@ -41,7 +41,13 @@ export async function ingestLines(
 
   return prisma.$transaction(async (tx) => {
     const op = await tx.pipelineOperation.findUnique({ where: { id: operationId } })
-    if (!op || op.kind !== 'OBSERVE' || op.status !== 'STARTED' || !op.channelId) {
+    // REFRESH(미종결 재조회)도 같은 observeLease 를 쥐고 같은 관측 행을 쓴다.
+    if (
+      !op ||
+      (op.kind !== 'OBSERVE' && op.kind !== 'REFRESH') ||
+      op.status !== 'STARTED' ||
+      !op.channelId
+    ) {
       throw new ChannelOrderError('lease_lost', '유효하지 않은 operation 입니다')
     }
     const { owned } = await lockLease(tx, op.channelId, operationId, now)

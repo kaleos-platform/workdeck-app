@@ -112,12 +112,17 @@ cron.schedule(
   { timezone: 'Asia/Seoul' }
 )
 
-// 채널 주문 관측(네이버·쿠팡, 읽기 전용) — 증분 :05·:35, 대사(09·18시) 전 일일 증분+전수 08:30·17:30.
+// 채널 주문 관측(네이버·쿠팡, 읽기 전용) — 증분 :05·:35, 대사(09·18시) 전 일일 증분+전수 08:30·17:30,
+// 쿠팡 미종결 재조회 08:10(8일 증분 창 밖 미종결 주문, 전체 14분 예산).
 let coupangOrdersBusy = false
-async function runOrdersGuarded(mode: 'OBSERVE' | 'DAILY') {
-  const label = mode === 'DAILY' ? '일일' : '증분'
+async function runOrdersGuarded(mode: 'OBSERVE' | 'DAILY' | 'REFRESH') {
+  const label = mode === 'DAILY' ? '일일' : mode === 'REFRESH' ? '미종결 재조회' : '증분'
   const coupang = async () => {
-    if (coupangOrdersBusy) return
+    // 일일 실행은 앞선 쿠팡 작업(재조회 등)이 끝나길 1분 간격으로 기다리되 :50 이후엔 시작하지 않는다 — 전수가 빠지면 대사가 판정 불가.
+    while (coupangOrdersBusy) {
+      if (mode !== 'DAILY' || new Date().getMinutes() >= 50) return
+      await sleep(60_000)
+    }
     coupangOrdersBusy = true
     try {
       console.log(
@@ -153,9 +158,10 @@ async function runOrdersGuarded(mode: 'OBSERVE' | 'DAILY') {
       naverBusy = false
     }
   }
-  await Promise.all([coupang(), naver()])
+  await Promise.all(mode === 'REFRESH' ? [coupang()] : [coupang(), naver()])
 }
 cron.schedule('5,35 * * * *', () => runOrdersGuarded('OBSERVE'), { timezone: 'Asia/Seoul' })
 cron.schedule('30 8,17 * * *', () => runOrdersGuarded('DAILY'), { timezone: 'Asia/Seoul' })
+cron.schedule('10 8 * * *', () => runOrdersGuarded('REFRESH'), { timezone: 'Asia/Seoul' })
 
 console.log('크론 스케줄러 + 수동 수집 폴링 대기 중...\n')
