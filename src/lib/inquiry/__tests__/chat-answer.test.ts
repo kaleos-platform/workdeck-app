@@ -20,6 +20,10 @@ const statUpsert = jest.fn()
 const kmFind = jest.fn()
 const kmUpdate = jest.fn()
 
+const mockOwnerWithdrawing = false
+jest.mock('@/lib/account/withdrawn', () => ({
+  isSpaceOwnerWithdrawing: async () => mockOwnerWithdrawing,
+}))
 jest.mock('@/lib/billing/entitlement', () => ({ assertDeckWritable: async () => null }))
 jest.mock('@/lib/prisma', () => {
   const inRange = (l: Log, w: { createdAt?: { gte: Date }; kind?: string }) =>

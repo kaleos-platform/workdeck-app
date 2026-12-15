@@ -15,6 +15,7 @@
  * 정확한 상한이 필요하면 폼 단위 advisory lock 을 추가한다.
  * InquiryFollowupLog 는 보충 질문(2단계) 예산·IP 제한 전용이라 제출 경로에서는 쓰지 않는다.
  */
+import { isSpaceOwnerWithdrawing } from '@/lib/account/withdrawn'
 import crypto from 'node:crypto'
 import { isIP } from 'node:net'
 import { prisma } from '@/lib/prisma'
@@ -215,7 +216,9 @@ export async function submitInquiry(args: {
     where: { spaceId_deckAppId: { spaceId: form.spaceId, deckAppId: INQUIRY_DECK_ID } },
     select: { isActive: true },
   })
-  if (!instance?.isActive) return { ok: false, reason: 'NOT_FOUND' }
+  // 덱이 꺼졌거나 소유자 전원이 탈퇴 신청한 공간은 접수하지 않는다
+  if (!instance?.isActive || (await isSpaceOwnerWithdrawing(form.spaceId)))
+    return { ok: false, reason: 'NOT_FOUND' }
 
   const parsedFields = inquiryFormFieldsSchema.safeParse(form.fields)
   if (!parsedFields.success) return { ok: false, reason: 'NOT_FOUND' }
@@ -439,7 +442,9 @@ export async function submitTrustedInquiry(
     where: { spaceId_deckAppId: { spaceId: form.spaceId, deckAppId: INQUIRY_DECK_ID } },
     select: { isActive: true },
   })
-  if (!instance?.isActive) return { ok: false, reason: 'NOT_FOUND' }
+  // 덱이 꺼졌거나 소유자 전원이 탈퇴 신청한 공간은 접수하지 않는다
+  if (!instance?.isActive || (await isSpaceOwnerWithdrawing(form.spaceId)))
+    return { ok: false, reason: 'NOT_FOUND' }
   if (await assertDeckWritable(form.spaceId, INQUIRY_DECK_ID)) {
     return { ok: false, reason: 'WRITE_BLOCKED' }
   }

@@ -5,6 +5,7 @@
  * - 동의 전 개인정보(이메일·전화·주민번호 형태)가 있으면 AI 를 부르지 않는다.
  * - 질문·답변 원문은 DB·로그에 남기지 않는다. 오류는 이름만 로그.
  */
+import { isSpaceOwnerWithdrawing } from '@/lib/account/withdrawn'
 import { prisma } from '@/lib/prisma'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { generateTextForSpace, resolveSpaceAiProvider } from '@/lib/ai/resolve'
@@ -240,7 +241,9 @@ export async function answerChatQuestion(args: {
     where: { spaceId_deckAppId: { spaceId: form.spaceId, deckAppId: INQUIRY_DECK_ID } },
     select: { isActive: true },
   })
-  if (!instance?.isActive) return { ok: false, reason: 'NOT_FOUND' }
+  // 덱이 꺼졌거나 소유자 전원이 탈퇴 신청한 공간은 접수하지 않는다
+  if (!instance?.isActive || (await isSpaceOwnerWithdrawing(form.spaceId)))
+    return { ok: false, reason: 'NOT_FOUND' }
 
   // 동의 전 개인정보·약속성 질문은 AI 를 부르지 않는다
   if (hasPii(question) || history.some((h) => hasPii(h.q) || hasPii(h.a))) return intake('pii')
