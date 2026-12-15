@@ -1,0 +1,182 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "tt",
+   "x": 0,
+   "y": 0,
+   "text": "제외 키워드 — 캠페인 카드 (데스크톱 900)",
+   "fontSize": 18
+  },
+  {
+   "type": "rectangle",
+   "id": "frame",
+   "x": 0,
+   "y": 40,
+   "width": 900,
+   "height": 40,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   기준 한 줄 · 「제거했는데 지출 중」 Alert (지금과 같음)   ",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "ch",
+   "x": 0,
+   "y": 96,
+   "width": 900,
+   "height": 56,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   ① 선클렌징 패드 ROAS 350   |  손익분기 ROAS 286% · 설정  |  제외 단어 6개  |  워크덱에서 제거한 키워드 71개   — CardHeader   ",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "tabs",
+   "x": 24,
+   "y": 164,
+   "width": 852,
+   "height": 40,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   ② Tabs:  제외 후보 2  |  마진 손실 3  |  관련성 검토 27   — TabsList   ",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "text",
+   "id": "crit",
+   "x": 24,
+   "y": 214,
+   "text": "③ 기준: 15~104일 전 90일 · 클릭 30회 이상 · ROAS가 손익분기 286%의 80%(229%) 미만 · 최근 30일 ROAS는 참고",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "thead",
+   "x": 24,
+   "y": 240,
+   "width": 852,
+   "height": 32,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   □ | 검색어 | 90일 광고비 | 클릭 | 주문 | 90일 ROAS | ④ 추정 손실 | 최근 30일 ROAS — Table   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r1",
+   "x": 24,
+   "y": 272,
+   "width": 852,
+   "height": 32,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   □ | 국산 모달 팬티 | 51,805원 | 40 | 1 | 108% | −32,300원 | 96%   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r2",
+   "x": 24,
+   "y": 304,
+   "width": 852,
+   "height": 32,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   □ | 여성 검정팬티 국산 | 47,189원 | 35 | 1 | 104% | −30,100원 | 0%   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r3",
+   "x": 24,
+   "y": 336,
+   "width": 852,
+   "height": 32,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   □ | 팬티 국산 | 47,116원 | 36 | 1 | 108% | −29,300원 | ⑤ 회복 312% (Badge)   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "warn",
+   "x": 24,
+   "y": 380,
+   "width": 560,
+   "height": 36,
+   "backgroundColor": "#fef3c7",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   ⑥ 주문이 있는 검색어예요. 제외하면 이 매출(90일 15.5만 원)도 함께 사라져요.   ",
+    "fontSize": 12
+   },
+   "strokeColor": "#d97706"
+  },
+  {
+   "type": "rectangle",
+   "id": "btn1",
+   "x": 600,
+   "y": 380,
+   "width": 120,
+   "height": 36,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   제외 안 함 — Button   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "btn2",
+   "x": 732,
+   "y": 380,
+   "width": 144,
+   "height": 36,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   제거 후 복사 (2개 선택)   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "other",
+   "x": 0,
+   "y": 440,
+   "width": 900,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   머드·캐미솔 카드도 같은 구조 — ⑦ 손익분기 미설정이면 「마진 손실」 탭에 설정 안내만   ",
+    "fontSize": 14
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

@@ -1,0 +1,83 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "tt",
+   "x": 0,
+   "y": 0,
+   "text": "캠페인 목표 설정 — 손익분기 ROAS 칸 (기존 화면에 1칸 추가)",
+   "fontSize": 18
+  },
+  {
+   "type": "rectangle",
+   "id": "f",
+   "x": 0,
+   "y": 40,
+   "width": 620,
+   "height": 300,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r1",
+   "x": 24,
+   "y": 60,
+   "width": 572,
+   "height": 40,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   목표 ROAS [280]% · 일 예산 [300,000]원 (지금과 같음)   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r2",
+   "x": 24,
+   "y": 112,
+   "width": 572,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "   ① 손익분기 ROAS [286]% — 비우면 마진 손실 판정 안 함   ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "sug",
+   "x": 24,
+   "y": 164,
+   "width": 572,
+   "height": 64,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "  ② 브랜드 운영 마진 기준 286% 제안 — 최근 90일, 광고비 상품 연결 92%  [적용]  \n  (연결 50% 미만이면: 광고비가 상품에 연결되지 않아 제안할 수 없어요)  ",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "why",
+   "x": 24,
+   "y": 240,
+   "text": "③ 손익분기 ROAS = 100 ÷ 광고비 빼기 전 마진율. 이보다 낮은 검색어는 팔릴수록 손해예요.\n④ 제외 후보 광고비 하한 = 손익분기 CPA(객단가 ÷ 손익분기 ROAS) — 미입력 캠페인은 1만 원",
+   "fontSize": 12
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
