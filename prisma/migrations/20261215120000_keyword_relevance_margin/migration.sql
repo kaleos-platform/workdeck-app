@@ -40,3 +40,7 @@ ALTER TABLE "NegativeKeywordTerm" ADD CONSTRAINT "NegativeKeywordTerm_workspaceI
 -- AddForeignKey
 ALTER TABLE "CampaignBreakeven" ADD CONSTRAINT "CampaignBreakeven_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+
+-- RLS (앱은 service role Prisma 로만 접근)
+ALTER TABLE "NegativeKeywordTerm" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "CampaignBreakeven" ENABLE ROW LEVEL SECURITY;
