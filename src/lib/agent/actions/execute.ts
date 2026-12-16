@@ -337,7 +337,7 @@ export async function approveAndExecute(
       (hasRole(member.role as Role, requiredRole) || (trusted && requiredRole === 'ADMIN'))
     if (!open) return null
     // 사전 검사 뒤 구독·Deck 상태가 바뀐 경우 — 전이 직전에 tx 클라이언트로 다시 본다(전역 prisma 금지: 풀 max=1).
-    if (pre) {
+    if (pre?.status === 'PENDING') {
       deckBlocked = await deckUnavailableReason(pre.spaceId, pre.deckKey, tx)
       if (deckBlocked) return null
     }
@@ -391,11 +391,6 @@ export async function approveAndExecute(
 
   let gate
   if (!autoGate) {
-    // 수동 승인은 트랜잭션이 없다 — 전이 직전 다시 본다(사전 검사 이후 변경 대비).
-    if (pre) {
-      deckBlocked = await deckUnavailableReason(pre.spaceId, pre.deckKey)
-      if (deckBlocked) return { ok: false, status: 'BLOCKED', message: deckBlocked }
-    }
     gate = await transition(prisma)
   } else if (turnCredId === null) {
     gate = await prisma.$transaction(runGate)

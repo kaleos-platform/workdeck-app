@@ -258,10 +258,13 @@ export async function runTool(
     throw err
   }
 
-  // Deck 도구는 Deck 활성 + 이용권이 있어야 한다. 조회 실패는 예외 그대로 던져 거부한다(fail closed).
+  // Deck 도구는 Deck 활성 + 이용권이 있어야 한다. 조회 실패는 거부로 본다(fail closed, 턴 재검증과 같은 감사 경로).
   const deckKey = deckForScope(def.scope)
   if (deckKey) {
-    const reason = await deckUnavailableReason(ctx.spaceId, deckKey)
+    const reason = await deckUnavailableReason(ctx.spaceId, deckKey).catch((e) => {
+      console.error('[runTool] Deck 판정 실패', maskSecrets(errorSummary(e)))
+      return TOOL_INTERNAL_ERROR
+    })
     if (reason) {
       const err = new ToolUserError(reason)
       await startToolAudit({ ...base, outcome: 'denied', error: err.message }).catch(

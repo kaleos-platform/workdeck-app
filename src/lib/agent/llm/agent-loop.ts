@@ -39,7 +39,13 @@ export async function buildAnthropicTools(ctx: McpToolContext): Promise<Anthropi
       .map((d) => deckForScope(d.scope))
   )
   for (const key of deckKeys) {
-    if (key && (await deckUnavailableReason(ctx.spaceId, key))) unavailable.add(key)
+    if (!key) continue
+    // 조회 실패는 그 Deck 만 뺀다(fail closed) — Deck 과 무관한 대화까지 실패시키지 않는다.
+    const reason = await deckUnavailableReason(ctx.spaceId, key).catch((e) => {
+      console.error('[agent-loop] Deck 판정 실패', key, e instanceof Error ? e.name : typeof e)
+      return 'error'
+    })
+    if (reason) unavailable.add(key)
   }
   return (
     toolDefinitions

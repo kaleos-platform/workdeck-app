@@ -83,10 +83,10 @@ describe('runTool', () => {
     await runTool(metaTool, ctx(['meta:write']), {})
     expect(deckUnavailableReason).not.toHaveBeenCalled()
   })
-  it('Deck 조회 예외 → 예외 그대로 전파, 도구 미실행(fail closed)', async () => {
+  it('Deck 조회 예외 → 내부 오류로 거부, 도구 미실행(fail closed)', async () => {
     ;(deckUnavailableReason as jest.Mock).mockRejectedValueOnce(new Error('db down'))
     ;(writeTool.execute as jest.Mock).mockClear()
-    await expect(runTool(writeTool, ctx(['ads:write']), {})).rejects.toThrow('db down')
+    await expect(runTool(writeTool, ctx(['ads:write']), {})).rejects.toThrow(TOOL_INTERNAL_ERROR)
     expect(writeTool.execute).not.toHaveBeenCalled()
   })
   it('scope가 있으면 실행', async () => {

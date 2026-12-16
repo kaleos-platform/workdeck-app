@@ -72,3 +72,11 @@
 ## 롤백
 
 - 코드만 바뀐다(DB 변경 없음). 문제 시 revert 커밋 → release.
+
+## 코드 리뷰 반영(2026-12-16, opus — critical·high 없음)
+
+- [medium] Deck 판정 DB 오류가 Slack 턴 전체를 실패시킴 → 반영: 실패한 Deck 만 목록에서 뺀다.
+- [low] runTool Deck 조회 오류에 감사 없음 → 반영: 턴 재검증과 같이 거부 감사 + 내부 오류 문구.
+- [low] 게이트 안 재검사가 PENDING 아닌 액션에도 돎 → 반영: `pre.status === 'PENDING'` 일 때만.
+- [low] 수동 승인 경로 재검사는 사전 검사와 사이가 거의 없어 효과 없음 → 삭제(사전 검사만).
+- [low] inTxExec·재시도·turn 경로 tx 안 재검사 테스트 없음 → 보류: 세 경로 모두 같은 `gate === null` 분기를 지나고, 그 분기는 기존 테스트가 다룬다.

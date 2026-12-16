@@ -287,14 +287,6 @@ describe('Deck 이용권·활성 검사', () => {
     expect(execute).not.toHaveBeenCalled()
   })
 
-  test('수동 승인 — 사전 검사 통과 뒤 전이 직전 재검사 거부 → BLOCKED, 전이 없음', async () => {
-    reasonMock.mockResolvedValueOnce(null).mockResolvedValueOnce('구독 필요')
-    const r = await approveAndExecute('a1', 'admin1')
-    expect(r).toEqual({ ok: false, status: 'BLOCKED', message: '구독 필요' })
-    expect(p.agentPendingAction.updateMany).not.toHaveBeenCalled()
-    expect(execute).not.toHaveBeenCalled()
-  })
-
   test('바로 실행 — 사전 검사 거부 → 트랜잭션을 열지 않고 BLOCKED', async () => {
     reasonMock.mockResolvedValueOnce('꺼져 있음')
     const r = await approveAndExecute('a1', 'admin1', agentGate)
