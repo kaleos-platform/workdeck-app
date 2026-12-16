@@ -22,7 +22,7 @@ async function loadRaw(
   spaceId: string,
   channelId: string,
   threadTs: string,
-  db: Prisma.TransactionClient | typeof prisma = prisma
+  db: Prisma.TransactionClient = prisma
 ): Promise<ConversationTurn[]> {
   const row = await db.agentConversation.findUnique({
     where: { channelId_threadTs: { channelId, threadTs } },
@@ -79,7 +79,7 @@ export async function appendConversation(
     assistantText: string
     agentKey?: string
   },
-  db: Prisma.TransactionClient | typeof prisma = prisma
+  db: Prisma.TransactionClient = prisma
 ): Promise<void> {
   const run = async (tx: Prisma.TransactionClient) => {
     const key = { channelId: args.channelId, threadTs: args.threadTs }

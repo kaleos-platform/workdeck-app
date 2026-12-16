@@ -16,7 +16,7 @@ import { getSupabaseAdminClient } from '@/lib/supabase/admin'
  * 실행 직전 재검사에 걸리면 BLOCKED(종료). DB_DONE 이후 실패는 단계를 유지하고 cron 이 이어서 처리한다.
  */
 
-type Db = Prisma.TransactionClient | typeof prisma
+type Db = Prisma.TransactionClient
 type SpaceRef = { id: string; name: string }
 
 export type DeletionBlock =
