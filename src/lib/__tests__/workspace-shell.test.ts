@@ -35,6 +35,8 @@ it('현재 Space 이름·역할·deck 으로 셸을 만든다', async () => {
   expect(m.deckInstance.findMany.mock.calls[0][0].where).toEqual({
     spaceId: 'sp-b',
     isActive: true,
+    // 전역 비활성 deck(구 공고 제작·지원자 관리)은 업무 전환에서 뺀다.
+    deckApp: { isActive: true },
   })
 })
 
