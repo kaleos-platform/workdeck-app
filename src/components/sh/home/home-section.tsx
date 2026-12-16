@@ -7,7 +7,7 @@ export function HomeSection({ title, children }: { title: string; children: Reac
   return (
     <section className="space-y-3">
       <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
-      <div className="grid gap-4 md:grid-cols-2">{children}</div>
+      <div className="grid gap-4 max-sm:grid-cols-1 md:grid-cols-2">{children}</div>
     </section>
   )
 }
