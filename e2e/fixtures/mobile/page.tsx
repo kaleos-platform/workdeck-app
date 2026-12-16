@@ -16,6 +16,12 @@ export default async function MobileFixture({
   if (screen === 'navigation') {
     const props = {
       variant: 'seller-hub' as const,
+      currentSpaceId: 'space-0',
+      spaces: ['작업공간이름'.repeat(5), '마케팅', '운영', '디자인', '재무'].map((name, i) => ({
+        id: `space-${i}`,
+        name,
+        role: 'OWNER' as const,
+      })),
       activeDecks: [
         { id: 'seller-hub', name: '브랜드 운영' },
         { id: 'coupang-ads', name: '쿠팡 광고 관리' },

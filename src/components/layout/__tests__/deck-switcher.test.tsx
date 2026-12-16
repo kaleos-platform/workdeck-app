@@ -37,6 +37,9 @@ it('펼침 트리거는 현재 업무명을 보이고 메뉴 첫 항목이 내 �
   setup()
   await userEvent.click(screen.getByRole('button', { name: '재무 관리 — 업무 전환' }))
   const items = await screen.findAllByRole('menuitem')
+  expect(screen.getByRole('menu')).toHaveClass('bg-slate-900', 'text-white', 'border-white/10')
+  expect(screen.getByRole('separator')).toHaveClass('bg-white/10')
+  for (const item of items) expect(item).toHaveClass('focus:bg-white/10', 'focus:text-white')
   expect(items[0]).toHaveTextContent('내 워크덱 홈')
   expect(items[0]).toHaveAttribute('href', '/my-deck')
   expect(items.map((i) => i.textContent)).toEqual([
@@ -57,6 +60,7 @@ it('다른 업무는 링크, 현재 업무는 비활성(링크 아님)', async (
   expect(screen.getByRole('menuitem', { name: '커스텀' })).toHaveAttribute('href', '/d/custom')
   const current = screen.getByRole('menuitem', { name: '재무 관리' })
   expect(current).toHaveAttribute('aria-disabled', 'true')
+  expect(current).toHaveClass('data-[disabled]:opacity-100')
   expect(current).not.toHaveAttribute('href')
 })
 

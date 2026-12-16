@@ -480,36 +480,23 @@ export function Sidebar({
         mobile ? 'w-full' : collapsed ? 'w-16' : expandedWidth
       )}
     >
-      {/* 상단: 접힘 시 펼치기 토글만 / 펼침 시 [로고 … 접기 토글] */}
-      <div
-        className={cn(
-          'flex flex-shrink-0 items-center border-b border-white/5 px-3 pb-3',
-          collapsed ? 'justify-center' : 'justify-between gap-2'
+      <div className={cn('shrink-0 border-b border-white/5 pb-3', collapsed ? 'px-2' : 'px-3')}>
+        {!isWorkdeckSidebar && (
+          <SpaceSwitcher
+            variant="compact"
+            spaces={spaces}
+            currentSpaceId={currentSpaceId}
+            collapsed={collapsed}
+          />
         )}
-      >
-        {collapsed ? (
-          <div className="flex flex-col items-center gap-1">
-            {!isWorkdeckSidebar && (
-              <DeckSwitcher
-                variant={variant}
-                decks={activeDecks}
-                collapsed
-                onNavigate={onNavigate}
-              />
-            )}
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label="사이드바 펼치기"
-              aria-expanded={false}
-              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-zinc-400 transition hover:bg-white/10 hover:text-white"
-            >
-              <PanelLeftOpen className="h-5 w-5" />
-            </button>
-          </div>
-        ) : (
-          <>
-            {isWorkdeckSidebar ? (
+        <div
+          className={cn(
+            'flex items-center',
+            collapsed ? 'flex-col gap-1' : 'justify-between gap-2'
+          )}
+        >
+          {isWorkdeckSidebar ? (
+            !collapsed && (
               <Link
                 href={meta.href}
                 prefetch={meta.href === COUPANG_ADS_BASE_PATH ? true : undefined}
@@ -528,31 +515,40 @@ export function Sidebar({
                   {meta.name}
                 </span>
               </Link>
-            ) : (
-              <DeckSwitcher
-                variant={variant}
-                decks={activeDecks}
-                collapsed={false}
-                mobile={mobile}
-                onNavigate={onNavigate}
-              />
-            )}
-            {!mobile && (
-              <button
-                type="button"
-                onClick={toggle}
-                aria-label="사이드바 접기"
-                aria-expanded={true}
-                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-zinc-400 transition hover:bg-white/10 hover:text-white"
-              >
-                <PanelLeftClose className="h-5 w-5" />
-              </button>
-            )}
-          </>
-        )}
+            )
+          ) : (
+            <DeckSwitcher
+              variant={variant}
+              decks={activeDecks}
+              collapsed={collapsed}
+              mobile={mobile}
+              onNavigate={onNavigate}
+            />
+          )}
+          {!mobile && (
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={collapsed ? '사이드바 펼치기' : '사이드바 접기'}
+              aria-expanded={!collapsed}
+              className={cn(
+                'flex shrink-0 items-center justify-center rounded-md text-zinc-400 transition hover:bg-white/10 hover:text-white',
+                collapsed && !isWorkdeckSidebar ? 'size-11' : 'size-8'
+              )}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="size-5" />
+              ) : (
+                <PanelLeftClose className="size-5" />
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
-      <SpaceSwitcher spaces={spaces} currentSpaceId={currentSpaceId} collapsed={collapsed} />
+      {isWorkdeckSidebar && (
+        <SpaceSwitcher spaces={spaces} currentSpaceId={currentSpaceId} collapsed={collapsed} />
+      )}
 
       <div
         className={cn(

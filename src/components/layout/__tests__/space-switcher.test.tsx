@@ -26,6 +26,9 @@ describe('SpaceSwitcher (사이드바)', () => {
     expect(screen.getByText('소유자')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /작업 공간 전환/ }))
     const item = await screen.findByRole('menuitem', { name: /새 작업 공간 만들기/ })
+    expect(screen.getByRole('menu')).toHaveClass('bg-slate-900', 'text-white', 'border-white/10')
+    expect(screen.getByRole('menuitemradio')).toHaveClass('focus:bg-white/10', 'focus:text-white')
+    expect(item).toHaveClass('focus:bg-white/10', 'focus:text-white')
     expect(item).not.toHaveAttribute('aria-disabled', 'true')
     await userEvent.click(item)
     expect(await screen.findByRole('dialog', { name: '새 작업 공간 만들기' })).toBeInTheDocument()
@@ -42,6 +45,8 @@ describe('SpaceSwitcher (사이드바)', () => {
     await userEvent.click(screen.getByRole('button', { name: /작업 공간 전환/ }))
     const item = await screen.findByRole('menuitem', { name: /새 작업 공간 만들기/ })
     expect(item).toHaveAttribute('aria-disabled', 'true')
+    expect(item).toHaveClass('text-zinc-400')
+    expect(item).not.toHaveClass('aria-disabled:opacity-50')
     expect(
       screen.getByText('소유한 작업 공간은 5개까지입니다. 더 필요하면 문의해 주세요.')
     ).toBeInTheDocument()
@@ -120,7 +125,11 @@ describe('SpaceContext (내 워크덱 홈 맥락 줄)', () => {
     const { SpaceContext } = mod
     render(<SpaceContext spaces={two} currentSpaceId="sp-a" navigate={assign} />)
     await userEvent.click(screen.getByRole('button', { name: /작업 공간 전환/ }))
-    await userEvent.click(await screen.findByRole('menuitemradio', { name: /Space B/ }))
+    expect(await screen.findByRole('menu')).toHaveClass('bg-popover')
+    const other = screen.getByRole('menuitemradio', { name: /Space B/ })
+    expect(other).toHaveClass('focus:bg-accent', 'focus:text-accent-foreground')
+    expect(screen.getByText(/구성원 ·/)).toHaveClass('text-muted-foreground')
+    await userEvent.click(other)
     await waitFor(() => expect(assign).toHaveBeenCalledWith('/my-deck'))
   })
 
