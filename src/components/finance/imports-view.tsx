@@ -147,7 +147,7 @@ export function ImportsView() {
               업로드 파일
               <span className="ml-2 text-xs font-normal text-muted-foreground">총 {total}건</span>
             </CardTitle>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 max-sm:w-full max-sm:flex-wrap">
               <Button
                 variant={includeCommitted ? 'secondary' : 'outline'}
                 size="sm"
@@ -157,7 +157,7 @@ export function ImportsView() {
                 {includeCommitted ? '저장 완료 포함 ✓' : '저장 완료 포함'}
               </Button>
               <Select value={accountId || ALL_ACCOUNTS} onValueChange={handleAccountFilter}>
-                <SelectTrigger className="h-8 w-56 text-sm">
+                <SelectTrigger className="h-8 w-56 text-sm max-sm:w-full">
                   <SelectValue placeholder="전체 계좌/카드" />
                 </SelectTrigger>
                 <SelectContent>
