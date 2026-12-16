@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
+import { dashboard } from './fixtures/mobile/data'
+
 const screens = [
   [360, 800],
   [390, 844],
@@ -152,3 +154,74 @@ for (const state of ['empty', 'error'] as const) {
     await expectFits(page, page.locator('form'))
   })
 }
+
+async function openDashboard(page: Page, empty = false) {
+  const period = '?startDate=' + dashboard.from + '&endDate=' + dashboard.to
+  await page.route('/api/dashboard/kpi' + period, (route) => route.fulfill({ json: dashboard.kpi }))
+  await page.route('/api/campaigns' + period, (route) =>
+    route.fulfill({ json: dashboard.campaigns })
+  )
+  const responses = [page.waitForResponse('/api/dashboard/kpi' + period)]
+  if (!empty) responses.push(page.waitForResponse('/api/campaigns' + period))
+  await page.goto('/mobile-fixture?screen=' + (empty ? 'empty' : 'dashboard'))
+  for (const response of await Promise.all(responses)) expect(await response.finished()).toBeNull()
+}
+
+for (const [width, height] of screens) {
+  test('캠페인 지표와 증감이 링크 안에서 한 줄씩 보인다 ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openDashboard(page)
+    const card = page.locator('[data-slot="card"]').filter({ hasText: '캠페인별 성과' })
+    const row = card.getByRole('link', { name: /광고 캠페인/ })
+    await expect(row).toHaveAttribute(
+      'href',
+      '/d/coupang-ads/campaigns/demo?from=2026-12-09&to=2026-12-15'
+    )
+    await row.scrollIntoViewIfNeeded()
+    await row.focus()
+    await expect(row).toBeFocused()
+    await expectFits(page, card)
+    const second = card.getByRole('link', { name: /목표 없음/ })
+    await expect(second.getByText('달성율 -')).toBeVisible()
+    await expect(second.getByText(/업로드 필요/)).toBeVisible()
+    for (const link of [row, second]) {
+      await link.scrollIntoViewIfNeeded()
+      await expect(link).toBeInViewport({ ratio: 0.99 })
+      expect(await link.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
+      const amounts =
+        link === row
+          ? ['500%', '달성율 107.0%', '1,477,653원', '536.00%', '-0.9%', '7,921,347원']
+          : ['123,456,789원', '987,654,321원']
+      for (const text of amounts) {
+        const value = link.getByText(text, { exact: true })
+        await expect(value).toBeVisible()
+        expect(
+          await value.evaluate((e) => {
+            const range = document.createRange()
+            range.selectNodeContents(e)
+            const rect = range.getBoundingClientRect()
+            const parent = e.closest('a')!.getBoundingClientRect()
+            // 같은 줄도 텍스트 노드·글꼴에 따라 사각형이 여러 개일 수 있다.
+            const mid = rect.top + rect.height / 2
+            const fragments = Array.from(range.getClientRects()).filter((r) => r.width > 0)
+            return (
+              fragments.length > 0 &&
+              fragments.every((r) => r.top < mid && mid < r.bottom) &&
+              rect.left >= parent.left &&
+              rect.right <= parent.right
+            )
+          }),
+          text
+        ).toBe(true)
+      }
+    }
+    expect(await page.locator('main').evaluate((e) => e.scrollLeft)).toBe(0)
+  })
+}
+
+test('광고 리포트가 없으면 업로드 안내만 표시한다', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await openDashboard(page, true)
+  await expect(page.getByText('아직 리포트가 없습니다')).toBeVisible()
+  await expect(page.getByText('캠페인별 성과', { exact: true })).toHaveCount(0)
+})
