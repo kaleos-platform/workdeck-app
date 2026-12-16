@@ -1,7 +1,23 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { DeckSwitcher } from '../deck-switcher'
+import { MobileNavigation } from '../mobile-navigation'
+
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/d/seller-ops/home',
+  useRouter: () => ({ push: jest.fn() }),
+}))
+jest.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ signOut: jest.fn() }) }))
+jest.mock('@/components/feedback/feedback-dialog', () => ({ FeedbackDialog: () => null }))
+
+// jsdom은 페이지 이동을 지원하지 않는다. 실제 목적지와 이동은 모바일 E2E가 확인한다.
+function preventLinkNavigation(event: MouseEvent) {
+  if (event.target instanceof Element && event.target.closest('a[href]')) event.preventDefault()
+}
+
+beforeAll(() => document.addEventListener('click', preventLinkNavigation))
+afterAll(() => document.removeEventListener('click', preventLinkNavigation))
 
 const decks = [
   { id: 'seller-hub', name: '브랜드 운영' },
@@ -73,16 +89,44 @@ it('현재 업무가 목록에 없으면 메타 이름', () => {
   expect(screen.getByRole('button', { name: '재무 관리 — 업무 전환' })).toBeInTheDocument()
 })
 
-it('모바일 시트에서는 누르는 순간이 아니라 클릭이 끝나면 열고 선택 시에만 이동한다', async () => {
+it('모바일에서는 시트 안에서 업무 목록을 펼치고 접으며 링크를 선택해야 시트가 닫힌다', async () => {
   const user = userEvent.setup()
-  const onNavigate = jest.fn()
-  setup({ mobile: true, onNavigate })
-  const trigger = screen.getByRole('button', { name: /업무 전환/ })
-  await user.pointer({ target: trigger, keys: '[MouseLeft>]' })
+  render(
+    <TooltipProvider>
+      <MobileNavigation variant="seller-hub" activeDecks={decks} />
+    </TooltipProvider>
+  )
+  await user.click(screen.getByRole('button', { name: '메뉴 열기' }))
+  const sheet = screen.getByRole('dialog', { name: '메뉴' })
+  const trigger = within(sheet).getByRole('button', { name: /업무 전환/ })
   expect(trigger).toHaveAttribute('aria-expanded', 'false')
-  await user.pointer({ target: trigger, keys: '[/MouseLeft]' })
-  expect(await screen.findByRole('menuitem', { name: '내 워크덱 홈' })).toBeVisible()
-  expect(onNavigate).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('menuitem', { name: '브랜드 운영' }))
-  expect(onNavigate).toHaveBeenCalledTimes(1)
+  await user.click(trigger)
+  expect(sheet).toBeVisible()
+  expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  const home = within(sheet).getByRole('link', { name: '내 워크덱 홈' })
+  expect(home).toHaveAttribute('href', '/my-deck')
+  expect(document.getElementById(trigger.getAttribute('aria-controls')!)).toContainElement(home)
+  const current = within(sheet).getByRole('button', { name: '브랜드 운영' })
+  expect(current).toBeDisabled()
+  expect(current).toHaveAttribute('aria-current', 'true')
+  expect(within(sheet).queryByRole('link', { name: '브랜드 운영' })).toBeNull()
+  await user.click(trigger)
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  expect(within(sheet).queryByRole('link', { name: '내 워크덱 홈' })).toBeNull()
+  await user.click(trigger)
+  await user.click(within(sheet).getByRole('link', { name: '재무 관리' }))
+  expect(sheet).not.toBeInTheDocument()
 })
+
+it.each(['내 워크덱 홈', '브랜드 운영'])(
+  '모바일에서 %s 링크를 누르면 onNavigate를 한 번 호출한다',
+  async (name) => {
+    const user = userEvent.setup()
+    const onNavigate = jest.fn()
+    setup({ mobile: true, onNavigate })
+    await user.click(screen.getByRole('button', { name: /업무 전환/ }))
+    expect(onNavigate).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('link', { name }))
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+  }
+)
