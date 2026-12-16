@@ -226,33 +226,49 @@ test('광고 리포트가 없으면 업로드 안내만 표시한다', async ({ 
   await expect(page.getByText('캠페인별 성과', { exact: true })).toHaveCount(0)
 })
 
-test('모바일 업무 전환 탭이 시트 바깥으로 전달되지 않고 메뉴가 열린다', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/mobile-fixture?screen=navigation')
-  await page.getByRole('button', { name: '메뉴 열기' }).tap()
-  const sheet = page.locator('[data-slot="sheet-content"]')
-  const trigger = sheet.getByRole('button', { name: '브랜드 운영 — 업무 전환' })
-  const overlay = page.locator('[data-slot="sheet-overlay"]')
-  await overlay.evaluate((el) =>
-    el.addEventListener('click', () => el.setAttribute('data-tapped', 'true'))
-  )
-  await trigger.tap()
-  const home = page.getByRole('menuitem', { name: '내 워크덱 홈' })
-  await expect(home).toBeVisible()
-  await expect(sheet).toHaveAttribute('data-state', 'open')
-  await expect(overlay).not.toHaveAttribute('data-tapped', 'true')
-  await page.touchscreen.tap(365, 480)
-  await expect(home).toBeHidden()
-  await expect(sheet).toHaveAttribute('data-state', 'open')
-  await trigger.tap()
-  await expect(home).toBeVisible()
-  await page.route('/my-deck*', (route) =>
-    route.fulfill({ contentType: 'text/html', body: '<main>홈</main>' })
-  )
-  await home.tap()
-  await expect(page).toHaveURL(/\/my-deck$/)
-  await expect(sheet).toBeHidden()
-})
+async function tapCenter(page: Page, target: Locator) {
+  // 시트의 열림 애니메이션이 끝나고 실제 탭을 받을 수 있는 좌표를 사용한다.
+  await target.tap({ trial: true })
+  const box = await target.boundingBox()
+  if (!box) throw new Error('탭할 요소가 보이지 않습니다')
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+}
+
+for (const [width, height, name, path] of [
+  [360, 800, '내 워크덱 홈', '/my-deck'],
+  [390, 844, '쿠팡 광고 관리', '/d/coupang-ads'],
+  [412, 915, '판매분석', '/d/seller-ops/sales-analytics'],
+] as const) {
+  test('모바일 업무 전환은 시트 안에서 펼쳐지고 ' + name + ' 탭으로 이동한다', async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.route(path + '*', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<main>이동 완료</main>' })
+    )
+    await page.goto('/mobile-fixture?screen=navigation')
+    await tapCenter(page, page.getByRole('button', { name: '메뉴 열기' }))
+    const sheet = page.getByRole('dialog', { name: '메뉴' })
+    const trigger = sheet.getByRole('button', { name: '브랜드 운영 — 업무 전환' })
+    const outside = sheet.getByRole('link', { name: '판매분석' })
+    const initialTop = await outside.evaluate((e) => e.getBoundingClientRect().top)
+    await tapCenter(page, trigger)
+    await expect(sheet).toBeVisible()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    const home = sheet.getByRole('link', { name: '내 워크덱 홈' })
+    await expect(home).toBeInViewport({ ratio: 1 })
+    const other = sheet.getByRole('link', { name: '쿠팡 광고 관리' })
+    await expect(other).toBeInViewport({ ratio: 1 })
+    for (const item of [home, sheet.locator('[aria-current="true"]'), other]) {
+      expect(await item.evaluate((e) => e.getBoundingClientRect().height)).toBeGreaterThanOrEqual(
+        44
+      )
+    }
+    expect(await outside.evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(initialTop)
+    expect(await sheet.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
+    await tapCenter(page, sheet.getByRole('link', { name, exact: true }))
+    await expect(page).toHaveURL(path)
+    await expect(sheet).toBeHidden()
+  })
+}
 
 test.describe('데스크톱', () => {
   test.use({ isMobile: false, hasTouch: false, deviceScaleFactor: 1 })

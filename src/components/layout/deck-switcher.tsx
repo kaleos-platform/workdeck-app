@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import { Check, ChevronDown, Home, LayoutGrid } from 'lucide-react'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,6 +35,23 @@ function DeckChip({ gradient, icon: Icon }: { gradient?: string; icon: typeof La
   )
 }
 
+function DeckLabel({
+  deck,
+  current,
+}: {
+  deck: DeckSwitcherProps['decks'][number]
+  current: boolean
+}) {
+  const meta = getDeckMeta(deck.id)
+  return (
+    <>
+      <DeckChip gradient={meta?.gradient} icon={meta?.icon ?? LayoutGrid} />
+      <span className="min-w-0 flex-1 truncate">{deck.name}</span>
+      {current && <Check className="size-4" />}
+    </>
+  )
+}
+
 /** 사이드바 상단 업무 전환 — 사용 중인 업무 목록과 내 워크덱 홈으로 이동한다. */
 export function DeckSwitcher({
   variant,
@@ -43,7 +60,6 @@ export function DeckSwitcher({
   mobile = false,
   onNavigate,
 }: DeckSwitcherProps) {
-  const [open, setOpen] = useState(false)
   const meta = DECK_META[variant]
   // 목록·내 워크덱 카드와 같은 이름(DeckApp.name)을 쓴다. 목록에 없으면 메타 이름.
   const name = decks.find((deck) => deck.id === variant)?.name ?? meta.name
@@ -63,12 +79,51 @@ export function DeckSwitcher({
     >
       <DeckChip gradient={meta.gradient} icon={meta.icon} />
       <span className="truncate text-sm leading-tight font-bold">{name}</span>
-      <ChevronDown className="size-4 flex-shrink-0 text-zinc-400" />
+      <ChevronDown className="size-4 flex-shrink-0 text-zinc-400 group-aria-expanded/switcher:rotate-180" />
     </button>
   )
 
+  if (mobile && !collapsed) {
+    const row = 'flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm'
+    return (
+      <Collapsible className="w-full min-w-0">
+        <CollapsibleTrigger asChild className="group/switcher max-w-[calc(100%-2.5rem)]">
+          {trigger}
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-1 max-h-[min(40dvh,20rem)] overflow-y-auto rounded-lg bg-white/5 p-1">
+          <Link href="/my-deck" onClick={onNavigate} className={cn(row, 'hover:bg-white/10')}>
+            <Home className="mx-1.5 size-4" />내 워크덱 홈
+          </Link>
+          <hr className="my-1 border-white/10" />
+          {decks.map((deck) =>
+            deck.id === variant ? (
+              <button
+                key={deck.id}
+                type="button"
+                disabled
+                aria-current="true"
+                className={cn(row, 'bg-white/10')}
+              >
+                <DeckLabel deck={deck} current />
+              </button>
+            ) : (
+              <Link
+                key={deck.id}
+                href={getDeckHref(deck.id)}
+                onClick={onNavigate}
+                className={cn(row, 'hover:bg-white/10')}
+              >
+                <DeckLabel deck={deck} current={false} />
+              </Link>
+            )
+          )}
+        </CollapsibleContent>
+      </Collapsible>
+    )
+  }
+
   return (
-    <DropdownMenu open={mobile ? open : undefined} onOpenChange={mobile ? setOpen : undefined}>
+    <DropdownMenu>
       {collapsed ? (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -77,14 +132,7 @@ export function DeckSwitcher({
           <TooltipContent side="right">업무 전환</TooltipContent>
         </Tooltip>
       ) : (
-        <DropdownMenuTrigger
-          asChild
-          // 시트 안에서 누르는 순간 메뉴를 열면 손을 뗄 때 클릭이 배경으로 전달된다.
-          onPointerDown={mobile ? (event) => event.preventDefault() : undefined}
-          onClick={mobile ? () => setOpen((value) => !value) : undefined}
-        >
-          {trigger}
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       )}
       <DropdownMenuContent
         align="start"
@@ -98,15 +146,8 @@ export function DeckSwitcher({
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {decks.map((deck) => {
-          const deckMeta = getDeckMeta(deck.id)
           const isCurrent = deck.id === variant
-          const content = (
-            <>
-              <DeckChip gradient={deckMeta?.gradient} icon={deckMeta?.icon ?? LayoutGrid} />
-              <span className="min-w-0 flex-1 truncate">{deck.name}</span>
-              {isCurrent && <Check className="size-4" />}
-            </>
-          )
+          const content = <DeckLabel deck={deck} current={isCurrent} />
           return isCurrent ? (
             <DropdownMenuItem
               key={deck.id}
