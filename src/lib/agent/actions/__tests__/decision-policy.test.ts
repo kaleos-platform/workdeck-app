@@ -2,7 +2,14 @@
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { getActionDefinition } from '../registry'
-import { deciderDenial, needsWebReview, requiredDecisionRole } from '../decision-policy'
+import {
+  deciderDenial,
+  hasAutoExecGrant,
+  needsWebReview,
+  requiredDecisionRole,
+  startOfTodayKst,
+  trustedDailyLimit,
+} from '../decision-policy'
 
 jest.mock('@/lib/prisma', () => ({
   prisma: { space: { findUnique: jest.fn() }, spaceMember: { findUnique: jest.fn() } },
@@ -106,6 +113,51 @@ describe('deciderDenial', () => {
     findMember.mockResolvedValue({ role: 'ADMIN' })
     await expect(deciderDenial(action({}), 'u', 'approve')).resolves.toBeNull()
   })
+})
+
+describe('신뢰 계정 grant 예외(deciderDenial 4번째 인자)', () => {
+  const grants = { 'sellerhub:write': { grantedBy: 'o' } }
+  test('바로 실행 경로(scope 전달) + grant → MEMBER 도 ADMIN 요구 통과', async () => {
+    getDef.mockReturnValue(undefined)
+    findMember.mockResolvedValue({ role: 'MEMBER', autoExecGrants: grants })
+    await expect(deciderDenial(action({}), 'u', 'approve', 'sellerhub:write')).resolves.toBeNull()
+  })
+  test('사람 승인 경로(scope 없음)는 grant 가 있어도 거부', async () => {
+    getDef.mockReturnValue(undefined)
+    findMember.mockResolvedValue({ role: 'MEMBER', autoExecGrants: grants })
+    await expect(deciderDenial(action({}), 'u', 'approve')).resolves.toContain('ADMIN')
+  })
+  test('다른 scope 의 grant 이거나 OWNER 요구 액션이면 거부', async () => {
+    getDef.mockReturnValue(undefined)
+    findMember.mockResolvedValue({ role: 'MEMBER', autoExecGrants: grants })
+    await expect(deciderDenial(action({}), 'u', 'approve', 'finance:write')).resolves.toContain(
+      'ADMIN'
+    )
+    getDef.mockReturnValue({ requiredRole: 'OWNER', paramsSchema: z.object({}) })
+    await expect(deciderDenial(action({}), 'u', 'approve', 'sellerhub:write')).resolves.toContain(
+      'OWNER'
+    )
+  })
+})
+
+test('hasAutoExecGrant·trustedDailyLimit·startOfTodayKst', () => {
+  expect(hasAutoExecGrant({ a: { grantedBy: 'o' } }, 'a')).toBe(true)
+  expect(hasAutoExecGrant({}, 'a')).toBe(false)
+  expect(hasAutoExecGrant(null, 'a')).toBe(false)
+  expect(hasAutoExecGrant({}, 'toString')).toBe(false)
+  expect(trustedDailyLimit()).toBe(50)
+  process.env.AGENT_TRUSTED_DAILY_LIMIT = '3'
+  expect(trustedDailyLimit()).toBe(3)
+  process.env.AGENT_TRUSTED_DAILY_LIMIT = 'abc'
+  expect(trustedDailyLimit()).toBe(50)
+  delete process.env.AGENT_TRUSTED_DAILY_LIMIT
+  // 2026-12-15 16:00Z = 12-16 01:00 KST → 오늘 0시(KST) = 12-15 15:00Z
+  expect(startOfTodayKst(new Date('2026-12-15T16:00:00Z')).toISOString()).toBe(
+    '2026-12-15T15:00:00.000Z'
+  )
+  expect(startOfTodayKst(new Date('2026-12-15T14:59:00Z')).toISOString()).toBe(
+    '2026-12-14T15:00:00.000Z'
+  )
 })
 
 describe('needsWebReview', () => {

@@ -9,7 +9,7 @@ import { getActionDefinition } from './registry'
 import { touchJobCardByWorkId } from '@/lib/agent/jobs/state'
 import { checkPolicy } from '@/lib/agent/policy/check'
 import { approveAndExecute } from './execute'
-import { isExternalParams } from './decision-policy'
+import { hasAutoExecGrant, isExternalParams } from './decision-policy'
 import type {
   ActionDefinition,
   ActionExecContext,
@@ -122,6 +122,14 @@ async function tryAutoExecute(
           : draft.authenticatedUserId
     }
     if (!deciderId) return {}
+    // 사용자·연동 계정은 OWNER 가 그 구성원에게 준 바로 실행 범위(신뢰 계정) 안일 때만. 최종 판정은 게이트 트랜잭션이다.
+    if (kind !== 'agent') {
+      const decider = await prisma.spaceMember.findUnique({
+        where: { spaceId_userId: { spaceId: draft.spaceId, userId: deciderId } },
+        select: { autoExecGrants: true },
+      })
+      if (!hasAutoExecGrant(decider?.autoExecGrants, requiredScope)) return {}
+    }
     // 실행 알림을 보낼 곳이 없으면 사후 확인 수단이 없다 — 승인 대기로 남긴다.
     if (!(await resolveApprovalsTarget(draft.spaceId))) return {}
   } catch (err) {

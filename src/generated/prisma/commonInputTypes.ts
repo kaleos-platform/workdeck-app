@@ -419,16 +419,6 @@ export type EnumSpaceMemberRoleFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumSpaceMemberRoleFilter<$PrismaModel> | $Enums.SpaceMemberRole
 }
 
-export type EnumSpaceMemberRoleWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.SpaceMemberRole | Prisma.EnumSpaceMemberRoleFieldRefInput<$PrismaModel>
-  in?: $Enums.SpaceMemberRole[] | Prisma.ListEnumSpaceMemberRoleFieldRefInput<$PrismaModel>
-  notIn?: $Enums.SpaceMemberRole[] | Prisma.ListEnumSpaceMemberRoleFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumSpaceMemberRoleWithAggregatesFilter<$PrismaModel> | $Enums.SpaceMemberRole
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumSpaceMemberRoleFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumSpaceMemberRoleFilter<$PrismaModel>
-}
-
 export type JsonFilter<$PrismaModel = never> =
 | Prisma.PatchUndefined<
     Prisma.Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
@@ -453,18 +443,14 @@ export type JsonFilterBase<$PrismaModel = never> = {
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
 }
 
-export type EnumAgentActionSourceFilter<$PrismaModel = never> = {
-  equals?: $Enums.AgentActionSource | Prisma.EnumAgentActionSourceFieldRefInput<$PrismaModel>
-  in?: $Enums.AgentActionSource[] | Prisma.ListEnumAgentActionSourceFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AgentActionSource[] | Prisma.ListEnumAgentActionSourceFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAgentActionSourceFilter<$PrismaModel> | $Enums.AgentActionSource
-}
-
-export type EnumAgentActionStatusFilter<$PrismaModel = never> = {
-  equals?: $Enums.AgentActionStatus | Prisma.EnumAgentActionStatusFieldRefInput<$PrismaModel>
-  in?: $Enums.AgentActionStatus[] | Prisma.ListEnumAgentActionStatusFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AgentActionStatus[] | Prisma.ListEnumAgentActionStatusFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAgentActionStatusFilter<$PrismaModel> | $Enums.AgentActionStatus
+export type EnumSpaceMemberRoleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SpaceMemberRole | Prisma.EnumSpaceMemberRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.SpaceMemberRole[] | Prisma.ListEnumSpaceMemberRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SpaceMemberRole[] | Prisma.ListEnumSpaceMemberRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSpaceMemberRoleWithAggregatesFilter<$PrismaModel> | $Enums.SpaceMemberRole
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSpaceMemberRoleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSpaceMemberRoleFilter<$PrismaModel>
 }
 
 export type JsonWithAggregatesFilter<$PrismaModel = never> =
@@ -492,6 +478,20 @@ export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedJsonFilter<$PrismaModel>
   _max?: Prisma.NestedJsonFilter<$PrismaModel>
+}
+
+export type EnumAgentActionSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgentActionSource | Prisma.EnumAgentActionSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.AgentActionSource[] | Prisma.ListEnumAgentActionSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AgentActionSource[] | Prisma.ListEnumAgentActionSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAgentActionSourceFilter<$PrismaModel> | $Enums.AgentActionSource
+}
+
+export type EnumAgentActionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgentActionStatus | Prisma.EnumAgentActionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AgentActionStatus[] | Prisma.ListEnumAgentActionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AgentActionStatus[] | Prisma.ListEnumAgentActionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAgentActionStatusFilter<$PrismaModel> | $Enums.AgentActionStatus
 }
 
 export type EnumAgentActionSourceWithAggregatesFilter<$PrismaModel = never> = {
@@ -2704,20 +2704,6 @@ export type NestedEnumSpaceMemberRoleWithAggregatesFilter<$PrismaModel = never> 
   _max?: Prisma.NestedEnumSpaceMemberRoleFilter<$PrismaModel>
 }
 
-export type NestedEnumAgentActionSourceFilter<$PrismaModel = never> = {
-  equals?: $Enums.AgentActionSource | Prisma.EnumAgentActionSourceFieldRefInput<$PrismaModel>
-  in?: $Enums.AgentActionSource[] | Prisma.ListEnumAgentActionSourceFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AgentActionSource[] | Prisma.ListEnumAgentActionSourceFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAgentActionSourceFilter<$PrismaModel> | $Enums.AgentActionSource
-}
-
-export type NestedEnumAgentActionStatusFilter<$PrismaModel = never> = {
-  equals?: $Enums.AgentActionStatus | Prisma.EnumAgentActionStatusFieldRefInput<$PrismaModel>
-  in?: $Enums.AgentActionStatus[] | Prisma.ListEnumAgentActionStatusFieldRefInput<$PrismaModel>
-  notIn?: $Enums.AgentActionStatus[] | Prisma.ListEnumAgentActionStatusFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumAgentActionStatusFilter<$PrismaModel> | $Enums.AgentActionStatus
-}
-
 export type NestedJsonFilter<$PrismaModel = never> =
 | Prisma.PatchUndefined<
     Prisma.Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
@@ -2740,6 +2726,20 @@ export type NestedJsonFilterBase<$PrismaModel = never> = {
   gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumAgentActionSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgentActionSource | Prisma.EnumAgentActionSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.AgentActionSource[] | Prisma.ListEnumAgentActionSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AgentActionSource[] | Prisma.ListEnumAgentActionSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAgentActionSourceFilter<$PrismaModel> | $Enums.AgentActionSource
+}
+
+export type NestedEnumAgentActionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AgentActionStatus | Prisma.EnumAgentActionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AgentActionStatus[] | Prisma.ListEnumAgentActionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AgentActionStatus[] | Prisma.ListEnumAgentActionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAgentActionStatusFilter<$PrismaModel> | $Enums.AgentActionStatus
 }
 
 export type NestedEnumAgentActionSourceWithAggregatesFilter<$PrismaModel = never> = {

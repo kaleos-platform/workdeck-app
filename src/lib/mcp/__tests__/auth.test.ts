@@ -135,7 +135,7 @@ describe('verifyToken', () => {
 
   it('Space 하나인 사용자 → user actor, 전체 scope', async () => {
     getClaims.mockResolvedValue(claims())
-    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1' }])
+    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1', role: 'ADMIN' }])
     const info = await verifyToken(req(), 'jwt')
     expect(info?.extra).toMatchObject({ spaceId: 'sp1', actor: { type: 'user', id: 'u1' } })
     expect((info?.extra as { scopes: string[] }).scopes).toContain('ads:write')
@@ -143,21 +143,27 @@ describe('verifyToken', () => {
 
   it('multi-space user without binding gets authError (최고참 멤버십으로 떨어지지 않음)', async () => {
     getClaims.mockResolvedValue(claims())
-    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1' }, { spaceId: 'sp2' }])
+    p.spaceMember.findMany.mockResolvedValue([
+      { spaceId: 'sp1', role: 'ADMIN' },
+      { spaceId: 'sp2', role: 'MEMBER' },
+    ])
     const info = await verifyToken(req(), 'jwt')
     expect(info?.extra).toEqual({ authError: expect.stringContaining('client_id=cid-1') })
   })
 
   it('헤더로 고른 Space가 구성원 Space면 그 Space', async () => {
     getClaims.mockResolvedValue(claims())
-    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1' }, { spaceId: 'sp2' }])
+    p.spaceMember.findMany.mockResolvedValue([
+      { spaceId: 'sp1', role: 'ADMIN' },
+      { spaceId: 'sp2', role: 'MEMBER' },
+    ])
     const info = await verifyToken(req({ 'x-workdeck-space-id': 'sp2' }), 'jwt')
     expect(info?.extra).toMatchObject({ spaceId: 'sp2' })
   })
 
   it('헤더로 고른 Space가 구성원 Space가 아니면 authError', async () => {
     getClaims.mockResolvedValue(claims())
-    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1' }])
+    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1', role: 'ADMIN' }])
     const info = await verifyToken(req({ 'x-workdeck-space-id': 'sp9' }), 'jwt')
     expect(info?.extra).toHaveProperty('authError')
   })
@@ -191,13 +197,70 @@ describe('verifyToken', () => {
       status: 'ACTIVE',
     })
     p.spaceMember.findUnique.mockResolvedValue(null)
-    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1' }])
+    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1', role: 'ADMIN' }])
     const info = await verifyToken(req({ 'x-workdeck-space-id': 'sp1' }), 'jwt')
     expect(p.spaceMember.findUnique).toHaveBeenCalledWith(
       expect.objectContaining({ where: { spaceId_userId: { spaceId: 'sp2', userId: 'u1' } } })
     )
     // 바인딩된 Space(sp2)는 주지 않는다 — 본인 멤버십(sp1)의 user actor
     expect(info?.extra).toMatchObject({ spaceId: 'sp1', actor: { type: 'user', id: 'u1' } })
+  })
+
+  describe('역할 상한(플래그 무관)', () => {
+    const scopesOf = (info: { extra?: unknown } | undefined) =>
+      (info?.extra as { scopes: string[] }).scopes
+    const boundMeta = {
+      id: 'int1',
+      spaceId: 'sp2',
+      kind: 'integration',
+      scopes: ['meta:write', 'secret:read'],
+      status: 'ACTIVE',
+    }
+
+    it.each([undefined, '0'])(
+      '연결 안 된 MEMBER → secret:* 없음, ADMIN → 전부 (AGENT_ROLE_CEILING=%s)',
+      async (flag) => {
+        if (flag === undefined) delete process.env.AGENT_ROLE_CEILING
+        else process.env.AGENT_ROLE_CEILING = flag
+        getClaims.mockResolvedValue(claims())
+        p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1', role: 'MEMBER' }])
+        const member = scopesOf(await verifyToken(req(), 'jwt'))
+        expect(member).toContain('ads:write')
+        expect(member.some((s) => s.startsWith('secret:'))).toBe(false)
+        p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1', role: 'ADMIN' }])
+        expect(scopesOf(await verifyToken(req(), 'jwt'))).toContain('secret:read')
+        delete process.env.AGENT_ROLE_CEILING
+      }
+    )
+
+    it('Space 2개 + 헤더 → 헤더로 고른 Space 의 역할 상한', async () => {
+      getClaims.mockResolvedValue(claims())
+      p.spaceMember.findMany.mockResolvedValue([
+        { spaceId: 'sp1', role: 'ADMIN' },
+        { spaceId: 'sp2', role: 'MEMBER' },
+      ])
+      const sp1 = scopesOf(await verifyToken(req({ 'x-workdeck-space-id': 'sp1' }), 'jwt'))
+      const sp2 = scopesOf(await verifyToken(req({ 'x-workdeck-space-id': 'sp2' }), 'jwt'))
+      expect(sp1).toContain('secret:write')
+      expect(sp2).not.toContain('secret:write')
+    })
+
+    it('연결된 integration + MEMBER → 저장 scope ∩ MEMBER 상한', async () => {
+      getClaims.mockResolvedValue(claims())
+      p.spaceAgent.findUnique.mockResolvedValue(boundMeta)
+      p.spaceMember.findUnique.mockResolvedValue({ role: 'MEMBER' })
+      expect(scopesOf(await verifyToken(req(), 'jwt'))).toEqual(['meta:write'])
+      p.spaceMember.findUnique.mockResolvedValue({ role: 'ADMIN' })
+      expect(scopesOf(await verifyToken(req(), 'jwt'))).toEqual(['meta:write', 'secret:read'])
+    })
+
+    it('역할 ADMIN→MEMBER 변경 후 같은 토큰 재요청 → 좁아진다', async () => {
+      getClaims.mockResolvedValue(claims())
+      p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1', role: 'ADMIN' }])
+      expect(scopesOf(await verifyToken(req(), 'jwt'))).toContain('secret:env')
+      p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1', role: 'MEMBER' }])
+      expect(scopesOf(await verifyToken(req(), 'jwt'))).not.toContain('secret:env')
+    })
   })
 
   it('허용 목록이 있으면 목록 밖 미바인딩 client_id → undefined', async () => {
@@ -209,7 +272,7 @@ describe('verifyToken', () => {
   it('NEXT_PUBLIC_SUPABASE_URL 끝 슬래시는 iss 비교에서 정규화된다', async () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = `${URL_}/`
     getClaims.mockResolvedValue(claims())
-    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1' }])
+    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1', role: 'ADMIN' }])
     const info = await verifyToken(req(), 'jwt')
     expect(info?.extra).toMatchObject({ spaceId: 'sp1' })
   })
@@ -221,7 +284,7 @@ describe('verifyToken', () => {
 
   it('aud가 배열이고 authenticated를 포함하면 허용', async () => {
     getClaims.mockResolvedValue(claims({ aud: ['x', 'authenticated'] }))
-    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1' }])
+    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1', role: 'ADMIN' }])
     const info = await verifyToken(req(), 'jwt')
     expect(info?.extra).toMatchObject({ spaceId: 'sp1' })
   })
@@ -262,7 +325,7 @@ describe('verifyToken', () => {
   it('허용 목록 안의 미바인딩 client_id → 허용', async () => {
     process.env.MCP_ALLOWED_CLIENT_IDS = 'a, cid-1'
     getClaims.mockResolvedValue(claims())
-    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1' }])
+    p.spaceMember.findMany.mockResolvedValue([{ spaceId: 'sp1', role: 'ADMIN' }])
     const info = await verifyToken(req(), 'jwt')
     expect(info?.extra).toMatchObject({ spaceId: 'sp1' })
   })

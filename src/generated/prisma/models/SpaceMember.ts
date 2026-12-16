@@ -48,6 +48,7 @@ export type SpaceMemberCountAggregateOutputType = {
   userId: number
   role: number
   slackUserId: number
+  autoExecGrants: number
   createdAt: number
   _all: number
 }
@@ -77,6 +78,7 @@ export type SpaceMemberCountAggregateInputType = {
   userId?: true
   role?: true
   slackUserId?: true
+  autoExecGrants?: true
   createdAt?: true
   _all?: true
 }
@@ -159,6 +161,7 @@ export type SpaceMemberGroupByOutputType = {
   userId: string
   role: $Enums.SpaceMemberRole
   slackUserId: string | null
+  autoExecGrants: runtime.JsonValue
   createdAt: Date
   _count: SpaceMemberCountAggregateOutputType | null
   _min: SpaceMemberMinAggregateOutputType | null
@@ -189,6 +192,7 @@ export type SpaceMemberWhereInput = {
   userId?: Prisma.StringFilter<"SpaceMember"> | string
   role?: Prisma.EnumSpaceMemberRoleFilter<"SpaceMember"> | $Enums.SpaceMemberRole
   slackUserId?: Prisma.StringNullableFilter<"SpaceMember"> | string | null
+  autoExecGrants?: Prisma.JsonFilter<"SpaceMember">
   createdAt?: Prisma.DateTimeFilter<"SpaceMember"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -200,6 +204,7 @@ export type SpaceMemberOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   slackUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoExecGrants?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
@@ -216,6 +221,7 @@ export type SpaceMemberWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.StringFilter<"SpaceMember"> | string
   role?: Prisma.EnumSpaceMemberRoleFilter<"SpaceMember"> | $Enums.SpaceMemberRole
   slackUserId?: Prisma.StringNullableFilter<"SpaceMember"> | string | null
+  autoExecGrants?: Prisma.JsonFilter<"SpaceMember">
   createdAt?: Prisma.DateTimeFilter<"SpaceMember"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -227,6 +233,7 @@ export type SpaceMemberOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   slackUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoExecGrants?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.SpaceMemberCountOrderByAggregateInput
   _max?: Prisma.SpaceMemberMaxOrderByAggregateInput
@@ -242,6 +249,7 @@ export type SpaceMemberScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"SpaceMember"> | string
   role?: Prisma.EnumSpaceMemberRoleWithAggregatesFilter<"SpaceMember"> | $Enums.SpaceMemberRole
   slackUserId?: Prisma.StringNullableWithAggregatesFilter<"SpaceMember"> | string | null
+  autoExecGrants?: Prisma.JsonWithAggregatesFilter<"SpaceMember">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SpaceMember"> | Date | string
 }
 
@@ -249,6 +257,7 @@ export type SpaceMemberCreateInput = {
   id?: string
   role?: $Enums.SpaceMemberRole
   slackUserId?: string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutMembersInput
   user: Prisma.UserCreateNestedOneWithoutSpaceMembershipsInput
@@ -260,6 +269,7 @@ export type SpaceMemberUncheckedCreateInput = {
   userId: string
   role?: $Enums.SpaceMemberRole
   slackUserId?: string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -267,6 +277,7 @@ export type SpaceMemberUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumSpaceMemberRoleFieldUpdateOperationsInput | $Enums.SpaceMemberRole
   slackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutMembersNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutSpaceMembershipsNestedInput
@@ -278,6 +289,7 @@ export type SpaceMemberUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumSpaceMemberRoleFieldUpdateOperationsInput | $Enums.SpaceMemberRole
   slackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -287,6 +299,7 @@ export type SpaceMemberCreateManyInput = {
   userId: string
   role?: $Enums.SpaceMemberRole
   slackUserId?: string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -294,6 +307,7 @@ export type SpaceMemberUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumSpaceMemberRoleFieldUpdateOperationsInput | $Enums.SpaceMemberRole
   slackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -303,6 +317,7 @@ export type SpaceMemberUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumSpaceMemberRoleFieldUpdateOperationsInput | $Enums.SpaceMemberRole
   slackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -332,6 +347,7 @@ export type SpaceMemberCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   role?: Prisma.SortOrder
   slackUserId?: Prisma.SortOrder
+  autoExecGrants?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -445,6 +461,7 @@ export type SpaceMemberCreateWithoutUserInput = {
   id?: string
   role?: $Enums.SpaceMemberRole
   slackUserId?: string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutMembersInput
 }
@@ -454,6 +471,7 @@ export type SpaceMemberUncheckedCreateWithoutUserInput = {
   spaceId: string
   role?: $Enums.SpaceMemberRole
   slackUserId?: string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -492,6 +510,7 @@ export type SpaceMemberScalarWhereInput = {
   userId?: Prisma.StringFilter<"SpaceMember"> | string
   role?: Prisma.EnumSpaceMemberRoleFilter<"SpaceMember"> | $Enums.SpaceMemberRole
   slackUserId?: Prisma.StringNullableFilter<"SpaceMember"> | string | null
+  autoExecGrants?: Prisma.JsonFilter<"SpaceMember">
   createdAt?: Prisma.DateTimeFilter<"SpaceMember"> | Date | string
 }
 
@@ -499,6 +518,7 @@ export type SpaceMemberCreateWithoutSpaceInput = {
   id?: string
   role?: $Enums.SpaceMemberRole
   slackUserId?: string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSpaceMembershipsInput
 }
@@ -508,6 +528,7 @@ export type SpaceMemberUncheckedCreateWithoutSpaceInput = {
   userId: string
   role?: $Enums.SpaceMemberRole
   slackUserId?: string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -542,6 +563,7 @@ export type SpaceMemberCreateManyUserInput = {
   spaceId: string
   role?: $Enums.SpaceMemberRole
   slackUserId?: string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -549,6 +571,7 @@ export type SpaceMemberUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumSpaceMemberRoleFieldUpdateOperationsInput | $Enums.SpaceMemberRole
   slackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutMembersNestedInput
 }
@@ -558,6 +581,7 @@ export type SpaceMemberUncheckedUpdateWithoutUserInput = {
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumSpaceMemberRoleFieldUpdateOperationsInput | $Enums.SpaceMemberRole
   slackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -566,6 +590,7 @@ export type SpaceMemberUncheckedUpdateManyWithoutUserInput = {
   spaceId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumSpaceMemberRoleFieldUpdateOperationsInput | $Enums.SpaceMemberRole
   slackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -574,6 +599,7 @@ export type SpaceMemberCreateManySpaceInput = {
   userId: string
   role?: $Enums.SpaceMemberRole
   slackUserId?: string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -581,6 +607,7 @@ export type SpaceMemberUpdateWithoutSpaceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumSpaceMemberRoleFieldUpdateOperationsInput | $Enums.SpaceMemberRole
   slackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSpaceMembershipsNestedInput
 }
@@ -590,6 +617,7 @@ export type SpaceMemberUncheckedUpdateWithoutSpaceInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumSpaceMemberRoleFieldUpdateOperationsInput | $Enums.SpaceMemberRole
   slackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -598,6 +626,7 @@ export type SpaceMemberUncheckedUpdateManyWithoutSpaceInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumSpaceMemberRoleFieldUpdateOperationsInput | $Enums.SpaceMemberRole
   slackUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoExecGrants?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -609,6 +638,7 @@ export type SpaceMemberSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   userId?: boolean
   role?: boolean
   slackUserId?: boolean
+  autoExecGrants?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -620,6 +650,7 @@ export type SpaceMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   userId?: boolean
   role?: boolean
   slackUserId?: boolean
+  autoExecGrants?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -631,6 +662,7 @@ export type SpaceMemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   userId?: boolean
   role?: boolean
   slackUserId?: boolean
+  autoExecGrants?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -642,10 +674,11 @@ export type SpaceMemberSelectScalar = {
   userId?: boolean
   role?: boolean
   slackUserId?: boolean
+  autoExecGrants?: boolean
   createdAt?: boolean
 }
 
-export type SpaceMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "userId" | "role" | "slackUserId" | "createdAt", ExtArgs["result"]["spaceMember"]>
+export type SpaceMemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "userId" | "role" | "slackUserId" | "autoExecGrants" | "createdAt", ExtArgs["result"]["spaceMember"]>
 export type SpaceMemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -671,6 +704,7 @@ export type $SpaceMemberPayload<ExtArgs extends runtime.Types.Extensions.Interna
     userId: string
     role: $Enums.SpaceMemberRole
     slackUserId: string | null
+    autoExecGrants: runtime.JsonValue
     createdAt: Date
   }, ExtArgs["result"]["spaceMember"]>
   composites: {}
@@ -1102,6 +1136,7 @@ export interface SpaceMemberFieldRefs {
   readonly userId: Prisma.FieldRef<"SpaceMember", 'String'>
   readonly role: Prisma.FieldRef<"SpaceMember", 'SpaceMemberRole'>
   readonly slackUserId: Prisma.FieldRef<"SpaceMember", 'String'>
+  readonly autoExecGrants: Prisma.FieldRef<"SpaceMember", 'Json'>
   readonly createdAt: Prisma.FieldRef<"SpaceMember", 'DateTime'>
 }
     
