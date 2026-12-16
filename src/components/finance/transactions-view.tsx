@@ -1150,7 +1150,7 @@ function StagingPanel({
   return (
     <div className="space-y-3">
       {/* 하위 탭 — 상단 메인 탭(높이 44px) 바로 아래 고정 */}
-      <div className="sticky top-11 z-20 flex items-center gap-1.5 border-b bg-background pb-2">
+      <div className="sticky top-11 z-20 flex items-center gap-1.5 border-b bg-background pb-2 max-sm:flex-wrap">
         {[
           { value: 'all', label: '전체', count: counts.total },
           { value: 'unclassified', label: '미분류', count: counts.unclassified },
@@ -1164,7 +1164,7 @@ function StagingPanel({
             key={t.value}
             type="button"
             onClick={() => onTabChange(t.value)}
-            className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors max-sm:whitespace-nowrap ${
               tab === t.value
                 ? 'bg-primary text-primary-foreground'
                 : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1182,23 +1182,25 @@ function StagingPanel({
             )}
           </button>
         ))}
-        <Input
-          value={searchQ}
-          onChange={(e) => onSearchQChange(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') onSearch()
-          }}
-          placeholder="적요 · 상대 · 메모 검색"
-          className="ml-auto h-7 max-w-44 text-xs"
-        />
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-7 text-xs"
-          onClick={() => setImportDialogOpen(true)}
-        >
-          업로드 파일 관리
-        </Button>
+        <div className="flex w-full items-center gap-1.5 sm:contents">
+          <Input
+            value={searchQ}
+            onChange={(e) => onSearchQChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') onSearch()
+            }}
+            placeholder="적요 · 상대 · 메모 검색"
+            className="ml-auto h-7 max-w-44 text-xs max-sm:max-w-none max-sm:flex-1"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 text-xs"
+            onClick={() => setImportDialogOpen(true)}
+          >
+            업로드 파일 관리
+          </Button>
+        </div>
       </div>
 
       {/* 중복 탭 캡션 — 배지(미결정)와 탭 목록(전체)의 차이를 설명 */}
