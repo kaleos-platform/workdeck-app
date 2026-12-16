@@ -8,7 +8,7 @@ import { hasPaidItems } from './reservation-rules'
 
 export { hasPaidItems }
 
-export type DbClient = Prisma.TransactionClient | typeof prisma
+export type DbClient = Prisma.TransactionClient
 
 export async function loadTrialEnds(db: DbClient, spaceId: string): Promise<Map<string, Date>> {
   const rows = await db.spaceDeckAccess.findMany({

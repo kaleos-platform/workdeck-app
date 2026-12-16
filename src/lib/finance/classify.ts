@@ -12,6 +12,7 @@
  * EXACT 규칙을 학습해 동일 적요를 다음부터 자동 분류한다.
  */
 import { prisma } from '@/lib/prisma'
+import { dbOr } from '@/lib/db-or'
 import type { Prisma } from '@/generated/prisma/client'
 import { normalizeFinKey } from '@/lib/finance/kifrs-seed'
 import type {
@@ -174,7 +175,7 @@ export async function learnRule(
   if (!matchKey) return null
 
   // 환불(계정 섹션과 반대 방향) 분류는 학습하지 않는다 — loadSpaceRules 주석 참고.
-  const category = await (tx ? tx.finCategory : prisma.finCategory).findUnique({
+  const category = await dbOr(tx).finCategory.findUnique({
     where: { id: categoryId },
     select: { type: true },
   })
