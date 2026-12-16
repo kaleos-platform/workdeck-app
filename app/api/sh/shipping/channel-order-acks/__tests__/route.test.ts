@@ -150,6 +150,11 @@ describe('POST channel-order-acks', () => {
     expect(upsert.mock.calls[0][0].create).toMatchObject({ memo: '현장 판매' })
   })
 
+  it('공백뿐인 메모는 null 로 저장', async () => {
+    expect((await post({ ...ok, memo: '   ' })).status).toBe(201)
+    expect(upsert.mock.calls[0][0].create).toMatchObject({ memo: null })
+  })
+
   it('구독 만료(402) 등 컨텍스트 오류는 그대로 돌려준다', async () => {
     const err = { status: 402 }
     jest.mocked(resolveDeckContext).mockResolvedValue({ error: err } as never)

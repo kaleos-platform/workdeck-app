@@ -335,6 +335,7 @@ export function collectTodos(
           f,
           overdue: due.get(k),
         }
+        // ponytail: 처리 완료 뒤 등록→송장 미입력(E)도 숨김, 되돌리기로 복구
         if (ACKABLE_GROUPS.includes(g.id) && opts.skipKeys?.has(k)) {
           if (!suppressedSeen.has(k)) {
             suppressedSeen.add(k)
@@ -349,7 +350,8 @@ export function collectTodos(
       }
     }
   }
-  return { groups, suppressed }
+  // 같은 주문이 A·D 로 보이면 「처리 완료」 구역에는 두지 않는다(한 주문이 두 곳에 나오지 않게).
+  return { groups, suppressed: suppressed.filter((x) => !seen.has(x.item.fullKey)) }
 }
 
 /** 처리 완료 행 — 처리 완료는 결제 뒤에만 생기고 후보는 결제 90일 이내뿐이라 100일 창이면 충분하다(개수 제한 없음). */

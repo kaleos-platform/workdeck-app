@@ -256,7 +256,20 @@ describe('collectTodos — 처리 완료(ack) 키', () => {
     expect(ids(r, 'A')).toEqual(['ch1|8'])
     expect(ids(r, 'E')).toEqual([])
     expect(ids(r, 'OLD')).toEqual([])
-    expect(sup(r).sort()).toEqual(['E:ch1|7', 'OLD:ch1|8'])
+    // 같은 주문이 D·A 로 보이므로 처리 완료 구역에는 두지 않는다
+    expect(sup(r)).toEqual([])
+  })
+
+  it('E 만 처리 완료로 숨겨진 주문은 suppressed, D 에도 있으면 suppressed 에서 빠진다', () => {
+    const only = collectTodos([judged({ E: [f('7', { dueAt: hAgo(3) })] })], {
+      skipKeys: new Set(['ch1|7']),
+    })
+    expect(sup(only)).toEqual(['E:ch1|7'])
+    const both = collectTodos([judged({ E: [f('7', { dueAt: hAgo(3) })], D: [f('7')] })], {
+      skipKeys: new Set(['ch1|7']),
+    })
+    expect(sup(both)).toEqual([])
+    expect(ids(both, 'D')).toEqual(['ch1|7'])
   })
 
   it('다른 채널의 같은 주문번호는 영향 없다(fullKey 기준)', () => {

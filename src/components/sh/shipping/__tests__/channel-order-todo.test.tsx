@@ -77,6 +77,43 @@ describe('ChannelOrderTodo', () => {
     await waitFor(() => expect(refresh).toHaveBeenCalled())
   })
 
+  it('처리 완료 창을 닫았다 다시 열면 사유·메모가 초기화된다', async () => {
+    renderView(base)
+    fireEvent.click(screen.getAllByRole('button', { name: '처리 완료' })[0])
+    fireEvent.change(screen.getByLabelText('메모'), { target: { value: '남은 메모' } })
+    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+    await waitFor(() => expect(screen.queryByLabelText('메모')).toBeNull())
+    fireEvent.click(screen.getAllByRole('button', { name: '처리 완료' })[0])
+    expect((screen.getByLabelText('메모') as HTMLTextAreaElement).value).toBe('')
+  })
+
+  it('되돌리기 실패 시 서버 메시지를 토스트로 보여 준다', async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue({ ok: false, json: async () => ({ message: '구독 만료' }) }) as never
+    renderView({
+      ...base,
+      groups: [],
+      acked: [
+        {
+          id: 'a1',
+          channelId: 'ch1',
+          channel: 'c',
+          orderRef: 'r',
+          productName: null,
+          group: 'B',
+          reason: 'TEST',
+          memo: null,
+          createdAt: '2026-12-16T01:00:00.000Z',
+        },
+      ],
+    })
+    fireEvent.click(screen.getByText(/처리 완료 1/))
+    fireEvent.click(screen.getByRole('button', { name: '되돌리기' }))
+    const { toast } = jest.requireMock('sonner')
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('구독 만료'))
+  })
+
   it('처리 완료 구역: 되돌리기는 id 로 DELETE', async () => {
     renderView({
       ...base,

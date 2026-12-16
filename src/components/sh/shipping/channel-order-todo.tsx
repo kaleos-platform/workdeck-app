@@ -368,8 +368,10 @@ function AckedSection({ acked }: { acked: AckView[] }) {
       const res = await fetch(`/api/sh/shipping/channel-order-acks?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
       })
-      if (!res.ok) toast.error('되돌리지 못했습니다')
-      else toast.success('되돌렸습니다 — 다시 할 일에 나옵니다')
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { message?: string }
+        toast.error(body.message ?? '되돌리지 못했습니다')
+      } else toast.success('되돌렸습니다 — 다시 할 일에 나옵니다')
       router.refresh()
     } catch {
       toast.error('되돌리지 못했습니다')
@@ -606,7 +608,11 @@ export function ChannelOrderTodo({
           <AckedSection acked={view.acked} />
         </>
       )}
-      <AckDialog target={target} onClose={() => setTarget(null)} />
+      <AckDialog
+        key={target?.row.fullKey ?? 'closed'}
+        target={target}
+        onClose={() => setTarget(null)}
+      />
     </div>
   )
 }

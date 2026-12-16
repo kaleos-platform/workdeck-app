@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
       productName: item.f.productName ?? null,
       group: g.id,
       reason,
-      memo: memo ?? null,
+      memo: memo || null,
       userId: ctx.user.id,
     }
     const ack = await prisma.channelOrderAck.upsert({
