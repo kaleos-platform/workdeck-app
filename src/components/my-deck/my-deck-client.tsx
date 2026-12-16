@@ -19,12 +19,7 @@ import { ExternalLink, PlusCircle } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { SubscribeDialog, type SubscribeTarget } from '@/components/billing/subscribe-dialog'
 import { TrialDdayBadge } from '@/components/billing/trial-dday-badge'
-import {
-  COUPANG_ADS_BASE_PATH,
-  SELLER_HUB_BASE_PATH,
-  SALES_CONTENT_BASE_PATH,
-} from '@/lib/deck-routes'
-import { DECK_META, type DeckVariant } from '@/lib/deck-meta'
+import { getDeckHref as toDeckHref, getDeckMeta as toDeckMeta } from '@/lib/deck-meta'
 import { track } from '@/lib/analytics'
 import { buildMarketingUrl } from '@/lib/domain'
 import { MARKETING_DECK_SLUGS } from '@/lib/marketing/routes'
@@ -102,22 +97,6 @@ function additionDescription(info?: DeckBilling): string {
   if (info?.reason === 'GRACE')
     return `무료 이용 유예 중입니다.${info.graceEndsAt ? ` ${formatTrialEndDate(info.graceEndsAt)} (KST)까지 이용할 수 있습니다.` : ''}`
   return '무료로 제공되는 업무입니다. 추가할 때 결제되지 않습니다.'
-}
-
-const DECK_ENTRY: Record<string, string> = {
-  'coupang-ads': COUPANG_ADS_BASE_PATH,
-  'seller-hub': SELLER_HUB_BASE_PATH,
-  'sales-content': SALES_CONTENT_BASE_PATH,
-}
-
-function toDeckHref(deckId: string) {
-  return DECK_ENTRY[deckId] ?? `/d/${deckId}`
-}
-
-/** deck id가 DECK_META에 등록된 variant일 때만 메타 반환 (workdeck 제외) */
-function toDeckMeta(deckId: string) {
-  if (deckId === 'workdeck') return null
-  return deckId in DECK_META ? DECK_META[deckId as DeckVariant] : null
 }
 
 function DeckCardTitle({ deck }: { deck: DeckSummary }) {

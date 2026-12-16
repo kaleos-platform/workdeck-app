@@ -50,7 +50,7 @@ function NavigationPanel(props: Props) {
         >
           <SheetTitle className="sr-only">메뉴</SheetTitle>
           <SheetDescription className="sr-only">다른 화면으로 이동합니다.</SheetDescription>
-          <Sidebar {...props} mobile />
+          <Sidebar {...props} mobile onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
     </div>

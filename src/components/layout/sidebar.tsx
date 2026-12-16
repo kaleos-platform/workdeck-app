@@ -82,7 +82,6 @@ import {
   SELLER_HUB_SHIPPING_METHODS_PATH,
   SELLER_HUB_SETTINGS_INTEGRATION_PATH,
   SELLER_HUB_CHANNELS_PATH,
-  SALES_CONTENT_BASE_PATH,
   SALES_CONTENT_HOME_PATH,
   SALES_CONTENT_IDEATION_PATH,
   SALES_CONTENT_CONTENTS_PATH,
@@ -121,7 +120,8 @@ import { openWorkdeckInquiry } from '@/lib/inquiry/app-launcher'
 import { FeedbackDialog } from '@/components/feedback/feedback-dialog'
 import { SpaceSwitcher, type SpaceItem } from './space-switcher'
 import { SidebarSection, type SidebarItem } from './sidebar-section'
-import { DECK_META, type DeckVariant } from '@/lib/deck-meta'
+import { DECK_META, getDeckHref, type DeckVariant } from '@/lib/deck-meta'
+import { DeckSwitcher } from './deck-switcher'
 import { hasRole, type Role } from '@/lib/auth/roles'
 
 export type SidebarProps = {
@@ -135,14 +135,11 @@ export type SidebarProps = {
   isOwner?: boolean
   role?: Role
   mobile?: boolean
+  /** 모바일 시트처럼 메뉴 밖에서 닫아야 하는 컨테이너용 — 업무 전환 후 호출 */
+  onNavigate?: () => void
 }
 
 const NVB_AD_TYPE = '신규 구매 고객 확보'
-const DECK_ENTRY: Record<string, string> = {
-  'coupang-ads': COUPANG_ADS_BASE_PATH,
-  'seller-hub': SELLER_HUB_BASE_PATH,
-  'sales-content': SALES_CONTENT_BASE_PATH,
-}
 
 // ─── Seller Hub 메뉴 데이터 ───────────────────────────────────────────────────
 const SELLER_HUB_PRODUCTS_PREFIX = `${SELLER_HUB_BASE_PATH}/products/`
@@ -267,10 +264,6 @@ const COUPANG_MAIN_ROUTES = [
   },
 ]
 
-function getDeckHref(deckId: string) {
-  return DECK_ENTRY[deckId] ?? `/d/${deckId}`
-}
-
 /**
  * 펼침/접힘 두 상태를 모두 처리하는 네비게이션 링크.
  * 접힘 시 아이콘만 표시하고 hover 툴팁으로 라벨을 노출한다.
@@ -354,6 +347,7 @@ export function Sidebar({
   isOwner = false,
   role,
   mobile = false,
+  onNavigate,
 }: SidebarProps) {
   const pathname = usePathname()
   const { signOut } = useAuth()
@@ -492,35 +486,54 @@ export function Sidebar({
         )}
       >
         {collapsed ? (
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label="사이드바 펼치기"
-            aria-expanded={false}
-            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-zinc-400 transition hover:bg-white/10 hover:text-white"
-          >
-            <PanelLeftOpen className="h-5 w-5" />
-          </button>
+          <div className="flex flex-col items-center gap-1">
+            {!isWorkdeckSidebar && (
+              <DeckSwitcher
+                variant={variant}
+                decks={activeDecks}
+                collapsed
+                onNavigate={onNavigate}
+              />
+            )}
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label="사이드바 펼치기"
+              aria-expanded={false}
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-zinc-400 transition hover:bg-white/10 hover:text-white"
+            >
+              <PanelLeftOpen className="h-5 w-5" />
+            </button>
+          </div>
         ) : (
           <>
-            <Link
-              href={meta.href}
-              prefetch={meta.href === COUPANG_ADS_BASE_PATH ? true : undefined}
-              aria-label={`${meta.name} 홈으로 이동`}
-              className="flex min-w-0 items-center gap-2"
-            >
-              <div
-                className={cn(
-                  'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md bg-gradient-to-br',
-                  meta.gradient
-                )}
+            {isWorkdeckSidebar ? (
+              <Link
+                href={meta.href}
+                prefetch={meta.href === COUPANG_ADS_BASE_PATH ? true : undefined}
+                aria-label={`${meta.name} 홈으로 이동`}
+                className="flex min-w-0 items-center gap-2"
               >
-                <BrandIcon className="h-5 w-5 text-white" />
-              </div>
-              <span className="truncate text-sm leading-tight font-bold text-white">
-                {meta.name}
-              </span>
-            </Link>
+                <div
+                  className={cn(
+                    'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md bg-gradient-to-br',
+                    meta.gradient
+                  )}
+                >
+                  <BrandIcon className="h-5 w-5 text-white" />
+                </div>
+                <span className="truncate text-sm leading-tight font-bold text-white">
+                  {meta.name}
+                </span>
+              </Link>
+            ) : (
+              <DeckSwitcher
+                variant={variant}
+                decks={activeDecks}
+                collapsed={false}
+                onNavigate={onNavigate}
+              />
+            )}
             {!mobile && (
               <button
                 type="button"
