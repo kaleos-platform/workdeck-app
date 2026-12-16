@@ -128,8 +128,16 @@ export function StockAlertsCard() {
             {topProducts.map((row) => (
               <li key={row.productId} className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm leading-tight font-medium">{row.productName}</p>
-                  <p className="truncate text-xs text-muted-foreground">
+                  <p
+                    title={row.productName}
+                    className="text-sm leading-tight font-medium max-sm:wrap-anywhere sm:truncate"
+                  >
+                    {row.productName}
+                  </p>
+                  <p
+                    title={row.productCode ?? undefined}
+                    className="text-xs text-muted-foreground max-sm:wrap-anywhere sm:truncate"
+                  >
                     {row.productCode ?? `옵션 ${row.optionCount}개`}
                   </p>
                 </div>

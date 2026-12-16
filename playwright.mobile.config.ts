@@ -1,0 +1,20 @@
+import { defineConfig } from '@playwright/test'
+
+export default defineConfig({
+  testDir: './e2e',
+  testMatch: 'mobile-layout.spec.ts',
+  forbidOnly: true,
+  workers: 1,
+  use: {
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3221',
+    locale: 'ko-KR',
+    timezoneId: 'Asia/Seoul',
+    isMobile: true,
+    hasTouch: true,
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'webkit', use: { browserName: 'webkit' } },
+  ],
+})

@@ -25,7 +25,7 @@ jobs:
         run: |
           # --no-renames: UI 경로 밖으로 옮긴 파일도 삭제로 잡는다
           files=$(git diff --no-renames --name-only HEAD^1 HEAD)
-          if grep -qE '^(app/|src/components/|components/|e2e/visual-smoke\.spec\.ts|package-lock\.json$|\.github/workflows/ui-smoke\.yml$)' <<< "$files"; then
+          if grep -qE '^(app/|src/components/|components/|e2e/(visual-smoke|mobile-layout)\.spec\.ts|e2e/fixtures/mobile/|playwright\.mobile\.config\.ts|package-lock\.json$|\.github/workflows/ui-smoke\.yml$)' <<< "$files"; then
             echo ui=true >> "$GITHUB_OUTPUT"
           else
             echo ui=false >> "$GITHUB_OUTPUT"
@@ -54,6 +54,8 @@ jobs:
       # npm 11은 설치 스크립트를 막을 수 있어 postinstall(prisma generate + patch-package)을 명시 실행
       - run: npm run postinstall
       # 컨테이너 Node 24 기본 힙으로는 타입 검사가 OOM(2026-11-09 로컬 재현) → 힙 6GB
+      # CI 전용 사본에서만 합성 데이터 화면을 빌드한다.
+      - run: mkdir app/mobile-fixture && cp e2e/fixtures/mobile/page.tsx app/mobile-fixture/
       - run: npx next build
         env:
           NODE_OPTIONS: --max-old-space-size=6144
@@ -62,6 +64,7 @@ jobs:
           npx next start -H 127.0.0.1 -p 3000 > /tmp/next.log 2>&1 &
           timeout 90 bash -c 'until curl -sf -o /dev/null http://127.0.0.1:3000/login; do sleep 2; done'
       - run: npx playwright test e2e/visual-smoke.spec.ts --reporter=line
+      - run: npx playwright test --config playwright.mobile.config.ts --reporter=line
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
