@@ -1,6 +1,9 @@
 // deck 단위 entitlement — DB 래퍼. 순수 판정 로직은 entitlement-core.ts.
 import { withdrawnTrialDecks } from '@/lib/account/withdrawn'
 import { prisma } from '@/lib/prisma'
+import { buildAppUrl } from '@/lib/domain'
+import { DECK_CATALOG_DEFAULTS } from './catalog-defaults'
+import { subscribeLinkPath } from './subscribe-link'
 import type { Prisma } from '@/generated/prisma/client'
 import {
   evaluateDeckAccess,
@@ -131,6 +134,44 @@ export async function assertDeckWritable(
   return '구독이 만료되어 조회만 가능합니다'
 }
 
+// 에이전트 도구 scope 접두 → Deck. 여기 없는 scope(meta·google·naver·secret·feedback 등)는 Deck 이 아니라 검사하지 않는다.
+const AGENT_DECK_BY_SCOPE_PREFIX: Record<string, string> = {
+  sellerhub: 'seller-hub',
+  finance: 'finance',
+  ads: 'coupang-ads',
+  sc: 'sales-content',
+  hiring: 'recruiting',
+  inquiry: 'inquiry',
+}
+
+export function deckForScope(scope: string | null | undefined): string | null {
+  if (!scope) return null
+  return AGENT_DECK_BY_SCOPE_PREFIX[scope.split(':')[0]] ?? null
+}
+
+// 에이전트 경로 Deck 검사 — 활성(DeckInstance.isActive) + 이용권(canUseDeck). 사용 불가면 안내 문구, 가능하면 null.
+// Deck 목록 밖 키는 null. 조회 오류는 그대로 던진다(호출자가 거부로 처리 = fail closed).
+// 트랜잭션 안에서는 반드시 tx 를 넘긴다(운영 풀 max=1 — 전역 prisma 를 쓰면 교착).
+export async function deckUnavailableReason(
+  spaceId: string,
+  deckKey: string,
+  db: Prisma.TransactionClient = prisma
+): Promise<string | null> {
+  const deck = DECK_CATALOG_DEFAULTS.find((d) => d.id === deckKey)
+  if (!deck) return null
+  const instance = await db.deckInstance.findUnique({
+    where: { spaceId_deckAppId: { spaceId, deckAppId: deckKey } },
+    select: { isActive: true },
+  })
+  if (!instance?.isActive) {
+    return `‘${deck.name}’ 업무가 이 공간에서 켜져 있지 않습니다. 관리자가 업무 홈에서 켜야 합니다.`
+  }
+  if (!(await canUseDeck(spaceId, deckKey, db))) {
+    return `‘${deck.name}’ 업무는 구독(또는 체험)이 필요합니다: ${buildAppUrl(subscribeLinkPath(deckKey, spaceId))}`
+  }
+  return null
+}
+
 // 워커 수집 게이트: coupang-ads 데이터는 Workspace 스코프지만 entitlement는 Space 축.
 // Workspace.spaceId(명시 FK)의 Space로만 판정한다. FK가 비어 있으면 수집을 거부한다.
 // 예전 역참조(ownerId → 역할과 무관한 최고참 멤버십)는 OWNER가 아닌 Space나 이미 다른 Workspace가
@@ -175,7 +216,12 @@ export async function findTrialUsedElsewhere(
       select: { user: { select: { email: true } } },
     })
     const rest = deckAppIds.filter((id) => !used.has(id))
-    for (const id of await withdrawnTrialDecks(owners.map((o) => o.user.email), rest, db)) used.add(id)
+    for (const id of await withdrawnTrialDecks(
+      owners.map((o) => o.user.email),
+      rest,
+      db
+    ))
+      used.add(id)
   }
   return [...used]
 }

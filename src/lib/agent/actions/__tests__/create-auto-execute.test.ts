@@ -20,7 +20,7 @@ jest.mock('@/lib/prisma', () => ({
   },
 }))
 jest.mock('@/lib/billing/entitlement', () => ({
-  assertDeckWritable: jest.fn().mockResolvedValue(null),
+  deckUnavailableReason: jest.fn().mockResolvedValue(null),
 }))
 jest.mock('@/lib/domain', () => ({ buildAppUrl: (p: string) => `https://app.test${p}` }))
 jest.mock('@/lib/slack/notify-pending-action', () => ({ notifyPendingAction: jest.fn() }))

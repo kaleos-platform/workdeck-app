@@ -11,7 +11,7 @@ jest.mock('@/lib/prisma', () => ({
   },
 }))
 jest.mock('@/lib/billing/entitlement', () => ({
-  assertDeckWritable: jest.fn().mockResolvedValue(null),
+  deckUnavailableReason: jest.fn().mockResolvedValue(null),
 }))
 jest.mock('@/lib/agent/audit', () => ({
   startToolAudit: jest.fn().mockResolvedValue('aud1'),

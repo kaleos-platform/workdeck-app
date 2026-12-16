@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { approveAndExecute } from '../execute'
 import { deciderDenial, requiredDecisionRole } from '../decision-policy'
 import { finishToolAudit, startToolAudit } from '@/lib/agent/audit'
+import { deckUnavailableReason } from '@/lib/billing/entitlement'
 
 jest.mock('@/lib/agent/policy/check', () => ({
   checkPolicy: jest.fn(async () => ({ verdict: 'pass' })),
@@ -17,7 +18,7 @@ jest.mock('@/lib/prisma', () => ({
   },
 }))
 jest.mock('@/lib/billing/entitlement', () => ({
-  assertDeckWritable: jest.fn().mockResolvedValue(null),
+  deckUnavailableReason: jest.fn().mockResolvedValue(null),
 }))
 jest.mock('@/lib/agent/audit', () => ({
   startToolAudit: jest.fn().mockResolvedValue('aud1'),
@@ -272,6 +273,51 @@ describe('신뢰 계정(user·integration) 게이트', () => {
     setup(okAgent, okToken)
     expect(await approveAndExecute('a1', 'admin1', agentGate)).toMatchObject({ ok: true })
     expect(tx.agentPendingAction.count).not.toHaveBeenCalled()
+  })
+})
+
+describe('Deck 이용권·활성 검사', () => {
+  const reasonMock = deckUnavailableReason as jest.Mock
+
+  test('수동 승인 — 사전 검사 거부 → BLOCKED, 전이 없이 PENDING 유지', async () => {
+    reasonMock.mockResolvedValueOnce('구독 필요')
+    const r = await approveAndExecute('a1', 'admin1')
+    expect(r).toEqual({ ok: false, status: 'BLOCKED', message: '구독 필요' })
+    expect(p.agentPendingAction.updateMany).not.toHaveBeenCalled()
+    expect(execute).not.toHaveBeenCalled()
+  })
+
+  test('바로 실행 — 사전 검사 거부 → 트랜잭션을 열지 않고 BLOCKED', async () => {
+    reasonMock.mockResolvedValueOnce('꺼져 있음')
+    const r = await approveAndExecute('a1', 'admin1', agentGate)
+    expect(r).toEqual({ ok: false, status: 'BLOCKED', message: '꺼져 있음' })
+    expect(p.$transaction).not.toHaveBeenCalled()
+  })
+
+  test('바로 실행 — 사전 검사 통과 뒤 트랜잭션 안 재검사 거부 → tx 로 검사, 전이·실행 없음', async () => {
+    reasonMock.mockResolvedValueOnce(null).mockResolvedValueOnce('구독 필요')
+    setup(okAgent, okToken)
+    const r = await approveAndExecute('a1', 'admin1', agentGate)
+    expect(r).toEqual({ ok: false, status: 'BLOCKED', message: '구독 필요' })
+    // 두 번째 호출은 트랜잭션 클라이언트로(전역 prisma 금지)
+    expect(reasonMock.mock.calls[1][2]).toBe(tx)
+    expect(tx.agentPendingAction.updateMany).not.toHaveBeenCalled()
+    expect(execute).not.toHaveBeenCalled()
+  })
+
+  test('작업 자격(turn:) 바로 실행 — 사전 검사 거부 → BLOCKED', async () => {
+    p.agentTurnCredential.findUnique.mockResolvedValue({ turnId: 't1', turn: { jobId: null } })
+    reasonMock.mockResolvedValueOnce('구독 필요')
+    const r = await approveAndExecute('a1', 'admin1', {
+      autoGate: {
+        kind: 'agent',
+        agentId: 'ag1',
+        tokenId: 'turn:cred1',
+        requiredScope: 'sellerhub:write',
+      },
+    })
+    expect(r).toEqual({ ok: false, status: 'BLOCKED', message: '구독 필요' })
+    expect(p.$transaction).not.toHaveBeenCalled()
   })
 })
 
