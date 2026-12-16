@@ -47,7 +47,7 @@ function DeckLabel({
     <>
       <DeckChip gradient={meta?.gradient} icon={meta?.icon ?? LayoutGrid} />
       <span className="min-w-0 flex-1 truncate">{deck.name}</span>
-      {current && <Check className="size-4" />}
+      {current && <Check className="size-4 text-current" />}
     </>
   )
 }
@@ -122,6 +122,7 @@ export function DeckSwitcher({
     )
   }
 
+  const itemClass = 'min-h-11 hover:bg-white/10 focus:bg-white/10 focus:text-white'
   return (
     <DropdownMenu>
       {collapsed ? (
@@ -137,14 +138,14 @@ export function DeckSwitcher({
       <DropdownMenuContent
         align="start"
         side={collapsed ? 'right' : 'bottom'}
-        className="max-h-[min(70vh,26rem)] w-64 overflow-y-auto"
+        className="max-h-[min(70vh,26rem)] w-64 overflow-y-auto border-white/10 bg-slate-900 text-white"
       >
-        <DropdownMenuItem asChild className="min-h-11" onSelect={() => onNavigate?.()}>
+        <DropdownMenuItem asChild className={itemClass} onSelect={() => onNavigate?.()}>
           <Link href="/my-deck">
-            <Home className="size-4" />내 워크덱 홈
+            <Home className="size-4 text-current" />내 워크덱 홈
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="bg-white/10" />
         {decks.map((deck) => {
           const isCurrent = deck.id === variant
           const content = <DeckLabel deck={deck} current={isCurrent} />
@@ -152,7 +153,7 @@ export function DeckSwitcher({
             <DropdownMenuItem
               key={deck.id}
               disabled
-              className="min-h-11 data-[disabled]:opacity-100"
+              className={cn(itemClass, 'data-[disabled]:opacity-100')}
             >
               {content}
             </DropdownMenuItem>
@@ -160,7 +161,7 @@ export function DeckSwitcher({
             <DropdownMenuItem
               key={deck.id}
               asChild
-              className="min-h-11"
+              className={itemClass}
               onSelect={() => onNavigate?.()}
             >
               <Link href={getDeckHref(deck.id)}>{content}</Link>

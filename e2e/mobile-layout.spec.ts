@@ -248,6 +248,27 @@ for (const [width, height, name, path] of [
     await tapCenter(page, page.getByRole('button', { name: '메뉴 열기' }))
     const sheet = page.getByRole('dialog', { name: '메뉴' })
     const trigger = sheet.getByRole('button', { name: '브랜드 운영 — 업무 전환' })
+    const space = sheet.getByRole('button', { name: /작업 공간 전환/ })
+    await expect(space).toHaveCount(1)
+    await space.tap({ trial: true })
+    const close = sheet.getByRole('button', { name: 'Close' })
+    const spaceBox = await space.boundingBox()
+    const closeBox = await close.boundingBox()
+    const deckBox = await trigger.boundingBox()
+    if (!spaceBox || !closeBox || !deckBox) throw new Error('시트 머리 버튼이 보이지 않습니다')
+    expect(spaceBox.height).toBe(44)
+    expect(spaceBox.y + spaceBox.height).toBeLessThanOrEqual(deckBox.y)
+    // 닫기 버튼의 ::after로 확장한 터치 영역까지 제외한다.
+    const inset = await close.evaluate((el) => parseFloat(getComputedStyle(el, '::after').left))
+    expect(spaceBox.x + spaceBox.width).toBeLessThanOrEqual(closeBox.x + inset)
+    expect(
+      await space.evaluate((el) => {
+        const rect = el.getBoundingClientRect()
+        return el.contains(document.elementFromPoint(rect.right - 1, rect.top + rect.height / 2))
+      })
+    ).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+    expect(await sheet.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
     const outside = sheet.getByRole('link', { name: '판매분석' })
     const initialTop = await outside.evaluate((e) => e.getBoundingClientRect().top)
     await tapCenter(page, trigger)
@@ -273,22 +294,33 @@ for (const [width, height, name, path] of [
 test.describe('데스크톱', () => {
   test.use({ isMobile: false, hasTouch: false, deviceScaleFactor: 1 })
   for (const collapsed of [false, true]) {
-    test('업무 전환 열기와 닫기 ' + (collapsed ? '접힘' : '펼침'), async ({ page }) => {
-      await page.setViewportSize({ width: 1280, height: 900 })
-      await page.goto('/mobile-fixture?screen=navigation')
+    test(
+      '업무 전환 열기와 닫기 ' + (collapsed ? '접힘' : '펼침'),
+      async ({ page, browserName }) => {
+        await page.setViewportSize({ width: 1280, height: 900 })
+        await page.goto('/mobile-fixture?screen=navigation')
 
-      if (collapsed) await page.getByRole('button', { name: '사이드바 접기' }).press('Enter')
-      await page
-        .getByRole('button', {
+        if (collapsed) await page.getByRole('button', { name: '사이드바 접기' }).press('Enter')
+        const space = page.getByRole('button', { name: /작업 공간 전환/ })
+        const deck = page.getByRole('button', {
           name: collapsed ? '업무 전환' : '브랜드 운영 — 업무 전환',
           exact: true,
         })
-        .press('Enter')
-      const home = page.getByRole('menuitem', { name: '내 워크덱 홈' })
-      await expect(home).toBeVisible()
-      await expect(home).toBeFocused()
-      await page.keyboard.press('Escape')
-      await expect(home).toBeHidden()
-    })
+        await space.press(collapsed ? 'Enter' : 'ArrowDown')
+        await expect(page.getByRole('menuitemradio').first()).toBeFocused()
+        await page.keyboard.press('Escape')
+        await expect(space).toBeFocused()
+        // macOS WebKit에서 버튼까지 순회하는 키는 Option+Tab이다.
+        const macWebKit = browserName === 'webkit' && process.platform === 'darwin'
+        await page.keyboard.press(macWebKit ? 'Alt+Tab' : 'Tab')
+        await expect(deck).toBeFocused()
+        await deck.press(collapsed ? 'ArrowDown' : 'Enter')
+        const home = page.getByRole('menuitem', { name: '내 워크덱 홈' })
+        await expect(home).toBeVisible()
+        await expect(home).toBeFocused()
+        await page.keyboard.press('Escape')
+        await expect(home).toBeHidden()
+      }
+    )
   }
 })
