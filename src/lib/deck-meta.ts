@@ -95,3 +95,20 @@ export const DECK_META: Record<DeckVariant, DeckMeta> = {
     gradient: 'from-blue-600 to-cyan-500',
   },
 }
+
+/** 별도 base path를 쓰는 deck 진입 경로 — 나머지는 `/d/<id>` */
+const DECK_ENTRY: Record<string, string> = {
+  'coupang-ads': COUPANG_ADS_BASE_PATH,
+  'seller-hub': SELLER_HUB_BASE_PATH,
+  'sales-content': SALES_CONTENT_BASE_PATH,
+}
+
+export function getDeckHref(deckId: string) {
+  return DECK_ENTRY[deckId] ?? `/d/${deckId}`
+}
+
+/** deck id가 DECK_META에 등록된 variant일 때만 메타 반환 (workdeck 제외) */
+export function getDeckMeta(deckId: string) {
+  if (deckId === 'workdeck') return null
+  return Object.hasOwn(DECK_META, deckId) ? DECK_META[deckId as DeckVariant] : null
+}

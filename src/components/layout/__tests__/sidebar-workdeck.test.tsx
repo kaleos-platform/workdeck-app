@@ -43,3 +43,12 @@ it.each([
   expect(screen.getByRole('button', { name: '설정' })).toHaveAttribute('aria-expanded', 'true')
   expect(visibleSettingsLabels()).toEqual(expected)
 })
+
+it('workdeck 사이드바는 업무 전환 대신 로고 링크를 유지한다', () => {
+  render(<Sidebar mobile role="OWNER" isOwner />)
+  expect(screen.getByRole('link', { name: 'Workdeck 홈으로 이동' })).toHaveAttribute(
+    'href',
+    '/my-deck'
+  )
+  expect(screen.queryByRole('button', { name: /업무 전환/ })).not.toBeInTheDocument()
+})

@@ -1,0 +1,373 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "t1",
+   "x": 0,
+   "y": 0,
+   "text": "현재 — 다른 업무: 헤더 [내 워크덱] → /my-deck → 업무 카드",
+   "fontSize": 22,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r2",
+   "x": 0,
+   "y": 50,
+   "width": 900,
+   "height": 640,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t3",
+   "x": 0,
+   "y": 28,
+   "text": "데스크톱 1280 (축소)",
+   "fontSize": 12,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r4",
+   "x": 256,
+   "y": 50,
+   "width": 644,
+   "height": 56,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "Header — [내 워크덱] Button h-8   ◐   (E)",
+    "fontSize": 13,
+    "textAlign": "right"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r5",
+   "x": 280,
+   "y": 130,
+   "width": 596,
+   "height": 540,
+   "backgroundColor": "#fafafa",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "본문 — 쿠팡 광고 홈",
+    "fontSize": 16,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "text",
+   "id": "t6",
+   "x": 930,
+   "y": 28,
+   "text": "접힌 레일 w-16",
+   "fontSize": 12,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r7",
+   "x": 1030,
+   "y": 50,
+   "width": 390,
+   "height": 780,
+   "backgroundColor": "#9ca3af",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t8",
+   "x": 1030,
+   "y": 28,
+   "text": "모바일 390 — ≡ 메뉴 시트(Sheet)",
+   "fontSize": 12,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r9",
+   "x": 12,
+   "y": 64,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#f97316",
+   "fillStyle": "solid",
+   "strokeColor": "#f97316",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t10",
+   "x": 44,
+   "y": 66,
+   "text": "쿠팡 광고 관리",
+   "fontSize": 15,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "text",
+   "id": "t11",
+   "x": 226,
+   "y": 66,
+   "text": "⇤",
+   "fontSize": 15,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r12",
+   "x": 12,
+   "y": 102,
+   "width": 232,
+   "height": 48,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "작업 공간  의식주의 · 소유자  ⇅   — SpaceSwitcher",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r13",
+   "x": 12,
+   "y": 160,
+   "width": 232,
+   "height": 380,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "쿠팡 광고 홈 · 데이터 수집 · 로켓그로스 재고\n광고 분석 · 제외 키워드 · 실행 관리 · 설정\n— RailLink 44px\n\n캠페인 그룹(광고 유형별) — 길게 이어짐",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r14",
+   "x": 12,
+   "y": 602,
+   "width": 232,
+   "height": 76,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "문의하기\n로그아웃",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r15",
+   "x": 930,
+   "y": 50,
+   "width": 64,
+   "height": 640,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "rectangle",
+   "id": "r16",
+   "x": 940,
+   "y": 62,
+   "width": 44,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "⇥",
+    "fontSize": 11,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r17",
+   "x": 940,
+   "y": 114,
+   "width": 44,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "의",
+    "fontSize": 11,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r18",
+   "x": 940,
+   "y": 166,
+   "width": 44,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "메뉴\n7개",
+    "fontSize": 11,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r19",
+   "x": 1042,
+   "y": 64,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#f97316",
+   "fillStyle": "solid",
+   "strokeColor": "#f97316",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t20",
+   "x": 1074,
+   "y": 66,
+   "text": "쿠팡 광고 관리",
+   "fontSize": 15,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "text",
+   "id": "t21",
+   "x": 1288,
+   "y": 66,
+   "text": "✕",
+   "fontSize": 15,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r22",
+   "x": 1042,
+   "y": 102,
+   "width": 264,
+   "height": 48,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "작업 공간  의식주의 · 소유자  ⇅   — SpaceSwitcher",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r23",
+   "x": 1042,
+   "y": 160,
+   "width": 264,
+   "height": 520,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "쿠팡 광고 홈 · 데이터 수집 · 로켓그로스 재고\n광고 분석 · 제외 키워드 · 실행 관리 · 설정\n— RailLink 44px\n\n캠페인 그룹(광고 유형별) — 길게 이어짐",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r24",
+   "x": 1042,
+   "y": 742,
+   "width": 264,
+   "height": 76,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "문의하기\n로그아웃",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r25",
+   "x": 1318,
+   "y": 50,
+   "width": 102,
+   "height": 56,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "시트 뒤 헤더\n[내 워크덱]",
+    "fontSize": 11,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "text",
+   "id": "t26",
+   "x": 0,
+   "y": 870,
+   "text": "이동 수  다른 업무: 데스크톱 2클릭 + /my-deck 페이지 로드 · 모바일 2탭(시트 밖 헤더 버튼) + 페이지 로드\n         내 워크덱 홈: 1클릭 / 1탭\n문제  사이드 메뉴(시트)를 열어도 업무를 바꿀 길이 없다 — 헤더 버튼은 시트에 가려지고 h-8(32px)이라 44px 미달\n데이터  업무 안 레이아웃(app/d/*)은 사용 중 업무 목록(activeDecks)을 받지 않는다",
+   "fontSize": 15,
+   "strokeColor": "#111827"
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
