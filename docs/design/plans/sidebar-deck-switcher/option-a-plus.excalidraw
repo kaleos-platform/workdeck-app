@@ -1,0 +1,752 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "t1",
+   "x": 0,
+   "y": 0,
+   "text": "A안 보완 — 업무 이름 줄 = 업무 전환 메뉴 (펼친 상태)",
+   "fontSize": 22,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r2",
+   "x": 0,
+   "y": 50,
+   "width": 900,
+   "height": 640,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t3",
+   "x": 0,
+   "y": 28,
+   "text": "데스크톱 1280 (축소)",
+   "fontSize": 12,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r4",
+   "x": 256,
+   "y": 50,
+   "width": 644,
+   "height": 56,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "Header — [내 워크덱] Button h-8   ◐   (E)",
+    "fontSize": 13,
+    "textAlign": "right"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r5",
+   "x": 280,
+   "y": 130,
+   "width": 596,
+   "height": 540,
+   "backgroundColor": "#fafafa",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "본문 — 쿠팡 광고 홈",
+    "fontSize": 16,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "text",
+   "id": "t6",
+   "x": 930,
+   "y": 28,
+   "text": "접힌 레일 w-16",
+   "fontSize": 12,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r7",
+   "x": 1030,
+   "y": 50,
+   "width": 390,
+   "height": 780,
+   "backgroundColor": "#9ca3af",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t8",
+   "x": 1030,
+   "y": 28,
+   "text": "모바일 390 — ≡ 메뉴 시트(Sheet)",
+   "fontSize": 12,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r9",
+   "x": 12,
+   "y": 62,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#f97316",
+   "fillStyle": "solid",
+   "strokeColor": "#f97316",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t10",
+   "x": 44,
+   "y": 64,
+   "text": "쿠팡 광고 관리  ▾",
+   "fontSize": 15,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "text",
+   "id": "t11",
+   "x": 226,
+   "y": 64,
+   "text": "⇤",
+   "fontSize": 15,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "text",
+   "id": "t12",
+   "x": 12,
+   "y": 90,
+   "text": "① 테두리 없음 · 업무 홈 링크 대신 전환 메뉴",
+   "fontSize": 10,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r13",
+   "x": 12,
+   "y": 114,
+   "width": 232,
+   "height": 48,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "작업 공간  의식주의 · 소유자  ⇅  — 테두리 카드",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r14",
+   "x": 12,
+   "y": 172,
+   "width": 232,
+   "height": 420,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "dashed",
+   "label": {
+    "text": "(메뉴 뒤) 업무 메뉴 · 캠페인",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r15",
+   "x": 12,
+   "y": 602,
+   "width": 232,
+   "height": 76,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "문의하기\n로그아웃",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r16",
+   "x": 8,
+   "y": 100,
+   "width": 240,
+   "height": 333,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "rectangle",
+   "id": "r17",
+   "x": 14,
+   "y": 106,
+   "width": 228,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "⌂  내 워크덱 홈",
+    "fontSize": 13,
+    "textAlign": "left"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r18",
+   "x": 18,
+   "y": 156,
+   "width": 220,
+   "height": 1,
+   "backgroundColor": "#d1d5db",
+   "fillStyle": "solid",
+   "strokeColor": "#d1d5db",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "rectangle",
+   "id": "r19",
+   "x": 24,
+   "y": 170,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#f97316",
+   "fillStyle": "solid",
+   "strokeColor": "#f97316",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t20",
+   "x": 58,
+   "y": 173,
+   "text": "쿠팡 광고 관리   ✓ 현재",
+   "fontSize": 13,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r21",
+   "x": 24,
+   "y": 214,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#8b5cf6",
+   "fillStyle": "solid",
+   "strokeColor": "#8b5cf6",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t22",
+   "x": 58,
+   "y": 217,
+   "text": "브랜드 운영",
+   "fontSize": 13,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r23",
+   "x": 24,
+   "y": 258,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#10b981",
+   "fillStyle": "solid",
+   "strokeColor": "#10b981",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t24",
+   "x": 58,
+   "y": 261,
+   "text": "재무 관리",
+   "fontSize": 13,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r25",
+   "x": 24,
+   "y": 302,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#0ea5e9",
+   "fillStyle": "solid",
+   "strokeColor": "#0ea5e9",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t26",
+   "x": 58,
+   "y": 305,
+   "text": "모집 관리",
+   "fontSize": 13,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r27",
+   "x": 24,
+   "y": 346,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#14b8a6",
+   "fillStyle": "solid",
+   "strokeColor": "#14b8a6",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t28",
+   "x": 58,
+   "y": 349,
+   "text": "문의 관리",
+   "fontSize": 13,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r29",
+   "x": 24,
+   "y": 390,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#d946ef",
+   "fillStyle": "solid",
+   "strokeColor": "#d946ef",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t30",
+   "x": 58,
+   "y": 393,
+   "text": "세일즈 콘텐츠",
+   "fontSize": 13,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r31",
+   "x": 930,
+   "y": 50,
+   "width": 64,
+   "height": 640,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "rectangle",
+   "id": "r32",
+   "x": 940,
+   "y": 62,
+   "width": 44,
+   "height": 44,
+   "backgroundColor": "#f97316",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "③",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r33",
+   "x": 940,
+   "y": 114,
+   "width": 44,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "⇥",
+    "fontSize": 11,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r34",
+   "x": 940,
+   "y": 166,
+   "width": 44,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "의",
+    "fontSize": 11,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "text",
+   "id": "t35",
+   "x": 924,
+   "y": 710,
+   "text": "③ 아이콘 → 같은 메뉴\n   side=right",
+   "fontSize": 10,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r36",
+   "x": 1042,
+   "y": 62,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#f97316",
+   "fillStyle": "solid",
+   "strokeColor": "#f97316",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t37",
+   "x": 1074,
+   "y": 64,
+   "text": "쿠팡 광고 관리  ▾",
+   "fontSize": 15,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "text",
+   "id": "t38",
+   "x": 1288,
+   "y": 64,
+   "text": "✕",
+   "fontSize": 15,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "text",
+   "id": "t39",
+   "x": 1042,
+   "y": 90,
+   "text": "① 테두리 없음 · 업무 홈 링크 대신 전환 메뉴",
+   "fontSize": 10,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r40",
+   "x": 1042,
+   "y": 114,
+   "width": 264,
+   "height": 48,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "작업 공간  의식주의 · 소유자  ⇅",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r41",
+   "x": 1042,
+   "y": 172,
+   "width": 264,
+   "height": 560,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "dashed",
+   "label": {
+    "text": "(메뉴 뒤) 업무 메뉴 · 캠페인",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r42",
+   "x": 1042,
+   "y": 742,
+   "width": 264,
+   "height": 76,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "문의하기\n로그아웃",
+    "fontSize": 12,
+    "textAlign": "center"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r43",
+   "x": 1038,
+   "y": 100,
+   "width": 272,
+   "height": 333,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "rectangle",
+   "id": "r44",
+   "x": 1044,
+   "y": 106,
+   "width": 260,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "roughness": 0,
+   "strokeStyle": "solid",
+   "label": {
+    "text": "⌂  내 워크덱 홈",
+    "fontSize": 13,
+    "textAlign": "left"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r45",
+   "x": 1048,
+   "y": 156,
+   "width": 252,
+   "height": 1,
+   "backgroundColor": "#d1d5db",
+   "fillStyle": "solid",
+   "strokeColor": "#d1d5db",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "rectangle",
+   "id": "r46",
+   "x": 1054,
+   "y": 170,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#f97316",
+   "fillStyle": "solid",
+   "strokeColor": "#f97316",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t47",
+   "x": 1088,
+   "y": 173,
+   "text": "쿠팡 광고 관리   ✓ 현재",
+   "fontSize": 13,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "rectangle",
+   "id": "r48",
+   "x": 1054,
+   "y": 214,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#8b5cf6",
+   "fillStyle": "solid",
+   "strokeColor": "#8b5cf6",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t49",
+   "x": 1088,
+   "y": 217,
+   "text": "브랜드 운영",
+   "fontSize": 13,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r50",
+   "x": 1054,
+   "y": 258,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#10b981",
+   "fillStyle": "solid",
+   "strokeColor": "#10b981",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t51",
+   "x": 1088,
+   "y": 261,
+   "text": "재무 관리",
+   "fontSize": 13,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r52",
+   "x": 1054,
+   "y": 302,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#0ea5e9",
+   "fillStyle": "solid",
+   "strokeColor": "#0ea5e9",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t53",
+   "x": 1088,
+   "y": 305,
+   "text": "모집 관리",
+   "fontSize": 13,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r54",
+   "x": 1054,
+   "y": 346,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#14b8a6",
+   "fillStyle": "solid",
+   "strokeColor": "#14b8a6",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t55",
+   "x": 1088,
+   "y": 349,
+   "text": "문의 관리",
+   "fontSize": 13,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "rectangle",
+   "id": "r56",
+   "x": 1054,
+   "y": 390,
+   "width": 24,
+   "height": 24,
+   "backgroundColor": "#d946ef",
+   "fillStyle": "solid",
+   "strokeColor": "#d946ef",
+   "roughness": 0,
+   "strokeStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t57",
+   "x": 1088,
+   "y": 393,
+   "text": "세일즈 콘텐츠",
+   "fontSize": 13,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "text",
+   "id": "t58",
+   "x": 1054,
+   "y": 420,
+   "text": "↕ 넘치면 목록 스크롤(max-h)",
+   "fontSize": 10,
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "text",
+   "id": "t59",
+   "x": 1038,
+   "y": 840,
+   "text": "④ 항목 탭 → 시트 닫힘 + 이동",
+   "fontSize": 11,
+   "strokeColor": "#111827"
+  },
+  {
+   "type": "text",
+   "id": "t60",
+   "x": 0,
+   "y": 870,
+   "text": "이동 수  다른 업무: 데스크톱 2클릭 · 모바일 3탭(≡ → 업무 이름 → 업무), 중간 페이지 없음 / 내 워크덱 홈: 2클릭 · 3탭(헤더 버튼 1탭 그대로)\n구분  업무 줄 = 테두리 없는 한 줄 + ▾ + 색칩 / 작업 공간 = 테두리 카드 + ⇅. 업무 메뉴는 머리글 없이 색칩 목록\n업무 6개+  메뉴 max-h + 세로 스크롤. 현재 업무는 ✓ 표시·선택 불가(aria-disabled)\n44px  메뉴 항목 h-11, 헤더 [내 워크덱] 모바일 h-11 / sm 이상 h-8",
+   "fontSize": 15,
+   "strokeColor": "#111827"
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

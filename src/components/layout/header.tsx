@@ -38,7 +38,7 @@ export function Header({ variant = 'workdeck' }: HeaderProps) {
         className={`flex items-center justify-end gap-2 px-4 ${isSalesContentDeck ? 'h-12' : 'h-14'}`}
       >
         {isDeckVariant && (
-          <Button asChild variant="outline" size="sm" className="h-8">
+          <Button asChild variant="outline" size="sm" className="h-11 sm:h-8">
             <Link href="/my-deck">내 워크덱</Link>
           </Button>
         )}

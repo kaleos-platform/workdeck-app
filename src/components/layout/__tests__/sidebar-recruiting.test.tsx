@@ -36,3 +36,9 @@ it('설정 하위 경로에서는 설정 링크가 활성이다', () => {
   expect(screen.getByRole('link', { name: '설정' }).className).toContain('text-white')
   expect(screen.getByRole('link', { name: '공고 관리' }).className).toContain('text-zinc-400')
 })
+
+it('업무 사이드바 상단에는 업무 전환 트리거가 있고 로고 링크는 없다', () => {
+  render(<Sidebar variant="recruiting" mobile />)
+  expect(screen.getByRole('button', { name: '모집 관리 — 업무 전환' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: '모집 관리 홈으로 이동' })).not.toBeInTheDocument()
+})
