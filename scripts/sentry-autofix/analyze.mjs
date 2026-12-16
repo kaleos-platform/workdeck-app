@@ -288,6 +288,7 @@ export async function analyzeRun({ cfg, deps }) {
           conf: out.conf,
           auto: out.auto,
           analysis: out.analysis,
+          basis: out.basis,
         })
         st = { ...st, result: { verdict: out.verdict, conf: out.conf, auto: out.auto, body } }
         saveState(st)
@@ -373,9 +374,10 @@ export async function analyzeRun({ cfg, deps }) {
 // 분석 컨테이너 1회. 소스는 읽기 전용 마운트, 설치·patch·검증 없음. 호스트 검사를 모두 통과해야 결과를 돌려준다
 async function runAnalysis({ cfg, deps, issue, event }) {
   const log = deps.log ?? console.log
-  const facts = lib.extractFacts(issue, event)
-  const cls = lib.classifyEvent(issue, event)
-  if (!cls.usable) throw new Fail(cls.reason)
+  const cls = lib.classifyForAnalysis(issue, event)
+  if (cls.mode === 'none') throw new Fail(cls.reason)
+  const limited = cls.mode === 'limited'
+  const facts = limited ? lib.extractLimitedFacts(issue, event) : lib.extractFacts(issue, event)
   const runId = makeRunId(deps.now())
   const root = path.join(cfg.stateDir, 'analyze-work', runId)
   const d = Object.fromEntries(['repo', 'base', 'ctx', 'out'].map((k) => [k, path.join(root, k)]))
@@ -401,9 +403,12 @@ async function runAnalysis({ cfg, deps, issue, event }) {
         const rels = fs.readdirSync(d.base, { recursive: true }).map((p) => String(p))
         if (rels.some((f) => /(^|[\\/])\.env/.test(f) && !/\.(example|sample|template)$/.test(f)))
           throw new Fail('env-file-in-export')
-        const context = lib.buildContext(facts)
+        const context = limited ? lib.buildLimitedContext(facts) : lib.buildContext(facts)
         fs.writeFileSync(path.join(d.ctx, 'context.md'), context)
-        fs.writeFileSync(path.join(d.ctx, 'prompt.md'), `${promptText('analyze.md')}\n\n${context}`)
+        fs.writeFileSync(
+          path.join(d.ctx, 'prompt.md'),
+          `${promptText(limited ? 'analyze-limited.md' : 'analyze.md')}\n\n${context}`
+        )
         // run 마다 임의 비밀값: 프록시와 codex 는 env 파일로만 받는다
         const secret = crypto.randomBytes(32).toString('hex')
         try {
@@ -493,6 +498,15 @@ async function runAnalysis({ cfg, deps, issue, event }) {
       log(`분석 검사 실패: ${reasons.join(', ')}`)
       throw new Fail(reasons[0])
     }
+    // limited 는 호스트가 확신도 상한(mid)·자동 수정 불가를 강제한다(모델 출력과 무관)
+    if (limited)
+      return {
+        ...parsed,
+        conf: parsed.conf === 'high' ? 'mid' : parsed.conf,
+        auto: 'no',
+        analysis,
+        basis: `근거 수준: 제한(${cls.reason})`,
+      }
     return { ...parsed, analysis }
   } finally {
     if (proxy) await deps.docker(['kill', proxy]).catch(() => {})

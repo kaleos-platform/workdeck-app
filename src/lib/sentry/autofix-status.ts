@@ -248,6 +248,14 @@ export const UNFIXABLE_REASONS: Record<string, { short: string; text: string }> 
   },
 }
 
+// 분석 실패 사유 — 수정 불가 사유와 같은 문구를 쓰고, 분석 전용 코드를 더한다
+export const ANALYZE_FAIL_REASONS: Record<string, string> = {
+  'insufficient-no-context': '제목·경로 정보가 없어 분석할 근거가 없음',
+}
+
+export const reasonText = (reason: string | undefined): string | undefined =>
+  reason ? (ANALYZE_FAIL_REASONS[reason] ?? UNFIXABLE_REASONS[reason]?.text) : undefined
+
 const isLoc = (s: string | undefined): s is string =>
   !!s && /^[A-Za-z0-9_][\w./-]{0,150}:\d{1,6}$/.test(s) && !s.includes('..')
 
@@ -336,4 +344,56 @@ export function triageReason(
   const parts = [CATEGORY_LABELS[triage.cat], `${days}일간 ${row.count}회`]
   if (row.userCount > 0) parts.push(`사용자 ${row.userCount}명`)
   return parts.join(' · ')
+}
+
+// 정기 처리(run.mjs) 시작 시각(KST) — scripts/sentry-autofix/ai.workdeck.sentry-autofix.plist 와 맞춘다
+export const AUTOFIX_RUN_KST = '04:30'
+const DAY_MS = 86_400_000
+
+// 다음 정기 처리까지 남은 시간(ms). KST 는 UTC+9(서머타임 없음)
+export function msUntilNextRun(now: number = Date.now()): number {
+  const [h, m] = AUTOFIX_RUN_KST.split(':').map(Number)
+  const kst = now + 9 * 3_600_000
+  const next = kst - (kst % DAY_MS) + (h * 60 + m) * 60_000
+  return next > kst ? next - kst : next + DAY_MS - kst
+}
+
+// 수정 요청 판단은 분석 요청 흐름(analyze-*) 메모를 빼고 본다 — 분석 요청이 수정 요청을 가리지 않게.
+// `analysis` 는 수정 러너의 종결 상태라 뺄 수 없다(scripts/sentry-autofix/lib.mjs withoutAnalyzeNotes 와 같은 기준)
+const isAnalyzeNote = (t: string) => /^autofix:(analyze-|analyzing|analyzed)/.test(t)
+// 수정 러너가 쓰는 메모 — 분석 러너 메모는 수정 처리 여부와 무관하다
+const RUNNER_NOTE = /^autofix:(running|pr|analysis|failed|ready)(\s|$)/
+
+export type FixRequest = { fixPending: boolean; fixRequestAt?: string; fixRunnerAfter: boolean }
+
+export function parseFixRequest(comments: Comment[]): FixRequest {
+  const valid = comments
+    .filter((c) => isValid(c.text))
+    .sort((a, b) => Date.parse(b.dateCreated) - Date.parse(a.dateCreated))
+  const latest = valid.find((c) => !isAnalyzeNote(c.text.trim()))
+  if (!latest || !/^autofix:request(\s|$)/.test(latest.text.trim()))
+    return { fixPending: false, fixRunnerAfter: false }
+  const t = Date.parse(latest.dateCreated)
+  return {
+    fixPending: true,
+    fixRequestAt: latest.dateCreated,
+    fixRunnerAfter: valid.some(
+      (c) => Date.parse(c.dateCreated) > t && RUNNER_NOTE.test(c.text.trim())
+    ),
+  }
+}
+
+export type HistoryEntry = { at: string; kind: AutofixKind; reason?: string }
+
+// 처리 이력 — 유효한 autofix 메모를 시간순(오래된 것 먼저)으로, 최근 limit 건
+export function parseHistory(comments: Comment[], limit = 20): HistoryEntry[] {
+  return comments
+    .filter((c) => isValid(c.text))
+    .sort((a, b) => Date.parse(a.dateCreated) - Date.parse(b.dateCreated))
+    .map((c) => {
+      const [head, arg] = c.text.trim().split('\n')[0].slice('autofix:'.length).split(/\s+/)
+      const reason = head === 'failed' || head === 'analyze-failed' ? arg : undefined
+      return { at: c.dateCreated, kind: head as AutofixKind, ...(reason ? { reason } : {}) }
+    })
+    .slice(-limit)
 }

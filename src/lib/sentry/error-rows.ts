@@ -1,7 +1,14 @@
 import 'server-only'
 import type { ErrorRow } from '@/components/admin/errors-table'
 import { listComments, listIssues } from '@/lib/sentry/api'
-import { deriveStage, parseAutofixState, parseTriage, type AutofixState } from './autofix-status'
+import {
+  deriveStage,
+  parseAutofixState,
+  parseFixRequest,
+  parseHistory,
+  parseTriage,
+  type AutofixState,
+} from './autofix-status'
 
 const PRIORITY_RANK = { P1: 1, P2: 2, P3: 3 } as const
 
@@ -15,11 +22,21 @@ export async function buildErrorRows(
   const candidates = service === 'web' ? web : service === 'worker' ? worker : [...web, ...worker]
   const notes = await Promise.all(
     candidates.map(async (i) => {
-      const none = { autofix: { kind: 'none' } as AutofixState, triage: null }
+      const none = {
+        autofix: { kind: 'none' } as AutofixState,
+        triage: null,
+        fix: { fixPending: false, fixRunnerAfter: false },
+        history: [],
+      }
       if (i.numComments <= 0) return none
       try {
         const comments = await listComments(i.id)
-        return { autofix: parseAutofixState(comments), triage: parseTriage(comments) }
+        return {
+          autofix: parseAutofixState(comments),
+          triage: parseTriage(comments),
+          fix: parseFixRequest(comments),
+          history: parseHistory(comments),
+        }
       } catch {
         // 노트 한 건 조회 실패가 목록 전체를 막지 않게 한다
         return none
@@ -30,8 +47,8 @@ export async function buildErrorRows(
     r.stage === 'approval' ? 0 : r.triage ? PRIORITY_RANK[r.triage.p] : 4
   const rows = candidates
     .map((i, idx): ErrorRow => {
-      const { autofix, triage } = notes[idx]
-      return { ...i, autofix, triage, stage: deriveStage(autofix, triage) }
+      const { autofix, triage, fix, history } = notes[idx]
+      return { ...i, autofix, triage, ...fix, history, stage: deriveStage(autofix, triage) }
     })
     .sort((a, b) => rank(a) - rank(b) || b.userCount - a.userCount || b.count - a.count)
     .slice(0, limit)

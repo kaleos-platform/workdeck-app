@@ -3170,6 +3170,7 @@ test('analyze: judgeIssue — 최신이 새 kind 면 수정 대상 아님(옛 re
     done,
     'autofix:analyze-failed x',
   ]) {
+    // 분석 흐름 노트만 있으면 자동 선정하지 않는다(운영자가 결과를 보고 수정 요청)
     assert.equal(j([note(text, 5)]).eligible, false, text)
     assert.equal(
       j([note('autofix:request', 30), note('autofix:analysis', 20), note(text, 5)]).eligible,
@@ -3177,14 +3178,26 @@ test('analyze: judgeIssue — 최신이 새 kind 면 수정 대상 아님(옛 re
     )
     assert.equal(j([note('autofix:failed x', 30), note(text, 5)]).eligible, false)
   }
-  assert.equal(j([note(req, 5)]).why, 'analyze-request')
   // 분석 뒤 운영자가 수정 요청을 하면 다시 대상(우선)
   assert.deepEqual(j([note(req, 10), note(done, 8), note('autofix:request', 5)]), {
     eligible: true,
     priority: 0,
   })
-  // 새 kind 노트가 뒤에 오면 앞선 request 는 가려진다
-  assert.equal(j([note('autofix:request', 10), note(req, 5)]).eligible, false)
+  // 분석 노트가 뒤에 와도 앞선 수정 요청은 가려지지 않는다
+  assert.deepEqual(j([note('autofix:request', 10), note(req, 5)]), { eligible: true, priority: 0 })
+  assert.deepEqual(
+    j([note('autofix:request', 10), note(req, 7), note('autofix:analyze-failed x', 5)]),
+    { eligible: true, priority: 0 }
+  )
+  // pickCandidates 의 unfixableSeen 우회도 분석 노트를 건너뛰고 본다
+  const issue = { id: '1', shortId: 'S-1', lastSeen: '2026-01-01T00:00:00Z' }
+  const picked = lib.pickCandidates({
+    issues: [issue],
+    notesById: new Map([['1', [note('autofix:request', 10), note('autofix:analyze-failed x', 5)]]]),
+    unfixableSeen: { 'S-1': '2026-02-01T00:00:00Z' },
+    now: NOW,
+  })
+  assert.equal(picked.length, 1)
 })
 
 test('analyze: parseAnalyzeRequest 서명 검증 + analyzeFresh 는 nonce 발급 시각 기준', () => {
@@ -3361,4 +3374,173 @@ test('analyze: pickAnalysis 선정 규칙', () => {
   assert.equal(pick([c(running(nonce, 10), 20)]), null)
   // 뒤에 skip·analyzed 가 있으면 선정하지 않는다
   assert.equal(pick([c(reqLine(nonce), 30), c('autofix:skip', 10)]), null)
+})
+
+// ---------- 정보 부족 분석(limited) ----------
+const synthEvent = (frames, extra = {}) => ({
+  message: '[product-items] 적재 실패',
+  tags: [{ key: 'transaction', value: 'POST /api/sh/products' }],
+  entries: [
+    {
+      type: 'exception',
+      data: {
+        values: [
+          {
+            value: '[product-items] 적재 실패',
+            mechanism: { type: 'generic', synthetic: true },
+            stacktrace: { frames },
+          },
+        ],
+      },
+    },
+  ],
+  ...extra,
+})
+
+test('classifyEvent 는 synthetic 프레임 console 이벤트에서 그대로 usable:false + 라벨', () => {
+  const ev = synthEvent([{ filename: 'app:///src/lib/sh/a.ts', lineno: 3, in_app: true }])
+  assert.deepEqual(lib.classifyEvent({ title: '[product-items] x' }, ev), {
+    usable: false,
+    reason: 'insufficient-message-only',
+    label: '[product-items]',
+  })
+  assert.equal(lib.hasUsableException(ev), false)
+})
+
+test('classifyForAnalysis: full / limited / none', () => {
+  const issue = { title: '[product-items] 적재 실패', culprit: 'POST /api/sh/products' }
+  // usable → full
+  assert.equal(
+    lib.classifyForAnalysis(issue, exEvent([{ filename: 'src/a.ts', inApp: true }])).mode,
+    'full'
+  )
+  // synthetic + in-app 프레임 → full, 사실은 type '?' 로 프레임을 낸다
+  const sy = synthEvent([{ filename: 'src/lib/sh/a.ts', lineno: 3, function: 'f', in_app: true }])
+  assert.deepEqual(lib.classifyForAnalysis(issue, sy), { mode: 'full' })
+  assert.equal(lib.extractFacts(issue, sy).type, '?')
+  assert.equal(lib.extractFacts(issue, sy).frames[0].file, 'src/lib/sh/a.ts')
+  // synthetic 이지만 in-app 프레임 없음 → limited(classifyEvent 와 같은 사유)
+  assert.deepEqual(lib.classifyForAnalysis(issue, synthEvent([])), {
+    mode: 'limited',
+    reason: 'insufficient-message-only',
+  })
+  assert.deepEqual(lib.classifyForAnalysis(issue, exEvent([{ filename: 'a.ts', inApp: false }])), {
+    mode: 'limited',
+    reason: 'insufficient-library-only',
+  })
+  // 제목·route·culprit 모두 없음 → none
+  assert.deepEqual(lib.classifyForAnalysis({ title: '' }, { entries: [] }), {
+    mode: 'none',
+    reason: 'insufficient-no-context',
+  })
+  // 제목이 PII 로 버려져도 culprit 이 있으면 limited
+  assert.equal(
+    lib.classifyForAnalysis({ title: 'user a@b.com failed', culprit: 'GET /api/x' }, msgEvent('x'))
+      .mode,
+    'limited'
+  )
+})
+
+test('buildLimitedContext: 이메일·토큰·JSON·절대 경로·숫자 ID 가 컨텍스트에 없다', () => {
+  const JWT = 'eyJhbGciOi.eyJzdWIiOiIx.SflKxwRJSM'
+  const secrets = ['kim@example.com', JWT, '{"phone":"010', '/Users/x/secret/app.ts', '123456']
+  const issue = {
+    shortId: 'APP-1',
+    title: `[order-sync] 실패 kim@example.com ${JWT} {"phone":"010"} id=123456`,
+    culprit: '/api/orders/123456/kim@example.com',
+    count: 5,
+    userCount: 2,
+    firstSeen: '2026-12-01T00:00:00Z',
+    lastSeen: 'not-a-date',
+  }
+  const ev = {
+    message: `/Users/x/secret/app.ts failed for kim@example.com id 123456`,
+    tags: [{ key: 'transaction', value: 'GET /api/orders/123456' }],
+    entries: [
+      {
+        type: 'exception',
+        data: {
+          values: [
+            {
+              type: 'Error',
+              value: JWT,
+              stacktrace: {
+                frames: [
+                  { filename: '/Users/x/secret/app.ts', function: 'leak', in_app: false },
+                  {
+                    filename: '/Users/x/node_modules/@prisma/client/runtime/x.js',
+                    function: 'query',
+                    in_app: false,
+                  },
+                  {
+                    filename: 'app:///src/lib/orders.ts',
+                    lineno: 9,
+                    function: 'sync',
+                    in_app: false,
+                  },
+                  { filename: '/var/task/src/../../etc/passwd', function: 'x', in_app: false },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  }
+  const f = lib.extractLimitedFacts(issue, ev)
+  const ctx = lib.buildLimitedContext(f)
+  for (const s of secrets) assert.ok(!ctx.includes(s), s)
+  assert.ok(!ctx.includes('/Users'))
+  assert.ok(ctx.includes('근거 수준: 제한(스택 없음, 사유=insufficient-library-only)'))
+  assert.ok(ctx.includes('src/lib/orders.ts:9 sync'))
+  assert.ok(ctx.includes('@prisma/client:query'))
+  assert.ok(!ctx.includes('log label'))
+  assert.ok(ctx.includes('route: /api/orders/*'))
+  assert.ok(!ctx.includes('lastSeen'))
+  assert.ok(!ctx.includes('passwd'))
+  // 제목은 첫 따옴표·{·= 앞까지, PII 가 남으면 통째로 버린다
+  assert.equal(f.title, '')
+})
+
+test('limited 사실: 깨끗한 제목은 따옴표 앞까지만, 120자 상한', () => {
+  const f = lib.extractLimitedFacts(
+    { shortId: 'A-1', title: 'Failed to load product "abc" for user' },
+    msgEvent('x')
+  )
+  assert.equal(f.title, 'Failed to load product')
+  assert.equal(lib.extractLimitedFacts({ title: 'a'.repeat(300) }, msgEvent('')).title, '')
+  assert.equal(lib.extractLimitedFacts({ title: 'ab '.repeat(60) }, msgEvent('')).title.length, 120)
+})
+
+test('classifyEvent — Sentry 가 합성 예외에 type 을 채워도 자동 수정 선정은 라벨 경로', () => {
+  const ev = {
+    message: '[order-sync] 실패',
+    entries: [
+      {
+        type: 'exception',
+        data: {
+          values: [
+            {
+              type: 'Error',
+              value: '[order-sync] 실패',
+              mechanism: { type: 'generic', synthetic: true },
+              stacktrace: { frames: [{ filename: 'src/lib/order.ts', lineno: 3, inApp: true }] },
+            },
+          ],
+        },
+      },
+    ],
+  }
+  const c = lib.classifyEvent({ title: '[order-sync] 실패' }, ev)
+  assert.equal(c.usable, false)
+  assert.equal(c.reason, 'insufficient-message-only')
+  assert.equal(c.label, '[order-sync]')
+  assert.equal(lib.classifyForAnalysis({ title: '[order-sync] 실패' }, ev).mode, 'full')
+})
+
+test('extractLimitedFacts — URL·쿼리 든 제목은 버리고, 라벨만 있어도 limited', () => {
+  const f = lib.extractLimitedFacts({ title: 'fetch failed https://a.io/r/AbCd' }, {})
+  assert.equal(f.title, '')
+  const ev = { message: '[order-sync] 2026건 실패' }
+  assert.equal(lib.classifyForAnalysis({ title: '[order-sync] 2026건 실패' }, ev).mode, 'limited')
 })
