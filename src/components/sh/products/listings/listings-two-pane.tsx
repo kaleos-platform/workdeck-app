@@ -43,7 +43,7 @@ export function ListingsTwoPane({ initialChannelId = null }: { initialChannelId?
       ))
 
   return (
-    <div className="grid gap-4 md:grid-cols-[260px_1fr]">
+    <div className="grid gap-4 max-sm:grid-cols-1 md:grid-cols-[260px_1fr]">
       <Card className="p-3">
         <ChannelRail
           selectedChannelId={selectedChannelId}

@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { Check, ChevronDown, Home, LayoutGrid } from 'lucide-react'
 import {
@@ -17,6 +18,7 @@ type DeckSwitcherProps = {
   variant: DeckVariant
   decks: Array<{ id: string; name: string }>
   collapsed: boolean
+  mobile?: boolean
   onNavigate?: () => void
 }
 
@@ -34,7 +36,14 @@ function DeckChip({ gradient, icon: Icon }: { gradient?: string; icon: typeof La
 }
 
 /** 사이드바 상단 업무 전환 — 사용 중인 업무 목록과 내 워크덱 홈으로 이동한다. */
-export function DeckSwitcher({ variant, decks, collapsed, onNavigate }: DeckSwitcherProps) {
+export function DeckSwitcher({
+  variant,
+  decks,
+  collapsed,
+  mobile = false,
+  onNavigate,
+}: DeckSwitcherProps) {
+  const [open, setOpen] = useState(false)
   const meta = DECK_META[variant]
   // 목록·내 워크덱 카드와 같은 이름(DeckApp.name)을 쓴다. 목록에 없으면 메타 이름.
   const name = decks.find((deck) => deck.id === variant)?.name ?? meta.name
@@ -59,7 +68,7 @@ export function DeckSwitcher({ variant, decks, collapsed, onNavigate }: DeckSwit
   )
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={mobile ? open : undefined} onOpenChange={mobile ? setOpen : undefined}>
       {collapsed ? (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -68,7 +77,14 @@ export function DeckSwitcher({ variant, decks, collapsed, onNavigate }: DeckSwit
           <TooltipContent side="right">업무 전환</TooltipContent>
         </Tooltip>
       ) : (
-        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuTrigger
+          asChild
+          // 시트 안에서 누르는 순간 메뉴를 열면 손을 뗄 때 클릭이 배경으로 전달된다.
+          onPointerDown={mobile ? (event) => event.preventDefault() : undefined}
+          onClick={mobile ? () => setOpen((value) => !value) : undefined}
+        >
+          {trigger}
+        </DropdownMenuTrigger>
       )}
       <DropdownMenuContent
         align="start"

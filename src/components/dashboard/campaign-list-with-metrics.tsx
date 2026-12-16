@@ -52,6 +52,9 @@ function getRoasStatus(value: number | null) {
   return { label: '손해 위험', textColor: 'text-red-600', bgColor: 'bg-red-50' }
 }
 
+const metricLayout =
+  'text-right max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:justify-end max-sm:gap-x-2 max-sm:whitespace-nowrap max-sm:[&>p:first-child]:mr-auto'
+
 function DiffBadge({ diff }: { diff: number | null }) {
   if (diff === null) return null
   return (
@@ -168,13 +171,15 @@ export function CampaignListWithMetrics({
                       <Link
                         key={campaign.id}
                         href={`${getCoupangAdsCampaignPath(campaign.id)}?from=${from}&to=${to}`}
-                        className="grid grid-cols-[1fr_auto_auto] items-center gap-6 rounded-md border px-4 py-2.5 transition-colors hover:bg-muted/50"
+                        className="grid grid-cols-1 items-center gap-3 rounded-md border px-4 py-2.5 transition-colors hover:bg-muted/50 sm:grid-cols-[1fr_auto_auto] sm:gap-6"
                       >
                         {/* Col 1: 캠페인명 + 기간/상태 */}
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">{campaign.displayName}</p>
+                          <p className="text-sm font-medium max-sm:wrap-anywhere sm:truncate">
+                            {campaign.displayName}
+                          </p>
                           {campaign.maxDate && (
-                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground max-sm:flex-wrap">
                               <span>
                                 {campaign.minDate} ~ {campaign.maxDate}
                               </span>
@@ -186,7 +191,7 @@ export function CampaignListWithMetrics({
                         </div>
 
                         {/* Col 2: 일예산/소진율 + 목표ROAS/달성율 쌍 */}
-                        <div className="flex gap-4 text-xs">
+                        <div className="flex gap-4 text-xs max-sm:flex-wrap max-sm:whitespace-nowrap max-sm:tabular-nums">
                           {/* 일예산 + 소진율 */}
                           <div className="flex flex-col gap-0.5">
                             <div className="flex items-center gap-1">
@@ -225,23 +230,23 @@ export function CampaignListWithMetrics({
                           </div>
                         </div>
 
-                        {/* Col 3: 지표 3개 — 제목(위) · 값(중) · 증감(아래) */}
-                        <div className="flex items-start gap-5">
-                          <div className="min-w-[72px] text-right">
+                        {/* Col 3: 모바일에서는 지표마다 한 행을 쓰고 긴 값과 증감은 다음 줄로 보낸다. */}
+                        <div className="flex items-start gap-5 max-sm:flex-col max-sm:items-stretch max-sm:gap-2 max-sm:tabular-nums">
+                          <div className={`${metricLayout} sm:min-w-[72px]`}>
                             <p className="text-xs text-muted-foreground">총 광고비</p>
                             <p className="text-sm font-medium">
                               {metrics.totalAdCost.toLocaleString('ko-KR')}원
                             </p>
                             <DiffBadge diff={adCostDiff} />
                           </div>
-                          <div className="min-w-[64px] text-right">
+                          <div className={`${metricLayout} sm:min-w-[64px]`}>
                             <p className="text-xs text-muted-foreground">평균 ROAS</p>
                             <p className="text-sm font-medium">
                               {metrics.avgRoas !== null ? `${metrics.avgRoas.toFixed(2)}%` : '-'}
                             </p>
                             <DiffBadge diff={roasDiff} />
                           </div>
-                          <div className="min-w-[80px] text-right">
+                          <div className={`${metricLayout} sm:min-w-[80px]`}>
                             <p className="text-xs text-muted-foreground">총 매출액</p>
                             <p className="text-sm font-medium">
                               {metrics.totalRevenue.toLocaleString('ko-KR')}원

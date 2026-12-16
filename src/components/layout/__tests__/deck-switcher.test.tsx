@@ -72,3 +72,17 @@ it('현재 업무가 목록에 없으면 메타 이름', () => {
   setup({ decks: [] })
   expect(screen.getByRole('button', { name: '재무 관리 — 업무 전환' })).toBeInTheDocument()
 })
+
+it('모바일 시트에서는 누르는 순간이 아니라 클릭이 끝나면 열고 선택 시에만 이동한다', async () => {
+  const user = userEvent.setup()
+  const onNavigate = jest.fn()
+  setup({ mobile: true, onNavigate })
+  const trigger = screen.getByRole('button', { name: /업무 전환/ })
+  await user.pointer({ target: trigger, keys: '[MouseLeft>]' })
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await user.pointer({ target: trigger, keys: '[/MouseLeft]' })
+  expect(await screen.findByRole('menuitem', { name: '내 워크덱 홈' })).toBeVisible()
+  expect(onNavigate).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('menuitem', { name: '브랜드 운영' }))
+  expect(onNavigate).toHaveBeenCalledTimes(1)
+})

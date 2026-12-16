@@ -62,7 +62,7 @@ export default function CoupangAdsSettingsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList>
+        <TabsList className="max-sm:grid max-sm:h-auto! max-sm:w-full max-sm:grid-cols-2 max-sm:gap-2 max-sm:[&>button]:min-h-11">
           <TabsTrigger value="agent" className="gap-1.5">
             <Bot className="h-4 w-4" />
             에이전트
