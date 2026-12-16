@@ -9,6 +9,7 @@ import { ServiceNoticeBanner } from '@/components/layout/service-notice-banner'
 import { getActiveServiceNotice } from '@/lib/service-notice'
 import { SpaceFetchGuard } from '@/components/layout/space-fetch-guard'
 import { resolveSpaceContext } from '@/lib/api-helpers'
+import { listActiveDecks } from '@/lib/workspace-shell'
 import { listMemberships } from '@/lib/spaces/current-space'
 import type { DeckVariant } from '@/lib/deck-meta'
 import type { Role } from '@/lib/auth/roles'
@@ -57,7 +58,17 @@ export async function DeckShell({
         }))
   const currentSpaceId = 'error' in ctx ? null : ctx.space.id
   const notice = await getActiveServiceNotice()
-  const sidebarProps = { variant, mode, activeDecks, isOwner, role, spaces, currentSpaceId }
+  // 업무 전환 목록 — 호출자가 넘기지 않으면 직접 조회하고, 실패해도 셸은 그린다.
+  let decks = activeDecks
+  if (!decks && !('error' in ctx)) {
+    try {
+      decks = await listActiveDecks(ctx.space.id)
+    } catch (e) {
+      console.error('[deck-shell] 사용 중인 업무 조회 실패', e)
+      decks = []
+    }
+  }
+  const sidebarProps = { variant, mode, activeDecks: decks, isOwner, role, spaces, currentSpaceId }
   // h-dvh — iOS 사파리 100vh 는 하단 주소창 뒤까지 포함해 하단 고정 요소가 가려진다
   return (
     <div className="flex h-dvh" data-deck={dataDeck}>

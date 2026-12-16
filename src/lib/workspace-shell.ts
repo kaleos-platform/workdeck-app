@@ -3,6 +3,17 @@ import { prisma } from '@/lib/prisma'
 import { resolveCurrentMembership } from '@/lib/spaces/current-space'
 import type { Role } from '@/lib/auth/roles'
 
+/** Space의 사용 중인 업무 — 사이드바 업무 전환·내 워크덱 목록 공용. 같은 요청 안에서 공유한다(cache). */
+export const listActiveDecks = cache(async (spaceId: string) =>
+  (
+    await prisma.deckInstance.findMany({
+      where: { spaceId, isActive: true },
+      include: { deckApp: { select: { id: true, name: true } } },
+      orderBy: { createdAt: 'asc' },
+    })
+  ).map(({ deckApp }) => deckApp)
+)
+
 /**
  * workdeck 셸(사이드바) 공용 로딩 — settings·my-deck·approvals layout.
  * Workspace 소유 또는 Space 구성원이면 셸을 만든다(초대로 합류한 구성원은 Workspace가 없다).
@@ -15,15 +26,7 @@ export const loadShellContext = cache(async function loadShellContext(userId: st
   ])
   const current = membership && !('forbidden' in membership) ? membership : null
   if (!workspace && !current) return null
-  const activeDecks = current
-    ? (
-        await prisma.deckInstance.findMany({
-          where: { spaceId: current.space.id, isActive: true },
-          include: { deckApp: { select: { id: true, name: true } } },
-          orderBy: { createdAt: 'asc' },
-        })
-      ).map(({ deckApp }) => deckApp)
-    : []
+  const activeDecks = current ? await listActiveDecks(current.space.id) : []
   return {
     workspaceName: current?.space.name ?? workspace!.name,
     // 멤버십 없이 Workspace만 있는 레거시 계정은 소유자다(role·isOwner 같은 판정).
