@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { createPendingAction } from '../create'
 import { getActionDefinition } from '../registry'
 
-jest.mock('@/lib/billing/entitlement', () => ({ assertDeckWritable: async () => null }))
+jest.mock('@/lib/billing/entitlement', () => ({ deckUnavailableReason: async () => null }))
 jest.mock('@/lib/slack/notify-pending-action', () => ({ notifyPendingAction: jest.fn() }))
 
 const RUN = Boolean(process.env.DATABASE_URL)

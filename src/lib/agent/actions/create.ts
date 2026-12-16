@@ -1,7 +1,7 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { ToolUserError } from '@/lib/agent/tools/errors'
-import { assertDeckWritable } from '@/lib/billing/entitlement'
+import { deckUnavailableReason } from '@/lib/billing/entitlement'
 import { buildAppUrl } from '@/lib/domain'
 import { notifyPendingAction } from '@/lib/slack/notify-pending-action'
 import { notifyAutoExecuted, resolveApprovalsTarget } from '@/lib/slack/notify-auto-executed'
@@ -221,7 +221,7 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
 
   // 구독 만료 Space는 큐잉 자체를 막는다. 실행 경로(approveAndExecute)가 보안 경계이고
   // 여기는 UX — 승인해도 실행되지 않을 액션을 72시간 남기거나 Slack 알림을 쏘지 않기 위함.
-  const blocked = await assertDeckWritable(draft.spaceId, def.deckKey)
+  const blocked = await deckUnavailableReason(draft.spaceId, def.deckKey)
   if (blocked) throw new ToolUserError(blocked)
 
   // 멱등: 동일 키 기존 액션이 있으면 새로 만들지 않고 그대로 반환.

@@ -1,6 +1,7 @@
 /** @jest-environment node */
 // runAgentLoop 훅: onUsage(응답별)·beforeCall(호출 직전)·afterCallError(응답 없는 실패).
-import { runAgentLoop } from '../agent-loop'
+import { buildAnthropicTools, runAgentLoop } from '../agent-loop'
+import { deckUnavailableReason } from '@/lib/billing/entitlement'
 import { runTool } from '@/lib/agent/tools/run-tool'
 
 const mockCreate = jest.fn()
@@ -8,7 +9,17 @@ jest.mock('@anthropic-ai/sdk', () =>
   jest.fn().mockImplementation(() => ({ messages: { create: mockCreate } }))
 )
 jest.mock('@/lib/agent/tools', () => ({
-  toolDefinitions: [{ name: 'echo', description: 'e', inputSchema: {}, scope: undefined }],
+  toolDefinitions: [
+    { name: 'echo', description: 'e', inputSchema: {}, scope: undefined },
+    { name: 'fin_read', description: 'f', inputSchema: {}, scope: 'finance:read' },
+    { name: 'fin_list', description: 'f2', inputSchema: {}, scope: 'finance:read' },
+    { name: 'ads_read', description: 'a', inputSchema: {}, scope: 'ads:read' },
+    { name: 'meta_read', description: 'm', inputSchema: {}, scope: 'meta:read' },
+  ],
+}))
+jest.mock('@/lib/billing/entitlement', () => ({
+  deckForScope: jest.requireActual('@/lib/billing/entitlement').deckForScope,
+  deckUnavailableReason: jest.fn().mockResolvedValue(null),
 }))
 jest.mock('@/lib/agent/tools/run-tool', () => ({
   runTool: jest.fn().mockResolvedValue({ ok: 1 }),
@@ -102,4 +113,31 @@ it('응답을 받았으면 afterCallError 는 부르지 않는다(onUsage 오류
     })
   ).rejects.toThrow('db')
   expect(afterCallError).not.toHaveBeenCalled()
+})
+
+describe('buildAnthropicTools Deck 필터', () => {
+  const full = {
+    spaceId: 'sp1',
+    actor: { type: 'system', id: 's' },
+    scopes: ['finance:read', 'ads:read', 'meta:read'],
+    untrustedContext: false,
+  } as never
+
+  it('잠긴 Deck 도구만 빼고 OS·비Deck 도구는 유지, Deck 은 한 번만 판정한다', async () => {
+    ;(deckUnavailableReason as jest.Mock).mockClear()
+    ;(deckUnavailableReason as jest.Mock).mockImplementation(async (_s: string, key: string) =>
+      key === 'finance' ? '구독 필요' : null
+    )
+    const names = (await buildAnthropicTools(full)).map((t) => t.name)
+    expect(names).toEqual(['echo', 'ads_read', 'meta_read'])
+    const keys = (deckUnavailableReason as jest.Mock).mock.calls.map((c) => c[1]).sort()
+    expect(keys).toEqual(['coupang-ads', 'finance'])
+    ;(deckUnavailableReason as jest.Mock).mockResolvedValue(null)
+  })
+
+  it('scope 밖 Deck 은 판정하지 않는다', async () => {
+    ;(deckUnavailableReason as jest.Mock).mockClear()
+    await buildAnthropicTools({ ...(full as object), scopes: ['meta:read'] } as never)
+    expect(deckUnavailableReason).not.toHaveBeenCalled()
+  })
 })

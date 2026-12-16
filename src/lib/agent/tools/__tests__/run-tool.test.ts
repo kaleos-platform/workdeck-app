@@ -6,6 +6,11 @@ jest.mock('@/lib/agent/audit', () => ({
   finishToolAudit: jest.fn(),
   maskSecrets: (s: string) => s,
 }))
+jest.mock('@/lib/billing/entitlement', () => ({
+  deckForScope: jest.requireActual('@/lib/billing/entitlement').deckForScope,
+  deckUnavailableReason: jest.fn().mockResolvedValue(null),
+}))
+import { deckUnavailableReason } from '@/lib/billing/entitlement'
 import { Prisma } from '@/generated/prisma/client'
 import { ToolUserError } from '../errors'
 import { finishToolAudit, startToolAudit } from '@/lib/agent/audit'
@@ -54,6 +59,34 @@ describe('runTool', () => {
     await expect(runTool(writeTool, ctx(['ads:read']), {})).rejects.toThrow(
       new ToolScopeError('ads:write')
     )
+    expect(writeTool.execute).not.toHaveBeenCalled()
+  })
+  it('Deck 도구: 이용권 없음 → ToolUserError + 거부 감사, execute 미호출', async () => {
+    ;(deckUnavailableReason as jest.Mock).mockResolvedValueOnce('구독 필요')
+    ;(writeTool.execute as jest.Mock).mockClear()
+    await expect(runTool(writeTool, ctx(['ads:write']), {})).rejects.toThrow(
+      new ToolUserError('구독 필요')
+    )
+    expect(deckUnavailableReason).toHaveBeenCalledWith('sp1', 'coupang-ads')
+    expect(startToolAudit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        outcome: 'denied',
+        error: '구독 필요',
+        tool: 'ads_trigger_analysis',
+      })
+    )
+    expect(writeTool.execute).not.toHaveBeenCalled()
+  })
+  it('Deck 아닌 도구(meta 등)는 Deck 검사를 하지 않는다', async () => {
+    ;(deckUnavailableReason as jest.Mock).mockClear()
+    const metaTool: ToolDefinition = { ...writeTool, name: 'meta_x', scope: 'meta:write' }
+    await runTool(metaTool, ctx(['meta:write']), {})
+    expect(deckUnavailableReason).not.toHaveBeenCalled()
+  })
+  it('Deck 조회 예외 → 내부 오류로 거부, 도구 미실행(fail closed)', async () => {
+    ;(deckUnavailableReason as jest.Mock).mockRejectedValueOnce(new Error('db down'))
+    ;(writeTool.execute as jest.Mock).mockClear()
+    await expect(runTool(writeTool, ctx(['ads:write']), {})).rejects.toThrow(TOOL_INTERNAL_ERROR)
     expect(writeTool.execute).not.toHaveBeenCalled()
   })
   it('scope가 있으면 실행', async () => {
