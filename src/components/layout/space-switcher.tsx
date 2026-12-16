@@ -116,23 +116,32 @@ function SpaceMenuItems({
   spaces,
   currentSpaceId,
   onSelect,
+  tone = 'default',
 }: {
   spaces: SpaceItem[]
   currentSpaceId: string | null
   onSelect: (id: string) => void
+  tone?: 'default' | 'dark'
 }) {
+  const dark = tone === 'dark'
+  const secondary = dark ? 'break-keep text-zinc-400' : 'text-muted-foreground'
   return (
     <>
-      <DropdownMenuLabel className="text-xs text-muted-foreground">
-        작업 공간 전환
-      </DropdownMenuLabel>
-      <DropdownMenuSeparator />
+      <DropdownMenuLabel className={cn('text-xs', secondary)}>작업 공간 전환</DropdownMenuLabel>
+      <DropdownMenuSeparator className={dark ? 'bg-white/10' : undefined} />
       <DropdownMenuRadioGroup value={currentSpaceId ?? ''} onValueChange={onSelect}>
         {spaces.map((s) => (
-          <DropdownMenuRadioItem key={s.id} value={s.id} className="items-start">
+          <DropdownMenuRadioItem
+            key={s.id}
+            value={s.id}
+            className={cn(
+              'items-start',
+              dark && 'hover:bg-white/10 focus:bg-white/10 focus:text-white'
+            )}
+          >
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{s.name}</span>
-              <span className="block text-xs text-muted-foreground">
+              <span className={cn('block text-xs', secondary)}>
                 {ROLE_LABEL[s.role]} · {ROLE_HINT[s.role]}
               </span>
             </span>
@@ -143,16 +152,18 @@ function SpaceMenuItems({
   )
 }
 
-/** 사이드바 상단 현재 작업 공간 카드. 눌러서 전환하거나(1개여도) 새 작업 공간을 만든다. */
+/** 사이드바의 현재 작업 공간. 눌러서 전환하거나(1개여도) 새 작업 공간을 만든다. */
 export function SpaceSwitcher({
   spaces,
   currentSpaceId,
   collapsed = false,
+  variant = 'default',
   navigate = defaultNavigate, // jsdom 에서 location 을 바꿀 수 없어 테스트용으로 주입
 }: {
   spaces: SpaceItem[]
   currentSpaceId: string | null
   collapsed?: boolean
+  variant?: 'default' | 'compact'
   navigate?: Navigate
 }) {
   const { pending, error, switchTo } = useSwitchSpace(currentSpaceId, navigate)
@@ -169,10 +180,12 @@ export function SpaceSwitcher({
     <Initial name={current.name} className="bg-white/10 text-white" />
   ) : (
     <>
-      <Initial name={current.name} className="bg-white/10 text-white" />
-      <span className="min-w-0 flex-1 text-left">
-        <span className="block text-[11px] text-zinc-400">작업 공간</span>
-        <span className="block truncate text-sm font-semibold text-white">{current.name}</span>
+      <Initial name={current.name} className="size-6 bg-white/10 text-xs text-white" />
+      <span
+        title={current.name}
+        className="min-w-0 flex-1 truncate text-left text-sm font-medium text-zinc-300"
+      >
+        {current.name}
       </span>
       <span className="flex-shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-zinc-200">
         {role}
@@ -184,27 +197,40 @@ export function SpaceSwitcher({
       )}
     </>
   )
-  const boxClass = cn(
-    'flex w-full items-center gap-2 rounded-lg',
-    collapsed ? 'justify-center p-1' : 'border border-white/10 bg-white/[0.04] p-2'
-  )
 
   return (
-    <div className={cn('flex-shrink-0 pt-3', collapsed ? 'px-2' : 'px-3')}>
+    <div
+      className={cn(
+        'min-w-0 shrink-0',
+        // 모바일 시트 닫기 버튼의 확장된 터치 영역까지 비워 둔다.
+        variant === 'compact' && 'max-md:max-w-[calc(100%-3rem)]',
+        variant === 'default' && (collapsed ? 'px-2 pt-3' : 'px-3 pt-3')
+      )}
+    >
       <DropdownMenu>
         <DropdownMenuTrigger
           disabled={pending}
           aria-label={`작업 공간 전환 — 현재 ${current.name} (${role})`}
           className={cn(
-            boxClass,
+            'flex h-11 items-center gap-2 rounded-md',
+            collapsed ? 'mx-auto w-11 justify-center' : 'w-full px-1.5',
             'transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:outline-none'
           )}
         >
           {body}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" side={collapsed ? 'right' : 'bottom'} className="w-64">
-          <SpaceMenuItems spaces={spaces} currentSpaceId={currentSpaceId} onSelect={switchTo} />
-          <DropdownMenuSeparator />
+        <DropdownMenuContent
+          align="start"
+          side={collapsed ? 'right' : 'bottom'}
+          className="w-64 border-white/10 bg-slate-900 text-white"
+        >
+          <SpaceMenuItems
+            tone="dark"
+            spaces={spaces}
+            currentSpaceId={currentSpaceId}
+            onSelect={switchTo}
+          />
+          <DropdownMenuSeparator className="bg-white/10" />
           <DropdownMenuItem
             // disabled 는 키보드 포커스에서 빠져 상한 안내를 못 읽는다 — aria-disabled 로 두고 선택만 막는다.
             aria-disabled={limitReached || undefined}
@@ -212,13 +238,16 @@ export function SpaceSwitcher({
               if (limitReached) return e.preventDefault()
               setCreateOpen(true)
             }}
-            className="items-start aria-disabled:opacity-50"
+            className={cn(
+              'items-start hover:bg-white/10 focus:bg-white/10 focus:text-white',
+              limitReached && 'text-zinc-400'
+            )}
           >
-            <Plus className="mt-0.5 size-4" />
+            <Plus className="mt-0.5 size-4 text-current" />
             <span className="min-w-0 flex-1">
               <span className="block font-medium">새 작업 공간 만들기</span>
               {limitReached && (
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-xs break-keep text-zinc-400">
                   소유한 작업 공간은 {MAX_OWNED_SPACES}개까지입니다. 더 필요하면 문의해 주세요.
                 </span>
               )}

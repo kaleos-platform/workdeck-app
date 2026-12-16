@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { Sidebar } from '../sidebar'
 
 let mockPathname = '/my-deck'
@@ -51,4 +52,44 @@ it('workdeck 사이드바는 업무 전환 대신 로고 링크를 유지한다'
     '/my-deck'
   )
   expect(screen.queryByRole('button', { name: /업무 전환/ })).not.toBeInTheDocument()
+})
+
+describe.each(['seller-hub', 'workdeck'] as const)('%s 작업 공간 위계', (variant) => {
+  afterEach(() => localStorage.removeItem('workdeck:sidebar-collapsed'))
+
+  it.each(['펼침', '접힘', '모바일'])(
+    '%s에서 작업 공간은 한 번만 올바른 순서로 표시된다',
+    (mode) => {
+      const collapsed = mode === '접힘'
+      if (collapsed) localStorage.setItem('workdeck:sidebar-collapsed', '1')
+      render(
+        <TooltipProvider>
+          <Sidebar
+            variant={variant}
+            mobile={mode === '모바일'}
+            currentSpaceId="a"
+            spaces={[{ id: 'a', name: '워크덱', role: 'OWNER' }]}
+          />
+        </TooltipProvider>
+      )
+      const spaces = screen.getAllByRole('button', { name: /작업 공간 전환/ })
+      expect(spaces).toHaveLength(1)
+      const space = spaces[0]
+      expect(space).toHaveAccessibleName('작업 공간 전환 — 현재 워크덱 (소유자)')
+      const before = (a: HTMLElement, b: HTMLElement) =>
+        expect(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      if (variant === 'seller-hub') {
+        const deck = screen.getByRole('button', { name: /업무 전환/ })
+        before(space, deck)
+        if (collapsed) before(deck, screen.getByRole('button', { name: '사이드바 펼치기' }))
+      } else {
+        const header = collapsed
+          ? screen.getByRole('button', { name: '사이드바 펼치기' })
+          : screen.getByRole('link', { name: 'Workdeck 홈으로 이동' })
+        before(header, space)
+        expect(screen.queryByRole('button', { name: /업무 전환/ })).toBeNull()
+      }
+      if (!collapsed) expect(space).not.toHaveTextContent('작업 공간')
+    }
+  )
 })
