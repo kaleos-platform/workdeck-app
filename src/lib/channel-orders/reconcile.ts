@@ -307,8 +307,12 @@ export function judge(input: {
   }
 
   // B 엑셀 등록 누락 후보
+  // W 밖(예전 주문일) 등록도 「등록됨」으로 본다 — 미종결로 남은 오래된 관측 행의 B 오탐 방지.
+  const registeredKeys = new Set(
+    input.excel.filter((x) => x.channelLinked).map((x) => normalizeOrderNumber(x.orderNumber))
+  )
   for (const [k, lines] of obsGroups) {
-    if (groups.has(k)) continue
+    if (groups.has(k) || registeredKeys.has(k)) continue
     const live = lines.filter(
       (l) =>
         l.deliveryKind !== ARRIVAL_GUARANTEE &&

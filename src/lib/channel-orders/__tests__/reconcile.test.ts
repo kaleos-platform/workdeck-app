@@ -237,6 +237,27 @@ describe('판정 창 W 와 상태 시차', () => {
     const v = j({ obs: [obs({ key: 'L1', orderId: 'O1', paidAt: outside })] })
     expect(v.B).toHaveLength(1)
   })
+  const old = new Date(NOW.getTime() - 20 * 86_400_000)
+  it('오래된 미종결 관측 행 + W 밖 등록 = B 아님(오탐 방지)', () => {
+    const v = j({
+      obs: [obs({ key: 'L1', orderId: 'O1', paidAt: old, status: 'N21', trackingNumber: 'T1' })],
+      excel: [excel('O1', 1, { orderDate: old })],
+    })
+    expect(v.B).toHaveLength(0)
+    expect(v.A).toHaveLength(0)
+    expect(v.D).toHaveLength(0)
+  })
+  it('오래된 미종결 관측 행 + 등록 없음 = 여전히 B', () => {
+    const v = j({
+      obs: [obs({ key: 'L1', orderId: 'O1', paidAt: old, status: 'N21', trackingNumber: 'T1' })],
+    })
+    expect(v.B).toHaveLength(1)
+  })
+  it('관측 행 없는 W 밖 등록은 A·D 를 만들지 않는다', () => {
+    const v = j({ excel: [excel('O1', 1, { orderDate: old })] })
+    expect(v.A).toHaveLength(0)
+    expect(v.D).toHaveLength(0)
+  })
   it('W 의 KST 날짜 범위 밖(8~9일 전) 엑셀 행은 A 를 만들지 않는다', () => {
     const v = j({
       excel: [
