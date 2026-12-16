@@ -20,13 +20,15 @@ type Props = {
   /** 연 시점의 유효 scope. */
   initial: string[]
   pending: boolean
+  /** 저장 실패 메시지 — 모달 뒤 카드가 아니라 창 안에 보인다. */
+  error?: string | null
   onClose: () => void
   /** 바꾼 업무만 담은 changes — 바꾼 것이 없으면 호출하지 않는다. */
   onSave: (changes: Record<string, boolean>) => void
 }
 
 // 부모가 대상 구성원이 있을 때만 그려서 열 때마다 initial 로 새로 시작한다.
-export function AutoExecDialog({ name, initial, pending, onClose, onSave }: Props) {
+export function AutoExecDialog({ name, initial, pending, error, onClose, onSave }: Props) {
   const [checked, setChecked] = useState(() => new Set(initial))
 
   function save() {
@@ -74,6 +76,7 @@ export function AutoExecDialog({ name, initial, pending, onClose, onSave }: Prop
             <p>비밀값은 지정할 수 없습니다.</p>
           </AlertDescription>
         </Alert>
+        {error && <p className="text-sm text-destructive">{error}</p>}
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={pending}>
             취소

@@ -9,3 +9,13 @@ export const AUTO_EXEC_SCOPES = [
   { scope: 'hiring:write', label: '모집 관리' },
   { scope: 'inquiry:write', label: '문의 관리' },
 ] as const
+
+/** 신뢰 계정 grant 가 이 scope 에 있는지(SpaceMember.autoExecGrants). */
+export function hasAutoExecGrant(grants: unknown, scope: string): boolean {
+  return (
+    typeof grants === 'object' &&
+    grants !== null &&
+    Object.prototype.hasOwnProperty.call(grants, scope) &&
+    Boolean((grants as Record<string, unknown>)[scope])
+  )
+}

@@ -37,3 +37,13 @@ OWNER 가 팀원별로 "개인 에이전트 요청을 승인 없이 바로 실�
 2. [high] revert 로 권한 회수 안 됨 → 롤백에 회수 SQL·env 긴급 차단 명시.
 3. [medium] 화면 밖 키 재전송 시 400 → 클라이언트 왕복 없이 서버 보존.
 4. [medium] 키 존재 ≠ 유효 → GET·PATCH 모두 `hasAutoExecGrant` 기준.
+
+## 코드 리뷰 반영(2026-12-17, opus — critical·high 없음)
+
+- [medium] 저장 실패 메시지가 모달 뒤에 가려짐 → 반영: 창 안에 표시, 창은 열린 채 유지(테스트 추가).
+- [low] 목록 GET 이 decision-policy(액션 레지스트리 전체)를 import → 반영: `hasAutoExecGrant` 를 `auto-exec-scopes.ts` 로 옮기고 decision-policy 는 재수출.
+- [low] 버튼 접근성 이름에 구성원 없음 → 반영: `aria-label="<이메일> 바로 실행 N"`.
+- [low] 저장값이 JSON 배열이면 키가 섞임 → 반영: 배열은 빈 객체로 본다.
+- [low] 화면 밖 scope 만 켜진 구성원이 "꺼짐"으로 보임 → 보류: 화면 밖 scope 는 운영 DB 로만 넣을 수 있고 현재 그런 데이터 없음(12-16 부여는 모두 화면 8개 안).
+- 긴급 차단 `AGENT_TRUSTED_DAILY_LIMIT=0`: 게이트가 `count < limit` 이라 0 이면 모두 막힘(execute.ts 확인).
+- dev 화면 확인(Aside u1, QA 계정 OWNER): 팀원 줄 버튼·창·모바일 창 캡처 확인. 다른 구성원 줄은 QA 공간에 소유자뿐이라 미확인(단위 테스트로 대신).

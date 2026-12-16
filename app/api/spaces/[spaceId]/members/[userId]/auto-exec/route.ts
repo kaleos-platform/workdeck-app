@@ -13,7 +13,7 @@ import { errorResponse } from '@/lib/api-helpers'
 import { requireAal2 } from '@/lib/auth/mfa'
 import { requireSpaceOwner } from '@/lib/agent/identity/space-admin'
 import { SCOPES } from '@/lib/agent/identity/principal'
-import { hasAutoExecGrant } from '@/lib/agent/actions/decision-policy'
+import { hasAutoExecGrant } from '@/lib/agent/identity/auto-exec-scopes'
 
 type Ctx = { params: Promise<{ spaceId: string; userId: string }> }
 const GRANTABLE: readonly string[] = SCOPES.filter((s) => !s.startsWith('secret:'))
@@ -42,7 +42,9 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     const target = rows[0]
     if (!target) return null
     const before = (
-      typeof target.autoExecGrants === 'object' && target.autoExecGrants !== null
+      typeof target.autoExecGrants === 'object' &&
+      target.autoExecGrants !== null &&
+      !Array.isArray(target.autoExecGrants)
         ? target.autoExecGrants
         : {}
     ) as Record<string, unknown>

@@ -2,8 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { assertRole, resolveRequestedSpaceContext } from '@/lib/api-helpers'
-import { hasAutoExecGrant } from '@/lib/agent/actions/decision-policy'
-import { AUTO_EXEC_SCOPES } from '@/lib/agent/identity/auto-exec-scopes'
+import { AUTO_EXEC_SCOPES, hasAutoExecGrant } from '@/lib/agent/identity/auto-exec-scopes'
 
 export async function GET(req: NextRequest) {
   const ctx = await resolveRequestedSpaceContext(req.nextUrl.searchParams.get('spaceId'))

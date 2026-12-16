@@ -258,6 +258,10 @@ export function MembersCard() {
     )
   }
 
+  function autoExecLabel(m: Member): string {
+    return m.autoExecScopes?.length ? `바로 실행 ${m.autoExecScopes.length}` : '바로 실행 꺼짐'
+  }
+
   // MFA 로 다녀오면 목록을 새로 읽은 상태로 다시 열게 되므로 같은 본문을 재전송하지 않는다.
   async function saveAutoExec(m: Member, changes: Record<string, boolean>) {
     if (!spaceId) return
@@ -366,12 +370,14 @@ export function MembersCard() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setAutoExecTarget(m)}
+                        onClick={() => {
+                          setError(null)
+                          setAutoExecTarget(m)
+                        }}
                         disabled={pending}
+                        aria-label={`${m.user.email} ${autoExecLabel(m)}`}
                       >
-                        {m.autoExecScopes?.length
-                          ? `바로 실행 ${m.autoExecScopes.length}`
-                          : '바로 실행 꺼짐'}
+                        {autoExecLabel(m)}
                       </Button>
                     )}
                     {isOwner && m.role !== 'OWNER' ? (
@@ -541,6 +547,7 @@ export function MembersCard() {
           name={autoExecTarget.user.name ?? autoExecTarget.user.email}
           initial={autoExecTarget.autoExecScopes ?? []}
           pending={pending}
+          error={error}
           onClose={() => setAutoExecTarget(null)}
           onSave={(changes) => void saveAutoExec(autoExecTarget, changes)}
         />
