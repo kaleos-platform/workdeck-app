@@ -32,7 +32,7 @@ export default function ReconciliationPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between max-sm:flex-col max-sm:gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">재고 조정</h1>
           <p className="text-sm text-muted-foreground">
@@ -46,11 +46,11 @@ export default function ReconciliationPage() {
         </div>
       </div>
 
-      <div className="flex gap-4">
+      <div className="flex gap-4 max-sm:flex-col">
         {/* 대조 테이블이 컬럼 수가 많아 가로 폭이 빠듯하다. 파일을 고른 뒤에는 목록이
             보조 정보이므로 접어서 테이블에 폭을 넘길 수 있게 한다. */}
         {sidebarOpen ? (
-          <div className="w-64 shrink-0">
+          <div className="w-64 shrink-0 max-sm:w-full">
             <div className="flex items-center justify-between pb-1">
               <span className="px-1 text-xs font-medium text-muted-foreground">파일 내역</span>
               <Button
@@ -94,8 +94,13 @@ export default function ReconciliationPage() {
               onChanged={handleChanged}
             />
           ) : (
-            <div className="rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground">
-              왼쪽 목록에서 파일을 선택하세요
+            <div className="rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground max-sm:p-4">
+              <span className="sm:hidden">
+                {sidebarOpen
+                  ? '위 목록에서 파일을 선택하세요'
+                  : '파일 내역을 펼쳐 파일을 선택하세요'}
+              </span>
+              <span className="hidden sm:inline">왼쪽 목록에서 파일을 선택하세요</span>
             </div>
           )}
         </div>
