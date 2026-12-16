@@ -531,6 +531,7 @@ export function Sidebar({
                 variant={variant}
                 decks={activeDecks}
                 collapsed={false}
+                mobile={mobile}
                 onNavigate={onNavigate}
               />
             )}
