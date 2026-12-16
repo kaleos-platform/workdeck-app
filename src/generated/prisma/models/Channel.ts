@@ -436,6 +436,7 @@ export type ChannelWhereInput = {
   keywordRule?: Prisma.XOR<Prisma.ChannelKeywordRuleNullableScalarRelationFilter, Prisma.ChannelKeywordRuleWhereInput> | null
   fulfillmentSetting?: Prisma.XOR<Prisma.ChannelFulfillmentSettingNullableScalarRelationFilter, Prisma.ChannelFulfillmentSettingWhereInput> | null
   orderLines?: Prisma.ChannelOrderLineListRelationFilter
+  orderAcks?: Prisma.ChannelOrderAckListRelationFilter
   orderScanLines?: Prisma.ChannelOrderScanLineListRelationFilter
 }
 
@@ -484,6 +485,7 @@ export type ChannelOrderByWithRelationInput = {
   keywordRule?: Prisma.ChannelKeywordRuleOrderByWithRelationInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingOrderByWithRelationInput
   orderLines?: Prisma.ChannelOrderLineOrderByRelationAggregateInput
+  orderAcks?: Prisma.ChannelOrderAckOrderByRelationAggregateInput
   orderScanLines?: Prisma.ChannelOrderScanLineOrderByRelationAggregateInput
 }
 
@@ -537,6 +539,7 @@ export type ChannelWhereUniqueInput = Prisma.AtLeast<{
   keywordRule?: Prisma.XOR<Prisma.ChannelKeywordRuleNullableScalarRelationFilter, Prisma.ChannelKeywordRuleWhereInput> | null
   fulfillmentSetting?: Prisma.XOR<Prisma.ChannelFulfillmentSettingNullableScalarRelationFilter, Prisma.ChannelFulfillmentSettingWhereInput> | null
   orderLines?: Prisma.ChannelOrderLineListRelationFilter
+  orderAcks?: Prisma.ChannelOrderAckListRelationFilter
   orderScanLines?: Prisma.ChannelOrderScanLineListRelationFilter
 }, "id" | "spaceId_name" | "spaceId_externalSource">
 
@@ -652,6 +655,7 @@ export type ChannelCreateInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -697,6 +701,7 @@ export type ChannelUncheckedCreateInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -742,6 +747,7 @@ export type ChannelUpdateInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -787,6 +793,7 @@ export type ChannelUncheckedUpdateInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -1343,6 +1350,20 @@ export type ChannelUpdateOneRequiredWithoutOrderLinesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ChannelUpdateToOneWithWhereWithoutOrderLinesInput, Prisma.ChannelUpdateWithoutOrderLinesInput>, Prisma.ChannelUncheckedUpdateWithoutOrderLinesInput>
 }
 
+export type ChannelCreateNestedOneWithoutOrderAcksInput = {
+  create?: Prisma.XOR<Prisma.ChannelCreateWithoutOrderAcksInput, Prisma.ChannelUncheckedCreateWithoutOrderAcksInput>
+  connectOrCreate?: Prisma.ChannelCreateOrConnectWithoutOrderAcksInput
+  connect?: Prisma.ChannelWhereUniqueInput
+}
+
+export type ChannelUpdateOneRequiredWithoutOrderAcksNestedInput = {
+  create?: Prisma.XOR<Prisma.ChannelCreateWithoutOrderAcksInput, Prisma.ChannelUncheckedCreateWithoutOrderAcksInput>
+  connectOrCreate?: Prisma.ChannelCreateOrConnectWithoutOrderAcksInput
+  upsert?: Prisma.ChannelUpsertWithoutOrderAcksInput
+  connect?: Prisma.ChannelWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ChannelUpdateToOneWithWhereWithoutOrderAcksInput, Prisma.ChannelUpdateWithoutOrderAcksInput>, Prisma.ChannelUncheckedUpdateWithoutOrderAcksInput>
+}
+
 export type ChannelCreateNestedOneWithoutOrderScanLinesInput = {
   create?: Prisma.XOR<Prisma.ChannelCreateWithoutOrderScanLinesInput, Prisma.ChannelUncheckedCreateWithoutOrderScanLinesInput>
   connectOrCreate?: Prisma.ChannelCreateOrConnectWithoutOrderScanLinesInput
@@ -1398,6 +1419,7 @@ export type ChannelCreateWithoutSpaceInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -1442,6 +1464,7 @@ export type ChannelUncheckedCreateWithoutSpaceInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -1546,6 +1569,7 @@ export type ChannelCreateWithoutInvMovementsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -1590,6 +1614,7 @@ export type ChannelUncheckedCreateWithoutInvMovementsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -1650,6 +1675,7 @@ export type ChannelUpdateWithoutInvMovementsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -1694,6 +1720,7 @@ export type ChannelUncheckedUpdateWithoutInvMovementsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -1738,6 +1765,7 @@ export type ChannelCreateWithoutDelOrdersInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -1782,6 +1810,7 @@ export type ChannelUncheckedCreateWithoutDelOrdersInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -1842,6 +1871,7 @@ export type ChannelUpdateWithoutDelOrdersInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -1886,6 +1916,7 @@ export type ChannelUncheckedUpdateWithoutDelOrdersInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -1930,6 +1961,7 @@ export type ChannelCreateWithoutProductAliasesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -1974,6 +2006,7 @@ export type ChannelUncheckedCreateWithoutProductAliasesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -2034,6 +2067,7 @@ export type ChannelUpdateWithoutProductAliasesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -2078,6 +2112,7 @@ export type ChannelUncheckedUpdateWithoutProductAliasesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -2122,6 +2157,7 @@ export type ChannelCreateWithoutColumnMappingPresetsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -2166,6 +2202,7 @@ export type ChannelUncheckedCreateWithoutColumnMappingPresetsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -2226,6 +2263,7 @@ export type ChannelUpdateWithoutColumnMappingPresetsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -2270,6 +2308,7 @@ export type ChannelUncheckedUpdateWithoutColumnMappingPresetsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -2314,6 +2353,7 @@ export type ChannelCreateWithoutChannelTypeDefInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -2358,6 +2398,7 @@ export type ChannelUncheckedCreateWithoutChannelTypeDefInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -2428,6 +2469,7 @@ export type ChannelCreateWithoutFulfillmentChannelsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -2472,6 +2514,7 @@ export type ChannelUncheckedCreateWithoutFulfillmentChannelsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -2521,6 +2564,7 @@ export type ChannelCreateWithoutRepresentativeChannelInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -2565,6 +2609,7 @@ export type ChannelUncheckedCreateWithoutRepresentativeChannelInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -2630,6 +2675,7 @@ export type ChannelUpdateWithoutFulfillmentChannelsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -2674,6 +2720,7 @@ export type ChannelUncheckedUpdateWithoutFulfillmentChannelsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -2734,6 +2781,7 @@ export type ChannelCreateWithoutFeeRatesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -2778,6 +2826,7 @@ export type ChannelUncheckedCreateWithoutFeeRatesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -2838,6 +2887,7 @@ export type ChannelUpdateWithoutFeeRatesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -2882,6 +2932,7 @@ export type ChannelUncheckedUpdateWithoutFeeRatesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -2926,6 +2977,7 @@ export type ChannelCreateWithoutPricingScenariosInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -2970,6 +3022,7 @@ export type ChannelUncheckedCreateWithoutPricingScenariosInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -3030,6 +3083,7 @@ export type ChannelUpdateWithoutPricingScenariosInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -3074,6 +3128,7 @@ export type ChannelUncheckedUpdateWithoutPricingScenariosInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -3118,6 +3173,7 @@ export type ChannelCreateWithoutPricingScenarioChannelsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -3162,6 +3218,7 @@ export type ChannelUncheckedCreateWithoutPricingScenarioChannelsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -3222,6 +3279,7 @@ export type ChannelUpdateWithoutPricingScenarioChannelsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -3266,6 +3324,7 @@ export type ChannelUncheckedUpdateWithoutPricingScenarioChannelsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -3310,6 +3369,7 @@ export type ChannelCreateWithoutProductListingsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -3354,6 +3414,7 @@ export type ChannelUncheckedCreateWithoutProductListingsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -3414,6 +3475,7 @@ export type ChannelUpdateWithoutProductListingsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -3458,6 +3520,7 @@ export type ChannelUncheckedUpdateWithoutProductListingsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -3502,6 +3565,7 @@ export type ChannelCreateWithoutChannelProductsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -3546,6 +3610,7 @@ export type ChannelUncheckedCreateWithoutChannelProductsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -3606,6 +3671,7 @@ export type ChannelUpdateWithoutChannelProductsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -3650,6 +3716,7 @@ export type ChannelUncheckedUpdateWithoutChannelProductsInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -3694,6 +3761,7 @@ export type ChannelCreateWithoutKeywordRuleInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelCreateNestedManyWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -3738,6 +3806,7 @@ export type ChannelUncheckedCreateWithoutKeywordRuleInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelUncheckedCreateNestedManyWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -3798,6 +3867,7 @@ export type ChannelUpdateWithoutKeywordRuleInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelUpdateManyWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -3842,6 +3912,7 @@ export type ChannelUncheckedUpdateWithoutKeywordRuleInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelUncheckedUpdateManyWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -3886,6 +3957,7 @@ export type ChannelCreateWithoutFulfillmentSettingInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelCreateNestedManyWithoutChannelInput
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -3930,6 +4002,7 @@ export type ChannelUncheckedCreateWithoutFulfillmentSettingInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelUncheckedCreateNestedManyWithoutChannelInput
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -3990,6 +4063,7 @@ export type ChannelUpdateWithoutFulfillmentSettingInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelUpdateManyWithoutChannelNestedInput
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -4034,6 +4108,7 @@ export type ChannelUncheckedUpdateWithoutFulfillmentSettingInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelUncheckedUpdateManyWithoutChannelNestedInput
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -4078,6 +4153,7 @@ export type ChannelCreateWithoutOrderLinesInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelCreateNestedManyWithoutChannelInput
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
 }
 
@@ -4122,6 +4198,7 @@ export type ChannelUncheckedCreateWithoutOrderLinesInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelUncheckedCreateNestedManyWithoutChannelInput
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
 }
 
@@ -4182,6 +4259,7 @@ export type ChannelUpdateWithoutOrderLinesInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelUpdateManyWithoutChannelNestedInput
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -4226,6 +4304,203 @@ export type ChannelUncheckedUpdateWithoutOrderLinesInput = {
   pricingScenarioChannels?: Prisma.PricingScenarioChannelUncheckedUpdateManyWithoutChannelNestedInput
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
+  orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
+}
+
+export type ChannelCreateWithoutOrderAcksInput = {
+  id?: string
+  name: string
+  externalSource?: string | null
+  isActive?: boolean
+  useSimulation?: boolean
+  adminUrl?: string | null
+  storeUrl?: string | null
+  freeShipping?: boolean
+  freeShippingThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  usesMarketingBudget?: boolean
+  applyAdCost?: boolean
+  adCostPct?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeType?: $Enums.ChannelShippingFeeType
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeePct?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  vatIncludedInFee?: boolean
+  paymentFeeIncluded?: boolean
+  paymentFeePct?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentFeeVatIncluded?: boolean
+  requireOrderNumber?: boolean
+  requirePayment?: boolean
+  requireProducts?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutChannelsInput
+  channelTypeDef?: Prisma.ChannelTypeDefCreateNestedOneWithoutChannelsInput
+  representativeChannel?: Prisma.ChannelCreateNestedOneWithoutFulfillmentChannelsInput
+  fulfillmentChannels?: Prisma.ChannelCreateNestedManyWithoutRepresentativeChannelInput
+  feeRates?: Prisma.ChannelFeeRateCreateNestedManyWithoutChannelInput
+  invMovements?: Prisma.InvMovementCreateNestedManyWithoutChannelInput
+  delOrders?: Prisma.DelOrderCreateNestedManyWithoutChannelInput
+  columnMappingPresets?: Prisma.DelColumnMappingPresetCreateNestedManyWithoutChannelInput
+  productAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutChannelInput
+  productListings?: Prisma.ProductListingCreateNestedManyWithoutChannelInput
+  channelProducts?: Prisma.ChannelProductCreateNestedManyWithoutChannelInput
+  pricingScenarios?: Prisma.PricingScenarioCreateNestedManyWithoutChannelInput
+  pricingScenarioChannels?: Prisma.PricingScenarioChannelCreateNestedManyWithoutChannelInput
+  keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
+  fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
+  orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderScanLines?: Prisma.ChannelOrderScanLineCreateNestedManyWithoutChannelInput
+}
+
+export type ChannelUncheckedCreateWithoutOrderAcksInput = {
+  id?: string
+  spaceId: string
+  channelTypeDefId?: string | null
+  name: string
+  externalSource?: string | null
+  representativeChannelId?: string | null
+  isActive?: boolean
+  useSimulation?: boolean
+  adminUrl?: string | null
+  storeUrl?: string | null
+  freeShipping?: boolean
+  freeShippingThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  usesMarketingBudget?: boolean
+  applyAdCost?: boolean
+  adCostPct?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeType?: $Enums.ChannelShippingFeeType
+  shippingFee?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeePct?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  vatIncludedInFee?: boolean
+  paymentFeeIncluded?: boolean
+  paymentFeePct?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentFeeVatIncluded?: boolean
+  requireOrderNumber?: boolean
+  requirePayment?: boolean
+  requireProducts?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  fulfillmentChannels?: Prisma.ChannelUncheckedCreateNestedManyWithoutRepresentativeChannelInput
+  feeRates?: Prisma.ChannelFeeRateUncheckedCreateNestedManyWithoutChannelInput
+  invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutChannelInput
+  delOrders?: Prisma.DelOrderUncheckedCreateNestedManyWithoutChannelInput
+  columnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedCreateNestedManyWithoutChannelInput
+  productAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutChannelInput
+  productListings?: Prisma.ProductListingUncheckedCreateNestedManyWithoutChannelInput
+  channelProducts?: Prisma.ChannelProductUncheckedCreateNestedManyWithoutChannelInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedCreateNestedManyWithoutChannelInput
+  pricingScenarioChannels?: Prisma.PricingScenarioChannelUncheckedCreateNestedManyWithoutChannelInput
+  keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
+  fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
+  orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderScanLines?: Prisma.ChannelOrderScanLineUncheckedCreateNestedManyWithoutChannelInput
+}
+
+export type ChannelCreateOrConnectWithoutOrderAcksInput = {
+  where: Prisma.ChannelWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChannelCreateWithoutOrderAcksInput, Prisma.ChannelUncheckedCreateWithoutOrderAcksInput>
+}
+
+export type ChannelUpsertWithoutOrderAcksInput = {
+  update: Prisma.XOR<Prisma.ChannelUpdateWithoutOrderAcksInput, Prisma.ChannelUncheckedUpdateWithoutOrderAcksInput>
+  create: Prisma.XOR<Prisma.ChannelCreateWithoutOrderAcksInput, Prisma.ChannelUncheckedCreateWithoutOrderAcksInput>
+  where?: Prisma.ChannelWhereInput
+}
+
+export type ChannelUpdateToOneWithWhereWithoutOrderAcksInput = {
+  where?: Prisma.ChannelWhereInput
+  data: Prisma.XOR<Prisma.ChannelUpdateWithoutOrderAcksInput, Prisma.ChannelUncheckedUpdateWithoutOrderAcksInput>
+}
+
+export type ChannelUpdateWithoutOrderAcksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  externalSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useSimulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  freeShipping?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  freeShippingThreshold?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  usesMarketingBudget?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  applyAdCost?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adCostPct?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeType?: Prisma.EnumChannelShippingFeeTypeFieldUpdateOperationsInput | $Enums.ChannelShippingFeeType
+  shippingFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeePct?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  vatIncludedInFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentFeeIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentFeePct?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentFeeVatIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requireOrderNumber?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requireProducts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutChannelsNestedInput
+  channelTypeDef?: Prisma.ChannelTypeDefUpdateOneWithoutChannelsNestedInput
+  representativeChannel?: Prisma.ChannelUpdateOneWithoutFulfillmentChannelsNestedInput
+  fulfillmentChannels?: Prisma.ChannelUpdateManyWithoutRepresentativeChannelNestedInput
+  feeRates?: Prisma.ChannelFeeRateUpdateManyWithoutChannelNestedInput
+  invMovements?: Prisma.InvMovementUpdateManyWithoutChannelNestedInput
+  delOrders?: Prisma.DelOrderUpdateManyWithoutChannelNestedInput
+  columnMappingPresets?: Prisma.DelColumnMappingPresetUpdateManyWithoutChannelNestedInput
+  productAliases?: Prisma.ChannelProductAliasUpdateManyWithoutChannelNestedInput
+  productListings?: Prisma.ProductListingUpdateManyWithoutChannelNestedInput
+  channelProducts?: Prisma.ChannelProductUpdateManyWithoutChannelNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUpdateManyWithoutChannelNestedInput
+  pricingScenarioChannels?: Prisma.PricingScenarioChannelUpdateManyWithoutChannelNestedInput
+  keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
+  fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
+  orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
+}
+
+export type ChannelUncheckedUpdateWithoutOrderAcksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  channelTypeDefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  externalSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  representativeChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  useSimulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storeUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  freeShipping?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  freeShippingThreshold?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  usesMarketingBudget?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  applyAdCost?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adCostPct?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeeType?: Prisma.EnumChannelShippingFeeTypeFieldUpdateOperationsInput | $Enums.ChannelShippingFeeType
+  shippingFee?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  shippingFeePct?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  vatIncludedInFee?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentFeeIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentFeePct?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentFeeVatIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requireOrderNumber?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirePayment?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requireProducts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fulfillmentChannels?: Prisma.ChannelUncheckedUpdateManyWithoutRepresentativeChannelNestedInput
+  feeRates?: Prisma.ChannelFeeRateUncheckedUpdateManyWithoutChannelNestedInput
+  invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutChannelNestedInput
+  delOrders?: Prisma.DelOrderUncheckedUpdateManyWithoutChannelNestedInput
+  columnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedUpdateManyWithoutChannelNestedInput
+  productAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutChannelNestedInput
+  productListings?: Prisma.ProductListingUncheckedUpdateManyWithoutChannelNestedInput
+  channelProducts?: Prisma.ChannelProductUncheckedUpdateManyWithoutChannelNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedUpdateManyWithoutChannelNestedInput
+  pricingScenarioChannels?: Prisma.PricingScenarioChannelUncheckedUpdateManyWithoutChannelNestedInput
+  keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
+  fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
+  orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -4271,6 +4546,7 @@ export type ChannelCreateWithoutOrderScanLinesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckCreateNestedManyWithoutChannelInput
 }
 
 export type ChannelUncheckedCreateWithoutOrderScanLinesInput = {
@@ -4315,6 +4591,7 @@ export type ChannelUncheckedCreateWithoutOrderScanLinesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedCreateNestedOneWithoutChannelInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedCreateNestedOneWithoutChannelInput
   orderLines?: Prisma.ChannelOrderLineUncheckedCreateNestedManyWithoutChannelInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedCreateNestedManyWithoutChannelInput
 }
 
 export type ChannelCreateOrConnectWithoutOrderScanLinesInput = {
@@ -4375,6 +4652,7 @@ export type ChannelUpdateWithoutOrderScanLinesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
 }
 
 export type ChannelUncheckedUpdateWithoutOrderScanLinesInput = {
@@ -4419,6 +4697,7 @@ export type ChannelUncheckedUpdateWithoutOrderScanLinesInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
 }
 
 export type ChannelCreateManySpaceInput = {
@@ -4492,6 +4771,7 @@ export type ChannelUpdateWithoutSpaceInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -4536,6 +4816,7 @@ export type ChannelUncheckedUpdateWithoutSpaceInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -4640,6 +4921,7 @@ export type ChannelUpdateWithoutChannelTypeDefInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -4684,6 +4966,7 @@ export type ChannelUncheckedUpdateWithoutChannelTypeDefInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -4788,6 +5071,7 @@ export type ChannelUpdateWithoutRepresentativeChannelInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUpdateManyWithoutChannelNestedInput
 }
 
@@ -4832,6 +5116,7 @@ export type ChannelUncheckedUpdateWithoutRepresentativeChannelInput = {
   keywordRule?: Prisma.ChannelKeywordRuleUncheckedUpdateOneWithoutChannelNestedInput
   fulfillmentSetting?: Prisma.ChannelFulfillmentSettingUncheckedUpdateOneWithoutChannelNestedInput
   orderLines?: Prisma.ChannelOrderLineUncheckedUpdateManyWithoutChannelNestedInput
+  orderAcks?: Prisma.ChannelOrderAckUncheckedUpdateManyWithoutChannelNestedInput
   orderScanLines?: Prisma.ChannelOrderScanLineUncheckedUpdateManyWithoutChannelNestedInput
 }
 
@@ -4882,6 +5167,7 @@ export type ChannelCountOutputType = {
   pricingScenarios: number
   pricingScenarioChannels: number
   orderLines: number
+  orderAcks: number
   orderScanLines: number
 }
 
@@ -4897,6 +5183,7 @@ export type ChannelCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   pricingScenarios?: boolean | ChannelCountOutputTypeCountPricingScenariosArgs
   pricingScenarioChannels?: boolean | ChannelCountOutputTypeCountPricingScenarioChannelsArgs
   orderLines?: boolean | ChannelCountOutputTypeCountOrderLinesArgs
+  orderAcks?: boolean | ChannelCountOutputTypeCountOrderAcksArgs
   orderScanLines?: boolean | ChannelCountOutputTypeCountOrderScanLinesArgs
 }
 
@@ -4990,6 +5277,13 @@ export type ChannelCountOutputTypeCountOrderLinesArgs<ExtArgs extends runtime.Ty
 /**
  * ChannelCountOutputType without action
  */
+export type ChannelCountOutputTypeCountOrderAcksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChannelOrderAckWhereInput
+}
+
+/**
+ * ChannelCountOutputType without action
+ */
 export type ChannelCountOutputTypeCountOrderScanLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ChannelOrderScanLineWhereInput
 }
@@ -5040,6 +5334,7 @@ export type ChannelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   keywordRule?: boolean | Prisma.Channel$keywordRuleArgs<ExtArgs>
   fulfillmentSetting?: boolean | Prisma.Channel$fulfillmentSettingArgs<ExtArgs>
   orderLines?: boolean | Prisma.Channel$orderLinesArgs<ExtArgs>
+  orderAcks?: boolean | Prisma.Channel$orderAcksArgs<ExtArgs>
   orderScanLines?: boolean | Prisma.Channel$orderScanLinesArgs<ExtArgs>
   _count?: boolean | Prisma.ChannelCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["channel"]>
@@ -5161,6 +5456,7 @@ export type ChannelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   keywordRule?: boolean | Prisma.Channel$keywordRuleArgs<ExtArgs>
   fulfillmentSetting?: boolean | Prisma.Channel$fulfillmentSettingArgs<ExtArgs>
   orderLines?: boolean | Prisma.Channel$orderLinesArgs<ExtArgs>
+  orderAcks?: boolean | Prisma.Channel$orderAcksArgs<ExtArgs>
   orderScanLines?: boolean | Prisma.Channel$orderScanLinesArgs<ExtArgs>
   _count?: boolean | Prisma.ChannelCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -5194,6 +5490,7 @@ export type $ChannelPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     keywordRule: Prisma.$ChannelKeywordRulePayload<ExtArgs> | null
     fulfillmentSetting: Prisma.$ChannelFulfillmentSettingPayload<ExtArgs> | null
     orderLines: Prisma.$ChannelOrderLinePayload<ExtArgs>[]
+    orderAcks: Prisma.$ChannelOrderAckPayload<ExtArgs>[]
     orderScanLines: Prisma.$ChannelOrderScanLinePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -5635,6 +5932,7 @@ export interface Prisma__ChannelClient<T, Null = never, ExtArgs extends runtime.
   keywordRule<T extends Prisma.Channel$keywordRuleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Channel$keywordRuleArgs<ExtArgs>>): Prisma.Prisma__ChannelKeywordRuleClient<runtime.Types.Result.GetResult<Prisma.$ChannelKeywordRulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   fulfillmentSetting<T extends Prisma.Channel$fulfillmentSettingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Channel$fulfillmentSettingArgs<ExtArgs>>): Prisma.Prisma__ChannelFulfillmentSettingClient<runtime.Types.Result.GetResult<Prisma.$ChannelFulfillmentSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   orderLines<T extends Prisma.Channel$orderLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Channel$orderLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChannelOrderLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orderAcks<T extends Prisma.Channel$orderAcksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Channel$orderAcksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChannelOrderAckPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderScanLines<T extends Prisma.Channel$orderScanLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Channel$orderScanLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChannelOrderScanLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -6426,6 +6724,30 @@ export type Channel$orderLinesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ChannelOrderLineScalarFieldEnum | Prisma.ChannelOrderLineScalarFieldEnum[]
+}
+
+/**
+ * Channel.orderAcks
+ */
+export type Channel$orderAcksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChannelOrderAck
+   */
+  select?: Prisma.ChannelOrderAckSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChannelOrderAck
+   */
+  omit?: Prisma.ChannelOrderAckOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChannelOrderAckInclude<ExtArgs> | null
+  where?: Prisma.ChannelOrderAckWhereInput
+  orderBy?: Prisma.ChannelOrderAckOrderByWithRelationInput | Prisma.ChannelOrderAckOrderByWithRelationInput[]
+  cursor?: Prisma.ChannelOrderAckWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChannelOrderAckScalarFieldEnum | Prisma.ChannelOrderAckScalarFieldEnum[]
 }
 
 /**

@@ -2393,6 +2393,7 @@ model Channel {
   keywordRule             ChannelKeywordRule? // 키워드 규칙 오버라이드 (없으면 코드 기본값)
   fulfillmentSetting      ChannelFulfillmentSetting?
   orderLines              ChannelOrderLine[]
+  orderAcks               ChannelOrderAck[]
   orderScanLines          ChannelOrderScanLine[]
 
   createdAt DateTime @default(now())
@@ -5480,6 +5481,27 @@ model ChannelOrderLine {
   @@unique([channelId, externalLineKey])
   @@index([spaceId, paidAt])
   @@index([channelId, externalOrderId])
+}
+
+// 채널 주문 대조 「처리 완료」 — 이 주문은 워크덱 배송 등록·송장 없이 처리됨(공장 직출고 등).
+// orderKey = 대조 판정 키(Finding.key, matchKeyRule 기준) — fullKey `${channelId}|${orderKey}` 의 오른쪽.
+model ChannelOrderAck {
+  id          String   @id @default(cuid())
+  spaceId     String
+  channelId   String
+  orderKey    String
+  orderRef    String // 화면 표시용 주문번호(Finding.ref)
+  productName String? // 화면 표시용 스냅숏(PII 아님)
+  group       String // 처리 완료 당시 묶음 B | E | OLD — 표시용, 판정에 쓰지 않음
+  reason      String // FACTORY_DIRECT | TEST | OTHER
+  memo        String? // 최대 200자, OTHER 이면 필수
+  userId      String
+  createdAt   DateTime @default(now())
+
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@unique([channelId, orderKey])
+  @@index([spaceId, createdAt])
 }
 
 // 일일 전수 조회 결과(대사 입력 전용, 14일 보관)

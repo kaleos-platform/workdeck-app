@@ -67,6 +67,7 @@ export const SELLER_HUB_REORDER_PATH = `${SELLER_HUB_BASE_PATH}/inventory/reorde
 // 배송 섹션
 export const SELLER_HUB_SHIPPING_REGISTRATION_PATH = `${SELLER_HUB_BASE_PATH}/shipping/registration`
 export const SELLER_HUB_SHIPPING_ORDERS_PATH = `${SELLER_HUB_BASE_PATH}/shipping/orders`
+export const SELLER_HUB_SHIPPING_CHANNEL_ORDERS_PATH = `${SELLER_HUB_BASE_PATH}/shipping/channel-orders`
 export const SELLER_HUB_SHIPPING_METHODS_PATH = `${SELLER_HUB_BASE_PATH}/shipping/methods`
 
 // 설정 섹션 — 데이터 연동 (다른 Deck·외부 데이터 연동 설정 허브)
