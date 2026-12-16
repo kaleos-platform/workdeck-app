@@ -144,7 +144,7 @@ export function FinanceAccountsManager() {
 
   return (
     <Tabs defaultValue="categories" className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 max-sm:flex-wrap">
         <TabsList>
           <TabsTrigger value="categories">운영 계정</TabsTrigger>
           <TabsTrigger value="rules">
@@ -443,7 +443,9 @@ function Lvl1Row({
 
   return (
     <div className="py-1.5">
-      <div className={`flex items-center gap-2 ${node.isActive ? '' : 'opacity-50'}`}>
+      <div
+        className={`flex items-center gap-2 max-sm:flex-wrap ${node.isActive ? '' : 'opacity-50'}`}
+      >
         {canExpand ? (
           <button
             type="button"
@@ -456,7 +458,7 @@ function Lvl1Row({
         ) : (
           <span className="size-5" />
         )}
-        <span className="text-sm font-medium">{node.name}</span>
+        <span className="text-sm font-medium max-sm:wrap-anywhere">{node.name}</span>
         {!node.isActive && (
           <Badge variant="outline" className="text-[10px] text-muted-foreground">
             비활성
@@ -562,8 +564,10 @@ function SubAccountRow({
   }
 
   return (
-    <div className={`flex items-center gap-2 py-0.5 ${node.isActive ? '' : 'opacity-50'}`}>
-      <span className="text-sm">{node.name}</span>
+    <div
+      className={`flex items-center gap-2 py-0.5 max-sm:flex-wrap ${node.isActive ? '' : 'opacity-50'}`}
+    >
+      <span className="text-sm max-sm:wrap-anywhere">{node.name}</span>
       {node.groupLabel && (
         <Badge variant="secondary" className="text-[10px]">
           {node.groupLabel}
@@ -703,7 +707,7 @@ function AddSubAccount({
   }
 
   return (
-    <div className="flex items-center gap-2 pt-1">
+    <div className="flex items-center gap-2 pt-1 max-sm:flex-wrap">
       <Input
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -779,7 +783,7 @@ function AddGroup({ parentId, onChanged }: { parentId: string; onChanged: () => 
   }
 
   return (
-    <div className="flex items-center gap-2 pt-2">
+    <div className="flex items-center gap-2 pt-2 max-sm:flex-wrap">
       <Input
         value={name}
         onChange={(e) => setName(e.target.value)}
