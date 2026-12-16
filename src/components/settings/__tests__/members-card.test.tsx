@@ -527,3 +527,83 @@ describe('초대 상태 목록·다시 보내기', () => {
     })
   })
 })
+
+describe('바로 실행(신뢰 계정)', () => {
+  const people = (role: string) => ({
+    spaceId: 'sp-1',
+    myRole: role,
+    members: [
+      {
+        id: 'm1',
+        userId: 'u1',
+        role: 'OWNER',
+        user: { email: 'owner@example.com', name: '소유자' },
+        ...(role === 'OWNER' ? { autoExecScopes: ['ads:write', 'meta:write'] } : {}),
+      },
+      {
+        id: 'm2',
+        userId: 'u2',
+        role: 'ADMIN',
+        user: { email: 'admin@example.com', name: null },
+        ...(role === 'OWNER' ? { autoExecScopes: [] } : {}),
+      },
+    ],
+  })
+  const setup = (role = 'OWNER') => {
+    fetchMock.mockImplementation((url: string) => {
+      if (url === '/api/spaces/members') return json(people(role))
+      if (url === '/api/spaces/sp-1/invitations') return json({ invitations: [] })
+      return json({ scopes: [] })
+    })
+    render(<MembersCard />)
+  }
+  const patches = () => fetchMock.mock.calls.filter(([, i]) => i?.method === 'PATCH')
+
+  it('OWNER 는 소유자 본인 줄 포함 모든 줄에 개수·꺼짐 버튼을 본다', async () => {
+    setup()
+    expect(await screen.findByRole('button', { name: '바로 실행 2' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '바로 실행 꺼짐' })).toBeInTheDocument()
+  })
+
+  it('ADMIN 에게는 버튼이 없다', async () => {
+    setup('ADMIN')
+    await screen.findByText(/admin@example.com/)
+    expect(screen.queryByRole('button', { name: /바로 실행/ })).toBeNull()
+  })
+
+  it('체크를 바꾸면 바꾼 업무만 PATCH 로 보내고 목록을 다시 읽는다', async () => {
+    setup()
+    fireEvent.click(await screen.findByRole('button', { name: '바로 실행 2' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('소유자 — 바로 실행할 업무')).toBeInTheDocument()
+    expect(within(dialog).getAllByRole('checkbox')).toHaveLength(8)
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: '쿠팡 광고' })) // 끔
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: '재무 관리' })) // 켬
+    fireEvent.click(within(dialog).getByRole('button', { name: '저장' }))
+    await waitFor(() => expect(patches()).toHaveLength(1))
+    expect(patches()[0][0]).toBe('/api/spaces/sp-1/members/u1/auto-exec')
+    expect(JSON.parse(patches()[0][1].body)).toEqual({
+      changes: { 'ads:write': false, 'finance:write': true },
+    })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('바꾼 것이 없으면 요청 없이 닫는다', async () => {
+    setup()
+    fireEvent.click(await screen.findByRole('button', { name: '바로 실행 꺼짐' }))
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: '저장' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(patches()).toHaveLength(0)
+  })
+
+  it('MFA 가 필요하면 단계 인증으로 보낸다', async () => {
+    setup()
+    mfaRedirect.mockResolvedValueOnce(true)
+    fireEvent.click(await screen.findByRole('button', { name: '바로 실행 꺼짐' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: '모집 관리' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: '저장' }))
+    await waitFor(() => expect(mfaRedirect).toHaveBeenCalled())
+    expect(screen.queryByText('바로 실행 설정을 저장하지 못했습니다')).toBeNull()
+  })
+})
