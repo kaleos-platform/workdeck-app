@@ -287,10 +287,10 @@ export function ShChannelManager() {
   // ── 렌더 ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex h-full gap-0">
+    <div className="flex h-full gap-0 max-sm:h-auto max-sm:flex-col">
       {/* ── 좌측 사이드바 — 채널 유형 ── */}
-      <aside className="w-[280px] shrink-0 border-r">
-        <div className="sticky top-0 max-h-screen overflow-y-auto p-4">
+      <aside className="w-[280px] shrink-0 border-r max-sm:w-full max-sm:border-r-0 max-sm:border-b">
+        <div className="sticky top-0 max-h-screen overflow-y-auto p-4 max-sm:static max-sm:max-h-none max-sm:overflow-visible max-sm:px-0">
           <p className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             채널 유형
           </p>
@@ -371,7 +371,7 @@ export function ShChannelManager() {
       </aside>
 
       {/* ── 우측 메인 영역 ── */}
-      <div className="min-w-0 flex-1 p-6">
+      <div className="min-w-0 flex-1 p-6 max-sm:px-0 max-sm:py-4">
         {/* 헤더 */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">채널 관리</h2>
