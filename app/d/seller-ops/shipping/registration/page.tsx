@@ -909,7 +909,7 @@ export default function ShippingRegistrationPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-2">
         <h1 className="text-2xl font-bold tracking-tight">배송 등록</h1>
         <div className="flex items-center gap-2">
           <DeliveryFileDialog
@@ -967,7 +967,7 @@ export default function ShippingRegistrationPage() {
         </Badge>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 max-sm:flex-wrap">
         <BulkPasteDialog onParsed={handleBulkPaste} />
         <Button
           variant="outline"
