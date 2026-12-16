@@ -4,6 +4,7 @@ import { toolDefinitions } from '@/lib/agent/tools'
 import type { McpToolContext, ToolDefinition } from '@/lib/agent/tools'
 import { canPostSlack } from '@/lib/agent/identity/principal'
 import { runTool, toolErrorMessage } from '@/lib/agent/tools/run-tool'
+import { deckForScope, deckUnavailableReason } from '@/lib/billing/entitlement'
 import type { ConversationTurn } from './conversation'
 import { resolveModel } from './model'
 
@@ -29,13 +30,27 @@ function toInputSchema(def: ToolDefinition): Record<string, unknown> {
 }
 
 // ctx.scopes로 쓸 수 있는 도구만 Anthropic tool 배열로 변환(scope 밖 도구는 runTool도 거부한다).
-function buildAnthropicTools(ctx: McpToolContext): Anthropic.Tool[] {
+// 이용권이 없거나 꺼진 Deck 의 도구는 목록에서 뺀다(runTool 도 거부) — Deck 마다 한 번만 판정한다.
+export async function buildAnthropicTools(ctx: McpToolContext): Promise<Anthropic.Tool[]> {
+  const unavailable = new Set<string>()
+  const deckKeys = new Set(
+    toolDefinitions
+      .filter((d) => d.scope && ctx.scopes.includes(d.scope))
+      .map((d) => deckForScope(d.scope))
+  )
+  for (const key of deckKeys) {
+    if (key && (await deckUnavailableReason(ctx.spaceId, key))) unavailable.add(key)
+  }
   return (
     toolDefinitions
       // slack_post 의 canPostSlack 은 untrusted 에서도 막는다(MCP 경로) — 아래 directWrite 필터와 겹친다.
       .filter((def) =>
         def.scope ? ctx.scopes.includes(def.scope) : def.name !== 'slack_post' || canPostSlack(ctx)
       )
+      .filter((def) => {
+        const key = deckForScope(def.scope)
+        return !key || !unavailable.has(key)
+      })
       // 신뢰할 수 없는 맥락에서는 승인 큐를 거치지 않는 쓰기 도구를 모델에 보이지 않는다(runTool 도 거부).
       .filter((def) => !(ctx.untrustedContext && def.directWrite))
       // feedback_submit 은 에이전트·연동 계정 전용 — 내장 에이전트(system)에 노출하면 항상 거부된다.
@@ -105,7 +120,7 @@ const toolByName = new Map<string, ToolDefinition>(toolDefinitions.map((d) => [d
 export async function runAgentLoop(args: RunAgentLoopArgs): Promise<AgentLoopResult> {
   const client = new Anthropic() // ANTHROPIC_API_KEY 환경변수 사용
   const model = resolveModel(args.model)
-  const tools = buildAnthropicTools(args.ctx)
+  const tools = await buildAnthropicTools(args.ctx)
 
   const messages: Anthropic.MessageParam[] = [
     ...args.history.map((t) => ({ role: t.role, content: t.content })),

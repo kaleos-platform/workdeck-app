@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { assertDeckWritable } from '@/lib/billing/entitlement'
+import { deckUnavailableReason } from '@/lib/billing/entitlement'
 import { AUDIT_UNAVAILABLE, finishToolAudit, maskSecrets, startToolAudit } from '@/lib/agent/audit'
 import { isPrismaError } from '@/lib/agent/tools/run-tool'
 import { StaleBaseVersionError } from '@/lib/agent/tools/errors'
@@ -124,7 +124,7 @@ export async function approveAndExecute(
     if (!opts.webReviewed && needsWebReview(pre)) {
       return { ok: false, status: 'BLOCKED', message: WEB_REVIEW_REQUIRED }
     }
-    const blocked = await assertDeckWritable(pre.spaceId, pre.deckKey)
+    const blocked = await deckUnavailableReason(pre.spaceId, pre.deckKey)
     if (blocked) return { ok: false, status: 'BLOCKED', message: blocked }
     // 정책 재검사 — 승인이 최대 72시간 뒤에 올 수 있어 제안 뒤 추가된 규칙·시간대도 여기서 걸린다.
     // 거부면 PENDING 으로 두고(낮 재승인 가능), 바로 실행은 승인 필요 규칙에도 열지 않는다.
@@ -223,9 +223,13 @@ export async function approveAndExecute(
     })
   }
 
+  // 게이트 트랜잭션 안 재검사에서 Deck 이 막힌 사유 — 있으면 전이하지 않고 BLOCKED 로 돌려보낸다.
+  let deckBlocked = null as string | null
+
   const runGate = async (tx: Prisma.TransactionClient) => {
     attempted = false
     inTxResult = null
+    deckBlocked = null
     if (!autoGate) return null
     // 잠금 순서(작업 자격): Job → 턴 → 자격 → 에이전트 → 구성원. 그 밖의 경로는 에이전트 → 토큰 → 구성원 그대로다.
     const job = turnJobId !== null ? await lockJob(tx, turnJobId) : null
@@ -332,6 +336,11 @@ export async function approveAndExecute(
       requiredRole !== null &&
       (hasRole(member.role as Role, requiredRole) || (trusted && requiredRole === 'ADMIN'))
     if (!open) return null
+    // 사전 검사 뒤 구독·Deck 상태가 바뀐 경우 — 전이 직전에 tx 클라이언트로 다시 본다(전역 prisma 금지: 풀 max=1).
+    if (pre) {
+      deckBlocked = await deckUnavailableReason(pre.spaceId, pre.deckKey, tx)
+      if (deckBlocked) return null
+    }
     const transitioned = await transition(tx)
     if (!inTxExec || transitioned.count !== 1) return transitioned
 
@@ -382,6 +391,11 @@ export async function approveAndExecute(
 
   let gate
   if (!autoGate) {
+    // 수동 승인은 트랜잭션이 없다 — 전이 직전 다시 본다(사전 검사 이후 변경 대비).
+    if (pre) {
+      deckBlocked = await deckUnavailableReason(pre.spaceId, pre.deckKey)
+      if (deckBlocked) return { ok: false, status: 'BLOCKED', message: deckBlocked }
+    }
     gate = await transition(prisma)
   } else if (turnCredId === null) {
     gate = await prisma.$transaction(runGate)
@@ -413,7 +427,11 @@ export async function approveAndExecute(
   }
   if (gate === null) {
     await closeInTxAudit('denied')
-    return { ok: false, status: 'BLOCKED', message: '바로 실행 조건이 맞지 않습니다' }
+    return {
+      ok: false,
+      status: 'BLOCKED',
+      message: deckBlocked ?? '바로 실행 조건이 맞지 않습니다',
+    }
   }
   if (gate.count !== 1) {
     await closeInTxAudit('denied')
