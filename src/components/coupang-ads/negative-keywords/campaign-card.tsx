@@ -159,6 +159,7 @@ export function CampaignCard({
   const marginRevenue = c.marginLoss
     .filter((k) => selected.includes(k.keyword))
     .reduce((s, k) => s + k.revenue, 0)
+  const selectedCore = c.marginLoss.filter((k) => k.core && selected.includes(k.keyword)).length
 
   const removeButtons = (keywords: string[], label = '제거 후 복사') => (
     <Button
@@ -284,7 +285,19 @@ export function CampaignCard({
                       rows={c.marginLoss}
                       selected={selected}
                       onToggle={onToggle}
-                      sub={(k) => k.recovered && <Badge variant="secondary">회복</Badge>}
+                      sub={(k) => (
+                        <>
+                          {k.core && (
+                            <Badge
+                              variant="outline"
+                              title={`이 캠페인 광고비의 ${Math.round(k.adShare * 100)}%를 쓰는 주력 검색어 — 제외보다 입찰·목표 ROAS 조정을 먼저 검토하세요`}
+                            >
+                              주력 검색어 · {Math.round(k.adShare * 100)}%
+                            </Badge>
+                          )}
+                          {k.recovered && <Badge variant="secondary">회복</Badge>}
+                        </>
+                      )}
                       mobile={(k) =>
                         `손실 ${won(k.estimatedLoss)} · ROAS ${k.roas}% · ${won(k.adCost)} · 클릭 ${k.clicks} · 주문 ${k.orders} · 최근 30일 ${k.roas30 === null ? '-' : `${k.roas30}%`}`
                       }
@@ -313,6 +326,8 @@ export function CampaignCard({
                         <AlertDescription className="text-amber-800 dark:text-amber-300">
                           주문이 있는 검색어예요. 제외하면 이 매출({won(marginRevenue)})도 함께
                           사라져요
+                          {selectedCore > 0 &&
+                            ` · 주력 검색어 ${selectedCore}개가 포함됐어요. 제외보다 입찰·목표 ROAS 조정을 먼저 검토하세요`}
                         </AlertDescription>
                       </Alert>
                     )}

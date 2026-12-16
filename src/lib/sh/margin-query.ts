@@ -30,6 +30,8 @@ export interface QueryProductMarginParams {
   optionIds?: string[] | null
   /** 채널명 또는 채널ID. 지정 시 해당 채널 매출만 집계. */
   channel?: string | null
+  /** 채널 ID·이름 여러 개 — 하나라도 맞으면 포함(`channel` 과 함께 주면 둘 다 허용). 내부 호출 전용. */
+  channels?: string[] | null
   page?: number | null
   pageSize?: number | null
   /**
@@ -172,12 +174,14 @@ export async function queryProductMargin(
     },
   })
   const channelById = new Map(channels.map((c) => [c.id, c]))
-  const channelFilter = params.channel?.trim() || null
+  const channelFilters = [params.channel, ...(params.channels ?? [])]
+    .map((v) => v?.trim())
+    .filter((v): v is string => !!v)
   const matchesChannel = (chId: string | null): boolean => {
-    if (!channelFilter) return true
+    if (channelFilters.length === 0) return true
     if (!chId) return false
     const c = channelById.get(chId)
-    return chId === channelFilter || c?.name === channelFilter
+    return channelFilters.some((f) => chId === f || c?.name === f)
   }
 
   const feePctOf = (chId: string | null): number => {
