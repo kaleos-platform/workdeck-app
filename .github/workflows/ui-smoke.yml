@@ -64,7 +64,10 @@ jobs:
           npx next start -H 127.0.0.1 -p 3000 > /tmp/next.log 2>&1 &
           timeout 90 bash -c 'until curl -sf -o /dev/null http://127.0.0.1:3000/login; do sleep 2; done'
       - run: npx playwright test e2e/visual-smoke.spec.ts --reporter=line
-      - run: npx playwright test --config playwright.mobile.config.ts --reporter=line
+      - name: Mobile layout (Chromium + WebKit)
+        run: |
+          PLAYWRIGHT_JSON_OUTPUT_FILE=/tmp/mobile.json npx playwright test --config playwright.mobile.config.ts --reporter=line,json
+          node -e "const { expected, skipped } = require('/tmp/mobile.json').stats; if (!expected || skipped) process.exit(1)"
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
