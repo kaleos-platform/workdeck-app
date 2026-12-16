@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   // 테스트 전용 경로를 설치한 환경에서만 별도 실행한다.
-  testIgnore: 'mobile-layout.spec.ts',
+  testIgnore: 'mobile-*.spec.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

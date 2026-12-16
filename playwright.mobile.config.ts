@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: 'mobile-layout.spec.ts',
+  testMatch: 'mobile-*.spec.ts',
   forbidOnly: true,
   workers: 1,
   use: {

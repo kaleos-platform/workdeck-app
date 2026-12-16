@@ -171,9 +171,9 @@ export default function AnalysisPage() {
 
       {/* ─── 상단 배너: 스케줄 요약 + 규칙 개수 ─── */}
       <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-4 py-3">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-6 max-sm:w-full max-sm:flex-col max-sm:items-stretch max-sm:gap-2">
           {/* 자동 분석 스케줄 */}
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-sm max-sm:flex-wrap max-sm:break-keep">
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
             {schedule?.enabled ? (
               <span>
@@ -191,11 +191,13 @@ export default function AnalysisPage() {
                 )}
               </span>
             ) : (
-              <span className="text-muted-foreground">자동 분석 미설정</span>
+              <span className="text-muted-foreground max-sm:whitespace-nowrap">
+                자동 분석 미설정
+              </span>
             )}
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs">
+                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs max-sm:ml-auto">
                   <Settings2 className="h-3 w-3" />
                   설정
                 </Button>
@@ -209,10 +211,10 @@ export default function AnalysisPage() {
             </Dialog>
           </div>
 
-          <Separator orientation="vertical" className="h-5" />
+          <Separator orientation="vertical" className="h-5 max-sm:hidden" />
 
           {/* 분석 규칙 */}
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-sm max-sm:flex-wrap max-sm:break-keep">
             <Sliders className="h-4 w-4 text-muted-foreground" />
             <span>
               규칙{' '}
@@ -222,7 +224,7 @@ export default function AnalysisPage() {
             </span>
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs">
+                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs max-sm:ml-auto">
                   <Settings2 className="h-3 w-3" />
                   관리
                 </Button>
@@ -239,8 +241,8 @@ export default function AnalysisPage() {
       </div>
 
       {/* ─── Date Range Presets + 분석 실행/종료 ─── */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
+        <div className="flex items-center gap-3 max-sm:flex-wrap">
           <CalendarDays className="h-4 w-4 text-muted-foreground" />
           <div className="flex items-center gap-2">
             {([7, 14, 30] as DatePreset[]).map((days) => (
@@ -255,8 +257,8 @@ export default function AnalysisPage() {
               </Button>
             ))}
           </div>
-          <Separator orientation="vertical" className="mx-1 h-5" />
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Separator orientation="vertical" className="mx-1 h-5 max-sm:hidden" />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground max-sm:w-full">
             <input
               type="date"
               value={dateRange.from}
@@ -264,7 +266,7 @@ export default function AnalysisPage() {
                 setActivePreset(0 as DatePreset)
                 setDateRange((prev) => ({ ...prev, from: e.target.value }))
               }}
-              className="rounded-md border bg-background px-2 py-1 text-xs"
+              className="rounded-md border bg-background px-2 py-1 text-xs max-sm:min-w-0 max-sm:flex-1"
             />
             <span>~</span>
             <input
@@ -274,7 +276,7 @@ export default function AnalysisPage() {
                 setActivePreset(0 as DatePreset)
                 setDateRange((prev) => ({ ...prev, to: e.target.value }))
               }}
-              className="rounded-md border bg-background px-2 py-1 text-xs"
+              className="rounded-md border bg-background px-2 py-1 text-xs max-sm:min-w-0 max-sm:flex-1"
             />
           </div>
         </div>
@@ -308,7 +310,7 @@ export default function AnalysisPage() {
 
       {/* ─── 2열 레이아웃: 리포트 리스트 + 상세 ─── */}
       {!loading && reports.length > 0 && (
-        <div className="grid grid-cols-[280px_1fr] gap-6">
+        <div className="grid grid-cols-[280px_1fr] gap-6 max-sm:grid-cols-1">
           {/* 좌측: 리포트 리스트 */}
           <div className="space-y-2">
             <div className="flex items-center gap-2 pb-2">
@@ -384,7 +386,7 @@ export default function AnalysisPage() {
                 {selectedReport.summary && (
                   <Card>
                     <CardContent className="py-4">
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap max-sm:wrap-anywhere">
                         {selectedReport.summary}
                       </p>
                       <p className="mt-2 text-xs text-muted-foreground">
