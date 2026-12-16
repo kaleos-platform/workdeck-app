@@ -2,6 +2,7 @@
 // approveAndExecute autoGate — 게이트 트랜잭션 안에서 scope·부여자·토큰·결정자 소속/역할을 다시 확인한다. 안 맞으면 전이하지 않는다.
 import { prisma } from '@/lib/prisma'
 import { approveAndExecute } from '../execute'
+import { deciderDenial, requiredDecisionRole } from '../decision-policy'
 import { finishToolAudit, startToolAudit } from '@/lib/agent/audit'
 
 jest.mock('@/lib/agent/policy/check', () => ({
@@ -25,6 +26,7 @@ jest.mock('@/lib/agent/audit', () => ({
 }))
 const isExternalAction = jest.fn().mockReturnValue(false)
 jest.mock('../decision-policy', () => ({
+  ...jest.requireActual('../decision-policy'),
   deciderDenial: jest.fn().mockResolvedValue(null),
   needsWebReview: () => false,
   isExternalAction: (...a: unknown[]) => isExternalAction(...a),
@@ -48,7 +50,12 @@ const p = prisma as unknown as {
 }
 const tx = {
   $queryRaw: jest.fn(),
-  agentPendingAction: { updateMany: jest.fn(), findUniqueOrThrow: jest.fn(), update: jest.fn() },
+  agentPendingAction: {
+    updateMany: jest.fn(),
+    findUniqueOrThrow: jest.fn(),
+    update: jest.fn(),
+    count: jest.fn(),
+  },
   spaceAgent: { findFirst: jest.fn() },
 }
 const agentGate = {
@@ -69,6 +76,10 @@ const okAgent = {
 }
 const okToken = { revokedAt: null, expiresAt: null }
 const okMember = { role: 'ADMIN' }
+// 신뢰 계정(user·integration)은 잠근 구성원 행의 grant 가 필요하다.
+const grant = { 'sellerhub:write': { grantedBy: 'owner1', grantedAt: '2026-12-15T00:00:00Z' } }
+const trustedMember = { role: 'ADMIN', autoExecGrants: grant }
+const memberGranted = { role: 'MEMBER', autoExecGrants: grant }
 
 // 쿼리 순서: 에이전트 행 → (agent 만) 토큰 행 → SpaceMember 행
 function setup(agent: unknown, token: unknown, member: unknown = okMember, kind = 'agent') {
@@ -84,6 +95,7 @@ beforeEach(() => {
   tx.$queryRaw.mockReset()
   p.$transaction.mockImplementation((fn: (t: typeof tx) => unknown) => fn(tx))
   tx.agentPendingAction.updateMany.mockResolvedValue({ count: 1 })
+  tx.agentPendingAction.count.mockReset().mockResolvedValue(0)
   p.agentPendingAction.findUnique
     .mockResolvedValueOnce({
       status: 'PENDING',
@@ -150,7 +162,7 @@ test.each([
 })
 
 test('integration: 토큰·부여자 대조 없이 에이전트 ACTIVE·scope·결정자 역할만 본다', async () => {
-  setup({ ...okAgent, writeGrants: {} }, null, okMember, 'integration')
+  setup({ ...okAgent, writeGrants: {} }, null, trustedMember, 'integration')
   const r = await approveAndExecute('a1', 'member1', integrationGate)
   expect(r).toMatchObject({ ok: true, status: 'EXECUTED' })
   expect(tx.$queryRaw).toHaveBeenCalledTimes(2)
@@ -159,7 +171,9 @@ test('integration: 토큰·부여자 대조 없이 에이전트 ACTIVE·scope·�
 test.each([
   ['scope 회수', { ...okAgent, scopes: [] }, okMember],
   ['에이전트 비활성', { ...okAgent, status: 'DISABLED' }, okMember],
-  ['결정자 강등', okAgent, { role: 'MEMBER' }],
+  ['결정자 강등(grant 없음)', okAgent, { role: 'MEMBER', autoExecGrants: {} }],
+  ['grant 해제', okAgent, okMember],
+  ['다른 scope 만 grant', okAgent, { role: 'ADMIN', autoExecGrants: { 'finance:write': {} } }],
   ['결정자 제거', okAgent, null],
 ])('integration %s → BLOCKED', async (_n, agent, member) => {
   setup(agent, null, member, 'integration')
@@ -171,7 +185,7 @@ test.each([
 const userGate = { autoGate: { kind: 'user' as const, requiredScope: 'sellerhub:write' } }
 
 test('user: 에이전트·토큰 행 없이 결정자 SpaceMember 행만 잠그고 소속·역할을 확인해 실행', async () => {
-  tx.$queryRaw.mockResolvedValueOnce([okMember])
+  tx.$queryRaw.mockResolvedValueOnce([trustedMember])
   const r = await approveAndExecute('a1', 'member1', userGate)
   expect(r).toMatchObject({ ok: true, status: 'EXECUTED' })
   expect(tx.$queryRaw).toHaveBeenCalledTimes(1)
@@ -181,12 +195,84 @@ test('user: 에이전트·토큰 행 없이 결정자 SpaceMember 행만 잠그�
 
 test.each([
   ['결정자 제거', null],
-  ['MEMBER 역할(ADMIN 필요)', { role: 'MEMBER' }],
+  ['MEMBER 역할(ADMIN 필요, grant 없음)', { role: 'MEMBER', autoExecGrants: {} }],
+  ['ADMIN 이어도 grant 없음', okMember],
+  ['grant 해제 직후(사전 검사 통과 뒤)', { role: 'ADMIN', autoExecGrants: {} }],
 ])('user %s → BLOCKED', async (_n, member) => {
   tx.$queryRaw.mockResolvedValueOnce(member ? [member] : [])
   const r = await approveAndExecute('a1', 'member1', userGate)
   expect(r).toMatchObject({ ok: false, status: 'BLOCKED' })
   expect(tx.agentPendingAction.updateMany).not.toHaveBeenCalled()
+})
+
+describe('신뢰 계정(user·integration) 게이트', () => {
+  test('MEMBER + grant → ADMIN 요구를 grant 가 대신해 바로 실행, 사전 deciderDenial 에도 scope 를 넘긴다', async () => {
+    tx.$queryRaw.mockResolvedValueOnce([memberGranted])
+    const r = await approveAndExecute('a1', 'member1', userGate)
+    expect(r).toMatchObject({ ok: true, status: 'EXECUTED' })
+    expect(deciderDenial).toHaveBeenCalledWith(
+      expect.anything(),
+      'member1',
+      'approve',
+      'sellerhub:write'
+    )
+  })
+
+  test('OWNER 요구 액션(지출 등)은 grant 로 대신하지 않는다 → BLOCKED', async () => {
+    ;(requiredDecisionRole as jest.Mock).mockResolvedValueOnce('OWNER')
+    tx.$queryRaw.mockResolvedValueOnce([{ role: 'ADMIN', autoExecGrants: grant }])
+    const r = await approveAndExecute('a1', 'member1', userGate)
+    expect(r).toMatchObject({ ok: false, status: 'BLOCKED' })
+    expect(tx.agentPendingAction.updateMany).not.toHaveBeenCalled()
+  })
+
+  test('하루 한도(기본 50) 도달 → BLOCKED, 집계는 같은 트랜잭션에서 결정자·바로 실행·KST 오늘 기준', async () => {
+    tx.agentPendingAction.count.mockResolvedValue(50)
+    tx.$queryRaw.mockResolvedValueOnce([trustedMember])
+    const r = await approveAndExecute('a1', 'member1', userGate)
+    expect(r).toMatchObject({ ok: false, status: 'BLOCKED' })
+    expect(tx.agentPendingAction.updateMany).not.toHaveBeenCalled()
+    expect(tx.agentPendingAction.count).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        spaceId: expect.any(String),
+        decidedBy: 'member1',
+        autoExecuted: true,
+        actorType: { in: ['user', 'integration'] },
+        status: { in: ['APPROVED', 'EXECUTED', 'FAILED'] },
+        decidedAt: { gte: expect.any(Date) },
+      }),
+    })
+  })
+
+  test('한도 49건이면 통과, AGENT_TRUSTED_DAILY_LIMIT 로 조정된다', async () => {
+    tx.agentPendingAction.count.mockResolvedValue(49)
+    tx.$queryRaw.mockResolvedValueOnce([trustedMember])
+    expect(await approveAndExecute('a1', 'member1', userGate)).toMatchObject({ ok: true })
+    process.env.AGENT_TRUSTED_DAILY_LIMIT = '49'
+    try {
+      p.agentPendingAction.findUnique.mockReset()
+      p.agentPendingAction.findUnique.mockResolvedValue({
+        status: 'PENDING',
+        spaceId: 'sp1',
+        deckKey: 'd',
+        actionType: 't',
+        payload: {},
+      })
+      tx.$queryRaw.mockResolvedValueOnce([trustedMember])
+      expect(await approveAndExecute('a1', 'member1', userGate)).toMatchObject({
+        ok: false,
+        status: 'BLOCKED',
+      })
+    } finally {
+      delete process.env.AGENT_TRUSTED_DAILY_LIMIT
+    }
+  })
+
+  test('agent 경로는 grant·한도를 보지 않는다', async () => {
+    setup(okAgent, okToken)
+    expect(await approveAndExecute('a1', 'admin1', agentGate)).toMatchObject({ ok: true })
+    expect(tx.agentPendingAction.count).not.toHaveBeenCalled()
+  })
 })
 
 test('외부 반영 액션은 autoGate 로도 전이하지 않는다', async () => {

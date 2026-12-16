@@ -15,6 +15,7 @@ jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn(), create: jest.fn(), updateMany: jest.fn() },
     spaceAgent: { findFirst: jest.fn() },
+    spaceMember: { findUnique: jest.fn() },
     $transaction: jest.fn(),
   },
 }))
@@ -60,6 +61,7 @@ jest.mock('../registry', () => ({
 const p = prisma as unknown as {
   agentPendingAction: { findUnique: jest.Mock; create: jest.Mock }
   spaceAgent: { findFirst: jest.Mock }
+  spaceMember: { findUnique: jest.Mock }
 }
 const approve = approveAndExecute as jest.Mock
 const notify = notifyPendingAction as jest.Mock
@@ -81,10 +83,16 @@ const agentRow = {
   writeGrants: { 'sellerhub:write': { userId: 'admin1', at: '2026-11-20T00:00:00Z' } },
 }
 
+const granted = {
+  autoExecGrants: { 'sellerhub:write': { grantedBy: 'owner1', grantedAt: '2026-12-15T00:00:00Z' } },
+}
+
 beforeEach(() => {
   jest.clearAllMocks()
   p.agentPendingAction.create.mockResolvedValue({ id: 'a1', spaceId: 'sp1', expiresAt })
   p.spaceAgent.findFirst.mockResolvedValue(agentRow)
+  // 신뢰 계정 grant — 기본은 sellerhub:write 지정(없는 경우는 개별 테스트에서 덮어쓴다).
+  p.spaceMember.findUnique.mockResolvedValue(granted)
   target.mockResolvedValue({ botToken: 't', botTokenIv: 'i', channelId: 'C1' })
 })
 
@@ -123,7 +131,7 @@ test('agent: 쓰기 scope+부여자 → 부여자로 승인·실행, executed + 
   expect(notify).not.toHaveBeenCalled()
 })
 
-test('integration: 인증된 구성원이 결정자 — Slack 요청자 해석값(requesterUserId)은 쓰지 않는다', async () => {
+test('integration: 지정된(grant) 인증 구성원이 결정자 — Slack 요청자 해석값(requesterUserId)은 쓰지 않는다', async () => {
   p.spaceAgent.findFirst.mockResolvedValue({ scopes: ['sellerhub:write'], writeGrants: {} })
   approve.mockResolvedValue({ ok: true, status: 'EXECUTED', result: { planId: 'pl1' } })
   await createPendingAction({
@@ -152,7 +160,7 @@ test.each([
   expect(notifyAuto).not.toHaveBeenCalled()
 })
 
-test('user(구성원 본인 세션): 에이전트 행 조회 없이 그 구성원이 결정자로 바로 실행', async () => {
+test('user(구성원 본인 세션): grant 가 있으면 에이전트 행 조회 없이 그 구성원이 결정자로 바로 실행', async () => {
   approve.mockResolvedValue({ ok: true, status: 'EXECUTED', result: { planId: 'pl1' } })
   const res = await createPendingAction({
     ...draft,
@@ -180,6 +188,47 @@ test('user: 인증 구성원이 없거나 행위자와 다르면(웹 POST·Slack
     expect(res.status).toBe('pending_approval')
   }
   expect(approve).not.toHaveBeenCalled()
+})
+
+test.each([
+  ['grant 없음', { autoExecGrants: {} }],
+  ['다른 scope 만 grant', { autoExecGrants: { 'finance:write': { grantedBy: 'o' } } }],
+  ['null grants', { autoExecGrants: null }],
+  ['구성원 행 없음', null],
+])('user/integration %s → 승인 대기(approveAndExecute 호출 없음)', async (_n, member) => {
+  p.spaceMember.findUnique.mockResolvedValue(member)
+  p.spaceAgent.findFirst.mockResolvedValue({ scopes: ['sellerhub:write'], writeGrants: {} })
+  for (const patch of [
+    { actor: { type: 'user' as const, id: 'u1' }, actorTokenId: null, authenticatedUserId: 'u1' },
+    {
+      actor: { type: 'integration' as const, id: 'ag1' },
+      actorTokenId: null,
+      authenticatedUserId: 'u1',
+    },
+  ]) {
+    const res = await createPendingAction({ ...draft, ...patch })
+    expect(res.status).toBe('pending_approval')
+  }
+  expect(approve).not.toHaveBeenCalled()
+  expect(notify).toHaveBeenCalledTimes(2)
+})
+
+test('integration + AgentToken(인증 구성원 없음) → 변경 전후 모두 승인 대기', async () => {
+  p.spaceAgent.findFirst.mockResolvedValue({ scopes: ['sellerhub:write'], writeGrants: {} })
+  const res = await createPendingAction({
+    ...draft,
+    actor: { type: 'integration', id: 'ag1' },
+    actorTokenId: 'tok1',
+  })
+  expect(res.status).toBe('pending_approval')
+  expect(approve).not.toHaveBeenCalled()
+})
+
+test('agent 바로 실행은 구성원 grant 와 무관하다(구성원 행을 읽지 않는다)', async () => {
+  approve.mockResolvedValue({ ok: true, status: 'EXECUTED', result: { planId: 'pl1' } })
+  await createPendingAction(draft)
+  expect(p.spaceMember.findUnique).not.toHaveBeenCalled()
+  expect(approve).toHaveBeenCalled()
 })
 
 test('user 외부 액션 → 승인 대기', async () => {

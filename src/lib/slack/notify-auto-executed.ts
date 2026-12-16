@@ -62,6 +62,7 @@ export async function notifyAutoExecuted(
         actorType: true,
         actorId: true,
         decidedBy: true,
+        autoExecuted: true,
       },
     })
     if (!action) return
@@ -90,10 +91,15 @@ export async function notifyAutoExecuted(
     const approvalsUrl = buildAppUrl(`/approvals?spaceId=${action.spaceId}&action=${action.id}`)
 
     const failed = action.status === 'FAILED'
+    // 신뢰 계정 바로 실행(구성원 OAuth 에이전트) — 에이전트 쓰기 권한 바로 실행과 구분해 표시한다.
+    const trustedTag =
+      action.autoExecuted && (action.actorType === 'user' || action.actorType === 'integration')
+        ? ' (신뢰 계정 바로 실행)'
+        : ''
     const parts = [
       failed
-        ? `⚠️ *${agentName}* 실행 실패: ${summary}\n${escapeMrkdwn(maskSecrets(action.error ?? '알 수 없는 오류'))}`
-        : `🤖 *${agentName}* 실행: ${summary}${opts.resultUrl ? ` → <${opts.resultUrl}|결과 보기>` : ''}`,
+        ? `⚠️ *${agentName}* 실행 실패${trustedTag}: ${summary}\n${escapeMrkdwn(maskSecrets(action.error ?? '알 수 없는 오류'))}`
+        : `🤖 *${agentName}* 실행${trustedTag}: ${summary}${opts.resultUrl ? ` → <${opts.resultUrl}|결과 보기>` : ''}`,
       `${grantorLabel}: ${grantorName} · <${approvalsUrl}|승인 내역>`,
     ]
     if (!failed && action.actionType === UPDATE_DRAFT && action.beforeState != null) {
