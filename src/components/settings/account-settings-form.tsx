@@ -15,6 +15,10 @@ import { useAuth } from '@/hooks/use-auth'
 
 const MIN_PASSWORD_LENGTH = 8
 
+function isAal2Required(error: { code?: string; message?: string }) {
+  return error.code === 'insufficient_aal' || /aal2/i.test(error.message ?? '')
+}
+
 export function AccountSettingsForm() {
   const { user } = useAuth()
   const [password, setPassword] = useState('')
@@ -33,9 +37,21 @@ export function AccountSettingsForm() {
     }
 
     setSaving(true)
-    const result = await withAuthTimeout(
-      createClient().auth.updateUser({ password, data: { password_set: true } })
-    )
+    const update = () =>
+      withAuthTimeout(createClient().auth.updateUser({ password, data: { password_set: true } }))
+    let result = await update()
+    // 인증 앱을 등록한 계정은 이번 로그인에서 2단계 인증(aal2)을 마쳐야 비밀번호를 바꿀 수 있다(Supabase 규칙).
+    // 2단계 인증이 필수가 아닌 계정은 로그인 때 묻지 않으므로 여기서 제자리 인증 후 한 번 다시 시도한다.
+    if (result?.error && isAal2Required(result.error)) {
+      const { requestMfaStepUp } = await import('@/components/auth/mfa-step-up-dialog')
+      const stepUp = await requestMfaStepUp()
+      if (stepUp !== 'verified') {
+        setSaving(false)
+        toast.error('2단계 인증을 마쳐야 비밀번호를 바꿀 수 있습니다')
+        return
+      }
+      result = await update()
+    }
     setSaving(false)
     if (!result) return void toast.error(AUTH_TIMEOUT_MESSAGE)
     const { error } = result
