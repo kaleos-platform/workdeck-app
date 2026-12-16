@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -26,6 +26,7 @@ export function CredentialForm() {
   const [status, setStatus] = useState<ConnectionStatus>('unknown')
   const [savedLoginId, setSavedLoginId] = useState<string | null>(null)
   const [isEditing, setIsEditing] = useState(false)
+  const restoreEditFocus = useRef(false)
   const spaceName = useCurrentSpaceName()
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
@@ -129,6 +130,7 @@ export function CredentialForm() {
   }
 
   function handleCancelEdit() {
+    restoreEditFocus.current = true
     setIsEditing(false)
     if (savedLoginId) setValue('loginId', savedLoginId)
     reset({ loginId: savedLoginId ?? '', password: '', collectVendorSales })
@@ -137,7 +139,7 @@ export function CredentialForm() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between max-sm:min-w-0 max-sm:flex-col max-sm:items-start max-sm:gap-2">
           <div>
             <CardTitle>쿠팡 계정 연동</CardTitle>
             <CardDescription>
@@ -155,12 +157,12 @@ export function CredentialForm() {
         ) : savedLoginId && !isEditing ? (
           /* ─── 연결된 계정 보기 모드 ─── */
           <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-lg border p-4">
+            <div className="flex items-center justify-between rounded-lg border p-4 max-sm:flex-col max-sm:items-start max-sm:gap-2">
               <div>
                 <p className="text-xs text-muted-foreground">연결된 계정</p>
-                <p className="mt-1 text-sm font-medium">{savedLoginId}</p>
+                <p className="mt-1 text-sm font-medium max-sm:wrap-anywhere">{savedLoginId}</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 max-sm:flex-wrap max-sm:[&>button]:min-h-11">
                 <Button
                   variant="outline"
                   size="sm"
@@ -174,7 +176,17 @@ export function CredentialForm() {
                   )}
                   연결 테스트
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
+                <Button
+                  ref={(button) => {
+                    if (button && restoreEditFocus.current) {
+                      restoreEditFocus.current = false
+                      button.focus()
+                    }
+                  }}
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsEditing(true)}
+                >
                   <Pencil className="mr-1 h-3.5 w-3.5" />
                   수정
                 </Button>
@@ -187,7 +199,13 @@ export function CredentialForm() {
             {savedLoginId && (
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">계정 정보 수정</p>
-                <Button type="button" variant="ghost" size="sm" onClick={handleCancelEdit}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="max-sm:min-h-11"
+                  onClick={handleCancelEdit}
+                >
                   <X className="mr-1 h-3.5 w-3.5" />
                   취소
                 </Button>
@@ -241,7 +259,11 @@ export function CredentialForm() {
               />
             </div>
 
-            <Button type="submit" disabled={isSubmitting || status === 'testing'}>
+            <Button
+              type="submit"
+              className="max-sm:h-auto max-sm:min-h-11 max-sm:max-w-full max-sm:wrap-anywhere max-sm:whitespace-normal"
+              disabled={isSubmitting || status === 'testing'}
+            >
               {status === 'testing' ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

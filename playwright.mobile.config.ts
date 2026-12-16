@@ -11,6 +11,7 @@ export default defineConfig({
     timezoneId: 'Asia/Seoul',
     isMobile: true,
     hasTouch: true,
+    screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
   projects: [
