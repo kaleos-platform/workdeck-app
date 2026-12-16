@@ -935,6 +935,11 @@ export type ChannelFulfillmentSetting = Prisma.ChannelFulfillmentSettingModel
  */
 export type ChannelOrderLine = Prisma.ChannelOrderLineModel
 /**
+ * Model ChannelOrderAck
+ * 
+ */
+export type ChannelOrderAck = Prisma.ChannelOrderAckModel
+/**
  * Model ChannelOrderScanLine
  * 
  */

@@ -3,6 +3,7 @@ import {
   adminUrlFor,
   ago,
   buildTodoReport,
+  collectTodos,
   ADMIN_LINK_HINT,
   CONTEXT_LINE,
   slotOf,
@@ -87,13 +88,12 @@ describe('buildTodoReport', () => {
     expect(t).toContain('40일 전 결제')
     for (const k of ['상품7', '상품8', '상품9']) expect(t).not.toContain(k)
     expect(t).not.toMatch(/(^|\s)[A-F]\s\d/)
-    expect(t).toContain('/d/seller-ops/shipping/registration?spaceId=s1|배송 등록하러 가기>')
-    expect(
-      t.match(/\/d\/seller-ops\/shipping\/orders\?spaceId=s1\|배송 주문 목록 열기>/g)
-    ).toHaveLength(3)
+    // 묶음 머리 링크는 채널 주문 대조 화면의 해당 묶음(OLD 포함, 5개 모두)
+    for (const g of ['B', 'E', 'A', 'D', 'OLD'])
+      expect(t).toContain(
+        `/d/seller-ops/shipping/channel-orders?spaceId=s1&group=${g}|주문 대조 화면 열기>`
+      )
     expect(t).not.toContain('워크덱에서 열기')
-    // 오래된 미처리는 워크덱 화면에 그 주문이 없어 워크덱 링크를 달지 않는다
-    expect(t.split('\n').find((l) => l.includes('오래된 미처리'))).not.toContain('<http')
   })
 
   it('0건 채널·0건 묶음은 안 보이고, 판정 불가 채널은 맨 아래 한 줄', () => {
@@ -194,5 +194,115 @@ describe('buildTodoReport', () => {
     expect(ago(hAgo(49), NOW)).toBe('2일')
     expect(slotOf(NOW)).toBe('am')
     expect(slotOf(new Date('2026-12-15T09:00:00.000Z'))).toBe('pm')
+  })
+})
+
+describe('collectTodos — 처리 완료(ack) 키', () => {
+  const ids = (r: ReturnType<typeof collectTodos>, g: string) =>
+    r.groups.find((x) => x.id === g)!.items.map((i) => i.fullKey)
+  const sup = (r: ReturnType<typeof collectTodos>) =>
+    r.suppressed.map((s) => `${s.group}:${s.item.fullKey}`)
+
+  it('skipKeys 없으면 buildTodoReport 와 같은 묶음·중복 제거', () => {
+    const r = collectTodos([judged({ B: [f('1')], E: [f('1', { dueAt: hAgo(3) }), f('2')] })], {})
+    expect(ids(r, 'B')).toEqual(['ch1|1'])
+    expect(ids(r, 'E')).toEqual(['ch1|2'])
+    expect(r.suppressed).toEqual([])
+  })
+
+  it('B 를 처리 완료하면 E 로 떨어지지 않고 suppressed 에 B 로 한 번만 나온다', () => {
+    const r = collectTodos([judged({ B: [f('1')], E: [f('1', { dueAt: hAgo(3) })] })], {
+      skipKeys: new Set(['ch1|1']),
+    })
+    expect(ids(r, 'B')).toEqual([])
+    expect(ids(r, 'E')).toEqual([])
+    expect(sup(r)).toEqual(['B:ch1|1'])
+  })
+
+  it('OLD 에만 있어도 숨는다', () => {
+    const r = collectTodos([judged({}, [f('5', { paidAt: hAgo(24 * 40) })])], {
+      skipKeys: new Set(['ch1|5']),
+    })
+    expect(ids(r, 'OLD')).toEqual([])
+    expect(sup(r)).toEqual(['OLD:ch1|5'])
+  })
+
+  it('A·D 는 처리 완료 키가 있어도 그대로 보인다', () => {
+    const r = collectTodos(
+      [
+        judged({
+          A: [f('3', { code: 'qty_lt_excel', registered: 2, channelQty: 1 })],
+          D: [f('4')],
+        }),
+      ],
+      { skipKeys: new Set(['ch1|3', 'ch1|4']) }
+    )
+    expect(ids(r, 'A')).toEqual(['ch1|3'])
+    expect(ids(r, 'D')).toEqual(['ch1|4'])
+    expect(r.suppressed).toEqual([])
+  })
+
+  it('회귀(Codex 1): 같은 키가 E+D, OLD+A 에 있고 처리 완료면 D·A 는 보이고 E·OLD 만 숨는다', () => {
+    const r = collectTodos(
+      [
+        judged(
+          { E: [f('7', { dueAt: hAgo(3) })], D: [f('7')], A: [f('8', { code: 'qty_lt_excel' })] },
+          [f('8', { paidAt: hAgo(24 * 40) })]
+        ),
+      ],
+      { skipKeys: new Set(['ch1|7', 'ch1|8']) }
+    )
+    expect(ids(r, 'D')).toEqual(['ch1|7'])
+    expect(ids(r, 'A')).toEqual(['ch1|8'])
+    expect(ids(r, 'E')).toEqual([])
+    expect(ids(r, 'OLD')).toEqual([])
+    // 같은 주문이 D·A 로 보이므로 처리 완료 구역에는 두지 않는다
+    expect(sup(r)).toEqual([])
+  })
+
+  it('E 만 처리 완료로 숨겨진 주문은 suppressed, D 에도 있으면 suppressed 에서 빠진다', () => {
+    const only = collectTodos([judged({ E: [f('7', { dueAt: hAgo(3) })] })], {
+      skipKeys: new Set(['ch1|7']),
+    })
+    expect(sup(only)).toEqual(['E:ch1|7'])
+    const both = collectTodos([judged({ E: [f('7', { dueAt: hAgo(3) })], D: [f('7')] })], {
+      skipKeys: new Set(['ch1|7']),
+    })
+    expect(sup(both)).toEqual([])
+    expect(ids(both, 'D')).toEqual(['ch1|7'])
+  })
+
+  it('다른 채널의 같은 주문번호는 영향 없다(fullKey 기준)', () => {
+    const r = collectTodos(
+      [judged({ B: [f('1')] }, [], 'ch1'), judged({ B: [f('1')] }, [], 'ch2')],
+      {
+        skipKeys: new Set(['ch1|1']),
+      }
+    )
+    expect(ids(r, 'B')).toEqual(['ch2|1'])
+  })
+})
+
+describe('buildTodoReport — ackedKeys', () => {
+  it('처리 완료 키는 오전·오후 모두 제외, 전부 빠지면 오전은 이상 없음·오후는 null', () => {
+    const o = [judged({ B: [f('1'), f('2')] })]
+    const acked = new Set(['ch1|1'])
+    const am = buildTodoReport({
+      outcomes: o,
+      now: NOW,
+      slot: 'am',
+      spaceId: 's1',
+      ackedKeys: acked,
+    })
+    expect(text(am)).not.toContain('상품1')
+    expect(am?.shownKeys).toEqual(['ch1|2'])
+    const pm = buildTodoReport({
+      outcomes: o,
+      now: NOW,
+      slot: 'pm',
+      spaceId: 's1',
+      ackedKeys: new Set(['ch1|1', 'ch1|2']),
+    })
+    expect(pm).toBeNull()
   })
 })

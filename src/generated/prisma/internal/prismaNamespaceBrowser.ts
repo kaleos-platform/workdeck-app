@@ -234,6 +234,7 @@ export const ModelName = {
   OpeningMigrationJob: 'OpeningMigrationJob',
   ChannelFulfillmentSetting: 'ChannelFulfillmentSetting',
   ChannelOrderLine: 'ChannelOrderLine',
+  ChannelOrderAck: 'ChannelOrderAck',
   ChannelOrderScanLine: 'ChannelOrderScanLine',
   PipelineOperation: 'PipelineOperation',
   HiringFileDeletion: 'HiringFileDeletion',
@@ -3474,6 +3475,23 @@ export const ChannelOrderLineScalarFieldEnum = {
 } as const
 
 export type ChannelOrderLineScalarFieldEnum = (typeof ChannelOrderLineScalarFieldEnum)[keyof typeof ChannelOrderLineScalarFieldEnum]
+
+
+export const ChannelOrderAckScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  channelId: 'channelId',
+  orderKey: 'orderKey',
+  orderRef: 'orderRef',
+  productName: 'productName',
+  group: 'group',
+  reason: 'reason',
+  memo: 'memo',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type ChannelOrderAckScalarFieldEnum = (typeof ChannelOrderAckScalarFieldEnum)[keyof typeof ChannelOrderAckScalarFieldEnum]
 
 
 export const ChannelOrderScanLineScalarFieldEnum = {
