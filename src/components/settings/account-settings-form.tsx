@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 
@@ -9,24 +9,36 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
-import { createClient } from '@/lib/supabase/client'
-import { AUTH_TIMEOUT_MESSAGE, withAuthTimeout } from '@/lib/auth/auth-timeout'
+import { fetchWithMfa, redirectIfMfaRequired } from '@/lib/auth/mfa-client'
 import { useAuth } from '@/hooks/use-auth'
+import { createClient } from '@/lib/supabase/client'
 
 const MIN_PASSWORD_LENGTH = 8
 
-function isAal2Required(error: { code?: string; message?: string }) {
-  return error.code === 'insufficient_aal' || /aal2/i.test(error.message ?? '')
-}
-
 export function AccountSettingsForm() {
   const { user } = useAuth()
+  // 비밀번호가 있는 계정만 현재 비밀번호를 묻는다(Google 전용·초대 후 미설정은 바로 설정). 확인 전엔 묻는 쪽으로 둔다.
+  const [hasPassword, setHasPassword] = useState(true)
+  const [current, setCurrent] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [saving, setSaving] = useState(false)
 
+  useEffect(() => {
+    fetch('/api/account/password')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { hasPassword?: boolean } | null) => {
+        if (typeof d?.hasPassword === 'boolean') setHasPassword(d.hasPassword)
+      })
+      .catch(() => undefined)
+  }, [])
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (hasPassword && !current) {
+      toast.error('현재 비밀번호를 입력하세요')
+      return
+    }
     if (password.length < MIN_PASSWORD_LENGTH) {
       toast.error(`비밀번호는 ${MIN_PASSWORD_LENGTH}자 이상이어야 합니다`)
       return
@@ -37,32 +49,31 @@ export function AccountSettingsForm() {
     }
 
     setSaving(true)
-    const update = () =>
-      withAuthTimeout(createClient().auth.updateUser({ password, data: { password_set: true } }))
-    let result = await update()
-    // 인증 앱을 등록한 계정은 이번 로그인에서 2단계 인증(aal2)을 마쳐야 비밀번호를 바꿀 수 있다(Supabase 규칙).
-    // 2단계 인증이 필수가 아닌 계정은 로그인 때 묻지 않으므로 여기서 제자리 인증 후 한 번 다시 시도한다.
-    if (result?.error && isAal2Required(result.error)) {
-      const { requestMfaStepUp } = await import('@/components/auth/mfa-step-up-dialog')
-      const stepUp = await requestMfaStepUp()
-      if (stepUp !== 'verified') {
-        setSaving(false)
-        toast.error('2단계 인증을 마쳐야 비밀번호를 바꿀 수 있습니다')
+    try {
+      // 2단계 인증 필수 계정은 서버가 MFA_REQUIRED 를 주고 fetchWithMfa 가 제자리 인증 후 재전송한다.
+      const res = await fetchWithMfa('/api/account/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword: hasPassword ? current : undefined, newPassword: password }),
+      })
+      if (!res.ok) {
+        // 인증 앱이 없는 필수 계정은 등록 화면으로 보낸다
+        if (await redirectIfMfaRequired(res)) return
+        const body = (await res.json().catch(() => null)) as { message?: string; code?: string } | null
+        // 단계 인증 취소·실패는 fetchWithMfa 가 이미 안내했다
+        if (!body?.code?.startsWith('MFA_'))
+          toast.error(body?.message ?? '비밀번호 변경에 실패했습니다')
         return
       }
-      result = await update()
-    }
-    setSaving(false)
-    if (!result) return void toast.error(AUTH_TIMEOUT_MESSAGE)
-    const { error } = result
-
-    if (error) {
-      toast.error(error.message || '비밀번호 변경에 실패했습니다')
+    } catch {
+      toast.error('비밀번호 변경에 실패했습니다. 잠시 후 다시 시도해 주세요')
       return
+    } finally {
+      setSaving(false)
     }
-    setPassword('')
-    setConfirm('')
-    toast.success('비밀번호를 변경했습니다')
+    // 서버 변경은 이 계정의 모든 세션을 끊는다 — 새 비밀번호로 다시 로그인(SIGNED_OUT 이벤트가 로그인 화면으로 보낸다).
+    toast.success('비밀번호를 변경했습니다. 새 비밀번호로 다시 로그인해 주세요')
+    await createClient().auth.signOut({ scope: 'local' })
   }
 
   return (
@@ -90,6 +101,17 @@ export function AccountSettingsForm() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="max-w-sm space-y-4">
+            {hasPassword && (
+              <div className="space-y-1.5">
+                <Label htmlFor="current-password">현재 비밀번호</Label>
+                <PasswordInput
+                  id="current-password"
+                  autoComplete="current-password"
+                  value={current}
+                  onChange={(e) => setCurrent(e.target.value)}
+                />
+              </div>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="new-password">새 비밀번호</Label>
               <PasswordInput
@@ -108,7 +130,7 @@ export function AccountSettingsForm() {
                 onChange={(e) => setConfirm(e.target.value)}
               />
             </div>
-            <Button type="submit" disabled={saving || !password || !confirm}>
+            <Button type="submit" disabled={saving || !password || !confirm || (hasPassword && !current)}>
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               비밀번호 변경
             </Button>
