@@ -185,7 +185,7 @@ export function buildTodoView(input: {
           {
             ...base,
             kind: 'unjudgeable',
-            text: `${[...new Set(o.reasons.map((r) => REASON_KO[r] ?? r))].join(', ')}로 지금은 확인할 수 없습니다.`,
+            text: `지금은 확인할 수 없습니다(${[...new Set(o.reasons.map((r) => REASON_KO[r] ?? r))].join(', ')}).`,
           },
         ]
       if (o.mode === 'diagnose') return [{ ...base, kind: 'diagnose', text: '판정 전(키 진단 중)' }]

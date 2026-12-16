@@ -116,11 +116,13 @@ describe('ChannelOrderTodo', () => {
           channelId: 'ch1',
           channel: '쿠팡(coupang)',
           kind: 'unjudgeable',
-          text: '수집 지연로 지금은 확인할 수 없습니다.',
+          text: '지금은 확인할 수 없습니다(수집 지연).',
         },
       ],
     })
     expect(screen.getByText('지금 확인할 주문이 없습니다.')).toBeTruthy()
-    expect(screen.getByText(/쿠팡\(coupang\) — 수집 지연/)).toBeTruthy()
+    expect(
+      screen.getByText(/쿠팡\(coupang\) — 지금은 확인할 수 없습니다\(수집 지연\)/)
+    ).toBeTruthy()
   })
 })
