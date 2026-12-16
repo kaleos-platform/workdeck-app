@@ -357,14 +357,14 @@ export function GroupsTable({ channelId, productId }: Props) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+          <div className="relative max-sm:w-full">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="관리명·검색명·노출명·관리코드"
-              className="w-64 pl-9"
+              className="w-64 pl-9 max-sm:w-full"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -507,7 +507,14 @@ export function GroupsTable({ channelId, productId }: Props) {
             ) : groups.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">
-                  {channelId ? '등록된 판매채널 상품이 없습니다' : '좌측에서 채널을 선택하세요'}
+                  {channelId ? (
+                    '등록된 판매채널 상품이 없습니다'
+                  ) : (
+                    <>
+                      <span className="md:hidden">위에서 채널을 선택하세요</span>
+                      <span className="hidden md:inline">좌측에서 채널을 선택하세요</span>
+                    </>
+                  )}
                 </TableCell>
               </TableRow>
             ) : (

@@ -236,7 +236,7 @@ export default function ProductNewPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 max-sm:grid-cols-1 lg:grid-cols-[1fr_320px]">
         {/* 왼쪽: 기본 정보 + 옵션 속성 */}
         <div className="space-y-6">
           {/* 기본 정보 카드 */}
