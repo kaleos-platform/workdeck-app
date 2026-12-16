@@ -18,6 +18,8 @@ Sentry.init({
   beforeBreadcrumb: scrubBreadcrumb,
   ignoreErrors: IGNORE_ERRORS,
   // 삼킨 에러 수집(console.error) — 첫 인자만 남도록 scrubEvent 가 정리
+  // console.error 라벨 이벤트에 호출 위치 스택을 남겨 자동 분석이 위치를 찾게 한다(value 는 scrubEvent 가 라벨만 남김)
+  attachStacktrace: true,
   integrations: [Sentry.captureConsoleIntegration({ levels: ['error'] })],
 })
 

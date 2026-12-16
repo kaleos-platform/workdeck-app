@@ -63,14 +63,20 @@ export function scrubBreadcrumb(b: Breadcrumb): Breadcrumb {
 
 export function scrubEvent<T extends ErrorEvent>(event: T, _hint?: EventHint): T {
   void _hint
-  const hasException = Boolean(event.exception?.values?.length)
+  const values = event.exception?.values ?? []
+  // attachStacktrace 로 console 이벤트에 붙는 합성 예외 — value 가 모든 인자를 이어붙인 문자열이라 라벨만 남긴다
+  const synthetic = values.length > 0 && values.every((v) => v.mechanism?.synthetic === true)
 
-  if (event.logger === 'console' && !hasException) {
+  if (event.logger === 'console' && (values.length === 0 || synthetic)) {
     // captureConsole 은 모든 인자를 이어붙여 message 로 보낸다 → 첫 인자(라벨)만 남긴다
     const first = (event.extra as { arguments?: unknown[] } | undefined)?.arguments?.[0]
-    const label = typeof first === 'string' ? first : (event.message ?? '').split(/[\n{]/)[0]
+    const label =
+      typeof first === 'string'
+        ? first
+        : (event.message ?? values[0]?.value ?? '').split(/[\n{]/)[0]
     event.message = label
     if (event.logentry) event.logentry = { message: label }
+    for (const v of values) v.value = label
   }
 
   if (event.message) event.message = scrubText(event.message)

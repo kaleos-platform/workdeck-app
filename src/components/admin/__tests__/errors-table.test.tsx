@@ -26,6 +26,9 @@ const row = (over: Partial<ErrorRow>): ErrorRow => ({
   autofix: { kind: 'none' },
   triage: null,
   stage: 'unjudged',
+  fixPending: false,
+  fixRunnerAfter: false,
+  history: [],
   ...over,
 })
 const rows = [
@@ -222,7 +225,7 @@ describe('분석 요청 단계별 버튼', () => {
     expect(rowButtons()).toEqual(['분석 요청', '수정 요청', '제외'])
   })
 
-  it('자동 수정 불가 행: 주의 배지·사유, [수정 요청][제외], 시트에 고정 문구·위치', () => {
+  it('자동 수정 불가 행: 주의 배지·사유, [분석 요청][수정 요청][제외], 시트에 고정 문구·위치', () => {
     render(
       <ErrorsTable
         rows={[
@@ -240,7 +243,7 @@ describe('분석 요청 단계별 버튼', () => {
         summary={{ ...summary, unfixable: 1 }}
       />
     )
-    expect(rowButtons()).toEqual(['수정 요청', '제외'])
+    expect(rowButtons()).toEqual(['분석 요청', '수정 요청', '제외'])
     const badge = inTable().getByText('자동 수정 불가 · 수정 금지 경로')
     expect(badge.className).toMatch(/amber/)
     expect(screen.getByRole('button', { name: '자동 수정 불가 1' }).className).toMatch(/amber/)
@@ -380,5 +383,91 @@ describe('모바일 행 목록', () => {
     expect(
       within(screen.getByRole('dialog')).getByRole('link', { name: '이슈 #7 ↗' })
     ).toBeInTheDocument()
+  })
+})
+
+describe('수정 요청 진행 표시', () => {
+  const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
+
+  it('분석 단계여도 수정 요청 대기면 정기 처리 안내를 보인다', () => {
+    render(
+      <ErrorsTable
+        rows={[
+          row({
+            id: 'f',
+            title: '대기 오류',
+            stage: 'analyze-failed',
+            autofix: { kind: 'analyze-failed', reason: 'insufficient-no-context' },
+            fixPending: true,
+            fixRequestAt: ago(1),
+          }),
+        ]}
+        {...props}
+      />
+    )
+    expect(
+      inTable().getByText(/정기 처리 매일 04:30 시작 · 요청 건 우선, 한 번에 최대 3건/)
+    ).toBeTruthy()
+    expect(inTable().getByText(/다음 처리 약 \d+시간 뒤/)).toBeTruthy()
+    expect(inTable().queryByText(/지연 —/)).toBeNull()
+  })
+
+  it('24시간 넘게 러너 메모가 없으면 지연 경고', () => {
+    render(
+      <ErrorsTable
+        rows={[
+          row({ id: 'd', stage: 'requested', fixPending: true, fixRequestAt: ago(25) }),
+          row({
+            id: 'e',
+            shortId: 'APP-E',
+            stage: 'requested',
+            fixPending: true,
+            fixRequestAt: ago(25),
+            fixRunnerAfter: true,
+          }),
+        ]}
+        {...props}
+      />
+    )
+    expect(inTable().getAllByText('지연 — 러너 상태 확인 필요')).toHaveLength(1)
+  })
+
+  it('시트에 처리 이력과 분석 실패 사유를 보인다', () => {
+    render(
+      <ErrorsTable
+        rows={[
+          row({
+            id: 'h',
+            title: '이력 오류',
+            stage: 'analyze-failed',
+            autofix: { kind: 'analyze-failed', reason: 'insufficient-no-context' },
+            history: [
+              { at: '2026-12-14T01:00:00Z', kind: 'request' },
+              { at: '2026-12-14T02:00:00Z', kind: 'analyze-request' },
+              {
+                at: '2026-12-14T02:10:00Z',
+                kind: 'analyze-failed',
+                reason: 'insufficient-no-context',
+              },
+            ],
+          }),
+        ]}
+        {...props}
+      />
+    )
+    fireEvent.click(screen.getAllByText('이력 오류')[0])
+    expect(screen.getByRole('heading', { name: '처리 이력' })).toBeTruthy()
+    const items = screen
+      .getAllByRole('listitem')
+      .filter((li) => /요청됨|분석 실패/.test(li.textContent ?? ''))
+    expect(items.map((li) => li.textContent)).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('요청됨'),
+        expect.stringContaining('분석 요청됨'),
+      ])
+    )
+    expect(screen.getAllByText(/제목·경로 정보가 없어 분석할 근거가 없음/).length).toBeGreaterThan(
+      0
+    )
   })
 })

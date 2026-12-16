@@ -36,6 +36,10 @@ import {
   CATEGORY_LABELS,
   isApprovable,
   isUntilPassed,
+  msUntilNextRun,
+  reasonText,
+  AUTOFIX_RUN_KST,
+  type HistoryEntry,
   STAGE_LABELS,
   UNFIXABLE_REASONS,
   triageReason,
@@ -59,6 +63,12 @@ export type ErrorRow = {
   autofix: AutofixState
   triage: Triage | null
   stage: Stage
+  // 수정 요청 대기(분석 메모는 제외하고 판단) — 분석 단계여도 요청이 대기 중이면 표시한다
+  fixPending: boolean
+  fixRequestAt?: string
+  fixRunnerAfter: boolean
+  // 처리 이력(시간순, 최근 20건)
+  history: HistoryEntry[]
 }
 
 export type Summary = {
@@ -251,6 +261,42 @@ function StageBadge({ row: r, linked = false }: { row: ErrorRow; linked?: boolea
   )
 }
 
+const FIX_DELAY_MS = 86_400_000
+
+const isFixDelayed = (r: ErrorRow) =>
+  !!r.fixRequestAt && !r.fixRunnerAfter && Date.now() - Date.parse(r.fixRequestAt) > FIX_DELAY_MS
+
+// 수정 요청 대기 안내 — 정기 처리 시각·상한과 지연 경고. 개별 처리 시각을 약속하지 않는다
+function FixPendingNote({ row: r }: { row: ErrorRow }) {
+  if (!r.fixPending) return null
+  const delayed = isFixDelayed(r)
+  const hours = Math.max(1, Math.round(msUntilNextRun() / 3_600_000))
+  return (
+    <span className="flex flex-col gap-0.5 text-xs text-muted-foreground" suppressHydrationWarning>
+      <span>
+        {r.stage !== 'requested' && '수정 요청됨 · '}정기 처리 매일 {AUTOFIX_RUN_KST} 시작 · 요청 건
+        우선, 한 번에 최대 3건
+      </span>
+      <span suppressHydrationWarning>다음 처리 약 {hours}시간 뒤</span>
+      {delayed && (
+        <span className="font-medium text-amber-700 dark:text-amber-400">
+          지연 — 러너 상태 확인 필요
+        </span>
+      )}
+    </span>
+  )
+}
+
+const historyTime = (iso: string) =>
+  new Date(iso).toLocaleString('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+
 function actionsFor(r: ErrorRow, inSheet = false): { action: Action; label: string }[] {
   const request = { action: 'request' as const, label: '수정 요청' }
   const skip = { action: 'skip' as const, label: '제외' }
@@ -259,9 +305,9 @@ function actionsFor(r: ErrorRow, inSheet = false): { action: Action; label: stri
   switch (r.stage) {
     case 'confirm':
       return inSheet ? [analyze, request, skip] : [analyze, skip]
-    // 분석도 같은 이유(스택 없음)로 실패하므로 분석 요청은 두지 않는다. 수정 요청은 재시도 억제를 무시하고 다시 시도
+    // 제한 분석으로 스택 없이도 분석할 수 있다. 수정 요청은 재시도 억제를 무시하고 다시 시도
     case 'unfixable':
-      return [request, skip]
+      return [analyze, request, skip]
     case 'analyze-requested':
       return [skip]
     case 'analyzing':
@@ -578,6 +624,7 @@ export function ErrorsTable({
                   <PriorityBadge triage={r.triage} />
                   <StageBadge row={r} />
                 </span>
+                <FixPendingNote row={r} />
                 <span className="font-medium break-words">{r.title}</span>
                 <span className="text-xs text-muted-foreground" suppressHydrationWarning>
                   {r.service === 'web' ? '웹' : '워커'} · 발생 {r.count} · 사용자 {r.userCount} ·{' '}
@@ -657,7 +704,10 @@ export function ErrorsTable({
                       {relativeTime(r.lastSeen)}
                     </TableCell>
                     <TableCell>
-                      <StageBadge row={r} linked />
+                      <div className="flex flex-col items-start gap-1">
+                        <StageBadge row={r} linked />
+                        <FixPendingNote row={r} />
+                      </div>
                     </TableCell>
                     <TableCell>
                       <ActionButtons row={r} busy={pendingId === r.id} onAct={act} />
@@ -758,6 +808,47 @@ export function ErrorsTable({
                     <p className="text-xs text-muted-foreground">
                       새 이벤트가 오면 다음 실행에서 다시 시도합니다
                     </p>
+                  </section>
+                )}
+                {open.fixPending && (
+                  <section className="flex flex-col gap-2">
+                    <h3 className="font-semibold">수정 요청</h3>
+                    <FixPendingNote row={open} />
+                  </section>
+                )}
+                {open.stage === 'analyze-failed' && (
+                  <section className="flex flex-col gap-2">
+                    <h3 className="font-semibold">분석 실패</h3>
+                    <dl className="grid grid-cols-[4rem_1fr] gap-y-1.5">
+                      <dt className="text-muted-foreground">사유</dt>
+                      <dd>{reasonText(open.autofix.reason) ?? '알 수 없음'}</dd>
+                    </dl>
+                  </section>
+                )}
+                {open.history.length > 0 && (
+                  <section className="flex flex-col gap-2">
+                    <h3 className="font-semibold">처리 이력</h3>
+                    <ol className="flex flex-col gap-1.5">
+                      {open.history.map((h, i) => (
+                        <li key={`${h.at}-${i}`} className="flex gap-2">
+                          <span
+                            className="w-24 shrink-0 text-xs text-muted-foreground tabular-nums"
+                            suppressHydrationWarning
+                          >
+                            {historyTime(h.at)}
+                          </span>
+                          <span>
+                            {KIND_LABELS[h.kind] ?? h.kind}
+                            {reasonText(h.reason) && (
+                              <span className="text-muted-foreground">
+                                {' '}
+                                · {reasonText(h.reason)}
+                              </span>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
                   </section>
                 )}
                 {open.autofix.kind === 'analyzed' && open.autofix.issueNumber && (
