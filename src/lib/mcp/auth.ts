@@ -4,7 +4,8 @@ import { prisma } from '@/lib/prisma'
 import { AGENT_TOKEN_PREFIX, verifyAgentToken } from '@/lib/agent/identity/agent-token'
 import { TURN_TOKEN_PREFIX, verifyTurnCredential } from '@/lib/agent/identity/turn-credential'
 import { authenticateWorker, WORKER_TOKEN_PREFIX } from '@/lib/worker-auth'
-import { ALL_SCOPES, parseStoredScopes, type McpPrincipal } from '@/lib/agent/identity/principal'
+import { parseStoredScopes, roleCeiling, type McpPrincipal } from '@/lib/agent/identity/principal'
+import type { Role } from '@/lib/auth/roles'
 
 // 쿠키 없는 stateless Supabase 클라이언트 — bearer 토큰 검증 전용.
 // 세션/쿠키 저장을 끄고 순수 JWKS 검증에만 사용한다.
@@ -83,7 +84,10 @@ export async function resolveUserPrincipal(
       principal: {
         spaceId: bound.spaceId,
         actor: { type: 'integration', id: bound.id },
-        scopes: parseStoredScopes(bound.scopes),
+        // 저장 scope 는 현재 Space 역할 상한을 넘지 못한다(요청마다 역할을 다시 읽는다).
+        scopes: parseStoredScopes(bound.scopes).filter((sc) =>
+          roleCeiling(member.role as Role).includes(sc)
+        ),
         requesterUserId: userId,
       },
     }
@@ -94,19 +98,23 @@ export async function resolveUserPrincipal(
 
   const memberships = await prisma.spaceMember.findMany({
     where: { userId },
-    select: { spaceId: true },
+    select: { spaceId: true, role: true },
   })
-  const asUser = (spaceId: string): Resolution => ({
+  // 연결 안 된 OAuth 사용자도 선택된 Space 의 역할 상한을 항상 적용한다(플래그 무관).
+  const asUser = (m: { spaceId: string; role: string }): Resolution => ({
     ok: true,
-    principal: { spaceId, actor: { type: 'user', id: userId }, scopes: ALL_SCOPES },
+    principal: {
+      spaceId: m.spaceId,
+      actor: { type: 'user', id: userId },
+      scopes: [...roleCeiling(m.role as Role)],
+    },
   })
 
   if (requestedSpaceId) {
-    return memberships.some((m) => m.spaceId === requestedSpaceId)
-      ? asUser(requestedSpaceId)
-      : { ok: false, reason: '요청한 작업 공간의 구성원이 아닙니다' }
+    const picked = memberships.find((m) => m.spaceId === requestedSpaceId)
+    return picked ? asUser(picked) : { ok: false, reason: '요청한 작업 공간의 구성원이 아닙니다' }
   }
-  if (memberships.length === 1) return asUser(memberships[0].spaceId)
+  if (memberships.length === 1) return asUser(memberships[0])
   if (memberships.length === 0) return { ok: false, reason: '소속 작업 공간이 없습니다' }
   return {
     ok: false,
