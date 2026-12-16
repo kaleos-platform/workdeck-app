@@ -225,3 +225,54 @@ test('광고 리포트가 없으면 업로드 안내만 표시한다', async ({ 
   await expect(page.getByText('아직 리포트가 없습니다')).toBeVisible()
   await expect(page.getByText('캠페인별 성과', { exact: true })).toHaveCount(0)
 })
+
+test('모바일 업무 전환 탭이 시트 바깥으로 전달되지 않고 메뉴가 열린다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/mobile-fixture?screen=navigation')
+  await page.getByRole('button', { name: '메뉴 열기' }).tap()
+  const sheet = page.locator('[data-slot="sheet-content"]')
+  const trigger = sheet.getByRole('button', { name: '브랜드 운영 — 업무 전환' })
+  const overlay = page.locator('[data-slot="sheet-overlay"]')
+  await overlay.evaluate((el) =>
+    el.addEventListener('click', () => el.setAttribute('data-tapped', 'true'))
+  )
+  await trigger.tap()
+  const home = page.getByRole('menuitem', { name: '내 워크덱 홈' })
+  await expect(home).toBeVisible()
+  await expect(sheet).toHaveAttribute('data-state', 'open')
+  await expect(overlay).not.toHaveAttribute('data-tapped', 'true')
+  await page.touchscreen.tap(365, 480)
+  await expect(home).toBeHidden()
+  await expect(sheet).toHaveAttribute('data-state', 'open')
+  await trigger.tap()
+  await expect(home).toBeVisible()
+  await page.route('/my-deck*', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<main>홈</main>' })
+  )
+  await home.tap()
+  await expect(page).toHaveURL(/\/my-deck$/)
+  await expect(sheet).toBeHidden()
+})
+
+test.describe('데스크톱', () => {
+  test.use({ isMobile: false, hasTouch: false, deviceScaleFactor: 1 })
+  for (const collapsed of [false, true]) {
+    test('업무 전환 열기와 닫기 ' + (collapsed ? '접힘' : '펼침'), async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await page.goto('/mobile-fixture?screen=navigation')
+
+      if (collapsed) await page.getByRole('button', { name: '사이드바 접기' }).press('Enter')
+      await page
+        .getByRole('button', {
+          name: collapsed ? '업무 전환' : '브랜드 운영 — 업무 전환',
+          exact: true,
+        })
+        .press('Enter')
+      const home = page.getByRole('menuitem', { name: '내 워크덱 홈' })
+      await expect(home).toBeVisible()
+      await expect(home).toBeFocused()
+      await page.keyboard.press('Escape')
+      await expect(home).toBeHidden()
+    })
+  }
+})
