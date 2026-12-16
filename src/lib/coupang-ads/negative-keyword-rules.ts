@@ -25,6 +25,8 @@ export const NEGATIVE_KEYWORD_RULES = {
   MARGIN_SKIP_RECENT_DAYS: 14,
   MARGIN_MIN_CLICKS: 30,
   MARGIN_ROAS_RATIO: 0.8,
+  // 마진 창 캠페인 광고비 중 이 비중 이상이면 주력 검색어 — 제외보다 입찰·목표 조정 대상으로 표시
+  CORE_KEYWORD_AD_SHARE: 0.2,
   BREAKEVEN_MIN_COVERAGE: 0.5,
   BREAKEVEN_MIN_ROAS: 100,
   BREAKEVEN_MAX_ROAS: 2000,
@@ -113,6 +115,10 @@ export interface MarginLossKeyword {
   roas30: number | null
   /** 최근 30일 ROAS 가 손익분기 이상 */
   recovered: boolean
+  /** 마진 창 캠페인 광고비 중 이 검색어 비중(0~1) */
+  adShare: number
+  /** 주력 검색어(adShare ≥ CORE_KEYWORD_AD_SHARE) — 제외보다 입찰·목표 조정 대상 */
+  core: boolean
 }
 
 export interface CampaignTermView {
@@ -247,11 +253,13 @@ export function classifyKeywords(
   }
   // 캠페인별 30일 객단가 재료(검색어 행 합계)
   const sales30 = new Map<string, { revenue: number; orders: number }>()
+  const marginAdTotal = new Map<string, number>()
   for (const r of rows) {
     const cur = sales30.get(r.campaignId) ?? { revenue: 0, orders: 0 }
     cur.revenue += r.revenue30 ?? 0
     cur.orders += r.orders30
     sales30.set(r.campaignId, cur)
+    marginAdTotal.set(r.campaignId, (marginAdTotal.get(r.campaignId) ?? 0) + (r.marginAdCost ?? 0))
   }
 
   const byCampaign = new Map<string, CampaignNegativeKeywords>()
@@ -307,6 +315,11 @@ export function classifyKeywords(
         estimatedLoss: Math.round(mRev / (be / 100) - mAd),
         roas30,
         recovered: roas30 != null && roas30 >= be,
+        ...(() => {
+          const total = marginAdTotal.get(r.campaignId) ?? 0
+          const adShare = total > 0 ? mAd / total : 0
+          return { adShare, core: adShare >= R.CORE_KEYWORD_AD_SHARE }
+        })(),
       })
     }
     if (r.adCost30 <= 0) continue

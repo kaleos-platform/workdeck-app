@@ -239,6 +239,24 @@ describe('마진 손실', () => {
   })
 })
 
+describe('주력 검색어 표시', () => {
+  it('마진 창 캠페인 광고비 중 20% 이상이면 core, 미만이면 아님', () => {
+    const base = { marginClicks: 30, marginOrders: 1, adCost30: 0, clicks30: 0 }
+    const c = run(
+      [
+        row({ ...base, keyword: 'big', marginAdCost: 200_000, marginRevenue: 100_000 }),
+        row({ ...base, keyword: 'small', marginAdCost: 100_000, marginRevenue: 50_000 }),
+        row({ ...base, keyword: 'other', marginAdCost: 700_000, marginRevenue: 3_000_000 }),
+      ],
+      { be: 250 }
+    )
+    const by = Object.fromEntries(c.marginLoss.map((m) => [m.keyword, m]))
+    expect(by.big).toMatchObject({ core: true, adShare: 0.2 })
+    expect(by.small).toMatchObject({ core: false, adShare: 0.1 })
+    expect(by.other).toBeUndefined() // ROAS 428% — 손실 아님(분모에는 포함)
+  })
+})
+
 describe('window', () => {
   it('마진 창 = 104일 전 ~ 14일 전 [start, end)', () => {
     const w = negativeKeywordWindow(NOW) // end = 2026-11-24T15:00Z
