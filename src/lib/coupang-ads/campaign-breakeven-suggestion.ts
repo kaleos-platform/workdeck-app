@@ -27,7 +27,7 @@ export type SuggestionHoldReason =
 export const HOLD_REASON_LABEL: Record<SuggestionHoldReason, string> = {
   NO_SPACE: '작업 공간에 연결되지 않은 워크스페이스입니다',
   SELLER_OPS_INACTIVE: '브랜드 운영을 사용하지 않아 제안할 수 없습니다',
-  CHANNEL_AMBIGUOUS: '쿠팡 판매 채널을 하나로 정할 수 없어 제안을 보류했습니다',
+  CHANNEL_AMBIGUOUS: '쿠팡 판매 채널이 없어 제안할 수 없습니다',
   LOW_COVERAGE: '이 캠페인 광고비의 절반 미만만 상품에 연결되어 제안을 보류했습니다',
   COST_MISSING: '원가가 없는 옵션에 광고비가 많이 귀속되어 제안을 보류했습니다',
   NO_MARGIN_DATA: '마진을 계산할 판매 데이터가 없어 제안을 보류했습니다',
@@ -137,7 +137,7 @@ export async function suggestCampaignBreakeven(
   const paired = await resolveCoupangWorkspaceForSpace(spaceId)
   if (!paired || paired.workspaceId !== workspaceId) return out('WORKSPACE_MISMATCH')
 
-  // 쿠팡 채널을 하나로 정할 수 있어야 한다 — 로켓그로스 연동 채널 1개 + 이름에 「쿠팡」이 든 다른 채널 없음
+  // 쿠팡 광고로 생긴 판매는 판매자배송(「쿠팡」)·로켓그로스 어느 쪽에도 잡히므로 쿠팡 채널을 모두 합쳐 계산한다
   const channels = await prisma.channel.findMany({
     where: { spaceId, isActive: true },
     select: { id: true, name: true, externalSource: true },
@@ -145,12 +145,12 @@ export async function suggestCampaignBreakeven(
   const coupang = channels.filter(
     (c) => c.externalSource === EXTERNAL_SOURCE_COUPANG_ROCKET_GROWTH || c.name.includes('쿠팡')
   )
-  if (coupang.length !== 1) return out('CHANNEL_AMBIGUOUS')
+  if (coupang.length === 0) return out('CHANNEL_AMBIGUOUS')
 
   const sink: AdAttributionSink = { total: new Map(), byOption: new Map() }
   const margin = await queryProductMargin(
     spaceId,
-    { from, to, channel: coupang[0].id },
+    { from, to, channels: coupang.map((c) => c.id) },
     { unpaginated: true, adAttribution: sink }
   )
   const options = new Map<string, OptionMarginInput>(
