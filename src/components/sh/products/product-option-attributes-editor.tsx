@@ -453,14 +453,14 @@ export function ProductOptionAttributesEditor({
   return (
     <div className="space-y-4">
       <div className="space-y-3 rounded-md border p-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between max-sm:flex-col max-sm:items-start max-sm:gap-2">
           <div>
             <Label className="text-sm font-semibold">옵션 속성 정의</Label>
             <p className="mt-0.5 text-xs text-muted-foreground">
               최대 {MAX_ATTRIBUTES}개 속성. 값의 코드는 자동 제안되며 직접 수정 가능합니다.
             </p>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 max-sm:flex-wrap">
             <Button
               type="button"
               variant="ghost"
@@ -491,7 +491,7 @@ export function ProductOptionAttributesEditor({
           </p>
         )}
 
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 max-sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
           {attributes.map((attr, attrIdx) => (
             <div key={attrIdx} className="flex flex-col gap-2 rounded-md border bg-muted/20 p-3">
               <div className="flex items-center gap-2">
