@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { ActionDefinition, ActionExecContext } from './types'
 import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
+import { dbOr } from '@/lib/db-or'
 import { StaleBaseVersionError, ToolUserError } from '@/lib/agent/tools/errors'
 import { learnRule } from '@/lib/finance/classify'
 import { normalizeFinKey, directionForType } from '@/lib/finance/kifrs-seed'
@@ -137,7 +138,7 @@ const reclassify: ActionDefinition<z.infer<typeof reclassifyParams>> = {
   },
   // 실행 전 상태 스냅샷 — diff·감사용. 실패해도 액션 생성은 진행되므로 관대하게(없으면 null).
   snapshot: async (ctx, params, db) => {
-    const txn = await (db ?? prisma).finTransaction.findFirst({
+    const txn = await dbOr(db).finTransaction.findFirst({
       where: { id: params.transactionId, spaceId: ctx.spaceId },
       select: { categoryId: true, classStatus: true },
     })
@@ -145,7 +146,7 @@ const reclassify: ActionDefinition<z.infer<typeof reclassifyParams>> = {
   },
   // 제안 시점 버전 — 실패하면 제안 생성을 거부한다.
   captureBaseVersion: async (ctx, params, db) => {
-    const txn = await (db ?? prisma).finTransaction.findFirst({
+    const txn = await dbOr(db).finTransaction.findFirst({
       where: { id: params.transactionId, spaceId: ctx.spaceId },
       select: { categoryId: true, classStatus: true, isTransfer: true, matchedRuleId: true },
     })

@@ -10,6 +10,7 @@ import { finishToolAudit, maskSecrets, startToolAudit } from '@/lib/agent/audit'
 import { ToolUserError } from './errors'
 import { newWorkId, normalizeWorkId } from '@/lib/agent/work-id'
 import { resolveRequester, SLACK_USER_RE } from '@/lib/agent/requester'
+import { deckForScope, deckUnavailableReason } from '@/lib/billing/entitlement'
 import { revalidateTurnScopes } from '@/lib/agent/identity/turn-scopes'
 import type { McpToolContext, ToolDefinition } from './types'
 
@@ -255,6 +256,22 @@ export async function runTool(
     // 거부는 실행이 없으므로 기록 실패가 거부 결과를 바꾸지 않는다.
     await startToolAudit({ ...base, outcome: 'denied', error: err.message }).catch(() => undefined)
     throw err
+  }
+
+  // Deck 도구는 Deck 활성 + 이용권이 있어야 한다. 조회 실패는 거부로 본다(fail closed, 턴 재검증과 같은 감사 경로).
+  const deckKey = deckForScope(def.scope)
+  if (deckKey) {
+    const reason = await deckUnavailableReason(ctx.spaceId, deckKey).catch((e) => {
+      console.error('[runTool] Deck 판정 실패', maskSecrets(errorSummary(e)))
+      return TOOL_INTERNAL_ERROR
+    })
+    if (reason) {
+      const err = new ToolUserError(reason)
+      await startToolAudit({ ...base, outcome: 'denied', error: err.message }).catch(
+        () => undefined
+      )
+      throw err
+    }
   }
 
   // 승인 큐를 거치지 않는 쓰기는 신뢰할 수 없는 맥락에서 쓰지 못한다(scope 거부와 같은 감사 경로).

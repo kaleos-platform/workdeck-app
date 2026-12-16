@@ -8,7 +8,7 @@ import { cancelJob } from '../job'
 import { finishTurn, startTurn } from '@/lib/agent/turns/queue'
 import { jobFixture, createJob } from './job-fixture'
 
-jest.mock('@/lib/billing/entitlement', () => ({ assertDeckWritable: async () => null }))
+jest.mock('@/lib/billing/entitlement', () => ({ deckUnavailableReason: async () => null }))
 
 // withTxRetry 호출마다 실제 시도 횟수를 기록한다(교착 재시도가 상한 3 을 넘지 않는지 본다).
 const attemptsPerCall: number[] = []

@@ -6,6 +6,10 @@ jest.mock('@/lib/agent/audit', () => ({
   finishToolAudit: jest.fn(),
   maskSecrets: (s: string) => s,
 }))
+jest.mock('@/lib/billing/entitlement', () => ({
+  deckForScope: jest.requireActual('@/lib/billing/entitlement').deckForScope,
+  deckUnavailableReason: jest.fn().mockResolvedValue(null),
+}))
 import { prisma } from '@/lib/prisma'
 import { finishToolAudit, startToolAudit } from '@/lib/agent/audit'
 import { canPostSlack } from '@/lib/agent/identity/principal'

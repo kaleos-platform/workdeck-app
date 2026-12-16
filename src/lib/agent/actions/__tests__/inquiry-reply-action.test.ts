@@ -76,7 +76,7 @@ jest.mock('@/lib/prisma', () => {
   return { prisma }
 })
 jest.mock('@/lib/billing/entitlement', () => ({
-  assertDeckWritable: jest.fn().mockResolvedValue(null),
+  deckUnavailableReason: jest.fn().mockResolvedValue(null),
 }))
 const sendMock = jest.fn()
 jest.mock('@/lib/inquiry/gmail-send', () => {

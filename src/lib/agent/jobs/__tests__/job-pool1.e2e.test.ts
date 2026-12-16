@@ -12,7 +12,7 @@ import { cancelJob } from '../job'
 import { finishTurn, startTurn } from '@/lib/agent/turns/queue'
 import { jobFixture, createJob } from './job-fixture'
 
-jest.mock('@/lib/billing/entitlement', () => ({ assertDeckWritable: async () => null }))
+jest.mock('@/lib/billing/entitlement', () => ({ deckUnavailableReason: async () => null }))
 
 const d = process.env.DATABASE_URL ? describe : describe.skip
 const fx = jobFixture('p1')

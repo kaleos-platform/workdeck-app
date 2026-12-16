@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { ActionDefinition, ActionExecContext } from './types'
 import { prisma } from '@/lib/prisma'
+import { dbOr } from '@/lib/db-or'
 import { requireDeck } from '@/lib/mcp/context'
 import { StaleBaseVersionError, ToolUserError } from '@/lib/agent/tools/errors'
 import { createDraftPosting } from '@/lib/hiring/postings'
@@ -207,7 +208,7 @@ const updateDraft = def<PostingUpdateParams>({
     await assertEditableDraft(ctx.spaceId, params.postingId)
   },
   async snapshot(ctx, params, db) {
-    return (db ?? prisma).hiringPosting.findFirst({
+    return dbOr(db).hiringPosting.findFirst({
       where: { id: params.postingId, spaceId: ctx.spaceId },
       select: {
         title: true,
@@ -221,7 +222,7 @@ const updateDraft = def<PostingUpdateParams>({
   },
   // 제안 시점 버전 = 공고 updatedAt. 실패하면 제안 생성을 거부한다.
   async captureBaseVersion(ctx, params, db) {
-    const posting = await (db ?? prisma).hiringPosting.findFirst({
+    const posting = await dbOr(db).hiringPosting.findFirst({
       where: { id: params.postingId, spaceId: ctx.spaceId },
       select: { updatedAt: true },
     })

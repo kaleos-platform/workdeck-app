@@ -10,7 +10,7 @@ process.env.PRISMA_POOL_MAX = '1'
 import { prisma } from '@/lib/prisma'
 import { approveAndExecute } from '../execute'
 
-jest.mock('@/lib/billing/entitlement', () => ({ assertDeckWritable: async () => null }))
+jest.mock('@/lib/billing/entitlement', () => ({ deckUnavailableReason: async () => null }))
 
 const RUN = Boolean(process.env.DATABASE_URL)
 const d = RUN ? describe : describe.skip
