@@ -1,5 +1,6 @@
 /** 대사 실행 — DB 로드 → 게이트 → (diagnose 리포트 | 판정) → PipelineOperation(RECONCILE) + Slack 「오늘 할 일」. */
 import { buildAppUrl } from '@/lib/domain'
+import { SELLER_HUB_SHIPPING_CHANNEL_ORDERS_PATH } from '@/lib/deck-routes'
 import { prisma } from '@/lib/prisma'
 import { escapeMrkdwn } from '@/lib/slack/mrkdwn'
 import { sendSpaceNotification } from '@/lib/slack/send-notification'
@@ -33,9 +34,9 @@ export type ChannelOutcome =
   | (Ch & { mode: 'judge'; verdict: Verdict; old: Finding[] })
   | (Ch & { mode: 'unjudgeable'; reasons: string[] })
 
-type SettingRow = Awaited<ReturnType<typeof loadSettings>>[number]
+export type SettingRow = Awaited<ReturnType<typeof loadSettings>>[number]
 
-const loadSettings = (spaceId: string) =>
+export const loadSettings = (spaceId: string) =>
   prisma.channelFulfillmentSetting.findMany({
     where: { spaceId, observeEnabled: true },
     include: { channel: { select: { id: true, name: true, adminUrl: true } } },
@@ -216,7 +217,7 @@ async function loadOldUnprocessed(channelId: string, rule: MatchRule, now: Date)
 
 const pct = (m: number, t: number) => (t ? `${Math.round((m / t) * 100)}%` : '-')
 
-const REASON_KO: Record<string, string> = {
+export const REASON_KO: Record<string, string> = {
   observe_failed_recent: '최근 수집 실패',
   cursor_lag: '수집 지연',
   catching_up: '밀린 수집 처리 중',
@@ -225,19 +226,19 @@ const REASON_KO: Record<string, string> = {
   scan_period_short: '전수 조회 기간 부족',
 }
 
-const ORDERS = { path: '/d/seller-ops/shipping/orders', label: '배송 주문 목록 열기' }
-/** 순서 = 중복 제거 우선순위. 한 주문은 앞 묶음에 한 번만. link = 그 주문을 다루는 워크덱 화면(없으면 채널에서만 확인). */
-const GROUPS = [
-  {
-    id: 'B',
-    title: '배송 등록 안 된 주문',
-    link: { path: '/d/seller-ops/shipping/registration', label: '배송 등록하러 가기' },
-  },
-  { id: 'E', title: '등록했지만 채널에 송장이 안 들어간 주문', link: ORDERS },
-  { id: 'A', title: '등록 수량·주문이 채널과 다른 주문', link: ORDERS },
-  { id: 'D', title: '채널에서 취소됐는데 배송 묶음에 남은 주문', link: ORDERS },
-  { id: 'OLD', title: '오래된 미처리 — 채널에서 직접 확인', link: null },
+/** 순서 = 중복 제거 우선순위. 한 주문은 앞 묶음에 한 번만. */
+export const GROUPS = [
+  { id: 'B', title: '배송 등록 안 된 주문' },
+  { id: 'E', title: '등록했지만 채널에 송장이 안 들어간 주문' },
+  { id: 'A', title: '등록 수량·주문이 채널과 다른 주문' },
+  { id: 'D', title: '채널에서 취소됐는데 배송 묶음에 남은 주문' },
+  { id: 'OLD', title: '오래된 미처리 — 채널에서 직접 확인' },
 ] as const
+export type GroupId = (typeof GROUPS)[number]['id']
+/** 처리 완료(ack) 대상 묶음 — A·D 는 배송 데이터 자체가 어긋난 것이라 처리 완료로 숨기지 않는다. */
+export const ACKABLE_GROUPS: readonly GroupId[] = ['B', 'E', 'OLD']
+/** Slack 묶음 머리 링크 = 채널 주문 대조 화면의 해당 묶음. */
+export const TODO_PAGE_PATH = SELLER_HUB_SHIPPING_CHANNEL_ORDERS_PATH
 export const CONTEXT_LINE =
   '주문 대조 알림 — 판매채널 주문과 워크덱 배송 등록을 비교해 사람이 확인할 주문만 모았습니다.'
 /** 메시지에 링크 걸린 채널명이 하나라도 있을 때만 맥락 줄 뒤에 붙인다. */
@@ -245,8 +246,9 @@ export const ADMIN_LINK_HINT = ' 채널명을 누르면 채널 관리자 화면�
 const MAX_ITEMS = 20
 const MAX_SECTION = 2800 // Slack section text 3000자 제한
 
-type Item = {
+export type Item = {
   fullKey: string
+  channelId: string
   channel: string
   adminUrl?: string | null
   f: Finding
@@ -289,6 +291,82 @@ function pack(lines: string[]): string[] {
   return out
 }
 
+export type TodoGroup = { id: GroupId; title: string; items: Item[] }
+export type SuppressedItem = { group: GroupId; item: Item }
+
+const fullKeyOf = (o: Ch, f: Finding) => `${o.channelId}|${f.key ?? normalizeOrderNumber(f.ref)}`
+
+/**
+ * 대사 결과 → 묶음별 할 일(Slack 리포트·채널 주문 대조 화면 공용). C·F·수집 내부 A(scan_vs_obs)는 제외.
+ * - skipKeys(처리 완료): B·E·OLD 에서만 `seen.add` 전에 건너뛴다 → 같은 키의 A·D 는 그대로 보인다. 건너뛴 항목은 suppressed.
+ * - reportedKeys: 이미 Slack 으로 보낸 항목(오후 회차) — 중복 제거(seen)에는 포함, 출력에서만 뺀다.
+ */
+export function collectTodos(
+  outcomes: ChannelOutcome[],
+  opts: { skipKeys?: Set<string>; reportedKeys?: Set<string> }
+): { groups: TodoGroup[]; suppressed: SuppressedItem[] } {
+  const judged = outcomes.filter((o) => o.mode === 'judge')
+  const seen = new Set<string>()
+  const suppressedSeen = new Set<string>()
+  const suppressed: SuppressedItem[] = []
+  const groups: TodoGroup[] = GROUPS.map((g) => ({ id: g.id, title: g.title, items: [] }))
+  const pick = (o: (typeof judged)[number], id: GroupId): Finding[] =>
+    id === 'OLD'
+      ? o.old
+      : id === 'A'
+        ? o.verdict.A.filter((f) => f.code !== 'scan_vs_obs')
+        : o.verdict[id]
+  for (const g of groups) {
+    for (const o of judged) {
+      // 같은 주문의 가장 이른 출고 기한(B 항목 ⚠ 표시용)
+      const due = new Map<string, Date>()
+      if (g.id === 'B')
+        for (const f of o.verdict.E) {
+          const k = fullKeyOf(o, f)
+          if (f.dueAt && (!due.has(k) || f.dueAt < due.get(k)!)) due.set(k, f.dueAt)
+        }
+      for (const f of pick(o, g.id)) {
+        const k = fullKeyOf(o, f)
+        const item: Item = {
+          fullKey: k,
+          channelId: o.channelId,
+          channel: o.channel,
+          adminUrl: o.adminUrl,
+          f,
+          overdue: due.get(k),
+        }
+        // ponytail: 처리 완료 뒤 등록→송장 미입력(E)도 숨김, 되돌리기로 복구
+        if (ACKABLE_GROUPS.includes(g.id) && opts.skipKeys?.has(k)) {
+          if (!suppressedSeen.has(k)) {
+            suppressedSeen.add(k)
+            suppressed.push({ group: g.id, item })
+          }
+          continue
+        }
+        if (seen.has(k)) continue
+        seen.add(k)
+        if (opts.reportedKeys?.has(k)) continue
+        g.items.push(item)
+      }
+    }
+  }
+  // 같은 주문이 A·D 로 보이면 「처리 완료」 구역에는 두지 않는다(한 주문이 두 곳에 나오지 않게).
+  return { groups, suppressed: suppressed.filter((x) => !seen.has(x.item.fullKey)) }
+}
+
+/** 처리 완료 행 — 처리 완료는 결제 뒤에만 생기고 후보는 결제 90일 이내뿐이라 100일 창이면 충분하다(개수 제한 없음). */
+export const loadAcks = (spaceId: string, now: Date) =>
+  prisma.channelOrderAck.findMany({
+    where: { spaceId, createdAt: { gte: new Date(now.getTime() - 100 * DAY) } },
+    orderBy: { createdAt: 'desc' },
+  })
+
+/** Slack 리포트·화면이 같이 쓰는 처리 완료 키(`channelId|orderKey`). */
+export async function loadAckedKeys(spaceId: string, now: Date): Promise<Set<string>> {
+  const rows = await loadAcks(spaceId, now)
+  return new Set(rows.map((r) => `${r.channelId}|${r.orderKey}`))
+}
+
 export type TodoReport = { text: string; blocks: unknown[]; shownKeys: string[] }
 
 /**
@@ -301,43 +379,12 @@ export function buildTodoReport(input: {
   slot: 'am' | 'pm'
   spaceId: string
   reportedKeys?: Set<string>
+  ackedKeys?: Set<string>
 }): TodoReport | null {
   const { outcomes, now, slot, spaceId } = input
   const reported = slot === 'pm' ? (input.reportedKeys ?? new Set<string>()) : new Set<string>()
   const judged = outcomes.filter((o) => o.mode === 'judge')
-  const seen = new Set<string>()
-  const groups = GROUPS.map((g) => ({ ...g, items: [] as Item[] }))
-  const fk = (o: Ch, f: Finding) => `${o.channelId}|${f.key ?? normalizeOrderNumber(f.ref)}`
-  const pick = (o: (typeof judged)[number], id: (typeof GROUPS)[number]['id']): Finding[] =>
-    id === 'OLD'
-      ? o.old
-      : id === 'A'
-        ? o.verdict.A.filter((f) => f.code !== 'scan_vs_obs')
-        : o.verdict[id]
-  for (const g of groups) {
-    for (const o of judged) {
-      // 같은 주문의 가장 이른 출고 기한(B 항목 ⚠ 표시용)
-      const due = new Map<string, Date>()
-      if (g.id === 'B')
-        for (const f of o.verdict.E) {
-          const k = fk(o, f)
-          if (f.dueAt && (!due.has(k) || f.dueAt < due.get(k)!)) due.set(k, f.dueAt)
-        }
-      for (const f of pick(o, g.id)) {
-        const k = fk(o, f)
-        if (seen.has(k)) continue
-        seen.add(k)
-        if (reported.has(k)) continue
-        g.items.push({
-          fullKey: k,
-          channel: o.channel,
-          adminUrl: o.adminUrl,
-          f,
-          overdue: due.get(k),
-        })
-      }
-    }
-  }
+  const { groups } = collectTodos(outcomes, { skipKeys: input.ackedKeys, reportedKeys: reported })
 
   const total = groups.reduce((n, g) => n + g.items.length, 0)
   const unjudgeable = outcomes.filter((o) => o.mode === 'unjudgeable')
@@ -351,9 +398,7 @@ export function buildTodoReport(input: {
     lines.push(slot === 'am' ? '*주문 처리 — 오늘 할 일*' : '*주문 처리 — 오늘 아직 안 알린 할 일*')
     for (const g of groups) {
       if (!g.items.length) continue
-      const link = g.link
-        ? ` · <${buildAppUrl(`${g.link.path}?spaceId=${encodeURIComponent(spaceId)}`)}|${g.link.label}>`
-        : ''
+      const link = ` · <${buildAppUrl(`${TODO_PAGE_PATH}?spaceId=${encodeURIComponent(spaceId)}&group=${g.id}`)}|주문 대조 화면 열기>`
       lines.push('', `*${g.title}* ${g.items.length}건${link}`)
       for (const it of g.items.slice(0, MAX_ITEMS)) {
         lines.push(itemLine(g.id, it, now))
@@ -469,6 +514,7 @@ export async function runReconcile(now = new Date()) {
           slot,
           spaceId,
           reportedKeys: slot === 'pm' ? await reportedKeysToday(spaceId, now, op.id) : undefined,
+          ackedKeys: await loadAckedKeys(spaceId, now),
         })
         sent = report
           ? await sendSpaceNotification({ spaceId, text: report.text, blocks: report.blocks })
