@@ -151,3 +151,40 @@ test('Next.js request_path 의 쿼리와 트랜잭션 trace.data·span.descripti
   expect(tx.contexts.trace.data.n).toBe(1)
   expect(tx.spans[0].description).toBe('GET /signup?lead=[redacted]')
 })
+
+describe('attachStacktrace 합성 예외(console)', () => {
+  const joined = '[upload] 실패 {"email":"a@b.com"}'
+  const consoleEvent = (mechanism: Record<string, unknown>) =>
+    ev({
+      logger: 'console',
+      message: joined,
+      extra: { arguments: ['[upload] 실패', { email: 'a@b.com' }] },
+      exception: {
+        values: [
+          {
+            value: joined,
+            mechanism,
+            stacktrace: {
+              frames: [{ filename: 'app/api/x.ts', function: 'POST', vars: { a: 1 } }],
+            },
+          },
+        ],
+      },
+    })
+
+  test('라벨만 남기고 스택 프레임은 유지', () => {
+    const out = scrubEvent(consoleEvent({ type: 'generic', handled: true, synthetic: true }))
+    const v = out.exception!.values![0]
+    expect(v.value).toBe('[upload] 실패')
+    expect(out.message).toBe('[upload] 실패')
+    expect(v.stacktrace!.frames).toHaveLength(1)
+    expect(v.stacktrace!.frames![0].function).toBe('POST')
+    expect(v.stacktrace!.frames![0].vars).toBeUndefined()
+    expect(JSON.stringify(out)).not.toContain('a@b.com')
+  })
+
+  test('진짜 Error 예외는 기존대로 value 를 scrubText 만 한다', () => {
+    const out = scrubEvent(consoleEvent({ type: 'generic', handled: true }))
+    expect(out.exception!.values![0].value).toBe('[upload] 실패 {"email":[redacted]}')
+  })
+})
