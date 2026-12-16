@@ -65,8 +65,8 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
       where: {
         spaceId: s.spaceId,
         orderNumber: { not: null },
-        // 주문일이 W 의 KST 날짜 범위 — 정확한 필터는 judge() 가 한다(여유 1일).
-        orderDate: { gte: new Date(window.from.getTime() - DAY) },
+        // 관측 로드 범위(30일)와 동일 + 여유 1일 — W 밖 등록도 B 짝 찾기에 쓴다. A/D 필터는 judge() 가 한다.
+        orderDate: { gte: new Date(now.getTime() - 31 * DAY) },
         batch: { source: 'MANUAL' },
         OR: [{ channelId }, { channelId: null }],
       },
