@@ -7,7 +7,8 @@ import type { Role } from '@/lib/auth/roles'
 export const listActiveDecks = cache(async (spaceId: string) =>
   (
     await prisma.deckInstance.findMany({
-      where: { spaceId, isActive: true },
+      // 전역 비활성 deck(구 hiring-posts/hiring-applicants 등)은 설치돼 있어도 노출 금지 — my-deck과 같은 기준.
+      where: { spaceId, isActive: true, deckApp: { isActive: true } },
       include: { deckApp: { select: { id: true, name: true } } },
       orderBy: { createdAt: 'asc' },
     })
