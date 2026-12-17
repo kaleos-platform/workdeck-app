@@ -2,11 +2,11 @@
  * Hermes 실행 칸(lane) 조회·uncertain 해제·분리 모드 전환(운영자 스크립트). 해제·전환은 AdminAuditLog 에 남는다.
  *   npx tsx scripts/agent-lane.ts list [--agent <agentId>]
  *   npx tsx scripts/agent-lane.ts clear --agent <agentId> --lane <all|trusted|untrusted> --actor <운영자> --reason "<사유>"
- *   npx tsx scripts/agent-lane.ts clear ... --force-busy   (uncertain 아닌 busy 칸 — 그 턴이 RUNNING 이 아닐 때만. 옛 연결기가 run-ended 를 안 보냈거나 claim 응답이 유실된 경우)
+ *   npx tsx scripts/agent-lane.ts clear ... --force-busy   (uncertain 아닌 busy 칸 — 턴이 RUNNING 이 아니고 칸 갱신 후 30분 이상일 때만)
  *   npx tsx scripts/agent-lane.ts token --id <workerTokenId> --trust <trusted|untrusted|none> --actor <운영자> --reason "<사유>"
  *   npx tsx scripts/agent-lane.ts mode --agent <agentId> --to <all|split> --actor <운영자> --reason "<사유>"
- * 필요 env: DATABASE_URL. clear 는 uncertain 칸만 푼다(runId 를 잃은 run 이 Hermes 에서 끝났음을 먼저 확인할 것).
- * mode 는 모든 칸이 비어 있고 uncertain 이 없을 때만 되며, 에이전트 행 잠금 아래에서 확인한다.
+ * 필요 env: DATABASE_URL. clear 는 기본 uncertain 칸만, --force-busy 는 위 조건의 busy 칸도 푼다. 모두 Hermes run 종료를 먼저 확인할 것.
+ * mode 는 모든 칸이 비어 있고 uncertain 이 없을 때만 되며, 에이전트별 advisory 잠금 아래에서 확인한다.
  */
 import { config } from 'dotenv'
 
@@ -32,6 +32,9 @@ async function main() {
         `${r.agentId} lane=${r.lane} busy=${r.busyTurnId ?? '-'} uncertain=${r.uncertainAt?.toISOString() ?? '-'}(turn ${r.uncertainTurnId ?? '-'}) updated=${r.updatedAt.toISOString()}`
       )
   } else if (cmd === 'clear') {
+    console.warn(
+      '경고: 칸 해제 전에 Hermes에서 해당 run이 종료되었는지 먼저 확인해야 합니다(uncertain·--force-busy 모두 해당).'
+    )
     const res = await clearLane(arg('agent'), arg('lane'), arg('actor'), arg('reason'), {
       forceBusy: rest.includes('--force-busy'),
     })

@@ -6,7 +6,7 @@ import { withTxRetry } from '@/lib/concurrency'
  * Hermes 실행 칸(lane). 인스턴스 하나에 run 하나 — 키는 (agentId, lane), 토큰이 아니라 칸에 묶는다.
  * 칸은 연결기가 "run 종료 확인"을 알릴 때만 비고(releaseLane), runId 를 잃으면 uncertain 으로 막혀
  * 관리자(scripts/agent-lane.ts)가 풀 때까지 어떤 연결기도 claim 하지 못한다(fail-closed).
- * 잠금 순서: 에이전트 행 → 칸 행 → 스레드 advisory → Job → 턴 → 자격. 에이전트·칸 잠금은 claim·칸 해제·모드 전환에서만 잡는다.
+ * 잠금 순서: 에이전트 advisory → 칸 행 → 스레드 advisory → Job → 턴 → 자격. 에이전트 잠금은 claim·관리자 해제·모드·등급 변경이 공유한다.
  */
 export type HermesLane = 'all' | 'trusted' | 'untrusted'
 export type HermesLaneMode = 'all' | 'split'
@@ -26,13 +26,10 @@ export function laneFor(mode: string, turnTrust: string | null): HermesLane | nu
   return turnTrust === null ? 'all' : null
 }
 
-/** 에이전트 행 잠금. FOR UPDATE 가 아니라 NO KEY UPDATE — 턴·Job 삽입의 FK 검사(KEY SHARE)와 충돌하지 않아 스레드 잠금과 교착하지 않는다. */
+/** 에이전트별 advisory 잠금과 존재 확인. 스레드 잠금 안의 runGate 행 UPDATE 와 교착하지 않도록 행은 잠그지 않는다. */
 async function lockAgent(tx: Prisma.TransactionClient, agentId: string) {
-  // SpaceAgent 모델의 실제 테이블은 "SpaceAgentIdentity"(@@map) — "SpaceAgent" 는 다른(옛 토글) 테이블이다.
-  const rows = await tx.$queryRaw<Array<{ id: string }>>`
-    SELECT id FROM "SpaceAgentIdentity" WHERE id = ${agentId} FOR NO KEY UPDATE`
-  // 잠글 행이 없으면 잠금이 조용히 사라진다 — 조용히 넘어가지 않는다.
-  if (rows.length !== 1) throw new LaneForbiddenError()
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`agent-hermes-lane:${agentId}`}))`
+  return tx.spaceAgent.findUnique({ where: { id: agentId }, select: { id: true } })
 }
 
 /** 현재 에이전트 모드·토큰 등급으로 칸을 정한다. 폐기·만료·다른 에이전트 토큰이거나 맞지 않으면 LaneForbiddenError. */
@@ -79,7 +76,7 @@ export async function enterLane(
   tx: Prisma.TransactionClient,
   c: { agentId: string; tokenId: string; lane: HermesLane }
 ): Promise<boolean> {
-  await lockAgent(tx, c.agentId)
+  if (!(await lockAgent(tx, c.agentId))) throw new LaneForbiddenError()
   if ((await resolveLane(tx, c.agentId, c.tokenId)) !== c.lane) throw new LaneForbiddenError()
   await tx.$executeRaw`
     INSERT INTO "AgentExecutorLane" ("agentId", "lane", "updatedAt")
@@ -150,9 +147,9 @@ export async function listLanes(agentId?: string) {
 }
 
 /**
- * 칸 해제(사유·행위자 필수, 감사 기록). 에이전트 → 칸 순으로 잠근다.
- * 기본은 uncertain 칸만. forceBusy 면 uncertain 이 아닌 busy 칸도 풀되, busyTurnId 의 턴이 RUNNING 이 아닐 때만
- * (옛 연결기가 run-ended 를 안 보냈거나 claim 응답이 유실된 경우). RUNNING 턴의 칸은 어떤 경우에도 풀지 않는다.
+ * 칸 해제(사유·행위자 필수, 감사 기록). 에이전트 advisory → 칸 순으로 잠근다.
+ * 기본은 uncertain 칸만. forceBusy 는 uncertain 아닌 busy 칸의 턴이 RUNNING 이 아니고 updatedAt 이후 30분 이상일 때만 허용한다.
+ * 두 해제 경로 모두 관리자가 Hermes run 종료를 먼저 확인해야 한다. uncertain 관리자 해제에는 턴 상태·경과 시간 조건을 적용하지 않는다.
  */
 export async function clearLane(
   agentId: string,
@@ -163,10 +160,15 @@ export async function clearLane(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!reason.trim() || !actor.trim()) return { ok: false, error: '사유와 행위자가 필요합니다' }
   return prisma.$transaction(async (tx) => {
-    await lockAgent(tx, agentId)
+    if (!(await lockAgent(tx, agentId))) return { ok: false as const, error: '에이전트 없음' }
     const [row] = await tx.$queryRaw<
-      Array<{ busyTurnId: string | null; uncertainAt: Date | null; uncertainTurnId: string | null }>
-    >`SELECT "busyTurnId", "uncertainAt", "uncertainTurnId" FROM "AgentExecutorLane"
+      Array<{
+        busyTurnId: string | null
+        uncertainAt: Date | null
+        uncertainTurnId: string | null
+        updatedAt: Date
+      }>
+    >`SELECT "busyTurnId", "uncertainAt", "uncertainTurnId", "updatedAt" FROM "AgentExecutorLane"
       WHERE "agentId" = ${agentId} AND "lane" = ${lane} FOR UPDATE`
     if (!row) return { ok: false as const, error: '칸 없음' }
     if (!row.uncertainAt) {
@@ -179,6 +181,8 @@ export async function clearLane(
       })
       if (turn?.status === 'RUNNING')
         return { ok: false as const, error: '턴이 아직 RUNNING 이라 풀 수 없습니다' }
+      if (Date.now() - row.updatedAt.getTime() < STUCK_LANE_MS)
+        return { ok: false as const, error: '칸 갱신 후 30분이 지나지 않아 풀 수 없습니다' }
     }
     await tx.agentExecutorLane.update({
       where: { agentId_lane: { agentId, lane } },
@@ -203,8 +207,8 @@ export async function clearLane(
 }
 
 /**
- * 에이전트 전용 토큰의 신뢰 등급(turnTrust) 설정(사유·행위자 필수, 감사 기록). 그 에이전트의 칸이 busy·uncertain 이면 거부한다.
- * 에이전트 → 칸 순으로 잠가 claim 과 직렬이다.
+ * 에이전트 전용 토큰의 신뢰 등급(turnTrust) 설정(사유·행위자 필수, 감사 기록). 사용 이력이 있거나 칸이 busy·uncertain 이면 거부한다.
+ * 에이전트 advisory → 칸 순으로 잠가 claim 과 직렬이다.
  */
 export async function setTokenTrust(
   tokenId: string,
@@ -220,7 +224,7 @@ export async function setTokenTrust(
   if (!head?.agentId) return { ok: false, error: '에이전트 전용 토큰이 아닙니다' }
   const agentId = head.agentId
   return prisma.$transaction(async (tx) => {
-    await lockAgent(tx, agentId)
+    if (!(await lockAgent(tx, agentId))) return { ok: false as const, error: '에이전트 없음' }
     const lanes = await tx.$queryRaw<
       Array<{ lane: string; busyTurnId: string | null; uncertainAt: Date | null }>
     >`
@@ -234,9 +238,14 @@ export async function setTokenTrust(
       }
     const token = await tx.workerToken.findUnique({
       where: { id: tokenId },
-      select: { turnTrust: true },
+      select: { turnTrust: true, lastUsedAt: true },
     })
     if (!token) return { ok: false as const, error: '토큰 없음' }
+    if (token.lastUsedAt)
+      return {
+        ok: false as const,
+        error: '이미 사용한 토큰은 등급을 바꿀 수 없습니다. 폐기 후 새로 발급하세요',
+      }
     await tx.workerToken.update({ where: { id: tokenId }, data: { turnTrust: trust } })
     await tx.adminAuditLog.create({
       data: {
@@ -252,7 +261,7 @@ export async function setTokenTrust(
 }
 
 /**
- * 분리 모드 전환 — 에이전트 행을 잠근 채 칸 행을 모두 잠가 확인한다(모두 idle·uncertain 없음).
+ * 분리 모드 전환 — 에이전트 advisory 잠금 아래 칸 행을 모두 잠가 확인한다(모두 idle·uncertain 없음).
  * claim 도 같은 에이전트 잠금 아래에서 모드를 다시 읽으므로 전환과 겹쳐도 불일치 claim 이 없다.
  * 쓸 수 없으면 이유를 돌려준다.
  */
@@ -265,7 +274,7 @@ export async function switchLaneMode(
   if (mode !== 'all' && mode !== 'split') return { ok: false, error: '모드는 all|split' }
   if (!reason.trim() || !actor.trim()) return { ok: false, error: '사유와 행위자가 필요합니다' }
   return prisma.$transaction(async (tx) => {
-    await lockAgent(tx, agentId)
+    if (!(await lockAgent(tx, agentId))) return { ok: false as const, error: '에이전트 없음' }
     const agent = await tx.spaceAgent.findUnique({
       where: { id: agentId },
       select: { hermesLaneMode: true, executor: true },

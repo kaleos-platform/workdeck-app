@@ -3,10 +3,13 @@ import { Client } from 'pg'
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { generateWorkerToken } from '@/lib/worker-auth'
+import { downloadSlackImage } from '@/lib/agent/turns/context'
 import { claimHermesTurn, createTurn, finishTurn, reapExpired } from '@/lib/agent/turns/queue'
 import {
   LaneForbiddenError,
+  STUCK_LANE_MS,
   clearLane,
+  enterLane,
   setTokenTrust,
   releaseLane,
   stuckLanes,
@@ -15,10 +18,17 @@ import {
 import { GET as claim } from '../claim/route'
 import { GET as turnStatus } from '../[turnId]/route'
 import { POST as runEnded } from '../[turnId]/run-ended/route'
+import { POST as postResult } from '../[turnId]/result/route'
+import { GET as getFile } from '../[turnId]/files/[fileId]/route'
 
 jest.mock('next/server', () => ({
   ...jest.requireActual('next/server'),
   after: jest.fn(),
+}))
+jest.mock('@/lib/agent/turns/workdeck-executor', () => ({ runAndFinishTurn: jest.fn() }))
+jest.mock('@/lib/agent/turns/context', () => ({
+  ...jest.requireActual('@/lib/agent/turns/context'),
+  downloadSlackImage: jest.fn(),
 }))
 jest.mock('@/lib/slack/client', () => ({ slackApi: jest.fn(), slackGet: jest.fn() }))
 jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb-test' }))
@@ -357,36 +367,50 @@ d('Hermes 실행 칸 (실 DB)', () => {
 
   it('S3: 사전 판정은 통과했지만 에이전트 잠금 대기 중 split 전환이 커밋되면 enterLane 재확인이 거부한다', async () => {
     const u = await mk(true)
-    // 풀 연결을 쓰지 않도록 별도 pg 연결이 에이전트 행 잠금을 쥔 채 대기한다.
+    // 풀 연결을 쓰지 않도록 별도 pg 연결이 같은 에이전트 advisory 잠금을 쥔다.
     const holder = new Client({ connectionString: process.env.DATABASE_URL })
-    await holder.connect()
-    await holder.query('BEGIN')
-    await holder.query('SELECT id FROM "SpaceAgentIdentity" WHERE id = $1 FOR NO KEY UPDATE', [
-      AGENT,
-    ])
-    const claimP = claimLib('plain').then(
-      (v) => ({ v }),
-      (e) => ({ e })
-    )
-    // claim 이 잠금 대기에 들어간 것을 확인한 뒤에 전환을 커밋한다.
-    let waited = false
-    for (let i = 0; i < 100 && !waited; i++) {
-      const [{ n }] = await prisma.$queryRaw<Array<{ n: bigint }>>`
-        SELECT count(*) AS n FROM pg_stat_activity
-        WHERE wait_event_type = 'Lock' AND query LIKE '%"SpaceAgentIdentity"%FOR NO KEY UPDATE%'`
-      waited = Number(n) > 0
-      if (!waited) await new Promise((r) => setTimeout(r, 20))
+    let claimP: Promise<{ v: unknown } | { e: unknown }> | undefined
+    try {
+      await holder.connect()
+      await holder.query('BEGIN')
+      await holder.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+        `agent-hermes-lane:${AGENT}`,
+      ])
+      const {
+        rows: [{ pid }],
+      } = await holder.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')
+      claimP = claimLib('plain').then(
+        (v) => ({ v }),
+        (e) => ({ e })
+      )
+      // 단순 쿼리 문자열이 아니라 이 holder 의 advisory 잠금을 실제 기다리는 연결을 확인한다.
+      let waited = false
+      for (let i = 0; i < 100 && !waited; i++) {
+        const [{ n }] = await prisma.$queryRaw<Array<{ n: bigint }>>`
+          SELECT count(*) AS n FROM pg_stat_activity
+          WHERE wait_event_type = 'Lock' AND wait_event = 'advisory'
+            AND ${pid}::int = ANY(pg_blocking_pids(pid))`
+        waited = Number(n) > 0
+        if (!waited) await new Promise((r) => setTimeout(r, 20))
+      }
+      expect(waited).toBe(true)
+      // claim 이 사전 판정(all)을 통과해 잠금에서 막혀 있는 동안 split 으로 바꿔 커밋한다.
+      await holder.query(
+        `UPDATE "SpaceAgentIdentity" SET "hermesLaneMode" = 'split' WHERE id = $1`,
+        [AGENT]
+      )
+      await holder.query('COMMIT')
+      const r = await claimP
+      expect('e' in r && r.e).toBeInstanceOf(LaneForbiddenError)
+      expect((await prisma.agentTurn.findUniqueOrThrow({ where: { id: u } })).status).toBe('QUEUED')
+    } finally {
+      // 실패 시에도 연결 종료로 트랜잭션·잠금을 해제한 뒤 진행 중 claim 을 회수한다.
+      try {
+        await holder.end()
+      } finally {
+        await claimP
+      }
     }
-    expect(waited).toBe(true)
-    // claim 이 사전 판정(all)을 통과해 잠금에서 막혀 있는 동안 split 으로 바꿔 커밋한다.
-    await holder.query(`UPDATE "SpaceAgentIdentity" SET "hermesLaneMode" = 'split' WHERE id = $1`, [
-      AGENT,
-    ])
-    await holder.query('COMMIT')
-    await holder.end()
-    const r = await claimP
-    expect('e' in r && r.e).toBeInstanceOf(LaneForbiddenError)
-    expect((await prisma.agentTurn.findUniqueOrThrow({ where: { id: u } })).status).toBe('QUEUED')
   })
 
   it('S2: untrusted 토큰은 trusted 칸을 풀거나 uncertain 표시할 수 없고 그 턴 상태도 못 본다', async () => {
@@ -411,14 +435,90 @@ d('Hermes 실행 칸 (실 DB)', () => {
     expect((await lane('trusted'))?.busyTurnId).toBeNull()
   })
 
-  it('B1: busy 칸 해제 — --force-busy + 턴이 RUNNING 이 아닐 때만(감사 기록)', async () => {
+  it('P1: split 양쪽 RUNNING 턴에 상대 등급 결과·첨부 요청 → 404, 턴 종료·다운로드 없음', async () => {
+    await setMode('split')
+    const trusted = await mk(false)
+    const untrusted = await mk(true)
+    expect((await claimLib('trusted'))?.id).toBe(trusted)
+    expect((await claimLib('untrusted'))?.id).toBe(untrusted)
+    const download = downloadSlackImage as jest.Mock
+    download.mockClear()
+    // 실제 첨부가 있어도 칸 경계에서 먼저 거부되어 Slack 자격·다운로드에 도달하지 않는다.
+    for (const [turnId, opposite] of [
+      [trusted, 'untrusted'],
+      [untrusted, 'trusted'],
+    ]) {
+      await prisma.agentTurn.update({
+        where: { id: turnId },
+        data: {
+          input: {
+            text: 'hi',
+            history: [],
+            historySource: 'none',
+            notes: [],
+            files: [
+              {
+                id: 'F1',
+                name: 'a.png',
+                mimetype: 'image/png',
+                size: 1,
+                url: 'https://files.slack.com/test',
+              },
+            ],
+          },
+        },
+      })
+      const result = await postResult(
+        req(`http://x/api/agent-turns/${turnId}/result`, keys[opposite], {
+          ok: true,
+          text: '위조 결과',
+        }),
+        { params: Promise.resolve({ turnId }) }
+      )
+      expect(result.status).toBe(404)
+      expect(
+        (
+          await getFile(req(`http://x/api/agent-turns/${turnId}/files/F1`, keys[opposite]), {
+            params: Promise.resolve({ turnId, fileId: 'F1' }),
+          })
+        ).status
+      ).toBe(404)
+      expect(await prisma.agentTurn.findUniqueOrThrow({ where: { id: turnId } })).toMatchObject({
+        status: 'RUNNING',
+        finishedAt: null,
+      })
+    }
+    expect(download).not.toHaveBeenCalled()
+    expect(await lane('trusted')).toMatchObject({ busyTurnId: trusted, uncertainAt: null })
+    expect(await lane('untrusted')).toMatchObject({ busyTurnId: untrusted, uncertainAt: null })
+  })
+
+  it('S1: busy 칸 해제 — --force-busy + 턴 종료 + 칸 갱신 후 30분 이상일 때만(감사 기록)', async () => {
     const a = await mk()
     await claimLib('plain')
-    // 턴이 RUNNING 이면 force 여도 거부
+    await prisma.agentExecutorLane.update({
+      where: { agentId_lane: { agentId: AGENT, lane: 'all' } },
+      data: { updatedAt: new Date(Date.now() - STUCK_LANE_MS) },
+    })
+    // 30분이 지나도 턴이 RUNNING 이면 force 여도 거부한다.
     expect(await clearLane(AGENT, 'all', 'tester', '확인', { forceBusy: true })).toMatchObject({
       ok: false,
     })
     await finishTurn(a, { ok: false, error: 'x' }, 'x') // 연결기가 run-ended 를 못 보낸 채 턴만 끝남
+    await prisma.agentExecutorLane.update({
+      where: { agentId_lane: { agentId: AGENT, lane: 'all' } },
+      data: { updatedAt: new Date() },
+    })
+    expect(await clearLane(AGENT, 'all', 'tester', '최근 종료', { forceBusy: true })).toEqual({
+      ok: false,
+      error: '칸 갱신 후 30분이 지나지 않아 풀 수 없습니다',
+    })
+    expect((await lane('all'))?.busyTurnId).toBe(a)
+    expect(await prisma.adminAuditLog.count({ where: { action: 'agent-lane.clear-busy' } })).toBe(0)
+    await prisma.agentExecutorLane.update({
+      where: { agentId_lane: { agentId: AGENT, lane: 'all' } },
+      data: { updatedAt: new Date(Date.now() - STUCK_LANE_MS) },
+    })
     // 플래그 없이는 거부
     expect(await clearLane(AGENT, 'all', 'tester', '확인')).toMatchObject({ ok: false })
     expect(await clearLane(AGENT, 'all', 'tester', ' ', { forceBusy: true })).toMatchObject({
@@ -430,6 +530,49 @@ d('Hermes 실행 칸 (실 DB)', () => {
     expect(await prisma.adminAuditLog.count({ where: { action: 'agent-lane.clear-busy' } })).toBe(1)
     await mk()
     expect(await claimLib('plain')).not.toBeNull()
+  })
+
+  it.each([
+    { from: null, to: 'trusted' },
+    { from: 'trusted', to: 'untrusted' },
+    { from: 'untrusted', to: null },
+  ] as const)('S3: lastUsedAt 있는 토큰은 $from → $to 등급 변경 거부', async ({ from, to }) => {
+    await mkToken('used', AGENT, from)
+    await prisma.workerToken.update({
+      where: { id: ids.used },
+      data: { lastUsedAt: new Date() },
+    })
+    expect(await setTokenTrust(ids.used, to, 'tester', '등급 변경')).toEqual({
+      ok: false,
+      error: '이미 사용한 토큰은 등급을 바꿀 수 없습니다. 폐기 후 새로 발급하세요',
+    })
+    expect(
+      (await prisma.workerToken.findUniqueOrThrow({ where: { id: ids.used } })).turnTrust
+    ).toBe(from)
+    expect(await prisma.adminAuditLog.count({ where: { action: 'agent-lane.token-trust' } })).toBe(
+      0
+    )
+    await prisma.workerToken.delete({ where: { id: ids.used } })
+  })
+
+  it('N1: 없는 에이전트 clear·mode 는 에이전트 없음, claim 은 LaneForbiddenError', async () => {
+    const missing = `${AGENT}-missing`
+    expect(await clearLane(missing, 'all', 'tester', '확인')).toEqual({
+      ok: false,
+      error: '에이전트 없음',
+    })
+    expect(await switchLaneMode(missing, 'split', 'tester', '확인')).toEqual({
+      ok: false,
+      error: '에이전트 없음',
+    })
+    await expect(claimHermesTurn(missing, 'w', ids.plain)).rejects.toBeInstanceOf(
+      LaneForbiddenError
+    )
+    await expect(
+      prisma.$transaction((tx) =>
+        enterLane(tx, { agentId: missing, tokenId: ids.plain, lane: 'all' })
+      )
+    ).rejects.toBeInstanceOf(LaneForbiddenError)
   })
 
   it('S4: 토큰 등급 변경 — 칸이 busy·uncertain 이면 거부, idle 이면 변경(감사 기록)', async () => {
