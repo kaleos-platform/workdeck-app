@@ -872,8 +872,8 @@ export function TransactionsView() {
     >
       {/* 긴 목록 스크롤 중에도 탭 전환이 가능하도록 상단 고정 */}
       <div className="sticky top-0 z-30 -mb-2 bg-background pb-2">
-        <TabsList>
-          <TabsTrigger value="staging">
+        <TabsList className="max-sm:min-h-[50px]">
+          <TabsTrigger className="max-sm:min-h-11" value="staging">
             확인·처리
             {stagingCounts.total > 0 && (
               <Badge variant="secondary" className="ml-1.5 text-xs">
@@ -881,7 +881,9 @@ export function TransactionsView() {
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="transactions">전체 거래</TabsTrigger>
+          <TabsTrigger className="max-sm:min-h-11" value="transactions">
+            전체 거래
+          </TabsTrigger>
         </TabsList>
       </div>
 
@@ -1149,8 +1151,8 @@ function StagingPanel({
 
   return (
     <div className="space-y-3">
-      {/* 하위 탭 — 상단 메인 탭(높이 44px) 바로 아래 고정 */}
-      <div className="sticky top-11 z-20 flex items-center gap-1.5 border-b bg-background pb-2 max-sm:flex-wrap">
+      {/* 하위 탭 — 상단 탭과 여백(모바일 50+8px, 그 외 36+8px) 바로 아래 고정 */}
+      <div className="sticky top-11 z-20 flex items-center gap-1.5 border-b bg-background pb-2 max-sm:top-[58px] max-sm:flex-wrap">
         {[
           { value: 'all', label: '전체', count: counts.total },
           { value: 'unclassified', label: '미분류', count: counts.unclassified },
@@ -1164,7 +1166,7 @@ function StagingPanel({
             key={t.value}
             type="button"
             onClick={() => onTabChange(t.value)}
-            className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors max-sm:whitespace-nowrap ${
+            className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center max-sm:whitespace-nowrap ${
               tab === t.value
                 ? 'bg-primary text-primary-foreground'
                 : 'text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -1190,12 +1192,12 @@ function StagingPanel({
               if (e.key === 'Enter') onSearch()
             }}
             placeholder="적요 · 상대 · 메모 검색"
-            className="ml-auto h-7 max-w-44 text-xs max-sm:max-w-none max-sm:flex-1"
+            className="ml-auto h-7 max-w-44 text-xs max-sm:min-h-11 max-sm:max-w-none max-sm:flex-1"
           />
           <Button
             size="sm"
             variant="outline"
-            className="h-7 text-xs"
+            className="h-7 text-xs max-sm:min-h-11"
             onClick={() => setImportDialogOpen(true)}
           >
             업로드 파일 관리
@@ -1302,6 +1304,7 @@ function StagingPanel({
           )}
         </p>
         <Button
+          className="max-sm:min-h-11"
           onClick={onCommitRequest}
           disabled={classifiedCount === 0 && !onlyDupSame}
           size="sm"

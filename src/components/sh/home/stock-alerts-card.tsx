@@ -156,7 +156,7 @@ export function StockAlertsCard() {
       <CardFooter className="pt-2">
         <Link
           href={SELLER_HUB_REORDER_PATH}
-          className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground max-sm:min-h-11"
           aria-label="재고 관리 발주 예측 페이지로 이동"
         >
           재고 관리 → 발주 예측
