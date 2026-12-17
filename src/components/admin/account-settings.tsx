@@ -8,8 +8,9 @@ import { toast } from 'sonner'
 import { ShieldAlert, ShieldCheck } from 'lucide-react'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/client'
+import { fetchWithMfa, redirectIfMfaRequired } from '@/lib/auth/mfa-client'
 import { AUTH_TIMEOUT_MESSAGE, withAuthTimeout } from '@/lib/auth/auth-timeout'
-import { resetPasswordSchema, type ResetPasswordInput } from '@/lib/validations/auth'
+import { resetPasswordSchema } from '@/lib/validations/auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
@@ -33,7 +34,7 @@ import {
 } from '@/components/ui/form'
 import type { Factor } from '@supabase/supabase-js'
 
-type AuditAction = 'account.password.change' | 'account.mfa.enroll' | 'account.mfa.unenroll'
+type AuditAction = 'account.mfa.enroll' | 'account.mfa.unenroll'
 
 // 감사 로그는 최선 노력 — 실패해도 사용자 흐름(비번/MFA 변경 자체)을 막지 않는다.
 function logAuditAction(action: AuditAction) {
@@ -58,30 +59,50 @@ export function AccountSettings({ email }: { email: string }) {
   )
 }
 
+const passwordFormSchema = resetPasswordSchema.and(
+  z.object({ currentPassword: z.string().min(1, '현재 비밀번호를 입력하세요') })
+)
+type PasswordFormInput = z.infer<typeof passwordFormSchema>
+
 function PasswordSection() {
   const [isLoading, setIsLoading] = useState(false)
   const supabase = createClient()
 
-  const form = useForm<ResetPasswordInput>({
-    resolver: zodResolver(resetPasswordSchema),
-    defaultValues: { password: '', confirmPassword: '' },
+  const form = useForm<PasswordFormInput>({
+    resolver: zodResolver(passwordFormSchema),
+    defaultValues: { currentPassword: '', password: '', confirmPassword: '' },
   })
 
-  async function onSubmit(data: ResetPasswordInput) {
+  async function onSubmit(data: PasswordFormInput) {
     setIsLoading(true)
-    const result = await withAuthTimeout(supabase.auth.updateUser({ password: data.password }))
-    setIsLoading(false)
-    if (!result) return void toast.error(AUTH_TIMEOUT_MESSAGE)
-    const { error } = result
-
-    if (error) {
-      toast.error('비밀번호 변경에 실패했습니다.')
+    try {
+      // 운영자는 코드 인증(aal2)이 필요하다 — fetchWithMfa 가 제자리 인증 후 재전송한다. 감사 로그는 서버가 남긴다.
+      const res = await fetchWithMfa('/api/admin/account/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword: data.currentPassword, newPassword: data.password }),
+      })
+      if (!res.ok) {
+        if (await redirectIfMfaRequired(res)) return
+        const body = (await res.json().catch(() => null)) as {
+          message?: string
+          code?: string
+        } | null
+        if (!body?.code?.startsWith('MFA_'))
+          toast.error(body?.message ?? '비밀번호 변경에 실패했습니다.')
+        return
+      }
+    } catch {
+      toast.error('비밀번호 변경에 실패했습니다. 잠시 후 다시 시도해 주세요')
       return
+    } finally {
+      setIsLoading(false)
     }
-
-    toast.success('비밀번호가 변경되었습니다.')
-    form.reset()
-    logAuditAction('account.password.change')
+    // 서버 변경은 이 계정의 모든 세션을 끊는다 — 새 비밀번호로 다시 로그인.
+    toast.success('비밀번호를 변경했습니다. 새 비밀번호로 다시 로그인해 주세요')
+    await supabase.auth.signOut({ scope: 'local' })
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 세션 정리를 위해 전체 새로고침
+    window.location.href = '/login'
   }
 
   return (
@@ -93,6 +114,24 @@ function PasswordSection() {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="currentPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>현재 비밀번호</FormLabel>
+                  <FormControl>
+                    <PasswordInput
+                      placeholder="••••••••"
+                      disabled={isLoading}
+                      autoComplete="current-password"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="password"

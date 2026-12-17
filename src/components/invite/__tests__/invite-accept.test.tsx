@@ -82,3 +82,55 @@ describe('anonymous 이메일 인증 폼', () => {
     expect(await screen.findByText(/잠시 후 다시 시도하세요/)).toBeTruthy()
   })
 })
+
+describe('needs_password 비밀번호 설정', () => {
+  const getUser = jest.fn()
+  const signInWithPassword = jest.fn()
+  const fetchMock = jest.fn()
+  beforeEach(() => {
+    global.fetch = fetchMock
+    getUser.mockResolvedValue({ data: { user: { email: 'a@b.com' } } })
+    signInWithPassword.mockResolvedValue({ error: null })
+    ;(createClient as jest.Mock).mockReturnValue({
+      auth: { signInWithOAuth, getUser, signInWithPassword },
+    })
+  })
+  const submit = () => {
+    render(<InviteAccept token="tok" view="needs_password" invitePath="/invite/tok" />)
+    const input = document.querySelector('input[type="password"]') as HTMLInputElement
+    fireEvent.change(input, { target: { value: 'Password1!' } })
+    fireEvent.click(screen.getByRole('button', { name: '비밀번호 정하고 참여하기' }))
+  }
+
+  it('서버 라우트로 설정하고 새 비밀번호로 다시 로그인한 뒤 수락한다', async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({}) })
+    submit()
+    await waitFor(() => expect(signInWithPassword).toHaveBeenCalled())
+    expect(signInWithPassword).toHaveBeenCalledWith({ email: 'a@b.com', password: 'Password1!' })
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/account/password')
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ newPassword: 'Password1!' })
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some((c) => String(c[0]).endsWith('/accept'))).toBe(true)
+    )
+  })
+
+  it('서버 설정이 실패하면 메시지를 보이고 로그인·수락하지 않는다', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: async () => ({ message: '더 안전한 비밀번호를 입력하세요' }),
+    })
+    submit()
+    expect(await screen.findByText('더 안전한 비밀번호를 입력하세요')).toBeTruthy()
+    expect(signInWithPassword).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('다시 로그인에 실패하면 안내하고 수락하지 않는다', async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({}) })
+    signInWithPassword.mockResolvedValue({ error: { message: 'x' } })
+    submit()
+    expect(await screen.findByText(/새 비밀번호로 다시 로그인해 주세요/)).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})

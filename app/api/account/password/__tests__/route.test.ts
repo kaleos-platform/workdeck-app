@@ -20,7 +20,9 @@ jest.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: { mfa: { getAuthenticatorAssuranceLevel: mockAal } } }),
 }))
 jest.mock('@/lib/hiring/applications', () => ({ checkRateLimit: () => mockRateOk }))
-jest.mock('@/lib/prisma', () => ({ prisma: { $queryRaw: (...a: unknown[]) => mockQueryRaw(...a) } }))
+jest.mock('@/lib/prisma', () => ({
+  prisma: { $queryRaw: (...a: unknown[]) => mockQueryRaw(...a) },
+}))
 jest.mock('@/lib/supabase/admin', () => ({
   getSupabaseAdminClient: () => ({ auth: { admin: { updateUserById: mockUpdateUserById } } }),
 }))
@@ -122,8 +124,27 @@ test('비밀번호 없는 계정에 인증 앱이 있으면 코드 인증 요구
 })
 
 test('확인용 로그인이 다른 계정이면 변경하지 않는다', async () => {
-  mockSignIn.mockResolvedValue({ data: { session: { access_token: 't' }, user: { id: 'other' } }, error: null })
+  mockSignIn.mockResolvedValue({
+    data: { session: { access_token: 't' }, user: { id: 'other' } },
+    error: null,
+  })
   expect((await post({ currentPassword: 'old', newPassword: 'newpass123' })).status).toBe(503)
   expect(mockSignOut).toHaveBeenCalledWith({ scope: 'local' })
   expect(mockUpdateUserById).not.toHaveBeenCalled()
+})
+
+test('초대 임의 비밀번호(pending)는 현재 비밀번호 없이 설정하고 표시를 지운다', async () => {
+  mockQueryRaw.mockResolvedValue([{ has: true, pending: true }])
+  expect((await post({ newPassword: 'newpass123' })).status).toBe(200)
+  expect(mockSignIn).not.toHaveBeenCalled()
+  expect(mockUpdateUserById).toHaveBeenCalledWith('00000000-0000-0000-0000-000000000001', {
+    password: 'newpass123',
+    user_metadata: { password_set: true },
+    app_metadata: { password_pending: false },
+  })
+})
+
+test('pending 이면 GET 은 hasPassword false', async () => {
+  mockQueryRaw.mockResolvedValue([{ has: true, pending: true }])
+  expect(await (await GET()).json()).toEqual({ hasPassword: false })
 })

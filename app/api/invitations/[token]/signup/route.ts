@@ -84,6 +84,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     // 비밀번호는 인증 후 초대 화면(needs_password)에서 새로 정한다.
     const { error: resetError } = await admin.updateUserById(link.user.id, {
       password: randomBytes(32).toString('base64url'),
+      // 임의 값이라 본인이 모른다 — /api/account/password 가 현재 비밀번호 확인을 건너뛰게 표시(관리자만 쓸 수 있는 값).
+      app_metadata: { password_pending: true },
     })
     if (resetError) {
       console.error('[invite-signup] 기존 미인증 비밀번호 무효화 실패', { code: resetError.code })

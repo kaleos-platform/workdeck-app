@@ -159,7 +159,10 @@ it('이전부터 있던 미인증 계정이면 비밀번호를 무작위로 무�
   generateLink.mockResolvedValue(ok('invite', new Date(Date.now() - 86_400_000).toISOString()))
   const res = await call()
   expect(res.status).toBe(200)
-  expect(updateUserById).toHaveBeenCalledWith('au-1', { password: expect.any(String) })
+  expect(updateUserById).toHaveBeenCalledWith('au-1', {
+    password: expect.any(String),
+    app_metadata: { password_pending: true },
+  })
 })
 
 it('방금 만든 계정이면 비밀번호를 건드리지 않음', async () => {
