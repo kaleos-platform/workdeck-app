@@ -364,11 +364,11 @@ export function GroupsTable({ channelId, productId }: Props) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="관리명·검색명·노출명·관리코드"
-              className="w-64 pl-9 max-sm:w-full"
+              className="w-64 pl-9 max-sm:min-h-11 max-sm:w-full"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-36">
+            <SelectTrigger className="w-36 max-sm:min-h-11">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -379,7 +379,7 @@ export function GroupsTable({ channelId, productId }: Props) {
             </SelectContent>
           </Select>
         </div>
-        <Button asChild disabled={!channelId} size="sm">
+        <Button asChild disabled={!channelId} size="sm" className="max-sm:min-h-11">
           <Link href={newLinkHref}>
             <Plus className="mr-1 h-4 w-4" />새 상품
           </Link>

@@ -1,3 +1,4 @@
+import { expectTouchTargets } from './fixtures/mobile/screen'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 import { dashboard } from './fixtures/mobile/data'
@@ -171,6 +172,8 @@ for (const [width, height] of screens) {
   test('캠페인 지표와 증감이 링크 안에서 한 줄씩 보인다 ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openDashboard(page)
+    await expectTouchTargets(page.getByRole('button', { name: /^(7일|14일|30일)$/ }), 3)
+    await expectTouchTargets(page.locator('main input[type=date]'), 2)
     const card = page.locator('[data-slot="card"]').filter({ hasText: '캠페인별 성과' })
     const row = card.getByRole('link', { name: /광고 캠페인/ })
     await expect(row).toHaveAttribute(
@@ -222,6 +225,7 @@ for (const [width, height] of screens) {
 test('광고 리포트가 없으면 업로드 안내만 표시한다', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await openDashboard(page, true)
+  await expectTouchTargets(page.getByRole('link', { name: /첫 리포트 업로드하기/ }), 1)
   await expect(page.getByText('아직 리포트가 없습니다')).toBeVisible()
   await expect(page.getByText('캠페인별 성과', { exact: true })).toHaveCount(0)
 })

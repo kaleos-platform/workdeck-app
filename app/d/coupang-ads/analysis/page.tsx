@@ -197,7 +197,11 @@ export default function AnalysisPage() {
             )}
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs max-sm:ml-auto">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 gap-1 text-xs max-sm:ml-auto max-sm:min-h-11"
+                >
                   <Settings2 className="h-3 w-3" />
                   설정
                 </Button>
@@ -224,7 +228,11 @@ export default function AnalysisPage() {
             </span>
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs max-sm:ml-auto">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 gap-1 text-xs max-sm:ml-auto max-sm:min-h-11"
+                >
                   <Settings2 className="h-3 w-3" />
                   관리
                 </Button>
@@ -251,7 +259,7 @@ export default function AnalysisPage() {
                 variant={activePreset === days ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => handlePresetClick(days)}
-                className="text-xs"
+                className="text-xs max-sm:min-h-11 max-sm:min-w-11"
               >
                 {days}일
               </Button>
@@ -266,7 +274,7 @@ export default function AnalysisPage() {
                 setActivePreset(0 as DatePreset)
                 setDateRange((prev) => ({ ...prev, from: e.target.value }))
               }}
-              className="rounded-md border bg-background px-2 py-1 text-xs max-sm:min-w-0 max-sm:flex-1"
+              className="rounded-md border bg-background px-2 py-1 text-xs max-sm:min-h-11 max-sm:min-w-0 max-sm:flex-1"
             />
             <span>~</span>
             <input
@@ -276,7 +284,7 @@ export default function AnalysisPage() {
                 setActivePreset(0 as DatePreset)
                 setDateRange((prev) => ({ ...prev, to: e.target.value }))
               }}
-              className="rounded-md border bg-background px-2 py-1 text-xs max-sm:min-w-0 max-sm:flex-1"
+              className="rounded-md border bg-background px-2 py-1 text-xs max-sm:min-h-11 max-sm:min-w-0 max-sm:flex-1"
             />
           </div>
         </div>

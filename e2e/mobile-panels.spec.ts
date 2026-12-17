@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { expectScreenFits, openScreen, screens } from './fixtures/mobile/screen'
+import { expectScreenFits, expectTouchTargets, openScreen, screens } from './fixtures/mobile/screen'
 
 for (const [width, height] of screens) {
   test('채널 분류 아래에서 검색과 목록을 볼 수 있다 ' + width, async ({ page }) => {
@@ -13,6 +13,10 @@ for (const [width, height] of screens) {
     await expect(page.getByText('테스트 채널')).toBeVisible()
     await expectScreenFits(page)
     const input = page.getByPlaceholder('채널명 검색')
+    await expectTouchTargets(input, 1)
+    await expectTouchTargets(page.getByRole('combobox'), 1)
+    await expectTouchTargets(page.getByRole('button', { name: /새 채널|유형 관리/ }), 2)
+    await expectTouchTargets(page.locator('aside nav button'), 4)
     await input.fill('없는 채널')
     await expect(page.getByText('조건에 맞는 채널이 없습니다')).toBeVisible()
     await expectScreenFits(page)

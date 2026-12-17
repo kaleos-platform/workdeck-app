@@ -201,7 +201,7 @@ export function DashboardClient({
               </p>
             </div>
             <Link href={COUPANG_ADS_UPLOAD_PATH}>
-              <Button className="gap-2">
+              <Button className="gap-2 max-sm:min-h-11">
                 <UploadCloud className="h-4 w-4" />첫 리포트 업로드하기
               </Button>
             </Link>
@@ -217,7 +217,7 @@ export function DashboardClient({
               key={p.days}
               variant={activePreset === p.days ? 'default' : 'outline'}
               size="sm"
-              className="h-7 px-2.5 text-xs"
+              className="h-7 px-2.5 text-xs max-sm:min-h-11 max-sm:min-w-11"
               onClick={() => handlePreset(p.days)}
             >
               {p.label}
@@ -230,7 +230,7 @@ export function DashboardClient({
             value={from}
             max={today}
             onChange={(e) => handleFromChange(e.target.value)}
-            className="h-7 w-32 text-xs"
+            className="h-7 w-32 text-xs max-sm:min-h-11"
           />
           <span className="text-xs text-muted-foreground">~</span>
           <Input
@@ -239,7 +239,7 @@ export function DashboardClient({
             min={from}
             max={today}
             onChange={(e) => handleToChange(e.target.value)}
-            className="h-7 w-32 text-xs"
+            className="h-7 w-32 text-xs max-sm:min-h-11"
           />
         </div>
       </div>
