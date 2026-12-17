@@ -16,7 +16,7 @@ export default function FinanceUploadPage() {
         {/* 파일을 올리기 전에도 기억된 컬럼 매핑 규칙을 확인·정리할 수 있게 진입점 제공 */}
         <Link
           href={FINANCE_MAPPING_RULES_PATH}
-          className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
         >
           매핑 규칙 관리
         </Link>

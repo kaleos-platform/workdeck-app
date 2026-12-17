@@ -125,7 +125,7 @@ export function CoverageMatrix({
     const label = [acct.institution, acct.name].filter(Boolean).join(' ')
     return (
       <tr key={acct.id} className="border-b last:border-b-0">
-        <td className="sticky left-0 z-10 bg-background px-3 py-2 whitespace-nowrap">
+        <td className="sticky left-0 z-10 bg-background px-3 py-2 whitespace-nowrap max-sm:min-w-[148px] max-sm:px-2">
           <span className="flex flex-col gap-0.5">
             <span className="flex items-center gap-1.5">
               {acct.kind === 'CARD' ? (
@@ -133,10 +133,12 @@ export function CoverageMatrix({
               ) : (
                 <Landmark className="size-3.5 shrink-0 text-muted-foreground" />
               )}
-              <span className="max-w-40 truncate text-xs font-medium">{label}</span>
+              <span className="max-w-40 truncate text-xs font-medium max-sm:max-w-28 max-sm:wrap-anywhere max-sm:break-keep max-sm:whitespace-normal">
+                {label}
+              </span>
             </span>
             {acct.accountNumber && (
-              <span className="max-w-40 truncate pl-5 font-mono text-[10px] text-muted-foreground">
+              <span className="max-w-40 truncate pl-5 font-mono text-[10px] text-muted-foreground max-sm:max-w-32 max-sm:wrap-anywhere max-sm:whitespace-normal">
                 {acct.accountNumber}
               </span>
             )}
@@ -157,7 +159,7 @@ export function CoverageMatrix({
             <span
               title={`${m} · ${cellLabel}`}
               className={cn(
-                'mx-auto flex h-7 min-w-9 items-center justify-center rounded px-1 text-xs font-medium',
+                'mx-auto flex h-7 min-w-9 items-center justify-center rounded px-1 text-xs font-medium max-sm:min-h-11 max-sm:min-w-11',
                 state === 'confirmed' &&
                   'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400',
                 state === 'staged' &&
@@ -176,13 +178,28 @@ export function CoverageMatrix({
               {onCellClick ? (
                 <button
                   type="button"
-                  className="w-full cursor-pointer"
-                  onClick={() => onCellClick({ accountId: acct.id, accountLabel: label, month: m, confirmed, staged })}
+                  aria-label={`${label} ${m} ${cellLabel}`}
+                  className="w-full cursor-pointer max-sm:min-h-11 max-sm:min-w-11"
+                  onClick={() =>
+                    onCellClick({
+                      accountId: acct.id,
+                      accountLabel: label,
+                      month: m,
+                      confirmed,
+                      staged,
+                    })
+                  }
                 >
                   {inner}
                 </button>
               ) : (
-                <Link href={`${FINANCE_IMPORTS_PATH}?accountId=${acct.id}`}>{inner}</Link>
+                <Link
+                  className="max-sm:block max-sm:min-h-11 max-sm:min-w-11"
+                  aria-label={`${label} ${m} ${cellLabel}`}
+                  href={`${FINANCE_IMPORTS_PATH}?accountId=${acct.id}`}
+                >
+                  {inner}
+                </Link>
               )}
             </td>
           )
@@ -197,7 +214,7 @@ export function CoverageMatrix({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/40">
-              <th className="sticky left-0 z-10 bg-muted/40 px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground backdrop-blur">
+              <th className="sticky left-0 z-10 bg-muted/40 px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground backdrop-blur max-sm:bg-background max-sm:px-2">
                 계좌/카드
               </th>
               {data.months.map((m) => (

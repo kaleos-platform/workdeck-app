@@ -46,9 +46,11 @@ export function IntegrationCatalog() {
             <item.icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <span className="truncate">{item.source}</span>
+                <span className="truncate max-sm:wrap-anywhere max-sm:break-keep max-sm:whitespace-normal">
+                  {item.source}
+                </span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                <span className="truncate">{item.target}</span>
+                <span className="truncate max-sm:shrink-0">{item.target}</span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">{item.description}</p>
             </div>

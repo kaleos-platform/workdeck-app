@@ -358,7 +358,7 @@ export function MultiUploadPanel() {
             <Button
               variant="outline"
               size="sm"
-              className="mt-3"
+              className="mt-3 max-sm:min-h-11"
               onClick={() => fileRef.current?.click()}
               disabled={batchRunning}
             >
@@ -446,7 +446,7 @@ export function MultiUploadPanel() {
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <CardTitle>월별 등록 현황</CardTitle>
-            <Button asChild variant="ghost" size="sm" className="h-7 text-xs">
+            <Button asChild variant="ghost" size="sm" className="h-7 text-xs max-sm:min-h-11">
               <Link href={FINANCE_IMPORTS_PATH}>
                 전체 이력 보기
                 <ArrowRight className="ml-1 size-3.5" />
