@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import * as mod from '../space-switcher'
@@ -128,7 +128,9 @@ describe('SpaceContext (내 워크덱 홈 맥락 줄)', () => {
     expect(await screen.findByRole('menu')).toHaveClass('bg-popover')
     const other = screen.getByRole('menuitemradio', { name: /Space B/ })
     expect(other).toHaveClass('focus:bg-accent', 'focus:text-accent-foreground')
-    expect(screen.getByText(/구성원 ·/)).toHaveClass('text-muted-foreground')
+    // 항목은 이름과 역할 이름만 같은 줄에(역할 설명 없음)
+    expect(within(other).getByText('구성원')).toHaveClass('text-muted-foreground')
+    expect(within(other).queryByText(/·/)).toBeNull()
     await userEvent.click(other)
     await waitFor(() => expect(assign).toHaveBeenCalledWith('/my-deck'))
   })
