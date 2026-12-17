@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { AccountSettings } from '../account-settings'
-import { AccountSettingsForm } from '@/components/settings/account-settings-form'
 
 const auth = {
   updateUser: jest.fn(),
@@ -42,33 +41,31 @@ test('어드민 — MFA 상태 조회가 무응답이면 「불러오는 중」�
   expect(screen.queryByText('불러오는 중...')).not.toBeInTheDocument()
 })
 
-test('어드민 — 비밀번호 변경이 무응답이면 로딩을 풀고 지연 안내', async () => {
+test('어드민 — 비밀번호 변경은 현재 비밀번호와 함께 서버 라우트로 보내고 성공하면 로그아웃', async () => {
   auth.mfa.listFactors.mockResolvedValue({ data: { all: [] }, error: null })
-  auth.updateUser.mockReturnValue(hang())
+  const signOut = jest.fn().mockResolvedValue({ error: null })
+  ;(auth as Record<string, unknown>).signOut = signOut
+  global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200 }) as unknown as typeof fetch
   const { container } = render(<AccountSettings email="op@workdeck.work" />)
   await wait(0)
-  for (const input of container.querySelectorAll('form input[type="password"]')) {
-    fireEvent.change(input, { target: { value: 'Password1!' } })
-  }
+  const [current, next, confirm] = Array.from(
+    container.querySelectorAll('form input[type="password"]')
+  )
+  fireEvent.change(current, { target: { value: 'OldPass1!' } })
+  fireEvent.change(next, { target: { value: 'Password1!' } })
+  fireEvent.change(confirm, { target: { value: 'Password1!' } })
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: '비밀번호 변경' }))
   })
-  await wait(20_000)
-  expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/응답이 지연/))
-  expect(screen.getByRole('button', { name: '비밀번호 변경' })).toBeEnabled()
-})
-
-test('계정 설정 — 비밀번호 변경이 무응답이면 로딩을 풀고 지연 안내', async () => {
-  auth.updateUser.mockReturnValue(hang())
-  render(<AccountSettingsForm />)
-  fireEvent.change(screen.getByLabelText('새 비밀번호'), { target: { value: 'Password1!' } })
-  fireEvent.change(screen.getByLabelText('새 비밀번호 확인'), { target: { value: 'Password1!' } })
-  await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: '비밀번호 변경' }))
+  await wait(0)
+  const call = (global.fetch as jest.Mock).mock.calls.find(
+    (c) => c[0] === '/api/admin/account/password'
+  )
+  expect(JSON.parse(call[1].body)).toEqual({
+    currentPassword: 'OldPass1!',
+    newPassword: 'Password1!',
   })
-  await wait(20_000)
-  expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/응답이 지연/))
-  expect(screen.getByRole('button', { name: '비밀번호 변경' })).toBeEnabled()
+  expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
 })
 
 test('어드민 — MFA 코드 칸에서 Enter 는 6자리일 때만 확인한다', async () => {

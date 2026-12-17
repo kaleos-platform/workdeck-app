@@ -89,6 +89,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       console.error('[invite-signup] 기존 미인증 비밀번호 무효화 실패', { code: resetError.code })
       return sendFailed()
     }
+    // 임의 값이라 본인이 모른다 — /api/account/password 가 현재 비밀번호 확인을 건너뛰게 표시한다.
+    // 표시는 이 비밀번호의 지문이라, 재설정 등으로 비밀번호가 바뀌면 저절로 무효가 된다(관리자만 쓰는 app_metadata).
+    const [fp] = await prisma.$queryRaw<{ fp: string | null }[]>`
+      SELECT encode(sha256(convert_to(encrypted_password, 'UTF8')), 'hex') AS fp
+      FROM auth.users WHERE id = ${link.user.id}::uuid`
+    const { error: markError } = await admin.updateUserById(link.user.id, {
+      app_metadata: { password_pending: fp?.fp ?? null },
+    })
+    // 표시가 없어도 「비밀번호 찾기」로 설정할 수 있어 가입은 계속한다.
+    if (markError) console.error('[invite-signup] 비밀번호 설정 대기 표시 실패', { code: markError.code })
   }
   const hashedToken = link?.properties?.hashed_token
   if (error || !hashedToken) {

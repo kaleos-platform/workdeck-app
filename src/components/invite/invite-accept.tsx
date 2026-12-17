@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
 import { createClient } from '@/lib/supabase/client'
-import { AUTH_TIMEOUT_MESSAGE, withAuthTimeout } from '@/lib/auth/auth-timeout'
+import { withAuthTimeout } from '@/lib/auth/auth-timeout'
 import { signupSchema } from '@/lib/validations/auth'
+import { fetchWithMfa } from '@/lib/auth/mfa-client'
 
 type View = 'anonymous' | 'wrong_account' | 'needs_password' | 'ready'
 
@@ -94,20 +95,33 @@ export function InviteAccept({
     if (!parsed.success) return setError(parsed.error.issues[0].message)
     setPending(true)
     setError(null)
-    const result = await withAuthTimeout(
-      supabase.auth.updateUser({ password, data: { password_set: true } })
-    )
-    if (!result) {
-      setPending(false)
-      return setError(AUTH_TIMEOUT_MESSAGE)
+    // 서버 변경이 세션을 끊으므로 이메일은 미리 받아 둔다.
+    const { data: userData } = await supabase.auth.getUser()
+    const email = userData.user?.email
+    // 이미 비밀번호가 있는 계정(메타데이터만 빠진 경우)은 설정 단계를 건너뛰고 수락한다.
+    const state = await fetch('/api/account/password')
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+    if (state?.hasPassword === true) {
+      setPasswordDone(true)
+      return accept()
     }
-    const e = result.error
-    if (e?.code === 'same_password') {
-      // 이미 같은 비밀번호가 설정돼 있다 — 설정된 것으로 보고 표시만 남긴다.
-      await withAuthTimeout(supabase.auth.updateUser({ data: { password_set: true } }))
-    } else if (e) {
+    const res = await fetchWithMfa('/api/account/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ newPassword: password }),
+    }).catch(() => null)
+    if (!res?.ok) {
+      const body = await res?.json().catch(() => null)
       setPending(false)
-      return setError('비밀번호를 설정하지 못했습니다. 다시 시도하세요')
+      return setError(body?.message ?? '비밀번호를 설정하지 못했습니다. 다시 시도하세요')
+    }
+    const signedIn = email
+      ? await withAuthTimeout(supabase.auth.signInWithPassword({ email, password }))
+      : null
+    if (!signedIn || signedIn.error) {
+      setPending(false)
+      return setError('비밀번호는 설정됐습니다. 새 비밀번호로 다시 로그인해 주세요')
     }
     setPasswordDone(true)
     await accept()
