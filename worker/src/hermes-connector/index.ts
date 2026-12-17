@@ -2,6 +2,7 @@ import {
   isTerminal,
   createHermesClient,
   HermesRejectedError,
+  HermesRunNotFoundError,
   HermesUnreachableError,
 } from './hermes-client.js'
 import type { HermesClient, RunState as HermesRunState } from './hermes-client.js'
@@ -17,6 +18,7 @@ const SUBMIT_ATTEMPTS = 3
 const RUN_ENDED_ATTEMPTS = 3
 const TURN_CHECK_FAILS = 3 // 턴 상태 연속 실패 허용 횟수 — 넘으면 확인 불가로 멈춘다
 const BLOCKED_LOG_MS = 30 * 60_000
+const STOP_WAIT_LOG_MS = 5 * 60_000
 const DEFAULT_RUN_MS = 20 * 60_000 // RUNNING_TTL_MS.hermes 와 같은 값. deadlineAt 이 깨졌을 때 대체.
 
 export interface Config {
@@ -126,8 +128,11 @@ async function finishRun(d: Deps, rec: ActiveRun, uncertain: boolean): Promise<b
       }
       return true
     } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      // 4xx(토큰 폐기·모드 불일치 등)는 재시도로 풀리지 않는다 — 사람이 봐야 한다.
+      const human = e instanceof WorkdeckHttpError && e.status >= 400 && e.status < 500
       d.log(
-        `run-ended 실패(${i}/${RUN_ENDED_ATTEMPTS}): turn=${rec.turnId} ${e instanceof Error ? e.message : e}`
+        `run-ended 실패(${i}/${RUN_ENDED_ATTEMPTS}): turn=${rec.turnId} ${msg}${human ? ' — 사람 확인 필요(토큰 폐기·등급 불일치 등)' : ''}`
       )
       if (i < RUN_ENDED_ATTEMPTS) await d.sleep(1000 * i)
     }
@@ -151,6 +156,11 @@ const bare = (turnId: string): ActiveRun => ({
 async function recover(d: Deps, rec: ActiveRun): Promise<boolean> {
   // run 은 이미 끝났고 칸 해제만 남은 경우.
   if (rec.endPending) return finishRun(d, rec, rec.endPending.uncertain)
+  // claim 직후·start 전에 멈춘 기록 — start 를 보낸 적이 없어 run 이 없다.
+  if (rec.phase === 'pre-start') {
+    await submit(d, rec.turnId, { ok: false, error: 'connector restarted before start' })
+    return finishRun(d, rec, false)
+  }
   const runId = rec.runId
   if (!runId) {
     // run_id 를 모른다 — 새 run 을 만들지 않는다(도구 있는 Hermes 에서는 같은 키 재전송도 새 run 이 될 수 있다).
@@ -158,16 +168,27 @@ async function recover(d: Deps, rec: ActiveRun): Promise<boolean> {
     await submit(d, rec.turnId, { ok: false, error: 'connector lost the run id' })
     return finishRun(d, rec, true)
   }
-  let st = await d.hermes.status(runId)
-  if (isTerminal(st.state) && st.state !== 'completed') {
+  // 404 = Hermes 에 소유 기록이 없다(재시작 등). 내구 멱등 기록이 'running' 을 말해도 run 은 사라졌을 수 있다.
+  const statusOrNull = () =>
+    d.hermes.status(runId).catch((e) => {
+      if (e instanceof HermesRunNotFoundError) return null
+      throw e
+    })
+  let st = await statusOrNull()
+  if (st && isTerminal(st.state) && st.state !== 'completed') {
     await d.sleep(d.graceMs)
-    st = await d.hermes.status(runId)
+    st = await statusOrNull()
   }
-  if (!isTerminal(st.state)) {
-    // 409(run_not_active)는 재시작 등으로 run 이 이 프로세스에 없다는 뜻 — 종료로 본다.
-    if ((await d.hermes.stop(runId)) !== 'not_active') {
-      d.log(`남은 run 종료 대기: turn=${rec.turnId} run=${runId}`)
-      return false
+  if (!st || !isTerminal(st.state)) {
+    // stop 의 409(run_not_active)·404 는 run 이 이 프로세스에 없다는 뜻 — 종료로 본다.
+    if ((await d.hermes.stop(runId)) === 'stopped') {
+      if (st) {
+        d.log(`남은 run 종료 대기: turn=${rec.turnId} run=${runId}`)
+        return false
+      }
+      // 상태는 모르는데(404) stop 은 받아들여졌다 — 종료를 확정할 수 없으니 칸을 uncertain 으로 막는다.
+      await submit(d, rec.turnId, { ok: false, error: 'connector could not confirm run end' })
+      return finishRun(d, rec, true)
     }
   }
   // 자격이 사라진 뒤라 결과는 믿지 않고 실패로 닫는다.
@@ -206,10 +227,13 @@ async function waitForRun(
   let fails = 0
   let turnFails = 0
   let lastTurnCheck = Number.NEGATIVE_INFINITY
+  let stoppedAt = 0
+  let lastWaitLog = 0
   const stop = async () => {
     if (stopped) return
     await d.hermes.stop(runId)
     stopped = true
+    stoppedAt = lastWaitLog = d.now()
   }
   const out = (st: { state: HermesRunState; output?: string; error?: string }): WaitResult => ({
     ...st,
@@ -218,6 +242,12 @@ async function waitForRun(
     unverifiable,
   })
   for (;;) {
+    if (stopped && d.now() - lastWaitLog >= STOP_WAIT_LOG_MS) {
+      lastWaitLog = d.now()
+      d.log(
+        `stop 후 종료 대기: turn=${turnId} run=${runId} ${Math.round((d.now() - stoppedAt) / 60_000)}분째`
+      )
+    }
     if (!stopped && d.now() - lastTurnCheck >= d.turnCheckMs) {
       lastTurnCheck = d.now()
       try {
@@ -289,6 +319,8 @@ export async function runOnce(d: Deps): Promise<'worked' | 'idle' | 'blocked'> {
     }
     return 'idle'
   }
+  // claim 직후 기록 — 이 뒤 start 전에 죽어도 복구가 "run 없음"으로 알고 칸을 해제한다.
+  d.state.write({ ...bare(turn.id), phase: 'pre-start' })
   // 이 줄부터 서버 칸이 이 턴에 묶여 있다 — 끝낼 때는 항상 finishRun 으로 run-ended 를 알린다.
   const closeNoRun = async (error: string | null) => {
     if (error) await submit(d, turn.id, { ok: false, error })

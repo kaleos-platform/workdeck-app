@@ -1,5 +1,10 @@
 /** @jest-environment node */
-import { createHermesClient, HermesRejectedError, HermesUnreachableError } from '../hermes-client'
+import {
+  createHermesClient,
+  HermesRejectedError,
+  HermesRunNotFoundError,
+  HermesUnreachableError,
+} from '../hermes-client'
 
 const mk = (impl: (url: string, init: RequestInit) => Promise<Response>) => {
   const calls: Array<{ url: string; init: RequestInit }> = []
@@ -74,6 +79,12 @@ describe('hermes-client', () => {
     await expect(client.stop('r')).resolves.toBe('not_active')
     expect(calls[0].url).toBe('http://127.0.0.1:8642/v1/runs/r/stop')
     expect(calls[0].init.method).toBe('POST')
+  })
+
+  it('status 404 는 HermesRunNotFoundError, stop 404 는 not_active', async () => {
+    const { client } = mk(async () => json({}, 404))
+    await expect(client.status('r')).rejects.toBeInstanceOf(HermesRunNotFoundError)
+    await expect(client.stop('r')).resolves.toBe('not_active')
   })
 
   it('네트워크 실패는 HermesUnreachableError, HTTP 오류는 일반 Error', async () => {

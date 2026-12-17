@@ -35,6 +35,8 @@ cd worker && npm run hermes-connector   # tsx src/hermes-connector/index.ts
 - **실행 칸(fail-closed, 2단계 A):** 서버는 에이전트(와 분리 모드의 신뢰 등급)마다 Hermes run 을 하나로 묶는다. 칸은 연결기가 `POST /api/agent-turns/:id/run-ended` 로 "run 종료 확인"을 알릴 때만 비고, 턴이 취소·기한 만료로 FAILED 가 돼도 busy 로 남는다. 그래서 연결기는 어떤 경로로 끝나든(정상·취소·거절·시작 전 중단) 마지막에 `runEnded` 를 보내고, 끝내 못 보내면 `endPending` 기록을 남겨 다음 claim 없이 그것만 재시도한다.
 - **취소 전파:** `hermes.start` 직전에 서버 턴 상태(`GET /api/agent-turns/:id`)가 RUNNING 인지 확인하고(아니면 start 안 함), 실행 중에는 10초마다 확인하며 RUNNING 이 아니면 stop 한다. 완료를 관측하면 제출 전에 한 번 더 보고 RUNNING 이 아니면 결과를 제출하지 않는다. 턴 상태를 3번 연속 못 읽으면 stop 하고 실패로 제출한다.
 - **알려진 한계:** 시작 전 확인과 `hermes.start` 사이(수백 ms)에 취소되면 막지 못한다. start 직후 첫 상태 확인이 바로 stop 하지만 그 사이 도구 호출이 일어날 수 있다.
+- **pre-start 기록:** claim 직후 `{turnId, phase:'pre-start'}` 를 쓰고 start 직전에 `runId:null` 기록으로 바꾼다. 복구 시 pre-start 기록은 run 이 없음이 보장돼 실패 제출 + `runEnded(false)` 로 칸을 푼다.
+- **Hermes 재시작 뒤 복구:** `status` 404(소유 기록 없음)는 종료 여부 미확인이라 stop 을 보낸다. stop 이 409·404 면 종료로 본다. 404 인데 stop 이 받아들여지면 확정할 수 없어 uncertain 으로 막는다.
 - **runId 를 잃은 복구:** `start` 를 다시 보내지 않는다(도구 있는 Hermes 에서는 새 run 이 될 수 있다). 실패로 제출하고 `runEnded({uncertain:true})` 로 서버가 그 칸을 막게 한다. 관리자가 Hermes 쪽을 확인한 뒤 `scripts/agent-lane.ts clear` 로 푼다(사유 필수·감사 기록). 이 연결기는 30분마다 "칸 막힘" 로그를 남기고, 서버 크론(`agent-gateway-tick`)이 30분 넘게 막힌 칸을 Slack 으로 알린다.
 - `RELAY_DISABLED=1`: 중계를 열지 않는다(도구 있는 운영 Hermes 용 — 작업 자격을 Hermes 에 넘기지 않는다). 이때 `RELAY_SECRET` 은 필요 없다.
 - 폴링 3초. submit 은 네트워크 실패 시 같은 본문으로 최대 3회.

@@ -12,6 +12,8 @@ export interface ActiveRun {
   runId: string | null
   start: { sessionId: string; prompt: string; images: Array<{ mediaType: string; base64: string }> }
   /** run 종료는 확인됐고 서버에 칸 해제(run-ended)만 못 알린 상태. 있으면 claim 하지 않고 이것만 다시 보낸다. */
+  /** 'pre-start' = claim 직후·start 전 기록. run 이 없음이 보장된다(복구 시 새 run 없이 실패 제출 + 칸 해제). */
+  phase?: 'pre-start'
   endPending?: { uncertain: boolean }
 }
 
