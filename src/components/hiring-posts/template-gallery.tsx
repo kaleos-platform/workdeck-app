@@ -109,12 +109,15 @@ export function TemplatePreviewPane({
         className
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b bg-background px-3 py-2">
-        <div className="min-w-0 truncate text-sm font-medium">{template.name}</div>
+      <div className="flex items-center justify-between gap-2 border-b bg-background px-3 py-2 max-sm:flex-wrap">
+        <div className="min-w-0 truncate text-sm font-medium max-sm:wrap-anywhere max-sm:break-keep max-sm:whitespace-normal">
+          {template.name}
+        </div>
         <div className="flex shrink-0 gap-1" role="group" aria-label="미리보기 화면 크기">
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-11"
             variant={device === 'pc' ? 'secondary' : 'ghost'}
             aria-pressed={device === 'pc'}
             onClick={() => setDevice('pc')}
@@ -124,6 +127,7 @@ export function TemplatePreviewPane({
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-11"
             variant={device === 'mobile' ? 'secondary' : 'ghost'}
             aria-pressed={device === 'mobile'}
             onClick={() => setDevice('mobile')}
@@ -314,7 +318,7 @@ export function TemplateGallery({
                 </span>
               </button>
               <div className="space-y-1 border-t px-3 py-2">
-                <div className="min-w-0 truncate text-sm font-medium">
+                <div className="min-w-0 truncate text-sm font-medium max-sm:wrap-anywhere max-sm:break-keep max-sm:whitespace-normal">
                   {renderTitle?.(t) ?? t.name}
                 </div>
                 <div className="text-xs text-muted-foreground">
@@ -333,9 +337,13 @@ export function TemplateGallery({
 
   return (
     <Tabs value={tab} onValueChange={(v) => setTab(v as 'mine' | 'provided')}>
-      <TabsList>
-        <TabsTrigger value="mine">내 템플릿 {mine.length}</TabsTrigger>
-        <TabsTrigger value="provided">워크덱 제공 {provided.length}</TabsTrigger>
+      <TabsList className="max-sm:min-h-[50px]">
+        <TabsTrigger className="max-sm:min-h-11" value="mine">
+          내 템플릿 {mine.length}
+        </TabsTrigger>
+        <TabsTrigger className="max-sm:min-h-11" value="provided">
+          워크덱 제공 {provided.length}
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="mine">
         {mine.length === 0 ? (
