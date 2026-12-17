@@ -64,12 +64,12 @@ export async function listIssues(service: 'web' | 'worker'): Promise<SentryIssue
   }))
 }
 
-// ready · approve · analyze-request · analyzed 노트는 서명이 맞는 것만 인정한다 (Sentry 접근권만으로 위조 불가)
+// ready · approve · analyze-request · analyzed · preview 노트는 서명이 맞는 것만 인정한다 (Sentry 접근권만으로 위조 불가)
 function isAuthentic(issueId: string, text: string): boolean {
   const first = text.trim().split('\n')[0]
-  const kind = /^autofix:(ready|approve|analyze-request|analyzed)(\s|$)/.exec(first)?.[1] as
-    | NoteKind
-    | undefined
+  const kind = /^autofix:(ready|approve|analyze-request|analyzed|preview)(\s|$)/.exec(
+    first
+  )?.[1] as NoteKind | undefined
   if (!kind) return true
   const f = Object.fromEntries([...first.matchAll(/(\w+)=(\S+)/g)].map((m) => [m[1], m[2]]))
   const sha =
@@ -80,7 +80,9 @@ function isAuthentic(issueId: string, text: string): boolean {
             .update(`${f.verdict}|${f.conf}|${f.auto}|${f.issue}`)
             .digest('hex')
             .slice(0, 16)
-        : (f.sha ?? '')
+        : kind === 'preview'
+          ? `${f.sha}:${f.issue}`
+          : (f.sha ?? '')
   return verifyNoteSig(kind, issueId, f.id ?? '', sha, f.sig)
 }
 

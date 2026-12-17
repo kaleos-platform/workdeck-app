@@ -24,6 +24,7 @@ import {
   readAuth,
   readSafeBuf,
   realDeps,
+  makeKnown,
   scanTexts,
   sh,
   startProxy,
@@ -35,67 +36,6 @@ const TOTAL_LIMIT = 30 * MIN // 소스 준비·프록시 포함 전체
 const UNTIL_MS = 40 * MIN // analyzing 노트 유효 시간
 const MAX_ATTEMPTS = 3 // 일시 오류 연속 횟수(10분 주기)를 넘으면 analyze-failed
 const SHORT_ID = /^[A-Za-z0-9-]{3,40}$/
-
-const ISSUE_URL = new RegExp(`^https://github\\.com/${lib.ANALYZE_REPO}/issues/(\\d{1,7})$`)
-
-// 비공개 분석 저장소에서 첫 줄(header)로 이슈를 찾고(검색 색인 지연 회피 — 로컬 비교), 없을 때만 만든다. 이슈 번호 반환.
-// 실패는 Error(code) — 호출자가 일시 오류로 다룬다. 조회 오류면 만들지 않는다
-export function findOrCreateAnalysisIssue({ run, header, title, body, bodyFile }) {
-  const lp = run('gh', [
-    'issue',
-    'list',
-    '--repo',
-    lib.ANALYZE_REPO,
-    '--label',
-    lib.ANALYZE_LABEL,
-    '--state',
-    'all',
-    '--limit',
-    '200',
-    '--json',
-    'number,body',
-  ])
-  let list
-  try {
-    if (lp.status !== 0) throw new Error('gh')
-    list = JSON.parse(lp.stdout)
-    if (!Array.isArray(list)) throw new Error('shape')
-  } catch {
-    throw new Error('gh-list-failed')
-  }
-  // ponytail: 최근 200건만 본다 — 이슈가 그보다 쌓이면 nonce 검색(gh search)으로 바꿀 것
-  const found = list.find(
-    (x) =>
-      String(x?.body ?? '')
-        .split('\n')[0]
-        .replace(/\r$/, '') === header &&
-      Number.isInteger(x?.number) &&
-      x.number > 0
-  )
-  if (found) return found.number
-  fs.writeFileSync(bodyFile, body, { mode: 0o600 })
-  let cr
-  try {
-    cr = run('gh', [
-      'issue',
-      'create',
-      '--repo',
-      lib.ANALYZE_REPO,
-      '--label',
-      lib.ANALYZE_LABEL,
-      '--title',
-      title,
-      '--body-file',
-      bodyFile,
-    ])
-  } finally {
-    fs.rmSync(bodyFile, { force: true })
-  }
-  if (cr.status !== 0) throw new Error('gh-create-failed')
-  const m = String(cr.stdout).trim().split('\n').pop().match(ISSUE_URL)
-  if (!m) throw new Error('gh-create-unparsable') // 다음 주기에 검색부터
-  return Number(m[1])
-}
 
 class Fail extends Error {
   constructor(code, { transient = false } = {}) {
@@ -308,7 +248,7 @@ export async function analyzeRun({ cfg, deps }) {
         const header = `요청 ID: ${nonce}`
         let n
         try {
-          n = findOrCreateAnalysisIssue({
+          n = lib.findOrCreateAnalysisIssue({
             run,
             header,
             title: `[Sentry 분석] ${shortId} ${lib.VERDICT_KO[verdict]}`,
@@ -468,7 +408,7 @@ async function runAnalysis({ cfg, deps, issue, event }) {
     const aBuf = readSafeBuf(path.join(d.out, 'analysis.md'), 64 * 1024)
     const vBuf = readSafeBuf(path.join(d.out, 'verdict.json'), 64 * 1024)
     const reasons = []
-    const analysis = aBuf === null ? null : decodeUtf8(aBuf)
+    let analysis = aBuf === null ? null : decodeUtf8(aBuf)
     const verdictText = vBuf === null ? null : decodeUtf8(vBuf)
     if (aBuf === null) reasons.push('analysis-missing-or-unsafe')
     else if (analysis === null) reasons.push('analysis-invalid-utf8')
@@ -479,16 +419,28 @@ async function runAnalysis({ cfg, deps, issue, event }) {
       for (const x of lib.analysisPiiHits(analysis)) reasons.push(`pii-${x}`)
       // 마크다운 백틱은 서식일 뿐이다 — 원문·분석 양쪽에서 빼고 대조한다(`코드` 인용이 조각 검사에 오탐되지 않게)
       const nb = (x) => String(x).replaceAll('`', '')
+      const sfacts = {
+        ...facts,
+        message: nb(facts.message),
+        rawMessages: facts.rawMessages.map(nb),
+      }
+      // 원문 조각은 지우고 게시한다. 토큰·PII·gitleaks 는 지우지 않고 아래 검사에서 그대로 실패시킨다
+      if (lib.hasTokenLeak(nb(analysis), windows)) reasons.push('token-leak:analysis.md') // 지우기 전 원문에서 먼저
+      if (!reasons.length) {
+        const red = lib.redactFragments(
+          analysis,
+          [...sfacts.rawMessages, sfacts.message],
+          makeKnown({ facts: sfacts, grep: prep.grep })
+        )
+        analysis = red.text
+        if (red.count) log(`분석 원문 조각 ${red.count}곳 생략`)
+      }
       reasons.push(
         ...(await scanTexts({
           deps,
           issueDir: root,
           windows,
-          facts: {
-            ...facts,
-            message: nb(facts.message),
-            rawMessages: facts.rawMessages.map(nb),
-          },
+          facts: sfacts,
           grep: prep.grep,
           texts: { 'analysis.md': nb(analysis) },
         }))

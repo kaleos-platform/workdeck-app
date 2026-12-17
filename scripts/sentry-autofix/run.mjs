@@ -1209,11 +1209,8 @@ function inBase(baseDir, f) {
   }
 }
 
-// 텍스트들을 토큰 조각·원문 조각·gitleaks 로 검사 → 사유 목록
-export async function scanTexts({ deps, issueDir, windows, facts, grep, texts, files = [] }) {
-  const reasons = []
-  const raws = [...facts.rawMessages, facts.message]
-  // 템플릿으로 어차피 공개되는 값(예외 타입·shortId·경로·프레임·base 에 있던 변경 파일)은 조각 검사에서 제외
+// 템플릿으로 어차피 공개되는 값(예외 타입·shortId·경로·프레임·base 에 있던 변경 파일)은 조각 검사에서 제외
+export function makeKnown({ facts, grep, files = [] }) {
   const allowed = [
     ...files,
     facts.type,
@@ -1221,7 +1218,14 @@ export async function scanTexts({ deps, issueDir, windows, facts, grep, texts, f
     facts.route,
     ...facts.frames.flatMap((f) => [f.file, f.fn]),
   ]
-  const known = (w) => allowed.some((a) => a.includes(w)) || grep(w)
+  return (w) => allowed.some((a) => a.includes(w)) || grep(w)
+}
+
+// 텍스트들을 토큰 조각·원문 조각·gitleaks 로 검사 → 사유 목록
+export async function scanTexts({ deps, issueDir, windows, facts, grep, texts, files = [] }) {
+  const reasons = []
+  const raws = [...facts.rawMessages, facts.message]
+  const known = makeKnown({ facts, grep, files })
   const scanDir = path.join(issueDir, `scan-${crypto.randomBytes(3).toString('hex')}`)
   fs.mkdirSync(scanDir, { mode: 0o700 }) // 새 빈 디렉터리(이미 있으면 예외)
   for (const [name, text] of Object.entries(texts)) {
@@ -1496,6 +1500,59 @@ export async function runDaily({ argv, cfg, deps }) {
   // 처리 결과 노트: ready → ready 노트(manifest 기준), 기록이 남은 실패 → failed 노트,
   // 정보 부족(UNFIXABLE) → failed <사유> 노트. 그 외(일시 insufficient·quarantined 등)는 없음.
   // 반환 true = 정보 부족 상태가 Sentry 에 남았다(썼음·같은 메모 있음·운영자 메모가 우선) — 재시도 억제 기록 조건
+  // 수정안 미리보기 이슈 번호. pending/<id>/preview.json({issue, sha}) 가 있으면 재사용하고, 없으면 만들어 저장한다.
+  // 올리기 전 pending 바이트가 manifest 와 같은지·분석 검사를 다시 본다(원문·토큰 조각 검사는 patch 생성 때 같은 바이트로 끝냈다)
+  const previewIssue = ({ r, m, id, sha, verify, review }) => {
+    const pf = path.join(r.pending, 'preview.json')
+    try {
+      const v = JSON.parse(readSafe(pf, 4096))
+      if (v.sha === sha && Number.isInteger(v.issue) && v.issue > 0) return v.issue
+    } catch {}
+    const read = (f) => {
+      const b = readSafeBuf(path.join(r.pending, f), 1 << 20)
+      if (b === null || lib.sha256(b) !== m.sha256?.[f]) throw new Error('preview-bytes-changed')
+      const t = decodeUtf8(b)
+      if (t === null) throw new Error('preview-invalid-utf8')
+      return t
+    }
+    const analysis = read('analysis.md')
+    const diff = read('patch.diff')
+    if (
+      lib.checkText(analysis, { analysis: true }).length ||
+      lib.analysisPiiHits(analysis).length ||
+      lib.hasBadChars(diff)
+    )
+      throw new Error('preview-scan-hit')
+    fs.mkdirSync(cfg.stateDir, { recursive: true, mode: 0o700 })
+    const n = lib.findOrCreateAnalysisIssue({
+      run: (cmd, args, opts) => deps.run(cmd, args, { timeout: 300_000, ...opts }),
+      header: `수정안 ID: ${id}`,
+      title: `[Sentry 수정안] ${m.shortId}`,
+      body: lib.buildFixPreviewIssueBody({
+        id,
+        sha,
+        shortId: m.shortId,
+        verify,
+        review,
+        files: r.files?.length ?? 0,
+        lines: r.lines ?? 0,
+        analysis,
+        diff,
+      }),
+      bodyFile: path.join(cfg.stateDir, `preview-${id}.body.md`),
+    })
+    // pending 디렉터리는 읽기 전용(0500)이라 잠깐 열어 번호만 적는다. 저장 실패는 다음 run 이 header 검색으로 구제
+    try {
+      fs.chmodSync(r.pending, 0o700)
+      fs.writeFileSync(pf, JSON.stringify({ issue: n, sha }), { mode: 0o600 })
+    } catch {
+    } finally {
+      try {
+        fs.chmodSync(r.pending, 0o500)
+      } catch {}
+    }
+    return n
+  }
   const putOutcomeNote = async (issue, r, seenNotes, reread) => {
     let text
     try {
@@ -1524,14 +1581,36 @@ export async function runDaily({ argv, cfg, deps }) {
         const m = JSON.parse(readSafe(path.join(r.pending, 'manifest.json'), 1 << 20))
         const id = path.basename(r.pending)
         const sha = String(m.sha256?.['patch.diff']).slice(0, 16)
+        const verify = r.verify?.ok ? 'ok' : 'fail'
+        const review = r.review === 'approve' ? 'approve' : 'blocking'
+        // 승인 전에 운영자가 볼 수 있게 수정안(분석·diff)을 비공개 이슈에 먼저 올린다. 실패하면 ready 를 쓰지 않는다
+        if (canWrite) {
+          let n
+          try {
+            n = previewIssue({ r, m, id, sha, verify, review })
+          } catch (e) {
+            const code = lib.OUT_CODE.test(e?.message) ? e.message : 'unknown'
+            log(`${id}: 미리보기 게시 실패 ${code}`)
+            warnings.push(`수정안 미리보기 게시 실패 ${m.shortId} ${code}`)
+            await putNote(issue.id, lib.failedNote('preview-failed'))
+            return false
+          }
+          const pnote = lib.previewNote({
+            id,
+            sha,
+            issue: n,
+            sig: lib.previewSig(issue.id, id, sha, n, secret),
+          })
+          if (!(await putNote(issue.id, pnote))) return false
+        }
         text = lib.readyNote({
           id,
           sha,
           sig: lib.noteSig('ready', issue.id, id, sha, secret),
           files: r.files?.length,
           lines: r.lines,
-          verify: r.verify?.ok ? 'ok' : 'fail',
-          review: r.review === 'approve' ? 'approve' : 'blocking',
+          verify,
+          review,
         })
       } else if (
         (r.status === 'failed' || r.status === 'blocked') &&
@@ -1853,7 +1932,7 @@ if (isMain) {
     process.exit(2)
   }
   const cfg = defaultConfig()
-  const deps = realDeps(cfg, { noSlack: args.noSlack })
+  const deps = { ...realDeps(cfg, { noSlack: args.noSlack }), run: sh }
   deps.gitleaks.available =
     sh('gitleaks', ['version'], { stdio: 'ignore', timeout: 20_000 }).status === 0
   runDaily({ argv: process.argv.slice(2), cfg, deps }).then(
