@@ -51,7 +51,7 @@ test('이메일이 같은 Space 구성원과 일치하면 자동 연결', async 
     spaceId: 's1',
     slackUserId: null,
     role: { not: 'OWNER' },
-    user: { email: { equals: 'a@x.co', mode: 'insensitive' } },
+    user: { email: { equals: 'a@x.co', mode: 'insensitive' }, withdrawalStatus: null },
   })
   // 조건부 갱신 — 조회 뒤 다른 요청이 연결했으면 덮어쓰지 않는다.
   expect(m.updateMany).toHaveBeenCalledWith({

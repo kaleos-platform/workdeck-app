@@ -77,7 +77,7 @@ async function resolveLinkedOrByEmail(input: {
       spaceId: input.spaceId,
       slackUserId: null,
       role: { not: 'OWNER' },
-      user: { email: { equals: email, mode: 'insensitive' } },
+      user: { email: { equals: email, mode: 'insensitive' }, withdrawalStatus: null },
     },
     select: { id: true, userId: true, role: true },
   })

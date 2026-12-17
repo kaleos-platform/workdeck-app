@@ -32,6 +32,10 @@ jest.mock('@/lib/api-helpers', () => ({
   errorResponse: (message: string, status: number) => Response.json({ message }, { status }),
 }))
 jest.mock('@/lib/hiring/applications', () => ({ checkRateLimit: () => true }))
+const mockWithdrawn = { owner: false }
+jest.mock('@/lib/account/withdrawn', () => ({
+  isSpaceOwnerWithdrawing: async () => mockWithdrawn.owner,
+}))
 jest.mock('@/lib/hiring/mail', () => ({ queueApplicantReceipt: jest.fn() }))
 jest.mock('@/lib/hiring/public-request', () => ({ publicRequestKey: () => 'qa' }))
 jest.mock('@/lib/hiring/pii', () => ({
@@ -423,3 +427,23 @@ it.each([
     }
   }
 )
+it('소유자 전원이 탈퇴 신청한 공간은 제출 준비·완료 모두 거절한다', async () => {
+  ;(prisma.hiringPosting.findUnique as jest.Mock).mockResolvedValue({
+    id: 'post',
+    uuid: 'qa-post',
+    spaceId: 'space',
+    status: 'ACTIVE',
+    positions: [],
+    stores: [],
+    applicationEntries: [],
+  })
+  ;(prisma.hiringUploadSession.findFirst as jest.Mock).mockResolvedValue(session({ files: [] }))
+  mockWithdrawn.owner = true
+  try {
+    expect((await initiate(request({ postingUuid: 'qa-post', files: [] }))).status).toBe(404)
+    expect((await complete(request(payload))).status).toBe(410)
+    expect(prisma.$transaction).not.toHaveBeenCalled()
+  } finally {
+    mockWithdrawn.owner = false
+  }
+})
