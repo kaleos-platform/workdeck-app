@@ -299,15 +299,15 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
     <div className="space-y-4">
       <form onSubmit={handleSearch} className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground max-sm:pointer-events-none" />
           <Input
             placeholder="상품명 검색..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="pl-9"
+            className="pl-9 max-sm:min-h-11"
           />
         </div>
-        <Button type="submit" variant="outline" size="sm">
+        <Button type="submit" variant="outline" size="sm" className="max-sm:min-h-11">
           검색
         </Button>
       </form>
@@ -321,7 +321,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-[200px]" size="sm">
+          <SelectTrigger className="w-[200px] max-sm:min-h-11" size="sm">
             <SelectValue placeholder="상품명 선택" />
           </SelectTrigger>
           <SelectContent>
@@ -341,7 +341,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-[130px]" size="sm">
+          <SelectTrigger className="w-[130px] max-sm:min-h-11" size="sm">
             <SelectValue placeholder="상품등급" />
           </SelectTrigger>
           <SelectContent>
@@ -358,7 +358,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-[150px]" size="sm">
+          <SelectTrigger className="w-[150px] max-sm:min-h-11" size="sm">
             <SelectValue placeholder="위너 필터" />
           </SelectTrigger>
           <SelectContent>
@@ -375,7 +375,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-[150px]" size="sm">
+          <SelectTrigger className="w-[150px] max-sm:min-h-11" size="sm">
             <SelectValue placeholder="관리 상태" />
           </SelectTrigger>
           <SelectContent>

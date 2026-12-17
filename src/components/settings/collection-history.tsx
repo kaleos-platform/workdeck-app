@@ -222,6 +222,7 @@ export function CollectionHistory() {
               <Button
                 size="sm"
                 variant="destructive"
+                className="max-sm:min-h-11"
                 onClick={handleForceStop}
                 disabled={isCancelling}
               >
@@ -240,7 +241,7 @@ export function CollectionHistory() {
             ) : (
               <Popover open={scopePopoverOpen} onOpenChange={setScopePopoverOpen}>
                 <PopoverTrigger asChild>
-                  <Button size="sm" disabled={isTriggering}>
+                  <Button size="sm" className="max-sm:min-h-11" disabled={isTriggering}>
                     {isTriggering ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />

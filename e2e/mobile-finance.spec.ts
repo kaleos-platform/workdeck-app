@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { expectScreenFits, openScreen, screens } from './fixtures/mobile/screen'
+import { expectScreenFits, expectTouchTargets, openScreen, screens } from './fixtures/mobile/screen'
 
 const expense = { type: 'EXPENSE', isActive: true, children: [] }
 const leaf = {
@@ -24,6 +24,8 @@ for (const [width, height] of screens) {
     const label = page.getByText(group.name, { exact: true })
     await expect(label).toBeVisible()
     await expectScreenFits(page)
+    await expectTouchTargets(page.getByRole('tab'), 2)
+    await expectTouchTargets(page.getByRole('button', { name: /회계용 내보내기/ }), 1)
     await expect(page.getByRole('button', { name: /회계용 내보내기/ })).toBeInViewport({ ratio: 1 })
     expect(
       await label.evaluate((e) => e.clientHeight <= parseFloat(getComputedStyle(e).lineHeight) + 1)
@@ -41,6 +43,7 @@ for (const [width, height] of screens) {
     })
     await expect(page.getByText(/등록 이력이 없습니다/)).toBeVisible()
     await expectScreenFits(page)
+    await expectTouchTargets(page.locator('main a, main button'), 4)
     const filter = page.getByRole('combobox')
     await expect(filter).toBeInViewport({ ratio: 1 })
     await page.getByRole('button', { name: '저장 완료 포함' }).tap()
@@ -59,6 +62,7 @@ for (const [width, height] of screens) {
     })
     await expect(page.getByText('해당 탭에 내역이 없습니다')).toBeVisible()
     await expectScreenFits(page)
+    await expectTouchTargets(page.locator('main a, main button, main input'), 11)
     const search = page.getByPlaceholder('적요 · 상대 · 메모 검색')
     const files = page.getByRole('button', { name: '업로드 파일 관리' })
     await expect(files).toBeInViewport({ ratio: 1 })

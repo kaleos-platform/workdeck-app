@@ -96,7 +96,7 @@ export function ShippingTodayCard() {
       <CardFooter className="pt-2">
         <Link
           href={SELLER_HUB_SHIPPING_REGISTRATION_PATH}
-          className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground max-sm:min-h-11"
           aria-label="배송 등록 페이지로 이동"
         >
           배송 → 배송 등록
