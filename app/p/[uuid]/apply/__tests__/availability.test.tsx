@@ -2,6 +2,12 @@ import { render, screen } from '@testing-library/react'
 import Page from '../page'
 import { prisma } from '@/lib/prisma'
 import { getUser } from '@/hooks/use-user'
+const mockWithdrawn = { user: false, owner: false }
+jest.mock('@/lib/account/withdrawn', () => ({
+  isUserWithdrawn: async () => mockWithdrawn.user,
+  isSpaceOwnerWithdrawing: async () => mockWithdrawn.owner,
+}))
+
 jest.mock('@/lib/prisma', () => ({
   prisma: { hiringPosting: { findUnique: jest.fn() }, spaceMember: { findFirst: jest.fn() } },
 }))

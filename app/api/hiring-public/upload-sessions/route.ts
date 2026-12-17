@@ -9,6 +9,7 @@ import { publicRequestKey } from '@/lib/hiring/public-request'
 import { uploadIntentSchema, newUploadToken, uploadTokenHash } from '@/lib/hiring/upload-protocol'
 import { ALLOWED_APPLICANT_MIME, createApplicantUploadUrl, extFromMime } from '@/lib/hiring/storage'
 import { parseApplicationEntriesSchema } from '@/lib/validations/hiring-applicants'
+import { isSpaceOwnerWithdrawing } from '@/lib/account/withdrawn'
 export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
@@ -30,7 +31,12 @@ async function handlePost(req: NextRequest) {
     where: { uuid: postingUuid },
     select: { id: true, spaceId: true, status: true, closingDate: true, applicationEntries: true },
   })
-  if (!posting || posting.status !== 'ACTIVE' || isHiringDeadlinePassed(posting.closingDate))
+  if (
+    !posting ||
+    posting.status !== 'ACTIVE' ||
+    isHiringDeadlinePassed(posting.closingDate) ||
+    (await isSpaceOwnerWithdrawing(posting.spaceId))
+  )
     return errorResponse('지원 가능한 공고가 아닙니다', 404)
   const error = fileFieldError(
     parseApplicationEntriesSchema(posting.applicationEntries),

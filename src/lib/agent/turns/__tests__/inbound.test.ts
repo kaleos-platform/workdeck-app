@@ -13,6 +13,12 @@ import { createJobWithTurn, jobsEnabledFor } from '@/lib/agent/jobs/job'
 import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { deliverReply, postGateNotice } from '../reply'
 import { loadConversation } from '@/lib/agent/llm/conversation'
+const mockWithdrawn = { user: false, owner: false }
+jest.mock('@/lib/account/withdrawn', () => ({
+  isUserWithdrawn: async () => mockWithdrawn.user,
+  isSpaceOwnerWithdrawing: async () => mockWithdrawn.owner,
+}))
+
 
 jest.mock('@/lib/slack/tenant')
 jest.mock('@/lib/slack/member-link')
