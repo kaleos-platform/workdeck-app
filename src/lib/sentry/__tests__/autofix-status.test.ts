@@ -4,7 +4,11 @@ import {
   deriveStage,
   msUntilNextRun,
   parseFixRequest,
+  analyzeFailGroup,
+  analyzeFailText,
+  analyzeRetry,
   parseHistory,
+  parsePreview,
   reasonText,
   parseAutofixState,
   parseTriage,
@@ -341,4 +345,107 @@ test('다음 정기 처리까지 시간(KST 04:30)', () => {
   expect(msUntilNextRun(Date.parse('2026-12-14T18:30:00Z'))).toBe(3_600_000)
   // KST 04:30 정각이면 다음날 → 24시간
   expect(msUntilNextRun(Date.parse('2026-12-14T19:30:00Z'))).toBe(86_400_000)
+})
+
+test('분석 실패 코드 그룹 분류', () => {
+  expect(analyzeFailGroup('insufficient-no-context')).toBe('insufficient')
+  for (const code of [
+    'source-fragment-analysis-md',
+    'token-leak-x',
+    'pii-email',
+    'gitleaks-found',
+    'analysis-too-long',
+    'verdict-invalid',
+    'env-file-in-export',
+  ])
+    expect(analyzeFailGroup(code)).toBe('safety')
+  for (const code of [
+    'analyze-timeout',
+    'sentry-fetch-failed',
+    'disk-low',
+    'gitleaks-error',
+    'analysis-missing-or-unsafe',
+    'analysis-invalid-utf8',
+    undefined,
+  ])
+    expect(analyzeFailGroup(code)).toBe('transient')
+  expect(analyzeFailText('insufficient-no-context')).toBe(
+    '제목·경로 정보가 없어 분석할 근거가 없음'
+  )
+  expect(analyzeFailText('pii-email')).toMatch(/게시하지 않았습니다/)
+})
+
+describe('analyzeRetry 연속 실패 규칙', () => {
+  const h = (kind: string, reason?: string, i = 0) => ({
+    at: `2026-12-17T0${i}:00:00Z`,
+    kind: kind as never,
+    ...(reason ? { reason } : {}),
+  })
+  const SAFE = 'source-fragment-analysis-md'
+  it('정보 부족은 1회에도 숨긴다', () => {
+    const r = analyzeRetry(
+      [h('analyze-failed', 'insufficient-no-context')],
+      'insufficient-no-context'
+    )
+    expect(r.retry).toBe(false)
+    expect(r.hint).toMatch(/직접 확인 필요/)
+  })
+  it('안전 차단은 1회까지 허용, 2연속이면 숨김(수정 흐름·요청 메모는 무시)', () => {
+    expect(analyzeRetry([h('analyze-failed', SAFE)], SAFE).retry).toBe(true)
+    const two = [
+      h('analyze-failed', SAFE, 1),
+      h('analyze-request', undefined, 2),
+      h('analyzing', undefined, 3),
+      h('failed', 'boom', 4),
+      h('analyze-failed', SAFE, 5),
+    ]
+    expect(analyzeRetry(two, SAFE)).toEqual({ retry: false, hint: '반복 실패 — 직접 확인 필요' })
+  })
+  it('analyzed 이후·다른 그룹 실패가 끼면 다시 센다', () => {
+    const reset = [
+      h('analyze-failed', SAFE, 1),
+      h('analyzed', undefined, 2),
+      h('analyze-failed', SAFE, 3),
+    ]
+    expect(analyzeRetry(reset, SAFE).retry).toBe(true)
+    const mixed = [
+      h('analyze-failed', SAFE, 1),
+      h('analyze-failed', 'analyze-timeout', 2),
+      h('analyze-failed', SAFE, 3),
+    ]
+    expect(analyzeRetry(mixed, SAFE).retry).toBe(true)
+  })
+  it('일시 오류는 항상 허용', () => {
+    const t = [1, 2, 3].map((i) => h('analyze-failed', 'analyze-timeout', i))
+    expect(analyzeRetry(t, 'analyze-timeout').retry).toBe(true)
+  })
+})
+
+describe('parsePreview', () => {
+  const ID = '20261125-070000-ab12-APP-1'
+  const SHA = '0123456789abcdef'
+  const note = (id: string, sha: string, issue: number | string, at: string) =>
+    c(`autofix:preview id=${id} sha=${sha} issue=${issue} sig=${'a'.repeat(32)}`, at)
+  it('형식이 맞는 최신 메모를 읽고 단계·이력에는 영향이 없다', () => {
+    const cs = [
+      c(
+        `autofix:ready id=${ID} sha=${SHA} files=1 lines=2 verify=ok review=approve`,
+        '2026-12-17T01:00:00Z'
+      ),
+      note(ID, SHA, 7, '2026-12-17T01:00:01Z'),
+      note(ID, SHA, 9, '2026-12-17T01:00:02Z'),
+    ]
+    expect(parsePreview(cs, { id: ID, sha: SHA })).toEqual({ id: ID, sha: SHA, issue: 9 })
+    expect(parseAutofixState(cs).kind).toBe('ready')
+    expect(parseHistory(cs).map((e) => e.kind)).toEqual(['ready'])
+  })
+  it('id·sha 가 다르면 연결하지 않는다', () => {
+    const cs = [note(ID, SHA, 7, '2026-12-17T01:00:01Z')]
+    expect(parsePreview(cs, { id: ID, sha: 'f'.repeat(16) })).toBeNull()
+    expect(parsePreview(cs, { id: '20261125-070000-ab12-OTHER', sha: SHA })).toBeNull()
+  })
+  it('형식이 틀리면 무시(번호 자릿수·sha)', () => {
+    expect(parsePreview([note(ID, SHA, '12345678', '2026-12-17T01:00:01Z')])).toBeNull()
+    expect(parsePreview([note(ID, 'xyz', 3, '2026-12-17T01:00:01Z')])).toBeNull()
+  })
 })

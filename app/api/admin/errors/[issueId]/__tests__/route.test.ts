@@ -101,3 +101,39 @@ describe('POST action=analyze', () => {
     expect(addComment).toHaveBeenCalledWith('99', 'autofix:request')
   })
 })
+
+describe('POST action=approve', () => {
+  const ID = '20261125-070000-ab12-APP-1'
+  const SHA = '0123456789abcdef'
+  const ready = {
+    text: `autofix:ready id=${ID} sha=${SHA} files=1 lines=2 verify=ok review=approve`,
+    dateCreated: '2026-11-25T00:00:00Z',
+  }
+  const preview = (id: string, sha: string) => ({
+    text: `autofix:preview id=${id} sha=${sha} issue=12 sig=${'a'.repeat(32)}`,
+    dateCreated: '2026-11-25T00:00:01Z',
+  })
+
+  it('수정안 미리보기가 없으면 409 이고 아무것도 쓰지 않는다', async () => {
+    listComments.mockResolvedValue([ready])
+    const res = await call({ action: 'approve', id: ID, sha: SHA })
+    expect(res.status).toBe(409)
+    expect(addComment).not.toHaveBeenCalled()
+    expect(writeAuditLog).not.toHaveBeenCalled()
+  })
+
+  it('id·sha 가 다른 미리보기면 409', async () => {
+    listComments.mockResolvedValue([ready, preview(ID, 'f'.repeat(16))])
+    expect((await call({ action: 'approve', id: ID, sha: SHA })).status).toBe(409)
+    expect(addComment).not.toHaveBeenCalled()
+  })
+
+  it('일치하는 미리보기가 있으면 서명된 approve 메모를 쓴다', async () => {
+    listComments.mockResolvedValue([ready, preview(ID, SHA)])
+    const res = await call({ action: 'approve', id: ID, sha: SHA })
+    expect(res.status).toBe(200)
+    expect(addComment.mock.calls[0][1]).toBe(
+      `autofix:approve id=${ID} sha=${SHA} by=admin sig=${noteSig('approve', '99', ID, SHA)}`
+    )
+  })
+})

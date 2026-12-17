@@ -53,6 +53,10 @@ const ready = [
     text: `autofix:ready id=${ID} sha=${SHA} files=1 lines=2 verify=ok review=approve`,
     dateCreated: '2026-11-25T00:00:00Z',
   },
+  {
+    text: `autofix:preview id=${ID} sha=${SHA} issue=12 sig=${'a'.repeat(32)}`,
+    dateCreated: '2026-11-25T00:00:01Z',
+  },
 ]
 
 beforeEach(() => {
@@ -185,6 +189,12 @@ describe('handleSentryAutofixApprove', () => {
       process.env.SENTRY_AUTOFIX_NOTE_SECRET = key
     }
     expect(writeAuditLog).not.toHaveBeenCalled()
+    expect(addComment).not.toHaveBeenCalled()
+  })
+
+  it('수정안 미리보기 메모가 없으면 승인 불가', async () => {
+    listComments.mockResolvedValue([ready[0]])
+    expect(await handleSentryAutofixApprove(input)).toMatch(/바뀌었거나/)
     expect(addComment).not.toHaveBeenCalled()
   })
 

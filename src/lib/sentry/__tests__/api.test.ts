@@ -51,6 +51,12 @@ describe('listComments 서명 검증', () => {
     ).toEqual(['autofix:skip'])
   })
 
+  it('preview 는 sha:issue 서명이 맞을 때만 유지, 번호 변조는 버린다', async () => {
+    const pv = (issue: number, signed = 12) =>
+      `autofix:preview id=${ID} sha=${SHA} issue=${issue} sig=${noteSig('preview', '99', ID, `${SHA}:${signed}`)}`
+    expect(await serve([pv(12), pv(13, 12)])).toEqual([pv(12)])
+  })
+
   it('키가 없으면 ready·approve 모두 버린다', async () => {
     const r = ready(` sig=${noteSig('ready', '99', ID, SHA)}`)
     delete process.env.SENTRY_AUTOFIX_NOTE_SECRET

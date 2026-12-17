@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, ExternalLink } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -33,13 +33,18 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { fetchWithMfa, redirectIfMfaRequired } from '@/lib/auth/mfa-client'
 import {
   analysisIssueUrl,
+  analyzeFailGroup,
+  analyzeFailText,
+  analyzeRetry,
   CATEGORY_LABELS,
+  GROUP_LABELS,
   isApprovable,
   isUntilPassed,
   msUntilNextRun,
   reasonText,
   AUTOFIX_RUN_KST,
   type HistoryEntry,
+  type PreviewLink,
   STAGE_LABELS,
   UNFIXABLE_REASONS,
   triageReason,
@@ -69,6 +74,8 @@ export type ErrorRow = {
   fixRunnerAfter: boolean
   // 처리 이력(시간순, 최근 20건)
   history: HistoryEntry[]
+  // 서명 검증을 통과하고 ready 의 id·sha 와 같은 수정안 미리보기(비공개 이슈)
+  preview?: PreviewLink
 }
 
 export type Summary = {
@@ -239,7 +246,7 @@ function StageBadge({ row: r, linked = false }: { row: ErrorRow; linked?: boolea
     )
   }
   if (r.stage === 'unjudged') return <>—</>
-  return (
+  const badge = (
     <Badge
       variant={r.stage === 'failed' ? 'destructive' : 'secondary'}
       className={
@@ -254,12 +261,34 @@ function StageBadge({ row: r, linked = false }: { row: ErrorRow; linked?: boolea
           : '진행 중(만료)'
         : r.stage === 'approval' && !isApprovable(r.autofix)
           ? '검증 실패'
-          : r.stage === 'unfixable'
-            ? `${STAGE_LABELS.unfixable} · ${UNFIXABLE_REASONS[r.autofix.reason!].short}`
-            : STAGE_LABELS[r.stage]}
+          : r.stage === 'approval' && !r.preview
+            ? '수정안 내용 미게시'
+            : r.stage === 'unfixable'
+              ? `${STAGE_LABELS.unfixable} · ${UNFIXABLE_REASONS[r.autofix.reason!].short}`
+              : STAGE_LABELS[r.stage]}
     </Badge>
   )
+  if (r.stage !== 'approval' || !r.preview) return badge
+  return (
+    <span className="inline-flex items-center gap-1">
+      {badge}
+      {linked && (
+        <a
+          href={analysisIssueUrl(r.preview.issue)}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`수정안 보기 (비공개 이슈 #${r.preview.issue})`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <ExternalLink className="size-3.5 text-muted-foreground" />
+        </a>
+      )}
+    </span>
+  )
 }
+
+// 승인은 검증·리뷰 통과 + 수정안 내용이 비공개 이슈에 게시된 경우만
+const canShowApprove = (r: ErrorRow) => isApprovable(r.autofix) && !!r.preview
 
 const FIX_DELAY_MS = 86_400_000
 
@@ -313,7 +342,7 @@ function actionsFor(r: ErrorRow, inSheet = false): { action: Action; label: stri
     case 'analyzing':
       return isStale(r) ? [retry] : []
     case 'analyze-failed':
-      return [retry, skip]
+      return analyzeRetry(r.history, r.autofix.reason).retry ? [retry, skip] : [skip]
     case 'analyzed':
       return r.autofix.verdict === 'fix'
         ? [request, skip]
@@ -321,9 +350,7 @@ function actionsFor(r: ErrorRow, inSheet = false): { action: Action; label: stri
           ? [{ action: 'skip', label: '제외 확정' }]
           : [skip]
     case 'approval':
-      return isApprovable(r.autofix)
-        ? [{ action: 'approve', label: 'PR 올리기' }, skip]
-        : [request, skip]
+      return canShowApprove(r) ? [{ action: 'approve', label: 'PR 올리기' }, skip] : [request, skip]
     case 'ignore-suggested':
       return [{ action: 'skip', label: '제외 확정' }, request]
     case 'approved':
@@ -785,6 +812,27 @@ export function ErrorsTable({
                       <dt className="text-muted-foreground">id</dt>
                       <dd className="font-mono text-xs break-all">{fix.autofix.id}</dd>
                     </dl>
+                    {fix.preview ? (
+                      <div className="flex flex-col gap-0.5">
+                        <a
+                          href={analysisIssueUrl(fix.preview.issue)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary hover:underline"
+                        >
+                          수정안 보기 (비공개 이슈 #{fix.preview.issue}) ↗
+                        </a>
+                        <span className="font-mono text-xs text-muted-foreground">
+                          patch sha {fix.preview.sha}
+                        </span>
+                      </div>
+                    ) : (
+                      fix.autofix.kind === 'ready' && (
+                        <p className="text-xs text-amber-700 dark:text-amber-400">
+                          수정안 내용이 게시되지 않았습니다. [수정 요청]으로 다시 생성하세요
+                        </p>
+                      )
+                    )}
                     <p className="text-xs text-muted-foreground">코드는 PR에서 검토합니다</p>
                   </section>
                 )}
@@ -820,9 +868,31 @@ export function ErrorsTable({
                   <section className="flex flex-col gap-2">
                     <h3 className="font-semibold">분석 실패</h3>
                     <dl className="grid grid-cols-[4rem_1fr] gap-y-1.5">
+                      <dt className="text-muted-foreground">유형</dt>
+                      <dd>{GROUP_LABELS[analyzeFailGroup(open.autofix.reason)]}</dd>
                       <dt className="text-muted-foreground">사유</dt>
-                      <dd>{reasonText(open.autofix.reason) ?? '알 수 없음'}</dd>
+                      <dd>
+                        {analyzeFailText(open.autofix.reason)}
+                        {open.autofix.reason && (
+                          <span className="block font-mono text-xs text-muted-foreground">
+                            {open.autofix.reason}
+                          </span>
+                        )}
+                      </dd>
                     </dl>
+                    {analyzeRetry(open.history, open.autofix.reason).hint && (
+                      <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                        {analyzeRetry(open.history, open.autofix.reason).hint} ·{' '}
+                        <a
+                          href={open.permalink}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-primary hover:underline"
+                        >
+                          Sentry 이슈 ↗
+                        </a>
+                      </p>
+                    )}
                   </section>
                 )}
                 {open.history.length > 0 && (
@@ -839,10 +909,15 @@ export function ErrorsTable({
                           </span>
                           <span>
                             {KIND_LABELS[h.kind] ?? h.kind}
-                            {reasonText(h.reason) && (
+                            {(h.kind === 'analyze-failed'
+                              ? analyzeFailText(h.reason)
+                              : reasonText(h.reason)) && (
                               <span className="text-muted-foreground">
                                 {' '}
-                                · {reasonText(h.reason)}
+                                ·{' '}
+                                {h.kind === 'analyze-failed'
+                                  ? analyzeFailText(h.reason)
+                                  : reasonText(h.reason)}
                               </span>
                             )}
                           </span>
