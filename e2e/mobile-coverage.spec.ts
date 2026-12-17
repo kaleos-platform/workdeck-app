@@ -4,8 +4,16 @@ import { expectScreenFits, expectTouchTargets, openScreen, screens } from './fix
 const months = Array.from({ length: 12 }, (_, i) => '2026-' + String(i + 1).padStart(2, '0'))
 const accounts = [
   {
+    id: 'bank',
+    name: '기업은행',
+    institution: '기업은행',
+    accountNumber: '123-456-789012',
+    kind: 'BANK',
+    cells: {},
+  },
+  {
     id: 'a',
-    name: '운영자금과 온라인몰 정산용 계좌',
+    name: '운영자금과 온라인몰 정산용 계좌 (도약사업 전용)',
     institution: '테스트은행',
     accountNumber: '1234-5678-9012',
     kind: 'BANK',
@@ -33,17 +41,46 @@ for (const [width, height] of screens) {
         '/api/finance/coverage': { accounts, months: range },
       })
       const table = page.getByRole('table').filter({ hasText: '계좌/카드' })
-      const actions = table.locator(view === 'imports' ? 'td a' : 'td button')
+      const row = table.getByRole('row').filter({ hasText: accounts[1].name })
+      const actions = row.locator(view === 'imports' ? 'td a' : 'td:not(:first-child) button')
       await expect(actions).toHaveCount(range.length)
       await expectScreenFits(page)
-      const first = table.locator('tbody tr').last().locator('td').first()
-      // 식별 열이 글자 단위로 찌그러지지 않고 최소 두 달치 조작을 남긴다.
+      const first = row.getByRole('cell').first()
+      // 페이지에 스크롤이 없어도 식별 열만 눌려 여러 줄로 깨질 수 있다.
+      for (const account of accounts) {
+        const cell = table
+          .getByRole('row')
+          .filter({ hasText: account.accountNumber })
+          .getByRole('cell')
+          .first()
+        const name = cell
+          .getByText(account.institution + ' ' + account.name, { exact: true })
+          .filter({ visible: true })
+        const number = cell
+          .getByText(account.accountNumber, { exact: true })
+          .filter({ visible: true })
+        for (const line of [name, number]) {
+          await expect(line).toBeVisible()
+          const lines = await line.evaluate(
+            (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)
+          )
+          expect(Math.round(lines)).toBe(1)
+        }
+        await expectFullText(number)
+        if (account.id === 'bank') await expectFullText(name)
+        else {
+          expect(await name.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+          await expect(name).toHaveCSS('text-overflow', 'ellipsis')
+        }
+      }
+      // 변경 전 dev QA의 179px 이상을 확보하고 360px에서는 두 달, 390px부터 세 달의 조작이 온전히 보여야 한다.
       const widths = await first.evaluate((el) => [
         el.clientWidth,
         el.closest('table')!.parentElement!.clientWidth,
       ])
-      expect(widths[0]).toBeGreaterThanOrEqual(140)
+      expect(widths[0]).toBeGreaterThanOrEqual(179)
       expect(widths[1] - widths[0]).toBeGreaterThanOrEqual(104)
+      await expect(actions.nth(width >= 390 ? 2 : 1)).toBeInViewport({ ratio: 1 })
       const start = await first.evaluate((el) => el.getBoundingClientRect().left)
       for (const action of await actions.all()) {
         await action.evaluate((el) => el.scrollIntoView({ inline: 'end', block: 'center' }))
@@ -54,6 +91,17 @@ for (const [width, height] of screens) {
           await action.evaluate((el) => el.getBoundingClientRect().left)
         ).toBeGreaterThanOrEqual(bounds.right)
       }
+      const detail = first.getByRole('button')
+      await expectTouchTargets(detail, 1)
+      await detail.tap()
+      const popover = page.getByRole('dialog')
+      await expectFullText(
+        popover.getByText(accounts[1].institution + ' ' + accounts[1].name, { exact: true })
+      )
+      await expectFullText(popover.getByText(accounts[1].accountNumber, { exact: true }))
+      await expect(popover).toBeInViewport({ ratio: 1 })
+      await page.keyboard.press('Escape')
+      await expect(popover).toBeHidden()
       if (view === 'finance-upload') {
         await expectTouchTargets(
           page.getByRole('link', { name: /매핑 규칙 관리|전체 이력 보기/ }),

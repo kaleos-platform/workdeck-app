@@ -5,10 +5,11 @@
  * 셀 판정: 확정 거래 있음=등록됨(건수), DRAFT 스테이징만=검토중, 둘 다 없음=미등록.
  * 업로드 페이지(요약)와 등록 이력 페이지(상세)에서 공용.
  */
-import { Fragment, useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { CreditCard, Landmark, Loader2 } from 'lucide-react'
 
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 import { FINANCE_IMPORTS_PATH } from '@/lib/deck-routes'
 
@@ -123,26 +124,50 @@ export function CoverageMatrix({
 
   const renderAccountRow = (acct: CoverageAccount) => {
     const label = [acct.institution, acct.name].filter(Boolean).join(' ')
+    const identity = (
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="flex min-w-0 items-center gap-1.5">
+          {acct.kind === 'CARD' ? (
+            <CreditCard className="size-3.5 shrink-0 text-muted-foreground" />
+          ) : (
+            <Landmark className="size-3.5 shrink-0 text-muted-foreground" />
+          )}
+          <span
+            title={label}
+            className="max-w-40 truncate text-xs font-medium max-sm:underline max-sm:decoration-muted-foreground/50 max-sm:decoration-dotted max-sm:underline-offset-2"
+          >
+            {label}
+          </span>
+        </span>
+        {acct.accountNumber && (
+          <span
+            title={acct.accountNumber}
+            className="max-w-40 truncate pl-5 font-mono text-[10px] text-muted-foreground"
+          >
+            {acct.accountNumber}
+          </span>
+        )}
+      </span>
+    )
     return (
       <tr key={acct.id} className="border-b last:border-b-0">
-        <td className="sticky left-0 z-10 bg-background px-3 py-2 whitespace-nowrap max-sm:min-w-[148px] max-sm:px-2">
-          <span className="flex flex-col gap-0.5">
-            <span className="flex items-center gap-1.5">
-              {acct.kind === 'CARD' ? (
-                <CreditCard className="size-3.5 shrink-0 text-muted-foreground" />
-              ) : (
-                <Landmark className="size-3.5 shrink-0 text-muted-foreground" />
+        <td className="sticky left-0 z-10 bg-background px-3 py-2 whitespace-nowrap max-sm:px-2 max-sm:py-1.5">
+          <div className="max-sm:hidden">{identity}</div>
+          <Popover>
+            <PopoverTrigger className="flex min-h-11 w-full items-center text-left focus-visible:ring-2 focus-visible:ring-ring sm:hidden">
+              {identity}
+            </PopoverTrigger>
+            <PopoverContent
+              align="start"
+              aria-label="계좌/카드 정보"
+              className="space-y-1 text-sm wrap-anywhere break-keep"
+            >
+              <p className="font-medium">{label}</p>
+              {acct.accountNumber && (
+                <p className="font-mono text-xs text-muted-foreground">{acct.accountNumber}</p>
               )}
-              <span className="max-w-40 truncate text-xs font-medium max-sm:max-w-28 max-sm:wrap-anywhere max-sm:break-keep max-sm:whitespace-normal">
-                {label}
-              </span>
-            </span>
-            {acct.accountNumber && (
-              <span className="max-w-40 truncate pl-5 font-mono text-[10px] text-muted-foreground max-sm:max-w-32 max-sm:wrap-anywhere max-sm:whitespace-normal">
-                {acct.accountNumber}
-              </span>
-            )}
-          </span>
+            </PopoverContent>
+          </Popover>
         </td>
         {monthCols.map((m) => {
           const cell = acct.cells[m]
@@ -159,7 +184,7 @@ export function CoverageMatrix({
             <span
               title={`${m} · ${cellLabel}`}
               className={cn(
-                'mx-auto flex h-7 min-w-9 items-center justify-center rounded px-1 text-xs font-medium max-sm:min-h-11 max-sm:min-w-11',
+                'mx-auto flex h-7 min-w-9 items-center justify-center rounded px-1 text-xs font-medium max-sm:min-h-11 max-sm:min-w-11 max-sm:px-0',
                 state === 'confirmed' &&
                   'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400',
                 state === 'staged' &&
@@ -210,11 +235,15 @@ export function CoverageMatrix({
 
   return (
     <div className={cn('space-y-2', className)}>
-      <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-sm">
+      {/* 식별 열 180px과 월별 52px을 보장하고 남는 열은 표 안에서 스크롤한다. */}
+      <div className="overflow-x-auto rounded-md border max-sm:-mx-4">
+        <table
+          className="w-full text-sm max-sm:min-w-(--coverage-width) max-sm:table-fixed"
+          style={{ '--coverage-width': `${180 + monthCols.length * 52}px` } as CSSProperties}
+        >
           <thead>
             <tr className="border-b bg-muted/40">
-              <th className="sticky left-0 z-10 bg-muted/40 px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground backdrop-blur max-sm:bg-background max-sm:px-2">
+              <th className="sticky left-0 z-10 bg-muted/40 px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground backdrop-blur max-sm:w-[180px] max-sm:bg-background max-sm:px-2">
                 계좌/카드
               </th>
               {data.months.map((m) => (
