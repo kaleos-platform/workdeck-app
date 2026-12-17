@@ -4,13 +4,18 @@ import {
   canUseAgent,
   loadMessengerAgents,
   hasCallWordCandidate,
+  requesterStillAllowed,
 } from '../gate'
 import { replyTextFor, turnThreadTs } from '../types'
 import type { MessengerAgent } from '../types'
 
 const mockFindMany = jest.fn()
+const mockMemberFind = jest.fn()
+let mockWithdrawn = false
+jest.mock('@/lib/account/withdrawn', () => ({ isUserWithdrawn: async () => mockWithdrawn }))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
+    spaceMember: { findUnique: (...a: unknown[]) => mockMemberFind(...a) },
     spaceAgent: { findMany: (...a: unknown[]) => mockFindMany(...a) },
     spaceSlackChannel: { findFirst: jest.fn() },
   },
@@ -129,4 +134,13 @@ describe('types helpers', () => {
     expect(turnThreadTs({ ts: '1.1' })).toBe('1.1')
     expect(turnThreadTs({ ts: '2.2', threadTs: '1.1' })).toBe('1.1')
   })
+})
+
+test('requesterStillAllowed — 구성원이어도 탈퇴 신청 중이면 거부', async () => {
+  mockMemberFind.mockResolvedValue({ id: 'm1' })
+  mockWithdrawn = false
+  await expect(requesterStillAllowed(ag('a', null), 's1', 'u1')).resolves.toBe(true)
+  mockWithdrawn = true
+  await expect(requesterStillAllowed(ag('a', null), 's1', 'u1')).resolves.toBe(false)
+  mockWithdrawn = false
 })

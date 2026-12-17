@@ -10,6 +10,7 @@
 import { prisma } from '@/lib/prisma'
 import type { Role } from '@/lib/auth/roles'
 import { slackGet } from './client'
+import { isUserWithdrawn } from '@/lib/account/withdrawn'
 
 const AUTO_LINK_TIMEOUT_MS = 1500
 
@@ -44,7 +45,15 @@ async function fetchConfirmedEmail(
   }
 }
 
-export async function resolveSlackMember(input: {
+// 탈퇴 신청(유예) 중인 사람은 공동 소유 공간에 구성원 행이 남아도 Slack 경로(에이전트 호출·승인·운영 명령)를 막는다.
+export async function resolveSlackMember(
+  input: Parameters<typeof resolveLinkedOrByEmail>[0]
+): Promise<{ userId: string; role: Role } | null> {
+  const member = await resolveLinkedOrByEmail(input)
+  return member && !(await isUserWithdrawn(member.userId)) ? member : null
+}
+
+async function resolveLinkedOrByEmail(input: {
   spaceId: string
   teamId: string
   slackUserId: string

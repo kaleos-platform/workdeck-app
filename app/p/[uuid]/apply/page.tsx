@@ -2,6 +2,7 @@ import { isHiringDeadlinePassed } from '@/lib/hiring/closing-date'
 // 공개 지원 폼 페이지(server wrapper) — posting.applicationEntries 스키마를 파싱해 클라이언트 폼에 전달.
 // ?preview=1 + 스페이스 멤버인 경우 DRAFT/CLOSED 여도 폼 화면을 볼 수 있다(제출은 불가).
 import { notFound } from 'next/navigation'
+import { isSpaceOwnerWithdrawing } from '@/lib/account/withdrawn'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { getHiringPublicPostingPath } from '@/lib/deck-routes'
@@ -41,6 +42,8 @@ export default async function ApplyPage({ params, searchParams }: Params) {
   })
 
   if (!posting || posting.status === 'ARCHIVED') notFound()
+  // 소유자 전원이 탈퇴 신청한 공간의 공고는 내린다(접수 API 도 404).
+  if (await isSpaceOwnerWithdrawing(posting.spaceId)) notFound()
 
   const isPreview = await isSpaceMemberPreview(preview, posting.spaceId)
 

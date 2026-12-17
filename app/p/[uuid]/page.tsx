@@ -4,6 +4,7 @@ import { isHiringDeadlinePassed } from '@/lib/hiring/closing-date'
 // ACTIVE 만 공개. CLOSED → 마감 안내. 그 외 → 404.
 // ?preview=1 + 스페이스 멤버인 경우 DRAFT 도 열람 가능(발행 전 미리보기).
 import { notFound } from 'next/navigation'
+import { isSpaceOwnerWithdrawing } from '@/lib/account/withdrawn'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Metadata } from 'next'
@@ -123,6 +124,8 @@ export default async function PublicPostingPage({ params, searchParams }: Params
   const isPreview =
     posting.status === 'DRAFT' && (await isSpaceMemberPreview(preview, posting.spaceId))
   if (posting.status === 'DRAFT' && !isPreview) notFound()
+  // 소유자 전원이 탈퇴 신청한 공간의 공고는 내린다(접수 API 도 404).
+  if (await isSpaceOwnerWithdrawing(posting.spaceId)) notFound()
 
   const { positions, stores, contents } = filterPosting(posting)
   const isClosed =

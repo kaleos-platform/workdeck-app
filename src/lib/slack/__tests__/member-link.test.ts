@@ -2,6 +2,12 @@
 import { prisma } from '@/lib/prisma'
 import { slackGet } from '../client'
 import { resolveSlackMember } from '../member-link'
+const mockWithdrawn = { user: false, owner: false }
+jest.mock('@/lib/account/withdrawn', () => ({
+  isUserWithdrawn: async () => mockWithdrawn.user,
+  isSpaceOwnerWithdrawing: async () => mockWithdrawn.owner,
+}))
+
 
 jest.mock('@/lib/prisma', () => ({
   prisma: { spaceMember: { findUnique: jest.fn(), findFirst: jest.fn(), updateMany: jest.fn() } },
@@ -157,4 +163,11 @@ test('scope 부족·타임아웃 등 Slack 오류 → null', async () => {
   await expect(resolveSlackMember(input)).resolves.toBeNull()
   get.mockRejectedValueOnce(new Error('aborted'))
   await expect(resolveSlackMember(input)).resolves.toBeNull()
+})
+
+test('탈퇴 신청 중인 구성원은 연결돼 있어도 null', async () => {
+  m.findUnique.mockResolvedValue({ userId: 'u1', role: 'ADMIN' })
+  mockWithdrawn.user = true
+  await expect(resolveSlackMember(input)).resolves.toBeNull()
+  mockWithdrawn.user = false
 })
