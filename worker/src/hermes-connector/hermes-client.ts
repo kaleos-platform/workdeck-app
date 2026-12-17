@@ -35,7 +35,8 @@ export interface HermesClient {
   /** 같은 키·같은 입력이면 Hermes 가 기존 run_id 를 돌려준다(replay). */
   start(i: StartInput): Promise<string>
   status(runId: string): Promise<{ state: RunState; output?: string; error?: string }>
-  stop(runId: string): Promise<void>
+  /** 'not_active' = 409(run_not_active): 이 프로세스에서 활성이 아님(재시작·이미 종료). */
+  stop(runId: string): Promise<'stopped' | 'not_active'>
 }
 
 const TERMINAL = new Set<string>(['completed', 'failed', 'cancelled', 'interrupted'])
@@ -109,8 +110,10 @@ export function createHermesClient(o: {
     },
     async stop(runId) {
       const res = await call(`/v1/runs/${encodeURIComponent(runId)}/stop`, { method: 'POST' })
-      // 409: 이 프로세스에서 활성이 아님 — 상태 조회가 종료 여부를 알려 준다.
-      if (!res.ok && res.status !== 409) throw new Error(`hermes stop ${res.status}`)
+      // 409: 이 프로세스에서 활성이 아님 — 호출 쪽이 종료로 본다(재시작으로 run 이 사라졌거나 이미 끝남).
+      if (res.status === 409) return 'not_active'
+      if (!res.ok) throw new Error(`hermes stop ${res.status}`)
+      return 'stopped'
     },
   }
 }

@@ -69,9 +69,9 @@ describe('hermes-client', () => {
     expect(await client.status('r')).toMatchObject({ state: 'failed', error: 'bad' })
   })
 
-  it('stop: POST /stop, 409(run_not_active)는 무시', async () => {
+  it('stop: POST /stop, 409(run_not_active)는 not_active 로 알린다', async () => {
     const { client, calls } = mk(async () => json({ error: 'x' }, 409))
-    await expect(client.stop('r')).resolves.toBeUndefined()
+    await expect(client.stop('r')).resolves.toBe('not_active')
     expect(calls[0].url).toBe('http://127.0.0.1:8642/v1/runs/r/stop')
     expect(calls[0].init.method).toBe('POST')
   })

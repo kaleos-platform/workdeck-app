@@ -13,13 +13,15 @@ const run = async (protectionBypass?: string) => {
   })
   await c.claim('w1')
   await c.submit('t1', { ok: false, error: 'e' })
+  await c.turnStatus('t1').catch(() => undefined)
+  await c.runEnded('t1', { uncertain: true })
   return fetchImpl.mock.calls as unknown as Array<[string, { headers: Record<string, string> }]>
 }
 
 describe('workdeck-client', () => {
   it('protectionBypass 가 있으면 모든 요청에 x-vercel-protection-bypass 를 보낸다', async () => {
     const calls = await run('bp')
-    expect(calls).toHaveLength(2)
+    expect(calls).toHaveLength(4)
     for (const [, init] of calls) {
       expect(init.headers['x-vercel-protection-bypass']).toBe('bp')
       expect(init.headers['x-worker-api-key']).toBe('wdw_x')
@@ -29,5 +31,19 @@ describe('workdeck-client', () => {
     for (const [, init] of await run()) {
       expect(init.headers['x-vercel-protection-bypass']).toBeUndefined()
     }
+  })
+  it('turnStatus: GET /api/agent-turns/:id 의 status, runEnded: POST run-ended {uncertain}', async () => {
+    const fetchImpl = jest.fn(async () => new Response(JSON.stringify({ status: 'RUNNING' })))
+    const c = createWorkdeckClient({
+      baseUrl: 'https://wd.example',
+      token: 'wdw_x',
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    })
+    expect(await c.turnStatus('t1')).toBe('RUNNING')
+    await c.runEnded('t1', { uncertain: true })
+    const calls = fetchImpl.mock.calls as unknown as Array<[string, RequestInit]>
+    expect(calls[0][0]).toBe('https://wd.example/api/agent-turns/t1')
+    expect(calls[1][0]).toBe('https://wd.example/api/agent-turns/t1/run-ended')
+    expect(calls[1][1].body).toBe('{"uncertain":true}')
   })
 })

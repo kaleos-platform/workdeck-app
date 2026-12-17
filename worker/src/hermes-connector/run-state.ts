@@ -11,6 +11,8 @@ export interface ActiveRun {
   idempotencyKey: string
   runId: string | null
   start: { sessionId: string; prompt: string; images: Array<{ mediaType: string; base64: string }> }
+  /** run 종료는 확인됐고 서버에 칸 해제(run-ended)만 못 알린 상태. 있으면 claim 하지 않고 이것만 다시 보낸다. */
+  endPending?: { uncertain: boolean }
 }
 
 export interface RunState {
