@@ -1,0 +1,155 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "rectangle",
+   "id": "frame",
+   "x": 0,
+   "y": 0,
+   "width": 900,
+   "height": 560,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t",
+   "x": 24,
+   "y": 16,
+   "text": "팀원 초대·관리 — B안: 승인 규칙 탭의 표",
+   "fontSize": 22
+  },
+  {
+   "type": "rectangle",
+   "id": "tabs",
+   "x": 24,
+   "y": 56,
+   "width": 420,
+   "height": 36,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "Tabs: 팀원·권한 · 초대 · [승인 규칙]"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "limit",
+   "x": 24,
+   "y": 104,
+   "width": 852,
+   "height": 64,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "관리자 승인 한도 (기존 그대로)"
+   }
+  },
+  {
+   "type": "text",
+   "id": "h",
+   "x": 24,
+   "y": 184,
+   "text": "① 바로 실행(신뢰 계정)",
+   "fontSize": 18
+  },
+  {
+   "type": "text",
+   "id": "hd",
+   "x": 24,
+   "y": 210,
+   "text": "체크한 칸의 업무는 그 사람의 개인 에이전트 요청을 승인 없이 바로 실행합니다.",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "thead",
+   "x": 24,
+   "y": 236,
+   "width": 852,
+   "height": 36,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "Table 헤더: 팀원 | 브랜드 운영 | 재무 | 쿠팡 광고 | 메타 | 구글 | 세일즈 콘텐츠 | 모집 | 문의",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "row1",
+   "x": 24,
+   "y": 272,
+   "width": 852,
+   "height": 40,
+   "backgroundColor": null,
+   "fillStyle": "solid",
+   "label": {
+    "text": "김지원 (관리자) | ☑ | ☑ | ☑ | ☐ | ☐ | ☐ | ☐ | ☐   ② 칸 클릭 = 바로 저장",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "row2",
+   "x": 24,
+   "y": 312,
+   "width": 852,
+   "height": 40,
+   "backgroundColor": null,
+   "fillStyle": "solid",
+   "label": {
+    "text": "박서연 (구성원) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "own",
+   "x": 24,
+   "y": 352,
+   "width": 852,
+   "height": 40,
+   "backgroundColor": null,
+   "fillStyle": "solid",
+   "label": {
+    "text": "에디 (소유자) | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐   (소유자 본인도 지정 필요)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "floor",
+   "x": 24,
+   "y": 404,
+   "width": 852,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "③ Alert(muted): 바로 실행돼도 남는 것 — 외부 발송·결제 승인, 하루 50건, 실행마다 Slack 알림, 비밀값 불가",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "mob",
+   "x": 24,
+   "y": 476,
+   "width": 852,
+   "height": 60,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "④ 모바일: 표 가로 스크롤(팀원 열 고정)",
+    "fontSize": 12
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
