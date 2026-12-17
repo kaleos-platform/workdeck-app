@@ -2,6 +2,12 @@
 import { prisma } from '@/lib/prisma'
 import { slackGet } from '../client'
 import { resolveSlackMember } from '../member-link'
+const mockWithdrawn = { user: false, owner: false }
+jest.mock('@/lib/account/withdrawn', () => ({
+  isUserWithdrawn: async () => mockWithdrawn.user,
+  isSpaceOwnerWithdrawing: async () => mockWithdrawn.owner,
+}))
+
 
 jest.mock('@/lib/prisma', () => ({
   prisma: { spaceMember: { findUnique: jest.fn(), findFirst: jest.fn(), updateMany: jest.fn() } },
@@ -45,7 +51,7 @@ test('이메일이 같은 Space 구성원과 일치하면 자동 연결', async 
     spaceId: 's1',
     slackUserId: null,
     role: { not: 'OWNER' },
-    user: { email: { equals: 'a@x.co', mode: 'insensitive' } },
+    user: { email: { equals: 'a@x.co', mode: 'insensitive' }, withdrawalStatus: null },
   })
   // 조건부 갱신 — 조회 뒤 다른 요청이 연결했으면 덮어쓰지 않는다.
   expect(m.updateMany).toHaveBeenCalledWith({
@@ -157,4 +163,11 @@ test('scope 부족·타임아웃 등 Slack 오류 → null', async () => {
   await expect(resolveSlackMember(input)).resolves.toBeNull()
   get.mockRejectedValueOnce(new Error('aborted'))
   await expect(resolveSlackMember(input)).resolves.toBeNull()
+})
+
+test('탈퇴 신청 중인 구성원은 연결돼 있어도 null', async () => {
+  m.findUnique.mockResolvedValue({ userId: 'u1', role: 'ADMIN' })
+  mockWithdrawn.user = true
+  await expect(resolveSlackMember(input)).resolves.toBeNull()
+  mockWithdrawn.user = false
 })

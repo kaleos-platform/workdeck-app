@@ -2,6 +2,12 @@ import { render, screen } from '@testing-library/react'
 import Page from '../page'
 import { prisma } from '@/lib/prisma'
 import { getUser } from '@/hooks/use-user'
+const mockWithdrawn = { user: false, owner: false }
+jest.mock('@/lib/account/withdrawn', () => ({
+  isUserWithdrawn: async () => mockWithdrawn.user,
+  isSpaceOwnerWithdrawing: async () => mockWithdrawn.owner,
+}))
+
 
 jest.mock('@/lib/prisma', () => ({
   prisma: { hiringPosting: { findUnique: jest.fn() }, spaceMember: { findFirst: jest.fn() } },
@@ -111,4 +117,11 @@ it('공간 구성원이 아니면 초안 미리보기를 볼 수 없다', async 
   jest.mocked(prisma.hiringPosting.findUnique).mockResolvedValue(posting as never)
   jest.mocked(prisma.spaceMember.findFirst).mockResolvedValue(null)
   await expect(Page(props)).rejects.toThrow('404')
+})
+
+it('소유자 전원이 탈퇴 신청한 공간의 공고는 404', async () => {
+  jest.mocked(prisma.hiringPosting.findUnique).mockResolvedValue(posting as never)
+  mockWithdrawn.owner = true
+  await expect(Page(props)).rejects.toThrow('404')
+  mockWithdrawn.owner = false
 })

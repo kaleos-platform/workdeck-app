@@ -18,6 +18,7 @@ import {
 import { inspectApplicantUpload, ALLOWED_APPLICANT_MIME } from '@/lib/hiring/storage'
 import { parseApplicationEntriesSchema } from '@/lib/validations/hiring-applicants'
 import { queueApplicantReceipt } from '@/lib/hiring/mail'
+import { isSpaceOwnerWithdrawing } from '@/lib/account/withdrawn'
 export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
@@ -69,7 +70,9 @@ async function handlePost(req: NextRequest) {
     posting.spaceId !== session.spaceId ||
     posting.uuid !== body.postingUuid ||
     posting.status !== 'ACTIVE' ||
-    isHiringDeadlinePassed(posting.closingDate)
+    isHiringDeadlinePassed(posting.closingDate) ||
+    // 소유자 전원 탈퇴 신청 공간 — 첨부 지원서도 일반 접수(applications)와 같이 받지 않는다.
+    (await isSpaceOwnerWithdrawing(posting.spaceId))
   ) {
     const previous = await prisma.hiringUploadSession.findFirst({
       where: { id: session.id, tokenHash },

@@ -23,7 +23,10 @@ describe('/p/sitemap.xml', () => {
       where: Record<string, unknown> & { OR: { status: string }[] }
       take: number
     }
-    expect(arg.where.space).toEqual({ companyProfile: { isNot: null } })
+    expect(arg.where.space).toEqual({
+      companyProfile: { isNot: null },
+      members: { some: { role: 'OWNER', user: { withdrawalStatus: null } } },
+    })
     expect(arg.where.closingDate).toEqual({ not: null })
     expect(arg.where.publishedAt).toEqual({ not: null })
     expect(arg.where.OR.map((o) => o.status)).toEqual(['ACTIVE', 'CLOSED'])

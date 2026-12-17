@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { parseStoredScopes } from '@/lib/agent/identity/principal'
 import { AGENT_CHANNEL_KIND } from '@/lib/slack/tenant'
 import type { ExecutorKind, MessengerAgent } from './types'
+import { isUserWithdrawn } from '@/lib/account/withdrawn'
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -62,7 +63,8 @@ export async function requesterStillAllowed(
     where: { spaceId_userId: { spaceId, userId } },
     select: { id: true },
   })
-  return m !== null
+  // 대기 중이던 턴도 요청자가 그사이 탈퇴 신청했으면 실행하지 않는다.
+  return m !== null && !(await isUserWithdrawn(userId))
 }
 
 export async function loadMessengerAgents(spaceId: string): Promise<MessengerAgent[]> {

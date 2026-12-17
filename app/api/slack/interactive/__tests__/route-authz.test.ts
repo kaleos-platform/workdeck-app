@@ -7,6 +7,12 @@ import { prisma } from '@/lib/prisma'
 import { postResponseUrl } from '@/lib/slack/client'
 import { __registerActionForTest } from '@/lib/agent/actions/registry'
 import { POST } from '../route'
+const mockWithdrawn = { user: false, owner: false }
+jest.mock('@/lib/account/withdrawn', () => ({
+  isUserWithdrawn: async () => mockWithdrawn.user,
+  isSpaceOwnerWithdrawing: async () => mockWithdrawn.owner,
+}))
+
 
 jest.mock('next/server', () => ({
   NextResponse: {
