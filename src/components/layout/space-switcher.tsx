@@ -135,16 +135,12 @@ function SpaceMenuItems({
             key={s.id}
             value={s.id}
             className={cn(
-              'items-start',
+              'items-center gap-2',
               dark && 'hover:bg-white/10 focus:bg-white/10 focus:text-white'
             )}
           >
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{s.name}</span>
-              <span className={cn('block text-xs', secondary)}>
-                {ROLE_LABEL[s.role]} · {ROLE_HINT[s.role]}
-              </span>
-            </span>
+            <span className="min-w-0 flex-1 truncate font-medium">{s.name}</span>
+            <span className={cn('flex-shrink-0 text-xs', secondary)}>{ROLE_LABEL[s.role]}</span>
           </DropdownMenuRadioItem>
         ))}
       </DropdownMenuRadioGroup>
