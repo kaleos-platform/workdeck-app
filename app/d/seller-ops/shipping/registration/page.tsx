@@ -967,7 +967,7 @@ export default function ShippingRegistrationPage() {
         </Badge>
       </div>
 
-      <div className="flex items-center gap-2 max-sm:flex-wrap">
+      <div className="flex items-center gap-2 max-sm:flex-wrap max-sm:[&>button]:min-h-11">
         <BulkPasteDialog onParsed={handleBulkPaste} />
         <Button
           variant="outline"

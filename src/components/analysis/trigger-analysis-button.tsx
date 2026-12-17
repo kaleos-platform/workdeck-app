@@ -46,9 +46,7 @@ export function TriggerAnalysisButton({
       toast.success('분석이 시작되었습니다')
       onSuccess()
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : '분석 요청에 실패했습니다'
-      )
+      toast.error(err instanceof Error ? err.message : '분석 요청에 실패했습니다')
     } finally {
       setLoading(false)
     }
@@ -72,9 +70,7 @@ export function TriggerAnalysisButton({
       toast.success('분석이 종료되었습니다')
       onSuccess()
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : '분석 종료에 실패했습니다'
-      )
+      toast.error(err instanceof Error ? err.message : '분석 종료에 실패했습니다')
     } finally {
       setLoading(false)
     }
@@ -87,25 +83,17 @@ export function TriggerAnalysisButton({
         variant="destructive"
         onClick={handleCancel}
         disabled={loading}
-        className="gap-2"
+        className="gap-2 max-sm:min-h-11"
       >
-        {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Square className="h-4 w-4" />
-        )}
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Square className="h-4 w-4" />}
         {loading ? '종료 중...' : '분석 종료'}
       </Button>
     )
   }
 
   return (
-    <Button onClick={handleTrigger} disabled={loading} className="gap-2">
-      {loading ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
-      ) : (
-        <Play className="h-4 w-4" />
-      )}
+    <Button onClick={handleTrigger} disabled={loading} className="gap-2 max-sm:min-h-11">
+      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
       {loading ? '분석 중...' : '분석 실행'}
     </Button>
   )

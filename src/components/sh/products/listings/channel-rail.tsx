@@ -162,7 +162,7 @@ export function ChannelRail({
   const mobileSelect = (
     <div className="md:hidden">
       <Select value={selectedChannelId ?? ''} onValueChange={(v) => onSelectChannel(v)}>
-        <SelectTrigger>
+        <SelectTrigger className="max-sm:min-h-11">
           <SelectValue placeholder="채널을 선택하세요" />
         </SelectTrigger>
         <SelectContent>
