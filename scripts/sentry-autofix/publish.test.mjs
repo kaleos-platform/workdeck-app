@@ -117,6 +117,10 @@ function fakes({
       const bodyOf = () => fs.readFileSync(args[args.indexOf('--body-file') + 1], 'utf8')
       if (cmd === 'gh' && args[0] === 'issue' && args[1] === 'list')
         return { status: 0, stdout: JSON.stringify(f.issues) }
+      if (cmd === 'gh' && args[0] === 'issue' && args[1] === 'view') {
+        const hit = f.issues.find((x) => String(x.number) === args[2])
+        return hit ? { status: 0, stdout: JSON.stringify({ body: hit.body }) } : { status: 1 }
+      }
       if (cmd === 'gh' && args[0] === 'issue' && args[1] === 'create') {
         f.issues.push({ number: 9, body: bodyOf() })
         return {
@@ -526,4 +530,36 @@ test('분석이 비어 있으면 이슈·링크 없이 PR', async () => {
   assert.equal(f.issues.length, 0)
   assert.equal(created(f).length, 1)
   assert.ok(!f.prBody.includes('분석: 비공개'))
+})
+
+// ---------- 러너가 승인 전에 올린 미리보기 이슈(preview.json) ----------
+async function withPreview({ preview, issues }) {
+  const { cfg, sha, dir } = setup({ analysis: ANALYSIS })
+  fs.writeFileSync(path.join(dir, 'preview.json'), JSON.stringify(preview(sha)))
+  const f = fakes({ comments: withApprove(sha), issues })
+  await publishRun({ cfg, deps: f.deps })
+  return f
+}
+
+test('preview.json 의 이슈 번호를 쓴다(첫 줄 확인 뒤), 본문은 덮어쓰지 않고 새 이슈도 없음', async () => {
+  const issues = [
+    { number: 5, body: `수정안 ID: ${ID}\n\n옛` },
+    { number: 77, body: `수정안 ID: ${ID}\npatch sha: x\n\n미리보기` },
+  ]
+  const f = await withPreview({ preview: (sha) => ({ issue: 77, sha }), issues })
+  assert.ok(f.prBody.includes('issues/77'))
+  assert.equal(f.calls.filter((c) => c[1] === 'issue' && c[2] === 'create').length, 0)
+  assert.equal(f.calls.filter((c) => c[1] === 'issue' && c[2] === 'edit').length, 0)
+  assert.equal(issues[1].body, `수정안 ID: ${ID}\npatch sha: x\n\n미리보기`)
+})
+
+test('preview.json 이슈의 첫 줄이 다르거나 sha 가 다르면 검색으로 돌아간다', async () => {
+  const issues = [
+    { number: 5, body: `수정안 ID: ${ID}\n\n본문` },
+    { number: 77, body: '수정안 ID: 다른-id\n' },
+  ]
+  const f1 = await withPreview({ preview: (sha) => ({ issue: 77, sha }), issues })
+  assert.ok(f1.prBody.includes('issues/5'))
+  const f2 = await withPreview({ preview: () => ({ issue: 77, sha: 'f'.repeat(16) }), issues })
+  assert.ok(f2.prBody.includes('issues/5'))
 })

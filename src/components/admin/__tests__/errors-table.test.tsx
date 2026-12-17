@@ -174,9 +174,11 @@ it('검증 실패 ready 행은 검증 실패 배지만 있고 PR 올리기 버�
   expect(screen.queryByRole('button', { name: 'PR 올리기' })).toBeNull()
 })
 
+const previewed = { ...approvalRow, preview: { id: ID, sha: SHA, issue: 12 } }
+
 it('승인 대기 행은 PR 올리기로 id·sha 를 보낸다', async () => {
   mockFetch.mockResolvedValue({ ok: true, status: 200 })
-  render(<ErrorsTable rows={[approvalRow]} {...props} />)
+  render(<ErrorsTable rows={[previewed]} {...props} />)
   fireEvent.click(screen.getByRole('button', { name: 'PR 올리기' }))
   await waitFor(() => expect(mockFetch).toHaveBeenCalled())
   expect(mockFetch.mock.calls[0][0]).toBe('/api/admin/errors/r1')
@@ -187,8 +189,91 @@ it('승인 대기 행은 PR 올리기로 id·sha 를 보낸다', async () => {
   })
 })
 
-it('행을 누르면 AI 판단·수정안 시트가 열린다', () => {
+it('미리보기가 있으면 표에 링크 아이콘, 시트에 수정안 보기 링크와 sha 를 보인다', () => {
+  render(<ErrorsTable rows={[previewed]} {...props} />)
+  const url = 'https://github.com/kaleos-platform/kaleos-ax-project/issues/12'
+  expect(inTable().getByRole('link', { name: /수정안 보기/ })).toHaveAttribute('href', url)
+  fireEvent.click(inTable().getByText('P1 높음'))
+  expect(screen.getByRole('link', { name: '수정안 보기 (비공개 이슈 #12) ↗' })).toHaveAttribute(
+    'href',
+    url
+  )
+  expect(screen.getByText(`patch sha ${SHA}`)).toBeInTheDocument()
+})
+
+it('미리보기 없는 ready 는 수정안 내용 미게시 — PR 올리기 없이 수정 요청·제외', () => {
   render(<ErrorsTable rows={[approvalRow]} {...props} />)
+  expect(inTable().getByText('수정안 내용 미게시')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'PR 올리기' })).toBeNull()
+  expect(screen.getByRole('button', { name: '수정 요청' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '제외' })).toBeInTheDocument()
+  fireEvent.click(inTable().getByText('P1 높음'))
+  expect(
+    screen.getByText('수정안 내용이 게시되지 않았습니다. [수정 요청]으로 다시 생성하세요')
+  ).toBeInTheDocument()
+})
+
+describe('분석 실패 재시도 노출', () => {
+  const failed = (reason: string, n = 1) =>
+    row({
+      id: 'f',
+      title: '실패 오류',
+      stage: 'analyze-failed',
+      autofix: { kind: 'analyze-failed', reason },
+      history: Array.from({ length: n }, (_, i) => ({
+        at: `2026-12-17T0${i}:00:00Z`,
+        kind: 'analyze-failed' as const,
+        reason,
+      })),
+    })
+  it('정보 부족은 다시 요청 없이 제외만', () => {
+    render(<ErrorsTable rows={[failed('insufficient-no-context')]} {...props} />)
+    expect(screen.queryByRole('button', { name: '다시 요청' })).toBeNull()
+    expect(screen.getByRole('button', { name: '제외' })).toBeInTheDocument()
+    fireEvent.click(inTable().getByText('분석 실패'))
+    expect(screen.getByText(/다시 요청해도 결과가 같습니다 — 직접 확인 필요/)).toBeInTheDocument()
+    expect(screen.getByText('정보 부족')).toBeInTheDocument()
+  })
+  it('안전 차단은 1회는 다시 요청, 2연속이면 숨기고 반복 실패 안내', () => {
+    const { unmount } = render(
+      <ErrorsTable rows={[failed('source-fragment-analysis-md', 1)]} {...props} />
+    )
+    expect(screen.getByRole('button', { name: '다시 요청' })).toBeInTheDocument()
+    unmount()
+    render(<ErrorsTable rows={[failed('source-fragment-analysis-md', 2)]} {...props} />)
+    expect(screen.queryByRole('button', { name: '다시 요청' })).toBeNull()
+    fireEvent.click(inTable().getByText('분석 실패'))
+    expect(screen.getByText(/반복 실패 — 직접 확인 필요/)).toBeInTheDocument()
+    expect(screen.getByText('source-fragment-analysis-md')).toBeInTheDocument()
+  })
+  it('일시 오류는 항상 다시 요청', () => {
+    render(<ErrorsTable rows={[failed('analyze-timeout', 3)]} {...props} />)
+    expect(screen.getByRole('button', { name: '다시 요청' })).toBeInTheDocument()
+  })
+})
+
+it('preview-failed 는 수정 요청을 노출한다', () => {
+  render(
+    <ErrorsTable
+      rows={[
+        row({
+          id: 'pf',
+          title: '미리보기 실패',
+          stage: 'failed',
+          autofix: { kind: 'failed', reason: 'preview-failed' },
+          history: [{ at: '2026-12-17T01:00:00Z', kind: 'failed', reason: 'preview-failed' }],
+        }),
+      ]}
+      {...props}
+    />
+  )
+  expect(screen.getByRole('button', { name: '수정 요청' })).toBeInTheDocument()
+  fireEvent.click(inTable().getByText('실패'))
+  expect(screen.getByText(/수정안을 비공개 이슈에 올리지 못했습니다/)).toBeInTheDocument()
+})
+
+it('행을 누르면 AI 판단·수정안 시트가 열린다', () => {
+  render(<ErrorsTable rows={[previewed]} {...props} />)
   fireEvent.click(inTable().getByText('P1 높음'))
   expect(screen.getByRole('dialog')).toBeInTheDocument()
   expect(screen.getByText('AI 판단')).toBeInTheDocument()

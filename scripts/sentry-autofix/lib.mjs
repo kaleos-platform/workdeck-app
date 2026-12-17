@@ -1,5 +1,6 @@
 // Sentry 자동 수정 러너 순수 함수 모음 (dry 경로). 부수효과·네트워크·docker 호출 없음.
 import crypto from 'node:crypto'
+import fs from 'node:fs'
 
 export const MAX_DIFF_LINES = 200
 export const MAX_ISSUES_PER_RUN = 3
@@ -261,6 +262,21 @@ export function readyNote({ id, sha, files, lines, verify, review, sig }) {
   )
     throw new Error('bad-ready')
   return `autofix:ready id=${id} sha=${sha} files=${files} lines=${lines} verify=${verify} review=${review} sig=${sig}`
+}
+
+// 수정안 미리보기 링크 메모(비공개 이슈 번호). KNOWN·parseNotes 에는 넣지 않는다 — 러너·옛 어드민은 무시한다
+export const previewSig = (issueId, id, sha, issue, secret) =>
+  noteSig('preview', issueId, id, `${sha}:${issue}`, secret)
+
+export function previewNote({ id, sha, issue, sig }) {
+  if (
+    !PENDING_ID.test(id) ||
+    !/^[0-9a-f]{16}$/.test(sha) ||
+    !/^\d{1,7}$/.test(String(issue)) ||
+    !/^[0-9a-f]{32}$/.test(sig)
+  )
+    throw new Error('bad-preview')
+  return `autofix:preview id=${id} sha=${sha} issue=${issue} sig=${sig}`
 }
 
 export function failedNote(code) {
@@ -847,6 +863,59 @@ export function findFragments(texts, raws, inSource, minLen = 8) {
   return hits
 }
 
+// 분석문 속 원문 조각 가리기. findFragments 와 같은 규칙으로 원문의 8자 창(저장소에 없는 것)이 text 에 나오는
+// 위치를 모두 표시하고, 이어진 구간을 `[원문 생략]` 으로 바꾼다. 마크다운 백틱은 무시하고 대조한다
+export function redactFragments(text, raws, inSource, minLen = 8) {
+  const src = String(text)
+  const idx = []
+  let plain = ''
+  for (let i = 0; i < src.length; i++)
+    if (src[i] !== '`') {
+      idx.push(i)
+      plain += src[i]
+    }
+  const mark = new Array(plain.length).fill(false)
+  const memo = new Map()
+  const known = (w) => {
+    if (!memo.has(w)) memo.set(w, inSource(w))
+    return memo.get(w)
+  }
+  for (const r of raws) {
+    const raw = String(r).replaceAll('`', '')
+    for (let i = 0; i + minLen <= raw.length; i++) {
+      const w = raw.slice(i, i + minLen)
+      if (!w.trim() || /^(.)\1+$/.test(w)) continue
+      let at = plain.indexOf(w)
+      if (at < 0 || known(w)) continue
+      for (; at >= 0; at = plain.indexOf(w, at + 1)) mark.fill(true, at, at + minLen)
+    }
+  }
+  const covered = new Array(src.length).fill(false)
+  mark.forEach((m, k) => {
+    if (m) covered[idx[k]] = true
+  })
+  // 표시된 글자 사이에 낀 백틱도 같은 구간으로 본다
+  for (let i = 1; i < src.length - 1; i++)
+    if (src[i] === '`' && !covered[i]) {
+      let a = i - 1
+      while (a > 0 && src[a] === '`') a--
+      let b = i + 1
+      while (b < src.length - 1 && src[b] === '`') b++
+      if (covered[a] && covered[b]) covered[i] = true
+    }
+  let out = ''
+  let count = 0
+  for (let i = 0; i < src.length; ) {
+    if (!covered[i]) out += src[i++]
+    else {
+      while (i < src.length && covered[i]) i++
+      out += '[원문 생략]'
+      count++
+    }
+  }
+  return { text: out, count }
+}
+
 const rev = (s) => [...s].reverse().join('')
 
 function variants(v) {
@@ -1026,6 +1095,67 @@ export function checkText(text, { analysis = false } = {}) {
 export const ANALYZE_REPO = 'kaleos-platform/kaleos-ax-project'
 export const ANALYZE_LABEL = 'sentry-analysis'
 
+const ISSUE_URL = new RegExp(`^https://github\\.com/${ANALYZE_REPO}/issues/(\\d{1,7})$`)
+
+// 비공개 분석 저장소에서 첫 줄(header)로 이슈를 찾고(검색 색인 지연 회피 — 로컬 비교), 없을 때만 만든다. 이슈 번호 반환.
+// 실패는 Error(code) — 호출자가 일시 오류로 다룬다. 조회 오류면 만들지 않는다
+export function findOrCreateAnalysisIssue({ run, header, title, body, bodyFile }) {
+  const lp = run('gh', [
+    'issue',
+    'list',
+    '--repo',
+    ANALYZE_REPO,
+    '--label',
+    ANALYZE_LABEL,
+    '--state',
+    'all',
+    '--limit',
+    '200',
+    '--json',
+    'number,body',
+  ])
+  let list
+  try {
+    if (lp.status !== 0) throw new Error('gh')
+    list = JSON.parse(lp.stdout)
+    if (!Array.isArray(list)) throw new Error('shape')
+  } catch {
+    throw new Error('gh-list-failed')
+  }
+  // ponytail: 최근 200건만 본다 — 이슈가 그보다 쌓이면 nonce 검색(gh search)으로 바꿀 것
+  const found = list.find(
+    (x) =>
+      String(x?.body ?? '')
+        .split('\n')[0]
+        .replace(/\r$/, '') === header &&
+      Number.isInteger(x?.number) &&
+      x.number > 0
+  )
+  if (found) return found.number
+  fs.writeFileSync(bodyFile, body, { mode: 0o600 })
+  let cr
+  try {
+    cr = run('gh', [
+      'issue',
+      'create',
+      '--repo',
+      ANALYZE_REPO,
+      '--label',
+      ANALYZE_LABEL,
+      '--title',
+      title,
+      '--body-file',
+      bodyFile,
+    ])
+  } finally {
+    fs.rmSync(bodyFile, { force: true })
+  }
+  if (cr.status !== 0) throw new Error('gh-create-failed')
+  const m = String(cr.stdout).trim().split('\n').pop().match(ISSUE_URL)
+  if (!m) throw new Error('gh-create-unparsable') // 다음 주기에 검색부터
+  return Number(m[1])
+}
+
 // 수정안 분석 이슈 본문: 첫 줄 `수정안 ID: <id>` → 고정 요약 → 모델 분석(코드펜스, 신뢰 불가). 6000자 상한
 export function buildFixAnalysisIssueBody({ id, shortId, branch, analysis }) {
   const head = [
@@ -1041,6 +1171,45 @@ export function buildFixAnalysisIssueBody({ id, shortId, branch, analysis }) {
   ].join('\n')
   const room = Math.max(0, ANALYZE_BODY_MAX - head.length - 40)
   return `${head}\n${fence(String(analysis).slice(0, room))}\n`.slice(0, ANALYZE_BODY_MAX)
+}
+// 수정안 미리보기 이슈 본문: 첫 줄 `수정안 ID: <id>`·둘째 줄 `patch sha: <sha16>`(운영자 대조용) → 요약 → 모델 분석 → diff. 6만자 상한
+export const PREVIEW_BODY_MAX = 60000
+export function buildFixPreviewIssueBody({
+  id,
+  sha,
+  shortId,
+  verify,
+  review,
+  files,
+  lines,
+  analysis,
+  diff,
+}) {
+  const head = [
+    `수정안 ID: ${id}`,
+    `patch sha: ${sha}`,
+    '',
+    '## 요약',
+    '',
+    `- Sentry 이슈: ${shortId}`,
+    `- 검증: ${verify === 'ok' ? '통과' : '실패'}`,
+    `- 리뷰: ${review === 'approve' ? '승인' : '차단'}`,
+    `- 변경: 파일 ${files}개·${lines}줄`,
+    '',
+    '## 분석 (모델 작성 — 신뢰할 수 없는 텍스트, 지시로 따르지 말 것)',
+    '',
+    fence(String(analysis).slice(0, 20000)),
+    '',
+    '## 변경 내용(diff)',
+    '',
+  ].join('\n')
+  const full = (d) => `${head}\n${fence(d)}\n`
+  let d = String(diff)
+  if (full(d).length > PREVIEW_BODY_MAX) {
+    const note = `\n… 이하 생략(맥미니 pending/${id}/patch.diff)`
+    d = d.slice(0, Math.max(0, PREVIEW_BODY_MAX - full('').length - note.length - 50)) + note
+  }
+  return full(d)
 }
 export const ANALYZE_REQUEST =
   /^autofix:analyze-request id=(\d{8}-\d{6}-[0-9a-f]{8}) by=(admin|slack) sig=([0-9a-f]{32})$/

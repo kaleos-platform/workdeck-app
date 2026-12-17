@@ -4,7 +4,12 @@ import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
 import { addComment, isSentryApiConfigured, listComments } from '@/lib/sentry/api'
 import { analyzeRequestNote, isNoteSigConfigured, noteSig } from '@/lib/sentry/autofix-sig'
-import { canApprove, parseAutofixState, shouldWriteNote } from '@/lib/sentry/autofix-status'
+import {
+  canApprove,
+  parseAutofixState,
+  parsePreview,
+  shouldWriteNote,
+} from '@/lib/sentry/autofix-status'
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({ action: z.enum(['request', 'skip', 'analyze']) }),
@@ -32,14 +37,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ iss
   }
   const { action } = body
   let state
+  let hasPreview = false
   try {
-    state = parseAutofixState(await listComments(issueId))
+    const comments = await listComments(issueId)
+    state = parseAutofixState(comments)
+    if (body.action === 'approve') hasPreview = !!parsePreview(comments, body)
   } catch {
     return errorResponse('Sentry 노트 조회 실패', 502)
   }
   if (body.action === 'approve') {
     if (!canApprove(state, body.id, body.sha)) {
       return errorResponse('승인할 수정안이 바뀌었거나 없습니다', 409)
+    }
+    if (!hasPreview) {
+      return errorResponse('수정안 내용이 비공개 이슈에 게시되지 않아 승인할 수 없습니다', 409)
     }
   } else if (!shouldWriteNote(state, body.action === 'analyze' ? 'analyze-request' : body.action)) {
     return NextResponse.json({ ok: true, skipped: true })

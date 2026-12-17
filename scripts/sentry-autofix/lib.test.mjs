@@ -520,7 +520,6 @@ test('코드에 노트 쓰기 1곳 외 Sentry 쓰기·원격 쓰기·전역 삭�
       /['"`](?:PUT|DELETE|PATCH)['"`]/,
       // JSON-RPC(토큰 갱신용 codex app-server) 메서드 3개만 허용
       /\bmethod\s*:(?!\s*'(?:initialize|initialized|account\/read|POST)')/,
-      /['"`]gh['"`]/,
       /\bprune\b/,
       /['"`]rmi?['"`]/,
       /\bpublish\b/i,
@@ -528,6 +527,8 @@ test('코드에 노트 쓰기 1곳 외 Sentry 쓰기·원격 쓰기·전역 삭�
     ]) {
       assert.ok(!re.test(src), `${f}: ${re}`)
     }
+    // gh 호출은 lib 의 비공개 이슈 도우미(findOrCreateAnalysisIssue)만 — run.mjs 는 직접 부르지 않는다
+    if (f === 'run.mjs') assert.ok(!/['"`]gh['"`]/.test(src), 'run.mjs: gh')
     // POST 는 run.mjs 의 addComment(이슈 노트 쓰기) 한 곳뿐
     assert.equal((src.match(/['"`]POST['"`]/g) ?? []).length, f === 'run.mjs' ? 1 : 0)
   }
@@ -709,6 +710,8 @@ function harness(scenario = {}) {
     }
     return { code: 0, stdout: '', stderr: '' }
   }
+  const gh = []
+  const ghIssues = []
   const deps = {
     now: () => Date.now(),
     sleep: async () => {},
@@ -735,12 +738,45 @@ function harness(scenario = {}) {
       if (scenario.commentFail) throw new Error('Sentry API 500')
       comments.push({ id, text })
     },
+    // 비공개 이슈용 gh 대역: list → 저장된 이슈, create → 번호 부여(scenario.ghMode='fail' 이면 실패)
+    run: (cmd, args) => {
+      gh.push([cmd, ...args])
+      if (scenario.ghMode === 'fail') return { status: 1, stdout: '' }
+      if (args[1] === 'list') return { status: 0, stdout: JSON.stringify(ghIssues) }
+      if (args[1] === 'create') {
+        const number = 101 + ghIssues.length
+        ghIssues.push({
+          number,
+          title: args[args.indexOf('--title') + 1],
+          body: fs.readFileSync(args[args.indexOf('--body-file') + 1], 'utf8'),
+        })
+        return {
+          status: 0,
+          stdout: `https://github.com/kaleos-platform/kaleos-ax-project/issues/${number}\n`,
+        }
+      }
+      return { status: 1, stdout: '' }
+    },
     refreshAuth: async () => {
       refreshCalls.push({ locked: fs.existsSync(path.join(cfg.stateDir, 'lock')) })
       return scenario.refresh ? scenario.refresh(cfg) : { ok: true }
     },
   }
-  return { cfg, deps, calls, slack, root, auth, envFiles, refreshCalls, triageRuns, comments, logs }
+  return {
+    cfg,
+    deps,
+    calls,
+    slack,
+    root,
+    auth,
+    envFiles,
+    refreshCalls,
+    triageRuns,
+    comments,
+    logs,
+    gh,
+    ghIssues,
+  }
 }
 
 const fixtureFile = path.join(HERE, 'fixtures', 'inject-host-files.json')
@@ -2875,6 +2911,7 @@ test('통합: act=fix·P1 이슈만 수정, triage·ready 노트를 정확한 �
   assert.deepEqual(texts, [
     '1|autofix:triage p=P1 cat=user-block act=fix',
     '2|autofix:triage p=P3 cat=noise act=ignore',
+    `1|autofix:preview id=${pend} sha=${m.sha256['patch.diff'].slice(0, 16)} issue=101 sig=${lib.previewSig('1', pend, m.sha256['patch.diff'].slice(0, 16), 101, NOTE_KEY)}`,
     `1|autofix:ready id=${pend} sha=${m.sha256['patch.diff'].slice(0, 16)} files=${r.results[0].files.length} lines=${r.results[0].lines} verify=ok review=approve sig=${lib.noteSig('ready', '1', pend, m.sha256['patch.diff'].slice(0, 16), NOTE_KEY)}`,
   ])
   assert.match(pend, /^\d{8}-\d{6}-[0-9a-f]{4}-[A-Za-z0-9-]{3,40}$/)
@@ -3543,4 +3580,132 @@ test('extractLimitedFacts — URL·쿼리 든 제목은 버리고, 라벨만 있
   assert.equal(f.title, '')
   const ev = { message: '[order-sync] 2026건 실패' }
   assert.equal(lib.classifyForAnalysis({ title: '[order-sync] 2026건 실패' }, ev).mode, 'limited')
+})
+
+test('redactFragments: 저장소에 없는 원문 조각만 [원문 생략] 으로, 백틱·known 은 유지', () => {
+  const raws = ['홍길동 고객 A12 주문 실패', 'prisma.user.create']
+  const known = (w) => 'prisma.user.create'.includes(w)
+  const r = lib.redactFragments(
+    '원인: `홍길동 고객 A12 주문 실패` 와 prisma.user.create 호출',
+    raws,
+    known
+  )
+  assert.ok(!r.text.includes('홍길동'))
+  assert.ok(r.text.includes('prisma.user.create'))
+  assert.equal(r.count, 1)
+  assert.deepEqual(lib.redactFragments('짧음', raws, known), { text: '짧음', count: 0 })
+  assert.deepEqual(lib.redactFragments('aaaaaaaaaaaa', ['aaaaaaaaaaaa'], () => false).count, 0)
+})
+
+// ---------- 수정안 미리보기(비공개 이슈) ----------
+const notesNoTriage = (h) =>
+  h.comments.map((c) => c.text).filter((x) => !x.startsWith('autofix:triage'))
+const SHA16 = 'f07616aa2bd12f10'
+const PID = '20261217-135812-86fa-WD-1'
+
+test('previewNote·previewSig: 엄격 형식, 이슈 번호를 바꾸면 서명이 달라진다, 파서(KNOWN)는 무시', () => {
+  const sig = lib.previewSig('1', PID, SHA16, 101, NOTE_KEY)
+  assert.match(sig, /^[0-9a-f]{32}$/)
+  assert.equal(sig, lib.noteSig('preview', '1', PID, `${SHA16}:101`, NOTE_KEY))
+  assert.notEqual(sig, lib.previewSig('1', PID, SHA16, 102, NOTE_KEY))
+  assert.notEqual(sig, lib.previewSig('2', PID, SHA16, 101, NOTE_KEY))
+  assert.equal(
+    lib.previewNote({ id: PID, sha: SHA16, issue: 101, sig }),
+    `autofix:preview id=${PID} sha=${SHA16} issue=101 sig=${sig}`
+  )
+  for (const bad of [
+    { id: 'x', sha: SHA16, issue: 1, sig },
+    { id: PID, sha: 'abc', issue: 1, sig },
+    { id: PID, sha: SHA16, issue: 12345678, sig },
+    { id: PID, sha: SHA16, issue: 0.5, sig },
+    { id: PID, sha: SHA16, issue: 1, sig: 'z' },
+  ])
+    assert.throws(() => lib.previewNote(bad), /bad-preview/)
+  assert.deepEqual(
+    lib.parseNotes([
+      {
+        text: lib.previewNote({ id: PID, sha: SHA16, issue: 101, sig }),
+        dateCreated: '2026-12-17T00:00:00Z',
+      },
+    ]),
+    []
+  )
+})
+
+test('buildFixPreviewIssueBody: 첫 두 줄·요약·펜스, 6만자 상한과 diff 생략 문구', () => {
+  const args = {
+    id: PID,
+    sha: SHA16,
+    shortId: 'WD-1',
+    verify: 'ok',
+    review: 'approve',
+    files: 2,
+    lines: 14,
+    analysis: '원인 `x` ```',
+    diff: 'diff --git a/x b/x\n+a\n',
+  }
+  const b = lib.buildFixPreviewIssueBody(args)
+  const lines = b.split('\n')
+  assert.equal(lines[0], `수정안 ID: ${PID}`)
+  assert.equal(lines[1], `patch sha: ${SHA16}`)
+  assert.ok(b.includes('- 검증: 통과') && b.includes('- 리뷰: 승인') && b.includes('파일 2개·14줄'))
+  assert.ok(b.includes('## 분석 (모델 작성') && b.includes('## 변경 내용(diff)'))
+  assert.ok(b.includes('diff --git a/x b/x') && !b.includes('이하 생략'))
+  const big = lib.buildFixPreviewIssueBody({
+    ...args,
+    verify: 'fail',
+    review: 'blocking',
+    diff: '+x```\n'.repeat(30000),
+  })
+  assert.ok(big.length <= 60000)
+  assert.ok(big.includes(`… 이하 생략(맥미니 pending/${PID}/patch.diff)`))
+  assert.ok(big.includes('- 검증: 실패') && big.includes('- 리뷰: 차단'))
+})
+
+test('통합: 미리보기 이슈 게시 → preview 노트 → ready 노트 순서, 본문에 분석·diff, preview.json 저장', async () => {
+  const h = harness()
+  daily(h, [tIssue()])
+  await runDaily({ argv: ['--no-slack'], cfg: h.cfg, deps: h.deps })
+  const kinds = notesNoTriage(h).map((x) => x.split(' ')[0])
+  assert.deepEqual(kinds, ['autofix:preview', 'autofix:ready'])
+  assert.equal(h.ghIssues.length, 1)
+  const [pend] = pendingOf(h)
+  assert.equal(h.ghIssues[0].body.split('\n')[0], `수정안 ID: ${pend}`)
+  assert.ok(h.ghIssues[0].body.includes('diff --git'))
+  assert.equal(h.ghIssues[0].title, '[Sentry 수정안] WD-1')
+  const pj = JSON.parse(
+    fs.readFileSync(path.join(h.cfg.stateDir, 'pending', pend, 'preview.json'), 'utf8')
+  )
+  assert.deepEqual(pj, { issue: 101, sha: pj.sha })
+  assert.equal(fs.statSync(path.join(h.cfg.stateDir, 'pending', pend)).mode & 0o777, 0o500)
+  cleanup(h)
+})
+
+test('통합: gh 실패 → ready 없이 failed preview-failed + Slack 경고, 수정 요청 전까지 재선정 안 됨', async () => {
+  const h = harness({ ghMode: 'fail' })
+  daily(h, [tIssue()])
+  await runDaily({ argv: [], cfg: h.cfg, deps: h.deps })
+  assert.deepEqual(notesNoTriage(h), ['autofix:failed preview-failed'])
+  assert.ok(h.slack.some((s) => /수정안 미리보기 게시 실패 WD-1 gh-list-failed/.test(s)))
+  assert.ok(!lib.UNFIXABLE.has('preview-failed'))
+  const now = Date.now()
+  const note = (text, at) => ({ text, dateCreated: new Date(at).toISOString() })
+  const failed = [note('autofix:failed preview-failed', now)]
+  assert.equal(lib.judgeIssue(lib.parseNotes(failed), now).eligible, false)
+  assert.equal(
+    lib.judgeIssue(lib.parseNotes([...failed, note('autofix:request id=x', now + 1000)]), now)
+      .eligible,
+    true
+  )
+  cleanup(h)
+})
+
+test('통합: 분석 검사에 걸리면(개인정보) 이슈를 올리지 않고 preview-failed', async () => {
+  const h = harness({ analysis: '고객 연락처 010-1234-5678 로 확인' })
+  daily(h, [tIssue()])
+  await runDaily({ argv: ['--no-slack'], cfg: h.cfg, deps: h.deps })
+  assert.deepEqual(notesNoTriage(h), ['autofix:failed preview-failed'])
+  assert.equal(h.ghIssues.length, 0)
+  assert.ok(h.logs.some((l) => /미리보기 게시 실패 preview-scan-hit/.test(l)))
+  cleanup(h)
 })

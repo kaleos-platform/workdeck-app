@@ -5,7 +5,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as lib from './lib.mjs'
-import { findOrCreateAnalysisIssue } from './analyze.mjs'
 import {
   acquireLock,
   defaultConfig,
@@ -222,6 +221,29 @@ export async function publishRun({ cfg, deps }) {
             log(`${id}: pr 노트 쓰기 실패 — 다음 run 에서 재시도`)
           }
         }
+        // 러너가 승인 전에 올린 미리보기 이슈가 있으면 그 번호를 쓴다(본문은 덮어쓰지 않는다). 첫 줄이 맞지 않으면 검색으로
+        const previewIssueNumber = () => {
+          try {
+            const v = JSON.parse(readSafe(path.join(dir, 'preview.json'), 4096))
+            if (!Number.isInteger(v.issue) || v.issue <= 0 || v.sha !== sha16) return null
+            const g = run('gh', [
+              'issue',
+              'view',
+              String(v.issue),
+              '--repo',
+              lib.ANALYZE_REPO,
+              '--json',
+              'body',
+            ])
+            if (g.status !== 0) return null
+            const first = String(JSON.parse(g.stdout).body ?? '')
+              .split('\n')[0]
+              .replace(/\r$/, '')
+            return first === `수정안 ID: ${id}` ? v.issue : null
+          } catch {
+            return null
+          }
+        }
         const createPr = () => {
           // 분석은 공개 PR 이 아니라 비공개 저장소 이슈에 둔다(첫 줄 `수정안 ID:` 로 재시도 중복 방지). PR 본문엔 링크만
           let prBody = bytes['pr-body.md']
@@ -231,9 +253,9 @@ export async function publishRun({ cfg, deps }) {
           fs.mkdirSync(path.join(cfg.stateDir, 'publish'), { recursive: true, mode: 0o700 })
           const tmp = (n) => path.join(cfg.stateDir, 'publish', `${id}.${n}`)
           if (analysis) {
-            let n
+            let n = previewIssueNumber()
             try {
-              n = findOrCreateAnalysisIssue({
+              n ??= lib.findOrCreateAnalysisIssue({
                 run,
                 header: `수정안 ID: ${id}`,
                 title: `[Sentry 수정 분석] ${shortId}`,
