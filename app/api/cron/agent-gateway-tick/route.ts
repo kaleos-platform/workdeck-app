@@ -77,28 +77,38 @@ export const GET = withCronRun('/api/cron/agent-gateway-tick', async () => {
   }
 
   // 막힌 Hermes 칸(30분 넘게 turn 이 끝났는데 종료 확인이 없거나 uncertain)은 관리자만 풀 수 있어 사람에게 알린다.
-  const stuck = await stuckLanes(new Date())
+  // 알림 단계 실패가 앞 단계 처리 결과 기록을 막지 않게 감싼다.
+  let stuckCount = 0
   let laneAlerted = false
-  if (stuck.length > 0) {
-    const recent = await prisma.cronRun.findFirst({
-      where: {
-        path: '/api/cron/agent-gateway-tick',
-        startedAt: { gte: new Date(Date.now() - LANE_RENOTIFY_MS) },
-        detail: { path: ['laneAlerted'], equals: true },
-      },
-      select: { id: true },
-    })
-    if (!recent) {
-      const text = `:warning: Hermes 실행 칸이 막혀 있습니다 — ${stuck
-        .map((l) => `${l.agentId}/${l.lane}${l.uncertainAt ? '(uncertain)' : ''}`)
-        .join(', ')}. scripts/agent-lane.ts 로 확인·해제하세요.`
-      laneAlerted = Boolean(
-        await sendSystemNotification({
-          blocks: [{ type: 'section', text: { type: 'mrkdwn', text } }],
-          text,
-        })
-      )
+  try {
+    const stuck = await stuckLanes(new Date())
+    stuckCount = stuck.length
+    if (stuck.length > 0) {
+      const recent = await prisma.cronRun.findFirst({
+        where: {
+          path: '/api/cron/agent-gateway-tick',
+          startedAt: { gte: new Date(Date.now() - LANE_RENOTIFY_MS) },
+          detail: { path: ['laneAlerted'], equals: true },
+        },
+        select: { id: true },
+      })
+      if (!recent) {
+        const text = `:warning: Hermes 실행 칸이 막혀 있습니다 — ${stuck
+          .map((l) => `${l.agentId}/${l.lane}${l.uncertainAt ? '(uncertain)' : ''}`)
+          .join(', ')}. scripts/agent-lane.ts 로 확인·해제하세요(busy 칸은 clear --force-busy).`
+        laneAlerted = Boolean(
+          await sendSystemNotification({
+            blocks: [{ type: 'section', text: { type: 'mrkdwn', text } }],
+            text,
+          })
+        )
+      }
     }
+  } catch (e) {
+    console.error(
+      '[agent-gateway-tick] 막힌 칸 알림 실패:',
+      e instanceof Error ? e.name : 'unknown'
+    )
   }
 
   return {
@@ -108,7 +118,7 @@ export const GET = withCronRun('/api/cron/agent-gateway-tick', async () => {
     needsReview,
     resumed,
     skippedForBudget,
-    stuckLanes: stuck.length,
+    stuckLanes: stuckCount,
     laneAlerted,
   }
 })

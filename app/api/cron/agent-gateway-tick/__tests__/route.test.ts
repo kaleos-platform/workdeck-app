@@ -156,3 +156,10 @@ it('막힌 Hermes 칸이 있으면 Slack 으로 알리고, 최근에 알렸으�
   expect(await (await call()).json()).toMatchObject({ stuckLanes: 1, laneAlerted: false })
   expect(sendSystemNotification).not.toHaveBeenCalled()
 })
+
+it('막힌 칸 조회가 실패해도 앞 단계 결과는 그대로 돌려준다', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
+  ;(stuckLanes as jest.Mock).mockRejectedValue(new Error('db'))
+  const body = await (await call()).json()
+  expect(body).toMatchObject({ stuckLanes: 0, laneAlerted: false })
+})

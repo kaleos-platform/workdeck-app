@@ -27,8 +27,13 @@ export function laneFor(mode: string, turnTrust: string | null): HermesLane | nu
 }
 
 /** 에이전트 행 잠금. FOR UPDATE 가 아니라 NO KEY UPDATE — 턴·Job 삽입의 FK 검사(KEY SHARE)와 충돌하지 않아 스레드 잠금과 교착하지 않는다. */
-const lockAgent = (tx: Prisma.TransactionClient, agentId: string) =>
-  tx.$queryRaw`SELECT id FROM "SpaceAgent" WHERE id = ${agentId} FOR NO KEY UPDATE`
+async function lockAgent(tx: Prisma.TransactionClient, agentId: string) {
+  // SpaceAgent 모델의 실제 테이블은 "SpaceAgentIdentity"(@@map) — "SpaceAgent" 는 다른(옛 토글) 테이블이다.
+  const rows = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM "SpaceAgentIdentity" WHERE id = ${agentId} FOR NO KEY UPDATE`
+  // 잠글 행이 없으면 잠금이 조용히 사라진다 — 조용히 넘어가지 않는다.
+  if (rows.length !== 1) throw new LaneForbiddenError()
+}
 
 /** 현재 에이전트 모드·토큰 등급으로 칸을 정한다. 폐기·만료·다른 에이전트 토큰이거나 맞지 않으면 LaneForbiddenError. */
 export async function resolveLane(
@@ -103,13 +108,16 @@ export const markLaneBusy = (
 export async function releaseLane(
   agentId: string,
   turnId: string,
-  uncertain: boolean
+  uncertain: boolean,
+  /** 호출자 칸. 주면 그 칸만 처리한다(다른 신뢰 등급 토큰이 남의 칸을 건드리지 못하게). 서버 내부 해제는 생략. */
+  lane?: HermesLane
 ): Promise<void> {
   await withTxRetry(() =>
     prisma.$transaction(async (tx) => {
       const [row] = await tx.$queryRaw<Array<{ lane: string; uncertainAt: Date | null }>>`
         SELECT "lane", "uncertainAt" FROM "AgentExecutorLane"
-        WHERE "agentId" = ${agentId} AND "busyTurnId" = ${turnId} FOR UPDATE`
+        WHERE "agentId" = ${agentId} AND "busyTurnId" = ${turnId}
+          AND (${lane ?? null}::text IS NULL OR "lane" = ${lane ?? null}) FOR UPDATE`
       if (!row || row.uncertainAt) return
       await tx.agentExecutorLane.update({
         where: { agentId_lane: { agentId, lane: row.lane } },
@@ -141,21 +149,37 @@ export async function listLanes(agentId?: string) {
   })
 }
 
-/** uncertain 해제(사유·행위자 필수, 감사 기록) — 칸을 비운다. 에이전트 → 칸 순으로 잠근다. */
-export async function clearUncertain(
+/**
+ * 칸 해제(사유·행위자 필수, 감사 기록). 에이전트 → 칸 순으로 잠근다.
+ * 기본은 uncertain 칸만. forceBusy 면 uncertain 이 아닌 busy 칸도 풀되, busyTurnId 의 턴이 RUNNING 이 아닐 때만
+ * (옛 연결기가 run-ended 를 안 보냈거나 claim 응답이 유실된 경우). RUNNING 턴의 칸은 어떤 경우에도 풀지 않는다.
+ */
+export async function clearLane(
   agentId: string,
   lane: string,
   actor: string,
-  reason: string
-): Promise<boolean> {
-  if (!reason.trim() || !actor.trim()) throw new Error('사유와 행위자가 필요합니다')
+  reason: string,
+  opts: { forceBusy?: boolean } = {}
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!reason.trim() || !actor.trim()) return { ok: false, error: '사유와 행위자가 필요합니다' }
   return prisma.$transaction(async (tx) => {
     await lockAgent(tx, agentId)
     const [row] = await tx.$queryRaw<
       Array<{ busyTurnId: string | null; uncertainAt: Date | null; uncertainTurnId: string | null }>
     >`SELECT "busyTurnId", "uncertainAt", "uncertainTurnId" FROM "AgentExecutorLane"
       WHERE "agentId" = ${agentId} AND "lane" = ${lane} FOR UPDATE`
-    if (!row?.uncertainAt) return false
+    if (!row) return { ok: false as const, error: '칸 없음' }
+    if (!row.uncertainAt) {
+      if (!row.busyTurnId) return { ok: false as const, error: '이미 비어 있습니다' }
+      if (!opts.forceBusy)
+        return { ok: false as const, error: 'busy 칸입니다(uncertain 아님) — --force-busy 필요' }
+      const turn = await tx.agentTurn.findUnique({
+        where: { id: row.busyTurnId },
+        select: { status: true },
+      })
+      if (turn?.status === 'RUNNING')
+        return { ok: false as const, error: '턴이 아직 RUNNING 이라 풀 수 없습니다' }
+    }
     await tx.agentExecutorLane.update({
       where: { agentId_lane: { agentId, lane } },
       data: { busyTurnId: null, uncertainAt: null, uncertainTurnId: null },
@@ -163,18 +187,67 @@ export async function clearUncertain(
     await tx.adminAuditLog.create({
       data: {
         actorUserId: actor,
-        action: 'agent-lane.clear-uncertain',
+        action: row.uncertainAt ? 'agent-lane.clear-uncertain' : 'agent-lane.clear-busy',
         targetType: 'AgentExecutorLane',
         targetId: `${agentId}:${lane}`,
         meta: {
           reason,
           busyTurnId: row.busyTurnId,
           uncertainTurnId: row.uncertainTurnId,
-          uncertainAt: row.uncertainAt.toISOString(),
+          uncertainAt: row.uncertainAt?.toISOString() ?? null,
         },
       },
     })
-    return true
+    return { ok: true as const }
+  })
+}
+
+/**
+ * 에이전트 전용 토큰의 신뢰 등급(turnTrust) 설정(사유·행위자 필수, 감사 기록). 그 에이전트의 칸이 busy·uncertain 이면 거부한다.
+ * 에이전트 → 칸 순으로 잠가 claim 과 직렬이다.
+ */
+export async function setTokenTrust(
+  tokenId: string,
+  trust: 'trusted' | 'untrusted' | null,
+  actor: string,
+  reason: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!reason.trim() || !actor.trim()) return { ok: false, error: '사유와 행위자가 필요합니다' }
+  const head = await prisma.workerToken.findUnique({
+    where: { id: tokenId },
+    select: { agentId: true },
+  })
+  if (!head?.agentId) return { ok: false, error: '에이전트 전용 토큰이 아닙니다' }
+  const agentId = head.agentId
+  return prisma.$transaction(async (tx) => {
+    await lockAgent(tx, agentId)
+    const lanes = await tx.$queryRaw<
+      Array<{ lane: string; busyTurnId: string | null; uncertainAt: Date | null }>
+    >`
+      SELECT "lane", "busyTurnId", "uncertainAt" FROM "AgentExecutorLane"
+      WHERE "agentId" = ${agentId} FOR UPDATE`
+    const busy = lanes.filter((l) => l.busyTurnId || l.uncertainAt)
+    if (busy.length > 0)
+      return {
+        ok: false as const,
+        error: `막힌 칸이 있어 바꿀 수 없습니다: ${busy.map((l) => l.lane).join(', ')}`,
+      }
+    const token = await tx.workerToken.findUnique({
+      where: { id: tokenId },
+      select: { turnTrust: true },
+    })
+    if (!token) return { ok: false as const, error: '토큰 없음' }
+    await tx.workerToken.update({ where: { id: tokenId }, data: { turnTrust: trust } })
+    await tx.adminAuditLog.create({
+      data: {
+        actorUserId: actor,
+        action: 'agent-lane.token-trust',
+        targetType: 'WorkerToken',
+        targetId: tokenId,
+        meta: { agentId, from: token.turnTrust, to: trust, reason },
+      },
+    })
+    return { ok: true as const }
   })
 }
 

@@ -2,6 +2,8 @@
  * Hermes 실행 칸(lane) 조회·uncertain 해제·분리 모드 전환(운영자 스크립트). 해제·전환은 AdminAuditLog 에 남는다.
  *   npx tsx scripts/agent-lane.ts list [--agent <agentId>]
  *   npx tsx scripts/agent-lane.ts clear --agent <agentId> --lane <all|trusted|untrusted> --actor <운영자> --reason "<사유>"
+ *   npx tsx scripts/agent-lane.ts clear ... --force-busy   (uncertain 아닌 busy 칸 — 그 턴이 RUNNING 이 아닐 때만. 옛 연결기가 run-ended 를 안 보냈거나 claim 응답이 유실된 경우)
+ *   npx tsx scripts/agent-lane.ts token --id <workerTokenId> --trust <trusted|untrusted|none> --actor <운영자> --reason "<사유>"
  *   npx tsx scripts/agent-lane.ts mode --agent <agentId> --to <all|split> --actor <운영자> --reason "<사유>"
  * 필요 env: DATABASE_URL. clear 는 uncertain 칸만 푼다(runId 를 잃은 run 이 Hermes 에서 끝났음을 먼저 확인할 것).
  * mode 는 모든 칸이 비어 있고 uncertain 이 없을 때만 되며, 에이전트 행 잠금 아래에서 확인한다.
@@ -20,7 +22,8 @@ function arg(name: string): string {
 
 async function main() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL 필요')
-  const { clearUncertain, listLanes, switchLaneMode } = await import('../src/lib/agent/turns/lane')
+  const { clearLane, listLanes, setTokenTrust, switchLaneMode } =
+    await import('../src/lib/agent/turns/lane')
   if (cmd === 'list') {
     const rows = await listLanes(rest.includes('--agent') ? arg('agent') : undefined)
     if (rows.length === 0) console.log('칸 없음')
@@ -29,9 +32,18 @@ async function main() {
         `${r.agentId} lane=${r.lane} busy=${r.busyTurnId ?? '-'} uncertain=${r.uncertainAt?.toISOString() ?? '-'}(turn ${r.uncertainTurnId ?? '-'}) updated=${r.updatedAt.toISOString()}`
       )
   } else if (cmd === 'clear') {
-    const ok = await clearUncertain(arg('agent'), arg('lane'), arg('actor'), arg('reason'))
-    console.log(ok ? 'uncertain 해제됨' : '대상 없음(uncertain 칸이 아님)')
-    if (!ok) process.exitCode = 1
+    const res = await clearLane(arg('agent'), arg('lane'), arg('actor'), arg('reason'), {
+      forceBusy: rest.includes('--force-busy'),
+    })
+    console.log(res.ok ? '칸 해제됨' : `거부: ${res.error}`)
+    if (!res.ok) process.exitCode = 1
+  } else if (cmd === 'token') {
+    const t = arg('trust')
+    if (t !== 'trusted' && t !== 'untrusted' && t !== 'none')
+      throw new Error('--trust 는 trusted|untrusted|none')
+    const res = await setTokenTrust(arg('id'), t === 'none' ? null : t, arg('actor'), arg('reason'))
+    console.log(res.ok ? '토큰 등급 변경됨' : `거부: ${res.error}`)
+    if (!res.ok) process.exitCode = 1
   } else if (cmd === 'mode') {
     const res = await switchLaneMode(
       arg('agent'),
@@ -42,7 +54,7 @@ async function main() {
     console.log(res.ok ? '전환됨(또는 이미 같은 모드)' : `거부: ${res.error}`)
     if (!res.ok) process.exitCode = 1
   } else {
-    throw new Error('사용법: list | clear | mode (파일 머리 주석 참고)')
+    throw new Error('사용법: list | clear | token | mode (파일 머리 주석 참고)')
   }
 }
 

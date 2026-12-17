@@ -1,11 +1,13 @@
 /** Hermes 실행 칸(lane)·run-ended·턴 상태 API e2e — 실 DB, 실제 병렬 연결. */
+import { Client } from 'pg'
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { generateWorkerToken } from '@/lib/worker-auth'
 import { claimHermesTurn, createTurn, finishTurn, reapExpired } from '@/lib/agent/turns/queue'
 import {
   LaneForbiddenError,
-  clearUncertain,
+  clearLane,
+  setTokenTrust,
   releaseLane,
   stuckLanes,
   switchLaneMode,
@@ -118,7 +120,9 @@ d('Hermes 실행 칸 (실 DB)', () => {
   afterEach(async () => {
     await prisma.agentTurn.deleteMany({ where: { spaceId: SPACE_ID } })
     await prisma.agentExecutorLane.deleteMany({ where: { agentId: { in: [AGENT, OTHER] } } })
-    await prisma.adminAuditLog.deleteMany({ where: { targetType: 'AgentExecutorLane' } })
+    await prisma.adminAuditLog.deleteMany({
+      where: { action: { startsWith: 'agent-lane.' } },
+    })
     await prisma.workerToken.updateMany({ where: { spaceId: SPACE_ID }, data: { revokedAt: null } })
     await setMode('all')
     jest.restoreAllMocks()
@@ -167,8 +171,10 @@ d('Hermes 실행 칸 (실 DB)', () => {
     expect(await claimLib('trusted2')).toBeNull()
     expect((await claimLib('untrusted'))?.id).toBe(u1)
     // 해제는 사유 필수 + 감사 기록
-    await expect(clearUncertain(AGENT, 'trusted', 'tester', ' ')).rejects.toThrow()
-    expect(await clearUncertain(AGENT, 'trusted', 'tester', 'runId 유실 확인 후 해제')).toBe(true)
+    expect(await clearLane(AGENT, 'trusted', 'tester', ' ')).toMatchObject({ ok: false })
+    expect(await clearLane(AGENT, 'trusted', 'tester', 'runId 유실 확인 후 해제')).toEqual({
+      ok: true,
+    })
     expect(
       await prisma.adminAuditLog.count({ where: { action: 'agent-lane.clear-uncertain' } })
     ).toBe(1)
@@ -231,7 +237,7 @@ d('Hermes 실행 칸 (실 DB)', () => {
     expect(await switchLaneMode(AGENT, 'split', 'tester', 'x')).toMatchObject({ ok: false })
     await ended(a, 'plain', { uncertain: true })
     expect(await switchLaneMode(AGENT, 'split', 'tester', 'x')).toMatchObject({ ok: false })
-    await clearUncertain(AGENT, 'all', 'tester', 'x')
+    await clearLane(AGENT, 'all', 'tester', 'x')
     expect(await switchLaneMode(AGENT, 'split', 'tester', 'x')).toEqual({ ok: true })
     expect(
       (await prisma.spaceAgent.findUniqueOrThrow({ where: { id: AGENT } })).hermesLaneMode
@@ -347,5 +353,103 @@ d('Hermes 실행 칸 (실 DB)', () => {
     await finishTurn(a, { ok: true, text: 'x' }, 'x')
     expect(await stuck(new Date())).toHaveLength(0) // 30분 전
     expect(await stuck(now)).toHaveLength(1)
+  })
+
+  it('S3: 사전 판정은 통과했지만 에이전트 잠금 대기 중 split 전환이 커밋되면 enterLane 재확인이 거부한다', async () => {
+    const u = await mk(true)
+    // 풀 연결을 쓰지 않도록 별도 pg 연결이 에이전트 행 잠금을 쥔 채 대기한다.
+    const holder = new Client({ connectionString: process.env.DATABASE_URL })
+    await holder.connect()
+    await holder.query('BEGIN')
+    await holder.query('SELECT id FROM "SpaceAgentIdentity" WHERE id = $1 FOR NO KEY UPDATE', [
+      AGENT,
+    ])
+    const claimP = claimLib('plain').then(
+      (v) => ({ v }),
+      (e) => ({ e })
+    )
+    // claim 이 잠금 대기에 들어간 것을 확인한 뒤에 전환을 커밋한다.
+    let waited = false
+    for (let i = 0; i < 100 && !waited; i++) {
+      const [{ n }] = await prisma.$queryRaw<Array<{ n: bigint }>>`
+        SELECT count(*) AS n FROM pg_stat_activity
+        WHERE wait_event_type = 'Lock' AND query LIKE '%"SpaceAgentIdentity"%FOR NO KEY UPDATE%'`
+      waited = Number(n) > 0
+      if (!waited) await new Promise((r) => setTimeout(r, 20))
+    }
+    expect(waited).toBe(true)
+    // claim 이 사전 판정(all)을 통과해 잠금에서 막혀 있는 동안 split 으로 바꿔 커밋한다.
+    await holder.query(`UPDATE "SpaceAgentIdentity" SET "hermesLaneMode" = 'split' WHERE id = $1`, [
+      AGENT,
+    ])
+    await holder.query('COMMIT')
+    await holder.end()
+    const r = await claimP
+    expect('e' in r && r.e).toBeInstanceOf(LaneForbiddenError)
+    expect((await prisma.agentTurn.findUniqueOrThrow({ where: { id: u } })).status).toBe('QUEUED')
+  })
+
+  it('S2: untrusted 토큰은 trusted 칸을 풀거나 uncertain 표시할 수 없고 그 턴 상태도 못 본다', async () => {
+    await setMode('split')
+    const t = await mk(false)
+    expect((await claimLib('trusted'))?.id).toBe(t)
+    expect((await ended(t, 'untrusted', { uncertain: true })).status).toBe(404)
+    expect((await ended(t, 'untrusted')).status).toBe(404)
+    expect(await lane('trusted')).toMatchObject({ busyTurnId: t, uncertainAt: null })
+    await releaseLane(AGENT, t, false, 'untrusted') // 라이브러리 수준에서도 칸이 다르면 무시
+    expect((await lane('trusted'))?.busyTurnId).toBe(t)
+    const status = (name: string) =>
+      turnStatus(
+        new NextRequest(`http://x/api/agent-turns/${t}`, {
+          headers: { 'x-worker-api-key': keys[name] },
+        }),
+        { params: Promise.resolve({ turnId: t }) }
+      )
+    expect((await status('untrusted')).status).toBe(404)
+    expect((await status('trusted')).status).toBe(200)
+    expect((await ended(t, 'trusted')).status).toBe(200)
+    expect((await lane('trusted'))?.busyTurnId).toBeNull()
+  })
+
+  it('B1: busy 칸 해제 — --force-busy + 턴이 RUNNING 이 아닐 때만(감사 기록)', async () => {
+    const a = await mk()
+    await claimLib('plain')
+    // 턴이 RUNNING 이면 force 여도 거부
+    expect(await clearLane(AGENT, 'all', 'tester', '확인', { forceBusy: true })).toMatchObject({
+      ok: false,
+    })
+    await finishTurn(a, { ok: false, error: 'x' }, 'x') // 연결기가 run-ended 를 못 보낸 채 턴만 끝남
+    // 플래그 없이는 거부
+    expect(await clearLane(AGENT, 'all', 'tester', '확인')).toMatchObject({ ok: false })
+    expect(await clearLane(AGENT, 'all', 'tester', ' ', { forceBusy: true })).toMatchObject({
+      ok: false,
+    })
+    expect(
+      await clearLane(AGENT, 'all', 'tester', '옛 연결기 미전송', { forceBusy: true })
+    ).toEqual({ ok: true })
+    expect(await prisma.adminAuditLog.count({ where: { action: 'agent-lane.clear-busy' } })).toBe(1)
+    await mk()
+    expect(await claimLib('plain')).not.toBeNull()
+  })
+
+  it('S4: 토큰 등급 변경 — 칸이 busy·uncertain 이면 거부, idle 이면 변경(감사 기록)', async () => {
+    await mkToken('tmp', AGENT, null)
+    const a = await mk()
+    await claimLib('plain')
+    expect(await setTokenTrust(ids.tmp, 'trusted', 'tester', '사유')).toMatchObject({ ok: false })
+    await ended(a, 'plain', { uncertain: true })
+    expect(await setTokenTrust(ids.tmp, 'trusted', 'tester', '사유')).toMatchObject({ ok: false })
+    await clearLane(AGENT, 'all', 'tester', '해제')
+    expect(await setTokenTrust(ids.tmp, 'trusted', 'tester', ' ')).toMatchObject({ ok: false })
+    expect(await setTokenTrust(ids.tmp, 'trusted', 'tester', '사유')).toEqual({ ok: true })
+    expect((await prisma.workerToken.findUniqueOrThrow({ where: { id: ids.tmp } })).turnTrust).toBe(
+      'trusted'
+    )
+    expect(await setTokenTrust(ids.tmp, null, 'tester', '되돌림')).toEqual({ ok: true })
+    expect(await prisma.adminAuditLog.count({ where: { action: 'agent-lane.token-trust' } })).toBe(
+      2
+    )
+    await prisma.adminAuditLog.deleteMany({ where: { action: 'agent-lane.token-trust' } })
+    await prisma.workerToken.delete({ where: { id: ids.tmp } })
   })
 })
