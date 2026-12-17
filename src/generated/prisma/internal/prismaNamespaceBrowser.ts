@@ -218,6 +218,7 @@ export const ModelName = {
   BillingCharge: 'BillingCharge',
   AdminAuditLog: 'AdminAuditLog',
   WorkerToken: 'WorkerToken',
+  AgentExecutorLane: 'AgentExecutorLane',
   AgentTurn: 'AgentTurn',
   AgentJob: 'AgentJob',
   AgentTurnCredential: 'AgentTurnCredential',
@@ -608,7 +609,8 @@ export const SpaceAgentScalarFieldEnum = {
   callWord: 'callWord',
   iconUrl: 'iconUrl',
   restrictMembers: 'restrictMembers',
-  allowedUserIds: 'allowedUserIds'
+  allowedUserIds: 'allowedUserIds',
+  hermesLaneMode: 'hermesLaneMode'
 } as const
 
 export type SpaceAgentScalarFieldEnum = (typeof SpaceAgentScalarFieldEnum)[keyof typeof SpaceAgentScalarFieldEnum]
@@ -3137,10 +3139,23 @@ export const WorkerTokenScalarFieldEnum = {
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',
   lastUsedAt: 'lastUsedAt',
-  agentId: 'agentId'
+  agentId: 'agentId',
+  turnTrust: 'turnTrust'
 } as const
 
 export type WorkerTokenScalarFieldEnum = (typeof WorkerTokenScalarFieldEnum)[keyof typeof WorkerTokenScalarFieldEnum]
+
+
+export const AgentExecutorLaneScalarFieldEnum = {
+  agentId: 'agentId',
+  lane: 'lane',
+  busyTurnId: 'busyTurnId',
+  uncertainAt: 'uncertainAt',
+  uncertainTurnId: 'uncertainTurnId',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AgentExecutorLaneScalarFieldEnum = (typeof AgentExecutorLaneScalarFieldEnum)[keyof typeof AgentExecutorLaneScalarFieldEnum]
 
 
 export const AgentTurnScalarFieldEnum = {
