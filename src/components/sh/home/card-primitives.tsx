@@ -76,7 +76,7 @@ export function CardFooterLink({ href, label }: { href: string; label: string })
     <CardFooter className="pt-2">
       <Link
         href={href}
-        className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground max-sm:min-h-11"
         aria-label={`${label} 페이지로 이동`}
       >
         {label}

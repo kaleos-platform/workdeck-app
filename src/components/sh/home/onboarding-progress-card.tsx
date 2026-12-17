@@ -150,6 +150,7 @@ export function OnboardingProgressCard() {
         <Button
           variant="ghost"
           size="icon"
+          className="max-sm:min-h-11 max-sm:min-w-11"
           onClick={handleDismiss}
           disabled={dismissing}
           aria-label="온보딩 카드 닫기"
@@ -183,7 +184,12 @@ export function OnboardingProgressCard() {
                     </span>
                   </div>
                 </div>
-                <Button asChild size="sm" variant={done ? 'ghost' : 'outline'} className="shrink-0">
+                <Button
+                  asChild
+                  size="sm"
+                  variant={done ? 'ghost' : 'outline'}
+                  className="shrink-0 max-sm:min-h-11"
+                >
                   <Link href={done ? item.managePath : item.addPath}>
                     {done ? '관리' : '추가하기'}
                   </Link>

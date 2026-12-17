@@ -81,8 +81,7 @@ export function InventoryUploadForm({ onUploadComplete }: Props) {
         throw new Error(result.error ?? result.message ?? '처리 실패')
       }
 
-      const typeLabel =
-        result.fileType === 'INVENTORY_HEALTH' ? '재고 건강성' : '상품 판매 성과'
+      const typeLabel = result.fileType === 'INVENTORY_HEALTH' ? '재고 건강성' : '상품 판매 성과'
       toast.success(`${typeLabel} 데이터 ${result.insertedRows}건 저장 완료`)
       setFile(null)
       setOpen(false)
@@ -97,7 +96,7 @@ export function InventoryUploadForm({ onUploadComplete }: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button className="max-sm:min-h-11">
           <UploadCloud className="mr-2 h-4 w-4" />
           데이터 업로드
         </Button>
@@ -106,8 +105,8 @@ export function InventoryUploadForm({ onUploadComplete }: Props) {
         <DialogHeader>
           <DialogTitle>재고/상품 데이터 업로드</DialogTitle>
           <DialogDescription>
-            Wing에서 다운로드한 재고 건강성 또는 셀러 인사이트 엑셀을 업로드하세요.
-            파일 형식을 자동으로 감지합니다.
+            Wing에서 다운로드한 재고 건강성 또는 셀러 인사이트 엑셀을 업로드하세요. 파일 형식을
+            자동으로 감지합니다.
           </DialogDescription>
         </DialogHeader>
 
@@ -143,9 +142,7 @@ export function InventoryUploadForm({ onUploadComplete }: Props) {
               }}
             >
               <UploadCloud className="h-8 w-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                파일을 드래그하거나 클릭하여 선택
-              </p>
+              <p className="text-sm text-muted-foreground">파일을 드래그하거나 클릭하여 선택</p>
               <p className="text-xs text-muted-foreground">.xlsx (최대 10MB)</p>
               <input
                 ref={inputRef}
@@ -164,9 +161,7 @@ export function InventoryUploadForm({ onUploadComplete }: Props) {
               <FileSpreadsheet className="h-5 w-5 shrink-0 text-emerald-500" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{file.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {(file.size / 1024).toFixed(0)} KB
-                </p>
+                <p className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(0)} KB</p>
               </div>
               <Button
                 variant="ghost"
@@ -182,11 +177,7 @@ export function InventoryUploadForm({ onUploadComplete }: Props) {
         </div>
 
         <DialogFooter>
-          <Button
-            onClick={handleUpload}
-            disabled={!file || uploading}
-            className="w-full"
-          >
+          <Button onClick={handleUpload} disabled={!file || uploading} className="w-full">
             {uploading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

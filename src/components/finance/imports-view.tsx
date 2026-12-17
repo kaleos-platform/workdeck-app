@@ -129,7 +129,12 @@ export function ImportsView() {
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <CardTitle>월별 등록 현황</CardTitle>
-            <Button variant="outline" size="sm" onClick={() => router.push(FINANCE_UPLOAD_PATH)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="max-sm:min-h-11"
+              onClick={() => router.push(FINANCE_UPLOAD_PATH)}
+            >
               데이터 등록
             </Button>
           </div>
@@ -151,13 +156,13 @@ export function ImportsView() {
               <Button
                 variant={includeCommitted ? 'secondary' : 'outline'}
                 size="sm"
-                className="h-8 text-xs"
+                className="h-8 text-xs max-sm:min-h-11"
                 onClick={() => setIncludeCommitted((v) => !v)}
               >
                 {includeCommitted ? '저장 완료 포함 ✓' : '저장 완료 포함'}
               </Button>
               <Select value={accountId || ALL_ACCOUNTS} onValueChange={handleAccountFilter}>
-                <SelectTrigger className="h-8 w-56 text-sm max-sm:w-full">
+                <SelectTrigger className="h-8 w-56 text-sm max-sm:min-h-11 max-sm:w-full">
                   <SelectValue placeholder="전체 계좌/카드" />
                 </SelectTrigger>
                 <SelectContent>

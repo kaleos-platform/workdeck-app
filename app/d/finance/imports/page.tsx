@@ -17,7 +17,7 @@ export default function FinanceImportsPage() {
         </div>
         <Link
           href={FINANCE_MAPPING_RULES_PATH}
-          className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
         >
           매핑 규칙 관리
         </Link>
