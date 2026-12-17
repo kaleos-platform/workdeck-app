@@ -265,12 +265,14 @@ export const reasonText = (reason: string | undefined): string | undefined =>
 
 export type AnalyzeFailGroup = 'insufficient' | 'safety' | 'transient'
 
+// 안전 검사 차단만. gitleaks-error(도구 실행 실패)·analysis-missing·analysis-invalid-utf8(출력 형식)은 일시 오류다
 const SAFETY_CODE =
-  /^(source-fragment|token-leak|pii|gitleaks|analysis)-|^(verdict-invalid|env-file-in-export)$/
+  /^(source-fragment|token-leak|pii|analysis)-|^(gitleaks-found|verdict-invalid|env-file-in-export)$/
+const TRANSIENT_CODE = /^(gitleaks-error|analysis-missing-or-unsafe|analysis-invalid-utf8)$/
 
 export function analyzeFailGroup(code: string | undefined): AnalyzeFailGroup {
   if (code?.startsWith('insufficient-')) return 'insufficient'
-  return code && SAFETY_CODE.test(code) ? 'safety' : 'transient'
+  return code && SAFETY_CODE.test(code) && !TRANSIENT_CODE.test(code) ? 'safety' : 'transient'
 }
 
 const ANALYZE_GROUP_TEXT: Record<AnalyzeFailGroup, string> = {

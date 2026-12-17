@@ -353,13 +353,21 @@ test('분석 실패 코드 그룹 분류', () => {
     'source-fragment-analysis-md',
     'token-leak-x',
     'pii-email',
-    'gitleaks-x',
+    'gitleaks-found',
     'analysis-too-long',
     'verdict-invalid',
     'env-file-in-export',
   ])
     expect(analyzeFailGroup(code)).toBe('safety')
-  for (const code of ['analyze-timeout', 'sentry-fetch-failed', 'disk-low', undefined])
+  for (const code of [
+    'analyze-timeout',
+    'sentry-fetch-failed',
+    'disk-low',
+    'gitleaks-error',
+    'analysis-missing-or-unsafe',
+    'analysis-invalid-utf8',
+    undefined,
+  ])
     expect(analyzeFailGroup(code)).toBe('transient')
   expect(analyzeFailText('insufficient-no-context')).toBe(
     '제목·경로 정보가 없어 분석할 근거가 없음'
