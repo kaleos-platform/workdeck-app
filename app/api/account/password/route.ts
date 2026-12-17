@@ -28,11 +28,15 @@ const bodySchema = z.object({
 })
 
 // 사용자가 고칠 수 없는 값(auth.users)으로 비밀번호 보유 여부를 본다.
-async function hasPassword(userId: string): Promise<boolean> {
-  const rows = await prisma.$queryRaw<{ has: boolean }[]>`
-    SELECT (encrypted_password IS NOT NULL AND encrypted_password <> '') AS has
+// pending: 초대 흐름이 임의 비밀번호로 바꿔 둔 계정 — 본인이 현재 비밀번호를 모른다. 표시는 그 비밀번호의 지문이라
+// 비밀번호가 바뀌면(재설정 등) 더는 맞지 않는다. app_metadata 는 관리자만 쓴다.
+async function passwordState(userId: string): Promise<{ has: boolean; pending: boolean }> {
+  const rows = await prisma.$queryRaw<{ has: boolean; pending: boolean | null }[]>`
+    SELECT (encrypted_password IS NOT NULL AND encrypted_password <> '') AS has,
+           (raw_app_meta_data->>'password_pending')
+             = encode(sha256(convert_to(encrypted_password, 'UTF8')), 'hex') AS pending
     FROM auth.users WHERE id = ${userId}::uuid`
-  return rows[0]?.has ?? false
+  return { has: rows[0]?.has ?? false, pending: rows[0]?.pending ?? false }
 }
 
 type Verify = 'ok' | 'wrong' | 'limited' | 'error'
@@ -66,7 +70,8 @@ async function verifyCurrentPassword(
 export async function GET() {
   const user = await getUser()
   if (!user) return errorResponse('로그인이 필요합니다', 401)
-  return NextResponse.json({ hasPassword: await hasPassword(user.id) })
+  const { has, pending } = await passwordState(user.id)
+  return NextResponse.json({ hasPassword: has && !pending })
 }
 
 // POST — { currentPassword?, newPassword }
@@ -75,7 +80,8 @@ export async function POST(request: Request) {
   if (!user?.email) return errorResponse('로그인이 필요합니다', 401)
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
-  if (!parsed.success) return errorResponse('새 비밀번호는 8자 이상(72바이트 이하)으로 입력하세요', 400)
+  if (!parsed.success)
+    return errorResponse('새 비밀번호는 8자 이상(72바이트 이하)으로 입력하세요', 400)
 
   // 코드 인증을 비밀번호 확인보다 먼저 — 재전송 때 확인용 로그인이 두 번 생기지 않게.
   const mfa = await requireAal2()
@@ -84,7 +90,8 @@ export async function POST(request: Request) {
   if (!checkRateLimit(`pw-change:${user.id}`))
     return errorResponse('시도가 너무 많습니다. 잠시 후 다시 시도해 주세요', 429)
 
-  if (!(await hasPassword(user.id))) {
+  const { has: hasPw, pending } = await passwordState(user.id)
+  if (!hasPw || pending) {
     // 비밀번호 없는 계정에 인증 앱이 있으면 코드 인증 — Supabase 본인 변경(aal2 요구)보다 약해지지 않게.
     const { data } = await (await createClient()).auth.mfa.getAuthenticatorAssuranceLevel()
     if (data?.nextLevel === 'aal2') {
@@ -104,6 +111,7 @@ export async function POST(request: Request) {
   const { error } = await getSupabaseAdminClient().auth.admin.updateUserById(user.id, {
     password: parsed.data.newPassword,
     user_metadata: { password_set: true },
+    ...(pending && { app_metadata: { password_pending: null } }),
   })
   if (error) {
     if (error.code === 'weak_password' || error.code === 'same_password')
