@@ -1,3 +1,5 @@
+import { hasAutoExecGrant } from '@/lib/agent/identity/auto-exec-scopes'
+export { hasAutoExecGrant }
 /**
  * 승인 결정에 필요한 역할 — 웹 승인(PATCH)과 Slack 승인 버튼이 같이 쓴다.
  *  - 기본: 액션 정의의 requiredRole(없으면 ADMIN)
@@ -44,16 +46,6 @@ export function spendKrwOf(action: {
   if (!def?.spendKrw) return null
   const parsed = def.paramsSchema.safeParse(action.payload)
   return parsed.success ? def.spendKrw(parsed.data) : undefined
-}
-
-/** 신뢰 계정 grant 가 이 scope 에 있는지(SpaceMember.autoExecGrants). */
-export function hasAutoExecGrant(grants: unknown, scope: string): boolean {
-  return (
-    typeof grants === 'object' &&
-    grants !== null &&
-    Object.prototype.hasOwnProperty.call(grants, scope) &&
-    Boolean((grants as Record<string, unknown>)[scope])
-  )
 }
 
 /** 신뢰 계정(user·integration) 바로 실행의 결정자별 하루 한도. env AGENT_TRUSTED_DAILY_LIMIT, 기본 50. */

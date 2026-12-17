@@ -24,9 +24,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { AutoExecDialog } from './auto-exec-dialog'
 import { fetchWithMfa, redirectIfMfaRequired } from '@/lib/auth/mfa-client'
 
-type Member = { id: string; role: string; user: { email: string; name: string | null } }
+type Member = {
+  id: string
+  userId: string
+  role: string
+  autoExecScopes?: string[]
+  user: { email: string; name: string | null }
+}
 type InviteState = 'pending' | 'accepted' | 'expired' | 'revoked'
 type Invitation = {
   id: string
@@ -96,6 +103,7 @@ export function MembersCard() {
   const [limit, setLimit] = useState<number | null>(null)
   const [limitInput, setLimitInput] = useState('')
   const [limitSaved, setLimitSaved] = useState(false)
+  const [autoExecTarget, setAutoExecTarget] = useState<Member | null>(null)
 
   const load = useCallback(async () => {
     setError(null)
@@ -250,6 +258,25 @@ export function MembersCard() {
     )
   }
 
+  function autoExecLabel(m: Member): string {
+    return m.autoExecScopes?.length ? `바로 실행 ${m.autoExecScopes.length}` : '바로 실행 꺼짐'
+  }
+
+  // MFA 로 다녀오면 목록을 새로 읽은 상태로 다시 열게 되므로 같은 본문을 재전송하지 않는다.
+  async function saveAutoExec(m: Member, changes: Record<string, boolean>) {
+    if (!spaceId) return
+    const ok = await mutate(
+      `/api/spaces/${spaceId}/members/${m.userId}/auto-exec`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ changes }),
+      },
+      '바로 실행 설정을 저장하지 못했습니다'
+    )
+    if (ok) setAutoExecTarget(null)
+  }
+
   function removeMember(m: Member) {
     if (
       !confirm(
@@ -333,38 +360,54 @@ export function MembersCard() {
           <TabsContent value="members" className="space-y-6">
             <ul className="divide-y text-sm">
               {members.map((m) => (
-                <li key={m.id} className="flex items-center justify-between gap-2 py-2">
+                <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span>
                     {m.user.name ? `${m.user.name} · ` : ''}
                     {m.user.email}
                   </span>
-                  {isOwner && m.role !== 'OWNER' ? (
-                    <span className="flex items-center gap-1">
-                      <Select
-                        value={m.role}
-                        onValueChange={(v) => changeRole(m, v)}
-                        disabled={pending}
-                      >
-                        <SelectTrigger className="w-28" aria-label={`${m.user.email} 역할`}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="ADMIN">{roleLabel('ADMIN')}</SelectItem>
-                          <SelectItem value="MEMBER">{roleLabel('MEMBER')}</SelectItem>
-                        </SelectContent>
-                      </Select>
+                  <span className="flex items-center gap-1">
+                    {isOwner && (
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
-                        onClick={() => removeMember(m)}
+                        onClick={() => {
+                          setError(null)
+                          setAutoExecTarget(m)
+                        }}
                         disabled={pending}
+                        aria-label={`${m.user.email} ${autoExecLabel(m)}`}
                       >
-                        내보내기
+                        {autoExecLabel(m)}
                       </Button>
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">{roleLabel(m.role)}</span>
-                  )}
+                    )}
+                    {isOwner && m.role !== 'OWNER' ? (
+                      <>
+                        <Select
+                          value={m.role}
+                          onValueChange={(v) => changeRole(m, v)}
+                          disabled={pending}
+                        >
+                          <SelectTrigger className="w-28" aria-label={`${m.user.email} 역할`}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="ADMIN">{roleLabel('ADMIN')}</SelectItem>
+                            <SelectItem value="MEMBER">{roleLabel('MEMBER')}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeMember(m)}
+                          disabled={pending}
+                        >
+                          내보내기
+                        </Button>
+                      </>
+                    ) : (
+                      <span className="text-muted-foreground">{roleLabel(m.role)}</span>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -497,6 +540,17 @@ export function MembersCard() {
             )}
           </TabsContent>
         </Tabs>
+      )}
+
+      {autoExecTarget && (
+        <AutoExecDialog
+          name={autoExecTarget.user.name ?? autoExecTarget.user.email}
+          initial={autoExecTarget.autoExecScopes ?? []}
+          pending={pending}
+          error={error}
+          onClose={() => setAutoExecTarget(null)}
+          onSave={(changes) => void saveAutoExec(autoExecTarget, changes)}
+        />
       )}
 
       {isOwner && (
