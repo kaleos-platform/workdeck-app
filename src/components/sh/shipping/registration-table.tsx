@@ -307,7 +307,10 @@ export function RegistrationTable({
                         }}
                       >
                         <SelectTrigger
-                          className={cn('h-8 w-full min-w-0 text-xs', missingShipping && REQUIRED_INVALID)}
+                          className={cn(
+                            'h-8 w-full min-w-0 text-xs',
+                            missingShipping && REQUIRED_INVALID
+                          )}
                         >
                           <SelectValue placeholder="선택" />
                         </SelectTrigger>
@@ -333,7 +336,10 @@ export function RegistrationTable({
                         }}
                       >
                         <SelectTrigger
-                          className={cn('h-8 w-full min-w-0 text-xs', missingChannel && REQUIRED_INVALID)}
+                          className={cn(
+                            'h-8 w-full min-w-0 text-xs',
+                            missingChannel && REQUIRED_INVALID
+                          )}
                         >
                           <SelectValue placeholder="선택" />
                         </SelectTrigger>
@@ -588,7 +594,7 @@ export function RegistrationTable({
         </Table>
       </div>
 
-      <Button variant="outline" size="sm" onClick={addRow}>
+      <Button variant="outline" size="sm" className="max-sm:min-h-11" onClick={addRow}>
         <Plus className="mr-1 h-4 w-4" />행 추가
       </Button>
     </div>

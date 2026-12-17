@@ -294,7 +294,7 @@ export function ShChannelManager() {
           <p className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             채널 유형
           </p>
-          <nav className="space-y-1">
+          <nav className="space-y-1 max-sm:[&_button]:min-h-11">
             {/* 전체 */}
             <button
               type="button"
@@ -381,7 +381,7 @@ export function ShChannelManager() {
               value={filterStatus}
               onValueChange={(v) => setFilterStatus(v as typeof filterStatus)}
             >
-              <SelectTrigger className="w-28">
+              <SelectTrigger className="w-28 max-sm:min-h-11">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -391,16 +391,21 @@ export function ShChannelManager() {
               </SelectContent>
             </Select>
             <Input
-              className="w-44"
+              className="w-44 max-sm:min-h-11"
               placeholder="채널명 검색"
               value={filterSearch}
               onChange={(e) => setFilterSearch(e.target.value)}
             />
             {/* 액션 버튼 */}
-            <Button size="sm" onClick={openNewChannel}>
+            <Button size="sm" className="max-sm:min-h-11" onClick={openNewChannel}>
               + 새 채널
             </Button>
-            <Button size="sm" variant="outline" onClick={() => setTypeManageOpen(true)}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="max-sm:min-h-11"
+              onClick={() => setTypeManageOpen(true)}
+            >
               <Settings2 className="mr-1 h-4 w-4" />
               유형 관리
             </Button>

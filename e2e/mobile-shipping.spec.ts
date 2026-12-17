@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { expectScreenFits, openScreen, screens } from './fixtures/mobile/screen'
+import { expectScreenFits, expectTouchTargets, openScreen, screens } from './fixtures/mobile/screen'
 
 for (const [width, height] of screens) {
   test(
@@ -32,7 +32,9 @@ for (const [width, height] of screens) {
       await expectScreenFits(page)
       for (const name of [/붙여넣기/, /^파일 업로드$/, /우편번호 자동조회/]) {
         await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+        await expectTouchTargets(page.getByRole('button', { name }), 1)
       }
+      await expectTouchTargets(page.getByRole('button', { name: '행 추가' }), 1)
       const table = page.locator('[data-slot=table-container]')
       await table.evaluate((e) => {
         e.scrollLeft = e.scrollWidth
