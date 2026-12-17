@@ -4,7 +4,11 @@ jest.mock('@/lib/domain', () => ({ getAppOrigin: () => 'https://app.test' }))
 jest.mock('@/lib/hiring/applications', () => ({ checkRateLimit: jest.fn() }))
 jest.mock('@/lib/hiring/public-request', () => ({ publicRequestKey: () => 'ip' }))
 jest.mock('@/lib/prisma', () => ({
-  prisma: { adminAuditLog: { count: jest.fn() }, user: { findFirst: jest.fn() } },
+  prisma: {
+    adminAuditLog: { count: jest.fn() },
+    user: { findFirst: jest.fn() },
+    $queryRaw: jest.fn().mockResolvedValue([{ fp: 'fp-hex' }]),
+  },
 }))
 jest.mock('@/lib/spaces/invite-signup-email', () => ({ sendInviteSignupEmail: jest.fn() }))
 jest.mock('@/lib/spaces/invitations', () => {
@@ -56,6 +60,7 @@ beforeEach(() => {
   ;(sendInviteSignupEmail as jest.Mock).mockResolvedValue(true)
   generateLink.mockResolvedValue(ok('invite'))
   updateUserById.mockResolvedValue({ data: {}, error: null })
+  ;(prisma.$queryRaw as unknown as jest.Mock).mockResolvedValue([{ fp: 'fp-hex' }])
 })
 
 it('이메일이 다르면 400 email_mismatch, 응답에 원문 없음', async () => {
@@ -159,10 +164,9 @@ it('이전부터 있던 미인증 계정이면 비밀번호를 무작위로 무�
   generateLink.mockResolvedValue(ok('invite', new Date(Date.now() - 86_400_000).toISOString()))
   const res = await call()
   expect(res.status).toBe(200)
-  expect(updateUserById).toHaveBeenCalledWith('au-1', {
-    password: expect.any(String),
-    app_metadata: { password_pending: true },
-  })
+  expect(updateUserById).toHaveBeenCalledWith('au-1', { password: expect.any(String) })
+  // 표시는 그 비밀번호의 지문 — 비밀번호가 바뀌면 저절로 무효
+  expect(updateUserById).toHaveBeenCalledWith('au-1', { app_metadata: { password_pending: 'fp-hex' } })
 })
 
 it('방금 만든 계정이면 비밀번호를 건드리지 않음', async () => {

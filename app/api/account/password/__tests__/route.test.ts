@@ -140,11 +140,20 @@ test('초대 임의 비밀번호(pending)는 현재 비밀번호 없이 설정�
   expect(mockUpdateUserById).toHaveBeenCalledWith('00000000-0000-0000-0000-000000000001', {
     password: 'newpass123',
     user_metadata: { password_set: true },
-    app_metadata: { password_pending: false },
+    app_metadata: { password_pending: null },
   })
 })
 
 test('pending 이면 GET 은 hasPassword false', async () => {
   mockQueryRaw.mockResolvedValue([{ has: true, pending: true }])
   expect(await (await GET()).json()).toEqual({ hasPassword: false })
+})
+
+test('pending 계정도 인증 앱이 있으면 코드 인증 요구', async () => {
+  mockQueryRaw.mockResolvedValue([{ has: true, pending: true }])
+  mockAal.mockResolvedValue({ data: { currentLevel: 'aal1', nextLevel: 'aal2' }, error: null })
+  const mfa = new Response('{}', { status: 403 })
+  mockRequireFresh.mockResolvedValue(mfa)
+  expect(await post({ newPassword: 'newpass123' })).toBe(mfa)
+  expect(mockUpdateUserById).not.toHaveBeenCalled()
 })

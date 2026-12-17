@@ -28,11 +28,13 @@ const bodySchema = z.object({
 })
 
 // 사용자가 고칠 수 없는 값(auth.users)으로 비밀번호 보유 여부를 본다.
-// pending: 초대 흐름이 임의 비밀번호로 바꿔 둔 계정(app_metadata 는 관리자만 쓴다) — 본인이 현재 비밀번호를 모른다.
+// pending: 초대 흐름이 임의 비밀번호로 바꿔 둔 계정 — 본인이 현재 비밀번호를 모른다. 표시는 그 비밀번호의 지문이라
+// 비밀번호가 바뀌면(재설정 등) 더는 맞지 않는다. app_metadata 는 관리자만 쓴다.
 async function passwordState(userId: string): Promise<{ has: boolean; pending: boolean }> {
   const rows = await prisma.$queryRaw<{ has: boolean; pending: boolean | null }[]>`
     SELECT (encrypted_password IS NOT NULL AND encrypted_password <> '') AS has,
-           (raw_app_meta_data->>'password_pending') = 'true' AS pending
+           (raw_app_meta_data->>'password_pending')
+             = encode(sha256(convert_to(encrypted_password, 'UTF8')), 'hex') AS pending
     FROM auth.users WHERE id = ${userId}::uuid`
   return { has: rows[0]?.has ?? false, pending: rows[0]?.pending ?? false }
 }
@@ -89,14 +91,14 @@ export async function POST(request: Request) {
     return errorResponse('시도가 너무 많습니다. 잠시 후 다시 시도해 주세요', 429)
 
   const { has: hasPw, pending } = await passwordState(user.id)
-  if (!hasPw) {
+  if (!hasPw || pending) {
     // 비밀번호 없는 계정에 인증 앱이 있으면 코드 인증 — Supabase 본인 변경(aal2 요구)보다 약해지지 않게.
     const { data } = await (await createClient()).auth.mfa.getAuthenticatorAssuranceLevel()
     if (data?.nextLevel === 'aal2') {
       const fresh = await requireFreshAal2()
       if (fresh) return fresh
     }
-  } else if (!pending) {
+  } else {
     if (!parsed.data.currentPassword) return errorResponse('현재 비밀번호를 입력하세요', 400)
     const verified = await verifyCurrentPassword(user.id, user.email, parsed.data.currentPassword)
     if (verified === 'wrong') return errorResponse('현재 비밀번호가 맞지 않습니다', 400)
@@ -109,7 +111,7 @@ export async function POST(request: Request) {
   const { error } = await getSupabaseAdminClient().auth.admin.updateUserById(user.id, {
     password: parsed.data.newPassword,
     user_metadata: { password_set: true },
-    ...(pending && { app_metadata: { password_pending: false } }),
+    ...(pending && { app_metadata: { password_pending: null } }),
   })
   if (error) {
     if (error.code === 'weak_password' || error.code === 'same_password')

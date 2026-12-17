@@ -8,6 +8,7 @@ import { PasswordInput } from '@/components/ui/password-input'
 import { createClient } from '@/lib/supabase/client'
 import { withAuthTimeout } from '@/lib/auth/auth-timeout'
 import { signupSchema } from '@/lib/validations/auth'
+import { fetchWithMfa } from '@/lib/auth/mfa-client'
 
 type View = 'anonymous' | 'wrong_account' | 'needs_password' | 'ready'
 
@@ -97,7 +98,15 @@ export function InviteAccept({
     // 서버 변경이 세션을 끊으므로 이메일은 미리 받아 둔다.
     const { data: userData } = await supabase.auth.getUser()
     const email = userData.user?.email
-    const res = await fetch('/api/account/password', {
+    // 이미 비밀번호가 있는 계정(메타데이터만 빠진 경우)은 설정 단계를 건너뛰고 수락한다.
+    const state = await fetch('/api/account/password')
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+    if (state?.hasPassword === true) {
+      setPasswordDone(true)
+      return accept()
+    }
+    const res = await fetchWithMfa('/api/account/password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ newPassword: password }),

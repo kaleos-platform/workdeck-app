@@ -4,6 +4,9 @@ import { InviteAccept } from '../invite-accept'
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ replace: jest.fn() }) }))
 jest.mock('@/lib/supabase/client', () => ({ createClient: jest.fn() }))
+jest.mock('@/lib/auth/mfa-client', () => ({
+  fetchWithMfa: (...a: Parameters<typeof fetch>) => global.fetch(...a),
+}))
 
 const signInWithOAuth = jest.fn().mockResolvedValue({ error: null })
 beforeEach(() => {
@@ -107,8 +110,8 @@ describe('needs_password 비밀번호 설정', () => {
     submit()
     await waitFor(() => expect(signInWithPassword).toHaveBeenCalled())
     expect(signInWithPassword).toHaveBeenCalledWith({ email: 'a@b.com', password: 'Password1!' })
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/account/password')
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ newPassword: 'Password1!' })
+    const post = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST' && c[0] === '/api/account/password')
+    expect(JSON.parse(post![1].body)).toEqual({ newPassword: 'Password1!' })
     await waitFor(() =>
       expect(fetchMock.mock.calls.some((c) => String(c[0]).endsWith('/accept'))).toBe(true)
     )
@@ -123,7 +126,7 @@ describe('needs_password 비밀번호 설정', () => {
     submit()
     expect(await screen.findByText('더 안전한 비밀번호를 입력하세요')).toBeTruthy()
     expect(signInWithPassword).not.toHaveBeenCalled()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls.some((c) => String(c[0]).endsWith('/accept'))).toBe(false)
   })
 
   it('다시 로그인에 실패하면 안내하고 수락하지 않는다', async () => {
@@ -131,6 +134,16 @@ describe('needs_password 비밀번호 설정', () => {
     signInWithPassword.mockResolvedValue({ error: { message: 'x' } })
     submit()
     expect(await screen.findByText(/새 비밀번호로 다시 로그인해 주세요/)).toBeTruthy()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls.some((c) => String(c[0]).endsWith('/accept'))).toBe(false)
+  })
+
+  it('이미 비밀번호가 있는 계정이면 설정 없이 바로 수락한다', async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ hasPassword: true }) })
+    submit()
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some((c) => String(c[0]).endsWith('/accept'))).toBe(true)
+    )
+    expect(fetchMock.mock.calls.some((c) => c[1]?.method === 'POST' && c[0] === '/api/account/password')).toBe(false)
+    expect(signInWithPassword).not.toHaveBeenCalled()
   })
 })

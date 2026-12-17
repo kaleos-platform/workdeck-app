@@ -7,6 +7,11 @@ export async function POST(request: Request) {
   const auth = await requireOperator()
   if (!auth.ok) return auth.response
   const res = await changePassword(request)
-  if (res.ok) await writeAuditLog(auth.user.id, 'account.password.change', 'user', auth.user.id)
+  if (res.ok) {
+    // 변경은 이미 끝났고 세션도 끊겼다 — 기록 실패로 실패 응답을 주면 화면이 로그인으로 가지 않는다.
+    await writeAuditLog(auth.user.id, 'account.password.change', 'user', auth.user.id).catch((e) =>
+      console.error('[admin/account/password] 감사 로그 실패', e)
+    )
+  }
   return res
 }
