@@ -48,6 +48,10 @@ jest.mock('@/lib/agent/turns/queue', () => ({
   finishTurn: jest.fn(),
   drainThread: jest.fn(),
 }))
+jest.mock('@/lib/agent/turns/lane', () => ({
+  ...jest.requireActual('@/lib/agent/turns/lane'),
+  releaseLane: jest.fn(),
+}))
 jest.mock('@/lib/agent/turns/gate', () => ({
   loadMessengerAgents: jest.fn(),
   requesterStillAllowed: jest.fn(),
@@ -116,6 +120,16 @@ describe('requireAgentWorker', () => {
       })
     )
   })
+  it('분리 모드(split)면 등급 없는 토큰 403, all 이면 등급 있는 토큰 403', async () => {
+    findAgent.mockResolvedValue({ id: 'ag1', hermesLaneMode: 'split' })
+    const r = await requireAgentWorker(new Headers())
+    expect('error' in r && r.error.status).toBe(403)
+    auth.mockResolvedValue({ scope: { ...space, turnTrust: 'trusted' } })
+    expect('error' in (await requireAgentWorker(new Headers()))).toBe(false)
+    findAgent.mockResolvedValue({ id: 'ag1', hermesLaneMode: 'all' })
+    const r2 = await requireAgentWorker(new Headers())
+    expect('error' in r2 && r2.error.status).toBe(403)
+  })
   it('인증은 allowAgentBound 로 한다', async () => {
     await requireAgentWorker(new Headers())
     expect(auth).toHaveBeenCalledWith(expect.anything(), { allowAgentBound: true })
@@ -123,6 +137,12 @@ describe('requireAgentWorker', () => {
 })
 
 describe('GET claim', () => {
+  it('claim 중 칸 등급 불일치(LaneForbiddenError) → 403', async () => {
+    const { LaneForbiddenError } = jest.requireActual('@/lib/agent/turns/lane')
+    claimMock.mockRejectedValue(new LaneForbiddenError())
+    const res = await claim(req())
+    expect(res.status).toBe(403)
+  })
   it('작업 없음 → { turn: null }', async () => {
     claimMock.mockResolvedValue(null)
     const res = await claim(req())
@@ -160,7 +180,7 @@ describe('GET claim', () => {
     })
     const res = await claim(req())
     const body = (await res.json()) as { turn: Record<string, unknown> }
-    expect(claimMock).toHaveBeenCalledWith('ag1', 'w1')
+    expect(claimMock).toHaveBeenCalledWith('ag1', 'w1', 'wt1')
     expect(body.turn.credential).toBe('wdk_turn_abc')
     expect(body.turn.jobId).toBe('job1')
     expect(body.turn.sessionKey).toBe('wd:ag1:C1:1.1:t')
