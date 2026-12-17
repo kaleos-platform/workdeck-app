@@ -1,0 +1,164 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "rectangle",
+   "id": "frame",
+   "x": 0,
+   "y": 0,
+   "width": 900,
+   "height": 720,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t",
+   "x": 24,
+   "y": 16,
+   "text": "팀원 초대·관리 — A안: 팀원 줄에서 설정",
+   "fontSize": 22
+  },
+  {
+   "type": "rectangle",
+   "id": "tabs",
+   "x": 24,
+   "y": 56,
+   "width": 420,
+   "height": 36,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "Tabs: [팀원·권한] 초대 · 승인 규칙"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r1",
+   "x": 24,
+   "y": 104,
+   "width": 852,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "에디 · eddy@…            소유자",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r2",
+   "x": 24,
+   "y": 152,
+   "width": 852,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "김지원 · jiwon@…   ① Button(outline) 바로 실행 3   Select[관리자]   내보내기",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r3",
+   "x": 24,
+   "y": 200,
+   "width": 852,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "박서연 · seoyeon@…  ① Button(outline) 바로 실행 꺼짐   Select[구성원]   내보내기",
+    "fontSize": 14
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "hint",
+   "x": 24,
+   "y": 252,
+   "width": 852,
+   "height": 56,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "역할 설명 dl (기존 그대로)"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "dlg",
+   "x": 180,
+   "y": 330,
+   "width": 540,
+   "height": 370,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "dt",
+   "x": 200,
+   "y": 344,
+   "text": "② Dialog: 김지원 — 바로 실행할 업무",
+   "fontSize": 18
+  },
+  {
+   "type": "text",
+   "id": "dd",
+   "x": 200,
+   "y": 372,
+   "text": "체크한 업무는 이 사람의 개인 에이전트(Claude·ChatGPT 등) 요청을 승인 없이 바로 실행합니다.",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "cb",
+   "x": 200,
+   "y": 400,
+   "width": 500,
+   "height": 150,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "③ Checkbox 8개 (2열)\n☑ 브랜드 운영   ☑ 재무 관리\n☑ 쿠팡 광고   ☐ 메타 광고\n☐ 구글 마케팅   ☐ 세일즈 콘텐츠\n☐ 모집 관리   ☐ 문의 관리"
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "floor",
+   "x": 200,
+   "y": 560,
+   "width": 500,
+   "height": 80,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "label": {
+    "text": "④ Alert(muted): 바로 실행돼도 남는 것 — 외부 발송·결제 승인, 하루 50건, 실행마다 Slack 알림, 비밀값 불가",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "btns",
+   "x": 420,
+   "y": 652,
+   "width": 280,
+   "height": 36,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "Button 취소 · Button 저장",
+    "fontSize": 14
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
