@@ -11,6 +11,12 @@ import { checkAndIncrementUsage, recordResponseUsage } from '@/lib/agent/llm/usa
 import { prisma } from '@/lib/prisma'
 import { downloadSlackImage } from '../context'
 import { beginCall, commitResponse, endCall, settleJob } from '@/lib/agent/billing/credit-ledger'
+const mockWithdrawn = { user: false, owner: false }
+jest.mock('@/lib/account/withdrawn', () => ({
+  isUserWithdrawn: async () => mockWithdrawn.user,
+  isSpaceOwnerWithdrawing: async () => mockWithdrawn.owner,
+}))
+
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {

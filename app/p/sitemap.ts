@@ -19,7 +19,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const postings = await prisma.hiringPosting.findMany({
       where: {
-        space: { companyProfile: { isNot: null } },
+        // 소유자 전원이 탈퇴 신청한 공간의 공고는 404 라 빼낸다.
+        space: {
+          companyProfile: { isNot: null },
+          members: { some: { role: 'OWNER', user: { withdrawalStatus: null } } },
+        },
         closingDate: { not: null },
         publishedAt: { not: null },
         OR: [

@@ -111,6 +111,7 @@
 - 리뷰 보류(후속): 공동 소유 공간의 파기 안내 메일이 탈퇴 중 소유자에게도 감(LOW), 공동 소유 공간에서 탈퇴자 명의 에이전트 turn 생성 가능성 확인, ban 반영이 실패한 5분 창 안에 재로그인하면 /login 왕복 가능(관리 API 장애 때만), BLOCKED 작업 Slack 알림. `CUSTOMER_HMAC_KEY` 는 교체 금지(교체하면 3년치 해시 무효).
 
 - 후속 반영(2026-12-15): 소유자 전원이 탈퇴 중인 공간은 공개 채용 지원·문의 접수(폼·대화·추가 질문)를 404 로 거절(`isSpaceOwnerWithdrawing`), 파기 안내 수신·발송 완료 판정에서 탈퇴 중 소유자 제외, 매일 알림에 「막힌 삭제 작업(24시간)·재시도 10회 초과」 건수 추가. 남은 것: 공개 공고 페이지 자체는 보임(접수만 막음), 에이전트 turn 확인, 5분 ban 지연 창.
+- 후속 반영(2026-12-17): 공개 공고·지원 페이지도 404. 공동 소유 공간에 구성원 행이 남은 탈퇴자가 Slack 으로 에이전트 호출·승인·운영 명령을 할 수 있던 경로를 `resolveSlackMember`(공통 진입점)와 대기 턴 실행 직전 `requesterStillAllowed` 에서 막음. 5분 ban 지연 창은 관리 API 장애 때만 생겨 보류(getUser 의 withdrawalStatus 차단이 먼저 걸림).
 
 ## 변경 파일(예상)
 - 1단계: `prisma/schema.prisma`(안 A: BillingCharge FK SetNull·스냅샷 열 / AccountDeletionJob) + 마이그레이션(RLS 잠금·부분 유니크 포함), `app/api/billing/toss/webhook/route.ts`(spaceId null 가드), `src/lib/account/delete-user.ts`(신규), `app/api/admin/users/[id]/route.ts`(호출로 축소), `app/api/cron/hiring-upload-cleanup/route.ts`(작업 원장 재시도), 만료 파기를 붙일 기존 일일 cron 1곳, 테스트.
