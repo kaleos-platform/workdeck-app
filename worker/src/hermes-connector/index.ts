@@ -197,11 +197,8 @@ async function recover(d: Deps, rec0: ActiveRun): Promise<boolean> {
     rec = { ...rest, approvalReport: { key: approvalPending.key, outcome: 'unknown' } }
     d.state.write(rec)
   }
-  if (rec.approvalReport && !rec.endPending) {
-    const h = { rec }
-    if (!(await flushApprovalReport(d, h))) return false
-    rec = h.rec
-  }
+  // 보고 장애가 살아 있는 run의 중단을 막지 않도록 종료 확인을 먼저 한다.
+  // 미보고 결과는 종료 뒤 finishRun에서 재시도하며 성공 전에는 칸과 기록을 유지한다.
   // run 은 이미 끝났고 칸 해제만 남은 경우.
   if (rec.endPending) return finishRun(d, rec, rec.endPending.uncertain)
   // claim 직후·start 전에 멈춘 기록 — start 를 보낸 적이 없어 run 이 없다.

@@ -869,3 +869,40 @@ describe('Hermes 명령 승인 중계(approvalRelay)', () => {
     expect(calls(s, 'requested').map((c) => (c[1] as { key: string }).key)).toEqual([KEY])
   })
 })
+
+describe('승인 결과 보고 장애 중 복구', () => {
+  it.each(['approvalReport', 'approvalPending'] as const)(
+    '%s가 남아도 실행 중 run부터 중단한다',
+    async (field) => {
+      const rec: ActiveRun = {
+        turnId: 't1',
+        idempotencyKey: 't1',
+        runId: 'run_1',
+        start: { sessionId: 'turn:t1', prompt: 'hello', images: [] },
+        ...(field === 'approvalReport'
+          ? { approvalReport: { key: 'a'.repeat(32), outcome: 'applied' as const } }
+          : { approvalPending: { key: 'a'.repeat(32), choice: 'once' as const } }),
+      }
+      const s = setup({ state: rec })
+      s.hermes.status.mockResolvedValue({ state: 'running' })
+      s.workdeck.reportApproval.mockRejectedValue(new WorkdeckHttpError(503, 'unavailable'))
+      expect(await runOnce(s.deps)).toBe('blocked')
+      expect(s.hermes.stop).toHaveBeenCalledWith('run_1')
+      expect(s.hermes.approve).not.toHaveBeenCalled()
+      expect(s.workdeck.claim).not.toHaveBeenCalled()
+      expect(s.state.clear).not.toHaveBeenCalled()
+      expect(s.stored()?.approvalReport).toEqual({
+        key: 'a'.repeat(32),
+        outcome: field === 'approvalReport' ? 'applied' : 'unknown',
+      })
+      s.hermes.status.mockResolvedValue({ state: 'completed', output: 'x' })
+      expect(await runOnce(s.deps)).toBe('blocked')
+      expect(s.workdeck.runEnded).not.toHaveBeenCalled()
+      expect(s.stored()?.endPending).toEqual({ uncertain: false })
+      s.workdeck.reportApproval.mockResolvedValue({ relay: true })
+      expect(await runOnce(s.deps)).toBe('worked')
+      expect(s.workdeck.runEnded).toHaveBeenCalledWith('t1', { uncertain: false })
+      expect(s.stored()).toBeNull()
+    }
+  )
+})

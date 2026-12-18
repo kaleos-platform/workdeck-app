@@ -156,3 +156,11 @@ AND NOT ("pendingApproval" ? 'decision') AND NOT ("pendingApproval" ? 'outcome')
 1. 백틱 제거로 표시 불일치 → 명령은 rich_text_preformatted 로 원문 그대로(escape·제거 없음).
 2. 종료된 턴 resolved 무한 재시도 → 종료 턴에도 resolved 허용, finishRun 이 미보고 결과 동안 state 유지, 영구 4xx 는 버림.
 3. escape 로 section 3,000자 초과 → 명령은 rich_text 라 escape 없음, description 섹션은 렌더 길이 테스트.
+
+## 인계 후 코드 검토·수정 (2026-12-19)
+
+- 재시작 복구에서 승인 결과 보고를 run 중단보다 먼저 시도해, 보고 API 장애 시 실행 중 run을 멈추지 못하는 결함을 수정했다. 복구는 run 중단·종료 확인부터 진행하고, 기존 `finishRun`이 결과 보고 성공 전까지 기록과 칸을 유지한다.
+- `approvalReport`와 `approvalPending` 각각의 재시작 회귀 2건을 추가했다. 최초 `stop` 호출 0회로 실패를 확인한 뒤, 수정 후 run 중단·종료 확인·보고 실패 내구성·복구 후 칸 해제까지 통과했다.
+- 직접 검증: 관련 8 suites 165 tests 통과, 루트 `tsc --noEmit --incremental false` 통과, worker index·loop test 명시 경로 strict tsc 통과, 수정 2파일 ESLint 통과. env 파일을 로드하지 않는 임시 SWC Jest 설정을 사용했다. loopback 서버 시험은 sandbox EPERM 후 권한 검토를 거쳐 재실행했다. Node localStorage ExperimentalWarning은 있었다.
+- 독립 읽기 전용 코드 리뷰에서 추가 blocker 없음. 리뷰어는 테스트를 재실행하지 않았다.
+- 실제 DB JSONB SQL·Slack 렌더·승인/거부/시간 초과·다른 사용자 클릭 프리뷰는 미실행. 이 검증 전에는 호환 시험 #4 해결이나 전체 전환 통과로 판정하지 않는다. credentials·운영 DB·서비스는 접근/변경하지 않았다.
