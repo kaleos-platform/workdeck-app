@@ -77,12 +77,22 @@ function needsAnalysis(schedule: ScheduleWithWorkspace): boolean {
   // 한 번도 분석하지 않은 경우 → 즉시 실행
   if (!schedule.lastAnalyzedAt) return true
 
-  // intervalDays 경과 여부 확인
-  const lastAnalyzed = new Date(schedule.lastAnalyzedAt)
-  const diffMs = now.getTime() - lastAnalyzed.getTime()
-  const diffDays = diffMs / (1000 * 60 * 60 * 24)
+  return isAnalysisIntervalDue(schedule.lastAnalyzedAt, schedule.intervalDays, now)
+}
 
-  return diffDays >= schedule.intervalDays
+const kstDayNumber = (d: Date) => Math.floor((d.getTime() + 9 * 3_600_000) / 86_400_000)
+
+/**
+ * intervalDays 경과 여부 — KST 날짜 단위로 비교한다.
+ * 시각 단위로 비교하면 직전 분석이 09:10 에 끝나고 이번 체크가 09:05 일 때 6.99일로 미달돼 하루씩 밀린다.
+ */
+export function isAnalysisIntervalDue(
+  lastAnalyzedAt: string | Date | null,
+  intervalDays: number,
+  now: Date = new Date()
+): boolean {
+  if (!lastAnalyzedAt) return true
+  return kstDayNumber(now) - kstDayNumber(new Date(lastAnalyzedAt)) >= intervalDays
 }
 
 /** 분석 트리거 — 항상 최근 30일 범위로 종합 분석 */
@@ -139,7 +149,7 @@ export async function checkAndRunAnalysis(): Promise<void> {
 
     console.log(
       `[analysis-scheduler] 분석 트리거: workspace=${schedule.workspaceId}, ` +
-      `intervalDays=${schedule.intervalDays}, lastAnalyzedAt=${schedule.lastAnalyzedAt}`
+        `intervalDays=${schedule.intervalDays}, lastAnalyzedAt=${schedule.lastAnalyzedAt}`
     )
 
     try {
@@ -155,4 +165,3 @@ export async function checkAndRunAnalysis(): Promise<void> {
     }
   }
 }
-
