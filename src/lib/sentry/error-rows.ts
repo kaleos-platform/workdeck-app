@@ -69,7 +69,8 @@ export async function buildErrorRows(
   const svcs = service === 'all' ? (['web', 'worker'] as const) : ([service] as const)
   const recent = await Promise.all(
     svcs.map((s) =>
-      listRecentIssues(s).catch(() => ({ issues: [] as SentryIssue[], truncated: false }))
+      // 조회 실패는 빈 목록이 아니라 '일부만 확인'으로 알린다
+      listRecentIssues(s).catch(() => ({ issues: [] as SentryIssue[], truncated: true }))
     )
   )
   const known = new Set(candidates.map((i) => i.id))
@@ -83,15 +84,16 @@ export async function buildErrorRows(
   const extraRows = await Promise.all(extra.map(toRow))
   const rank = (r: ErrorRow) =>
     r.stage === 'approval' ? 0 : r.triage ? PRIORITY_RANK[r.triage.p] : 4
-  const rows = [...base, ...extraRows.filter((r) => r.urgent.active)]
-    .sort(
-      (a, b) =>
-        Number(b.urgent.active) - Number(a.urgent.active) ||
-        rank(a) - rank(b) ||
-        b.userCount - a.userCount ||
-        b.count - a.count
-    )
-    .slice(0, limit)
+  const sorted = [...base, ...extraRows.filter((r) => r.urgent.active)].sort(
+    (a, b) =>
+      Number(b.urgent.active) - Number(a.urgent.active) ||
+      rank(a) - rank(b) ||
+      b.userCount - a.userCount ||
+      b.count - a.count
+  )
+  // 활성 긴급 행은 limit 으로 자르지 않는다 — limit 은 나머지 행에만 적용
+  const urgentCount = sorted.filter((r) => r.urgent.active).length
+  const rows = sorted.slice(0, Math.max(limit, urgentCount))
   return {
     rows,
     counts,

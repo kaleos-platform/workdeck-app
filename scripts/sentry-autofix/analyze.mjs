@@ -365,6 +365,7 @@ async function urgentPass({ issues, comments, secret, org, getPage, cfg, deps, l
   const hour = projectId ? await fetchHourStats({ org, projectId, getPage, now, log }) : null
   let designated = 0
   const states = []
+  const sinceOf = new Map()
   for (const i of issues) {
     const cs = comments.get(i.id)
     if (!/^\d{1,20}$/.test(i.id) || !cs) continue
@@ -396,6 +397,7 @@ async function urgentPass({ issues, comments, secret, org, getPage, cfg, deps, l
           designated++
           active.add(i.id)
           states.push(i)
+          sinceOf.set(i.id, since)
           try {
             if (!cfg.noWrite)
               await deps.slack(
@@ -409,6 +411,7 @@ async function urgentPass({ issues, comments, secret, org, getPage, cfg, deps, l
       }
       active.add(i.id)
       states.push(i)
+      sinceOf.set(i.id, u.since)
     } catch {
       log(`${i.shortId}: 긴급 메모 쓰기 실패`)
     }
@@ -432,8 +435,10 @@ async function urgentPass({ issues, comments, secret, org, getPage, cfg, deps, l
       const line = last.text.trim().split('\n')[0]
       const nonce =
         lib.parseAnalyzeRequest(line, i.id, secret)?.nonce ?? lib.ANALYZING.exec(line)?.[1]
-      // analyzed·analyze-failed 는 그대로 둔다(실패 재시도 규칙은 분석 선정 쪽에 없다). 요청·진행 중은 24시간 안이면 둔다
-      if (!nonce || lib.analyzeFresh(nonce, now)) continue
+      // 요청·진행 중은 24시간 안이면 둔다. analyzed·analyze-failed 는 현재 긴급 지정 이후 것이면 그대로 두고(실패 자동 재시도 없음),
+      // 지정보다 앞선 것이면 새 긴급 건으로 다시 분석한다
+      if (nonce ? lib.analyzeFresh(nonce, now) : rank(last) >= Date.parse(sinceOf.get(i.id)))
+        continue
     }
     const d = new Date(now).toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-')
     const nonce = `${d}-${crypto.randomBytes(4).toString('hex')}`

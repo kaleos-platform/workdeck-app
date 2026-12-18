@@ -97,6 +97,23 @@ describe('긴급', () => {
     expect(listComments).not.toHaveBeenCalledWith('q')
   })
 
+  it('활성 긴급 행은 limit 으로 자르지 않는다', async () => {
+    const many = Array.from({ length: 30 }, (_, i) =>
+      issue(`u${i}`, { numComments: 1, lastSeen: now })
+    )
+    listIssues.mockImplementation(async (s: string) => (s === 'web' ? many : []))
+    listComments.mockImplementation(async (id: string) => urgentComments(id))
+    const r = await buildErrorRows('web')
+    expect(r.rows).toHaveLength(30)
+  })
+
+  it('최근 이슈 조회 실패면 urgentTruncated', async () => {
+    listIssues.mockResolvedValue([])
+    listRecentIssues.mockRejectedValue(new Error('boom'))
+    const r = await buildErrorRows('web')
+    expect(r.urgentTruncated).toBe(true)
+  })
+
   it('추가 후보 25건이면 추가 조회는 20건까지, urgentTruncated', async () => {
     const many = Array.from({ length: 25 }, (_, i) =>
       issue(`e${i}`, { numComments: 1, lastSeen: now })

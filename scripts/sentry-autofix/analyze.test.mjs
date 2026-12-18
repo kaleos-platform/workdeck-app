@@ -867,6 +867,21 @@ test('러너 자동 해제 뒤 재발하면 바로 다시 긴급 지정', async 
   assert.equal(urgentNotes(f).length, 1)
 })
 
+test('긴급 재조정: 지정보다 앞선 analyzed 는 재분석, 지정 뒤 analyzed·analyze-failed 는 그대로', async () => {
+  const since = T0 - 120 * MIN
+  const run = async (text, at) => {
+    const f = world({
+      issues: [recent],
+      comments: { [A.id]: [cm(urgentText(since, 'admin'), since), cm(text, at)] },
+    })
+    await f.run()
+    return reqNotes(f).length
+  }
+  assert.equal(await run('autofix:analyzed old', since - 600 * MIN), 1)
+  assert.equal(await run('autofix:analyzed new', since + 30 * MIN), 0)
+  assert.equal(await run('autofix:analyze-failed some-code', since + 30 * MIN), 0)
+})
+
 test('긴급 지정과 같은 주기에 분석을 시작한다', async () => {
   const f = world({ issues: [recent] })
   f.hour = [hourOf(A.id, 50)]
