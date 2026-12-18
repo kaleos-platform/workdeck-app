@@ -1607,7 +1607,7 @@ function StagingRow({
         />
         {/* 규칙 힌트 */}
         {row.matchedRuleId && row.category && (
-          <span className="text-[10px] text-muted-foreground">규칙</span>
+          <span className="shrink-0 whitespace-nowrap text-[10px] text-muted-foreground">규칙</span>
         )}
       </div>
       {row.classStatus !== 'CLASSIFIED' && (
@@ -2660,7 +2660,7 @@ function TransactionRow({
         mobile={mobile}
       />
       {txn.matchedRuleId && txn.category && (
-        <span className="text-[10px] text-muted-foreground">규칙</span>
+        <span className="shrink-0 whitespace-nowrap text-[10px] text-muted-foreground">규칙</span>
       )}
     </div>
   )
