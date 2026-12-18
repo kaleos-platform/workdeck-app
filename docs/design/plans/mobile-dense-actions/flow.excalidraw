@@ -1,0 +1,371 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "part-01",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#242424",
+      "x": 0,
+      "y": 0,
+      "text": "모바일 행 편집    /    세 화면의 독립된 흐름",
+      "fontSize": 27,
+      "fontFamily": 2
+    },
+    {
+      "type": "text",
+      "id": "part-02",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#595959",
+      "x": 0,
+      "y": 54,
+      "text": "360 · 390 px     /     체크박스는 선택만, 편집 영역은 한 건만     /     1280 px는 현재 배치 유지",
+      "fontSize": 17,
+      "fontFamily": 2
+    },
+    {
+      "type": "rectangle",
+      "id": "part-03",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#bcbcbc",
+      "x": 0,
+      "y": 119,
+      "width": 284,
+      "height": 134,
+      "backgroundColor": "#eeeeee",
+      "fillStyle": "solid",
+      "label": {
+        "text": "운영 계정 관리\n\n물류·배송   ›   택배 수수료",
+        "fontFamily": 2,
+        "fontSize": 18,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "part-04",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#242424",
+      "x": 307,
+      "y": 167,
+      "text": "→",
+      "fontSize": 28,
+      "fontFamily": 2
+    },
+    {
+      "type": "rectangle",
+      "id": "part-05",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#bcbcbc",
+      "x": 360,
+      "y": 119,
+      "width": 370,
+      "height": 60,
+      "backgroundColor": "#dfdfdf",
+      "fillStyle": "solid",
+      "label": {
+        "text": "A    ⋯   →   편집   →   항목 편집",
+        "fontFamily": 2,
+        "fontSize": 17,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "part-06",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#bcbcbc",
+      "x": 360,
+      "y": 193,
+      "width": 370,
+      "height": 60,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "B    이름   →   항목 편집",
+        "fontFamily": 2,
+        "fontSize": 17,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "part-07",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#242424",
+      "x": 752,
+      "y": 167,
+      "text": "→",
+      "fontSize": 28,
+      "fontFamily": 2
+    },
+    {
+      "type": "rectangle",
+      "id": "part-08",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#242424",
+      "x": 806,
+      "y": 119,
+      "width": 330,
+      "height": 134,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "저장 또는 취소\n\n펼친 트리로 복귀",
+        "fontFamily": 2,
+        "fontSize": 17,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "part-09",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#bcbcbc",
+      "x": 0,
+      "y": 291,
+      "width": 284,
+      "height": 134,
+      "backgroundColor": "#eeeeee",
+      "fillStyle": "solid",
+      "label": {
+        "text": "거래 내역\n\n확인·처리   ›   예시택배",
+        "fontFamily": 2,
+        "fontSize": 18,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "part-10",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#242424",
+      "x": 307,
+      "y": 339,
+      "text": "→",
+      "fontSize": 28,
+      "fontFamily": 2
+    },
+    {
+      "type": "rectangle",
+      "id": "part-11",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#bcbcbc",
+      "x": 360,
+      "y": 291,
+      "width": 370,
+      "height": 60,
+      "backgroundColor": "#dfdfdf",
+      "fillStyle": "solid",
+      "label": {
+        "text": "A    카드에서 계정과목 선택",
+        "fontFamily": 2,
+        "fontSize": 17,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "part-12",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#bcbcbc",
+      "x": 360,
+      "y": 365,
+      "width": 370,
+      "height": 60,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "B    행   →   시트에서 선택",
+        "fontFamily": 2,
+        "fontSize": 17,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "part-13",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#242424",
+      "x": 752,
+      "y": 339,
+      "text": "→",
+      "fontSize": 28,
+      "fontFamily": 2
+    },
+    {
+      "type": "rectangle",
+      "id": "part-14",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#242424",
+      "x": 806,
+      "y": 291,
+      "width": 330,
+      "height": 134,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "계정과목 분류   →   적용\n\n목록에서 별도 저장 처리",
+        "fontFamily": 2,
+        "fontSize": 17,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "part-15",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#bcbcbc",
+      "x": 0,
+      "y": 463,
+      "width": 284,
+      "height": 134,
+      "backgroundColor": "#eeeeee",
+      "fillStyle": "solid",
+      "label": {
+        "text": "배송 등록\n\n배송 묶음   ›   김예시",
+        "fontFamily": 2,
+        "fontSize": 18,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "part-16",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#242424",
+      "x": 307,
+      "y": 511,
+      "text": "→",
+      "fontSize": 28,
+      "fontFamily": 2
+    },
+    {
+      "type": "rectangle",
+      "id": "part-17",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#bcbcbc",
+      "x": 360,
+      "y": 463,
+      "width": 370,
+      "height": 60,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "A    주문 펼치기   →   상품",
+        "fontFamily": 2,
+        "fontSize": 17,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "part-18",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#bcbcbc",
+      "x": 360,
+      "y": 537,
+      "width": 370,
+      "height": 60,
+      "backgroundColor": "#dfdfdf",
+      "fillStyle": "solid",
+      "label": {
+        "text": "B    주문   →   시트에서 상품",
+        "fontFamily": 2,
+        "fontSize": 17,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "part-19",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#242424",
+      "x": 752,
+      "y": 511,
+      "text": "→",
+      "fontSize": 28,
+      "fontFamily": 2
+    },
+    {
+      "type": "rectangle",
+      "id": "part-20",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#242424",
+      "x": 806,
+      "y": 463,
+      "width": 330,
+      "height": 134,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "상품 옵션 매칭   →   복귀\n\n필수값·매칭 확인 후 처리 완료",
+        "fontFamily": 2,
+        "fontSize": 17,
+        "strokeColor": "#242424",
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "part-21",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#595959",
+      "x": 0,
+      "y": 662,
+      "text": "진한 회색은 추천 경로     /     전체 거래는 기존 즉시 반영 유지     /     다중 선택은 FloatingActionBar 유지",
+      "fontSize": 16,
+      "fontFamily": 2
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

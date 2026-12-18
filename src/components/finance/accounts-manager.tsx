@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ChevronDown,
   ChevronRight,
@@ -10,6 +10,7 @@ import {
   EyeOff,
   Eye,
   Download,
+  MoreHorizontal,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -36,6 +37,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuPortal,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { FinCategoryType, FinFlowRole } from '@/generated/prisma/enums'
@@ -210,7 +213,7 @@ function CategoryTree({
       return next
     })
 
-  if (loading) {
+  if (loading && tree.length === 0) {
     return <p className="text-sm text-muted-foreground">불러오는 중...</p>
   }
 
@@ -357,13 +360,20 @@ function FlowRoleInline({
     <div className="flex items-center gap-1">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" className={cn(chip, 'cursor-pointer hover:opacity-80')}>
+          <button
+            type="button"
+            className={cn(chip, 'cursor-pointer hover:opacity-80 max-sm:min-h-11 max-sm:min-w-11')}
+          >
             {flowRoleLabel(flowRole, type)} ▾
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
           {OPTS.map((o) => (
-            <DropdownMenuItem key={o.label} onClick={() => void patch(o.role)}>
+            <DropdownMenuItem
+              key={o.label}
+              className="max-sm:min-h-11 max-sm:min-w-11"
+              onClick={() => void patch(o.role)}
+            >
               {o.label}
             </DropdownMenuItem>
           ))}
@@ -447,39 +457,45 @@ function Lvl1Row({
   return (
     <div className="py-1.5">
       <div
-        className={`flex items-center gap-2 max-sm:flex-wrap ${node.isActive ? '' : 'opacity-50'}`}
+        className={`flex items-center gap-2 max-sm:items-start ${node.isActive ? '' : 'opacity-50'}`}
       >
         {canExpand ? (
           <button
             type="button"
             onClick={onToggle}
-            className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-accent"
+            className="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent max-sm:size-11"
             aria-label={expanded ? '접기' : '펼치기'}
           >
             {expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
           </button>
         ) : (
-          <span className="size-5" />
+          <span className="size-5 shrink-0 max-sm:hidden" />
         )}
-        <span className="text-sm font-medium max-sm:wrap-anywhere">{node.name}</span>
-        {!node.isActive && (
-          <Badge variant="outline" className="text-[10px] text-muted-foreground">
-            비활성
-          </Badge>
-        )}
-        <UsageBadge count={usage} />
-        {isGroup && (node.type === 'INCOME' || node.type === 'EXPENSE') && (
-          <FlowRoleInline
-            categoryId={node.id}
-            type={node.type}
-            flowRole={node.flowRole}
-            onChanged={onChanged}
-          />
-        )}
-        <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="contents max-sm:flex max-sm:min-w-0 max-sm:flex-1 max-sm:flex-wrap max-sm:items-center max-sm:gap-1.5">
+          <span className="text-sm font-medium max-sm:w-full max-sm:wrap-anywhere">
+            {node.name}
+          </span>
+          {!node.isActive && (
+            <Badge variant="outline" className="text-[10px] text-muted-foreground">
+              비활성
+            </Badge>
+          )}
+          <UsageBadge count={usage} />
+          {isGroup && (node.type === 'INCOME' || node.type === 'EXPENSE') && (
+            <FlowRoleInline
+              categoryId={node.id}
+              type={node.type}
+              flowRole={node.flowRole}
+              onChanged={onChanged}
+            />
+          )}
+        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground max-sm:gap-1">
           {isGroup && <span>하위 {node.children.length}</span>}
           {/* 대분류·이체 리프 모두 편집·활성토글·삭제 노출(비활성 대분류도 되살릴 수 있도록). */}
           <RowActionButtons
+            name={node.name}
+            editOpen={editOpen}
             canEdit={isGroup || !node.isSystem}
             editLabel={isGroup ? '이름 변경' : '편집'}
             onEdit={() => setEditOpen(true)}
@@ -568,22 +584,26 @@ function SubAccountRow({
 
   return (
     <div
-      className={`flex items-center gap-2 py-0.5 max-sm:flex-wrap ${node.isActive ? '' : 'opacity-50'}`}
+      className={`flex items-center gap-2 py-0.5 max-sm:items-start ${node.isActive ? '' : 'opacity-50'}`}
     >
-      <span className="text-sm max-sm:wrap-anywhere">{node.name}</span>
-      {node.groupLabel && (
-        <Badge variant="secondary" className="text-[10px]">
-          {node.groupLabel}
-        </Badge>
-      )}
-      {!node.isActive && (
-        <Badge variant="outline" className="text-[10px] text-muted-foreground">
-          비활성
-        </Badge>
-      )}
-      <UsageBadge count={txnCount} />
-      <div className="ml-auto flex items-center">
+      <div className="contents max-sm:flex max-sm:min-w-0 max-sm:flex-1 max-sm:flex-wrap max-sm:items-center max-sm:gap-1.5">
+        <span className="text-sm max-sm:w-full max-sm:wrap-anywhere">{node.name}</span>
+        {node.groupLabel && (
+          <Badge variant="secondary" className="text-[10px]">
+            {node.groupLabel}
+          </Badge>
+        )}
+        {!node.isActive && (
+          <Badge variant="outline" className="text-[10px] text-muted-foreground">
+            비활성
+          </Badge>
+        )}
+        <UsageBadge count={txnCount} />
+      </div>
+      <div className="ml-auto flex shrink-0 items-center">
         <RowActionButtons
+          name={node.name}
+          editOpen={editOpen}
           canEdit
           onEdit={() => setEditOpen(true)}
           isActive={node.isActive}
@@ -606,10 +626,11 @@ function SubAccountRow({
 }
 
 /**
- * 행 끝 인라인 액션 버튼(편집·활성토글·삭제) — ⋯ 더보기 대신 행에 바로 노출.
- * onToggle 미전달(대분류)이면 토글 버튼 생략. 항상 표시(hover-only 금지)로 발견성 확보.
+ * 데스크톱 인라인 버튼과 모바일 행 메뉴가 같은 허용 조건·콜백을 공유한다.
  */
 function RowActionButtons({
+  name,
+  editOpen,
   canEdit,
   editLabel = '편집',
   onEdit,
@@ -618,6 +639,8 @@ function RowActionButtons({
   canDelete,
   onDelete,
 }: {
+  name: string
+  editOpen: boolean
   canEdit: boolean
   editLabel?: string
   onEdit: () => void
@@ -627,43 +650,134 @@ function RowActionButtons({
   canDelete: boolean
   onDelete: () => void
 }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const restoreAfterEdit = useRef(false)
+
+  // CSS로 트리거가 숨겨질 때 열린 포털도 함께 닫는다.
+  useEffect(() => {
+    if (!menuOpen) return
+    const media = window.matchMedia('(width < 40rem)')
+    const closeOnDesktop = () => {
+      if (!media.matches) setMenuOpen(false)
+    }
+    closeOnDesktop()
+    media.addEventListener('change', closeOnDesktop)
+    return () => media.removeEventListener('change', closeOnDesktop)
+  }, [menuOpen])
+
+  // 메뉴 항목은 닫힐 때 사라지므로 편집창 종료 후 행의 버튼으로 복귀한다.
+  useEffect(() => {
+    if (editOpen || !restoreAfterEdit.current) return
+    restoreAfterEdit.current = false
+    const timer = window.setTimeout(() => triggerRef.current?.focus(), 0)
+    return () => window.clearTimeout(timer)
+  }, [editOpen])
+
   return (
-    <div className="flex items-center gap-0.5">
-      {canEdit && (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          onClick={onEdit}
-          aria-label={editLabel}
-          title={editLabel}
+    <>
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button
+            ref={triggerRef}
+            variant="ghost"
+            size="icon"
+            className="size-11 sm:hidden"
+            aria-label={`${name} 작업`}
+          >
+            <MoreHorizontal className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        {/* WebKit에서도 바깥 탭이 클릭 가능한 면에 닿게 하고 아래 행으로 전달되지 않게 한다. */}
+        {menuOpen && (
+          <DropdownMenuPortal>
+            <div
+              aria-hidden="true"
+              className="pointer-events-auto fixed inset-0 z-40 sm:hidden"
+              onPointerDown={(event) => {
+                event.preventDefault()
+                setMenuOpen(false)
+              }}
+            />
+          </DropdownMenuPortal>
+        )}
+        <DropdownMenuContent
+          align="end"
+          className="sm:hidden"
+          onCloseAutoFocus={(event) => {
+            if (restoreAfterEdit.current) event.preventDefault()
+          }}
         >
-          <Pencil className="size-3.5" />
-        </Button>
-      )}
-      {onToggle && (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          onClick={onToggle}
-          aria-label={isActive ? '비활성화' : '활성화'}
-          title={isActive ? '비활성화' : '활성화'}
-        >
-          {isActive ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-        </Button>
-      )}
-      {canDelete && (
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          onClick={onDelete}
-          className="text-muted-foreground hover:text-destructive"
-          aria-label="삭제"
-          title="삭제"
-        >
-          <Trash2 className="size-3.5" />
-        </Button>
-      )}
-    </div>
+          {canEdit && (
+            <DropdownMenuItem
+              className="min-h-11 min-w-11"
+              onSelect={() => {
+                restoreAfterEdit.current = true
+                onEdit()
+              }}
+            >
+              <Pencil className="size-3.5" />
+              {editLabel}
+            </DropdownMenuItem>
+          )}
+          {onToggle && (
+            <DropdownMenuItem className="min-h-11 min-w-11" onSelect={onToggle}>
+              {isActive ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+              {isActive ? '비활성화' : '활성화'}
+            </DropdownMenuItem>
+          )}
+          {canDelete && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                className="min-h-11 min-w-11"
+                onSelect={onDelete}
+              >
+                <Trash2 className="size-3.5" />
+                삭제
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <div className="hidden items-center gap-0.5 sm:flex">
+        {canEdit && (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={onEdit}
+            aria-label={editLabel}
+            title={editLabel}
+          >
+            <Pencil className="size-3.5" />
+          </Button>
+        )}
+        {onToggle && (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={onToggle}
+            aria-label={isActive ? '비활성화' : '활성화'}
+            title={isActive ? '비활성화' : '활성화'}
+          >
+            {isActive ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+          </Button>
+        )}
+        {canDelete && (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={onDelete}
+            className="text-muted-foreground hover:text-destructive"
+            aria-label="삭제"
+            title="삭제"
+          >
+            <Trash2 className="size-3.5" />
+          </Button>
+        )}
+      </div>
+    </>
   )
 }
 
