@@ -13,9 +13,11 @@ import {
   type UrgentState,
 } from './autofix-status'
 
+const MAX_EXTRA_URGENT = 20
 const PRIORITY_RANK = { P1: 1, P2: 2, P3: 3 } as const
 
-// 어드민 오류 화면과 digest cron 이 공유하는 행 구성 — 우선순위 → 사용자 → 발생 순 상위 25건
+// 어드민 오류 화면과 digest cron 이 공유하는 행 구성 — 활성 긴급 → 우선순위 → 사용자 → 발생 순 상위 25건.
+// 상위 목록 밖이어도 최근 24시간 활성 긴급 이슈는 추가 행으로 포함(추가 조회 최대 20건)
 export async function buildErrorRows(
   service: 'all' | 'web' | 'worker',
   limit = 25
@@ -69,11 +71,14 @@ export async function buildErrorRows(
     )
   )
   const known = new Set(candidates.map((i) => i.id))
-  const extra = recent.flatMap((r) => r.issues).filter((i) => !known.has(i.id) && i.numComments > 0)
-  const [base, extraRows] = await Promise.all([
-    Promise.all(candidates.map(toRow)),
-    Promise.all(extra.map(toRow)),
-  ])
+  const extraAll = recent
+    .flatMap((r) => r.issues)
+    .filter((i) => !known.has(i.id) && i.numComments > 0)
+    .sort((a, b) => Date.parse(b.lastSeen) - Date.parse(a.lastSeen))
+  const extra = extraAll.slice(0, MAX_EXTRA_URGENT)
+  // 기본 행을 먼저 조회한 뒤 추가 후보를 조회한다 (Sentry 429 로 기본 행이 깎이지 않게)
+  const base = await Promise.all(candidates.map(toRow))
+  const extraRows = await Promise.all(extra.map(toRow))
   const rank = (r: ErrorRow) =>
     r.stage === 'approval' ? 0 : r.triage ? PRIORITY_RANK[r.triage.p] : 4
   const rows = [...base, ...extraRows.filter((r) => r.urgent.active)]
@@ -85,5 +90,9 @@ export async function buildErrorRows(
         b.count - a.count
     )
     .slice(0, limit)
-  return { rows, counts, urgentTruncated: recent.some((r) => r.truncated) }
+  return {
+    rows,
+    counts,
+    urgentTruncated: recent.some((r) => r.truncated) || extraAll.length > extra.length,
+  }
 }

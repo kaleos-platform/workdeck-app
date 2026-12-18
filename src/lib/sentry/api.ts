@@ -122,7 +122,8 @@ export async function getIssueLastSeen(issueId: string): Promise<string> {
   const d = (await sentryFetch(`/organizations/${org()}/issues/${issueId}/`)) as {
     lastSeen?: string
   }
-  return String(d.lastSeen)
+  if (!d.lastSeen) throw new Error('Sentry lastSeen 없음')
+  return d.lastSeen
 }
 
 export async function listComments(

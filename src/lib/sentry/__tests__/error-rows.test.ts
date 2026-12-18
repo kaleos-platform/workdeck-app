@@ -79,7 +79,7 @@ describe('긴급', () => {
     expect(rows[1].urgent.active).toBe(false)
   })
 
-  it('상위 목록 밖 이슈가 활성 긴급이면 포함, 메모 없는 이슈는 조회 안 함', async () => {
+  it('상위 목록(listIssues) 밖 이슈가 활성 긴급이면 포함, 메모 없는 이슈는 조회 안 함', async () => {
     const extra = issue('x26', { numComments: 1, lastSeen: now })
     const quiet = issue('q', { numComments: 0, lastSeen: now })
     listIssues.mockImplementation(async (s: string) =>
@@ -95,5 +95,21 @@ describe('긴급', () => {
     expect(r.rows.map((x) => x.id).sort()).toEqual(['m', 'x26'])
     expect(r.urgentTruncated).toBe(true)
     expect(listComments).not.toHaveBeenCalledWith('q')
+  })
+
+  it('추가 후보 25건이면 추가 조회는 20건까지, urgentTruncated', async () => {
+    const many = Array.from({ length: 25 }, (_, i) =>
+      issue(`e${i}`, { numComments: 1, lastSeen: now })
+    )
+    listIssues.mockResolvedValue([])
+    listRecentIssues.mockImplementation(async (s: string) => ({
+      issues: s === 'web' ? many : [],
+      truncated: false,
+    }))
+    listComments.mockImplementation(async (id: string) => urgentComments(id))
+    const r = await buildErrorRows('all', Infinity)
+    expect(listComments).toHaveBeenCalledTimes(20)
+    expect(r.rows).toHaveLength(20)
+    expect(r.urgentTruncated).toBe(true)
   })
 })

@@ -23,14 +23,14 @@ export function buildDigestMessage(rows: ErrorRow[]) {
   const confirm = rows.filter(
     (r) => r.stage === 'confirm' || (r.stage === 'approval' && !isApprovable(r.autofix))
   )
-  if (approval.length === 0 && confirm.length === 0) return null
+  const urgent = rows.filter((r) => r.urgent?.active)
+  if (approval.length === 0 && confirm.length === 0 && urgent.length === 0) return null
 
   const n = (p: 'P1' | 'P2' | 'P3') => rows.filter((r) => r.triage?.p === p).length
   const unjudged = rows.filter((r) => !r.triage).length
   const header = `Sentry 오류 판단 — P1 ${n('P1')} · P2 ${n('P2')} · P3 ${n('P3')} · 판단 전 ${unjudged}`
 
   const blocks: unknown[] = [{ type: 'section', text: { type: 'mrkdwn', text: `*${header}*` } }]
-  const urgent = rows.filter((r) => r.urgent?.active)
   if (urgent.length > 0) {
     const items = urgent
       .slice(0, MAX_ITEMS)

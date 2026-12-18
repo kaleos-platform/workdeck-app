@@ -199,6 +199,11 @@ describe('긴급 줄', () => {
     expect(JSON.stringify(m.blocks)).toContain('긴급 1건')
     expect(JSON.stringify(m.blocks)).toContain('WEB-9')
   })
+  it('긴급 행만 있어도 요약을 보낸다', () => {
+    const only = { ...urgentRow, stage: 'unjudged', triage: null } as ErrorRow
+    const m = buildDigestMessage([only])
+    expect(JSON.stringify(m?.blocks)).toContain('긴급 1건')
+  })
   it('0건이면 미포함', () => {
     expect(JSON.stringify(buildDigestMessage([approval()])!.blocks)).not.toContain('긴급')
   })
