@@ -32,7 +32,9 @@ export async function buildErrorRows(
   const toRow = async (i: SentryIssue): Promise<ErrorRow> => {
     let autofix: AutofixState = { kind: 'none' }
     let triage: ReturnType<typeof parseTriage> = null
-    let fix = { fixPending: false, fixRunnerAfter: false } as ReturnType<typeof parseFixRequest>
+    let fix = { fixPending: false, fixRunnerAfter: false, fixUrgent: false } as ReturnType<
+      typeof parseFixRequest
+    >
     let history: ReturnType<typeof parseHistory> = []
     let preview: ReturnType<typeof parsePreview> = null
     let urgent: UrgentState = { active: false }

@@ -28,6 +28,7 @@ const row = (over: Partial<ErrorRow>): ErrorRow => ({
   stage: 'unjudged',
   fixPending: false,
   fixRunnerAfter: false,
+  fixUrgent: false,
   history: [],
   urgent: { active: false },
   ...over,
@@ -596,9 +597,26 @@ describe('긴급 칸', () => {
   })
 
   it('수정 요청 대기면 즉시 수정 대신 대기 문구', () => {
-    render(<ErrorsTable rows={[urgentRow({ fixPending: true })]} {...props} />)
+    render(<ErrorsTable rows={[urgentRow({ fixPending: true, fixUrgent: true })]} {...props} />)
     expect(screen.queryByRole('button', { name: '즉시 수정' })).toBeNull()
     expect(screen.getByText('즉시 수정 대기 · 10분 안 시작')).toBeInTheDocument()
+  })
+
+  it('일반 수정 요청 대기면 즉시 수정 버튼과 정기 대기 문구', () => {
+    render(<ErrorsTable rows={[urgentRow({ fixPending: true })]} {...props} />)
+    expect(screen.getByRole('button', { name: '즉시 수정' })).toBeInTheDocument()
+    expect(screen.getByText('정기 수정 대기(04:30)')).toBeInTheDocument()
+    expect(screen.queryByText(/10분 안 시작/)).toBeNull()
+  })
+
+  it.each([
+    ['running', { autofix: { kind: 'running' } }],
+    ['ready', { autofix: { kind: 'ready' } }],
+    ['pr', { autofix: { kind: 'pr' } }],
+    ['approval', { stage: 'approval' }],
+  ] as const)('수정 진행·승인 대기(%s)면 즉시 수정 숨김', (_n, over) => {
+    render(<ErrorsTable rows={[urgentRow(over as Partial<ErrorRow>)]} {...props} />)
+    expect(screen.queryByRole('button', { name: '즉시 수정' })).toBeNull()
   })
 
   it('즉시 수정 → request-urgent 호출, 긴급 해제는 확인 후 urgent-clear', async () => {
@@ -609,6 +627,7 @@ describe('긴급 칸', () => {
     expect(JSON.parse(mockFetch.mock.calls.at(-1)![1].body)).toEqual({ action: 'request-urgent' })
 
     mockFetch.mockClear()
+    await waitFor(() => expect(screen.getByRole('button', { name: '긴급 해제' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: '긴급 해제' }))
     expect(mockFetch).not.toHaveBeenCalled()
     fireEvent.click(await screen.findByRole('button', { name: '해제' }))
@@ -622,6 +641,7 @@ describe('긴급 칸', () => {
   })
 
   it('긴급이 아닌 행 상세에 긴급 지정 버튼', () => {
+    mockFetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) })
     render(<ErrorsTable rows={[row({ id: 'n', title: '평범', stage: 'confirm' })]} {...props} />)
     fireEvent.click(within(screen.getByRole('list')).getByRole('button', { name: /평범/ }))
     fireEvent.click(screen.getByRole('button', { name: '긴급 지정' }))

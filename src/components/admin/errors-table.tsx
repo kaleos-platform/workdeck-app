@@ -84,6 +84,7 @@ export type ErrorRow = {
   fixPending: boolean
   fixRequestAt?: string
   fixRunnerAfter: boolean
+  fixUrgent: boolean
   // 처리 이력(시간순, 최근 20건)
   history: HistoryEntry[]
   // 서명 검증을 통과하고 ready 의 id·sha 와 같은 수정안 미리보기(비공개 이슈)
@@ -121,7 +122,7 @@ type Action =
   | 'urgent-clear'
   | 'request-urgent'
 
-const URGENT_DONE: Partial<Record<Action, string>> = {
+const ACTION_DONE: Partial<Record<Action, string>> = {
   request: '수정을 요청했습니다',
   analyze: '분석을 요청했습니다',
   approve: 'PR 올리기를 승인했습니다',
@@ -132,6 +133,10 @@ const URGENT_DONE: Partial<Record<Action, string>> = {
 
 const hasAnalysisRecord = (r: ErrorRow) =>
   ['analyze-request', 'analyzing', 'analyzed', 'analyze-failed'].includes(r.autofix.kind)
+
+// 수정이 이미 진행 중이거나 승인 대기·PR 단계면 즉시 수정을 숨긴다
+const fixInProgress = (r: ErrorRow) =>
+  ['running', 'ready', 'pr'].includes(r.autofix.kind) || r.stage === 'approval'
 
 const kstTime = (iso: string) =>
   new Date(iso).toLocaleTimeString('ko-KR', {
@@ -160,14 +165,10 @@ function UrgentPanel({
       aria-label="긴급"
       className="flex flex-col gap-2 rounded-md border border-destructive/40 p-3"
     >
-      <h2 className="text-sm font-semibold text-destructive">
-        긴급 ({rows.length})
-        {truncated && (
-          <span className="ml-2 text-xs font-normal text-amber-700 dark:text-amber-400">
-            긴급 후보 일부만 확인
-          </span>
-        )}
-      </h2>
+      <h2 className="text-sm font-semibold text-destructive">긴급 ({rows.length})</h2>
+      {truncated && (
+        <p className="text-xs text-amber-700 dark:text-amber-400">긴급 후보 일부만 확인</p>
+      )}
       <ul className="flex flex-col gap-3">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-col gap-1.5 text-sm">
@@ -187,18 +188,27 @@ function UrgentPanel({
                   즉시 분석
                 </Button>
               )}
-              {r.fixPending ? (
+              {r.fixPending && r.fixUrgent ? (
                 <span className="text-xs text-muted-foreground">즉시 수정 대기 · 10분 안 시작</span>
               ) : (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-11 sm:h-8"
-                  disabled={busyId === r.id}
-                  onClick={() => onAct(r, 'request-urgent')}
-                >
-                  즉시 수정
-                </Button>
+                !fixInProgress(r) && (
+                  <>
+                    {r.fixPending && (
+                      <span className="text-xs text-muted-foreground">
+                        정기 수정 대기({AUTOFIX_RUN_KST})
+                      </span>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-11 sm:h-8"
+                      disabled={busyId === r.id}
+                      onClick={() => onAct(r, 'request-urgent')}
+                    >
+                      즉시 수정
+                    </Button>
+                  </>
+                )
               )}
               <Button
                 size="sm"
@@ -213,7 +223,7 @@ function UrgentPanel({
                 href={r.permalink}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs text-primary hover:underline"
+                className="inline-flex min-h-11 items-center text-xs text-primary hover:underline sm:min-h-0"
               >
                 Sentry ↗
               </a>
@@ -609,7 +619,7 @@ export function ErrorsTable({
         toast.error('처리하지 못했습니다. 잠시 후 다시 시도해 주세요')
         return
       }
-      toast.success(URGENT_DONE[action] ?? '제외했습니다')
+      toast.success(ACTION_DONE[action] ?? '제외했습니다')
       setOpenId(null)
       router.refresh()
     } catch {

@@ -493,3 +493,16 @@ test('analyze-request by=runner 도 분석 요청 상태', () => {
   const t = `autofix:analyze-request id=20261218-010203-0a1b2c3d by=runner sig=${'a'.repeat(32)}`
   expect(parseAutofixState([c(t, '2026-12-18T01:02:03Z')]).kind).toBe('analyze-request')
 })
+
+test('parseFixRequest fixUrgent: 대기 중 요청이 request urgent id= 일 때만 true', () => {
+  const z = '0'.repeat(32)
+  const urgent = c(
+    `autofix:request urgent id=20261218-010203-0a1b2c3d sig=${z}`,
+    '2026-12-18T01:00:00Z'
+  )
+  expect(parseFixRequest([urgent])).toMatchObject({ fixPending: true, fixUrgent: true })
+  expect(parseFixRequest([c('autofix:request', '2026-12-18T01:00:00Z')]).fixUrgent).toBe(false)
+  expect(parseFixRequest([urgent, c('autofix:request', '2026-12-18T02:00:00Z')]).fixUrgent).toBe(
+    false
+  )
+})

@@ -427,7 +427,13 @@ const isAnalyzeNote = (t: string) => /^autofix:(analyze-|analyzing|analyzed)/.te
 // 수정 러너가 쓰는 메모 — 분석 러너 메모는 수정 처리 여부와 무관하다
 const RUNNER_NOTE = /^autofix:(running|pr|analysis|failed|ready)(\s|$)/
 
-export type FixRequest = { fixPending: boolean; fixRequestAt?: string; fixRunnerAfter: boolean }
+export type FixRequest = {
+  fixPending: boolean
+  fixRequestAt?: string
+  fixRunnerAfter: boolean
+  // 대기 중인 요청이 긴급(`request urgent id=`)일 때만 true
+  fixUrgent: boolean
+}
 
 export function parseFixRequest(comments: Comment[]): FixRequest {
   const valid = comments
@@ -435,11 +441,12 @@ export function parseFixRequest(comments: Comment[]): FixRequest {
     .sort((a, b) => Date.parse(b.dateCreated) - Date.parse(a.dateCreated))
   const latest = valid.find((c) => !isAnalyzeNote(c.text.trim()))
   if (!latest || !/^autofix:request(\s|$)/.test(latest.text.trim()))
-    return { fixPending: false, fixRunnerAfter: false }
+    return { fixPending: false, fixRunnerAfter: false, fixUrgent: false }
   const t = Date.parse(latest.dateCreated)
   return {
     fixPending: true,
     fixRequestAt: latest.dateCreated,
+    fixUrgent: /^autofix:request urgent id=/.test(latest.text.trim()),
     fixRunnerAfter: valid.some(
       (c) => Date.parse(c.dateCreated) > t && RUNNER_NOTE.test(c.text.trim())
     ),
