@@ -220,3 +220,43 @@ test('메모 없이 끝난 요청은 3회 뒤 urgent-retry-exhausted 로 닫는�
   assert.equal(r.results.length, 0)
   assert.deepEqual(h.log.comments, [[ISSUE.id, 'autofix:failed urgent-retry-exhausted']])
 })
+
+test('이벤트 조회 실패도 즉시 수정 재시도 횟수에 들어간다', async () => {
+  const h = setup({ notes: okNotes() })
+  const real = h.deps.fetchPage
+  h.deps.fetchPage = async (url, tok) => {
+    if (url.includes('/events/latest/')) throw new Error('down')
+    return real(url, tok)
+  }
+  for (let n = 0; n < 3; n++) await run(h)
+  assert.equal(h.log.comments.length, 0)
+  await run(h)
+  assert.deepEqual(h.log.comments, [[ISSUE.id, 'autofix:failed urgent-retry-exhausted']])
+})
+
+test('즉시 수정 모드에서 Sentry 목록 조회 실패는 Slack 을 보내지 않는다', async () => {
+  const h = setup({ notes: okNotes() })
+  const real = h.deps.fetchPage
+  h.deps.fetchPage = async (url, tok) => {
+    if (url.includes('/issues/?')) throw new Error('sentry down')
+    return real(url, tok)
+  }
+  const r = await run(h)
+  assert.equal(r.exitCode, 1)
+  assert.equal(h.log.slack.length, 0)
+})
+
+test('03:15 이후 보호 구간이면 즉시 수정을 시작하지 않는다', async () => {
+  const now = Date.parse('2026-12-17T18:20:00Z') // KST 03:20
+  const h = setup({ notes: okNotes(), now })
+  const r = await run(h)
+  assert.deepEqual([r.exitCode, r.results.length, h.log.events, h.log.slack.length], [0, 0, 0, 0])
+})
+
+test('다른 이슈 id 로 서명된 긴급 요청은 무시한다', async () => {
+  const h = setup({
+    notes: { [ISSUE.id]: [c(urgentNote(), 3_600_000), c(requestText('999'), 1_800_000)] },
+  })
+  const r = await run(h)
+  assert.deepEqual([r.results.length, h.log.comments.length, h.log.events], [0, 0, 0])
+})

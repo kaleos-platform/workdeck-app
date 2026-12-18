@@ -1481,7 +1481,7 @@ export async function runDaily({ argv, cfg, deps }) {
 
   // 즉시 수정(--urgent): 10분 주기 poller. 보호 구간·lock 사용 중이면 조용히 끝낸다.
   // 사전 점검은 후보를 찾은 뒤에 한다(후보가 없는 대부분의 주기에는 docker 를 건드리지 않는다)
-  if (args.urgent && lib.inBlackout(deps.now())) return { exitCode: 0, results, runId }
+  if (args.urgent && lib.inUrgentBlackout(deps.now())) return { exitCode: 0, results, runId }
   const pre = args.urgent ? { problems: [], warnings: [] } : await preflight(cfg, deps)
   const problems = [...pre.problems]
   if (!fixture && !parseEnvFile(cfg.envFile)?.SENTRY_API_TOKEN)
@@ -1655,6 +1655,7 @@ export async function runDaily({ argv, cfg, deps }) {
     failures[key] = { n: fOf(failures[key]).n + 1, at: deps.now() }
     writeJsonAtomic(failFile, failures)
   }
+  let urgentKey = null // 즉시 수정이 고른 이슈의 shortId — 예외로 끝나도 재시도 횟수를 센다
   try {
     // 전용 Codex 토큰 갱신: run lock 아래·프록시 기동 전. 실패해도 남은 시간이 있으면 계속한다
     // 반환: 사전 점검 실패 문구(없으면 null). 즉시 수정은 후보를 찾은 뒤에 부른다
@@ -1790,14 +1791,17 @@ export async function runDaily({ argv, cfg, deps }) {
     if (fixture) candidates = [fixture.issue]
     else if (args.urgent) {
       candidates = await pickUrgent()
+      urgentKey = candidates[0]?.shortId ?? null
       if (!candidates.length) return { exitCode: 0, results, runId } // 조용히 종료(Slack 없음)
       const pre2 = await preflight(cfg, deps)
       warnings.push(...pre2.warnings)
       const msg = pre2.problems[0] ? pre2.problems.join(' / ') : await prepareRun()
       if (msg) {
         // 운영자가 화면에서 볼 수 있게 남긴다 — 이 메모가 최신이 되어 같은 요청을 매 주기 다시 잡지 않는다
-        await putNote(candidates[0].id, lib.failedNote('preflight-failed'))
-        await report({ failure: `사전 점검 실패 — ${msg}` })
+        // 메모를 못 썼으면 다음 주기에도 같은 상황이라 Slack 은 보내지 않는다(Sentry 장애 시 알림 폭주 방지)
+        if (await putNote(candidates[0].id, lib.failedNote('preflight-failed')))
+          await report({ failure: `사전 점검 실패 — ${msg}` })
+        else log(`즉시 수정 사전 점검 실패(메모 못 씀) — ${msg}`)
         return { exitCode: 1, results, runId }
       }
     } else if (args.issue) {
@@ -1904,6 +1908,7 @@ export async function runDaily({ argv, cfg, deps }) {
         event = await getEvent(issue)
       } catch {
         results.push({ shortId: issue.shortId, status: 'failed', reasons: ['event-fetch-failed'] })
+        if (args.urgent) bump(issue.shortId) // 재시도 횟수에 넣는다(3회 뒤 urgent-retry-exhausted)
         continue
       }
       const cls = lib.classifyEvent(issue, event)
@@ -1937,7 +1942,8 @@ export async function runDaily({ argv, cfg, deps }) {
       // 일시 오류(deadline·error)는 횟수를 세어 3회면 제외한다
       const key = r.shortId
       if (args.urgent) {
-        // 결과 메모가 남지 않아 요청이 아직 최신이면(메모 없이 죽음·쓰기 실패 등) 다음 주기에 다시 시도하도록 센다
+        // 결과 메모가 남지 않아 요청이 아직 최신이면(메모 없이 죽음·쓰기 실패 등) 다음 주기에 다시 시도하도록 센다.
+        // failures.json 은 일일 러너와 공유 — urgent-retry-exhausted 뒤에는 일일 러너도 더 새 autofix:request 까지 이 이슈를 건너뛴다
         if (await stillRequested(issue)) bump(key)
         else {
           delete failures[key]
@@ -1961,6 +1967,12 @@ export async function runDaily({ argv, cfg, deps }) {
     writeSelection(cfg, runId, results, triage)
     // 공용 장애는 고정 코드만 알린다(예외 메시지를 싣지 않는다)
     if (e instanceof AbortRun && /^[A-Za-z0-9-]{3,40}$/.test(e.shortId ?? '')) bump(e.shortId)
+    else if (args.urgent && urgentKey) bump(urgentKey)
+    // 즉시 수정: 후보를 잡기 전 실패(Sentry 목록 조회 등)는 로그만 — 장애 중 10분마다 Slack 이 가지 않게
+    if (args.urgent && !urgentKey) {
+      log('즉시 수정 실행 오류(후보 선정 전)')
+      return { exitCode: 1, results, runId }
+    }
     await report({
       failure:
         e instanceof AbortRun

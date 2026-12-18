@@ -1363,6 +1363,12 @@ export function inBlackout(now) {
   return kstMin >= 3 * 60 + 45 && kstMin < 6 * 60 + 30
 }
 
+// 즉시 수정은 수정 1건이 45분+준비까지 걸려 04:30 일일 러너와 겹치지 않도록 03:15 부터 06:30 KST 까지 시작하지 않는다
+export function inUrgentBlackout(now) {
+  const kstMin = (Math.floor(now / 60_000) + 9 * 60) % (24 * 60)
+  return kstMin >= 3 * 60 + 15 && kstMin < 6 * 60 + 30
+}
+
 // verdict.json 엄격 검사: 키 3개뿐, 값은 고정 코드
 export function parseAnalyzeOutput(text) {
   let o
