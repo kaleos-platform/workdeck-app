@@ -44,3 +44,13 @@ test('파일 없음 → alerted', async () => {
   assert.equal(await checkHeartbeat({ ...s, now: NOW }), 'alerted')
   assert.equal(s.sent.length, 1)
 })
+
+test('Slack 전송 실패면 alerted 를 남기지 않고 다음 점검에서 다시 알린다', async () => {
+  const s = setup(40)
+  const failing = async () => {
+    throw new Error('slack-post 실패')
+  }
+  await assert.rejects(checkHeartbeat({ ...s, slack: failing, now: NOW }))
+  assert.equal(fs.existsSync(path.join(s.stateDir, 'heartbeat', 'alerted')), false)
+  assert.equal(await checkHeartbeat({ ...s, now: NOW + 60_000 }), 'alerted')
+})

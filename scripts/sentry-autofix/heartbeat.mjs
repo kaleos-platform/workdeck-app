@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defaultConfig, realDeps } from './run.mjs'
+import { defaultConfig, sh } from './run.mjs'
 
 const STALE_MS = 30 * 60_000
 const kstDate = (ms) => new Date(ms + 9 * 3600_000).toISOString().slice(0, 10)
@@ -40,7 +40,14 @@ const isMain = (() => {
 
 if (isMain) {
   const cfg = defaultConfig()
-  const { slack } = realDeps(cfg, { noSlack: false })
+  // realDeps().slack 은 실패를 삼키므로, 실패 시 alerted 가 남지 않도록 여기서는 던진다
+  const slack = async (text) => {
+    const r = sh('slack-post', ['--account', 'karls', '--channel', cfg.slackChannel], {
+      input: text,
+      timeout: 30_000,
+    })
+    if (r.status !== 0) throw new Error('slack-post 실패')
+  }
   checkHeartbeat({ stateDir: cfg.stateDir, now: Date.now(), slack }).then(
     (r) => console.log(r),
     () => {
