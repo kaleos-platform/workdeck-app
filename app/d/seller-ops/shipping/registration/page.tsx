@@ -99,7 +99,10 @@ export default function ShippingRegistrationPage() {
     setEditingId((id) => (id && keyed.some((r) => r.tempId === id) ? id : null))
   }, [])
   const receipts = useRef(new Map<string, DraftReceipt>())
-  const saving = useRef<Promise<Awaited<ReturnType<typeof saveDraftOrders>>> | null>(null)
+  const saving = useRef<Promise<{
+    tempToSaved: Map<string, DraftReceipt>
+    failedIds: Set<string>
+  }> | null>(null)
   const completingRef = useRef(false)
   const dialogRequest = useRef(0)
   const removedDuringPost = useRef(new Set<string>())
@@ -335,31 +338,51 @@ export default function ShippingRegistrationPage() {
   }
 
   // 매칭·업로드·완료가 공유하는 페이지 단위 저장. strict 여부는 호출마다 별도로 검사한다.
-  async function saveNewRows({ strict = false } = {}) {
+  async function saveNewRows({
+    strict = false,
+    matchId,
+    onlyMatch = false,
+  }: { strict?: boolean; matchId?: string; onlyMatch?: boolean } = {}) {
     const drafts = rowsRef.current.filter((r) => r.tempId.startsWith('temp-'))
     // 주문 생성 API는 채널별 완료 조건과 별개로 주문일자를 요구한다.
-    const savable = drafts.filter((r) => isRegistrationRowSavable(r) && r.orderDate)
+    const savable = drafts.filter(
+      (r) => (!onlyMatch || r.tempId === matchId) && isRegistrationRowSavable(r) && r.orderDate
+    )
     if (!saving.current) {
       if (strict && savable.length !== drafts.length) {
         toast.error('필수 정보가 누락된 주문이 있습니다')
         return null
       }
+      if (onlyMatch && !savable.length) return new Map<string, DraftReceipt>()
       saving.current = saveDraftOrders(
         activeBatchId,
         savable,
         receipts.current,
         (id) => rowsRef.current.find((r) => r.tempId === id),
         acceptSavedRow
-      ).finally(() => {
-        saving.current = null
-      })
+      )
+        .then(({ tempToSaved, error }) => {
+          // 같은 요청을 기다린 호출자 수와 관계없이 실패한 주문만 한 번 알린다.
+          const failedIds = new Set<string>()
+          if (error) {
+            for (const row of savable) {
+              if (!tempToSaved.has(row.tempId)) failedIds.add(row.tempId)
+            }
+            const numbers = rowsRef.current.flatMap((row, index) =>
+              failedIds.has(row.tempId) ? [index + 1] : []
+            )
+            if (numbers.length) toast.error(`주문 ${numbers.join(', ')} 저장 실패 · ${error}`)
+          }
+          return { tempToSaved, failedIds }
+        })
+        .finally(() => {
+          saving.current = null
+        })
     }
     try {
       const result = await saving.current
-      if (result.error) {
-        toast.error(result.error)
+      if ((matchId && result.failedIds.has(matchId)) || (strict && result.failedIds.size))
         return null
-      }
       if (
         strict &&
         (!rowsRef.current.length ||
@@ -1151,9 +1174,16 @@ export default function ShippingRegistrationPage() {
           let orderId = row.tempId
           let itemId = item.itemId
           if (row.tempId.startsWith('temp-')) {
-            const saved = await saveNewRows()
-            if (!saved) return
-            const created = saved.get(row.tempId)
+            const joined = !!saving.current
+            const matchId = row.tempId
+            let saved = await saveNewRows({ matchId })
+            if (!saved || request !== dialogRequest.current) return
+            // 앞선 요청에 포함되지 않았던 주문만 최신 입력으로 한 번 더 저장한다.
+            if (joined && !saved.has(matchId)) {
+              saved = await saveNewRows({ matchId, onlyMatch: true })
+              if (!saved || request !== dialogRequest.current) return
+            }
+            const created = saved.get(matchId)
             if (!created) {
               toast.error('받는분·전화·주소·상품 정보를 먼저 입력해 주세요')
               return
