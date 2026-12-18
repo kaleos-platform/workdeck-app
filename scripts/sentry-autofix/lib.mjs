@@ -1212,7 +1212,7 @@ export function buildFixPreviewIssueBody({
   return full(d)
 }
 export const ANALYZE_REQUEST =
-  /^autofix:analyze-request id=(\d{8}-\d{6}-[0-9a-f]{8}) by=(admin|slack) sig=([0-9a-f]{32})$/
+  /^autofix:analyze-request id=(\d{8}-\d{6}-[0-9a-f]{8}) by=(admin|slack|runner) sig=([0-9a-f]{32})$/
 export const ANALYZING = /^autofix:analyzing id=(\d{8}-\d{6}-[0-9a-f]{8}) until=(\S+)$/
 export const ANALYZED =
   /^autofix:analyzed id=(\d{8}-\d{6}-[0-9a-f]{8}) verdict=(fix|watch|ignore) conf=(high|mid|low) auto=(yes|no) issue=(\d{1,7}) sig=([0-9a-f]{32})$/
@@ -1248,6 +1248,80 @@ export function parseAnalyzeRequest(text, issueId, secret) {
 export function analyzeFresh(nonce, now) {
   const t = nonceTime(nonce)
   return Number.isFinite(t) && now - t < ANALYZE_MAX_AGE_MS && t - now < 5 * 60_000
+}
+
+export const URGENT = {
+  users1h: 3,
+  count1h: 50,
+  p1RecentMs: 24 * 3_600_000,
+  quietMs: 24 * 3_600_000,
+  clearHoldMs: 24 * 3_600_000,
+}
+export const isUrgentByStats = ({ users1h, count1h }) =>
+  users1h >= URGENT.users1h || count1h >= URGENT.count1h
+
+export const urgentSig = (issueId, since, secret) =>
+  noteSig('urgent', issueId, since, ZERO16, secret)
+export const urgentClearSig = (issueId, at, secret) =>
+  noteSig('urgent-clear', issueId, at, ZERO16, secret)
+export const urgentRequestSig = (issueId, nonce, secret) =>
+  noteSig('urgent-request', issueId, nonce, ZERO16, secret)
+
+const URGENT_NOTE = /^autofix:urgent since=(\S+) by=(runner|admin) sig=([0-9a-f]{32})$/
+const URGENT_CLEAR_NOTE = /^autofix:urgent-clear at=(\S+) by=(runner|admin) sig=([0-9a-f]{32})$/
+const URGENT_REQUEST = /^autofix:request urgent id=(\d{8}-\d{6}-[0-9a-f]{8}) sig=([0-9a-f]{32})$/
+
+export function urgentNote({ since, by, sig }) {
+  const t = `autofix:urgent since=${since} by=${by} sig=${sig}`
+  if (!URGENT_NOTE.test(t) || !Number.isFinite(Date.parse(since))) throw new Error('bad-urgent')
+  return t
+}
+export function urgentClearNote({ at, by, sig }) {
+  const t = `autofix:urgent-clear at=${at} by=${by} sig=${sig}`
+  if (!URGENT_CLEAR_NOTE.test(t) || !Number.isFinite(Date.parse(at)))
+    throw new Error('bad-urgent-clear')
+  return t
+}
+
+// 서명 검증한 urgent/urgent-clear 만 본다. 최신 urgent 가 최신 clear 보다 나중이고 lastSeen 이 quietMs 안이면 active
+export function parseUrgent(comments, { issueId, secret, lastSeen, now }) {
+  let since, by, clearedAt
+  for (const c of comments || []) {
+    const line = String(c?.text ?? '')
+      .trim()
+      .split('\n')[0]
+    let m = line.match(URGENT_NOTE)
+    if (
+      m &&
+      Number.isFinite(Date.parse(m[1])) &&
+      verifyNoteSig('urgent', issueId, m[1], ZERO16, secret, m[3])
+    ) {
+      if (!since || Date.parse(m[1]) > Date.parse(since)) [since, by] = [m[1], m[2]]
+      continue
+    }
+    m = line.match(URGENT_CLEAR_NOTE)
+    if (
+      m &&
+      Number.isFinite(Date.parse(m[1])) &&
+      verifyNoteSig('urgent-clear', issueId, m[1], ZERO16, secret, m[3])
+    ) {
+      if (!clearedAt || Date.parse(m[1]) > Date.parse(clearedAt)) clearedAt = m[1]
+    }
+  }
+  const quiet = now - Date.parse(lastSeen) < URGENT.quietMs
+  const active = !!since && (!clearedAt || Date.parse(since) > Date.parse(clearedAt)) && quiet
+  const r = { active }
+  if (since) ((r.since = since), (r.by = by))
+  if (clearedAt) r.clearedAt = clearedAt
+  return r
+}
+
+// 긴급 분석 요청 { nonce, at } | null — 서명·발급 24h
+export function parseUrgentRequest(text, issueId, secret, now) {
+  const m = String(text).trim().split('\n')[0].match(URGENT_REQUEST)
+  if (!m || !verifyNoteSig('urgent-request', issueId, m[1], ZERO16, secret, m[2])) return null
+  if (!analyzeFresh(m[1], now)) return null
+  return { nonce: m[1], at: new Date(nonceTime(m[1])).toISOString() }
 }
 
 // verdict.json 엄격 검사: 키 3개뿐, 값은 고정 코드

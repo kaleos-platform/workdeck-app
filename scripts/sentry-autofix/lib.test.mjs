@@ -3709,3 +3709,64 @@ test('통합: 분석 검사에 걸리면(개인정보) 이슈를 올리지 않�
   assert.ok(h.logs.some((l) => /미리보기 게시 실패 preview-scan-hit/.test(l)))
   cleanup(h)
 })
+
+test('isUrgentByStats 경계', () => {
+  assert.equal(lib.isUrgentByStats({ users1h: 3, count1h: 0 }), true)
+  assert.equal(lib.isUrgentByStats({ users1h: 2, count1h: 49 }), false)
+  assert.equal(lib.isUrgentByStats({ users1h: 0, count1h: 50 }), true)
+})
+test('parseUrgent: 서명 맞는 최신 urgent 만 활성, clear 뒤면 비활성, 24h 조용하면 비활성', () => {
+  const S = 'x'.repeat(32),
+    id = '123',
+    since = '2026-12-18T01:00:00.000Z'
+  const u = {
+    text: lib.urgentNote({ since, by: 'runner', sig: lib.urgentSig(id, since, S) }),
+    dateCreated: since,
+  }
+  const now = Date.parse('2026-12-18T02:00:00Z')
+  assert.equal(lib.parseUrgent([u], { issueId: id, secret: S, lastSeen: since, now }).active, true)
+  const forged = {
+    text: `autofix:urgent since=${since} by=runner sig=${'0'.repeat(32)}`,
+    dateCreated: since,
+  }
+  assert.equal(
+    lib.parseUrgent([forged], { issueId: id, secret: S, lastSeen: since, now }).active,
+    false
+  )
+  const at = '2026-12-18T01:30:00.000Z'
+  const c = {
+    text: lib.urgentClearNote({ at, by: 'admin', sig: lib.urgentClearSig(id, at, S) }),
+    dateCreated: at,
+  }
+  const r = lib.parseUrgent([u, c], { issueId: id, secret: S, lastSeen: since, now })
+  assert.equal(r.active, false)
+  assert.equal(r.clearedAt, at)
+  assert.equal(
+    lib.parseUrgent([u], {
+      issueId: id,
+      secret: S,
+      lastSeen: since,
+      now: Date.parse('2026-12-19T01:00:01Z'),
+    }).active,
+    false
+  )
+})
+test('parseUrgentRequest: 서명·이슈·24h 검증', () => {
+  const S = 'x'.repeat(32),
+    n = '20261218-010000-abcdef12',
+    now = Date.parse('2026-12-18T02:00:00Z')
+  const ok = `autofix:request urgent id=${n} sig=${lib.urgentRequestSig('123', n, S)}`
+  assert.ok(lib.parseUrgentRequest(ok, '123', S, now))
+  assert.equal(lib.parseUrgentRequest(ok, '999', S, now), null)
+  assert.equal(
+    lib.parseUrgentRequest(`autofix:request urgent id=${n} sig=${'0'.repeat(32)}`, '123', S, now),
+    null
+  )
+  assert.equal(lib.parseUrgentRequest(ok, '123', S, Date.parse('2026-12-19T01:00:01Z')), null)
+})
+test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
+  assert.match(
+    `autofix:analyze-request id=20261218-010000-abcdef12 by=runner sig=${'a'.repeat(32)}`,
+    lib.ANALYZE_REQUEST
+  )
+})
