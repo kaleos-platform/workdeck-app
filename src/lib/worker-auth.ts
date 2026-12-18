@@ -24,6 +24,8 @@ export type WorkerScope =
       workspaceId: string | null
       /** 에이전트 전용 토큰이면 그 에이전트. 기존 워커 라우트는 이 토큰을 받지 않는다(authenticateWorker 가 403). */
       agentId: string | null
+      /** 에이전트 전용 토큰의 Hermes 턴 신뢰 등급('trusted'|'untrusted'). 분리 모드에서만 쓴다. */
+      turnTrust?: string | null
     }
 
 export const WORKER_TOKEN_PREFIX = 'wdw_'
@@ -71,6 +73,7 @@ export async function authenticateWorker(
         id: true,
         spaceId: true,
         agentId: true,
+        turnTrust: true,
         revokedAt: true,
         expiresAt: true,
         lastUsedAt: true,
@@ -98,6 +101,7 @@ export async function authenticateWorker(
         spaceId: row.spaceId,
         workspaceId: coupang?.workspaceId ?? null,
         agentId: row.agentId,
+        turnTrust: row.turnTrust,
       },
     }
   }

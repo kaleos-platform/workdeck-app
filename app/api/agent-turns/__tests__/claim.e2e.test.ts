@@ -130,6 +130,7 @@ d('Hermes 큐 API (실 DB)', () => {
   afterEach(async () => {
     await prisma.agentPendingAction.deleteMany({ where: { spaceId: SPACE_ID } })
     await prisma.agentTurn.deleteMany({ where: { spaceId: SPACE_ID } })
+    await prisma.agentExecutorLane.deleteMany({ where: { agentId: { in: [HERMES_A, HERMES_B] } } })
   })
 
   it('Space 공용 토큰·executor=workdeck 에이전트 토큰 → claim 403', async () => {

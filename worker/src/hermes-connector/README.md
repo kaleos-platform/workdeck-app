@@ -27,17 +27,23 @@ cd worker && npm run hermes-connector   # tsx src/hermes-connector/index.ts
 
 - 세션은 작업마다 새로(`session_id = turn:<turnId>`). `sessionKey` 는 로그에만 쓴다.
 - 직렬 1개, fail-closed: run 종료를 확인하기 전에는 다음 작업을 claim 하지 않는다. deadline 이 지나면 stop 후 종료될 때까지 계속 폴링하고 작업은 실패로 제출한다.
-- `STATE_DIR/active-run.json` 은 `start` 요청 **전에** `runId:null` 로 쓰고(fsync) run_id 를 받으면 채운다. 시작 시 남아 있으면: runId 가 없으면 같은 키·본문으로 재전송해 run 을 확정 → stop → 종료 확인 → 작업을 실패로 제출 → 파일 삭제. 확정하지 못하면(Hermes 응답 없음) claim 하지 않고 로그만 남긴다. 연결기가 스스로 파일을 지우는 경우는 종료를 확인했을 때뿐이다.
+- `STATE_DIR/active-run.json` 은 `start` 요청 **전에** `runId:null` 로 쓰고(fsync) run_id 를 받으면 채운다. 시작 시 남아 있으면: runId 가 있으면 stop → 종료 확인(409 `run_not_active` 도 종료) → 작업을 실패로 제출 → `runEnded` → 파일 삭제. runId 가 없으면 아래 "runId 를 잃은 복구". 연결기가 스스로 파일을 지우는 경우는 종료를 확인했을 때뿐이다.
 - Hermes 에 연속 10회(약 30초) 닿지 않으면 exit(1) — 메신저 Hermes 가 재생성돼 네임스페이스가 바뀐 경우 연결기가 옛 네임스페이스에 남지 않는다.
 - SIGTERM: 새 claim 중단, 진행 중 작업은 제출 후 종료(롤백 drain).
 - 중단·실패로 끝난 run 은 5초 유예 뒤 상태를 한 번 더 확인하고 나서 제출·다음 claim 을 한다(Hermes 가 종료 상태를 에이전트 작업이 완전히 끝난 뒤에 기록하는지 확신할 수 없다. `_execute_run` 은 executor 반환 뒤에 기록하지만 CancelledError 경로는 스레드가 남을 수 있다).
 - start 가 400·413·422 로 거절되면 run 이 없으므로 작업을 실패로 제출하고 state 를 지우고 계속한다. 409·5xx 는 확정 불가라 state 를 남긴다. status·stop·health 의 5xx 와 health 의 4xx 는 연결 실패와 같이 센다.
+- **실행 칸(fail-closed, 2단계 A):** 서버는 에이전트(와 분리 모드의 신뢰 등급)마다 Hermes run 을 하나로 묶는다. 칸은 연결기가 `POST /api/agent-turns/:id/run-ended` 로 "run 종료 확인"을 알릴 때만 비고, 턴이 취소·기한 만료로 FAILED 가 돼도 busy 로 남는다. 그래서 연결기는 어떤 경로로 끝나든(정상·취소·거절·시작 전 중단) 마지막에 `runEnded` 를 보내고, 끝내 못 보내면 `endPending` 기록을 남겨 다음 claim 없이 그것만 재시도한다.
+- **취소 전파:** `hermes.start` 직전에 서버 턴 상태(`GET /api/agent-turns/:id`)가 RUNNING 인지 확인하고(아니면 start 안 함), 실행 중에는 10초마다 확인하며 RUNNING 이 아니면 stop 한다. 완료를 관측하면 제출 전에 한 번 더 보고 RUNNING 이 아니면 결과를 제출하지 않는다. 턴 상태를 3번 연속 못 읽으면 stop 하고 실패로 제출한다.
+- **알려진 한계:** 시작 전 확인과 `hermes.start` 사이(수백 ms)에 취소되면 막지 못한다. start 직후 첫 상태 확인이 바로 stop 하지만 그 사이 도구 호출이 일어날 수 있다.
+- **pre-start 기록:** claim 직후 `{turnId, phase:'pre-start'}` 를 쓰고 start 직전에 `runId:null` 기록으로 바꾼다. 복구 시 pre-start 기록은 run 이 없음이 보장돼 실패 제출 + `runEnded(false)` 로 칸을 푼다.
+- **Hermes 재시작 뒤 복구:** `status` 404(소유 기록 없음)는 종료 여부 미확인이라 stop 을 보낸다. stop 이 409·404 면 종료로 본다. 404 인데 stop 이 받아들여지면 확정할 수 없어 uncertain 으로 막는다.
+- **runId 를 잃은 복구:** `start` 를 다시 보내지 않는다(도구 있는 Hermes 에서는 새 run 이 될 수 있다). 실패로 제출하고 `runEnded({uncertain:true})` 로 서버가 그 칸을 막게 한다. 관리자가 Hermes 쪽을 확인한 뒤 `scripts/agent-lane.ts clear` 로 푼다(사유 필수·감사 기록). 이 연결기는 30분마다 "칸 막힘" 로그를 남기고, 서버 크론(`agent-gateway-tick`)이 30분 넘게 막힌 칸을 Slack 으로 알린다.
+- `RELAY_DISABLED=1`: 중계를 열지 않는다(도구 있는 운영 Hermes 용 — 작업 자격을 Hermes 에 넘기지 않는다). 이때 `RELAY_SECRET` 은 필요 없다.
 - 폴링 3초. submit 은 네트워크 실패 시 같은 본문으로 최대 3회.
 
 ## 운영 절차
 
 - compose 의 `emily-hermes-connector` 에는 `stop_grace_period: 22m` 가 필요하다(작업 deadline 20분 + 여유). 기본 10초면 `docker compose stop` 이 SIGKILL 로 SIGTERM drain 을 끊는다.
-- 복구 재전송(runId 없는 state)은 원래 요청이 Hermes 에 닿지 않았거나 예약이 24시간을 넘겨 만료됐으면 새 run 을 만든다. 자격·도구가 없어 무해하고 곧바로 stop 하지만 모델 토큰은 쓴다.
 - 두 번째 SIGTERM/SIGINT 는 drain 을 포기하고 즉시 종료(130)한다.
 
 - 메신저 Hermes 를 재시작·재생성할 때는 항상 두 서비스를 함께: `docker compose -f docker-compose.hermes.yml up -d --force-recreate emily-hermes-messenger emily-hermes-connector`. 연결기만 재시작하는 것은 허용.

@@ -48,6 +48,10 @@ jest.mock('@/lib/agent/turns/queue', () => ({
   finishTurn: jest.fn(),
   drainThread: jest.fn(),
 }))
+jest.mock('@/lib/agent/turns/lane', () => ({
+  ...jest.requireActual('@/lib/agent/turns/lane'),
+  releaseLane: jest.fn(),
+}))
 jest.mock('@/lib/agent/turns/gate', () => ({
   loadMessengerAgents: jest.fn(),
   requesterStillAllowed: jest.fn(),
@@ -84,7 +88,7 @@ const req = (url = 'http://x/api/agent-turns/claim?workerId=w1', body?: unknown)
 beforeEach(() => {
   jest.resetAllMocks()
   auth.mockResolvedValue({ scope: space })
-  findAgent.mockResolvedValue({ id: 'ag1' })
+  findAgent.mockResolvedValue({ id: 'ag1', hermesLaneMode: 'all' })
   ;(loadMessengerAgents as jest.Mock).mockResolvedValue([{ id: 'ag1' }])
   ;(requesterStillAllowed as jest.Mock).mockResolvedValue(true)
   ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({ name: '상원' })
@@ -116,6 +120,30 @@ describe('requireAgentWorker', () => {
       })
     )
   })
+  it('분리 모드(split)면 등급 없는 토큰 403, all 이면 등급 있는 토큰 403', async () => {
+    findAgent.mockResolvedValue({ id: 'ag1', hermesLaneMode: 'split' })
+    const r = await requireAgentWorker(new Headers())
+    expect('error' in r && r.error.status).toBe(403)
+    auth.mockResolvedValue({ scope: { ...space, turnTrust: 'trusted' } })
+    expect('error' in (await requireAgentWorker(new Headers()))).toBe(false)
+    findAgent.mockResolvedValue({ id: 'ag1', hermesLaneMode: 'all' })
+    const r2 = await requireAgentWorker(new Headers())
+    expect('error' in r2 && r2.error.status).toBe(403)
+  })
+  it.each([
+    ['all', null, 'all'],
+    ['split', 'trusted', 'trusted'],
+    ['split', 'untrusted', 'untrusted'],
+  ])('모드 %s·등급 %s → 계산한 lane %s 반환', async (mode, turnTrust, lane) => {
+    findAgent.mockResolvedValue({ id: 'ag1', hermesLaneMode: mode })
+    auth.mockResolvedValue({ scope: { ...space, turnTrust } })
+    expect(await requireAgentWorker(new Headers())).toEqual({
+      agentId: 'ag1',
+      spaceId: 'sp1',
+      tokenId: 'wt1',
+      lane,
+    })
+  })
   it('인증은 allowAgentBound 로 한다', async () => {
     await requireAgentWorker(new Headers())
     expect(auth).toHaveBeenCalledWith(expect.anything(), { allowAgentBound: true })
@@ -123,6 +151,12 @@ describe('requireAgentWorker', () => {
 })
 
 describe('GET claim', () => {
+  it('claim 중 칸 등급 불일치(LaneForbiddenError) → 403', async () => {
+    const { LaneForbiddenError } = jest.requireActual('@/lib/agent/turns/lane')
+    claimMock.mockRejectedValue(new LaneForbiddenError())
+    const res = await claim(req())
+    expect(res.status).toBe(403)
+  })
   it('작업 없음 → { turn: null }', async () => {
     claimMock.mockResolvedValue(null)
     const res = await claim(req())
@@ -160,7 +194,7 @@ describe('GET claim', () => {
     })
     const res = await claim(req())
     const body = (await res.json()) as { turn: Record<string, unknown> }
-    expect(claimMock).toHaveBeenCalledWith('ag1', 'w1')
+    expect(claimMock).toHaveBeenCalledWith('ag1', 'w1', 'wt1')
     expect(body.turn.credential).toBe('wdk_turn_abc')
     expect(body.turn.jobId).toBe('job1')
     expect(body.turn.sessionKey).toBe('wd:ag1:C1:1.1:t')
@@ -326,6 +360,40 @@ describe('GET files', () => {
       })
     )
   })
+  it.each(['trusted', 'untrusted'])('split %s 토큰 → 같은 등급 첨부만 조회', async (turnTrust) => {
+    findAgent.mockResolvedValue({ id: 'ag1', hermesLaneMode: 'split' })
+    auth.mockResolvedValue({ scope: { ...space, turnTrust } })
+    findTurn.mockResolvedValue({ input: { files: [{ id: 'F1' }] } })
+    ;(prisma.slackInstallation.findUnique as jest.Mock).mockResolvedValue({
+      botToken: 'b',
+      botTokenIv: 'i',
+    })
+    download.mockResolvedValue({ mediaType: 'image/png', bytes: Buffer.from([1]) })
+    expect((await getFile(req(), p('t1', 'F1'))).status).toBe(200)
+    expect(findTurn).toHaveBeenCalledWith({
+      where: {
+        id: 't1',
+        agentId: 'ag1',
+        spaceId: 'sp1',
+        executor: 'hermes',
+        status: 'RUNNING',
+        untrustedContext: turnTrust === 'untrusted',
+      },
+      select: { input: true },
+    })
+    expect(download).toHaveBeenCalledTimes(1)
+  })
+  it.each(['trusted', 'untrusted'])(
+    'split %s 토큰의 상대 등급 첨부 → 404, 다운로드 없음',
+    async (turnTrust) => {
+      findAgent.mockResolvedValue({ id: 'ag1', hermesLaneMode: 'split' })
+      auth.mockResolvedValue({ scope: { ...space, turnTrust } })
+      findTurn.mockResolvedValue(null)
+      expect((await getFile(req(), p('t1', 'F1'))).status).toBe(404)
+      expect(prisma.slackInstallation.findUnique).not.toHaveBeenCalled()
+      expect(download).not.toHaveBeenCalled()
+    }
+  )
   it('input.files 에 없는 파일 → 404', async () => {
     findTurn.mockResolvedValue({ input: { files: [{ id: 'F1' }] } })
     expect((await getFile(req(), p('t1', 'F9'))).status).toBe(404)
@@ -340,6 +408,7 @@ describe('GET files', () => {
     download.mockResolvedValue({ mediaType: 'image/png', bytes: Buffer.from([1, 2, 3]) })
     const res = await getFile(req(), p('t1', 'F1'))
     expect(res.status).toBe(200)
+    expect(findTurn.mock.calls[0][0].where).not.toHaveProperty('untrustedContext')
     expect(res.headers.get('Content-Type')).toBe('image/png')
     expect(Array.from((res as unknown as { body: Uint8Array }).body)).toEqual([1, 2, 3])
   })
@@ -381,6 +450,7 @@ describe('POST result', () => {
       p
     )
     expect(ok.status).toBe(200)
+    expect(findTurn.mock.calls[0][0].where).not.toHaveProperty('untrustedContext')
     expect(finish).toHaveBeenLastCalledWith('t1', { ok: true, text: '답' }, '답')
     const dup = await postResult(req('http://x', { ok: true, text: '다른 답' }), p)
     expect(await dup.json()).toEqual({ duplicate: true })
@@ -389,6 +459,36 @@ describe('POST result', () => {
     expect(deliver).toHaveBeenCalledTimes(1)
     expect(drain).toHaveBeenCalledTimes(1)
   })
+  it.each(['trusted', 'untrusted'])('split %s 토큰 → 같은 등급 결과만 제출', async (turnTrust) => {
+    findAgent.mockResolvedValue({ id: 'ag1', hermesLaneMode: 'split' })
+    auth.mockResolvedValue({ scope: { ...space, turnTrust } })
+    finish.mockResolvedValue(true)
+    const res = await postResult(req('http://x', { ok: true, text: '답' }), p)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true })
+    expect(findTurn).toHaveBeenCalledWith({
+      where: {
+        id: 't1',
+        agentId: 'ag1',
+        spaceId: 'sp1',
+        executor: 'hermes',
+        untrustedContext: turnTrust === 'untrusted',
+      },
+      select: { id: true, spaceId: true, channelId: true, threadTs: true, jobId: true },
+    })
+    expect(finish).toHaveBeenCalledWith('t1', { ok: true, text: '답' }, '답')
+  })
+  it.each(['trusted', 'untrusted'])(
+    'split %s 토큰의 상대 등급 결과 → 404, 턴 종료 없음',
+    async (turnTrust) => {
+      findAgent.mockResolvedValue({ id: 'ag1', hermesLaneMode: 'split' })
+      auth.mockResolvedValue({ scope: { ...space, turnTrust } })
+      findTurn.mockResolvedValue(null)
+      expect((await postResult(req('http://x', { ok: true, text: '위조' }), p)).status).toBe(404)
+      expect(finish).not.toHaveBeenCalled()
+      expect(afterMock).not.toHaveBeenCalled()
+    }
+  )
   it('jobId 가 있으면 답글 뒤 Job 카드를 갱신한다', async () => {
     findTurn.mockResolvedValue({ ...turn, jobId: 'job1' })
     finish.mockResolvedValue(true)

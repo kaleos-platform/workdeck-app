@@ -4,11 +4,13 @@ import { prisma } from '@/lib/prisma'
 import { pendingInboxIds, processInbox } from '@/lib/agent/turns/inbox'
 import { deliverReply } from '@/lib/agent/turns/reply'
 import { drainThread, reapExpired, stalledThreads } from '@/lib/agent/turns/queue'
+import { stuckLanes } from '@/lib/agent/turns/lane'
+import { sendSystemNotification } from '@/lib/slack/send-notification'
 import { GET } from '../route'
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    cronRun: { create: jest.fn() },
+    cronRun: { create: jest.fn(), findFirst: jest.fn() },
     agentTurn: { findMany: jest.fn(), count: jest.fn() },
   },
 }))
@@ -23,6 +25,8 @@ jest.mock('@/lib/agent/turns/queue', () => ({
   stalledThreads: jest.fn(),
   drainThread: jest.fn(),
 }))
+jest.mock('@/lib/agent/turns/lane', () => ({ stuckLanes: jest.fn() }))
+jest.mock('@/lib/slack/send-notification', () => ({ sendSystemNotification: jest.fn() }))
 jest.mock('@/lib/agent/turns/workdeck-executor', () => ({ runAndFinishTurn: jest.fn() }))
 
 const inboxIds = pendingInboxIds as jest.Mock
@@ -50,6 +54,7 @@ beforeEach(() => {
   inboxIds.mockResolvedValue([])
   reap.mockResolvedValue([])
   stalled.mockResolvedValue([])
+  ;(stuckLanes as jest.Mock).mockResolvedValue([])
   findTurns.mockResolvedValue([])
   ;(prisma.agentTurn.count as jest.Mock).mockResolvedValue(0)
 })
@@ -137,4 +142,24 @@ it('남은 시간 부족 → reap 단계도 건너뛰고 skippedForBudget 에 �
   const body = await (await call()).json()
   expect(reap).not.toHaveBeenCalled()
   expect(body.skippedForBudget).toBeGreaterThan(0)
+})
+
+it('막힌 Hermes 칸이 있으면 Slack 으로 알리고, 최근에 알렸으면 다시 알리지 않는다', async () => {
+  ;(stuckLanes as jest.Mock).mockResolvedValue([{ agentId: 'ag1', lane: 'all', uncertainAt: null }])
+  ;(prisma.cronRun.findFirst as jest.Mock).mockResolvedValue(null)
+  ;(sendSystemNotification as jest.Mock).mockResolvedValue(true)
+  const body = await (await call()).json()
+  expect(sendSystemNotification).toHaveBeenCalledTimes(1)
+  expect(body).toMatchObject({ stuckLanes: 1, laneAlerted: true })
+  ;(sendSystemNotification as jest.Mock).mockClear()
+  ;(prisma.cronRun.findFirst as jest.Mock).mockResolvedValue({ id: 'r1' })
+  expect(await (await call()).json()).toMatchObject({ stuckLanes: 1, laneAlerted: false })
+  expect(sendSystemNotification).not.toHaveBeenCalled()
+})
+
+it('막힌 칸 조회가 실패해도 앞 단계 결과는 그대로 돌려준다', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
+  ;(stuckLanes as jest.Mock).mockRejectedValue(new Error('db'))
+  const body = await (await call()).json()
+  expect(body).toMatchObject({ stuckLanes: 0, laneAlerted: false })
 })

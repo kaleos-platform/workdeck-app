@@ -1,5 +1,6 @@
 /** AgentTurn 큐·스레드 직렬화 e2e — 실 DB, 실제 동시 실행. */
 import { prisma } from '@/lib/prisma'
+import { releaseLane } from '../lane'
 import { issueTurnCredential } from '@/lib/agent/identity/turn-credential'
 import {
   TURN_TIMEOUT_NOTICE,
@@ -24,6 +25,7 @@ const SPACE_ID = 'e2e00000-0000-4000-8000-0000000000d1'
 const USER_ID = 'e2e00000-0000-4000-8000-0000000000d2'
 const AGENT_ID = 'e2equeueagent0000000d1'
 const HERMES_ID = 'e2equeueagent0000000d2'
+const TOKEN_ID = 'e2equeuetoken000000d1'
 const input = { text: 'hi', history: [], historySource: 'none' as const, files: [], notes: [] }
 
 d('AgentTurn 큐 (실 DB)', () => {
@@ -74,12 +76,25 @@ d('AgentTurn 큐 (실 DB)', () => {
           executor: id === HERMES_ID ? 'hermes' : 'workdeck',
         },
       })
+    await prisma.workerToken.create({
+      data: {
+        id: TOKEN_ID,
+        spaceId: SPACE_ID,
+        name: 'queue-e2e',
+        tokenHash: 'e2e-queue-hash-d1',
+        agentId: HERMES_ID,
+        expiresAt: new Date(Date.now() + 24 * 3600_000),
+      },
+    })
   })
   afterAll(async () => {
     await cleanup()
     await prisma.$disconnect()
   })
-  afterEach(() => prisma.agentTurn.deleteMany({ where: { spaceId: SPACE_ID } }))
+  afterEach(async () => {
+    await prisma.agentTurn.deleteMany({ where: { spaceId: SPACE_ID } })
+    await prisma.agentExecutorLane.deleteMany({ where: { agentId: HERMES_ID } })
+  })
 
   it('자격 발급 실패 → 트랜잭션 롤백, 턴은 QUEUED 그대로·자격 없음', async () => {
     const id = await mk('7.0')
@@ -178,16 +193,19 @@ d('AgentTurn 큐 (실 DB)', () => {
     await mk('4.0', HERMES_ID, 'hermes')
     await mk('4.0', HERMES_ID, 'hermes')
     const rs = await Promise.all([
-      claimHermesTurn(HERMES_ID, 'w1'),
-      claimHermesTurn(HERMES_ID, 'w2'),
+      claimHermesTurn(HERMES_ID, 'w1', TOKEN_ID),
+      claimHermesTurn(HERMES_ID, 'w2', TOKEN_ID),
     ])
     expect(rs.filter(Boolean)).toHaveLength(1)
     expect(await prisma.agentTurn.count({ where: { spaceId: SPACE_ID, status: 'RUNNING' } })).toBe(
       1
     )
-    // 다른 스레드는 병렬로 가져갈 수 있다
+    // 칸은 인스턴스당 run 하나 — 다른 스레드 작업도 종료 확인(run-ended) 전에는 못 가져간다
     await mk('5.0', HERMES_ID, 'hermes')
-    expect(await claimHermesTurn(HERMES_ID, 'w3')).not.toBeNull()
+    expect(await claimHermesTurn(HERMES_ID, 'w3', TOKEN_ID)).toBeNull()
+    const busy = rs.find(Boolean)!
+    await releaseLane(HERMES_ID, busy.id, false)
+    expect(await claimHermesTurn(HERMES_ID, 'w3', TOKEN_ID)).not.toBeNull()
   })
 
   it('스레드 A RUNNING 1 + QUEUED 21 이어도 스레드 B 작업을 가져간다', async () => {
@@ -195,12 +213,14 @@ d('AgentTurn 큐 (실 DB)', () => {
     await startTurn(a1)
     for (let i = 0; i < 21; i++) await mk('9.1', HERMES_ID, 'hermes')
     const b = await mk('9.2', HERMES_ID, 'hermes')
-    expect((await claimHermesTurn(HERMES_ID, 'w'))?.id).toBe(b)
+    expect((await claimHermesTurn(HERMES_ID, 'w', TOKEN_ID))?.id).toBe(b)
   })
 
   it('claim 은 같은 스레드 맨 앞이 동시에 오면 하나만 성공(동시 3개)', async () => {
     await mk('9.3', HERMES_ID, 'hermes')
-    const rs = await Promise.all([1, 2, 3].map((n) => claimHermesTurn(HERMES_ID, `w${n}`)))
+    const rs = await Promise.all(
+      [1, 2, 3].map((n) => claimHermesTurn(HERMES_ID, `w${n}`, TOKEN_ID))
+    )
     expect(rs.filter(Boolean)).toHaveLength(1)
   })
 

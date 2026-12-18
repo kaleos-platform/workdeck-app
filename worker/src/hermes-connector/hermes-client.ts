@@ -13,6 +13,14 @@ export class HermesUnreachableError extends Error {
   }
 }
 
+/** status 가 404 — Hermes 에 이 run 의 소유 기록이 없다(재시작 뒤 사라졌거나 모르는 id). 종료 여부는 알 수 없다. */
+export class HermesRunNotFoundError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'HermesRunNotFoundError'
+  }
+}
+
 /** start 가 400·413·422 로 거절됨 — run 이 만들어지지 않았다고 확정할 수 있다. */
 export class HermesRejectedError extends Error {
   constructor(message: string) {
@@ -35,7 +43,8 @@ export interface HermesClient {
   /** 같은 키·같은 입력이면 Hermes 가 기존 run_id 를 돌려준다(replay). */
   start(i: StartInput): Promise<string>
   status(runId: string): Promise<{ state: RunState; output?: string; error?: string }>
-  stop(runId: string): Promise<void>
+  /** 'not_active' = 409(run_not_active)·404: 이 프로세스에서 활성이 아님(재시작·이미 종료). */
+  stop(runId: string): Promise<'stopped' | 'not_active'>
 }
 
 const TERMINAL = new Set<string>(['completed', 'failed', 'cancelled', 'interrupted'])
@@ -97,6 +106,7 @@ export function createHermesClient(o: {
     },
     async status(runId) {
       const res = await call(`/v1/runs/${encodeURIComponent(runId)}`)
+      if (res.status === 404) throw new HermesRunNotFoundError('hermes status 404')
       if (!res.ok) throw new Error(`hermes status ${res.status}`)
       const b = (await res.json()) as { status?: string; output?: unknown; error?: unknown }
       // 모르는 상태는 진행 중으로 본다(닫힘: 종료를 확인하기 전에는 다음 작업을 받지 않는다).
@@ -109,8 +119,10 @@ export function createHermesClient(o: {
     },
     async stop(runId) {
       const res = await call(`/v1/runs/${encodeURIComponent(runId)}/stop`, { method: 'POST' })
-      // 409: 이 프로세스에서 활성이 아님 — 상태 조회가 종료 여부를 알려 준다.
-      if (!res.ok && res.status !== 409) throw new Error(`hermes stop ${res.status}`)
+      // 409(run_not_active)·404(소유 기록 없음): 이 프로세스에서 활성이 아님 — 호출 쪽이 종료로 본다.
+      if (res.status === 409 || res.status === 404) return 'not_active'
+      if (!res.ok) throw new Error(`hermes stop ${res.status}`)
+      return 'stopped'
     },
   }
 }
