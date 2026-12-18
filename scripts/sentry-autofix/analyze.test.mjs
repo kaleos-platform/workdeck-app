@@ -750,8 +750,31 @@ test('지난 주기에 analyze-request 쓰기가 실패했어도 다음 주기�
     issues: [recent],
     comments: { [A.id]: [cm(urgentText(T0 - 20 * MIN), T0 - 20 * MIN)] },
   })
+  f.noteFail = (t) => /^autofix:analyze-request/.test(t)
+  await f.run()
+  assert.equal(reqNotes(f).length, 0)
+  f.noteFail = () => false
+  f.t += 10 * MIN
   await f.run()
   assert.equal(reqNotes(f).length, 1)
+})
+
+test('러너 분석 요청이 24시간 안이면 다시 쓰지 않는다', async () => {
+  const n = '20261127-010000-0a1b2c3d'
+  const f = world({
+    issues: [recent],
+    comments: {
+      [A.id]: [
+        cm(urgentText(T0 - 90 * MIN), T0 - 90 * MIN),
+        cm(
+          `autofix:analyze-request id=${n} by=runner sig=${lib.analyzeRequestSig(A.id, n, SECRET)}`,
+          T0 - 60 * MIN
+        ),
+      ],
+    },
+  })
+  await f.run()
+  assert.equal(f.notes.filter((x) => /^autofix:analyze-request/.test(x)).length, 0)
 })
 
 test('분석 요청이 없어도(후보 0) 긴급 재조정은 실행된다', async () => {

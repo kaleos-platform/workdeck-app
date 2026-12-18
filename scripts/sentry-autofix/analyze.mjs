@@ -403,7 +403,9 @@ async function urgentPass({ issues, comments, secret, org, getPage, cfg, deps, l
               await deps.slack(
                 `긴급 ${i.shortId} 1시간 ${st?.count1h ?? 0}회·사용자 ${st?.users1h ?? 0}명 — 분석 시작 · https://admin.workdeck.work/admin/errors`
               )
-          } catch {}
+          } catch {
+            log(`${i.shortId}: 긴급 Slack 실패`)
+          }
         }
         continue
       }
