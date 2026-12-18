@@ -438,6 +438,16 @@ describe('보류', () => {
     expect(toast.success).toHaveBeenCalledWith('보류했습니다')
   })
 
+  it('원문이 파기된 문의에는 보류 버튼이 없다', () => {
+    render(
+      <InquiryDraftPanel
+        c={{ ...base, rawPurgedAt: '2027-12-11T00:00:00.000Z', rawRetentionUntil: null }}
+        onChanged={jest.fn()}
+      />
+    )
+    expect(screen.queryByRole('button', { name: '보류' })).toBeNull()
+  })
+
   it('보류 중이면 배너·보류 해제를 보이고 보류·초안 다시 만들기는 없다', async () => {
     const onChanged = jest.fn()
     fetchMock.mockResolvedValueOnce(res(200, { ok: true }))

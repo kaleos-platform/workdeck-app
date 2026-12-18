@@ -6,10 +6,10 @@ const days = (n: number[]) =>
 describe('dailyChartSummary', () => {
   it('총건수와 가장 많은 날을 말한다', () => {
     expect(dailyChartSummary(days([1, 2, 4, 5]))).toBe(
-      '최근 30일 접수 12건, 가장 많은 날 12월 4일 5건'
+      '최근 4일 접수 12건, 가장 많은 날 12월 4일 5건'
     )
   })
   it('0건', () => {
-    expect(dailyChartSummary(days([0, 0]))).toBe('최근 30일 접수 0건')
+    expect(dailyChartSummary(days([0, 0]))).toBe('최근 2일 접수 0건')
   })
 })

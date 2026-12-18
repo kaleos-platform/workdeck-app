@@ -12,10 +12,10 @@ const md = (date: string) => {
 
 export function dailyChartSummary(days: Day[]): string {
   const total = days.reduce((s, x) => s + x.received, 0)
-  if (total === 0) return '최근 30일 접수 0건'
+  if (total === 0) return `최근 ${days.length}일 접수 0건`
   const top = days.reduce((a, b) => (b.received > a.received ? b : a))
   const { m, d } = md(top.date)
-  return `최근 30일 접수 ${total}건, 가장 많은 날 ${m}월 ${d}일 ${top.received}건`
+  return `최근 ${days.length}일 접수 ${total}건, 가장 많은 날 ${m}월 ${d}일 ${top.received}건`
 }
 
 function Bars({ days, interval }: { days: Day[]; interval: number }) {
@@ -58,9 +58,10 @@ function Bars({ days, interval }: { days: Day[]; interval: number }) {
 
 export function InquiryDailyChart({ days }: { days: Day[] }) {
   const mobile = useBelowSm()
+  const shown = mobile ? days.slice(-14) : days
   return (
-    <div role="img" aria-label={dailyChartSummary(days)}>
-      <Bars days={mobile ? days.slice(-14) : days} interval={6} />
+    <div role="img" aria-label={dailyChartSummary(shown)}>
+      <Bars days={shown} interval={6} />
     </div>
   )
 }

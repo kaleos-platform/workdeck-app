@@ -293,6 +293,16 @@ describe('보류·해제', () => {
     expect(decide).not.toHaveBeenCalled()
   })
 
+  test('holdConversation — 원문이 파기된 문의는 409', async () => {
+    holdRow({ rawPurgedAt: new Date() })
+    expect(await holdConversation('s1', 'c1', 'u1', '이유')).toEqual({
+      ok: false,
+      status: 409,
+      message: '보류할 수 없는 상태입니다',
+    })
+    expect(p.inquiryConversation.update).not.toHaveBeenCalled()
+  })
+
   test('holdConversation — 없는 문의는 404', async () => {
     p.$queryRaw.mockResolvedValue([])
     expect(await holdConversation('s1', 'c1', 'u1', '이유')).toMatchObject({

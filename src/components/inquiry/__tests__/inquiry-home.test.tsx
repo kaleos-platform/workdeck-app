@@ -148,10 +148,11 @@ describe('InquiryHome', () => {
     expect(await screen.findByRole('combobox', { name: '브랜드' })).toBeInTheDocument()
   })
 
-  it('브랜드 선택 시 지식 줄에 전체 브랜드 기준', async () => {
+  it('브랜드 선택 시 지식 줄에 전체 브랜드 기준 문구가 없다', async () => {
     mockSearch = 'brandId=b1'
     render(<InquiryHome canAdmin />)
-    expect(await screen.findByText(/전체 브랜드 기준/)).toBeInTheDocument()
+    await screen.findByText(/응대 지식이 부족한 질문/)
+    expect(screen.queryByText(/전체 브랜드 기준/)).toBeNull()
   })
 
   it('로딩 중 스켈레톤, 로딩 끝나면 차트 이미지 역할', async () => {

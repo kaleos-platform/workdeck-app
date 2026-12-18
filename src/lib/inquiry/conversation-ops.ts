@@ -117,12 +117,18 @@ export async function holdConversation(
   reason: string
 ): Promise<OpResult> {
   const r = await prisma.$transaction(async (tx): Promise<OpResult> => {
-    const rows = await tx.$queryRaw<{ status: string; sendState: string }[]>`
-      SELECT status, "sendState" FROM "InquiryConversation"
+    const rows = await tx.$queryRaw<
+      { status: string; sendState: string; rawPurgedAt: Date | null }[]
+    >`
+      SELECT status, "sendState", "rawPurgedAt" FROM "InquiryConversation"
       WHERE id = ${id} AND "spaceId" = ${spaceId} FOR UPDATE`
     const cur = rows[0]
     if (!cur) return fail(404, '문의를 찾을 수 없습니다')
-    if (!['NEEDS_REPLY', 'DRAFT_READY'].includes(cur.status) || cur.sendState !== 'IDLE') {
+    if (
+      !['NEEDS_REPLY', 'DRAFT_READY'].includes(cur.status) ||
+      cur.sendState !== 'IDLE' ||
+      cur.rawPurgedAt
+    ) {
       return fail(409, '보류할 수 없는 상태입니다')
     }
     await tx.inquiryConversation.update({

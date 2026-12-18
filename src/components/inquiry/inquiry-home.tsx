@@ -233,7 +233,6 @@ export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
         {data.knowledgeGaps !== null && (
           <p className="text-sm text-muted-foreground">
             응대 지식이 부족한 질문 <span className="tabular-nums">{data.knowledgeGaps}</span>건
-            {brandId && ' (전체 브랜드 기준)'}
             {canAdmin && (
               <>
                 {' '}

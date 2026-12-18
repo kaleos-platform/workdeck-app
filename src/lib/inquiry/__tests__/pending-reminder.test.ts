@@ -114,13 +114,13 @@ it('24시간 경계를 포함한 답장 대기 상태만 Space별로 한 번 집
   })
   expect(note).toHaveBeenCalledWith(
     'a',
-    '답장 대기 문의 2건 — 가장 오래된 건 접수 후 3일\n확인: https://app.example.test/d/inquiry'
+    '답장 대기 문의 2건 — 가장 오래된 건 접수 후 3일\n확인: https://app.example.test/d/inquiry/inbox?status=OPEN'
   )
   expect(note).toHaveBeenCalledWith(
     'b',
-    '답장 대기 문의 1건 — 가장 오래된 건 접수 후 2일\n확인: https://app.example.test/d/inquiry'
+    '답장 대기 문의 1건 — 가장 오래된 건 접수 후 2일\n확인: https://app.example.test/d/inquiry/inbox?status=OPEN'
   )
-  expect(appUrl).toHaveBeenCalledWith('/d/inquiry')
+  expect(appUrl).toHaveBeenCalledWith('/d/inquiry/inbox?status=OPEN')
   expect(JSON.stringify(note.mock.calls)).not.toMatch(/비밀 문의 본문|private@example.test/)
   expect(db.spaceSlackChannel.findMany).toHaveBeenCalledWith({
     where: { spaceId: { in: ['a', 'b'] }, kind: { in: ['inquiry', 'approvals'] } },

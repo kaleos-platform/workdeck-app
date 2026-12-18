@@ -753,7 +753,7 @@ export function InquiryDraftPanel({
               초안 다시 만들기
             </Button>
           )}
-          {!onHold && (
+          {!onHold && !purged && (
             <Button
               variant="ghost"
               disabled={busy !== null || sending || slackApproved}
