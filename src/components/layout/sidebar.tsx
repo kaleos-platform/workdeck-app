@@ -103,6 +103,7 @@ import {
   RECRUITING_POSTINGS_PATH,
   RECRUITING_APPLICATIONS_PATH,
   RECRUITING_SETTINGS_PATH,
+  INQUIRY_HOME_PATH,
   INQUIRY_INBOX_PATH,
   INQUIRY_FORMS_PATH,
   INQUIRY_KNOWLEDGE_PATH,
@@ -771,15 +772,19 @@ export function Sidebar({
             )}
             <div className="space-y-0.5">
               <RailLink
+                href={INQUIRY_HOME_PATH}
+                icon={LayoutDashboard}
+                label="현황"
+                isActive={pathname === INQUIRY_HOME_PATH}
+                collapsed={collapsed}
+                size="sm"
+              />
+              <RailLink
                 href={INQUIRY_INBOX_PATH}
                 icon={Inbox}
                 label="문의함"
                 isActive={
-                  pathname === INQUIRY_INBOX_PATH ||
-                  (pathname.startsWith(`${INQUIRY_INBOX_PATH}/`) &&
-                    !pathname.startsWith(INQUIRY_FORMS_PATH) &&
-                    !pathname.startsWith(INQUIRY_KNOWLEDGE_PATH) &&
-                    !pathname.startsWith(INQUIRY_SETTINGS_PATH))
+                  pathname.startsWith(INQUIRY_INBOX_PATH) || pathname.startsWith('/d/inquiry/c/')
                 }
                 collapsed={collapsed}
                 size="sm"

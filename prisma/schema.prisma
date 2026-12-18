@@ -5713,6 +5713,7 @@ enum InquiryConversationStatus {
   SPAM_SUSPECTED
   NEEDS_REPLY
   DRAFT_READY
+  ON_HOLD
   REPLIED
   RESOLVED_NO_REPLY
 }
@@ -5877,6 +5878,9 @@ model InquiryConversation {
 
   status       InquiryConversationStatus @default(NEEDS_REPLY)
   resolvedNote String?
+  holdReason   String? // 보류 사유(1~200자)
+  heldAt       DateTime?
+  internalMemo String? // 직원 전용 메모(2000자), 고객·메일·AI 입력 금지
   category     String?
   summary      String?
 
@@ -5935,6 +5939,7 @@ model InquiryConversation {
   @@index([spaceId, knowledgeGapAt])
   @@index([formId, ipHash, createdAt])
   @@index([spaceId, status, createdAt])
+  @@index([spaceId, repliedAt])
   @@index([spaceId, brandId, contactEmailHash, createdAt])
   @@index([spaceId, customerKeyHash, createdAt])
   @@index([requesterSpaceId, source, createdAt])

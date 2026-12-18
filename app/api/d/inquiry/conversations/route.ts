@@ -3,12 +3,22 @@ import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { z } from 'zod'
+import { INQUIRY_OPEN_STATUSES } from '@/lib/validations/inquiry'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
 import type { Prisma } from '@/generated/prisma/client'
 
 const querySchema = z.object({
   status: z
-    .enum(['SPAM_SUSPECTED', 'NEEDS_REPLY', 'DRAFT_READY', 'REPLIED', 'RESOLVED_NO_REPLY'])
+    .enum([
+      'SPAM_SUSPECTED',
+      'NEEDS_REPLY',
+      'DRAFT_READY',
+      'ON_HOLD',
+      'REPLIED',
+      'RESOLVED_NO_REPLY',
+      'OPEN', // 진행 중 묶음
+      'ALL', // 스팸 제외 전체
+    ])
     .optional(),
   formId: z.string().max(64).optional(),
   brandId: z.string().max(64).optional(),
@@ -49,7 +59,13 @@ export async function GET(req: NextRequest) {
         }
       : {}),
   }
-  const where = { ...baseWhere, ...(status ? { status } : {}) }
+  const statusWhere: Prisma.InquiryConversationWhereInput['status'] | undefined =
+    status === 'OPEN'
+      ? { in: [...INQUIRY_OPEN_STATUSES] }
+      : status === 'ALL'
+        ? { not: 'SPAM_SUSPECTED' }
+        : status
+  const where = { ...baseWhere, ...(statusWhere ? { status: statusWhere } : {}) }
   const [statusGroups, categoryGroups] = await Promise.all([
     prisma.inquiryConversation.groupBy({
       by: ['status'],
@@ -65,7 +81,11 @@ export async function GET(req: NextRequest) {
     prisma.inquiryConversation.count({ where }),
     prisma.inquiryConversation.findMany({
       where,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      // 진행 중은 오래 기다린 문의가 먼저
+      orderBy:
+        status === 'OPEN'
+          ? [{ createdAt: 'asc' }, { id: 'asc' }]
+          : [{ createdAt: 'desc' }, { id: 'desc' }],
       skip: (page - 1) * pageSize,
       take: pageSize,
       select: {
@@ -78,6 +98,7 @@ export async function GET(req: NextRequest) {
         requesterSpaceId: true,
         rawPurgedAt: true,
         spamReason: true,
+        holdReason: true,
         contactNameEnc: true,
         contactNameIv: true,
         triageState: true,
@@ -169,7 +190,14 @@ export async function GET(req: NextRequest) {
       }
     }
   )
-  const counts = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]))
+  const counts: Record<string, number> = Object.fromEntries(
+    statusGroups.map((g) => [g.status, g._count._all])
+  )
+  counts.OPEN = INQUIRY_OPEN_STATUSES.reduce((n, s) => n + (counts[s] ?? 0), 0)
+  counts.ALL = statusGroups.reduce(
+    (n, g) => n + (g.status === 'SPAM_SUSPECTED' ? 0 : g._count._all),
+    0
+  )
   const categories = categoryGroups.flatMap((g) => (g.category ? [g.category] : []))
   return NextResponse.json({ conversations, total, page, pageSize, counts, categories })
 }

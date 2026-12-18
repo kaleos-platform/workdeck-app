@@ -15,10 +15,16 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { INQUIRY_BASE_PATH } from '@/lib/deck-routes'
+import { INQUIRY_INBOX_PATH } from '@/lib/deck-routes'
 
 // 고객 삭제 요청 처리 — 권한(ADMIN 이상)은 서버가 판정하고, 거절되면 안내만 보인다.
-export function InquiryDeleteButton({ id }: { id: string }) {
+export function InquiryDeleteButton({
+  id,
+  returnTo = INQUIRY_INBOX_PATH,
+}: {
+  id: string
+  returnTo?: string
+}) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -47,7 +53,7 @@ export function InquiryDeleteButton({ id }: { id: string }) {
           `Slack 메시지 ${body.slackRemaining}건은 아직 지우지 못했습니다. 응대 설정에서 확인할 수 있습니다.`
         )
       }
-      router.push(INQUIRY_BASE_PATH)
+      router.push(returnTo)
     } catch {
       toast.error('네트워크 연결을 확인한 뒤 다시 시도해 주세요.')
     } finally {

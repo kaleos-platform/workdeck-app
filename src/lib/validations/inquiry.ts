@@ -4,6 +4,8 @@ import { z } from 'zod'
 // 고정 항목(이름·이메일·문의 내용·동의)은 설정 대상이 아니다. 켜기/끄기·필수 여부만 연락처·회사에 있다.
 
 export const MAX_INQUIRY_QUESTIONS = 8
+/** 진행 중 = 아직 끝나지 않은 문의(목록 API·집계·화면 공용) */
+export const INQUIRY_OPEN_STATUSES = ['NEEDS_REPLY', 'DRAFT_READY', 'ON_HOLD'] as const
 export const INQUIRY_BODY_MAX = 5000
 export const INQUIRY_NAME_MAX = 100
 export const INQUIRY_FOLLOWUP_ANSWER_MAX = 1000
@@ -213,8 +215,14 @@ export const knowledgeGapHandledSchema = z.object({ handled: z.boolean() })
 
 // ─── 대화 조작 ────────────────────────────────────────────────────────────────
 
-export const updateConversationCategorySchema = z.object({ category: z.string().min(1).max(40) })
+export const updateConversationSchema = z
+  .object({
+    category: z.string().min(1).max(40).optional(),
+    internalMemo: z.string().max(2000).optional(),
+  })
+  .refine((v) => v.category !== undefined || v.internalMemo !== undefined)
 export const resolveConversationSchema = z.object({ note: z.string().trim().min(1).max(200) })
+export const holdConversationSchema = z.object({ reason: z.string().trim().min(1).max(200) })
 export const webReplySchema = z.object({ body: z.string().trim().min(1).max(10_000) })
 
 // 결과 불명 복구 — actionId 는 화면이 본 잠금 action(서버가 일치를 조건부로 확인)
