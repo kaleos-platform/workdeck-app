@@ -74,7 +74,14 @@ async function setup(failFirstPatch = false) {
         failFirstPatch = false
         return response({ message: '후속 저장 실패' }, false)
       }
-      if (path === 'orders') return delayed
+      if (path === 'orders') {
+        if (writes.filter((w) => w.path === 'orders').length === 1) return delayed
+        return response({
+          orders: [
+            { ...saved, id: 'order-b', items: saved.items.map((i) => ({ ...i, id: 'b-' + i.id })) },
+          ],
+        })
+      }
       if (path === 'orders/order/items') return response({ item: { id: 'extra' } })
       return response({})
     }
@@ -284,4 +291,50 @@ test('저장 주문에 상품을 추가할 때 이름 blur와 매칭이 신규 �
   expect(writes.map((w) => w.path)).toEqual(['orders/order/items'])
   expect(mockTable.rows[0].items.map((i) => i.itemId)).toEqual([undefined, 'extra'])
   expect(mockMatch).toHaveBeenCalledWith(expect.objectContaining({ itemId: 'extra' }))
+})
+
+test('A 생성 대기 중 입력을 마친 B는 한 번만 추가 생성하고 B 매칭을 연다', async () => {
+  const { match, writes, release } = await setup()
+  const b = { ...draft(), tempId: 'temp-b', recipientName: '두번째', phone: '' }
+  act(() => mockTable.onChange([draft(), b]))
+  act(() => {
+    void match(0)
+  })
+  act(() => mockTable.onChange([mockTable.rows[0], { ...mockTable.rows[1], phone: '111' }]))
+  act(() => {
+    void mockTable.onOpenMatch!(mockTable.rows[1], 1)
+  })
+  expect(writes).toHaveLength(1)
+  expect(mockMatch).not.toHaveBeenCalled()
+  await act(async () => release(response({ orders: [saved] })))
+  expect(writes.map((w) => w.body)).toMatchObject([
+    { orders: [{ recipientName: '김예시' }] },
+    { orders: [{ recipientName: '두번째' }] },
+  ])
+  expect(mockMatch).toHaveBeenCalledWith(
+    expect.objectContaining({ orderId: 'order-b', itemId: 'b-id1' })
+  )
+  expect(toast.error).not.toHaveBeenCalled()
+})
+
+test('일부 생성 실패 시 성공한 A는 매칭하고 실패한 B만 임시 행으로 남겨 오류를 알린다', async () => {
+  const { match, writes, release } = await setup()
+  act(() =>
+    mockTable.onChange([draft(), { ...draft(), tempId: 'temp-b', recipientName: '두번째' }])
+  )
+  act(() => {
+    void match(0)
+  })
+  await act(async () =>
+    release(
+      response({ orders: [saved], errors: [{ index: 1, message: '채널을 찾을 수 없습니다' }] })
+    )
+  )
+  expect(mockMatch).toHaveBeenCalledWith(
+    expect.objectContaining({ orderId: 'order', itemId: 'id0' })
+  )
+  expect(mockTable.rows.map((row) => row.tempId)).toEqual(['order', 'temp-b'])
+  expect(writes).toHaveLength(1)
+  expect(toast.error).toHaveBeenCalledTimes(1)
+  expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/주문 2.*채널을 찾을 수 없습니다/))
 })
