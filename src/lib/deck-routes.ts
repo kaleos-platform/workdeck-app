@@ -183,7 +183,7 @@ export function safeRecruitingReturnPath(from: unknown): string {
 
 // ─── 문의 관리 (Inquiry) ──────────────────────────────────────────────────────
 export const INQUIRY_BASE_PATH = '/d/inquiry'
-export const INQUIRY_INBOX_PATH = INQUIRY_BASE_PATH
+export const INQUIRY_INBOX_PATH = `${INQUIRY_BASE_PATH}/inbox`
 export const INQUIRY_HOME_PATH = `${INQUIRY_BASE_PATH}/home`
 export const INQUIRY_FORMS_PATH = `${INQUIRY_BASE_PATH}/forms`
 export const INQUIRY_SETTINGS_PATH = `${INQUIRY_BASE_PATH}/settings`
@@ -198,7 +198,7 @@ export function getInquiryConversationPath(id: string, from?: string): string {
 
 /**
  * 돌아갈 주소는 문의 관리 내부 경로만 허용한다(외부 이동 차단). 아니면 문의함.
- * 문의함이 /d/inquiry 인 동안은 `/d/inquiry?` 도 허용한다. `..` 구간은 경로 우회라 거부.
+ * 예전 주소 `/d/inquiry?` 도 허용한다(리다이렉트로 문의함에 닿는다). `..` 구간은 경로 우회라 거부.
  */
 export function safeInquiryReturnPath(from: unknown): string {
   if (typeof from !== 'string') return INQUIRY_INBOX_PATH

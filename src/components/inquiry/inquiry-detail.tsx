@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { INQUIRY_BASE_PATH, getInquiryConversationPath } from '@/lib/deck-routes'
+import { getInquiryConversationPath, safeInquiryReturnPath } from '@/lib/deck-routes'
 import { InquiryCustomerBadge, type InquiryCustomerVia } from './inquiry-customer-badge'
 import { InquiryDeleteButton } from './inquiry-delete-button'
 import { InquiryInternalMemo } from './inquiry-internal-memo'
@@ -60,7 +60,8 @@ function Meta({ label, children }: { label: string; children: React.ReactNode })
   )
 }
 
-export function InquiryDetail({ id }: { id: string }) {
+export function InquiryDetail({ id, from }: { id: string; from?: string }) {
+  const listHref = safeInquiryReturnPath(from)
   const [data, setData] = useState<Detail | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'notfound' | 'error'>('loading')
 
@@ -83,8 +84,8 @@ export function InquiryDetail({ id }: { id: string }) {
 
   const back = (
     <Button variant="ghost" size="sm" asChild className="-ml-2 w-fit">
-      <Link href={INQUIRY_BASE_PATH}>
-        <ArrowLeft aria-hidden /> 문의함
+      <Link href={listHref}>
+        <ArrowLeft aria-hidden /> 목록으로
       </Link>
     </Button>
   )
@@ -128,7 +129,7 @@ export function InquiryDetail({ id }: { id: string }) {
           <InquiryStatusBadge status={c.status} />
           <InquiryCustomerBadge via={customer?.via} />
           <div className="ml-auto">
-            <InquiryDeleteButton id={c.id} />
+            <InquiryDeleteButton id={c.id} returnTo={listHref} />
           </div>
         </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-4">

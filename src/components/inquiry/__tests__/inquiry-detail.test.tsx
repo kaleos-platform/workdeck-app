@@ -3,7 +3,7 @@ import { InquiryDetail } from '../inquiry-detail'
 
 jest.mock('next/link', () => ({
   __esModule: true,
-  default: (p: { children: React.ReactNode }) => <a>{p.children}</a>,
+  default: (p: { children: React.ReactNode; href: string }) => <a href={p.href}>{p.children}</a>,
 }))
 jest.mock('../inquiry-delete-button', () => ({ InquiryDeleteButton: () => null }))
 jest.mock('../inquiry-internal-memo', () => ({
@@ -95,4 +95,16 @@ test('내부 메모 칸에 저장된 메모를 넘긴다', async () => {
   mockDetail({})
   render(<InquiryDetail id="c1" />)
   expect(await screen.findByText('메모:전화 예정')).toBeInTheDocument()
+})
+
+test.each([
+  ['/d/inquiry/home', '/d/inquiry/home'],
+  ['/d/inquiry/inbox?status=ON_HOLD', '/d/inquiry/inbox?status=ON_HOLD'],
+  ['//evil.com', '/d/inquiry/inbox'],
+  [undefined, '/d/inquiry/inbox'],
+])('목록으로 링크: from=%s', async (from, href) => {
+  mockDetail({})
+  render(<InquiryDetail id="c1" from={from} />)
+  expect(await screen.findByText('본문')).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: /목록으로/ })[0]).toHaveAttribute('href', href)
 })
