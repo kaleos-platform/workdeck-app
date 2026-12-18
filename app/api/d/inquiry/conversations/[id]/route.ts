@@ -12,7 +12,11 @@ import {
 import { maskEmail } from '@/lib/inquiry/notify'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import { setCategory } from '@/lib/inquiry/conversation-ops'
-import { deleteConversationNow } from '@/lib/inquiry/retention'
+import {
+  deleteConversationNow,
+  normalizeRetentionMonths,
+  rawRetentionDeadline,
+} from '@/lib/inquiry/retention'
 import { computeRequiresWebReview, missingInfoOf } from '@/lib/inquiry/reply-rules'
 import { updateConversationCategorySchema } from '@/lib/validations/inquiry'
 
@@ -60,6 +64,8 @@ export async function GET(_req: NextRequest, { params }: Params) {
       id: true,
       status: true,
       resolvedNote: true,
+      holdReason: true,
+      heldAt: true,
       category: true,
       summary: true,
       source: true,
@@ -190,7 +196,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const senderMailbox = await findMailbox(mailboxId)
   const replyMailbox =
     replyMailboxId === mailboxId ? senderMailbox : await findMailbox(replyMailboxId)
-  const { categories } = await getInquirySettings(resolved.space.id)
+  const { categories, rawRetentionMonths } = await getInquirySettings(resolved.space.id)
   // AI 초안이 없을 때 시작 문구 — 응대 지식(knowledgeMd)은 내보내지 않는다
   const brandSetting = await loadBrandSetting(resolved.space.id, row.brandId)
   // 「메일 미리보기」용 — 지금 설정으로 발송될 머리·하단(본문은 화면이 편집 중인 값을 넣는다)
@@ -230,6 +236,12 @@ export async function GET(_req: NextRequest, { params }: Params) {
     id: row.id,
     status: row.status,
     resolvedNote: row.resolvedNote,
+    holdReason: row.holdReason ?? null,
+    heldAt: row.heldAt ?? null,
+    // 원문 보관 만료 예정일 — 보류해도 늘어나지 않는다(파기된 문의는 null)
+    rawRetentionUntil: row.rawPurgedAt
+      ? null
+      : rawRetentionDeadline(row, normalizeRetentionMonths(rawRetentionMonths)),
     category: row.category,
     summary: row.summary,
     source: row.source,

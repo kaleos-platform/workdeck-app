@@ -232,6 +232,33 @@ it('유효 action 100건이 앞에 있어도 끝난 action 의 DRAFT_READY 는 N
   expect(idQueries[0][0].where.id.in.sort()).toEqual(['c1', 'c2'])
 })
 
+it('만료 초안 되돌리기는 ON_HOLD 를 건드리지 않는다', async () => {
+  p.agentPendingAction.findMany.mockResolvedValue([
+    { payload: { conversationId: 'c1', messageId: 'm1' } },
+  ])
+  p.inquiryConversation.findMany.mockImplementation(
+    async ({ where }: { where: { id?: { in: string[] } } }) =>
+      where.id
+        ? [
+            {
+              id: 'c1',
+              status: 'ON_HOLD',
+              sendState: 'IDLE',
+              messages: [{ id: 'm1', pendingActionId: 'a' }],
+            },
+          ]
+        : []
+  )
+  p.inquiryConversation.updateMany.mockResolvedValue({ count: 1 })
+  const r = await runInquiryTriageSweep()
+  expect(r.draftsReopened).toBe(0)
+  expect(
+    p.inquiryConversation.updateMany.mock.calls.some(
+      (c) => (c[0].data as { status?: string }).status === 'NEEDS_REPLY'
+    )
+  ).toBe(false)
+})
+
 it('분석 재시도·FAILED 전환은 시도권 리스(2분)가 끝난 건만 대상', async () => {
   const now = new Date('2026-11-30T12:00:00Z')
   convQueries({ pending: [] })

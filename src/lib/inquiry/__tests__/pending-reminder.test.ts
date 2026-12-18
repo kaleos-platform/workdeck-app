@@ -188,3 +188,9 @@ it('cron은 cron-secret 인증을 사용하고 failed가 하나라도 있으면 
   expect(isOk({ spaces: 0, posted: 0, failed: 0 })).toBe(true)
   expect(await handler()).toEqual({ spaces: 0, posted: 0, failed: 0 })
 })
+
+it('보류(ON_HOLD) 문의는 답장 대기 집계에서 제외된다', async () => {
+  seed('a', 'ON_HOLD', DAY_MS * 5)
+  expect(await runInquiryPendingReminder(NOW)).toEqual({ spaces: 0, posted: 0, failed: 0 })
+  expect(note).not.toHaveBeenCalled()
+})

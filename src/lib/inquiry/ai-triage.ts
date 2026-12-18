@@ -428,6 +428,7 @@ async function saveDraftAndPropose(
   draft: AiDraft,
   opts: { finishTriage: boolean; userId?: string }
 ) {
+  let held = false
   const message = await prisma.$transaction(async (tx) => {
     // 분석 중 파기됐으면 결과를 저장하지 않는다 — 조건부 갱신이 행 잠금도 잡아 파기(FOR UPDATE)와 직렬화된다
     const live = await tx.inquiryConversation.updateMany({
@@ -439,6 +440,14 @@ async function saveDraftAndPropose(
       },
     })
     if (live.count !== 1) throw new TriageAiError('purged')
+    // 위 갱신이 행 잠금을 잡고 있다 — 보류 중이면 초안만 저장하고 승인 요청은 만들지 않는다
+    held =
+      (
+        await tx.inquiryConversation.findUnique({
+          where: { id: ctx.id },
+          select: { status: true },
+        })
+      )?.status === 'ON_HOLD'
     await tx.inquiryConversation.updateMany({
       where: { id: ctx.id, status: 'NEEDS_REPLY' },
       data: { status: 'DRAFT_READY' },
@@ -465,16 +474,28 @@ async function saveDraftAndPropose(
     })
   })
 
-  const result = await proposeInquiryReply({
-    spaceId: ctx.spaceId,
-    conversationId: ctx.id,
-    messageId: message.id,
-    source: opts.userId ? 'WEB' : 'SYSTEM',
-    actor: opts.userId
-      ? { type: 'user', id: opts.userId }
-      : { type: 'system', id: 'inquiry-triage' },
-    requesterUserId: opts.userId ?? null,
-  })
+  if (held) return
+  let result: Awaited<ReturnType<typeof proposeInquiryReply>>
+  try {
+    result = await proposeInquiryReply({
+      spaceId: ctx.spaceId,
+      conversationId: ctx.id,
+      messageId: message.id,
+      source: opts.userId ? 'WEB' : 'SYSTEM',
+      actor: opts.userId
+        ? { type: 'user', id: opts.userId }
+        : { type: 'system', id: 'inquiry-triage' },
+      requesterUserId: opts.userId ?? null,
+    })
+  } catch (err) {
+    // 초안 저장 뒤 보류돼 승인 요청 생성이 거절됐다 — 실패가 아니므로 삼킨다(분석 FAILED·재시도 금지)
+    const cur = await prisma.inquiryConversation.findUnique({
+      where: { id: ctx.id },
+      select: { status: true },
+    })
+    if (cur?.status === 'ON_HOLD') return
+    throw err
+  }
   const action = await prisma.agentPendingAction.findUnique({
     where: { id: result.actionId },
     select: { slackChannelId: true, slackMessageTs: true },

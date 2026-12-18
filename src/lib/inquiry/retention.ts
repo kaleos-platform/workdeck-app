@@ -42,6 +42,14 @@ export function addMonths(d: Date, months: number): Date {
   return r
 }
 
+/** 원문 보관 만료일 — 마지막 처리일(없으면 접수일)에서 보관 개월 수를 더한다. 파기 판정과 상세 화면이 같이 쓴다 */
+export function rawRetentionDeadline(
+  row: { lastHandledAt: Date | null; createdAt: Date },
+  months: number
+): Date {
+  return addMonths(row.lastHandledAt ?? row.createdAt, months)
+}
+
 type EligibilityRow = {
   status: string
   sendState: string
@@ -68,8 +76,7 @@ export function isPurgeEligible(
       (!row.sendAttemptAt || row.sendAttemptAt.getTime() > now.getTime() - UNKNOWN_GRACE_MS)
     )
       return { ok: false, reason: 'not_eligible' }
-    const base = row.lastHandledAt ?? row.createdAt
-    return addMonths(base, rawRetentionMonths) < now
+    return rawRetentionDeadline(row, rawRetentionMonths) < now
       ? { ok: true }
       : { ok: false, reason: 'not_eligible' }
   }

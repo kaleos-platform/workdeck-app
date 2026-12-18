@@ -323,3 +323,46 @@ describe('상세 GET 고객 문맥', () => {
     }
   )
 })
+
+describe('상세 GET — 보류·보관 기한', () => {
+  const get = async (row: object) => {
+    p.inquiryConversation.findFirst.mockResolvedValue({
+      id: 'c1',
+      status: 'ON_HOLD',
+      brandId: null,
+      contactEmailHash: null,
+      messages: [],
+      createdAt: new Date('2026-01-10T00:00:00Z'),
+      lastHandledAt: null,
+      rawPurgedAt: null,
+      ...row,
+    })
+    p.inquirySettings.findUnique.mockResolvedValue({
+      categories: [],
+      aiEnabled: true,
+      rawRetentionMonths: 6,
+    })
+    p.inquiryBrandSetting.findMany.mockResolvedValue([])
+    const res = await GET(new NextRequest('http://localhost/x'), {
+      params: Promise.resolve({ id: 'c1' }),
+    })
+    return JSON.parse(await res!.text()).conversation
+  }
+  it('holdReason·heldAt·rawRetentionUntil 포함', async () => {
+    const heldAt = new Date('2026-02-01T00:00:00Z')
+    const c = await get({ holdReason: '결제 확인 대기', heldAt })
+    expect(c.holdReason).toBe('결제 확인 대기')
+    expect(c.heldAt).toBe(heldAt.toISOString())
+    expect(typeof c.rawRetentionUntil).toBe('string')
+    const d = new Date(c.rawRetentionUntil)
+    const base = new Date('2026-01-10T00:00:00Z')
+    base.setMonth(base.getMonth() + 6)
+    expect(d.getTime()).toBe(base.getTime())
+  })
+  it('보류 필드가 없으면 null, 파기된 문의는 rawRetentionUntil null', async () => {
+    const c = await get({ rawPurgedAt: new Date() })
+    expect(c.holdReason).toBeNull()
+    expect(c.heldAt).toBeNull()
+    expect(c.rawRetentionUntil).toBeNull()
+  })
+})

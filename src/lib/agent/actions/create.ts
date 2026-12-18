@@ -260,6 +260,7 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
     requesterUserId: draft.requesterUserId ?? null,
     workId: draft.workId ?? '',
     decryptedCredentialIds: [],
+    source: draft.source,
   }
 
   // 생성 시점 가드 — throw하면 그대로 전파되어 생성이 거부된다(snapshot과 달리 관대하지 않음).
@@ -298,27 +299,36 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
   const expiresAt = new Date(Date.now() + (def.expiryHours ?? DEFAULT_TTL_HOURS) * 60 * 60 * 1000)
 
   try {
-    const action = await prisma.agentPendingAction.create({
-      data: {
-        spaceId: draft.spaceId,
-        deckKey: def.deckKey,
-        actionType: draft.actionType,
-        payload: params as object,
-        summary: draft.summary,
-        beforeState: beforeState === undefined ? undefined : (beforeState as object),
-        ...(baseVersion !== null ? { baseVersion } : {}),
-        source: draft.source,
-        actorType: draft.actor.type,
-        actorId: draft.actor.id,
-        ...(draft.actorTokenId ? { actorTokenId: draft.actorTokenId } : {}),
-        requesterUserId: draft.requesterUserId ?? null,
-        requesterSlackUserId: draft.requesterSlackUserId ?? null,
-        workId: draft.workId ?? null,
-        expiresAt,
-        idempotencyKey: draft.idempotencyKey ?? null,
-      },
-      select: { id: true, spaceId: true, expiresAt: true },
-    })
+    const insertAction = (db: Prisma.TransactionClient | typeof prisma) =>
+      db.agentPendingAction.create({
+        data: {
+          spaceId: draft.spaceId,
+          deckKey: def.deckKey,
+          actionType: draft.actionType,
+          payload: params as object,
+          summary: draft.summary,
+          beforeState: beforeState === undefined ? undefined : (beforeState as object),
+          ...(baseVersion !== null ? { baseVersion } : {}),
+          source: draft.source,
+          actorType: draft.actor.type,
+          actorId: draft.actor.id,
+          ...(draft.actorTokenId ? { actorTokenId: draft.actorTokenId } : {}),
+          requesterUserId: draft.requesterUserId ?? null,
+          requesterSlackUserId: draft.requesterSlackUserId ?? null,
+          workId: draft.workId ?? null,
+          expiresAt,
+          idempotencyKey: draft.idempotencyKey ?? null,
+        },
+        select: { id: true, spaceId: true, expiresAt: true },
+      })
+    // lockCreate 가 있는 액션은 잠금 가드와 INSERT 를 한 트랜잭션으로 묶는다(없으면 기존과 같다)
+    const lockCreate = def.lockCreate
+    const action = lockCreate
+      ? await prisma.$transaction(async (tx) => {
+          await lockCreate(tx, ctx, params, { skipNotify: draft.skipNotify === true })
+          return insertAction(tx)
+        })
+      : await insertAction(prisma)
     // 바로 실행 — 승인 대기로 남지 않은 경우 실행 알림(Slack)을 보내고 실제 상태로 응답한다.
     const auto =
       policy.verdict === 'require_approval'

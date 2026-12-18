@@ -1,5 +1,8 @@
 /** @jest-environment node */
 import {
+  holdConversation,
+  unholdConversation,
+  recoverUnknownSend,
   reopenConversation,
   resolveWithoutReply,
   sendWebReply,
@@ -7,7 +10,9 @@ import {
 } from '../conversation-ops'
 
 const p = {
-  inquiryConversation: { findFirst: jest.fn(), updateMany: jest.fn() },
+  inquiryConversation: { findFirst: jest.fn(), updateMany: jest.fn(), update: jest.fn() },
+  inquiryReplyDelivery: { findFirst: jest.fn() },
+  $queryRaw: jest.fn(),
   inquiryMessage: { findMany: jest.fn(), create: jest.fn(), findFirst: jest.fn(async () => null) },
   inquiryKnowledgeItem: { findMany: jest.fn() },
   agentPendingAction: { findMany: jest.fn() },
@@ -235,5 +240,111 @@ describe('다시 열기·완료', () => {
     expect(data.status).toBe('RESOLVED_NO_REPLY')
     expect(data.resolvedNote).toBe('전화로 처리')
     expect(data.lastHandledAt).toBeInstanceOf(Date)
+  })
+})
+
+describe('보류·해제', () => {
+  const holdRow = (over = {}) =>
+    p.$queryRaw.mockResolvedValue([{ status: 'DRAFT_READY', sendState: 'IDLE', ...over }])
+
+  test('holdConversation — 같은 트랜잭션에서 FOR UPDATE 조회 후 update, 커밋 뒤 PENDING 거절', async () => {
+    holdRow()
+    setPending(['a-old'])
+    decide.mockResolvedValue(rejected)
+    const r = await holdConversation('s1', 'c1', 'u1', '결제 내역 확인 대기')
+    expect(r).toEqual({ ok: true })
+    expect(p.$transaction).toHaveBeenCalledTimes(1)
+    const sql = (p.$queryRaw.mock.calls[0]![0] as string[]).join('?')
+    expect(sql).toContain('FOR UPDATE')
+    const upd = p.inquiryConversation.update.mock.calls[0]![0]
+    expect(upd.where).toEqual({ id: 'c1' })
+    expect(upd.data).toEqual({
+      status: 'ON_HOLD',
+      holdReason: '결제 내역 확인 대기',
+      heldAt: expect.any(Date),
+      replyCycle: { increment: 1 },
+    })
+    expect('lastHandledAt' in upd.data).toBe(false)
+    expect(decide).toHaveBeenCalledWith('u1', 'a-old', 'reject')
+    expect(p.inquiryConversation.update.mock.invocationCallOrder[0]).toBeLessThan(
+      decide.mock.invocationCallOrder[0]!
+    )
+  })
+
+  test.each([
+    ['REPLIED', 'IDLE'],
+    ['DRAFT_READY', 'SENDING'],
+    ['ON_HOLD', 'IDLE'],
+  ])('holdConversation — %s·%s 는 409, update·거절 없음', async (status, sendState) => {
+    holdRow({ status, sendState })
+    const r = await holdConversation('s1', 'c1', 'u1', '이유')
+    expect(r).toEqual({ ok: false, status: 409, message: '보류할 수 없는 상태입니다' })
+    expect(p.inquiryConversation.update).not.toHaveBeenCalled()
+    expect(decide).not.toHaveBeenCalled()
+  })
+
+  test('holdConversation — 없는 문의는 404', async () => {
+    p.$queryRaw.mockResolvedValue([])
+    expect(await holdConversation('s1', 'c1', 'u1', '이유')).toMatchObject({
+      ok: false,
+      status: 404,
+    })
+  })
+
+  test('unholdConversation — ON_HOLD 만 NEEDS_REPLY 로, 보류 필드 비움', async () => {
+    expect(await unholdConversation('s1', 'c1')).toEqual({ ok: true })
+    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'c1', spaceId: 's1', status: 'ON_HOLD' },
+      data: { status: 'NEEDS_REPLY', holdReason: null, heldAt: null },
+    })
+  })
+  test('unholdConversation — 0건이면 409', async () => {
+    p.inquiryConversation.updateMany.mockResolvedValue({ count: 0 })
+    expect(await unholdConversation('s1', 'c1')).toEqual({
+      ok: false,
+      status: 409,
+      message: '보류 중인 문의가 아닙니다',
+    })
+  })
+
+  test('resolveWithoutReply — ON_HOLD 허용, 보류 필드 null', async () => {
+    setConv({ status: 'ON_HOLD' })
+    decide.mockResolvedValue(rejected)
+    const r = await resolveWithoutReply('s1', 'c1', 'u1', '메모')
+    expect(r).toEqual({ ok: true })
+    const call = p.inquiryConversation.updateMany.mock.calls.at(-1)![0]
+    expect(call.where.status.in).toContain('ON_HOLD')
+    expect(call.data).toMatchObject({ holdReason: null, heldAt: null })
+  })
+
+  test('recoverUnknownSend MARK_SENT — 보류 필드 null', async () => {
+    p.inquiryConversation.findFirst.mockResolvedValue({
+      replyCycle: 1,
+      sendState: 'UNKNOWN',
+      sendLockActionId: 'a1',
+      sendAttemptAt: new Date(),
+    })
+    const r = await recoverUnknownSend('s1', 'c1', 'u1', {
+      resolution: 'MARK_SENT',
+      actionId: 'a1',
+    })
+    expect(r).toEqual({ ok: true })
+    expect(p.inquiryConversation.updateMany.mock.calls[0]![0].data).toMatchObject({
+      status: 'REPLIED',
+      holdReason: null,
+      heldAt: null,
+    })
+  })
+
+  test('sendWebReply — ON_HOLD 에서도 진행, 초안 tx 는 NEEDS_REPLY 만 DRAFT_READY 로', async () => {
+    setConv({ status: 'ON_HOLD' })
+    propose.mockResolvedValue({ actionId: 'a-new' })
+    decide.mockResolvedValueOnce({ status: 200, outcome: { ok: true, status: 'EXECUTED' } })
+    const r = await sendWebReply('s1', 'c1', 'u1', '답장 본문')
+    expect(r).toMatchObject({ ok: true, outcome: 'SENT' })
+    expect(p.inquiryConversation.updateMany.mock.calls[1]![0]).toEqual({
+      where: { id: 'c1', status: 'NEEDS_REPLY' },
+      data: { status: 'DRAFT_READY' },
+    })
   })
 })

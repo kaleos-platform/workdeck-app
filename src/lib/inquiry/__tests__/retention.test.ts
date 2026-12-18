@@ -6,6 +6,7 @@ import {
   normalizeRetentionMonths,
   processTombstones,
   purgeConversation,
+  rawRetentionDeadline,
   runInquiryRetentionSweep,
 } from '../retention'
 
@@ -449,5 +450,21 @@ describe('runInquiryRetentionSweep — 선정', () => {
       .filter((w: Record<string, unknown>) => w.rawPurgedAt === null)
     expect(expireWheres[0].spaceId).toEqual({ in: ['s1'] })
     expect(expireWheres[1].spaceId).toEqual({ notIn: ['s1'] })
+  })
+})
+
+describe('rawRetentionDeadline', () => {
+  test('lastHandledAt 이 없으면 createdAt 기준', () => {
+    expect(
+      rawRetentionDeadline({ lastHandledAt: null, createdAt: new Date(2026, 0, 10) }, 12)
+    ).toEqual(new Date(2027, 0, 10))
+  })
+  test('lastHandledAt 이 있으면 그것이 기준', () => {
+    expect(
+      rawRetentionDeadline(
+        { lastHandledAt: new Date(2026, 5, 1), createdAt: new Date(2026, 0, 10) },
+        6
+      )
+    ).toEqual(new Date(2026, 11, 1))
   })
 })

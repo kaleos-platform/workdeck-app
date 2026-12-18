@@ -53,6 +53,7 @@ let state = 'PENDING'
 // regenerateDraft 용 — 대화의 분석 상태·최근 초안 시각
 let regenTriage = 'DONE'
 let lastDraftAt: Date | undefined
+let convStatus = 'NEEDS_REPLY'
 
 function setup(
   opts: {
@@ -66,6 +67,7 @@ function setup(
   state = 'PENDING'
   regenTriage = 'DONE'
   lastDraftAt = undefined
+  convStatus = 'NEEDS_REPLY'
   p.inquiryConversation.findUnique.mockImplementation(async ({ select }: { select: object }) =>
     'triageAttempts' in select
       ? { triageState: state, triageAttempts: attempts }
@@ -76,7 +78,7 @@ function setup(
           brandId: 'b1',
           contactEmailHash: EMAIL_HASH,
           ...opts.customerContext,
-          status: 'NEEDS_REPLY',
+          status: convStatus,
           sendState: 'IDLE',
           messages: [
             {
@@ -492,6 +494,46 @@ describe('triageConversation', () => {
     expect(state).toBe('FAILED')
     expect(noDraft).toHaveBeenCalledWith('c1')
     spy.mockRestore()
+  })
+})
+
+describe('보류와 분석·초안', () => {
+  it('분석 완료 시점에 이미 ON_HOLD 면 초안만 저장하고 승인 요청은 만들지 않는다', async () => {
+    setup()
+    convStatus = 'ON_HOLD'
+    await triageConversation('c1')
+    expect(p.inquiryMessage.create).toHaveBeenCalledTimes(1)
+    expect(propose).not.toHaveBeenCalled()
+    expect(state).toBe('DONE')
+  })
+  it('초안 저장 뒤 보류돼 제안이 거절돼도 분석 상태를 FAILED 로 만들지 않는다', async () => {
+    setup()
+    const { ToolUserError } = jest.requireActual('@/lib/agent/tools/errors')
+    propose.mockImplementation(async () => {
+      convStatus = 'ON_HOLD'
+      throw new ToolUserError('응대 주기가 바뀌었습니다')
+    })
+    attempts = 2 // 마지막 시도 — 오류가 새면 FAILED 전환
+    await triageConversation('c1')
+    expect(state).toBe('DONE')
+    expect(noDraft).not.toHaveBeenCalled()
+  })
+  it('보류 아닌데 제안이 실패하면 오류가 그대로 전파된다(기존 동작)', async () => {
+    setup()
+    propose.mockRejectedValue(new Error('boom'))
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    attempts = 2
+    await triageConversation('c1')
+    spy.mockRestore()
+    expect(state).toBe('FAILED')
+  })
+  it('regenerateDraft — ON_HOLD 면 다시 만들 수 없다', async () => {
+    setup()
+    convStatus = 'ON_HOLD'
+    await expect(regenerateDraft('s1', 'c1', 'u1')).rejects.toThrow(
+      '지금은 초안을 다시 만들 수 없습니다'
+    )
+    expect(generate).not.toHaveBeenCalled()
   })
 })
 

@@ -215,6 +215,7 @@ export const knowledgeGapHandledSchema = z.object({ handled: z.boolean() })
 
 export const updateConversationCategorySchema = z.object({ category: z.string().min(1).max(40) })
 export const resolveConversationSchema = z.object({ note: z.string().trim().min(1).max(200) })
+export const holdConversationSchema = z.object({ reason: z.string().trim().min(1).max(200) })
 export const webReplySchema = z.object({ body: z.string().trim().min(1).max(10_000) })
 
 // 결과 불명 복구 — actionId 는 화면이 본 잠금 action(서버가 일치를 조건부로 확인)
