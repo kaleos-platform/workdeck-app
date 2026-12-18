@@ -42,14 +42,8 @@ async function sentryFetch(path: string, init?: RequestInit): Promise<unknown> {
   return res.json()
 }
 
-export async function listIssues(service: 'web' | 'worker'): Promise<SentryIssue[]> {
-  const q = `is:unresolved environment:production lastSeen:-14d ${service === 'worker' ? '' : '!'}service:worker`
-  const params = new URLSearchParams({ query: q, statsPeriod: '14d', sort: 'user', limit: '25' })
-  const data = (await sentryFetch(`/projects/${org()}/${project()}/issues/?${params}`)) as Record<
-    string,
-    unknown
-  >[]
-  return data.map((i) => ({
+function toIssue(i: Record<string, unknown>, service: 'web' | 'worker'): SentryIssue {
+  return {
     id: String(i.id),
     shortId: String(i.shortId),
     title: String(i.title),
@@ -61,19 +55,55 @@ export async function listIssues(service: 'web' | 'worker'): Promise<SentryIssue
     lastSeen: String(i.lastSeen),
     numComments: Number(i.numComments ?? 0),
     service,
-  }))
+  }
+}
+
+export async function listIssues(service: 'web' | 'worker'): Promise<SentryIssue[]> {
+  const q = `is:unresolved environment:production lastSeen:-14d ${service === 'worker' ? '' : '!'}service:worker`
+  const params = new URLSearchParams({ query: q, statsPeriod: '14d', sort: 'user', limit: '25' })
+  const data = (await sentryFetch(`/projects/${org()}/${project()}/issues/?${params}`)) as Record<
+    string,
+    unknown
+  >[]
+  return data.map((i) => toIssue(i, service))
+}
+
+// 긴급 후보: 최근 24시간 내 발생한 미해결 이슈. 100건이 차면 일부만 본 것(truncated)
+export async function listRecentIssues(
+  service: 'web' | 'worker',
+  hours = 24
+): Promise<{ issues: SentryIssue[]; truncated: boolean }> {
+  const q = `is:unresolved environment:production lastSeen:-${hours}h ${service === 'worker' ? '' : '!'}service:worker`
+  const params = new URLSearchParams({
+    query: q,
+    statsPeriod: `${hours}h`,
+    sort: 'user',
+    limit: '100',
+  })
+  const data = (await sentryFetch(`/projects/${org()}/${project()}/issues/?${params}`)) as Record<
+    string,
+    unknown
+  >[]
+  return { issues: data.map((i) => toIssue(i, service)), truncated: data.length >= 100 }
 }
 
 // ready · approve · analyze-request · analyzed · preview 노트는 서명이 맞는 것만 인정한다 (Sentry 접근권만으로 위조 불가)
 function isAuthentic(issueId: string, text: string): boolean {
   const first = text.trim().split('\n')[0]
-  const kind = /^autofix:(ready|approve|analyze-request|analyzed|preview)(\s|$)/.exec(
-    first
-  )?.[1] as NoteKind | undefined
+  const base =
+    /^autofix:(ready|approve|analyze-request|analyzed|preview|urgent-clear|urgent)(\s|$)/.exec(
+      first
+    )?.[1] as NoteKind | undefined
+  // 서명 없는 일반 request 는 통과, `request urgent id=` 만 긴급 요청으로 서명 검증
+  const kind =
+    base ?? (/^autofix:request urgent id=/.test(first) ? ('urgent-request' as const) : undefined)
   if (!kind) return true
   const f = Object.fromEntries([...first.matchAll(/(\w+)=(\S+)/g)].map((m) => [m[1], m[2]]))
   const sha =
-    kind === 'analyze-request'
+    kind === 'analyze-request' ||
+    kind === 'urgent-request' ||
+    kind === 'urgent' ||
+    kind === 'urgent-clear'
       ? '0'.repeat(16)
       : kind === 'analyzed'
         ? createHash('sha256')
@@ -83,7 +113,8 @@ function isAuthentic(issueId: string, text: string): boolean {
         : kind === 'preview'
           ? `${f.sha}:${f.issue}`
           : (f.sha ?? '')
-  return verifyNoteSig(kind, issueId, f.id ?? '', sha, f.sig)
+  const id = kind === 'urgent' ? f.since : kind === 'urgent-clear' ? f.at : f.id
+  return verifyNoteSig(kind, issueId, id ?? '', sha, f.sig)
 }
 
 export async function listComments(
