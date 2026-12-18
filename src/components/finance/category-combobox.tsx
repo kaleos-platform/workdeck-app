@@ -35,6 +35,7 @@ type CategoryComboboxProps = {
   /** 지정 시 목록 하단(필터 비대상)에 추가 버튼 노출. 클릭 시 popover를 닫고 호출. */
   onAddNew?: () => void
   addNewLabel?: string
+  touchFriendly?: boolean
   disabled?: boolean
   /** 수익/비용/이체 탭으로 목록을 분할 표시(검색 시엔 전 탭 교차 검색). */
   groupByType?: boolean
@@ -65,6 +66,7 @@ export function CategoryCombobox({
   groupByType,
   defaultType,
   refundType,
+  touchFriendly = false,
 }: CategoryComboboxProps) {
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState('')
@@ -116,13 +118,18 @@ export function CategoryCombobox({
             triggerClassName
           )}
         >
-          <span className={cn('truncate', !selectedLabel && 'text-muted-foreground')}>
+          <span
+            className={cn(
+              touchFriendly ? 'min-w-0 wrap-anywhere whitespace-normal' : 'truncate',
+              !selectedLabel && 'text-muted-foreground'
+            )}
+          >
             {selectedLabel || placeholder}
           </span>
           <ChevronsUpDown className="size-3.5 shrink-0 opacity-50" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 p-0">
+      <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] p-0">
         <Command>
           {groupByType && (
             <div className="flex gap-1 border-b p-1">
@@ -137,6 +144,7 @@ export function CategoryCombobox({
                     }}
                     className={cn(
                       'flex-1 rounded-sm px-2 py-1 text-xs font-medium transition-colors',
+                      touchFriendly && 'min-h-11 min-w-11',
                       activeType === t.type
                         ? 'bg-accent text-foreground'
                         : 'text-muted-foreground hover:bg-accent/50'
@@ -169,6 +177,7 @@ export function CategoryCombobox({
                 }}
                 className={cn(
                   'text-xs',
+                  touchFriendly && 'min-h-11 min-w-11 whitespace-normal',
                   opt.indent && 'pl-5',
                   opt.isActive === false && 'opacity-60'
                 )}
@@ -176,7 +185,11 @@ export function CategoryCombobox({
                 {opt.indent && (
                   <CornerDownRight className="size-3 shrink-0 text-muted-foreground" />
                 )}
-                <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+                <span
+                  className={cn('min-w-0 flex-1', touchFriendly ? 'wrap-anywhere' : 'truncate')}
+                >
+                  {opt.label}
+                </span>
                 {opt.isActive === false && (
                   <Badge
                     variant="outline"
@@ -208,7 +221,10 @@ export function CategoryCombobox({
                   setOpen(false)
                   onAddNew()
                 }}
-                className="flex w-full items-center gap-1 rounded-sm px-2 py-1.5 text-xs text-primary hover:bg-accent"
+                className={cn(
+                  'flex w-full items-center gap-1 rounded-sm px-2 py-1.5 text-xs text-primary hover:bg-accent',
+                  touchFriendly && 'min-h-11'
+                )}
               >
                 <Plus className="size-3.5" />
                 {addNewLabel}

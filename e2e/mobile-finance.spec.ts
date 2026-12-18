@@ -125,3 +125,129 @@ for (const [width, height] of [...screens, [640, 900], [1280, 844]]) {
     await expectScreenFits(page)
   })
 }
+
+const account = { id: 'bank', name: '운영통장', kind: 'BANK' }
+const example = {
+  id: 'transaction',
+  account,
+  accountId: account.id,
+  txnDate: '2026-12-16T00:00:00Z',
+  direction: 'OUT',
+  amount: 32500,
+  balanceAfter: 235000,
+  description: '예시택배',
+  memo: '12월 배송비',
+  classStatus: 'UNCLASSIFIED',
+  resolution: 'DUP_CHANGED',
+  excludeFromAnalysis: false,
+}
+for (const [width, height] of [...screens, [640, 900], [1280, 844]]) {
+  test('거래의 식별 정보와 편집 동작을 두 탭에서 보존한다 ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openScreen(page, 'transactions', {
+      '/api/finance/accounts': { accounts: [account] },
+      '/api/finance/categories': {
+        tree: [{ ...expense, id: 'root', name: '지출', children: [group] }],
+      },
+      '/api/finance/staging': {
+        rows: [example],
+        counts: { total: 1, unclassified: 1, review: 0, dup: 1, dupTotal: 1, classified: 0 },
+      },
+      '/api/finance/transactions': { rows: [{ ...example, description: '확정택배' }], total: 1 },
+      '/api/finance/liabilities': { liabilities: [] },
+    })
+    for (const label of ['예시택배', '확정택배']) {
+      const staged = label === '예시택배'
+      if (!staged) await page.getByRole('tab', { name: '전체 거래' }).tap()
+      await expect(page.getByText(label, { exact: true })).toBeVisible()
+      await expectScreenFits(page)
+      const memo = page.getByRole('textbox', { name: '메모', exact: true })
+      await expect(memo).toHaveCount(1)
+      if (width >= 640) {
+        await expect(page.getByRole('table')).toBeVisible()
+        await expect(memo).toHaveCSS('height', '28px')
+        continue
+      }
+      await expect(page.getByRole('table')).toHaveCount(0)
+      await expectTouchTargets(memo, 1)
+      const card = page.getByRole('article').filter({ hasText: label })
+      await expect(card.getByText(/32,500/)).toBeVisible()
+      expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+      await expectTouchTargets(card.locator('label').filter({ has: page.getByRole('checkbox') }), 2)
+      await expectTouchTargets(card.getByRole('button', { name: '계정과목 선택' }), 1)
+      if (staged) {
+        await expectTouchTargets(card.getByRole('button', { name: 'AI 추천' }), 1)
+        await expectTouchTargets(card.getByRole('button', { name: /^(유지|제외)$/ }), 2)
+      }
+      await card.getByRole('checkbox', { name: '행 선택' }).tap()
+      await expect(page.getByText('1개 선택됨')).toBeVisible()
+      await expectScreenFits(page)
+      await page.getByRole('button', { name: '선택 해제' }).tap()
+      await expect(card.getByRole('checkbox', { name: '행 선택' })).not.toBeChecked()
+      const more = card.getByRole('button', { name: /더보기|작업/ })
+      await expectTouchTargets(more, 1)
+      await more.tap()
+      await expectTouchTargets(page.getByRole('menuitem', { name: /삭제/ }), 1)
+      await page.touchscreen.tap(6, 6)
+      await expect(page.getByRole('menu')).toBeHidden()
+    }
+  })
+}
+
+test('모바일 메모·중복·분석 제외와 분류 확정은 별개의 요청을 보낸다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const staging = { ...example, classStatus: 'CLASSIFIED' }
+  await openScreen(page, 'transactions', {
+    '/api/finance/accounts': { accounts: [account] },
+    '/api/finance/categories': {
+      tree: [{ ...expense, id: 'root', name: '지출', children: [group] }],
+    },
+    '/api/finance/staging': {
+      rows: [staging],
+      counts: { total: 1, classified: 1, dup: 1, dupTotal: 1, unclassified: 0, review: 0 },
+    },
+    '/api/finance/transactions': { rows: [], total: 0 },
+  })
+  const writes: unknown[] = []
+  for (const [url, method] of [
+    ['transaction', 'PATCH'],
+    ['bulk', 'POST'],
+    ['commit', 'POST'],
+  ]) {
+    await page.route('/api/finance/staging/' + url, async (route) => {
+      expect(route.request().method()).toBe(method)
+      const body = route.request().postDataJSON()
+      writes.push([url, body])
+      if (url === 'transaction') Object.assign(staging, body)
+      await route.fulfill({ json: { committed: 1 } })
+    })
+  }
+  const card = page.getByRole('article', { name: example.description })
+  const memo = card.getByRole('textbox', { name: '메모' })
+  await memo.fill('   교정된 메모   ')
+  await memo.press('Enter')
+  await expect.poll(() => writes.length).toBe(1)
+  await card.getByRole('button', { name: '제외', exact: true }).tap()
+  await expect(card.getByRole('button', { name: '제외', exact: true })).toHaveCount(0)
+  await card.getByRole('button', { name: '유지' }).tap()
+  await expect(card.getByRole('button', { name: '제외', exact: true })).toBeVisible()
+  const excluded = card.getByRole('checkbox', { name: '분석 제외' })
+  await excluded.tap()
+  await expect(excluded).toBeChecked()
+  await page.getByRole('button', { name: '저장 처리' }).tap()
+  await page
+    .getByRole('dialog', { name: '저장 처리 확인' })
+    .getByRole('button', { name: '저장 처리' })
+    .tap()
+  await expect(page.getByRole('tab', { name: '전체 거래' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+  expect(writes).toEqual([
+    ['transaction', { memo: '교정된 메모' }],
+    ['transaction', { resolution: 'DUP_SAME' }],
+    ['transaction', { resolution: 'DUP_OVERWRITE' }],
+    ['bulk', { ids: [example.id], excludeFromAnalysis: true }],
+    ['commit', {}],
+  ])
+})

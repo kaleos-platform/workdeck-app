@@ -51,6 +51,8 @@ import {
   type RuleNoticeParams,
 } from '@/components/finance/use-rule-notice'
 import { CategoryCombobox } from '@/components/finance/category-combobox'
+import { MobileTransactionCard } from '@/components/finance/mobile-transaction-card'
+import { useBelowSm } from '@/hooks/use-below-sm'
 import { useShiftSelect } from '@/components/finance/use-shift-select'
 import { ImportDeleteDialog } from '@/components/finance/import-delete-dialog'
 import { CategoryMultiCombobox } from '@/components/finance/category-multi-combobox'
@@ -81,6 +83,7 @@ type CategoryNode = {
 }
 
 type StagedRow = {
+  memoSaving?: boolean
   id: string
   importId: string
   accountId: string
@@ -123,6 +126,7 @@ type StagedCounts = {
 }
 
 type Transaction = {
+  memoSaving?: boolean
   id: string
   accountId: string
   txnDate: string
@@ -166,6 +170,43 @@ type TxnSortField =
   | 'category'
   | 'classStatus'
 
+// 표와 카드가 교체되어도 행별 저장 순서와 입력 잠금을 유지한다.
+async function saveRowMemo(
+  scope: 'staging' | 'transactions',
+  writes: Map<string, Promise<string | null>>,
+  rowId: string,
+  memo: string | null,
+  update: (patch: { memo?: string | null; memoSaving?: boolean }) => void
+) {
+  const previous = writes.get(rowId)
+  update({ memoSaving: true })
+  const write = async () => {
+    // 앞선 저장의 실패는 그 호출자에게 전달하고 다음 편집은 재시도할 수 있게 한다.
+    if (previous) await previous.catch(() => undefined)
+    const res = await fetch(`/api/finance/${scope}/${rowId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ memo }),
+    })
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      throw new Error(data?.message ?? '메모 저장 실패')
+    }
+    update({ memo })
+    return memo
+  }
+  const pending = write()
+  writes.set(rowId, pending)
+  try {
+    await pending
+  } finally {
+    if (writes.get(rowId) === pending) {
+      writes.delete(rowId)
+      update({ memoSaving: false })
+    }
+  }
+}
+
 export function TransactionsView() {
   // 카테고리 트리 + 잎 목록
   const [categoryTree, setCategoryTree] = useState<CategoryNode[]>([])
@@ -186,6 +227,10 @@ export function TransactionsView() {
 
   // 스테이징 상태
   const [stagingRows, setStagingRows] = useState<StagedRow[]>([])
+  // 같은 행에서 blur 저장과 분류가 겹쳐도 마지막으로 저장된 메모를 사용한다.
+  const memoWrites = useRef(new Map<string, Promise<string | null>>())
+  const txnMemoWrites = useRef(new Map<string, Promise<string | null>>())
+  const classifyRequest = useRef(0)
   const [stagingCounts, setStagingCounts] = useState<StagedCounts>({
     total: 0,
     unclassified: 0,
@@ -286,7 +331,7 @@ export function TransactionsView() {
     memo: string | null
   } | null>(null)
 
-  // 분류 확인 팝업(스테이징 전용) — 규칙 저장 여부(기본 on) + 메모 입력 후 적용
+  // 분류 확인 팝업(스테이징 전용) — 규칙 저장 여부(기본 해제) + 메모 입력 후 적용
   const [classifyConfirm, setClassifyConfirm] = useState<{
     rowId: string
     categoryId: string
@@ -342,8 +387,10 @@ export function TransactionsView() {
 
   // 스테이징 조회
   const loadStaging = useCallback(async (tab: string = 'all', q: string = '') => {
+    classifyRequest.current++
     setStagingLoading(true)
     try {
+      if (memoWrites.current.size) await Promise.allSettled(memoWrites.current.values())
       const params = new URLSearchParams({ tab })
       if (q.trim()) params.set('q', q.trim())
       const res = await fetch(`/api/finance/staging?${params}`)
@@ -370,6 +417,7 @@ export function TransactionsView() {
       }
       try {
         const params = new URLSearchParams()
+        if (txnMemoWrites.current.size) await Promise.allSettled(txnMemoWrites.current.values())
         if (filterQ) params.set('q', filterQ)
         if (filterAccountId) params.set('accountId', filterAccountId)
         // 계정과목(다중): 미분류 sentinel → uncategorized, 그 외 id들 → categoryIds(+대분류 자손 확장).
@@ -486,21 +534,33 @@ export function TransactionsView() {
 
   // 스테이징 categoryId 선택 — 즉시 저장 대신 확인 팝업(규칙 저장 여부 + 메모)을 연다.
   // CategorySelect·추천(SuggestCell) 적용 모두 이 경로를 탄다.
-  const handleStagingClassify = (rowId: string, categoryId: string) => {
+  const handleStagingClassify = async (rowId: string, categoryId: string) => {
+    const request = ++classifyRequest.current
     const row = stagingRows.find((r) => r.id === rowId)
+    if (!row) return
+    let memo = row.memo
+    try {
+      let pending = memoWrites.current.get(rowId)
+      while (pending) {
+        memo = await pending
+        pending = memoWrites.current.get(rowId)
+      }
+    } catch {
+      // MemoCell에서 오류를 알리고 원래 값으로 복원한다.
+      return
+    }
+    if (request !== classifyRequest.current) return
     setClassifyConfirm({
       rowId,
       categoryId,
       categoryLabel: comboOptionLabel(leafTargets, categoryId) || '선택한 계정과목',
-      memo: row?.memo ?? null,
-      noticeParams: row
-        ? {
-            accountId: row.accountId,
-            direction: row.direction,
-            description: row.description,
-            counterparty: row.counterparty,
-          }
-        : null,
+      memo,
+      noticeParams: {
+        accountId: row.accountId,
+        direction: row.direction,
+        description: row.description,
+        counterparty: row.counterparty,
+      },
     })
   }
 
@@ -629,19 +689,10 @@ export function TransactionsView() {
     }
   }
 
-  // 스테이징 메모 저장/삭제(null) → PATCH. 성공 시 로컬 상태만 갱신(재조회 불필요).
-  const handleStagingMemo = async (rowId: string, memo: string | null) => {
-    const res = await fetch(`/api/finance/staging/${rowId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ memo }),
-    })
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}))
-      throw new Error(data?.message ?? '메모 저장 실패')
-    }
-    setStagingRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, memo } : r)))
-  }
+  const handleStagingMemo = (rowId: string, memo: string | null) =>
+    saveRowMemo('staging', memoWrites.current, rowId, memo, (patch) =>
+      setStagingRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, ...patch } : r)))
+    )
 
   // 스테이징 분석 제외 지정/해제(행 체크·일괄) — 저장 처리 시 확정 거래로 이관된다.
   const handleStagingExclude = async (ids: string[], excludeFromAnalysis: boolean) => {
@@ -668,27 +719,20 @@ export function TransactionsView() {
     }
   }
 
-  // 확정 거래 메모 저장/삭제(null) → PATCH
-  const handleTxnMemo = async (txnId: string, memo: string | null) => {
-    const res = await fetch(`/api/finance/transactions/${txnId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ memo }),
-    })
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}))
-      throw new Error(data?.message ?? '메모 저장 실패')
-    }
-    setTxnRows((prev) => prev.map((r) => (r.id === txnId ? { ...r, memo } : r)))
-  }
+  const handleTxnMemo = (txnId: string, memo: string | null) =>
+    saveRowMemo('transactions', txnMemoWrites.current, txnId, memo, (patch) =>
+      setTxnRows((prev) => prev.map((r) => (r.id === txnId ? { ...r, ...patch } : r)))
+    )
 
   // 저장 처리 — 분류완료(CLASSIFIED) 행만 확정 저장(임포트 무관). 미분류·검토는 보류.
   const classifiedCount = stagingCounts.classified
   const heldBack = stagingCounts.unclassified + stagingCounts.review
 
   const handleCommit = async () => {
+    classifyRequest.current++
     setCommitting(true)
     try {
+      await Promise.all(memoWrites.current.values())
       const res = await fetch('/api/finance/staging/commit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -867,7 +911,10 @@ export function TransactionsView() {
   return (
     <Tabs
       value={mainTab}
-      onValueChange={(v) => setMainTab(v as 'staging' | 'transactions')}
+      onValueChange={(v) => {
+        classifyRequest.current++
+        setMainTab(v as 'staging' | 'transactions')
+      }}
       className="space-y-4"
     >
       {/* 긴 목록 스크롤 중에도 탭 전환이 가능하도록 상단 고정 */}
@@ -1105,6 +1152,7 @@ function StagingPanel({
   const onlyDupSame = counts.total === 0 && (counts.dupTotal ?? 0) > 0
 
   // 다중 선택 상태(shift 연속 선택). selectedInView가 현재 탭의 행으로 스코프하므로 탭 전환 시 자연히 정리된다.
+  const mobile = useBelowSm()
   const rowIds = rows.map((r) => r.id)
   const {
     selectedIds,
@@ -1148,6 +1196,25 @@ function StagingPanel({
   const [importDialogOpen, setImportDialogOpen] = useState(false)
 
   const dupDecided = counts.dupTotal != null ? counts.dupTotal - counts.dup : null
+
+  const renderedRows = rows.map((row, index) => (
+    <StagingRow
+      key={row.id}
+      mobile={mobile}
+      row={row}
+      selected={selectedIds.has(row.id)}
+      onToggleSelect={(checked) => toggleAt(index, checked)}
+      checkboxShiftProps={checkboxShiftProps}
+      leafTargets={leafTargets}
+      categoryTree={categoryTree}
+      reloadCategories={reloadCategories}
+      onClassify={onClassify}
+      onDupResolution={onDupResolution}
+      onMemoSave={onMemoSave}
+      onExclude={(v) => void onExclude([row.id], v)}
+      onDeleteRequest={() => setDeleteTarget([row.id])}
+    />
+  ))
 
   return (
     <div className="space-y-3">
@@ -1234,6 +1301,22 @@ function StagingPanel({
             </button>
           )}
         </div>
+      ) : mobile ? (
+        <div
+          className={
+            selectedInView.length > 0 ? 'space-y-3 pb-[calc(40vh+7rem)]' : 'space-y-3 pb-24'
+          }
+        >
+          <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-xs">
+            <Checkbox
+              checked={selectedInView.length > 0 && !allSelected ? 'indeterminate' : allSelected}
+              onCheckedChange={toggleAll}
+              aria-label="전체 선택"
+            />
+            전체 선택
+          </label>
+          {renderedRows}
+        </div>
       ) : (
         <div className="rounded-lg border">
           <Table>
@@ -1259,31 +1342,15 @@ function StagingPanel({
                 <TableHead className="w-9" />
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {rows.map((row, index) => (
-                <StagingRow
-                  key={row.id}
-                  row={row}
-                  selected={selectedIds.has(row.id)}
-                  onToggleSelect={(checked) => toggleAt(index, checked)}
-                  checkboxShiftProps={checkboxShiftProps}
-                  leafTargets={leafTargets}
-                  categoryTree={categoryTree}
-                  reloadCategories={reloadCategories}
-                  onClassify={onClassify}
-                  onDupResolution={onDupResolution}
-                  onMemoSave={onMemoSave}
-                  onExclude={(v) => void onExclude([row.id], v)}
-                  onDeleteRequest={() => setDeleteTarget([row.id])}
-                />
-              ))}
-            </TableBody>
+            <TableBody>{renderedRows}</TableBody>
           </Table>
         </div>
       )}
 
       {/* 하단 저장 처리 버튼 — 스크롤 위치와 무관하게 접근 가능하도록 하단 고정 */}
-      <div className="sticky bottom-0 z-20 -mx-1 flex items-center justify-between border-t bg-background px-1 py-2">
+      <div
+        className={`sticky bottom-0 z-20 -mx-1 flex items-center justify-between border-t bg-background px-1 py-2 max-sm:gap-2 ${selectedInView.length > 0 ? 'max-sm:bottom-[calc(40vh+2rem)]' : ''}`}
+      >
         <p className="text-xs text-muted-foreground">
           {onlyDupSame ? (
             <>
@@ -1304,7 +1371,7 @@ function StagingPanel({
           )}
         </p>
         <Button
-          className="max-sm:min-h-11"
+          className="max-sm:min-h-11 max-sm:shrink-0"
           onClick={onCommitRequest}
           disabled={classifiedCount === 0 && !onlyDupSame}
           size="sm"
@@ -1315,6 +1382,7 @@ function StagingPanel({
 
       {/* 다중 선택 일괄 처리 바 */}
       <StagingBulkBar
+        mobile={mobile}
         selectedCount={selectedInView.length}
         leafTargets={leafTargets}
         refundType={uniformRefundType(rows, selectedIds)}
@@ -1378,6 +1446,7 @@ function uniformRefundType(
 
 function StagingBulkBar({
   selectedCount,
+  mobile,
   leafTargets,
   refundType,
   onClassify,
@@ -1387,6 +1456,7 @@ function StagingBulkBar({
   onClear,
 }: {
   selectedCount: number
+  mobile: boolean
   leafTargets: ComboOption[]
   refundType: FinCategoryType | null
   onClassify: (categoryId: string) => Promise<void>
@@ -1406,6 +1476,7 @@ function StagingBulkBar({
   }
   return (
     <FloatingActionBar
+      className="max-sm:max-h-[40vh] max-sm:max-w-full max-sm:overflow-y-auto max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11"
       open={selectedCount > 0}
       onClear={onClear}
       clearDisabled={busy}
@@ -1414,6 +1485,7 @@ function StagingBulkBar({
           <div className="flex items-center gap-1.5">
             <span className="text-xs text-background/70">계정과목</span>
             <CategoryCombobox
+              touchFriendly={mobile}
               options={leafTargets}
               value={null}
               onChange={(id) => void run(() => onClassify(id))}
@@ -1488,6 +1560,7 @@ function StagingBulkBar({
 
 function StagingRow({
   row,
+  mobile,
   selected,
   onToggleSelect,
   checkboxShiftProps,
@@ -1500,6 +1573,7 @@ function StagingRow({
   onExclude,
   onDeleteRequest,
 }: {
+  mobile: boolean
   row: StagedRow
   selected: boolean
   onToggleSelect: (checked: boolean) => void
@@ -1518,6 +1592,155 @@ function StagingRow({
     row.resolution === 'DUP_CHANGED' ||
     row.resolution === 'DUP_OVERWRITE'
   const statusBadge = classStatusBadge(row.classStatus)
+
+  const classification = (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-1.5">
+        <CategorySelect
+          value={row.categoryId}
+          options={leafTargets}
+          categoryTree={categoryTree}
+          reloadCategories={reloadCategories}
+          onSelect={(categoryId) => onClassify(row.id, categoryId)}
+          direction={row.direction}
+          mobile={mobile}
+        />
+        {/* 규칙 힌트 */}
+        {row.matchedRuleId && row.category && (
+          <span className="text-[10px] text-muted-foreground">규칙</span>
+        )}
+      </div>
+      {row.classStatus !== 'CLASSIFIED' && (
+        <SuggestCell
+          rowId={row.id}
+          mobile={mobile}
+          ruleSuggestion={row.ruleSuggestion}
+          onApply={(categoryId) => onClassify(row.id, categoryId)}
+        />
+      )}
+      {/* 중복 행의 기존 분류 — 적요와 달리 저장 시 자동으로 덮이지 않는다.
+              기존 분류가 있으면 유지되고, 「유지」(DUP_OVERWRITE)를 누른 행만 교체된다. */}
+      {row.prev?.categoryName && row.prev.categoryName !== row.category?.name && (
+        <span className="block text-[10px] text-amber-600 dark:text-amber-400">
+          기존:{' '}
+          {row.prev.categoryParentName
+            ? `${row.prev.categoryParentName} › ${row.prev.categoryName}`
+            : row.prev.categoryName}
+          {row.resolution === 'DUP_OVERWRITE' ? ' (교체됨)' : ' (유지됨)'}
+        </span>
+      )}
+    </div>
+  )
+  const memoField = (
+    <MemoCell
+      key={row.memo ?? ''}
+      saving={row.memoSaving}
+      memo={row.memo}
+      onSave={(m) => onMemoSave(row.id, m)}
+      mobile={mobile}
+    />
+  )
+
+  if (mobile) {
+    return (
+      <MobileTransactionCard
+        label={finTxnLabel(row)}
+        selected={selected}
+        muted={isDup && row.resolution === 'DUP_SAME'}
+        selection={
+          <label
+            className="flex size-11 shrink-0 cursor-pointer items-center justify-center"
+            aria-label="행 선택"
+          >
+            <Checkbox
+              checked={selected}
+              onCheckedChange={(v) => onToggleSelect(v === true)}
+              {...checkboxShiftProps}
+              aria-label="행 선택"
+            />
+          </label>
+        }
+        amount={
+          <span
+            className={
+              row.direction === 'OUT'
+                ? 'text-red-600 dark:text-red-400'
+                : 'text-emerald-700 dark:text-emerald-400'
+            }
+          >
+            {row.direction === 'OUT' ? '-' : '+'}
+            {formatWon(row.amount)}
+          </span>
+        }
+        details={
+          <>
+            <span className="font-mono">{ymdOf(row.txnDate)}</span>
+            <span>
+              {accountKindLabel(row.account.kind)} · {row.account.name}
+            </span>
+            <span className="w-full">
+              거래후잔액{' '}
+              <span className="font-mono tabular-nums">
+                {row.balanceAfter != null ? formatWon(row.balanceAfter) : '—'}
+              </span>
+            </span>
+            {row.prev && finTxnLabel(row.prev) !== finTxnLabel(row) && (
+              <span className="w-full text-amber-700 dark:text-amber-400">
+                변경 전: {finTxnLabel(row.prev)}
+              </span>
+            )}
+          </>
+        }
+        status={
+          <Badge variant="outline" className={`text-xs ${statusBadge.className}`}>
+            {statusBadge.label}
+          </Badge>
+        }
+        classification={classification}
+        memo={memoField}
+        extra={
+          <div className="flex flex-wrap items-center gap-2">
+            {isDup && (
+              <>
+                <Badge
+                  variant="outline"
+                  className="border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400"
+                >
+                  중복
+                </Badge>
+                <Button
+                  variant="outline"
+                  className="min-h-11 min-w-11 text-xs"
+                  onClick={() => onDupResolution(row.id, 'DUP_OVERWRITE')}
+                >
+                  유지
+                </Button>
+                {row.resolution !== 'DUP_SAME' && (
+                  <Button
+                    variant="ghost"
+                    className="min-h-11 min-w-11 text-xs"
+                    onClick={() => onDupResolution(row.id, 'DUP_SAME')}
+                  >
+                    제외
+                  </Button>
+                )}
+              </>
+            )}
+            <label className="flex min-h-11 cursor-pointer items-center gap-2">
+              <Checkbox
+                checked={row.excludeFromAnalysis}
+                onCheckedChange={(v) => onExclude(v === true)}
+                aria-label="분석 제외"
+              />
+              분석 제외
+            </label>
+          </div>
+        }
+        onDelete={onDeleteRequest}
+        deleteLabel="행 삭제"
+      />
+    )
+  }
 
   return (
     <TableRow
@@ -1584,42 +1807,7 @@ function StagingRow({
       </TableCell>
 
       {/* 계정과목 inline Select (+ 계정과목 추가 팝업) + 미분류 시 AI 추천 */}
-      <TableCell>
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-1.5">
-            <CategorySelect
-              value={row.categoryId}
-              options={leafTargets}
-              categoryTree={categoryTree}
-              reloadCategories={reloadCategories}
-              onSelect={(categoryId) => onClassify(row.id, categoryId)}
-              direction={row.direction}
-            />
-            {/* 규칙 힌트 */}
-            {row.matchedRuleId && row.category && (
-              <span className="text-[10px] text-muted-foreground">규칙</span>
-            )}
-          </div>
-          {row.classStatus !== 'CLASSIFIED' && (
-            <SuggestCell
-              rowId={row.id}
-              ruleSuggestion={row.ruleSuggestion}
-              onApply={(categoryId) => onClassify(row.id, categoryId)}
-            />
-          )}
-          {/* 중복 행의 기존 분류 — 적요와 달리 저장 시 자동으로 덮이지 않는다.
-              기존 분류가 있으면 유지되고, 「유지」(DUP_OVERWRITE)를 누른 행만 교체된다. */}
-          {row.prev?.categoryName && row.prev.categoryName !== row.category?.name && (
-            <span className="block text-[10px] text-amber-600 dark:text-amber-400">
-              기존:{' '}
-              {row.prev.categoryParentName
-                ? `${row.prev.categoryParentName} › ${row.prev.categoryName}`
-                : row.prev.categoryName}
-              {row.resolution === 'DUP_OVERWRITE' ? ' (교체됨)' : ' (유지됨)'}
-            </span>
-          )}
-        </div>
-      </TableCell>
+      <TableCell>{classification}</TableCell>
 
       {/* 상태 배지 */}
       <TableCell>
@@ -1681,9 +1869,7 @@ function StagingRow({
       </TableCell>
 
       {/* 메모 */}
-      <TableCell>
-        <MemoCell memo={row.memo} onSave={(m) => onMemoSave(row.id, m)} />
-      </TableCell>
+      <TableCell>{memoField}</TableCell>
 
       {/* 삭제 */}
       <TableCell>
@@ -1743,6 +1929,45 @@ function SortHeader({
         )}
       </button>
     </TableHead>
+  )
+}
+
+function MobileTransactionSort({
+  sort,
+  onSort,
+}: {
+  sort: { field: TxnSortField; order: 'asc' | 'desc' }
+  onSort: (field: TxnSortField) => void
+}) {
+  return (
+    <div className="flex items-center gap-2 text-xs">
+      <label className="flex min-w-0 flex-1 items-center gap-2">
+        정렬
+        <select
+          aria-label="정렬 기준"
+          value={sort.field}
+          onChange={(event) => onSort(event.target.value as TxnSortField)}
+          className="h-11 min-w-0 flex-1 rounded-md border bg-background px-2"
+        >
+          <option value="txnDate">날짜</option>
+          <option value="account">출처</option>
+          <option value="description">적요</option>
+          <option value="amount">금액</option>
+          <option value="balanceAfter">거래후잔액</option>
+          <option value="category">계정과목</option>
+          <option value="classStatus">상태</option>
+        </select>
+      </label>
+      <Button
+        variant="outline"
+        className="min-h-11 min-w-11 text-xs"
+        onClick={() => onSort(sort.field)}
+        aria-label="정렬 방향 전환"
+      >
+        {sort.order === 'asc' ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />}
+        {sort.order === 'asc' ? '오름차순' : '내림차순'}
+      </Button>
+    </div>
   )
 }
 
@@ -1839,6 +2064,7 @@ function TransactionsPanel({
   onBulkExclude: (ids: string[], excludeFromAnalysis: boolean) => Promise<void>
 }) {
   // 다중 선택(shift 연속 선택) — selectedInView가 현재 행으로 스코프하므로 필터/조회 후 자연히 정리된다.
+  const mobile = useBelowSm()
   const rowIds = rows.map((r) => r.id)
   const {
     selectedIds,
@@ -1898,6 +2124,25 @@ function TransactionsPanel({
     }
   }
 
+  const renderedRows = rows.map((txn, index) => (
+    <TransactionRow
+      key={txn.id}
+      mobile={mobile}
+      txn={txn}
+      selected={selectedIds.has(txn.id)}
+      onToggleSelect={(checked) => toggleAt(index, checked)}
+      checkboxShiftProps={checkboxShiftProps}
+      leafTargets={leafTargets}
+      categoryTree={categoryTree}
+      reloadCategories={reloadCategories}
+      onClassify={onClassify}
+      onMemoSave={onMemoSave}
+      onUnlinkLiability={handleUnlinkLiability}
+      onToggleExclude={(v) => void onBulkExclude([txn.id], v)}
+      onDeleteRequest={() => setDeleteTarget([txn.id])}
+    />
+  ))
+
   return (
     <div className="space-y-3">
       {/* 필터 바 — 각 컨트롤 앞에 필드 라벨을 붙여 무엇을 거르는지 명시 */}
@@ -1909,10 +2154,10 @@ function TransactionsPanel({
             if (e.key === 'Enter') onSearch()
           }}
           placeholder="적요 · 가맹점 · 메모 검색"
-          className="h-8 max-w-52 text-xs"
+          className="h-8 max-w-52 text-xs max-sm:min-h-11 max-sm:w-full max-sm:max-w-none"
         />
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs text-muted-foreground">기간</span>
+        <div className="flex items-center gap-1.5 max-sm:w-full max-sm:flex-wrap">
+          <span className="text-xs text-muted-foreground max-sm:shrink-0">기간</span>
           <Input
             type="date"
             value={dateFrom}
@@ -1920,7 +2165,7 @@ function TransactionsPanel({
             onKeyDown={(e) => {
               if (e.key === 'Enter') onSearch()
             }}
-            className="h-8 w-36 text-xs"
+            className="h-8 w-36 text-xs max-sm:min-h-11 max-sm:min-w-0 max-sm:flex-1"
             aria-label="시작일"
           />
           <span className="text-xs text-muted-foreground">~</span>
@@ -1931,7 +2176,7 @@ function TransactionsPanel({
             onKeyDown={(e) => {
               if (e.key === 'Enter') onSearch()
             }}
-            className="h-8 w-36 text-xs"
+            className="h-8 w-36 text-xs max-sm:min-h-11 max-sm:min-w-0 max-sm:flex-1"
             aria-label="종료일"
           />
           {(dateFrom || dateTo) && (
@@ -2044,7 +2289,7 @@ function TransactionsPanel({
         </Button>
 
         {/* 합계 요약 */}
-        <div className="ml-auto flex items-center gap-3 text-xs">
+        <div className="ml-auto flex items-center gap-3 text-xs max-sm:w-full max-sm:flex-wrap">
           <span className="flex items-center gap-1 text-muted-foreground">
             총 {total.toLocaleString('ko-KR')}건
             <InfoHint content="분석 제외로 지정한 거래와 이체는 합계에서 빠집니다. 「분석: 분석 제외」를 고르면 분석 제외 거래 합계를 봅니다." />
@@ -2085,6 +2330,23 @@ function TransactionsPanel({
         <p className="py-8 text-center text-sm text-muted-foreground">불러오는 중...</p>
       ) : rows.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">거래 내역이 없습니다</p>
+      ) : mobile ? (
+        <div
+          className={
+            selectedInView.length > 0 ? 'space-y-3 pb-[calc(40vh+7rem)]' : 'space-y-3 pb-24'
+          }
+        >
+          <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-xs">
+            <Checkbox
+              checked={selectedInView.length > 0 && !allSelected ? 'indeterminate' : allSelected}
+              onCheckedChange={toggleAll}
+              aria-label="전체 선택"
+            />
+            전체 선택
+          </label>
+          <MobileTransactionSort sort={sort} onSort={onSort} />
+          {renderedRows}
+        </div>
       ) : (
         <div className="rounded-lg border">
           <Table>
@@ -2147,25 +2409,7 @@ function TransactionsPanel({
                 <TableHead className="w-9" />
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {rows.map((txn, index) => (
-                <TransactionRow
-                  key={txn.id}
-                  txn={txn}
-                  selected={selectedIds.has(txn.id)}
-                  onToggleSelect={(checked) => toggleAt(index, checked)}
-                  checkboxShiftProps={checkboxShiftProps}
-                  leafTargets={leafTargets}
-                  categoryTree={categoryTree}
-                  reloadCategories={reloadCategories}
-                  onClassify={onClassify}
-                  onMemoSave={onMemoSave}
-                  onUnlinkLiability={handleUnlinkLiability}
-                  onToggleExclude={(v) => void onBulkExclude([txn.id], v)}
-                  onDeleteRequest={() => setDeleteTarget([txn.id])}
-                />
-              ))}
-            </TableBody>
+            <TableBody>{renderedRows}</TableBody>
           </Table>
         </div>
       )}
@@ -2191,6 +2435,7 @@ function TransactionsPanel({
 
       {/* 다중 선택 일괄 처리 바 — 계정과목 분류 / 부채 연결 / 삭제 */}
       <TransactionsBulkBar
+        mobile={mobile}
         selectedCount={selectedInView.length}
         leafTargets={leafTargets}
         refundType={uniformRefundType(rows, selectedIds)}
@@ -2231,6 +2476,7 @@ function TransactionsPanel({
 
 function TransactionsBulkBar({
   selectedCount,
+  mobile,
   leafTargets,
   refundType,
   liabilities,
@@ -2242,6 +2488,7 @@ function TransactionsBulkBar({
   onClear,
 }: {
   selectedCount: number
+  mobile: boolean
   leafTargets: ComboOption[]
   refundType: FinCategoryType | null
   liabilities: { id: string; name: string }[]
@@ -2267,6 +2514,7 @@ function TransactionsBulkBar({
   }
   return (
     <FloatingActionBar
+      className="max-sm:max-h-[40vh] max-sm:max-w-full max-sm:overflow-y-auto max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11"
       open={selectedCount > 0}
       onClear={onClear}
       clearDisabled={busy}
@@ -2275,6 +2523,7 @@ function TransactionsBulkBar({
           <div className="flex items-center gap-1.5">
             <span className="text-xs text-background/70">계정과목</span>
             <CategoryCombobox
+              touchFriendly={mobile}
               options={leafTargets}
               value={null}
               onChange={(id) => void run(() => onClassify(id))}
@@ -2313,12 +2562,15 @@ function TransactionsBulkBar({
                   </SelectItem>
                 ) : (
                   liabilities.map((lb) => (
-                    <SelectItem key={lb.id} value={lb.id} className="text-xs">
+                    <SelectItem key={lb.id} value={lb.id} className="text-xs max-sm:min-h-11">
                       {lb.name}
                     </SelectItem>
                   ))
                 )}
-                <SelectItem value="__unlink__" className="text-xs text-muted-foreground">
+                <SelectItem
+                  value="__unlink__"
+                  className="text-xs text-muted-foreground max-sm:min-h-11"
+                >
                   연결 해제
                 </SelectItem>
               </SelectContent>
@@ -2367,6 +2619,7 @@ function TransactionsBulkBar({
 
 function TransactionRow({
   txn,
+  mobile,
   selected,
   onToggleSelect,
   checkboxShiftProps,
@@ -2379,6 +2632,7 @@ function TransactionRow({
   onToggleExclude,
   onDeleteRequest,
 }: {
+  mobile: boolean
   txn: Transaction
   selected: boolean
   onToggleSelect: (checked: boolean) => void
@@ -2393,6 +2647,107 @@ function TransactionRow({
   onDeleteRequest: () => void
 }) {
   const statusBadge = classStatusBadge(txn.classStatus)
+
+  const classification = (
+    <div className="flex items-center gap-1.5">
+      <CategorySelect
+        value={txn.categoryId}
+        options={leafTargets}
+        categoryTree={categoryTree}
+        reloadCategories={reloadCategories}
+        onSelect={(categoryId) => onClassify(txn.id, categoryId)}
+        direction={txn.direction}
+        mobile={mobile}
+      />
+      {txn.matchedRuleId && txn.category && (
+        <span className="text-[10px] text-muted-foreground">규칙</span>
+      )}
+    </div>
+  )
+  const memoField = (
+    <MemoCell
+      key={txn.memo ?? ''}
+      saving={txn.memoSaving}
+      memo={txn.memo}
+      onSave={(m) => onMemoSave(txn.id, m)}
+      mobile={mobile}
+    />
+  )
+
+  if (mobile) {
+    return (
+      <MobileTransactionCard
+        label={finTxnLabel(txn)}
+        selected={selected}
+        selection={
+          <label
+            className="flex size-11 shrink-0 cursor-pointer items-center justify-center"
+            aria-label="행 선택"
+          >
+            <Checkbox
+              checked={selected}
+              onCheckedChange={(v) => onToggleSelect(v === true)}
+              {...checkboxShiftProps}
+              aria-label="행 선택"
+            />
+          </label>
+        }
+        amount={
+          <span
+            className={
+              txn.direction === 'OUT'
+                ? 'text-red-600 dark:text-red-400'
+                : 'text-emerald-700 dark:text-emerald-400'
+            }
+          >
+            {txn.direction === 'OUT' ? '-' : '+'}
+            {formatWon(txn.amount)}
+          </span>
+        }
+        details={
+          <>
+            <span className="font-mono">{ymdOf(txn.txnDate)}</span>
+            <span>
+              {accountKindLabel(txn.account.kind)} · {txn.account.name}
+            </span>
+            <span className="w-full">
+              거래후잔액{' '}
+              <span className="font-mono tabular-nums">
+                {txn.balanceAfter != null ? formatWon(txn.balanceAfter) : '—'}
+              </span>
+            </span>
+            {txn.liability && (
+              <span className="w-full text-red-700 dark:text-red-400">
+                상환→{txn.liability.name}
+              </span>
+            )}
+          </>
+        }
+        status={
+          <Badge variant="outline" className={`text-xs ${statusBadge.className}`}>
+            {statusBadge.label}
+          </Badge>
+        }
+        classification={classification}
+        memo={memoField}
+        extra={
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex min-h-11 cursor-pointer items-center gap-2">
+              <Checkbox
+                checked={txn.excludeFromAnalysis}
+                onCheckedChange={(v) => onToggleExclude(v === true)}
+                aria-label="분석 제외"
+              />
+              분석 제외
+            </label>
+          </div>
+        }
+        onDelete={onDeleteRequest}
+        deleteLabel="거래 삭제"
+        onUnlinkLiability={txn.liability ? () => void onUnlinkLiability(txn.id) : undefined}
+      />
+    )
+  }
 
   return (
     <TableRow data-state={selected ? 'selected' : undefined}>
@@ -2457,21 +2812,7 @@ function TransactionRow({
       </TableCell>
 
       {/* 계정과목 inline Select (+ 계정과목 추가 팝업) */}
-      <TableCell>
-        <div className="flex items-center gap-1.5">
-          <CategorySelect
-            value={txn.categoryId}
-            options={leafTargets}
-            categoryTree={categoryTree}
-            reloadCategories={reloadCategories}
-            onSelect={(categoryId) => onClassify(txn.id, categoryId)}
-            direction={txn.direction}
-          />
-          {txn.matchedRuleId && txn.category && (
-            <span className="text-[10px] text-muted-foreground">규칙</span>
-          )}
-        </div>
-      </TableCell>
+      <TableCell>{classification}</TableCell>
 
       {/* 상태 배지 */}
       <TableCell>
@@ -2490,9 +2831,7 @@ function TransactionRow({
       </TableCell>
 
       {/* 메모 */}
-      <TableCell>
-        <MemoCell memo={txn.memo} onSave={(m) => onMemoSave(txn.id, m)} />
-      </TableCell>
+      <TableCell>{memoField}</TableCell>
 
       {/* 삭제 */}
       <TableCell>
@@ -2604,28 +2943,26 @@ function ClassifyConfirmDialog({
  */
 function MemoCell({
   memo,
+  saving,
   onSave,
+  mobile = false,
 }: {
+  saving?: boolean
+  mobile?: boolean
   memo: string | null
   onSave: (memo: string | null) => Promise<void>
 }) {
   const [draft, setDraft] = useState(memo ?? '')
-  const [saving, setSaving] = useState(false)
-
-  // 외부 갱신(분류 팝업·자동 적용 후 재조회 등) 동기화
-  useEffect(() => setDraft(memo ?? ''), [memo])
 
   const commit = async () => {
     const value = draft.trim() === '' ? null : draft.trim()
     if (value === memo) return // 변경분만 저장
-    setSaving(true)
+
     try {
       await onSave(value)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '메모 저장 실패')
       setDraft(memo ?? '')
-    } finally {
-      setSaving(false)
     }
   }
 
@@ -2642,7 +2979,7 @@ function MemoCell({
       placeholder="메모"
       aria-label="메모"
       title={memo ?? undefined}
-      className="h-7 w-[150px] text-xs"
+      className={mobile ? 'h-11 w-full min-w-0 text-sm' : 'h-7 w-[150px] text-xs'}
     />
   )
 }
@@ -2660,7 +2997,9 @@ function CategorySelect({
   reloadCategories,
   onSelect,
   direction,
+  mobile = false,
 }: {
+  mobile?: boolean
   value: string | null
   options: ComboOption[]
   categoryTree: CategoryNode[]
@@ -2685,7 +3024,7 @@ function CategorySelect({
       <Button
         variant="outline"
         size="sm"
-        className="h-7 gap-1 text-xs"
+        className={mobile ? 'min-h-11 w-full gap-1 text-xs' : 'h-7 gap-1 text-xs'}
         onClick={() => void reloadCategories()}
       >
         <Plus className="size-3.5" />
@@ -2700,7 +3039,8 @@ function CategorySelect({
         options={options}
         value={value}
         onChange={onSelect}
-        triggerClassName="h-7 w-44 text-xs"
+        triggerClassName={mobile ? 'min-h-11 w-full min-w-0 text-xs' : 'h-7 w-44 text-xs'}
+        touchFriendly={mobile}
         onAddNew={() => setDialogOpen(true)}
         groupByType
         defaultType={direction === 'IN' ? 'INCOME' : 'EXPENSE'}
@@ -2729,9 +3069,11 @@ type SuggestionData = { categoryId: string; categoryName: string; reason: string
  */
 function SuggestCell({
   rowId,
+  mobile = false,
   ruleSuggestion,
   onApply,
 }: {
+  mobile?: boolean
   rowId: string
   ruleSuggestion: SuggestionData | null
   onApply: (categoryId: string) => void
@@ -2764,19 +3106,25 @@ function SuggestCell({
   if (active) {
     const isAi = active.source === 'ai'
     return (
-      <div className="flex items-center gap-1" title={active.reason}>
+      <div className="flex min-w-0 flex-wrap items-center gap-1" title={active.reason}>
         {isAi ? (
           <Sparkles className="size-3 shrink-0 text-violet-500" />
         ) : (
           <Tag className="size-3 shrink-0 text-sky-500" />
         )}
-        <span className="max-w-[88px] truncate text-[11px] text-muted-foreground">
+        <span
+          className={
+            mobile
+              ? 'min-w-0 flex-1 text-xs break-words text-muted-foreground'
+              : 'max-w-[88px] truncate text-[11px] text-muted-foreground'
+          }
+        >
           {active.categoryName}
         </span>
         <Button
           size="xs"
           variant="outline"
-          className="h-5 px-1.5 text-[10px]"
+          className={mobile ? 'min-h-11 min-w-11 px-3 text-xs' : 'h-5 px-1.5 text-[10px]'}
           onClick={() => onApply(active.categoryId)}
         >
           적용
@@ -2787,7 +3135,7 @@ function SuggestCell({
             onClick={() => void fetchAi()}
             disabled={aiLoading}
             title="AI로 다시 추천"
-            className="flex items-center gap-0.5 text-[10px] text-violet-600 hover:underline disabled:opacity-50 dark:text-violet-400"
+            className={`${mobile ? 'min-h-11 min-w-11 justify-center' : ''} flex items-center gap-0.5 text-[10px] text-violet-600 hover:underline disabled:opacity-50 dark:text-violet-400`}
           >
             <Sparkles className="size-3" />
             {aiLoading ? '…' : 'AI'}
@@ -2797,7 +3145,7 @@ function SuggestCell({
         {isAi && (
           <button
             type="button"
-            className="text-[10px] text-muted-foreground hover:text-foreground"
+            className={`${mobile ? 'min-h-11 min-w-11' : ''} text-[10px] text-muted-foreground hover:text-foreground`}
             onClick={() => setAiSuggestion(null)}
             aria-label="AI 추천 취소"
           >
@@ -2813,7 +3161,7 @@ function SuggestCell({
       type="button"
       onClick={() => void fetchAi()}
       disabled={aiLoading}
-      className="flex w-fit items-center gap-1 text-[11px] text-violet-600 hover:underline disabled:opacity-50 dark:text-violet-400"
+      className={`${mobile ? 'min-h-11 min-w-11' : ''} flex w-fit items-center gap-1 text-[11px] text-violet-600 hover:underline disabled:opacity-50 dark:text-violet-400`}
     >
       <Sparkles className="size-3" />
       {aiLoading ? 'AI 추천 중...' : 'AI 추천'}
