@@ -358,6 +358,7 @@ export async function approveAndExecute(
         workId: true,
         payload: true,
         baseVersion: true,
+        source: true,
       },
     })
     const def = getActionDefinition(row.actionType)
@@ -375,6 +376,7 @@ export async function approveAndExecute(
       deciderId,
       actionId,
       baseVersion: row.baseVersion,
+      source: row.source,
       decryptedCredentialIds: [],
       autoExecuted: true,
       actorName: agentRow?.name,
@@ -468,6 +470,7 @@ export async function approveAndExecute(
       workId: true,
       payload: true,
       baseVersion: true,
+      source: true,
     },
   })
   if (!action) {
@@ -510,6 +513,7 @@ export async function approveAndExecute(
     deciderId,
     actionId,
     baseVersion: action.baseVersion,
+    source: action.source,
     decryptedCredentialIds: [],
     ...(opts.autoGate ? { autoExecuted: true, actorName: autoAgent?.name } : {}),
   }

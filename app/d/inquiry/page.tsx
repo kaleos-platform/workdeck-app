@@ -1,18 +1,17 @@
-import { Suspense } from 'react'
-import { InquiryInbox } from '@/components/inquiry/inquiry-inbox'
+import { redirect } from 'next/navigation'
+import { INQUIRY_HOME_PATH, INQUIRY_INBOX_PATH } from '@/lib/deck-routes'
 
-export default function InquiryInboxPage() {
-  return (
-    <div className="space-y-4 p-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">문의함</h1>
-        <p className="text-sm text-muted-foreground">
-          웹 문의 폼으로 접수된 문의를 상태별로 확인합니다.
-        </p>
-      </div>
-      <Suspense>
-        <InquiryInbox />
-      </Suspense>
-    </div>
-  )
+// 예전 즐겨찾기·Slack 링크(/d/inquiry?status=…)는 문의함으로, 쿼리 없는 진입은 현황으로 보낸다.
+export default async function InquiryIndexPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const sp = await searchParams
+  const q = new URLSearchParams()
+  for (const [k, v] of Object.entries(sp)) {
+    for (const item of Array.isArray(v) ? v : v === undefined ? [] : [v]) q.append(k, item)
+  }
+  const qs = q.toString()
+  redirect(qs ? `${INQUIRY_INBOX_PATH}?${qs}` : INQUIRY_HOME_PATH)
 }

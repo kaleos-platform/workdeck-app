@@ -66,6 +66,7 @@ export const inquiryReplyParams = z
 export type InquiryReplyParams = z.infer<typeof inquiryReplyParams>
 
 const BLOCKED_STATUS = ['SPAM_SUSPECTED', 'REPLIED', 'RESOLVED_NO_REPLY']
+const HOLD_WEB_ONLY = '보류 중인 문의는 웹에서 직접 보낼 때만 답장할 수 있습니다'
 
 /**
  * 메시지·대화를 다시 읽어 params 와 대조한다. 어긋나면 throw(발송·생성 없음).
@@ -77,7 +78,7 @@ const BLOCKED_STATUS = ['SPAM_SUSPECTED', 'REPLIED', 'RESOLVED_NO_REPLY']
 async function assertDraftMatches(
   spaceId: string,
   params: InquiryReplyParams,
-  opts: { actionId?: string } = {}
+  opts: { actionId?: string; source?: ActionExecContext['source'] } = {}
 ): Promise<ReplyMailContext | undefined> {
   const msg = await prisma.inquiryMessage.findFirst({
     where: {
@@ -116,6 +117,9 @@ async function assertDraftMatches(
   if (BLOCKED_STATUS.includes(conv.status))
     throw new ToolUserError('답장할 수 없는 문의 상태입니다')
   if (conv.rawPurgedAt) throw new ToolUserError('원문이 파기된 문의입니다')
+  // 보류 중에는 웹에서 직접 보내는 요청만 실행한다(에이전트·시스템 제안은 막힌다)
+  if (opts.actionId && conv.status === 'ON_HOLD' && opts.source !== 'WEB')
+    throw new ToolUserError(HOLD_WEB_ONLY)
   if (conv.replyCycle !== params.replyCycle) throw new ToolUserError('응대 주기가 바뀌었습니다')
   if (sha256Hex(msg.bodyText) !== params.bodySha256)
     throw new ToolUserError('답장 본문이 승인 요청 이후 바뀌었습니다')
@@ -278,7 +282,7 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
   const actionId = ctx.actionId
   if (!actionId) throw new Error('actionId 없음')
   // ① 메시지 다시 읽어 해시·수신자·웹 확인 판정 대조 — 다르면 발송 없음
-  const mail = await assertDraftMatches(ctx.spaceId, params, { actionId })
+  const mail = await assertDraftMatches(ctx.spaceId, params, { actionId, source: ctx.source })
 
   // ② 대화 단위 발송 게이트 — 같은 응대 주기에 한 action 만 통과
   const now = new Date()
@@ -289,7 +293,13 @@ async function executeReply(ctx: ActionExecContext, params: InquiryReplyParams) 
       replyCycle: params.replyCycle,
       rawPurgedAt: null,
       // 완료 처리(resolve)와 상호 배제 — resolve 는 sendState IDLE 조건, 여기는 답장 가능 상태 조건
-      status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] },
+      // 보류(ON_HOLD)는 웹에서 직접 보낸 요청만 통과 — 에이전트·시스템 제안은 막는다
+      status: {
+        in:
+          ctx.source === 'WEB'
+            ? ['NEEDS_REPLY', 'DRAFT_READY', 'ON_HOLD']
+            : ['NEEDS_REPLY', 'DRAFT_READY'],
+      },
       sendState: 'IDLE',
       sendLockActionId: null,
     },
@@ -366,6 +376,20 @@ const inquiryReplySend: ActionDefinition<InquiryReplyParams> = {
   slackDetailBlocks: inquirySlackDetail,
   validateCreate: async (ctx, params) => {
     await assertDraftMatches(ctx.spaceId, params)
+  },
+  lockCreate: async (tx, ctx, params, meta) => {
+    // 대화 행을 잠가 validateCreate 이후의 보류·재오픈이 이 INSERT 와 엇갈리지 않게 한다
+    const rows = await tx.$queryRaw<{ status: string; replyCycle: number }[]>`
+      SELECT status, "replyCycle" FROM "InquiryConversation"
+      WHERE id = ${params.conversationId} AND "spaceId" = ${ctx.spaceId} FOR UPDATE`
+    const cur = rows[0]
+    if (!cur) throw new ToolUserError('문의를 찾을 수 없습니다')
+    if (cur.replyCycle !== params.replyCycle) throw new ToolUserError('응대 주기가 바뀌었습니다')
+    if (BLOCKED_STATUS.includes(cur.status))
+      throw new ToolUserError('답장할 수 없는 문의 상태입니다')
+    // 보류 중에는 웹에서 전문을 확인하고 바로 승인하는 경로(sendWebReply)만 만든다
+    if (cur.status === 'ON_HOLD' && !(ctx.source === 'WEB' && meta.skipNotify))
+      throw new ToolUserError(HOLD_WEB_ONLY)
   },
   execute: executeReply,
 }

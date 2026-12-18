@@ -1,0 +1,311 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "t1",
+   "x": 0,
+   "y": 0,
+   "text": "직원 문의 상세 — desktop 900",
+   "fontSize": 16
+  },
+  {
+   "type": "rectangle",
+   "id": "b2",
+   "x": 0,
+   "y": 30,
+   "width": 900,
+   "height": 1080,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b3",
+   "x": 0,
+   "y": 30,
+   "width": 900,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "← 문의 목록 (top nav)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "t4",
+   "x": 20,
+   "y": 88,
+   "text": "결제 후 업무가 안 열려요  [보류 중 Badge]",
+   "fontSize": 18
+  },
+  {
+   "type": "rectangle",
+   "id": "b5",
+   "x": 20,
+   "y": 125,
+   "width": 560,
+   "height": 70,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "label": {
+    "text": "⑥ 보류 배너 (Alert, 보류 상태일 때만)\n보류 중 · 이유: 결제 내역 확인 대기 · 12/18      [보류 해제 Button(outline)]",
+    "fontSize": 12
+   },
+   "strokeWidth": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "b6",
+   "x": 20,
+   "y": 210,
+   "width": 560,
+   "height": 150,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "고객 메시지 (말풍선)\n김하늘 · 12/17 14:02\n어제 결제했는데 아직 업무가 잠겨 있어요.\n확인 부탁드려요.",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b7",
+   "x": 32,
+   "y": 300,
+   "width": 60,
+   "height": 48,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "썸네일",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b8",
+   "x": 102,
+   "y": 300,
+   "width": 60,
+   "height": 48,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "썸네일",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b9",
+   "x": 172,
+   "y": 300,
+   "width": 60,
+   "height": 48,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "썸네일",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "text",
+   "id": "t11",
+   "x": 32,
+   "y": 365,
+   "text": "③ 사진 3장 · 종결 30일 뒤 자동 삭제 (클릭 시 원본 새 탭)",
+   "fontSize": 11
+  },
+  {
+   "type": "rectangle",
+   "id": "b12",
+   "x": 20,
+   "y": 390,
+   "width": 560,
+   "height": 100,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "직원 답장 말풍선 (기존)\n안녕하세요 김하늘 님, 결제 내역을 확인 중입니다.",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b13",
+   "x": 20,
+   "y": 510,
+   "width": 560,
+   "height": 360,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "t14",
+   "x": 32,
+   "y": 518,
+   "text": "답장 편집기 (inquiry-draft-panel)",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "b15",
+   "x": 32,
+   "y": 545,
+   "width": 536,
+   "height": 170,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "Textarea — 답장 본문\n김하늘 님, 결제는 확인되었고 곧 열어 드리겠습니다…",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b16",
+   "x": 32,
+   "y": 730,
+   "width": 100,
+   "height": 34,
+   "backgroundColor": "#d1d5db",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "발송 Button",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b17",
+   "x": 140,
+   "y": 730,
+   "width": 140,
+   "height": 34,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "초안 다시 만들기 Button(outline)",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b18",
+   "x": 288,
+   "y": 730,
+   "width": 140,
+   "height": 34,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "답장 없이 완료 Button(outline)",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b19",
+   "x": 436,
+   "y": 730,
+   "width": 110,
+   "height": 34,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "label": {
+    "text": "⑤ 보류 Button(outline)",
+    "fontSize": 10
+   },
+   "strokeWidth": 2
+  },
+  {
+   "type": "text",
+   "id": "t20",
+   "x": 32,
+   "y": 780,
+   "text": "보류 중에도 편집기 사용 가능 — 답장을 발송하면 답장 완료로 바뀜",
+   "fontSize": 11
+  },
+  {
+   "type": "rectangle",
+   "id": "b21",
+   "x": 600,
+   "y": 125,
+   "width": 280,
+   "height": 150,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "문의 정보 (Card)\n고객 김하늘 · haneul@example.com\n작업 공간 워크덱 · 접수 12/17 14:02\n분류 결제·구독",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b22",
+   "x": 600,
+   "y": 290,
+   "width": 280,
+   "height": 230,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "label": {
+    "text": "④ 내부 메모 (Card)\n직원만 볼 수 있어요\n[Textarea]\n결제 대기 확인 필요 — 경리 문의 중\n[저장 Button]",
+    "fontSize": 12
+   },
+   "strokeWidth": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "b23",
+   "x": 600,
+   "y": 560,
+   "width": 280,
+   "height": 250,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "label": {
+    "text": "⑤ 보류 Dialog (확대 삽입)\n보류\n보류 이유 (필수)\n[Textarea  0/200자]\n결제 내역 확인 대기\n\n[취소 Button(ghost)]  [보류 Button]",
+    "fontSize": 12
+   },
+   "strokeStyle": "dashed",
+   "strokeWidth": 2
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

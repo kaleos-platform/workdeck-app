@@ -183,15 +183,42 @@ export function safeRecruitingReturnPath(from: unknown): string {
 
 // ─── 문의 관리 (Inquiry) ──────────────────────────────────────────────────────
 export const INQUIRY_BASE_PATH = '/d/inquiry'
-export const INQUIRY_INBOX_PATH = INQUIRY_BASE_PATH
+export const INQUIRY_INBOX_PATH = `${INQUIRY_BASE_PATH}/inbox`
+export const INQUIRY_HOME_PATH = `${INQUIRY_BASE_PATH}/home`
 export const INQUIRY_FORMS_PATH = `${INQUIRY_BASE_PATH}/forms`
 export const INQUIRY_SETTINGS_PATH = `${INQUIRY_BASE_PATH}/settings`
 export const INQUIRY_KNOWLEDGE_PATH = `${INQUIRY_BASE_PATH}/knowledge`
 export const INQUIRY_FORM_NEW_PATH = `${INQUIRY_FORMS_PATH}/new`
 
-export function getInquiryConversationPath(id: string): string {
+export function getInquiryConversationPath(id: string, from?: string): string {
   // /d/inquiry/login 등 덱 예약 경로와 겹치지 않도록 c/ 아래에 둔다
-  return `${INQUIRY_BASE_PATH}/c/${id}`
+  const path = `${INQUIRY_BASE_PATH}/c/${id}`
+  return from ? `${path}?from=${encodeURIComponent(from)}` : path
+}
+
+/**
+ * 돌아갈 주소는 문의 관리 내부 경로만 허용한다(외부 이동 차단). 아니면 문의함.
+ * 예전 주소 `/d/inquiry?` 도 허용한다(리다이렉트로 문의함에 닿는다). `..` 구간은 경로 우회라 거부.
+ */
+export function safeInquiryReturnPath(from: unknown): string {
+  if (typeof from !== 'string') return INQUIRY_INBOX_PATH
+  if (!from.startsWith(`${INQUIRY_BASE_PATH}/`) && !from.startsWith(`${INQUIRY_BASE_PATH}?`))
+    return INQUIRY_INBOX_PATH
+  // 인코딩(%2e%2e, %2f)으로 우회하지 못하게 경로를 디코딩해 다시 검사한다
+  let decoded: string
+  try {
+    decoded = decodeURIComponent(from)
+  } catch {
+    return INQUIRY_INBOX_PATH
+  }
+  const segments = decoded.split(/[?#]/)[0]!.split('/')
+  const bad =
+    from.includes('//') ||
+    from.includes('\\') ||
+    decoded.includes('//') ||
+    decoded.includes('\\') ||
+    segments.some((seg) => seg === '..' || seg === '.')
+  return bad ? INQUIRY_INBOX_PATH : from
 }
 
 export function getInquiryFormPath(id: string): string {

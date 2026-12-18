@@ -47,6 +47,27 @@ export async function setCategory(
   return r.count === 1 ? { ok: true } : fail(404, '문의를 찾을 수 없습니다')
 }
 
+/** 직원용 내부 메모 — 고객 화면·메일·AI 입력에는 쓰지 않는다 */
+export async function setInternalMemo(
+  spaceId: string,
+  id: string,
+  memo: string | null
+): Promise<OpResult> {
+  const r = await prisma.inquiryConversation.updateMany({
+    // 파기와 메모 저장을 같은 행의 조건부 갱신으로 직렬화한다.
+    where: { id, spaceId, rawPurgedAt: null },
+    data: { internalMemo: memo },
+  })
+  if (r.count === 1) return { ok: true }
+  const existing = await prisma.inquiryConversation.findFirst({
+    where: { id, spaceId },
+    select: { id: true },
+  })
+  return existing
+    ? fail(409, '원문이 파기된 문의에는 메모를 저장할 수 없습니다')
+    : fail(404, '문의를 찾을 수 없습니다')
+}
+
 /** 스팸 의심 해제 → 정상 접수로 돌리고 분석 대기 상태로 되돌린다(호출자가 after(triage) 실행) */
 export async function releaseSpam(spaceId: string, id: string): Promise<OpResult> {
   const r = await prisma.inquiryConversation.updateMany({
@@ -69,16 +90,87 @@ export async function resolveWithoutReply(
   if (!conv) return fail(404, '문의를 찾을 수 없습니다')
   if (conv.sendState !== 'IDLE')
     return fail(409, '답장 발송 중이거나 결과 확인이 필요한 문의입니다')
-  if (!['NEEDS_REPLY', 'DRAFT_READY'].includes(conv.status)) {
+  if (!['NEEDS_REPLY', 'DRAFT_READY', 'ON_HOLD'].includes(conv.status)) {
     return fail(409, '완료 처리할 수 없는 상태입니다')
   }
   // 진행 중인 승인 요청을 먼저 닫는다 — 이미 승인·실행 중이면 완료 처리를 중단
   if (!(await rejectPendingReplies(id, userId))) return fail(409, SLACK_ALREADY_APPROVED)
   const r = await prisma.inquiryConversation.updateMany({
-    where: { id, spaceId, status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] }, sendState: 'IDLE' },
-    data: { status: 'RESOLVED_NO_REPLY', resolvedNote: note, lastHandledAt: new Date() },
+    where: {
+      id,
+      spaceId,
+      status: { in: ['NEEDS_REPLY', 'DRAFT_READY', 'ON_HOLD'] },
+      sendState: 'IDLE',
+    },
+    data: {
+      status: 'RESOLVED_NO_REPLY',
+      resolvedNote: note,
+      lastHandledAt: new Date(),
+      holdReason: null,
+      heldAt: null,
+    },
   })
   return r.count === 1 ? { ok: true } : fail(409, '문의 상태가 바뀌었습니다. 새로고침해 주세요')
+}
+
+/**
+ * 보류 — 대화 행을 FOR UPDATE 로 잠근 트랜잭션 하나에서 상태 확인과 갱신을 끝낸다(답장 승인 요청 생성의 lockCreate 와 직렬화).
+ * replyCycle +1 로 보류 전에 만든 승인 요청은 출처와 무관하게 실행할 수 없다. lastHandledAt 은 건드리지 않는다(원문 보관 기준 유지).
+ * PENDING 거절은 decideAction 이 자기 트랜잭션·Slack 동기화를 가져 커밋 뒤에 한다 — 실패해도 위 replyCycle 로 실행은 막힌다.
+ */
+export async function holdConversation(
+  spaceId: string,
+  id: string,
+  userId: string,
+  reason: string
+): Promise<OpResult> {
+  const r = await prisma.$transaction(async (tx): Promise<OpResult> => {
+    const rows = await tx.$queryRaw<
+      { status: string; sendState: string; rawPurgedAt: Date | null }[]
+    >`
+      SELECT status, "sendState", "rawPurgedAt" FROM "InquiryConversation"
+      WHERE id = ${id} AND "spaceId" = ${spaceId} FOR UPDATE`
+    const cur = rows[0]
+    if (!cur) return fail(404, '문의를 찾을 수 없습니다')
+    if (
+      !['NEEDS_REPLY', 'DRAFT_READY'].includes(cur.status) ||
+      cur.sendState !== 'IDLE' ||
+      cur.rawPurgedAt
+    ) {
+      return fail(409, '보류할 수 없는 상태입니다')
+    }
+    await tx.inquiryConversation.update({
+      where: { id },
+      data: {
+        status: 'ON_HOLD',
+        holdReason: reason,
+        heldAt: new Date(),
+        replyCycle: { increment: 1 },
+      },
+    })
+    return { ok: true }
+  })
+  if (r.ok) {
+    // 보류는 이미 커밋됐다 — 카드 정리 실패가 성공을 500 으로 바꾸지 않게 한다(replyCycle 로 실행은 막혀 있다)
+    try {
+      await rejectPendingReplies(id, userId)
+    } catch (err) {
+      console.error('[inquiry-hold] PENDING 거절 실패', {
+        conversationId: id,
+        error: err instanceof Error ? err.name : 'unknown',
+      })
+    }
+  }
+  return r
+}
+
+/** 보류 해제 — 답장 대기로 돌린다(보류 중 만들어진 초안은 그대로 남아 직원이 확인·발송하거나 다시 만든다) */
+export async function unholdConversation(spaceId: string, id: string): Promise<OpResult> {
+  const r = await prisma.inquiryConversation.updateMany({
+    where: { id, spaceId, status: 'ON_HOLD' },
+    data: { status: 'NEEDS_REPLY', holdReason: null, heldAt: null },
+  })
+  return r.count === 1 ? { ok: true } : fail(409, '보류 중인 문의가 아닙니다')
 }
 
 /** 다시 열기 — 응대 주기 +1·게이트 초기화를 조건부 updateMany 한 번(원자)으로 하고, 이전 주기 PENDING 은 거절 */
@@ -296,7 +388,14 @@ export async function recoverUnknownSend(
       data:
         input.resolution === 'RELEASE'
           ? { sendState: 'IDLE', sendLockActionId: null }
-          : { sendState: 'SENT', status: 'REPLIED', repliedAt: now, lastHandledAt: now },
+          : {
+              sendState: 'SENT',
+              status: 'REPLIED',
+              repliedAt: now,
+              lastHandledAt: now,
+              holdReason: null,
+              heldAt: null,
+            },
     })
     if (gate.count !== 1) return fail(409, '발송 상태가 바뀌었습니다. 새로고침해 주세요')
 

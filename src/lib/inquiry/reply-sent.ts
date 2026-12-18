@@ -26,7 +26,14 @@ export async function recordReplySent(input: {
         replyCycle: input.replyCycle,
         sendState: { in: ['SENDING', 'UNKNOWN'] },
       },
-      data: { sendState: 'SENT', status: 'REPLIED', repliedAt: done, lastHandledAt: done },
+      data: {
+        sendState: 'SENT',
+        status: 'REPLIED',
+        repliedAt: done,
+        lastHandledAt: done,
+        holdReason: null,
+        heldAt: null,
+      },
     })
     const cur = await tx.inquiryMessage.findUnique({
       where: { id: input.messageId },

@@ -3,12 +3,15 @@ import { InquiryDetail } from '../inquiry-detail'
 
 jest.mock('next/link', () => ({
   __esModule: true,
-  default: (p: { children: React.ReactNode }) => <a>{p.children}</a>,
+  default: (p: { children: React.ReactNode; href: string }) => <a href={p.href}>{p.children}</a>,
 }))
 jest.mock('../inquiry-delete-button', () => ({ InquiryDeleteButton: () => null }))
+jest.mock('../inquiry-internal-memo', () => ({
+  InquiryInternalMemo: (p: { initial: string | null }) => <div>메모:{p.initial}</div>,
+}))
 jest.mock('../inquiry-draft-panel', () => ({ InquiryDraftPanel: () => null }))
 
-function mockDetail(aiMeta: unknown, customer: unknown = null) {
+function mockDetail(aiMeta: unknown, customer: unknown = null, rawPurgedAt: string | null = null) {
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
     status: 200,
@@ -17,9 +20,10 @@ function mockDetail(aiMeta: unknown, customer: unknown = null) {
         id: 'c1',
         status: 'NEW',
         category: null,
+        internalMemo: '전화 예정',
         source: null,
         spamReason: null,
-        rawPurgedAt: null,
+        rawPurgedAt,
         createdAt: '2026-12-01T00:00:00Z',
         form: { id: 'f', name: '폼' },
         brand: null,
@@ -85,4 +89,29 @@ test.each([
   expect(await screen.findByText(label)).toBeInTheDocument()
   for (const value of ['고객사', 'a1', 'u1', '/orders', '이전 문의 2건'])
     expect(screen.getByText(value)).toBeInTheDocument()
+})
+
+test('내부 메모 칸에 저장된 메모를 넘긴다', async () => {
+  mockDetail({})
+  render(<InquiryDetail id="c1" />)
+  expect(await screen.findByText('메모:전화 예정')).toBeInTheDocument()
+})
+
+test.each([
+  ['/d/inquiry/home', '/d/inquiry/home'],
+  ['/d/inquiry/inbox?status=ON_HOLD', '/d/inquiry/inbox?status=ON_HOLD'],
+  ['//evil.com', '/d/inquiry/inbox'],
+  [undefined, '/d/inquiry/inbox'],
+])('목록으로 링크: from=%s', async (from, href) => {
+  mockDetail({})
+  render(<InquiryDetail id="c1" from={from} />)
+  expect(await screen.findByText('본문')).toBeInTheDocument()
+  expect(screen.getAllByRole('link', { name: /목록으로/ })[0]).toHaveAttribute('href', href)
+})
+
+test('원문이 파기된 문의는 메모 편집 칸을 숨긴다', async () => {
+  mockDetail({}, null, '2026-12-18T00:00:00Z')
+  render(<InquiryDetail id="c1" />)
+  await screen.findByText('본문')
+  expect(screen.queryByText('메모:전화 예정')).not.toBeInTheDocument()
 })

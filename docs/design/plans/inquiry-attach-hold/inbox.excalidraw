@@ -1,0 +1,277 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "t1",
+   "x": 0,
+   "y": 0,
+   "text": "직원 문의 목록 — desktop 900",
+   "fontSize": 16
+  },
+  {
+   "type": "rectangle",
+   "id": "b2",
+   "x": 0,
+   "y": 30,
+   "width": 900,
+   "height": 700,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b3",
+   "x": 0,
+   "y": 30,
+   "width": 900,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "문의 관리 (top nav)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b5",
+   "x": 20,
+   "y": 92,
+   "width": 135,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "답장 필요  (3)\nTabsTrigger + Badge",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b6",
+   "x": 163,
+   "y": 92,
+   "width": 135,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "초안 준비  (2)\nTabsTrigger + Badge",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b7",
+   "x": 306,
+   "y": 92,
+   "width": 125,
+   "height": 40,
+   "backgroundColor": "#d1d5db",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "label": {
+    "text": "⑦ 보류  (4)\nTabsTrigger + Badge",
+    "fontSize": 11
+   },
+   "strokeWidth": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "b8",
+   "x": 439,
+   "y": 92,
+   "width": 135,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "답장 완료  (27)\nTabsTrigger + Badge",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b9",
+   "x": 582,
+   "y": 92,
+   "width": 135,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "처리 완료  (58)\nTabsTrigger + Badge",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b10",
+   "x": 725,
+   "y": 92,
+   "width": 135,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "스팸 의심  (1)\nTabsTrigger + Badge",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b11",
+   "x": 20,
+   "y": 145,
+   "width": 200,
+   "height": 32,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "브랜드 필터 Select",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b12",
+   "x": 228,
+   "y": 145,
+   "width": 200,
+   "height": 32,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "분류 필터 Select",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b13",
+   "x": 436,
+   "y": 145,
+   "width": 444,
+   "height": 32,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "검색 Input",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b14",
+   "x": 20,
+   "y": 195,
+   "width": 860,
+   "height": 36,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "접수 · 분류 · 고객 · 제목 · 상태  (TableHeader)",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b15",
+   "x": 20,
+   "y": 240,
+   "width": 860,
+   "height": 66,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#111827",
+   "label": {
+    "text": "12/18  결제·구독  김하늘  결제 후 업무가 안 열려요  [보류 Badge]\n⑧ 보류 이유: 결제 내역 확인 대기  (muted 한 줄)",
+    "fontSize": 12
+   },
+   "strokeWidth": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "b16",
+   "x": 20,
+   "y": 312,
+   "width": 860,
+   "height": 66,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "12/17  사용 방법  이도윤  엑셀 업로드 방법이 궁금해요  [보류 Badge]\n보류 이유: 거래처 답변 대기 중  (muted 한 줄)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b17",
+   "x": 20,
+   "y": 384,
+   "width": 860,
+   "height": 66,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "12/16  오류 신고  박서연  로그인 후 화면이 하얗게 나와요  [보류 Badge]\n보류 이유: 재현 환경 확인 필요  (muted 한 줄)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b18",
+   "x": 20,
+   "y": 456,
+   "width": 860,
+   "height": 66,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "12/15  결제·구독  최민준  세금계산서 재발행 요청  [보류 Badge]\n보류 이유: 경리 확인 대기  (muted 한 줄)",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b19",
+   "x": 20,
+   "y": 540,
+   "width": 860,
+   "height": 60,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "모바일 목록은 카드 형태로 같은 보류 이유 줄 표시 (기존 모바일 목록 구조 유지)",
+    "fontSize": 11
+   },
+   "strokeStyle": "dashed"
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

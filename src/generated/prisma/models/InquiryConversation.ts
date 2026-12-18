@@ -46,6 +46,9 @@ export type InquiryConversationMinAggregateOutputType = {
   source: string | null
   status: $Enums.InquiryConversationStatus | null
   resolvedNote: string | null
+  holdReason: string | null
+  heldAt: Date | null
+  internalMemo: string | null
   category: string | null
   summary: string | null
   contactNameEnc: string | null
@@ -91,6 +94,9 @@ export type InquiryConversationMaxAggregateOutputType = {
   source: string | null
   status: $Enums.InquiryConversationStatus | null
   resolvedNote: string | null
+  holdReason: string | null
+  heldAt: Date | null
+  internalMemo: string | null
   category: string | null
   summary: string | null
   contactNameEnc: string | null
@@ -136,6 +142,9 @@ export type InquiryConversationCountAggregateOutputType = {
   source: number
   status: number
   resolvedNote: number
+  holdReason: number
+  heldAt: number
+  internalMemo: number
   category: number
   summary: number
   contactNameEnc: number
@@ -196,6 +205,9 @@ export type InquiryConversationMinAggregateInputType = {
   source?: true
   status?: true
   resolvedNote?: true
+  holdReason?: true
+  heldAt?: true
+  internalMemo?: true
   category?: true
   summary?: true
   contactNameEnc?: true
@@ -241,6 +253,9 @@ export type InquiryConversationMaxAggregateInputType = {
   source?: true
   status?: true
   resolvedNote?: true
+  holdReason?: true
+  heldAt?: true
+  internalMemo?: true
   category?: true
   summary?: true
   contactNameEnc?: true
@@ -286,6 +301,9 @@ export type InquiryConversationCountAggregateInputType = {
   source?: true
   status?: true
   resolvedNote?: true
+  holdReason?: true
+  heldAt?: true
+  internalMemo?: true
   category?: true
   summary?: true
   contactNameEnc?: true
@@ -419,6 +437,9 @@ export type InquiryConversationGroupByOutputType = {
   source: string | null
   status: $Enums.InquiryConversationStatus
   resolvedNote: string | null
+  holdReason: string | null
+  heldAt: Date | null
+  internalMemo: string | null
   category: string | null
   summary: string | null
   contactNameEnc: string | null
@@ -488,6 +509,9 @@ export type InquiryConversationWhereInput = {
   source?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   status?: Prisma.EnumInquiryConversationStatusFilter<"InquiryConversation"> | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  holdReason?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  heldAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  internalMemo?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   category?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   summary?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   contactNameEnc?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -539,6 +563,9 @@ export type InquiryConversationOrderByWithRelationInput = {
   source?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   resolvedNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  holdReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  heldAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalMemo?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.SortOrderInput | Prisma.SortOrder
   summary?: Prisma.SortOrderInput | Prisma.SortOrder
   contactNameEnc?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -593,6 +620,9 @@ export type InquiryConversationWhereUniqueInput = Prisma.AtLeast<{
   source?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   status?: Prisma.EnumInquiryConversationStatusFilter<"InquiryConversation"> | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  holdReason?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  heldAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  internalMemo?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   category?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   summary?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   contactNameEnc?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -644,6 +674,9 @@ export type InquiryConversationOrderByWithAggregationInput = {
   source?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   resolvedNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  holdReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  heldAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  internalMemo?: Prisma.SortOrderInput | Prisma.SortOrder
   category?: Prisma.SortOrderInput | Prisma.SortOrder
   summary?: Prisma.SortOrderInput | Prisma.SortOrder
   contactNameEnc?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -698,6 +731,9 @@ export type InquiryConversationScalarWhereWithAggregatesInput = {
   source?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
   status?: Prisma.EnumInquiryConversationStatusWithAggregatesFilter<"InquiryConversation"> | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
+  holdReason?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
+  heldAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
+  internalMemo?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
   category?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
   summary?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
   contactNameEnc?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
@@ -741,6 +777,9 @@ export type InquiryConversationCreateInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -792,6 +831,9 @@ export type InquiryConversationUncheckedCreateInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -837,6 +879,9 @@ export type InquiryConversationUpdateInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -888,6 +933,9 @@ export type InquiryConversationUncheckedUpdateInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -936,6 +984,9 @@ export type InquiryConversationCreateManyInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -979,6 +1030,9 @@ export type InquiryConversationUpdateManyMutationInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1025,6 +1079,9 @@ export type InquiryConversationUncheckedUpdateManyInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1081,6 +1138,9 @@ export type InquiryConversationCountOrderByAggregateInput = {
   source?: Prisma.SortOrder
   status?: Prisma.SortOrder
   resolvedNote?: Prisma.SortOrder
+  holdReason?: Prisma.SortOrder
+  heldAt?: Prisma.SortOrder
+  internalMemo?: Prisma.SortOrder
   category?: Prisma.SortOrder
   summary?: Prisma.SortOrder
   contactNameEnc?: Prisma.SortOrder
@@ -1133,6 +1193,9 @@ export type InquiryConversationMaxOrderByAggregateInput = {
   source?: Prisma.SortOrder
   status?: Prisma.SortOrder
   resolvedNote?: Prisma.SortOrder
+  holdReason?: Prisma.SortOrder
+  heldAt?: Prisma.SortOrder
+  internalMemo?: Prisma.SortOrder
   category?: Prisma.SortOrder
   summary?: Prisma.SortOrder
   contactNameEnc?: Prisma.SortOrder
@@ -1178,6 +1241,9 @@ export type InquiryConversationMinOrderByAggregateInput = {
   source?: Prisma.SortOrder
   status?: Prisma.SortOrder
   resolvedNote?: Prisma.SortOrder
+  holdReason?: Prisma.SortOrder
+  heldAt?: Prisma.SortOrder
+  internalMemo?: Prisma.SortOrder
   category?: Prisma.SortOrder
   summary?: Prisma.SortOrder
   contactNameEnc?: Prisma.SortOrder
@@ -1404,6 +1470,9 @@ export type InquiryConversationCreateWithoutSpaceInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -1453,6 +1522,9 @@ export type InquiryConversationUncheckedCreateWithoutSpaceInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -1530,6 +1602,9 @@ export type InquiryConversationScalarWhereInput = {
   source?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   status?: Prisma.EnumInquiryConversationStatusFilter<"InquiryConversation"> | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  holdReason?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  heldAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  internalMemo?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   category?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   summary?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
   contactNameEnc?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
@@ -1573,6 +1648,9 @@ export type InquiryConversationCreateWithoutBrandInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -1622,6 +1700,9 @@ export type InquiryConversationUncheckedCreateWithoutBrandInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -1693,6 +1774,9 @@ export type InquiryConversationCreateWithoutFormInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -1742,6 +1826,9 @@ export type InquiryConversationUncheckedCreateWithoutFormInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -1813,6 +1900,9 @@ export type InquiryConversationCreateWithoutKnowledgeItemsInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -1863,6 +1953,9 @@ export type InquiryConversationUncheckedCreateWithoutKnowledgeItemsInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -1923,6 +2016,9 @@ export type InquiryConversationUpdateWithoutKnowledgeItemsInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1973,6 +2069,9 @@ export type InquiryConversationUncheckedUpdateWithoutKnowledgeItemsInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2017,6 +2116,9 @@ export type InquiryConversationCreateWithoutMessagesInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -2067,6 +2169,9 @@ export type InquiryConversationUncheckedCreateWithoutMessagesInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -2127,6 +2232,9 @@ export type InquiryConversationUpdateWithoutMessagesInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2177,6 +2285,9 @@ export type InquiryConversationUncheckedUpdateWithoutMessagesInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2223,6 +2334,9 @@ export type InquiryConversationCreateManySpaceInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -2266,6 +2380,9 @@ export type InquiryConversationUpdateWithoutSpaceInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2315,6 +2432,9 @@ export type InquiryConversationUncheckedUpdateWithoutSpaceInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2362,6 +2482,9 @@ export type InquiryConversationUncheckedUpdateManyWithoutSpaceInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2407,6 +2530,9 @@ export type InquiryConversationCreateManyBrandInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -2450,6 +2576,9 @@ export type InquiryConversationUpdateWithoutBrandInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2499,6 +2628,9 @@ export type InquiryConversationUncheckedUpdateWithoutBrandInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2546,6 +2678,9 @@ export type InquiryConversationUncheckedUpdateManyWithoutBrandInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2591,6 +2726,9 @@ export type InquiryConversationCreateManyFormInput = {
   source?: string | null
   status?: $Enums.InquiryConversationStatus
   resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
   category?: string | null
   summary?: string | null
   contactNameEnc?: string | null
@@ -2634,6 +2772,9 @@ export type InquiryConversationUpdateWithoutFormInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2683,6 +2824,9 @@ export type InquiryConversationUncheckedUpdateWithoutFormInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2730,6 +2874,9 @@ export type InquiryConversationUncheckedUpdateManyWithoutFormInput = {
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
   resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2816,6 +2963,9 @@ export type InquiryConversationSelect<ExtArgs extends runtime.Types.Extensions.I
   source?: boolean
   status?: boolean
   resolvedNote?: boolean
+  holdReason?: boolean
+  heldAt?: boolean
+  internalMemo?: boolean
   category?: boolean
   summary?: boolean
   contactNameEnc?: boolean
@@ -2868,6 +3018,9 @@ export type InquiryConversationSelectCreateManyAndReturn<ExtArgs extends runtime
   source?: boolean
   status?: boolean
   resolvedNote?: boolean
+  holdReason?: boolean
+  heldAt?: boolean
+  internalMemo?: boolean
   category?: boolean
   summary?: boolean
   contactNameEnc?: boolean
@@ -2917,6 +3070,9 @@ export type InquiryConversationSelectUpdateManyAndReturn<ExtArgs extends runtime
   source?: boolean
   status?: boolean
   resolvedNote?: boolean
+  holdReason?: boolean
+  heldAt?: boolean
+  internalMemo?: boolean
   category?: boolean
   summary?: boolean
   contactNameEnc?: boolean
@@ -2966,6 +3122,9 @@ export type InquiryConversationSelectScalar = {
   source?: boolean
   status?: boolean
   resolvedNote?: boolean
+  holdReason?: boolean
+  heldAt?: boolean
+  internalMemo?: boolean
   category?: boolean
   summary?: boolean
   contactNameEnc?: boolean
@@ -3004,7 +3163,7 @@ export type InquiryConversationSelectScalar = {
   repliedAt?: boolean
 }
 
-export type InquiryConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "brandId" | "source" | "status" | "resolvedNote" | "category" | "summary" | "contactNameEnc" | "contactNameIv" | "contactEmailEnc" | "contactEmailIv" | "contactPhoneEnc" | "contactPhoneIv" | "contactEmailHash" | "identityVerifiedAt" | "customerContextEnc" | "customerContextIv" | "requesterSpaceId" | "customerKeyHash" | "ipHash" | "userAgent" | "spamReason" | "consentAt" | "lastHandledAt" | "rawPurgedAt" | "knowledgeGapAt" | "knowledgeGapHandledAt" | "insights" | "slackChannelId" | "slackMessageTs" | "notifyAttempts" | "notifiedAt" | "triageState" | "triageAttempts" | "triageClaimedAt" | "replyCycle" | "sendState" | "sendLockActionId" | "sendAttemptAt" | "createdAt" | "repliedAt", ExtArgs["result"]["inquiryConversation"]>
+export type InquiryConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "brandId" | "source" | "status" | "resolvedNote" | "holdReason" | "heldAt" | "internalMemo" | "category" | "summary" | "contactNameEnc" | "contactNameIv" | "contactEmailEnc" | "contactEmailIv" | "contactPhoneEnc" | "contactPhoneIv" | "contactEmailHash" | "identityVerifiedAt" | "customerContextEnc" | "customerContextIv" | "requesterSpaceId" | "customerKeyHash" | "ipHash" | "userAgent" | "spamReason" | "consentAt" | "lastHandledAt" | "rawPurgedAt" | "knowledgeGapAt" | "knowledgeGapHandledAt" | "insights" | "slackChannelId" | "slackMessageTs" | "notifyAttempts" | "notifiedAt" | "triageState" | "triageAttempts" | "triageClaimedAt" | "replyCycle" | "sendState" | "sendLockActionId" | "sendAttemptAt" | "createdAt" | "repliedAt", ExtArgs["result"]["inquiryConversation"]>
 export type InquiryConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
@@ -3041,6 +3200,9 @@ export type $InquiryConversationPayload<ExtArgs extends runtime.Types.Extensions
     source: string | null
     status: $Enums.InquiryConversationStatus
     resolvedNote: string | null
+    holdReason: string | null
+    heldAt: Date | null
+    internalMemo: string | null
     category: string | null
     summary: string | null
     contactNameEnc: string | null
@@ -3512,6 +3674,9 @@ export interface InquiryConversationFieldRefs {
   readonly source: Prisma.FieldRef<"InquiryConversation", 'String'>
   readonly status: Prisma.FieldRef<"InquiryConversation", 'InquiryConversationStatus'>
   readonly resolvedNote: Prisma.FieldRef<"InquiryConversation", 'String'>
+  readonly holdReason: Prisma.FieldRef<"InquiryConversation", 'String'>
+  readonly heldAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
+  readonly internalMemo: Prisma.FieldRef<"InquiryConversation", 'String'>
   readonly category: Prisma.FieldRef<"InquiryConversation", 'String'>
   readonly summary: Prisma.FieldRef<"InquiryConversation", 'String'>
   readonly contactNameEnc: Prisma.FieldRef<"InquiryConversation", 'String'>
