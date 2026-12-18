@@ -1,7 +1,21 @@
 import { expect, test } from '@playwright/test'
-import { expectScreenFits, openScreen, screens } from './fixtures/mobile/screen'
+import { expectScreenFits, expectTouchTargets, openScreen, screens } from './fixtures/mobile/screen'
 
 for (const [width, height] of screens) {
+  test('상품 목록의 검색·필터·생성 터치 영역 ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openScreen(page, 'product-list', {
+      '/api/sh/categories': { categories: [] },
+      '/api/sh/brands': { brands: [] },
+      '/api/sh/products': { data: [], total: 0 },
+    })
+    await expect(page.getByText('등록된 상품이 없습니다')).toBeVisible()
+    await expectTouchTargets(page.getByPlaceholder('상품명·관리명·제품코드·옵션 검색'), 1)
+    await expectTouchTargets(page.getByRole('combobox'), 3)
+    await expectTouchTargets(page.getByRole('button', { name: '카테고리 관리' }), 1)
+    await expectTouchTargets(page.getByRole('link', { name: '상품 생성' }), 1)
+    await expectScreenFits(page)
+  })
   test(
     '판매채널 상품 검색과 안내가 모바일 채널 선택기 위치에 맞는다 ' + width,
     async ({ page }) => {
@@ -21,6 +35,9 @@ for (const [width, height] of screens) {
         ratio: 1,
       })
       await expect(page.getByText('전체 상태').first()).toBeInViewport()
+      await expectTouchTargets(page.getByPlaceholder('관리명·검색명·노출명·관리코드'), 1)
+      await expectTouchTargets(page.getByRole('combobox'), 2)
+      if (!empty) await expectTouchTargets(page.getByRole('link', { name: '새 상품' }), 1)
       const table = page.locator('[data-slot=table-container]')
       await table.evaluate((e) => {
         e.scrollLeft = e.scrollWidth

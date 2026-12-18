@@ -12,7 +12,7 @@ export default function FinanceTransactionsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">거래 내역</h1>
           <p className="text-sm text-muted-foreground">데이터 확인 · 계정과목 분류 · 중복 처리</p>
         </div>
-        <Button asChild size="sm" variant="outline">
+        <Button asChild className="max-sm:min-h-11" size="sm" variant="outline">
           <Link href={FINANCE_UPLOAD_PATH}>데이터 등록</Link>
         </Button>
       </div>

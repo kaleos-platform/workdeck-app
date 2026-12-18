@@ -299,15 +299,15 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
     <div className="space-y-4">
       <form onSubmit={handleSearch} className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground max-sm:pointer-events-none" />
           <Input
             placeholder="상품명 검색..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="pl-9"
+            className="pl-9 max-sm:min-h-11"
           />
         </div>
-        <Button type="submit" variant="outline" size="sm">
+        <Button type="submit" variant="outline" size="sm" className="max-sm:min-h-11">
           검색
         </Button>
       </form>
@@ -321,7 +321,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-[200px]" size="sm">
+          <SelectTrigger className="w-[200px] max-sm:min-h-11" size="sm">
             <SelectValue placeholder="상품명 선택" />
           </SelectTrigger>
           <SelectContent>
@@ -341,7 +341,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-[130px]" size="sm">
+          <SelectTrigger className="w-[130px] max-sm:min-h-11" size="sm">
             <SelectValue placeholder="상품등급" />
           </SelectTrigger>
           <SelectContent>
@@ -358,7 +358,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-[150px]" size="sm">
+          <SelectTrigger className="w-[150px] max-sm:min-h-11" size="sm">
             <SelectValue placeholder="위너 필터" />
           </SelectTrigger>
           <SelectContent>
@@ -375,7 +375,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-[150px]" size="sm">
+          <SelectTrigger className="w-[150px] max-sm:min-h-11" size="sm">
             <SelectValue placeholder="관리 상태" />
           </SelectTrigger>
           <SelectContent>
@@ -388,6 +388,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
 
       <FloatingActionBar
         open={someSelected}
+        className="max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11"
         onClear={() => setSelectedIds(new Set())}
         actions={
           <>
@@ -419,14 +420,20 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
         <span className="text-sm font-semibold">{selectedIds.size}개 선택</span>
       </FloatingActionBar>
 
-      <div className="overflow-x-auto rounded-md border">
+      <div className="rounded-md border">
         <Table>
-          <TableHeader>
+          <TableHeader className="max-sm:[&_th>button]:min-h-11">
             <TableRow>
               <TableHead className="w-[40px]">
-                <Checkbox checked={allSelected} onCheckedChange={toggleSelectAll} />
+                <label className="contents max-sm:flex max-sm:size-11 max-sm:items-center max-sm:justify-center sm:[&>button]:translate-y-[2px]">
+                  <Checkbox
+                    aria-label="전체 선택"
+                    checked={allSelected}
+                    onCheckedChange={toggleSelectAll}
+                  />
+                </label>
               </TableHead>
-              <TableHead className="min-w-[200px]">
+              <TableHead className="min-w-[200px] max-sm:sticky max-sm:left-0 max-sm:z-20 max-sm:min-w-0 max-sm:bg-background">
                 <Button variant="ghost" size="sm" onClick={() => toggleSort('productName')}>
                   상품명 <ArrowUpDown className="ml-1 h-3 w-3" />
                 </Button>
@@ -489,18 +496,25 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
                   <TableRow key={r.id} data-state={selectedIds.has(r.id) ? 'selected' : undefined}>
                     {/* 체크박스 */}
                     <TableCell>
-                      <Checkbox
-                        checked={selectedIds.has(r.id)}
-                        onClick={(e: React.MouseEvent) => toggleSelect(r.id, idx, e.shiftKey)}
-                        onCheckedChange={() => {}}
-                      />
+                      <label className="contents max-sm:flex max-sm:size-11 max-sm:items-center max-sm:justify-center sm:[&>button]:translate-y-[2px]">
+                        <Checkbox
+                          aria-label={`${r.productName} 선택`}
+                          checked={selectedIds.has(r.id)}
+                          onClick={(e: React.MouseEvent) => toggleSelect(r.id, idx, e.shiftKey)}
+                          onCheckedChange={() => {}}
+                        />
+                      </label>
                     </TableCell>
                     {/* 상품명 */}
-                    <TableCell>
-                      <div className="max-w-[300px]">
-                        <p className="truncate text-sm font-medium">{r.productName}</p>
+                    <TableCell className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-background max-sm:[[data-state=selected]>&]:bg-muted">
+                      <div className="max-w-[300px] max-sm:w-32">
+                        <p className="truncate text-sm font-medium max-sm:wrap-anywhere max-sm:whitespace-normal">
+                          {r.productName}
+                        </p>
                         {r.optionName && (
-                          <p className="truncate text-xs text-muted-foreground">{r.optionName}</p>
+                          <p className="truncate text-xs text-muted-foreground max-sm:wrap-anywhere max-sm:whitespace-normal">
+                            {r.optionName}
+                          </p>
                         )}
                       </div>
                     </TableCell>
@@ -581,7 +595,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
                       <Button
                         variant={excluded ? 'outline' : 'destructive'}
                         size="sm"
-                        className="h-7 px-3 text-xs"
+                        className="h-7 px-3 text-xs max-sm:min-h-11"
                         onClick={() => toggleExclude(r, excluded)}
                       >
                         {excluded ? '복원하기' : '제외하기'}
@@ -603,6 +617,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
               variant="outline"
               size="sm"
               disabled={page <= 1}
+              className="max-sm:min-h-11"
               onClick={() => setPage((p) => p - 1)}
             >
               이전
@@ -614,6 +629,7 @@ export function InventoryTable({ onExcludeChange }: { onExcludeChange?: () => vo
               variant="outline"
               size="sm"
               disabled={page >= totalPages}
+              className="max-sm:min-h-11"
               onClick={() => setPage((p) => p + 1)}
             >
               다음

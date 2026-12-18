@@ -222,6 +222,7 @@ export function CollectionHistory() {
               <Button
                 size="sm"
                 variant="destructive"
+                className="max-sm:min-h-11"
                 onClick={handleForceStop}
                 disabled={isCancelling}
               >
@@ -240,7 +241,7 @@ export function CollectionHistory() {
             ) : (
               <Popover open={scopePopoverOpen} onOpenChange={setScopePopoverOpen}>
                 <PopoverTrigger asChild>
-                  <Button size="sm" disabled={isTriggering}>
+                  <Button size="sm" className="max-sm:min-h-11" disabled={isTriggering}>
                     {isTriggering ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -302,115 +303,116 @@ export function CollectionHistory() {
         ) : runs.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">수집 이력이 없습니다</p>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>날짜</TableHead>
-                  <TableHead>상태</TableHead>
-                  <TableHead>유형</TableHead>
-                  <TableHead>시작시간</TableHead>
-                  <TableHead>소요시간</TableHead>
-                  <TableHead>결과</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {runs.map((run) => (
-                  <TableRow key={run.id}>
-                    <TableCell className="font-medium">{formatDate(run.createdAt)}</TableCell>
-                    <TableCell>
-                      <Badge
-                        className={cn(STATUS_CONFIG[run.status as CollectionRunStatus]?.className)}
-                      >
-                        {STATUS_CONFIG[run.status as CollectionRunStatus]?.label ?? run.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant="secondary"
-                        className={cn('text-[10px]', TRIGGER_CONFIG[run.triggeredBy]?.className)}
-                      >
-                        {TRIGGER_CONFIG[run.triggeredBy]?.label ?? run.triggeredBy}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {run.startedAt ? formatDateTime(run.startedAt) : '-'}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {run.startedAt && run.completedAt
-                        ? formatDuration(
-                            new Date(run.completedAt).getTime() - new Date(run.startedAt).getTime()
-                          )
-                        : '-'}
-                    </TableCell>
-                    <TableCell>
-                      <div className="max-w-[300px]">
-                        {run.status === 'COMPLETED' && run.error ? (
-                          // 광고 수집은 성공했으나 재고 등 후속 단계 일부 실패 — 업로드 정보 + 경고 병기
-                          <span className="flex flex-col gap-0.5 text-sm">
-                            {run.upload && (
-                              <span className="text-muted-foreground">
-                                {formatDate(run.upload.periodStart)} ~{' '}
-                                {formatDate(run.upload.periodEnd)}
-                                {' · '}
-                                <span className="font-medium text-foreground">
-                                  {(
-                                    run.upload.insertedRows ??
-                                    run.upload.totalRows ??
-                                    0
-                                  ).toLocaleString()}
-                                  건
-                                </span>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="max-sm:sticky max-sm:left-0 max-sm:z-20 max-sm:bg-card">
+                  날짜
+                </TableHead>
+                <TableHead>상태</TableHead>
+                <TableHead>유형</TableHead>
+                <TableHead>시작시간</TableHead>
+                <TableHead>소요시간</TableHead>
+                <TableHead>결과</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {runs.map((run) => (
+                <TableRow key={run.id}>
+                  <TableCell className="font-medium max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-card">
+                    {formatDate(run.createdAt)}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      className={cn(STATUS_CONFIG[run.status as CollectionRunStatus]?.className)}
+                    >
+                      {STATUS_CONFIG[run.status as CollectionRunStatus]?.label ?? run.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="secondary"
+                      className={cn('text-[10px]', TRIGGER_CONFIG[run.triggeredBy]?.className)}
+                    >
+                      {TRIGGER_CONFIG[run.triggeredBy]?.label ?? run.triggeredBy}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {run.startedAt ? formatDateTime(run.startedAt) : '-'}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {run.startedAt && run.completedAt
+                      ? formatDuration(
+                          new Date(run.completedAt).getTime() - new Date(run.startedAt).getTime()
+                        )
+                      : '-'}
+                  </TableCell>
+                  <TableCell>
+                    <div className="max-w-[300px] max-sm:w-36 max-sm:wrap-anywhere max-sm:break-keep max-sm:whitespace-normal">
+                      {run.status === 'COMPLETED' && run.error ? (
+                        // 광고 수집은 성공했으나 재고 등 후속 단계 일부 실패 — 업로드 정보 + 경고 병기
+                        <span className="flex flex-col gap-0.5 text-sm">
+                          {run.upload && (
+                            <span className="text-muted-foreground">
+                              {formatDate(run.upload.periodStart)} ~{' '}
+                              {formatDate(run.upload.periodEnd)}
+                              {' · '}
+                              <span className="font-medium text-foreground">
+                                {(
+                                  run.upload.insertedRows ??
+                                  run.upload.totalRows ??
+                                  0
+                                ).toLocaleString()}
+                                건
                               </span>
-                            )}
-                            <span
-                              className="truncate text-amber-600 dark:text-amber-500"
-                              title={run.error}
-                            >
-                              ⚠ {run.error}
                             </span>
-                          </span>
-                        ) : run.error ? (
+                          )}
                           <span
-                            className="block truncate text-sm text-destructive"
+                            className="truncate text-amber-600 max-sm:whitespace-normal dark:text-amber-500"
                             title={run.error}
                           >
-                            {run.error}
+                            ⚠ {run.error}
                           </span>
-                        ) : run.upload ? (
-                          <span className="text-sm text-muted-foreground">
-                            {formatDate(run.upload.periodStart)} ~{' '}
-                            {formatDate(run.upload.periodEnd)}
-                            {' · '}
-                            <span className="font-medium text-foreground">
-                              {(
-                                run.upload.insertedRows ??
-                                run.upload.totalRows ??
-                                0
-                              ).toLocaleString()}
-                              건
+                        </span>
+                      ) : run.error ? (
+                        <span
+                          className="block truncate text-sm text-destructive max-sm:whitespace-normal"
+                          title={run.error}
+                        >
+                          {run.error}
+                        </span>
+                      ) : run.upload ? (
+                        <span className="text-sm text-muted-foreground">
+                          {formatDate(run.upload.periodStart)} ~ {formatDate(run.upload.periodEnd)}
+                          {' · '}
+                          <span className="font-medium text-foreground">
+                            {(
+                              run.upload.insertedRows ??
+                              run.upload.totalRows ??
+                              0
+                            ).toLocaleString()}
+                            건
+                          </span>
+                          {(run.upload.duplicateRows ?? 0) > 0 && (
+                            <span className="text-muted-foreground">
+                              {' '}
+                              (중복 {run.upload.duplicateRows}건)
                             </span>
-                            {(run.upload.duplicateRows ?? 0) > 0 && (
-                              <span className="text-muted-foreground">
-                                {' '}
-                                (중복 {run.upload.duplicateRows}건)
-                              </span>
-                            )}
-                          </span>
-                        ) : run.status === 'COMPLETED' ? (
-                          <span className="text-sm text-muted-foreground">완료</span>
-                        ) : ACTIVE_STATUSES.includes(run.status) ? (
-                          <span className="text-sm text-muted-foreground">진행 중...</span>
-                        ) : (
-                          <span className="text-muted-foreground">-</span>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                          )}
+                        </span>
+                      ) : run.status === 'COMPLETED' ? (
+                        <span className="text-sm text-muted-foreground">완료</span>
+                      ) : ACTIVE_STATUSES.includes(run.status) ? (
+                        <span className="text-sm text-muted-foreground">진행 중...</span>
+                      ) : (
+                        <span className="text-muted-foreground">-</span>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </CardContent>
     </Card>

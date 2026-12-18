@@ -145,9 +145,11 @@ export function FinanceAccountsManager() {
   return (
     <Tabs defaultValue="categories" className="space-y-4">
       <div className="flex items-center justify-between gap-2 max-sm:flex-wrap">
-        <TabsList>
-          <TabsTrigger value="categories">운영 계정</TabsTrigger>
-          <TabsTrigger value="rules">
+        <TabsList className="max-sm:min-h-[50px]">
+          <TabsTrigger className="max-sm:min-h-11" value="categories">
+            운영 계정
+          </TabsTrigger>
+          <TabsTrigger className="max-sm:min-h-11" value="rules">
             자동 분류 규칙
             {ruleCount > 0 && (
               <span className="ml-1.5 text-xs text-muted-foreground">{ruleCount}</span>
@@ -157,6 +159,7 @@ export function FinanceAccountsManager() {
         <Button
           variant="outline"
           size="sm"
+          className="max-sm:min-h-11"
           onClick={handleExport}
           title="확정 거래를 K-IFRS 회계 기준(코드·현금흐름)으로 환원한 CSV로 내보냅니다"
         >

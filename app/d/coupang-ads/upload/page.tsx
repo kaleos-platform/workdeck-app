@@ -30,7 +30,7 @@ export default function DataCollectionPage() {
       <div className="flex justify-end gap-2">
         <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
           <DialogTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-1.5">
+            <Button variant="outline" size="sm" className="gap-1.5 max-sm:min-h-11">
               <UploadCloud className="h-4 w-4" />
               파일 업로드
             </Button>
@@ -45,7 +45,7 @@ export default function DataCollectionPage() {
 
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-1.5">
+            <Button variant="outline" size="sm" className="gap-1.5 max-sm:min-h-11">
               <Settings2 className="h-4 w-4" />
               자동 수집 설정
             </Button>

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { expectScreenFits, openScreen, screens } from './fixtures/mobile/screen'
+import { expectScreenFits, expectTouchTargets, openScreen, screens } from './fixtures/mobile/screen'
 
 const date = '2026-12-16T02:00:00Z'
 const reports = [1, 2].map((n) => ({
@@ -40,6 +40,11 @@ for (const [width, height] of screens) {
       ).toBe(1)
       await expect(page.getByRole('button', { name: '분석 실행' })).toBeInViewport({ ratio: 1 })
       await expect(page.locator('input[type=date]')).toHaveCount(2)
+      await expectTouchTargets(page.locator('input[type=date]'), 2)
+      await expectTouchTargets(
+        page.getByRole('button', { name: /^(설정|관리|7일|14일|30일|분석 실행)$/ }),
+        6
+      )
       if (!empty) {
         await page.getByRole('button', { name: /2개 캠페인/ }).tap()
         await expect(page.getByText(reports[1].summary)).toBeVisible()

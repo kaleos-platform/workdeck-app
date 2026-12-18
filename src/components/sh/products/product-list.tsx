@@ -254,7 +254,7 @@ export function ShProductList() {
           placeholder="상품명·관리명·제품코드·옵션 검색"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs"
+          className="max-w-xs max-sm:min-h-11"
         />
         <Select
           value={groupFilter}
@@ -263,7 +263,7 @@ export function ShProductList() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-40 max-sm:min-h-11">
             <SelectValue placeholder="전체 카테고리" />
           </SelectTrigger>
           <SelectContent>
@@ -283,7 +283,7 @@ export function ShProductList() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-36">
+          <SelectTrigger className="w-36 max-sm:min-h-11">
             <SelectValue placeholder="전체 브랜드" />
           </SelectTrigger>
           <SelectContent>
@@ -303,7 +303,7 @@ export function ShProductList() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-32">
+          <SelectTrigger className="w-32 max-sm:min-h-11">
             <SelectValue placeholder="상태" />
           </SelectTrigger>
           <SelectContent>
@@ -312,12 +312,17 @@ export function ShProductList() {
             <SelectItem value="all">전체</SelectItem>
           </SelectContent>
         </Select>
-        <Button variant="outline" size="sm" onClick={() => setCategoryManagerOpen(true)}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="max-sm:min-h-11"
+          onClick={() => setCategoryManagerOpen(true)}
+        >
           <FolderCog className="mr-1.5 h-4 w-4" />
           카테고리 관리
         </Button>
         <div className="ml-auto">
-          <Button size="sm" asChild>
+          <Button size="sm" asChild className="max-sm:min-h-11">
             <Link href="/d/seller-ops/products/new">
               <Plus className="mr-1 h-4 w-4" />
               상품 생성

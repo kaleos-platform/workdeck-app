@@ -73,7 +73,7 @@ async function renderHomePage() {
           </p>
         </div>
         <Link href={COUPANG_ADS_UPLOAD_PATH}>
-          <Button className="gap-2">
+          <Button className="gap-2 max-sm:min-h-11">
             <UploadCloud className="h-4 w-4" />
             리포트 업로드
           </Button>

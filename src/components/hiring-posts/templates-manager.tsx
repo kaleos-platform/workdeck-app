@@ -171,9 +171,14 @@ export function TemplatesManager({ initialTemplates }: { initialTemplates: Templ
             <NewPostingButton
               template={t}
               triggerLabel="이 템플릿으로 새 공고"
-              triggerProps={{ size: 'sm', variant: 'outline', className: 'w-full' }}
+              triggerProps={{
+                size: 'sm',
+                variant: 'outline',
+                className:
+                  'w-full max-sm:min-h-11 max-sm:whitespace-normal max-sm:break-keep max-sm:px-1',
+              }}
             />
-            <div className="flex items-center">
+            <div className="flex items-center max-sm:flex-wrap max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11">
               <Button
                 size="icon-sm"
                 variant="ghost"
@@ -224,7 +229,9 @@ export function TemplatesManager({ initialTemplates }: { initialTemplates: Templ
       <Dialog open={!!previewing} onOpenChange={(open) => !open && setPreviewId(null)}>
         <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{previewing?.name ?? '템플릿 미리보기'}</DialogTitle>
+            <DialogTitle className="max-sm:wrap-anywhere max-sm:break-keep">
+              {previewing?.name ?? '템플릿 미리보기'}
+            </DialogTitle>
             <DialogDescription>
               {previewing?.isSample
                 ? '워크덱이 제공하는 읽기 전용 템플릿입니다.'
