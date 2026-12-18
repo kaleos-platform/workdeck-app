@@ -65,6 +65,13 @@ const firstLine = (s) =>
 export async function analyzeRun({ cfg, deps }) {
   const log = deps.log ?? console.log
   const results = []
+  try {
+    fs.mkdirSync(path.join(cfg.stateDir, 'heartbeat'), { recursive: true, mode: 0o700 })
+    fs.writeFileSync(
+      path.join(cfg.stateDir, 'heartbeat', 'analyze'),
+      new Date(deps.now()).toISOString()
+    )
+  } catch {} // 하트비트 실패가 분석을 막지 않는다
   if (inBlackout(deps.now())) return { exitCode: 0, results }
   const lock = acquireLock(cfg.stateDir, { maxMs: cfg.lockMaxMs, now: deps.now() })
   if (!lock) return { exitCode: 0, results } // run·publish 진행 중 — 조용히 종료
@@ -135,6 +142,7 @@ export async function analyzeRun({ cfg, deps }) {
         lastSeen: i.lastSeen,
         count: Number(i.count),
         userCount: Number(i.userCount ?? 0),
+        projectId: i.project?.id === undefined ? undefined : String(i.project.id),
       }))
       for (let n = 0; n < issues.length; n += 10)
         await Promise.all(
@@ -149,10 +157,14 @@ export async function analyzeRun({ cfg, deps }) {
       return { exitCode: 0, results }
     }
 
-    // ---- 선정: 회당 1건 ----
+    // ---- 긴급: 지정 → 분석 재조정(분석 후보가 없어도 실행) ----
+    const urgentIds = await urgentPass({ issues, comments, secret, org, getPage, cfg, deps, log })
+
+    // ---- 선정: 회당 1건(활성 긴급 이슈 먼저) ----
     let issue
     let pick
-    for (const i of issues) {
+    const ordered = [...issues].sort((a, b) => urgentIds.has(b.id) - urgentIds.has(a.id))
+    for (const i of ordered) {
       if (!/^\d{1,20}$/.test(i.id) || !comments.has(i.id)) continue
       pick = lib.pickAnalysis({
         comments: comments.get(i.id),
@@ -309,6 +321,133 @@ export async function analyzeRun({ cfg, deps }) {
   } finally {
     lock.release()
   }
+}
+
+const HOUR = 3_600_000
+const URGENT_CAP = 3 // 주기당 지정·분석 요청 각 상한
+
+// 최근 1시간 이슈별 발생·사용자 수. 실패하면 null(긴급 판정만 건너뜀)
+async function fetchHourStats({ org, projectId, getPage, now, log }) {
+  try {
+    const q = new URLSearchParams({
+      project: projectId,
+      query: 'is:unresolved environment:production',
+      start: new Date(now - HOUR).toISOString(),
+      end: new Date(now).toISOString(),
+      limit: '100',
+    })
+    const stats = new Map()
+    let cursor = null
+    for (let page = 0; page < 5; page++) {
+      const qs = new URLSearchParams(q)
+      if (cursor) qs.set('cursor', cursor)
+      const res = await getPage(`/organizations/${org}/issues/?${qs}`)
+      for (const i of res.body)
+        stats.set(String(i.id), {
+          count1h: Number(i.count) || 0,
+          users1h: Number(i.userCount) || 0,
+        })
+      cursor = lib.nextCursor(res.link)
+      if (!cursor) break
+    }
+    return stats
+  } catch {
+    log('1시간 통계 조회 실패 — 긴급 판정 건너뜀')
+    return null
+  }
+}
+
+// 반환: 활성 긴급 이슈 id 집합. 쓰기·Slack 실패는 log 만(다음 주기에 재조정)
+async function urgentPass({ issues, comments, secret, org, getPage, cfg, deps, log }) {
+  const now = deps.now()
+  const active = new Set()
+  const put = async (id, text) => {
+    if (cfg.noWrite) return void log(`[no-write] ${id}: ${text}`)
+    await deps.addComment(id, text)
+  }
+  const projectId = issues.find((i) => i.projectId)?.projectId
+  const hour = projectId ? await fetchHourStats({ org, projectId, getPage, now, log }) : null
+  let designated = 0
+  const states = []
+  for (const i of issues) {
+    const cs = comments.get(i.id)
+    if (!/^\d{1,20}$/.test(i.id) || !cs) continue
+    const u = lib.parseUrgent(cs, { issueId: i.id, secret, lastSeen: i.lastSeen, now })
+    const open = u.since && (!u.clearedAt || Date.parse(u.since) > Date.parse(u.clearedAt))
+    try {
+      // 24시간 조용해진 긴급은 해제 메모를 남겨, 나중의 새 이벤트가 옛 긴급을 되살리지 못하게 한다
+      if (open && !u.active && !(now - Date.parse(i.lastSeen) < lib.URGENT.quietMs)) {
+        const at = new Date(now).toISOString()
+        await put(
+          i.id,
+          lib.urgentClearNote({ at, by: 'runner', sig: lib.urgentClearSig(i.id, at, secret) })
+        )
+        continue
+      }
+      if (!u.active) {
+        const st = hour?.get(i.id)
+        const p1 =
+          lib.latestTriage(cs)?.p === 'P1' && now - Date.parse(i.lastSeen) < lib.URGENT.p1RecentMs
+        const held = u.clearedAt && now - Date.parse(u.clearedAt) < lib.URGENT.clearHoldMs
+        if (designated < URGENT_CAP && !held && ((st && lib.isUrgentByStats(st)) || p1)) {
+          const since = new Date(now).toISOString()
+          await put(
+            i.id,
+            lib.urgentNote({ since, by: 'runner', sig: lib.urgentSig(i.id, since, secret) })
+          )
+          designated++
+          active.add(i.id)
+          states.push(i)
+          try {
+            if (!cfg.noWrite)
+              await deps.slack(
+                `긴급 ${i.shortId} 1시간 ${st?.count1h ?? 0}회·사용자 ${st?.users1h ?? 0}명 — 분석 시작 · https://admin.workdeck.work/admin/errors`
+              )
+          } catch {}
+        }
+        continue
+      }
+      active.add(i.id)
+      states.push(i)
+    } catch {
+      log(`${i.shortId}: 긴급 메모 쓰기 실패`)
+    }
+  }
+  // 분석 재조정: 분석 계열 최신 메모가 없거나 만료된 활성 긴급 이슈에 요청 작성
+  let requested = 0
+  for (const i of states) {
+    if (requested >= URGENT_CAP) break
+    const cs = comments.get(i.id)
+    const rank = (c) => Date.parse(c.dateCreated)
+    const last = cs
+      .filter((c) => {
+        const line = c.text.trim().split('\n')[0]
+        if (/^autofix:analyze-request(\s|$)/.test(line))
+          return !!lib.parseAnalyzeRequest(line, i.id, secret)
+        return /^autofix:(analyzing|analyzed|analyze-failed)(\s|$)/.test(line)
+      })
+      .sort((a, b) => rank(a) - rank(b))
+      .at(-1)
+    if (last) {
+      const line = last.text.trim().split('\n')[0]
+      const nonce =
+        lib.parseAnalyzeRequest(line, i.id, secret)?.nonce ?? lib.ANALYZING.exec(line)?.[1]
+      // analyzed·analyze-failed 는 그대로 둔다(실패 재시도 규칙은 분석 선정 쪽에 없다). 요청·진행 중은 24시간 안이면 둔다
+      if (!nonce || lib.analyzeFresh(nonce, now)) continue
+    }
+    const d = new Date(now).toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-')
+    const nonce = `${d}-${crypto.randomBytes(4).toString('hex')}`
+    try {
+      await put(
+        i.id,
+        `autofix:analyze-request id=${nonce} by=runner sig=${lib.analyzeRequestSig(i.id, nonce, secret)}`
+      )
+      requested++
+    } catch {
+      log(`${i.shortId}: 긴급 분석 요청 쓰기 실패`)
+    }
+  }
+  return active
 }
 
 // 분석 컨테이너 1회. 소스는 읽기 전용 마운트, 설치·patch·검증 없음. 호스트 검사를 모두 통과해야 결과를 돌려준다

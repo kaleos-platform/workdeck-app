@@ -213,6 +213,16 @@ export function parseTriageOutput(text, inputShortIds) {
 
 const TRIAGE_NOTE = /^autofix:triage p=(\S+) cat=(\S+) act=(\S+)$/
 
+// 최신 triage 노트 { p, cat, act } | null
+export function latestTriage(comments) {
+  const last = comments
+    .filter((c) => TRIAGE_NOTE.test(c.text.trim()))
+    .sort((a, b) => Date.parse(b.dateCreated) - Date.parse(a.dateCreated))[0]
+  if (!last) return null
+  const [, p, cat, act] = last.text.trim().match(TRIAGE_NOTE)
+  return { p, cat, act }
+}
+
 // 직전 triage 노트가 같은 판단이고 7일 안이면 다시 쓰지 않는다
 export function shouldWriteTriage(comments, t, now) {
   const last = comments

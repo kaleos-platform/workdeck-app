@@ -132,6 +132,8 @@ function world({
     sentryCalls: 0,
     dockerRuns: [],
     eventFail: false,
+    hour: [],
+    hourFail: false,
     listFail: false,
     createMode: 'ok', // ok | fail | lost(만들어졌는데 응답 유실) | crash(만든 뒤 프로세스 예외)
     noteFail: () => false,
@@ -151,8 +153,13 @@ function world({
         return f.event
       }
       if (url.includes('/comments/')) return f.comments[url.match(/issues\/(\d+)\/comments/)[1]]
+      if (url.includes('start=')) {
+        if (f.hourFail) throw new Error('Sentry API 500')
+        return f.hour
+      }
       if (url.includes('/issues/?'))
         return f.issues.map((i) => ({
+          project: { id: '7' },
           ...i,
           title: issueTitle,
           culprit: issueCulprit,
@@ -670,4 +677,169 @@ test('이슈 본문: 모델 출력은 6000자 상한·펜스 안, 머리말은 �
   assert.ok(body.length <= 6000)
   assert.equal(body.split('\n')[0], `요청 ID: ${NONCE}`)
   assert.match(body, /\n```\n## 무엇/)
+})
+
+// ---- 긴급 대응 ----
+const iso = (t) => new Date(t).toISOString()
+const urgentText = (since, by = 'runner') =>
+  lib.urgentNote({ since: iso(since), by, sig: lib.urgentSig(A.id, iso(since), SECRET) })
+const clearText = (at) =>
+  lib.urgentClearNote({ at: iso(at), by: 'admin', sig: lib.urgentClearSig(A.id, iso(at), SECRET) })
+const hourOf = (id, count, userCount = 1) => ({ id, count: String(count), userCount })
+const recent = { ...A, lastSeen: iso(T0 - 5 * MIN) }
+const urgentNotes = (f) => f.notes.filter((n) => /^autofix:urgent since=/.test(n))
+const reqNotes = (f) => f.notes.filter((n) => /^autofix:analyze-request .* by=runner /.test(n))
+
+test('긴급 기준 넘으면 urgent 메모·Slack·analyze-request 를 한 번 쓴다', async () => {
+  const f = world({ issues: [recent] })
+  f.hour = [hourOf(A.id, 50)]
+  await f.run()
+  assert.equal(urgentNotes(f).length, 1)
+  assert.equal(reqNotes(f).length, 1)
+  const s = f.slack.filter((x) => x.startsWith('긴급 '))
+  assert.equal(s.length, 1)
+  assert.match(
+    s[0],
+    /^긴급 WORKDECK-APP-1A 1시간 50회·사용자 1명 — 분석 시작 · https:\/\/admin\.workdeck\.work\/admin\/errors$/
+  )
+})
+
+test('이미 활성 긴급이면 urgent 를 다시 쓰지 않는다', async () => {
+  const f = world({
+    issues: [recent],
+    comments: { [A.id]: [cm(urgentText(T0 - 60 * MIN), T0 - 60 * MIN)] },
+  })
+  f.hour = [hourOf(A.id, 99)]
+  await f.run()
+  assert.equal(urgentNotes(f).length, 0)
+  assert.equal(f.slack.filter((x) => x.startsWith('긴급 ')).length, 0)
+})
+
+test('해제 뒤 24시간 안에는 재지정하지 않는다', async () => {
+  const f = world({
+    issues: [recent],
+    comments: { [A.id]: [cm(clearText(T0 - 60 * MIN), T0 - 60 * MIN)] },
+  })
+  f.hour = [hourOf(A.id, 99)]
+  await f.run()
+  assert.equal(urgentNotes(f).length, 0)
+})
+
+test('P1 이고 24시간 안 재발이면 지정', async () => {
+  const f = world({
+    issues: [{ ...A, lastSeen: iso(T0 - 2 * 3_600_000) }],
+    comments: { [A.id]: [cm('autofix:triage p=P1 cat=data-loss act=fix', T0 - 3_600_000)] },
+  })
+  f.hour = [hourOf(A.id, 0, 0)]
+  await f.run()
+  assert.equal(urgentNotes(f).length, 1)
+})
+
+test('수동 지정(by=admin) 이슈도 분석 요청을 보장한다', async () => {
+  const f = world({
+    issues: [recent],
+    comments: { [A.id]: [cm(urgentText(T0 - 60 * MIN, 'admin'), T0 - 60 * MIN)] },
+  })
+  await f.run()
+  assert.equal(reqNotes(f).length, 1)
+  assert.equal(urgentNotes(f).length, 0)
+})
+
+test('지난 주기에 analyze-request 쓰기가 실패했어도 다음 주기에 복구', async () => {
+  const f = world({
+    issues: [recent],
+    comments: { [A.id]: [cm(urgentText(T0 - 20 * MIN), T0 - 20 * MIN)] },
+  })
+  await f.run()
+  assert.equal(reqNotes(f).length, 1)
+})
+
+test('분석 요청이 없어도(후보 0) 긴급 재조정은 실행된다', async () => {
+  const f = world({
+    issues: [recent],
+    comments: { [A.id]: [cm(urgentText(T0 - 20 * MIN, 'admin'), T0 - 20 * MIN)] },
+  })
+  const r = await f.run()
+  assert.deepEqual(r.results, [])
+  assert.equal(reqNotes(f).length, 1)
+})
+
+test('긴급 이슈가 일반 분석 요청보다 먼저 분석된다', async () => {
+  const nA = '20261127-010000-0a1b2c3d'
+  const nB = '20261127-011000-0a1b2c3e'
+  const f = world({
+    issues: [
+      { ...A, lastSeen: iso(T0 - 5 * MIN) },
+      { ...B, lastSeen: iso(T0 - 5 * MIN) },
+    ],
+    comments: {
+      [A.id]: [cm(reqText(nA, A.id), T0 - 50 * MIN)],
+      [B.id]: [
+        cm(reqText(nB, B.id), T0 - 40 * MIN),
+        cm(
+          lib.urgentNote({
+            since: iso(T0 - 30 * MIN),
+            by: 'admin',
+            sig: lib.urgentSig(B.id, iso(T0 - 30 * MIN), SECRET),
+          }),
+          T0 - 30 * MIN
+        ),
+      ],
+    },
+  })
+  const r = await f.run()
+  assert.equal(r.results.length, 1)
+  assert.equal(r.results[0].shortId, B.shortId)
+})
+
+test('1시간 통계 조회 실패해도 분석 주기는 계속', async () => {
+  const f = world({ issues: [recent], comments: withReq() })
+  f.hourFail = true
+  const r = await f.run()
+  assert.equal(r.results[0]?.status, 'analyzed')
+  assert.equal(urgentNotes(f).length, 0)
+})
+
+test('1시간 통계 두 번째 쪽에 있는 이슈도 판정', async () => {
+  const f = world({ issues: [recent] })
+  f.deps.fetchPage = async (url) => {
+    if (!url.includes('start=')) return { body: await f.deps.fetchJson(url), link: null }
+    return decodeURIComponent(url).includes('cursor=0:100:0')
+      ? { body: [hourOf(A.id, 60)], link: null }
+      : {
+          body: [hourOf('999', 1)],
+          link: '<x>; rel="next"; results="true"; cursor="0:100:0"',
+        }
+  }
+  await f.run()
+  assert.equal(urgentNotes(f).length, 1)
+})
+
+test('보호 구간에도 하트비트는 남는다', async () => {
+  const f = world({ comments: withReq(), now: Date.parse('2026-11-26T19:30:00Z') })
+  await f.run()
+  assert.ok(fs.existsSync(path.join(f.cfg.stateDir, 'heartbeat', 'analyze')))
+  assert.equal(f.notes.length, 0)
+})
+
+test('24시간 조용한 긴급은 러너가 해제 메모를 남긴다', async () => {
+  const quiet = { ...A, lastSeen: iso(T0 - 25 * 3_600_000) }
+  const f = world({
+    issues: [quiet],
+    comments: { [A.id]: [cm(urgentText(T0 - 72 * 3_600_000), T0 - 72 * 3_600_000)] },
+  })
+  await f.run()
+  const clears = f.notes.filter((n) => /^autofix:urgent-clear at=\S+ by=runner /.test(n))
+  assert.equal(clears.length, 1)
+  const g = world({
+    issues: [quiet],
+    comments: {
+      [A.id]: [
+        cm(urgentText(T0 - 72 * 3_600_000), T0 - 72 * 3_600_000),
+        cm(clearText(T0 - 30 * 3_600_000), T0 - 30 * 3_600_000),
+      ],
+    },
+  })
+  await g.run()
+  assert.equal(g.notes.filter((n) => /^autofix:urgent-clear/.test(n)).length, 0)
 })
