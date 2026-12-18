@@ -52,6 +52,13 @@ import { DeliveryFileDialog } from '@/components/sh/shipping/delivery-file-dialo
 import { ProductMatchDialog, type MatchResult } from '@/components/sh/shipping/product-match-dialog'
 import { UploadDialog } from '@/components/sh/shipping/upload-dialog'
 
+import { saveDraftOrders, type DraftReceipt } from '@/components/sh/shipping/draft-order-save'
+import {
+  isRegistrationRowSavable,
+  isRegistrationRowComplete,
+  isOrderProductMatched,
+} from '@/components/sh/shipping/registration-validation'
+
 type ShippingMethod = { id: string; name: string; defaultSplitMode?: 'order' | 'option' }
 type Channel = {
   id: string
@@ -70,7 +77,32 @@ export default function ShippingRegistrationPage() {
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([])
   const [channels, setChannels] = useState<Channel[]>([])
   const [baseDataLoaded, setBaseDataLoaded] = useState(false)
-  const [rows, setRows] = useState<OrderRow[]>([])
+  const [rows, renderRows] = useState<OrderRow[]>([])
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const nextKey = useRef(0)
+  // 같은 이벤트에서 저장이 끝나거나 다음 편집이 발생해도 항상 마지막 행을 읽는다.
+  const rowsRef = useRef<OrderRow[]>([])
+  const setRows = useCallback((update: OrderRow[] | ((prev: OrderRow[]) => OrderRow[])) => {
+    const next = typeof update === 'function' ? update(rowsRef.current) : update
+    const keyed = next.map((row) =>
+      row.items.some((i) => !i.itemId && !i.clientKey)
+        ? {
+            ...row,
+            items: row.items.map((i) =>
+              i.itemId || i.clientKey ? i : { ...i, clientKey: 'draft-item-' + ++nextKey.current }
+            ),
+          }
+        : row
+    )
+    rowsRef.current = keyed
+    renderRows(keyed)
+    setEditingId((id) => (id && keyed.some((r) => r.tempId === id) ? id : null))
+  }, [])
+  const receipts = useRef(new Map<string, DraftReceipt>())
+  const saving = useRef<Promise<Awaited<ReturnType<typeof saveDraftOrders>>> | null>(null)
+  const completingRef = useRef(false)
+  const dialogRequest = useRef(0)
+  const removedDuringPost = useRef(new Set<string>())
   const [completing, setCompleting] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -92,10 +124,9 @@ export default function ShippingRegistrationPage() {
     rawName: string
     orderQty: number
     channelId: string
-    itemIndex: number
   } | null>(null)
   const [uploadOpen, setUploadOpen] = useState(false)
-  // 저장된 행 신규 아이템의 itemId 생성 POST 중복 방지: key=`${orderId}:${index}` → Promise<id|null>
+  // 저장된 행 신규 아이템의 itemId 생성 POST 중복 방지: key=`${orderId}:${clientKey}` → Promise<id|null>
   // blur(handleItemNameCommit)와 클릭(onOpenMatch)이 같은 Promise를 공유 → POST 1회
   const inflightItemPost = useRef<Map<string, Promise<string | null>>>(new Map())
   // 기존 itemId의 이름 PATCH inflight — 매칭 후 refetch가 PATCH보다 먼저 도착해 편집이 유실되지 않도록 await 보장.
@@ -156,9 +187,9 @@ export default function ShippingRegistrationPage() {
   }, [loadBaseData, refreshKey])
 
   useEffect(() => {
-    setSelectedIds(new Set())
     if (!activeBatchId) {
       setRows([])
+      setSelectedIds(new Set())
       return
     }
     type OrderItemApi = {
@@ -190,10 +221,26 @@ export default function ShippingRegistrationPage() {
         productName: string
       }>
     }
-    fetch(`/api/sh/shipping/batches/${activeBatchId}/orders?decrypt=true&pageSize=100`)
-      .then((r) => r.json())
+    let stale = false
+    // 새 상품 POST·이름 PATCH가 끝나기 전에 받은 목록으로 편집 중인 상품을 덮지 않는다.
+    const loadRows = async (): Promise<{ data?: Record<string, unknown>[] }> => {
+      const pending = [
+        ...inflightItemPost.current.values(),
+        ...Array.from(inflightItemNamePatch.current.values(), (s) => s.promise),
+      ]
+      if (saving.current) await saving.current.catch(() => undefined)
+      await Promise.allSettled(pending)
+      if (stale) return {}
+      const res = await fetch(
+        `/api/sh/shipping/batches/${activeBatchId}/orders?decrypt=true&pageSize=100`
+      )
+      const data = await res.json()
+      if (!stale && (inflightItemPost.current.size || saving.current)) return loadRows()
+      return data
+    }
+    loadRows()
       .then((data) => {
-        if (data.data) {
+        if (!stale && data.data) {
           const dbRows = data.data.map((order: Record<string, unknown>) => ({
             tempId: order.id as string,
             shippingMethodId: (order.shippingMethod as { id: string })?.id ?? '',
@@ -246,110 +293,91 @@ export default function ShippingRegistrationPage() {
           // 기존 tempId(미저장) 행은 재fetch 시에도 유지 — 파일 업로드 후 수동 입력 행 누적 보존
           setRows((prev) => {
             const tempRows = prev.filter((r) => r.tempId.startsWith('temp-'))
-            return [...dbRows, ...tempRows]
+            const pendingIds = new Set(Array.from(receipts.current.values(), (r) => r.orderId))
+            return [...dbRows.filter((r: OrderRow) => !pendingIds.has(r.tempId)), ...tempRows]
           })
         }
       })
-      .catch(() => toast.error('주문 로드 실패'))
-  }, [activeBatchId, refreshKey])
+      .catch(() => {
+        if (!stale) toast.error('주문 로드 실패')
+      })
+    return () => {
+      stale = true
+    }
+  }, [activeBatchId, refreshKey, setRows])
 
-  type SaveResult = {
-    ok: boolean
-    // tempId → 저장된 주문의 실제 id + itemId 매핑
-    tempToSaved: Map<string, { orderId: string; itemIds: string[] /* name 있는 items 순서 */ }>
+  function acceptSavedRow(row: OrderRow, saved: DraftReceipt) {
+    const { orderId, items } = saved
+    for (const item of items.values()) itemDbName.current.set(item.id, item.name)
+    setEditingId((id) => (id === row.tempId ? orderId : id))
+    setSelectedIds((prev) => {
+      if (!prev.has(row.tempId)) return prev
+      const next = new Set(prev)
+      next.delete(row.tempId)
+      next.add(orderId)
+      return next
+    })
+    setRows((prev) =>
+      prev.map((r) =>
+        r.tempId !== row.tempId
+          ? r
+          : {
+              ...r,
+              tempId: orderId,
+              items: r.items.map((item) => {
+                const db = items.get(item.clientKey!)
+                return db ? { ...item, itemId: db.id } : item
+              }),
+            }
+      )
+    )
+    setOrderCount((c) => c + 1)
   }
 
-  /**
-   * 미저장(tempId) 행들을 서버에 저장.
-   * - 필수 필드(받는분·전화·주소·주문일자)가 비어 있는 행은 skip하고 나머지만 POST
-   * - 성공한 행은 tempId → 실제 orderId로 교체하고 itemId도 반영 (로컬 state 유지)
-   * - strict=true (처리 완료) 모드에서는 skip된 행이 있으면 false 반환
-   */
-  async function saveNewRows(opts: { strict?: boolean } = {}): Promise<SaveResult> {
-    const strict = opts.strict ?? false
-    const empty: SaveResult = { ok: true, tempToSaved: new Map() }
-    const newRows = rows.filter((r) => r.tempId.startsWith('temp-'))
-    if (newRows.length === 0) return empty
-
-    const isSavable = (r: (typeof newRows)[number]) =>
-      !!(r.recipientName && r.phone && r.address) && r.items.some((i) => i.name && i.quantity >= 1)
-    const savableRows = newRows.filter(isSavable)
-    const skippedCount = newRows.length - savableRows.length
-
-    if (strict && skippedCount > 0) {
-      toast.error(`${skippedCount}건의 주문에 필수 정보가 누락되었습니다`)
-      return { ok: false, tempToSaved: new Map() }
-    }
-    if (savableRows.length === 0) {
-      // 저장 가능한 행이 없어도 에러는 아님 — 실패 시점에서만 처리
-      return empty
-    }
-
-    const res = await fetch('/api/sh/shipping/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        batchId: activeBatchId,
-        orders: savableRows.map((r) => ({
-          shippingMethodId: r.shippingMethodId,
-          channelId: r.channelId || null,
-          recipientName: r.recipientName,
-          phone: r.phone,
-          address: r.address,
-          postalCode: r.postalCode || null,
-          deliveryMessage: r.deliveryMessage || null,
-          orderDate: r.orderDate || null,
-          orderNumber: r.orderNumber || null,
-          paymentAmount: r.paymentAmount ? Number(r.paymentAmount) : null,
-          items: r.items.filter((item) => item.name),
-          memo: r.memo || null,
-        })),
-      }),
-    })
-    const data = await res.json()
-    if (!res.ok) {
-      toast.error(data?.message ?? '저장 실패')
-      return { ok: false, tempToSaved: new Map() }
-    }
-
-    // 서버 응답: { orders: [{ index, id, items: [{ id, name, quantity }] }] }
-    // index는 savableRows 내 index임.
-    const savedOrders = (data.orders ?? []) as Array<{
-      index: number
-      id: string
-      items: Array<{ id: string; name: string; quantity: number }>
-    }>
-    const tempToSaved = new Map<string, { orderId: string; itemIds: string[] }>()
-    for (const s of savedOrders) {
-      const savableRow = savableRows[s.index]
-      if (savableRow) {
-        tempToSaved.set(savableRow.tempId, {
-          orderId: s.id,
-          itemIds: s.items.map((it) => it.id),
-        })
+  // 매칭·업로드·완료가 공유하는 페이지 단위 저장. strict 여부는 호출마다 별도로 검사한다.
+  async function saveNewRows({ strict = false } = {}) {
+    const drafts = rowsRef.current.filter((r) => r.tempId.startsWith('temp-'))
+    // 주문 생성 API는 채널별 완료 조건과 별개로 주문일자를 요구한다.
+    const savable = drafts.filter((r) => isRegistrationRowSavable(r) && r.orderDate)
+    if (!saving.current) {
+      if (strict && savable.length !== drafts.length) {
+        toast.error('필수 정보가 누락된 주문이 있습니다')
+        return null
       }
-    }
-
-    setRows((prev) =>
-      prev.map((r) => {
-        const saved = tempToSaved.get(r.tempId)
-        if (!saved) return r
-        // savableRow의 name 있는 items 순서대로 서버 itemId 매핑
-        let savedIdx = 0
-        return {
-          ...r,
-          tempId: saved.orderId,
-          items: r.items.map((it) => {
-            if (!it.name) return it
-            const matchedId = saved.itemIds[savedIdx]
-            savedIdx++
-            return matchedId ? { ...it, itemId: matchedId } : it
-          }),
-        }
+      saving.current = saveDraftOrders(
+        activeBatchId,
+        savable,
+        receipts.current,
+        (id) => rowsRef.current.find((r) => r.tempId === id),
+        acceptSavedRow
+      ).finally(() => {
+        saving.current = null
       })
-    )
-
-    return { ok: true, tempToSaved }
+    }
+    try {
+      const result = await saving.current
+      if (result.error) {
+        toast.error(result.error)
+        return null
+      }
+      if (
+        strict &&
+        (!rowsRef.current.length ||
+          rowsRef.current.some(
+            (r) =>
+              r.tempId.startsWith('temp-') ||
+              !isRegistrationRowComplete(r, channels) ||
+              r.items.some((i) => i.name && !isOrderProductMatched(i))
+          ))
+      ) {
+        toast.error('저장 중 변경된 주문과 매칭 상태를 확인해 주세요')
+        return null
+      }
+      return result.tempToSaved
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : '주문 저장 실패')
+      return null
+    }
   }
 
   function handleComplete() {
@@ -364,10 +392,13 @@ export default function ShippingRegistrationPage() {
 
   async function performComplete() {
     if (!activeBatchId) return
+    if (completingRef.current) return
+    completingRef.current = true
+    dialogRequest.current++
     setCompleting(true)
     try {
       const saveResult = await saveNewRows({ strict: true })
-      if (!saveResult.ok) {
+      if (!saveResult) {
         setCompleting(false)
         return
       }
@@ -381,6 +412,8 @@ export default function ShippingRegistrationPage() {
         throw new Error(data?.message ?? '처리 완료 실패')
       }
       toast.success('배송 묶음이 처리 완료되었습니다')
+      setMatchTarget(null)
+      setUploadOpen(false)
       setActiveBatchId('')
       setRows([])
       setSelectedIds(new Set())
@@ -389,6 +422,7 @@ export default function ShippingRegistrationPage() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '처리 완료 실패')
     } finally {
+      completingRef.current = false
       setCompleting(false)
     }
   }
@@ -538,8 +572,10 @@ export default function ShippingRegistrationPage() {
   }
 
   // 상품 입력필드 삭제 — 저장된 아이템(itemId 있음)이면 DELETE API 호출.
-  async function handleItemRemove(rowTempId: string, index: number, item: OrderProduct) {
+  async function handleItemRemove(rowTempId: string, _index: number, item: OrderProduct) {
     const isSaved = !rowTempId.startsWith('temp-')
+    if (item.clientKey && inflightItemPost.current.has(`${rowTempId}:${item.clientKey}`))
+      removedDuringPost.current.add(item.clientKey)
     if (isSaved && item.itemId) {
       try {
         const res = await fetch(`/api/sh/shipping/orders/${rowTempId}/items/${item.itemId}`, {
@@ -556,7 +592,14 @@ export default function ShippingRegistrationPage() {
     }
     setRows((prev) =>
       prev.map((r) =>
-        r.tempId === rowTempId ? { ...r, items: r.items.filter((_, i) => i !== index) } : r
+        r.tempId === rowTempId
+          ? {
+              ...r,
+              items: r.items.filter((p) =>
+                item.itemId ? p.itemId !== item.itemId : p.clientKey !== item.clientKey
+              ),
+            }
+          : r
       )
     )
   }
@@ -569,7 +612,6 @@ export default function ShippingRegistrationPage() {
    */
   async function ensureSavedItemId(
     rowTempId: string,
-    index: number,
     name: string,
     item: OrderProduct
   ): Promise<string | null> {
@@ -578,7 +620,8 @@ export default function ShippingRegistrationPage() {
     const trimmed = name.trim()
     if (!trimmed) return null
 
-    const key = `${rowTempId}:${index}`
+    if (!item.clientKey) return null
+    const key = `${rowTempId}:${item.clientKey}`
     const existing = inflightItemPost.current.get(key)
     if (existing) return existing
 
@@ -598,27 +641,42 @@ export default function ShippingRegistrationPage() {
         if (!newId) return null
         // baseline 등록 — 새로 생성된 아이템의 DB 확정 이름.
         itemDbName.current.set(newId, trimmed)
-        // POST 진행 중 다른 아이템 추가/삭제로 index가 밀릴 수 있으므로
-        // array index 대신 "itemId 없고 이름이 일치하는 아이템"으로 식별해 반영.
-        setRows((prev) =>
-          prev.map((r) => {
-            if (r.tempId !== rowTempId) return r
-            let applied = false
-            return {
-              ...r,
-              items: r.items.map((it) => {
-                if (applied || it.itemId || it.name.trim() !== trimmed) return it
-                applied = true
-                return { ...it, itemId: newId }
-              }),
-            }
+        const latest = rowsRef.current
+          .find((r) => r.tempId === rowTempId)
+          ?.items.find((i) => i.clientKey === item.clientKey)
+        if (!latest) {
+          if (!item.clientKey || !removedDuringPost.current.has(item.clientKey)) {
+            setRefreshKey((k) => k + 1)
+            return null
+          }
+          const removed = await fetch(`/api/sh/shipping/orders/${rowTempId}/items/${newId}`, {
+            method: 'DELETE',
           })
+          if (!removed.ok) throw new Error('상품 삭제 실패')
+          return null
+        }
+        setRows((prev) =>
+          prev.map((r) =>
+            r.tempId !== rowTempId
+              ? r
+              : {
+                  ...r,
+                  items: r.items.map((i) =>
+                    i.clientKey === item.clientKey ? { ...i, itemId: newId } : i
+                  ),
+                }
+          )
         )
+        if (latest.name.trim() !== trimmed)
+          await handleItemNameCommit(rowTempId, -1, latest.name, { ...latest, itemId: newId })
+        if (latest.quantity !== item.quantity)
+          await handleItemPatch(rowTempId, newId, { quantity: latest.quantity })
         return newId
       } catch (err) {
         toast.error(err instanceof Error ? err.message : '상품 추가 실패')
         return null
       } finally {
+        if (item.clientKey) removedDuringPost.current.delete(item.clientKey)
         inflightItemPost.current.delete(key)
       }
     })()
@@ -633,13 +691,13 @@ export default function ShippingRegistrationPage() {
   //  - 저장된 행 + itemId 있음 → 마지막 DB 확정값(baseline)과 다르면 PATCH (last-write-wins 큐)
   async function handleItemNameCommit(
     rowTempId: string,
-    index: number,
+    _index: number,
     name: string,
     item: OrderProduct
   ) {
     if (rowTempId.startsWith('temp-')) return
     if (!item.itemId) {
-      await ensureSavedItemId(rowTempId, index, name, item)
+      await ensureSavedItemId(rowTempId, name, item)
       return
     }
     const itemId = item.itemId
@@ -878,24 +936,10 @@ export default function ShippingRegistrationPage() {
 
   // 상품 옵션 매칭 여부 — 이름이 있는 아이템은 단일 옵션·판매채널 listing·수동 fulfillment 중 하나로 매칭되어야 한다.
   // 매칭되지 않으면 배송 파일에 옵션 식별 정보가 누락되므로 파일 생성·처리 완료를 차단한다.
-  const isItemMatched = (item: OrderProduct) =>
-    !!item.optionId || !!item.listingId || (item.fulfillments?.length ?? 0) > 0
-  const hasUnmatchedItems = rows.some((r) => r.items.some((it) => it.name && !isItemMatched(it)))
-
-  const allRowsValid =
-    rows.length > 0 &&
-    rows.every((r) => {
-      if (!r.shippingMethodId || !r.channelId) return false
-      if (!r.recipientName || !r.phone || !r.address) return false
-      const validItems = r.items.filter((i) => i.name && i.quantity >= 1)
-      if (validItems.length === 0) return false
-      const channel = channels.find((c) => c.id === r.channelId)
-      if (!channel) return false
-      if (channel.requireOrderNumber && !r.orderNumber) return false
-      if (channel.requirePayment && !r.paymentAmount) return false
-      if (channel.requireOrderDate && !r.orderDate) return false
-      return true
-    })
+  const hasUnmatchedItems = rows.some((r) =>
+    r.items.some((i) => i.name && !isOrderProductMatched(i))
+  )
+  const allRowsValid = rows.length > 0 && rows.every((r) => isRegistrationRowComplete(r, channels))
   const actionsDisabled = rows.length === 0 || !allRowsValid || hasUnmatchedItems || needsSetup
   const actionsDisabledReason = needsSetup
     ? '배송 방식·판매 채널 등록이 필요합니다'
@@ -911,7 +955,7 @@ export default function ShippingRegistrationPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-2">
         <h1 className="text-2xl font-bold tracking-tight">배송 등록</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-sm:[&_button]:min-h-11">
           <DeliveryFileDialog
             batchId={activeBatchId}
             disabled={actionsDisabled}
@@ -974,10 +1018,16 @@ export default function ShippingRegistrationPage() {
           size="sm"
           disabled={!activeBatchId}
           onClick={async () => {
-            if (!activeBatchId) return
-            // 미저장 수동 행을 먼저 저장 (실패 행은 skip, rows state는 Dialog 열어도 유지됨)
+            if (!activeBatchId || completingRef.current) return
+            const request = ++dialogRequest.current
             await saveNewRows()
-            setUploadOpen(true)
+            // 저장되지 않은 수동 주문은 재조회 후에도 유지한다.
+            if (
+              request === dialogRequest.current &&
+              !completingRef.current &&
+              !receipts.current.size
+            )
+              setUploadOpen(true)
           }}
         >
           <Upload className="mr-1 h-4 w-4" />
@@ -999,6 +1049,7 @@ export default function ShippingRegistrationPage() {
       </div>
 
       <FloatingActionBar
+        className="max-sm:max-h-[40dvh] max-sm:max-w-full max-sm:overflow-y-auto max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11 max-sm:[&_input]:min-h-11"
         open={selectedIds.size > 0}
         onClear={() => setSelectedIds(new Set())}
         actions={
@@ -1072,6 +1123,9 @@ export default function ShippingRegistrationPage() {
       </FloatingActionBar>
 
       <RegistrationTable
+        editingId={editingId}
+        onEditingIdChange={setEditingId}
+        matchOpen={!!matchTarget}
         rows={rows}
         onChange={setRows}
         shippingMethods={shippingMethods}
@@ -1085,55 +1139,48 @@ export default function ShippingRegistrationPage() {
         onItemRemove={handleItemRemove}
         onItemNameCommit={handleItemNameCommit}
         onOpenMatch={async (row, itemIndex) => {
+          if (completingRef.current) return
+          const request = ++dialogRequest.current
           const item = row.items[itemIndex]
           if (!item) return
 
-          let orderId = row.tempId
-          let itemId = item.itemId ?? null
-
-          if (!itemId) {
-            const isSavedRow = !row.tempId.startsWith('temp-')
-            if (isSavedRow) {
-              // 저장된 행의 신규 아이템: blur POST와 동일/공유 Promise로 itemId 확보
-              if (!item.name?.trim()) {
-                toast.error('상품명을 먼저 입력해 주세요')
-                return
-              }
-              const newItemId = await ensureSavedItemId(row.tempId, itemIndex, item.name, item)
-              if (!newItemId) return // 네트워크 오류 등 — ensure가 이미 toast
-              orderId = row.tempId
-              itemId = newItemId
-            } else {
-              // 미저장 temp- 행이면 먼저 자동 저장 — tempToSaved 맵에서 새 id를 사용
-              const saveResult = await saveNewRows()
-              if (!saveResult.ok) return
-              const saved = saveResult.tempToSaved.get(row.tempId)
-              if (!saved) {
-                // 필수 필드 누락 등으로 이 행이 저장되지 않음
-                toast.error('받는분·전화·주소·주문일자를 먼저 입력해 주세요')
-                return
-              }
-              // savableRow.items에서 name 있는 items 순서로 itemIds가 왔으므로
-              // 현재 item이 그 중 몇 번째 '이름 있는' 아이템인지 계산
-              const nameIndex =
-                row.items.slice(0, itemIndex + 1).filter((it) => !!it.name).length - 1
-              const savedItemId = nameIndex >= 0 ? saved.itemIds[nameIndex] : null
-              if (!savedItemId) {
-                toast.error('상품명이 비어 있어 저장되지 않았습니다')
-                return
-              }
-              orderId = saved.orderId
-              itemId = savedItemId
-            }
+          if (!row.channelId || !item.name.trim()) {
+            toast.error('판매채널과 상품명을 먼저 입력해 주세요')
+            return
           }
-
+          let orderId = row.tempId
+          let itemId = item.itemId
+          if (row.tempId.startsWith('temp-')) {
+            const saved = await saveNewRows()
+            if (!saved) return
+            const created = saved.get(row.tempId)
+            if (!created) {
+              toast.error('받는분·전화·주소·상품 정보를 먼저 입력해 주세요')
+              return
+            }
+            orderId = created.orderId
+            itemId = created.items.get(item.clientKey!)?.id
+          } else if (!itemId) {
+            itemId = await ensureSavedItemId(row.tempId, item.name, item)
+          }
+          if (!itemId || request !== dialogRequest.current || completingRef.current) return
+          const latest = rowsRef.current.find((r) => r.tempId === orderId)
+          const current = latest?.items.find((i) => i.itemId === itemId)
+          if (
+            !current ||
+            current.name !== item.name ||
+            current.quantity !== item.quantity ||
+            latest?.channelId !== row.channelId
+          ) {
+            toast.error('상품 정보가 변경되었습니다. 다시 매칭해 주세요')
+            return
+          }
           setMatchTarget({
             orderId,
             itemId,
             rawName: item.name,
             orderQty: item.quantity,
             channelId: row.channelId,
-            itemIndex,
           })
         }}
         onClearMatch={async (row, itemIndex) => {
@@ -1158,8 +1205,8 @@ export default function ShippingRegistrationPage() {
                   ? r
                   : {
                       ...r,
-                      items: r.items.map((it, idx) =>
-                        idx !== itemIndex
+                      items: r.items.map((it) =>
+                        it.itemId !== item.itemId
                           ? it
                           : {
                               ...it,
@@ -1200,8 +1247,8 @@ export default function ShippingRegistrationPage() {
             setRows((prev) =>
               prev.map((r) => {
                 if (r.tempId !== matchTarget.orderId) return r
-                const nextItems = r.items.map((it, idx) => {
-                  if (idx !== matchTarget.itemIndex) return it
+                const nextItems = r.items.map((it) => {
+                  if (it.itemId !== matchTarget.itemId) return it
                   if (result.mode === 'listing') {
                     return {
                       ...it,
