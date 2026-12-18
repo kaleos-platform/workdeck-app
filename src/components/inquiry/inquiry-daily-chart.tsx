@@ -1,5 +1,6 @@
 'use client'
 
+import { useBelowSm } from '@/hooks/use-below-sm'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
 
 type Day = { date: string; received: number }
@@ -31,6 +32,15 @@ function Bars({ days, interval }: { days: Day[]; interval: number }) {
         />
         <Tooltip
           cursor={{ fill: 'var(--muted)' }}
+          contentStyle={{
+            background: 'var(--popover)',
+            color: 'var(--popover-foreground)',
+            border: '1px solid var(--border)',
+            borderRadius: 6,
+            fontSize: 12,
+          }}
+          labelStyle={{ color: 'var(--popover-foreground)' }}
+          itemStyle={{ color: 'var(--popover-foreground)' }}
           isAnimationActive={false}
           labelFormatter={(v) => `${md(String(v)).m}월 ${md(String(v)).d}일`}
           formatter={(v) => [`${v}건`, '접수']}
@@ -47,14 +57,10 @@ function Bars({ days, interval }: { days: Day[]; interval: number }) {
 }
 
 export function InquiryDailyChart({ days }: { days: Day[] }) {
+  const mobile = useBelowSm()
   return (
     <div role="img" aria-label={dailyChartSummary(days)}>
-      <div className="sm:hidden">
-        <Bars days={days.slice(-14)} interval={6} />
-      </div>
-      <div className="hidden sm:block">
-        <Bars days={days} interval={6} />
-      </div>
+      <Bars days={mobile ? days.slice(-14) : days} interval={6} />
     </div>
   )
 }

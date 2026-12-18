@@ -21,7 +21,7 @@ import { InquiryDailyChart } from './inquiry-daily-chart'
 import { InquiryWaitList } from './inquiry-wait-list'
 
 const ALL = '__all__'
-const pulse = 'animate-pulse rounded-md bg-muted'
+const pulse = 'animate-pulse motion-reduce:animate-none rounded-md bg-muted'
 
 function medianLabel(ms: number | null): string {
   if (ms == null) return '—'
@@ -49,23 +49,31 @@ export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
       .catch(() => setBrands([]))
   }, [])
 
-  const load = useCallback(() => {
-    const qs = brandId ? `?brandId=${encodeURIComponent(brandId)}` : ''
-    fetch(`/api/d/inquiry/overview${qs}`)
-      .then((r) => {
-        if (!r.ok) throw new Error('overview')
-        return r.json() as Promise<InquiryOverview>
-      })
-      .then((d) => {
-        setNow(Date.now())
-        setFailed(false)
-        setLoaded({ brandId, data: d })
-      })
-      .catch(() => setFailed(true))
-  }, [brandId])
+  const load = useCallback(
+    (signal?: AbortSignal) => {
+      const qs = brandId ? `?brandId=${encodeURIComponent(brandId)}` : ''
+      fetch(`/api/d/inquiry/overview${qs}`, { signal })
+        .then((r) => {
+          if (!r.ok) throw new Error('overview')
+          return r.json() as Promise<InquiryOverview>
+        })
+        .then((d) => {
+          if (signal?.aborted) return
+          setNow(Date.now())
+          setFailed(false)
+          setLoaded({ brandId, data: d })
+        })
+        .catch(() => {
+          if (!signal?.aborted) setFailed(true)
+        })
+    },
+    [brandId]
+  )
 
   useEffect(() => {
-    load()
+    const ac = new AbortController()
+    load(ac.signal)
+    return () => ac.abort()
   }, [load])
 
   const inbox = (status: string, extra = '') => {
@@ -180,7 +188,7 @@ export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
         )}
         <Link
           href={inbox('OPEN')}
-          className="inline-block py-2 text-sm underline underline-offset-4"
+          className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
         >
           문의함에서 모두 보기
         </Link>
@@ -188,11 +196,18 @@ export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
 
       <section className="space-y-3">
         <h3 className="text-sm font-semibold">최근 30일</h3>
-        <p className="text-sm text-muted-foreground">
-          접수 <span className="tabular-nums">{l.received}</span>건 · 답장{' '}
-          <span className="tabular-nums">{l.replied}</span>건 · 첫 답장까지 중앙값{' '}
-          <span className="tabular-nums">{medianLabel(l.medianFirstReplyMs)}</span>
-        </p>
+        <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+          <span>
+            접수 <span className="tabular-nums">{l.received}건</span>
+          </span>
+          <span>
+            답장 <span className="tabular-nums">{l.replied}건</span>
+          </span>
+          <span>
+            첫 답장까지 중앙값{' '}
+            <span className="tabular-nums">{medianLabel(l.medianFirstReplyMs)}</span>
+          </span>
+        </div>
         <InquiryDailyChart days={l.daily} />
       </section>
 

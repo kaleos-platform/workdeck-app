@@ -14,7 +14,7 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(mockSearch),
 }))
 jest.mock('../inquiry-daily-chart', () => ({
-  InquiryDailyChart: () => <div data-testid="chart" />,
+  InquiryDailyChart: () => <div data-testid="chart" role="img" aria-label="최근 30일 접수 0건" />,
 }))
 
 const NOW = new Date('2026-12-18T12:00:00.000Z').getTime()
@@ -152,5 +152,45 @@ describe('InquiryHome', () => {
     mockSearch = 'brandId=b1'
     render(<InquiryHome canAdmin />)
     expect(await screen.findByText(/전체 브랜드 기준/)).toBeInTheDocument()
+  })
+
+  it('로딩 중 스켈레톤, 로딩 끝나면 차트 이미지 역할', async () => {
+    const { container } = render(<InquiryHome canAdmin />)
+    expect(container.querySelector('.animate-pulse')).not.toBeNull()
+    await screen.findByText('처리할 문의 7건')
+    expect(container.querySelector('.animate-pulse')).toBeNull()
+    expect(screen.getByRole('img')).toHaveAttribute(
+      'aria-label',
+      expect.stringContaining('최근 30일')
+    )
+  })
+
+  it('MEMBER(knowledgeGaps null)는 응대 지식 보기 링크 없음', async () => {
+    overview = { ...base, knowledgeGaps: null }
+    render(<InquiryHome canAdmin={false} />)
+    await screen.findByText('처리할 문의 7건')
+    expect(screen.queryByRole('link', { name: '응대 지식 보기' })).toBeNull()
+  })
+
+  it('브랜드 A→B 전환: 늦게 온 A 응답을 무시한다', async () => {
+    mockSearch = 'brandId=A'
+    const resolvers: Record<string, (v: unknown) => void> = {}
+    global.fetch = jest.fn().mockImplementation((url: string) => {
+      if (url.includes('/brands'))
+        return Promise.resolve({ ok: true, json: async () => ({ brands: [] }) })
+      const id = url.includes('brandId=A') ? 'A' : 'B'
+      return new Promise((res) => {
+        resolvers[id] = (counts) => res({ ok: true, json: async () => ({ ...base, counts }) })
+      })
+    })
+    const { rerender } = render(<InquiryHome canAdmin />)
+    mockSearch = 'brandId=B'
+    rerender(<InquiryHome canAdmin />)
+    await waitFor(() => expect(resolvers.B).toBeDefined())
+    resolvers.B({ ...base.counts, open: 8 })
+    await screen.findByText('처리할 문의 8건')
+    resolvers.A({ ...base.counts, open: 99 })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.getByText('처리할 문의 8건')).toBeInTheDocument()
   })
 })
