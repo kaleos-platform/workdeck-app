@@ -6,6 +6,7 @@ import {
   parseAutofixState,
   parseFixRequest,
   parseHistory,
+  parsePreview,
   parseTriage,
   type AutofixState,
 } from './autofix-status'
@@ -27,15 +28,19 @@ export async function buildErrorRows(
         triage: null,
         fix: { fixPending: false, fixRunnerAfter: false },
         history: [],
+        preview: null,
       }
       if (i.numComments <= 0) return none
       try {
         const comments = await listComments(i.id)
+        const autofix = parseAutofixState(comments)
+        const state = autofix.kind === 'ready' || autofix.kind === 'approve' ? autofix : {}
         return {
-          autofix: parseAutofixState(comments),
+          autofix,
           triage: parseTriage(comments),
           fix: parseFixRequest(comments),
           history: parseHistory(comments),
+          preview: parsePreview(comments, state),
         }
       } catch {
         // 노트 한 건 조회 실패가 목록 전체를 막지 않게 한다
@@ -47,8 +52,16 @@ export async function buildErrorRows(
     r.stage === 'approval' ? 0 : r.triage ? PRIORITY_RANK[r.triage.p] : 4
   const rows = candidates
     .map((i, idx): ErrorRow => {
-      const { autofix, triage, fix, history } = notes[idx]
-      return { ...i, autofix, triage, ...fix, history, stage: deriveStage(autofix, triage) }
+      const { autofix, triage, fix, history, preview } = notes[idx]
+      return {
+        ...i,
+        autofix,
+        triage,
+        ...fix,
+        history,
+        ...(preview ? { preview } : {}),
+        stage: deriveStage(autofix, triage),
+      }
     })
     .sort((a, b) => rank(a) - rank(b) || b.userCount - a.userCount || b.count - a.count)
     .slice(0, limit)

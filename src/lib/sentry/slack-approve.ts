@@ -2,7 +2,12 @@ import { prisma } from '@/lib/prisma'
 import { writeAuditLog } from '@/lib/admin/auth'
 import { addComment, isSentryApiConfigured, listComments } from '@/lib/sentry/api'
 import { analyzeRequestNote, isNoteSigConfigured, noteSig } from '@/lib/sentry/autofix-sig'
-import { canApprove, parseAutofixState, shouldWriteNote } from '@/lib/sentry/autofix-status'
+import {
+  canApprove,
+  parseAutofixState,
+  parsePreview,
+  shouldWriteNote,
+} from '@/lib/sentry/autofix-status'
 import { authorizeOpsOperator } from '@/lib/slack/ops-operator-guard'
 import { NOTIFICATION_CHANNEL_KIND } from '@/lib/slack/notification-target'
 import { OPS_SPACE_ID } from '@/lib/slack/send-notification'
@@ -51,7 +56,8 @@ export async function handleSentryAutofixApprove(input: {
   const { userId } = g
 
   try {
-    if (!canApprove(parseAutofixState(await listComments(issueId)), id, sha)) {
+    const comments = await listComments(issueId)
+    if (!canApprove(parseAutofixState(comments), id, sha) || !parsePreview(comments, { id, sha })) {
       return '수정안이 바뀌었거나 이미 처리됐습니다. 어드민에서 확인하세요.'
     }
   } catch {

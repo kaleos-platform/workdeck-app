@@ -2,7 +2,7 @@ import 'server-only'
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 
 // 환경변수 SENTRY_AUTOFIX_NOTE_SECRET(32자 이상): 앱과 맥미니 러너만 아는 ready/approve 노트 서명 키. 없으면 fail closed.
-export type NoteKind = 'ready' | 'approve' | 'analyze-request' | 'analyzed'
+export type NoteKind = 'ready' | 'approve' | 'analyze-request' | 'analyzed' | 'preview'
 
 const secret = () => {
   const s = process.env.SENTRY_AUTOFIX_NOTE_SECRET
