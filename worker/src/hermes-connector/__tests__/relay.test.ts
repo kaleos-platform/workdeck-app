@@ -197,5 +197,10 @@ describe('loadConfig', () => {
   it('RELAY_SECRET 32바이트 미만 → 시작 실패', () => {
     expect(() => loadConfig({ ...base, RELAY_SECRET: 'x'.repeat(31) })).toThrow(/RELAY_SECRET/)
     expect(() => loadConfig({ ...base, RELAY_SECRET: undefined })).toThrow(/RELAY_SECRET/)
+    // RELAY_DISABLED=1(운영 Hermes)이면 비밀 없이도 시작하고 중계를 열지 않는다.
+    expect(
+      loadConfig({ ...base, RELAY_SECRET: undefined, RELAY_DISABLED: '1' }).relayDisabled
+    ).toBe(true)
+    expect(loadConfig(base).relayDisabled).toBe(false)
   })
 })

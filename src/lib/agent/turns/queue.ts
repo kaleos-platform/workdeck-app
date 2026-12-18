@@ -4,6 +4,7 @@ import { issueTurnCredential, revokeTurnCredential } from '@/lib/agent/identity/
 import { newWorkId } from '@/lib/agent/work-id'
 import { isRetryableTxError, withTxRetry } from '@/lib/concurrency'
 import { TERMINAL_JOB_STATUSES, lockJob, setJobStatus } from '@/lib/agent/jobs/state'
+import { enterLane, laneIsFree, markLaneBusy, resolveLane, type HermesLane } from './lane'
 import {
   remainingMs,
   replyTextFor,
@@ -150,7 +151,7 @@ export async function expireOne(tx: Prisma.TransactionClient, id: string, now: D
  * 자격 발급까지 한 트랜잭션이라 취소(같은 스레드 잠금)와 직렬이다. 발급이 실패하면 전체가 롤백돼 턴은 QUEUED 로 남고,
  * 반복 실패는 기한 정리(reapExpired)가 FAILED 로 닫는다. 잠금 순서: 0 스레드 → 1 Job → 2 턴 → 3 자격.
  */
-async function claimTurn(turnId: string, claimedBy?: string) {
+async function claimTurn(turnId: string, claimedBy?: string, lane?: LaneClaim) {
   const head = await prisma.agentTurn.findUnique({
     where: { id: turnId },
     select: { spaceId: true, channelId: true, threadTs: true, jobId: true },
@@ -158,7 +159,7 @@ async function claimTurn(turnId: string, claimedBy?: string) {
   if (!head) return null
   const { jobId, ...key } = head
   try {
-    return await claimInTx(turnId, key, jobId, claimedBy)
+    return await claimInTx(turnId, key, jobId, claimedBy, lane)
   } catch (e) {
     if (!(e instanceof CredentialIssueError)) throw e
     // 자격 발급 실패 — 트랜잭션이 롤백돼 턴은 QUEUED 로 남는다(반복되면 기한 정리가 닫는다).
@@ -171,9 +172,20 @@ async function claimTurn(turnId: string, claimedBy?: string) {
   }
 }
 
-const claimInTx = (turnId: string, key: ThreadKey, jobId: string | null, claimedBy?: string) =>
+/** Hermes claim 이 칸 잠금 아래에서 claimInTx 를 부를 때 넘기는 칸 정보. */
+type LaneClaim = { agentId: string; tokenId: string; lane: HermesLane }
+
+const claimInTx = (
+  turnId: string,
+  key: ThreadKey,
+  jobId: string | null,
+  claimedBy?: string,
+  lane?: LaneClaim
+) =>
   withTxRetry(() =>
     prisma.$transaction(async (tx): Promise<StartedTurn | null> => {
+      // 잠금 순서: (에이전트 → 칸) → 스레드 → Job → 턴 → 자격. 칸이 막혀 있으면 아무것도 바꾸지 않는다.
+      if (lane && !(await enterLane(tx, lane))) return null
       await lockThread(tx, key)
       const job = jobId ? await lockJob(tx, jobId) : null
       // 종료된(DONE/FAILED/CANCELED) Job 의 턴은 시작하지 않는다(취소가 턴을 FAILED 로 바꿨거나 곧 바꾼다).
@@ -187,6 +199,9 @@ const claimInTx = (turnId: string, key: ThreadKey, jobId: string | null, claimed
       for (const e of expired) await expireOne(tx, e.id, now)
       const turn = await tx.agentTurn.findUnique({ where: { id: turnId } })
       if (!turn || turn.status !== 'QUEUED') return null
+      // 칸의 신뢰 등급과 다른 턴은 배정하지 않는다(trusted 칸 = untrustedContext false).
+      if (lane && lane.lane !== 'all' && turn.untrustedContext !== (lane.lane === 'untrusted'))
+        return null
       if (
         await tx.agentTurn.findFirst({ where: { ...key, status: 'RUNNING' }, select: { id: true } })
       )
@@ -210,6 +225,7 @@ const claimInTx = (turnId: string, key: ThreadKey, jobId: string | null, claimed
         },
       })
       if (count !== 1) return null
+      if (lane) await markLaneBusy(tx, lane, turnId)
       if (jobId) await setJobStatus(tx, jobId, 'RUNNING')
       const cred = await issueTurnCredential(
         { id: turn.id, agentId: turn.agentId, deadlineAt },
@@ -316,8 +332,14 @@ export async function drainThread(
  */
 export async function claimHermesTurn(
   agentId: string,
-  workerId: string
+  workerId: string,
+  tokenId: string
 ): Promise<StartedTurn | null> {
+  // 잠금 없는 사전 판정(후보 조회·막힌 칸 조기 반환용). 실제 판정은 claimInTx 가 에이전트 잠금 아래에서 다시 한다.
+  const lane = await resolveLane(prisma, agentId, tokenId)
+  if (!(await laneIsFree(agentId, lane))) return null
+  const laneCond =
+    lane === 'all' ? Prisma.empty : Prisma.sql`AND t."untrustedContext" = ${lane === 'untrusted'}`
   const now = new Date()
   // 스레드마다 맨 앞 QUEUED 만, RUNNING 이 있는 스레드는 건너뛴다(스레드 하나가 줄을 막지 않게).
   const candidates = await prisma.$queryRaw<Array<{ id: string }>>`
@@ -325,14 +347,14 @@ export async function claimHermesTurn(
       SELECT DISTINCT ON ("spaceId", "channelId", "threadTs") id, "createdAt"
       FROM "AgentTurn" t
       WHERE t."agentId" = ${agentId} AND t.executor = 'hermes' AND t.status = 'QUEUED'
-        AND t."deadlineAt" > ${now}
+        AND t."deadlineAt" > ${now} ${laneCond}
         AND NOT EXISTS (
           SELECT 1 FROM "AgentTurn" r WHERE r.status = 'RUNNING' AND r."spaceId" = t."spaceId"
             AND r."channelId" = t."channelId" AND r."threadTs" = t."threadTs")
       ORDER BY "spaceId", "channelId", "threadTs", "createdAt", id
     ) q ORDER BY "createdAt" LIMIT 20`
   for (const c of candidates) {
-    const t = await claimTurn(c.id, workerId)
+    const t = await claimTurn(c.id, workerId, { agentId, tokenId, lane })
     if (t) return t
   }
   return null

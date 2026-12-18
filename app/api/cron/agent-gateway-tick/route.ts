@@ -5,12 +5,16 @@ import { deliverReply } from '@/lib/agent/turns/reply'
 import { drainThread, reapExpired, RUNNING_TTL_MS, stalledThreads } from '@/lib/agent/turns/queue'
 import { runAndFinishTurn } from '@/lib/agent/turns/workdeck-executor'
 import { remainingMs } from '@/lib/agent/turns/types'
+import { stuckLanes } from '@/lib/agent/turns/lane'
+import { sendSystemNotification } from '@/lib/slack/send-notification'
 
 export const runtime = 'nodejs'
 
 const BUDGET_MS = 280_000
 /** 수신함·답글 한 건을 시작하려면 남아 있어야 하는 최소 시간. */
 const MIN_STEP_MS = 15_000
+/** 막힌 Hermes 칸 알림 재발송 간격 — tick(5분)마다 같은 알림이 반복되지 않게 한다. */
+const LANE_RENOTIFY_MS = 60 * 60_000
 
 /**
  * GET /api/cron/agent-gateway-tick — 5분마다 메신저 게이트웨이를 이어 돌린다.
@@ -72,5 +76,49 @@ export const GET = withCronRun('/api/cron/agent-gateway-tick', async () => {
     resumed++
   }
 
-  return { inbox, reaped, replies, needsReview, resumed, skippedForBudget }
+  // 막힌 Hermes 칸(30분 넘게 turn 이 끝났는데 종료 확인이 없거나 uncertain)은 관리자만 풀 수 있어 사람에게 알린다.
+  // 알림 단계 실패가 앞 단계 처리 결과 기록을 막지 않게 감싼다.
+  let stuckCount = 0
+  let laneAlerted = false
+  try {
+    const stuck = await stuckLanes(new Date())
+    stuckCount = stuck.length
+    if (stuck.length > 0) {
+      const recent = await prisma.cronRun.findFirst({
+        where: {
+          path: '/api/cron/agent-gateway-tick',
+          startedAt: { gte: new Date(Date.now() - LANE_RENOTIFY_MS) },
+          detail: { path: ['laneAlerted'], equals: true },
+        },
+        select: { id: true },
+      })
+      if (!recent) {
+        const text = `:warning: Hermes 실행 칸이 막혀 있습니다 — ${stuck
+          .map((l) => `${l.agentId}/${l.lane}${l.uncertainAt ? '(uncertain)' : ''}`)
+          .join(', ')}. scripts/agent-lane.ts 로 확인·해제하세요(busy 칸은 clear --force-busy).`
+        laneAlerted = Boolean(
+          await sendSystemNotification({
+            blocks: [{ type: 'section', text: { type: 'mrkdwn', text } }],
+            text,
+          })
+        )
+      }
+    }
+  } catch (e) {
+    console.error(
+      '[agent-gateway-tick] 막힌 칸 알림 실패:',
+      e instanceof Error ? e.name : 'unknown'
+    )
+  }
+
+  return {
+    inbox,
+    reaped,
+    replies,
+    needsReview,
+    resumed,
+    skippedForBudget,
+    stuckLanes: stuckCount,
+    laneAlerted,
+  }
 })
