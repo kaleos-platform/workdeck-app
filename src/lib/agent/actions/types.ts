@@ -29,6 +29,8 @@ export interface ActionExecContext {
   autoExecuted?: boolean
   // 제안한 에이전트 이름 — autoExecuted 일 때만 채워진다.
   actorName?: string
+  // 제안 출처(AgentPendingAction.source) — 출처에 따라 실행 조건이 달라지는 액션(문의 보류 중 답장)이 본다.
+  source?: PendingActionDraft['source']
 }
 
 /**
@@ -88,6 +90,14 @@ export interface ActionDefinition<TParams = Record<string, unknown>> {
   // snapshot과 달리 실패해도 생성이 진행되지 않는다 — 사람이 실행 불가능한
   // 액션(예: 연동 안 된 space)을 승인 큐에서 보는 사고를 막는다.
   validateCreate?: (ctx: ActionExecContext, params: TParams) => Promise<void>
+  // 생성 직전 잠금 가드 (선택) — 정의돼 있으면 createPendingAction 이 action INSERT 를 트랜잭션 안에서
+  // 이 함수 다음에 실행한다. 도메인 행을 잠가(FOR UPDATE) validateCreate 와 INSERT 사이의 상태 변경을 막는다. throw 하면 생성이 거부된다.
+  lockCreate?: (
+    tx: Prisma.TransactionClient,
+    ctx: ActionExecContext,
+    params: TParams,
+    meta: { skipNotify: boolean }
+  ) => Promise<void>
   // 제안 시점의 대상 버전(선택) — baseVersion 으로 저장되고, 실행 트랜잭션 안에서 현재 값과 다르면 StaleBaseVersionError.
   // 실패(throw)하면 제안 생성을 거부한다(버전 없이 쓰기 제안이 생기지 않게).
   captureBaseVersion?: (

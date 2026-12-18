@@ -1,0 +1,264 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "t1",
+      "x": 0,
+      "y": 0,
+      "text": "문의하기 위젯 · 요약 단계 — mobile 390",
+      "fontSize": 16
+    },
+    {
+      "type": "rectangle",
+      "id": "b2",
+      "x": 0,
+      "y": 30,
+      "width": 390,
+      "height": 1000,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "b3",
+      "x": 0,
+      "y": 30,
+      "width": 390,
+      "height": 48,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "문의하기 (위젯 헤더)",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "b4",
+      "x": 16,
+      "y": 92,
+      "width": 358,
+      "height": 510,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "b5",
+      "x": 28,
+      "y": 102,
+      "width": 334,
+      "height": 40,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "유형\n결제·구독 문의",
+        "fontSize": 12
+      },
+      "strokeStyle": "dashed"
+    },
+    {
+      "type": "rectangle",
+      "id": "b6",
+      "x": 28,
+      "y": 150,
+      "width": 334,
+      "height": 90,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "문의 내용  [수정]\n결제 후 업무가 안 열려요.\n어제 결제했는데 아직 잠겨 있어요.",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "b7",
+      "x": 28,
+      "y": 248,
+      "width": 334,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "이름  김하늘  [수정]",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "b8",
+      "x": 28,
+      "y": 290,
+      "width": 334,
+      "height": 36,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "이메일  haneul@example.com  [수정]",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "b9",
+      "x": 28,
+      "y": 340,
+      "width": 334,
+      "height": 190,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#111827",
+      "label": {
+        "text": "",
+        "fontSize": 12
+      },
+      "strokeWidth": 2
+    },
+    {
+      "type": "rectangle",
+      "id": "b10",
+      "x": 40,
+      "y": 380,
+      "width": 80,
+      "height": 80,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "사진 1\n   ✕ Button icon\n   aria-label 사진 삭제",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "b11",
+      "x": 132,
+      "y": 380,
+      "width": 80,
+      "height": 80,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "사진 2\n   ✕ Button icon\n   aria-label 사진 삭제",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "b12",
+      "x": 224,
+      "y": 380,
+      "width": 80,
+      "height": 80,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "사진 3\n   ✕ Button icon\n   aria-label 사진 삭제",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "b13",
+      "x": 40,
+      "y": 468,
+      "width": 130,
+      "height": 32,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "사진 추가 Button(outline)",
+        "fontSize": 11
+      }
+    },
+    {
+      "type": "text",
+      "id": "t14",
+      "x": 40,
+      "y": 508,
+      "text": "PNG·JPG·GIF·WEBP · 장당 1MB · 최대 3장",
+      "fontSize": 11
+    },
+    {
+      "type": "rectangle",
+      "id": "b15",
+      "x": 28,
+      "y": 545,
+      "width": 334,
+      "height": 48,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "문의 접수 Button (primary)",
+        "fontSize": 13
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "b17",
+      "x": 16,
+      "y": 620,
+      "width": 358,
+      "height": 150,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#111827",
+      "label": {
+        "text": "② 접수 후 완료 메시지 영역 (Card)\n✓ 문의가 접수됐어요\n(사진 실패 시, muted 경고 줄)\n문의는 접수됐지만 사진은 보내지 못했어요.\n답장 메일에 회신으로 보내 주세요.",
+        "fontSize": 12
+      },
+      "strokeWidth": 2
+    },
+    {
+      "type": "rectangle",
+      "id": "b18",
+      "x": 16,
+      "y": 790,
+      "width": 358,
+      "height": 120,
+      "backgroundColor": "#e5e7eb",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "메모: ① 사진 첨부 행은\n로그인 확인된 고객 + 허용된 작업 공간일 때만 표시\n(지금은 워크덱만). 그 외는 현재 화면 그대로.",
+        "fontSize": 12
+      },
+      "strokeStyle": "dashed"
+    },
+    {
+      "type": "text",
+      "id": "t9",
+      "x": 40,
+      "y": 350,
+      "text": "① 사진 첨부 (신규 행)",
+      "fontSize": 16
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

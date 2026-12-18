@@ -69,6 +69,9 @@ jest.mock('@/lib/prisma', () => {
         ? (arg as (tx: unknown) => Promise<unknown>)(prisma)
         : Promise.all(arg as Promise<unknown>[])
     ),
+    $queryRaw: jest.fn(async () => [
+      { status: state.conv.status, replyCycle: state.conv.replyCycle },
+    ]),
     agentPendingAction: { findUnique: jest.fn() },
     spaceMember: { findUnique: jest.fn(async () => ({ role: 'MEMBER' })) },
     space: { findUnique: jest.fn(async () => ({ name: '워크덱', approvalLimitKrw: 0 })) },
@@ -104,7 +107,8 @@ const baseParams = {
   requiresWebReview: false,
   mailboxId: 'mb1',
 }
-const ctx = (actionId: string): ActionExecContext => ({
+const ctx = (actionId: string, source?: ActionExecContext['source']): ActionExecContext => ({
+  ...(source ? { source } : {}),
   spaceId: 'sp1',
   actor: { type: 'system', id: 'workdeck-agent' },
   requesterUserId: null,
@@ -117,10 +121,11 @@ const ctx = (actionId: string): ActionExecContext => ({
 const run = (
   params: Record<string, unknown> = baseParams,
   actionId = 'a1',
-  linked: string | null = actionId
+  linked: string | null = actionId,
+  source?: ActionExecContext['source']
 ) => {
   state.msg.pendingActionId = linked
-  return def.execute(ctx(actionId), def.paramsSchema.parse(params))
+  return def.execute(ctx(actionId, source), def.paramsSchema.parse(params))
 }
 const db = prisma as unknown as {
   agentPendingAction: { findUnique: jest.Mock }
@@ -436,5 +441,57 @@ describe('메일 틀 묶음(mailSha256)', () => {
     } as typeof ctxA
     expect(replyMailContextHash(reordered)).toBe(replyMailContextHash(ctxA))
     expect(replyMailContextHash({ ...ctxA, footerNote: 'x' })).not.toBe(replyMailContextHash(ctxA))
+  })
+})
+
+describe('보류(ON_HOLD) 게이트', () => {
+  const lock = (source: ActionExecContext['source'], skipNotify: boolean, params = baseParams) =>
+    def.lockCreate!(prisma as never, ctx('', source), def.paramsSchema.parse(params), {
+      skipNotify,
+    })
+
+  it('lockCreate — 보류 아님·주기 일치면 통과', async () => {
+    await expect(lock('SYSTEM', false)).resolves.toBeUndefined()
+  })
+  it('lockCreate — ON_HOLD 는 WEB + skipNotify(웹 즉시 발송)만 통과', async () => {
+    state.conv.status = 'ON_HOLD'
+    await expect(lock('WEB', true)).resolves.toBeUndefined()
+    const msg = '보류 중인 문의는 웹에서 직접 보낼 때만 답장할 수 있습니다'
+    await expect(lock('WEB', false)).rejects.toThrow(msg) // 초안 다시 만들기
+    await expect(lock('SYSTEM', false)).rejects.toThrow(msg)
+    await expect(lock('MCP', true)).rejects.toThrow(msg)
+    await expect(lock('WORKDECK_AGENT', false)).rejects.toThrow(msg)
+  })
+  it('lockCreate — 응대 주기 불일치·종료 상태는 거절', async () => {
+    state.conv.replyCycle = 1
+    await expect(lock('WEB', true)).rejects.toThrow('응대 주기가 바뀌었습니다')
+    state.conv.replyCycle = 0
+    state.conv.status = 'REPLIED'
+    await expect(lock('WEB', true)).rejects.toThrow('답장할 수 없는 문의 상태입니다')
+  })
+  it('lockCreate — FOR UPDATE 로 읽는다', async () => {
+    await lock('WEB', true)
+    const q = (prisma as unknown as { $queryRaw: jest.Mock }).$queryRaw.mock.calls[0]![0]
+    expect((q as string[]).join('?')).toContain('FOR UPDATE')
+  })
+
+  it('실행 — ON_HOLD + WEB 이면 게이트를 통과해 발송', async () => {
+    state.conv.status = 'ON_HOLD'
+    await run(baseParams, 'a1', 'a1', 'WEB')
+    expect(sendMock).toHaveBeenCalledTimes(1)
+    expect(state.conv).toMatchObject({ sendState: 'SENT', status: 'REPLIED' })
+  })
+  it('실행 — ON_HOLD + SYSTEM 이면 ToolUserError, 발송·게이트 진입 없음', async () => {
+    state.conv.status = 'ON_HOLD'
+    await expect(run(baseParams, 'a1', 'a1', 'SYSTEM')).rejects.toThrow('웹에서 직접 보낼 때만')
+    await expect(run(baseParams, 'a1')).rejects.toThrow('웹에서 직접 보낼 때만') // source 없음
+    expect(sendMock).not.toHaveBeenCalled()
+    expect(state.conv.sendState).toBe('IDLE')
+  })
+  it('실행 — 보류 전에 만든 action(옛 replyCycle)은 WEB 이어도 실행 불가', async () => {
+    state.conv.status = 'ON_HOLD'
+    state.conv.replyCycle = 1 // 보류가 +1
+    await expect(run(baseParams, 'a1', 'a1', 'WEB')).rejects.toThrow('응대 주기가 바뀌었습니다')
+    expect(sendMock).not.toHaveBeenCalled()
   })
 })

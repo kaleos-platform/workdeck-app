@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { AlertTriangle, ChevronDown, Loader2 } from 'lucide-react'
+import { AlertTriangle, ChevronDown, Loader2, PauseCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import {
@@ -42,7 +42,7 @@ import type { ReplyMailContext } from '@/lib/inquiry/reply-mail'
 import { SLACK_ALREADY_APPROVED } from '@/lib/inquiry/slack-approved'
 import { mailboxLabel } from './inquiry-mailbox-card'
 import { ReplyMailPreview } from './reply-mail-preview'
-import { SPAM_REASON_LABELS, type InquiryStatus } from './inquiry-status'
+import { SPAM_REASON_LABELS, formatInquiryDateTime, type InquiryStatus } from './inquiry-status'
 
 export type DraftInfo = {
   id: string
@@ -95,6 +95,13 @@ export type DraftConversation = {
   /** 지금 설정으로 발송될 메일 머리·하단 — 미리보기에 쓴다 */
   mailPreview: ReplyMailContext
   recipientMasked: string
+  /** 보류 사유·시각 — 보류 중이 아니면 null */
+  holdReason: string | null
+  heldAt: string | null
+  /** 원문 파기 시각 — 있으면 답장할 수 없다 */
+  rawPurgedAt: string | null
+  /** 원문 보관 만료 예정일 — 파기됐으면 null */
+  rawRetentionUntil: string | null
 }
 
 // 서버 SEND_RELEASE_WAIT_MS 와 같은 30분 — 서버가 최종 판정하고 화면은 버튼 비활성·안내만 한다
@@ -307,6 +314,8 @@ export function InquiryDraftPanel({
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [resolveOpen, setResolveOpen] = useState(false)
   const [regenOpen, setRegenOpen] = useState(false)
+  const [holdOpen, setHoldOpen] = useState(false)
+  const [holdNote, setHoldNote] = useState('')
   const [previewOpen, setPreviewOpen] = useState(false)
   const [note, setNote] = useState('')
   const draft = c.latestDraft
@@ -503,19 +512,23 @@ export function InquiryDraftPanel({
   const locked = slackApproved || sending
   const warnings = draft?.missingInfo ?? []
   const needsWarning = warnings.length > 0 || c.requiresWebReview
-  const statusText = slackApproved
-    ? 'Slack 승인됨'
-    : unknownSend
-      ? '발송 결과 확인 필요'
-      : sending
-        ? '발송 중'
-        : expired
-          ? '초안 만료'
-          : draft?.action?.status === 'PENDING'
-            ? '초안 준비 · Slack 승인 대기'
-            : draft
-              ? '초안 준비'
-              : '초안 없음 · 직접 작성'
+  const onHold = c.status === 'ON_HOLD'
+  const purged = !!c.rawPurgedAt
+  const statusText = onHold
+    ? '보류 중 — 직접 쓴 답장만 보낼 수 있습니다'
+    : slackApproved
+      ? 'Slack 승인됨'
+      : unknownSend
+        ? '발송 결과 확인 필요'
+        : sending
+          ? '발송 중'
+          : expired
+            ? '초안 만료'
+            : draft?.action?.status === 'PENDING'
+              ? '초안 준비 · Slack 승인 대기'
+              : draft
+                ? '초안 준비'
+                : '초안 없음 · 직접 작성'
 
   // 발송을 막는 잠금 원인은 항상 본문 위에 둔다. 잠금이 아닌 막는 경고는 가장 높은 하나만 위에,
   // 나머지(와 부가 안내)는 「알림」 안으로 보낸다. 우선순위: 메일함 재연결 > 마지막 발송 실패.
@@ -634,6 +647,44 @@ export function InquiryDraftPanel({
         )}
         {topBlocker}
 
+        {onHold && (
+          <Alert>
+            <PauseCircle aria-hidden />
+            <AlertTitle>보류 중</AlertTitle>
+            <AlertDescription>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <p>
+                    사유: {c.holdReason}
+                    {c.heldAt && ` · ${formatInquiryDateTime(c.heldAt)}`}
+                  </p>
+                  {purged ? (
+                    <p>
+                      원문이 보관 기한이 지나 파기되어 답장할 수 없어요 — 「답장 없이 완료」로
+                      정리하세요
+                    </p>
+                  ) : (
+                    c.rawRetentionUntil && (
+                      <p>
+                        원문 보관 기한 {new Date(c.rawRetentionUntil).toLocaleDateString('ko-KR')}
+                      </p>
+                    )
+                  )}
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={busy !== null}
+                  onClick={() => post('unhold', 'unhold', undefined, '보류를 풀었습니다')}
+                >
+                  {busy === 'unhold' && <Loader2 className="animate-spin" aria-hidden />}
+                  보류 해제
+                </Button>
+              </div>
+            </AlertDescription>
+          </Alert>
+        )}
+
         <div className="space-y-1.5">
           <Label htmlFor="inq-draft">답장 내용</Label>
           {warnings.length > 0 && (
@@ -682,6 +733,7 @@ export function InquiryDraftPanel({
           <Button
             disabled={
               locked ||
+              purged ||
               busy !== null ||
               body.trim() === '' ||
               (!!c.workdeckSender && (!c.workdeckSender.available || !c.workdeckSender.replyTo))
@@ -691,14 +743,25 @@ export function InquiryDraftPanel({
             {busy === 'send' && <Loader2 className="animate-spin" aria-hidden />}
             발송
           </Button>
-          <Button
-            variant="outline"
-            disabled={busy !== null || sending || slackApproved}
-            onClick={() => (body !== initialBody(c) ? setRegenOpen(true) : void regenerate())}
-          >
-            {busy === 'regen' && <Loader2 className="animate-spin" aria-hidden />}
-            초안 다시 만들기
-          </Button>
+          {!onHold && (
+            <Button
+              variant="outline"
+              disabled={busy !== null || sending || slackApproved}
+              onClick={() => (body !== initialBody(c) ? setRegenOpen(true) : void regenerate())}
+            >
+              {busy === 'regen' && <Loader2 className="animate-spin" aria-hidden />}
+              초안 다시 만들기
+            </Button>
+          )}
+          {!onHold && !purged && (
+            <Button
+              variant="ghost"
+              disabled={busy !== null || sending || slackApproved}
+              onClick={() => setHoldOpen(true)}
+            >
+              보류
+            </Button>
+          )}
           <Button
             variant="ghost"
             disabled={busy !== null || sending}
@@ -804,6 +867,48 @@ export function InquiryDraftPanel({
           {previewOpen && (
             <ReplyMailPreview context={c.mailPreview} body={body} className="h-[70vh]" />
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={holdOpen} onOpenChange={setHoldOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>보류</DialogTitle>
+            <DialogDescription>
+              답장을 바로 할 수 없는 문의를 따로 둡니다. 무엇을 기다리는지 남겨 주세요.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="inq-hold-note">이유 *</Label>
+            <Textarea
+              id="inq-hold-note"
+              rows={3}
+              maxLength={200}
+              value={holdNote}
+              onChange={(e) => setHoldNote(e.target.value)}
+            />
+            {holdNote.trim() === '' && (
+              <p className="text-xs text-muted-foreground">이유를 입력해 주세요.</p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setHoldOpen(false)}>
+              취소
+            </Button>
+            <Button
+              disabled={holdNote.trim() === '' || busy !== null}
+              onClick={async () => {
+                const ok = await post('hold', 'hold', { reason: holdNote.trim() }, '보류했습니다')
+                if (ok !== null) {
+                  setHoldOpen(false)
+                  setHoldNote('')
+                }
+              }}
+            >
+              {busy === 'hold' && <Loader2 className="animate-spin" aria-hidden />}
+              보류하기
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

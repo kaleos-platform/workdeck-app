@@ -11,22 +11,37 @@ import {
 } from '@/lib/inquiry/brand-setting'
 import { maskEmail } from '@/lib/inquiry/notify'
 import { getInquirySettings } from '@/lib/inquiry/categories'
-import { setCategory } from '@/lib/inquiry/conversation-ops'
-import { deleteConversationNow } from '@/lib/inquiry/retention'
+import { setCategory, setInternalMemo } from '@/lib/inquiry/conversation-ops'
+import {
+  deleteConversationNow,
+  normalizeRetentionMonths,
+  rawRetentionDeadline,
+} from '@/lib/inquiry/retention'
 import { computeRequiresWebReview, missingInfoOf } from '@/lib/inquiry/reply-rules'
-import { updateConversationCategorySchema } from '@/lib/validations/inquiry'
+import { updateConversationSchema } from '@/lib/validations/inquiry'
 
 type Params = { params: Promise<{ id: string }> }
 
-// 분류 변경 — MEMBER 이상, 활성 분류만
+// 분류·내부 메모 변경 — MEMBER 이상, 활성 분류만
 export async function PATCH(req: NextRequest, { params }: Params) {
   const resolved = await resolveDeckContext(INQUIRY_DECK_ID, { write: true })
   if ('error' in resolved) return resolved.error
   const { id } = await params
-  const parsed = updateConversationCategorySchema.safeParse(await req.json().catch(() => null))
-  if (!parsed.success) return errorResponse('분류를 선택해 주세요', 400)
-  const r = await setCategory(resolved.space.id, id, parsed.data.category)
-  if (!r.ok) return errorResponse(r.message, r.status)
+  const parsed = updateConversationSchema.safeParse(await req.json().catch(() => null))
+  if (!parsed.success) return errorResponse('입력값을 확인해 주세요', 400)
+  const { category, internalMemo } = parsed.data
+  if (category !== undefined) {
+    const r = await setCategory(resolved.space.id, id, category)
+    if (!r.ok) return errorResponse(r.message, r.status)
+  }
+  if (internalMemo !== undefined) {
+    const r = await setInternalMemo(
+      resolved.space.id,
+      id,
+      internalMemo.trim() === '' ? null : internalMemo
+    )
+    if (!r.ok) return errorResponse(r.message, r.status)
+  }
   return NextResponse.json({ ok: true })
 }
 
@@ -60,6 +75,9 @@ export async function GET(_req: NextRequest, { params }: Params) {
       id: true,
       status: true,
       resolvedNote: true,
+      holdReason: true,
+      heldAt: true,
+      internalMemo: true,
       category: true,
       summary: true,
       source: true,
@@ -190,7 +208,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
   const senderMailbox = await findMailbox(mailboxId)
   const replyMailbox =
     replyMailboxId === mailboxId ? senderMailbox : await findMailbox(replyMailboxId)
-  const { categories } = await getInquirySettings(resolved.space.id)
+  const { categories, rawRetentionMonths } = await getInquirySettings(resolved.space.id)
   // AI 초안이 없을 때 시작 문구 — 응대 지식(knowledgeMd)은 내보내지 않는다
   const brandSetting = await loadBrandSetting(resolved.space.id, row.brandId)
   // 「메일 미리보기」용 — 지금 설정으로 발송될 머리·하단(본문은 화면이 편집 중인 값을 넣는다)
@@ -230,6 +248,13 @@ export async function GET(_req: NextRequest, { params }: Params) {
     id: row.id,
     status: row.status,
     resolvedNote: row.resolvedNote,
+    holdReason: row.holdReason ?? null,
+    heldAt: row.heldAt ?? null,
+    internalMemo: row.internalMemo ?? null,
+    // 원문 보관 만료 예정일 — 보류해도 늘어나지 않는다(파기된 문의는 null)
+    rawRetentionUntil: row.rawPurgedAt
+      ? null
+      : rawRetentionDeadline(row, normalizeRetentionMonths(rawRetentionMonths)),
     category: row.category,
     summary: row.summary,
     source: row.source,

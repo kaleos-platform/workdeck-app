@@ -2,6 +2,7 @@ import 'server-only'
 import { prisma } from '@/lib/prisma'
 import { buildAppUrl } from '@/lib/domain'
 import { assertDeckWritable } from '@/lib/billing/entitlement'
+import { INQUIRY_INBOX_PATH } from '@/lib/deck-routes'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { postInquiryChannelNote } from '@/lib/inquiry/notify'
 
@@ -44,7 +45,7 @@ export async function runInquiryPendingReminder(
       const days = Math.floor((now.getTime() - group._min.createdAt.getTime()) / DAY_MS)
       const sent = await postInquiryChannelNote(
         group.spaceId,
-        `답장 대기 문의 ${group._count._all}건 — 가장 오래된 건 접수 후 ${days}일\n확인: ${buildAppUrl('/d/inquiry')}`
+        `답장 대기 문의 ${group._count._all}건 — 가장 오래된 건 접수 후 ${days}일\n확인: ${buildAppUrl(`${INQUIRY_INBOX_PATH}?status=OPEN`)}`
       )
       if (sent.ok) result.posted++
       else result.failed++

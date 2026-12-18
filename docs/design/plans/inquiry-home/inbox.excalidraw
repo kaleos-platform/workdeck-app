@@ -1,0 +1,399 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "e1",
+   "x": 0,
+   "y": 0,
+   "text": "문의함 /d/inquiry/inbox — desktop 900",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "e2",
+   "x": 0,
+   "y": 30,
+   "width": 900,
+   "height": 720,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "text",
+   "id": "e3",
+   "x": 24,
+   "y": 50,
+   "text": "문의함",
+   "fontSize": 24
+  },
+  {
+   "type": "text",
+   "id": "e4",
+   "x": 24,
+   "y": 84,
+   "text": "접수된 문의를 상태별로 확인하고 답장합니다.",
+   "fontSize": 13
+  },
+  {
+   "type": "rectangle",
+   "id": "e5",
+   "x": 24,
+   "y": 120,
+   "width": 94,
+   "height": 34,
+   "backgroundColor": "#d1d5db",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "TabsTrigger 진행 중 7",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e6",
+   "x": 122,
+   "y": 120,
+   "width": 105,
+   "height": 34,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "TabsTrigger 답장 필요 3",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e7",
+   "x": 231,
+   "y": 120,
+   "width": 105,
+   "height": 34,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "TabsTrigger 초안 준비 2",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e8",
+   "x": 340,
+   "y": 120,
+   "width": 72,
+   "height": 34,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "TabsTrigger 보류 2",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "line",
+   "id": "dv",
+   "x": 418,
+   "y": 122,
+   "width": 0,
+   "height": 30,
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     30
+    ]
+   ]
+  },
+  {
+   "type": "rectangle",
+   "id": "e9",
+   "x": 428,
+   "y": 120,
+   "width": 116,
+   "height": 34,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "TabsTrigger 답장 완료 18",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e10",
+   "x": 548,
+   "y": 120,
+   "width": 116,
+   "height": 34,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "TabsTrigger 처리 완료 64",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e11",
+   "x": 668,
+   "y": 120,
+   "width": 83,
+   "height": 34,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "TabsTrigger 전체 94",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "text",
+   "id": "e12",
+   "x": 760,
+   "y": 130,
+   "text": "스팸 의심 1 (muted 링크)",
+   "fontSize": 11
+  },
+  {
+   "type": "text",
+   "id": "e13",
+   "x": 24,
+   "y": 162,
+   "text": "⑤ 탭 7개 · 진행/종결 구분선 · 진행 중=답장 필요+초안 준비+보류(오래 기다린 순) · 전체=스팸 제외 · 좁으면 탭 줄 가로 스크롤 · 모바일은 Select 하나",
+   "fontSize": 11
+  },
+  {
+   "type": "text",
+   "id": "e14",
+   "x": 24,
+   "y": 184,
+   "text": "⑥ 행: 왼쪽 대기 시간(tabular) · 가운데 요약+고객 2줄 · 오른쪽 Badge · 보류 행은 사유 muted 한 줄",
+   "fontSize": 11
+  },
+  {
+   "type": "text",
+   "id": "e15",
+   "x": 24,
+   "y": 228,
+   "text": "2일 4시간",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "e16",
+   "x": 130,
+   "y": 212,
+   "width": 630,
+   "height": 48,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "결제 후 업무가 안 열려요\n김하늘, 하늘상사",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e17",
+   "x": 776,
+   "y": 212,
+   "width": 100,
+   "height": 48,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "Badge 답장 필요",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "text",
+   "id": "e18",
+   "x": 24,
+   "y": 292,
+   "text": "1일 6시간",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "e19",
+   "x": 130,
+   "y": 268,
+   "width": 630,
+   "height": 64,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "세금계산서 발행 방법 문의\n박서준, 서준물산\n보류 사유: 결제사 확인 회신 대기",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e20",
+   "x": 776,
+   "y": 268,
+   "width": 100,
+   "height": 64,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "Badge 보류",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "text",
+   "id": "e21",
+   "x": 24,
+   "y": 356,
+   "text": "19시간",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "e22",
+   "x": 130,
+   "y": 340,
+   "width": 630,
+   "height": 48,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "멤버 초대 메일이 안 와요\n이도윤, 도윤상회",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e23",
+   "x": 776,
+   "y": 340,
+   "width": 100,
+   "height": 48,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "Badge 초안 준비",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "text",
+   "id": "e24",
+   "x": 24,
+   "y": 412,
+   "text": "8시간",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "e25",
+   "x": 130,
+   "y": 396,
+   "width": 630,
+   "height": 48,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "환불 규정이 궁금합니다\n최민아, 민아공방",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e26",
+   "x": 776,
+   "y": 396,
+   "width": 100,
+   "height": 48,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "Badge 답장 필요",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "text",
+   "id": "e27",
+   "x": 24,
+   "y": 468,
+   "text": "3시간",
+   "fontSize": 12
+  },
+  {
+   "type": "rectangle",
+   "id": "e28",
+   "x": 130,
+   "y": 452,
+   "width": 630,
+   "height": 48,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "요금제 변경은 어디서 하나요\n정우진, 우진식품",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e29",
+   "x": 776,
+   "y": 452,
+   "width": 100,
+   "height": 48,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "Badge 답장 필요",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e30",
+   "x": 24,
+   "y": 518,
+   "width": 852,
+   "height": 60,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#374151",
+   "label": {
+    "text": "⑦ 모바일: 탭 대신 Select 하나 (진행 중 기본, 스팸 의심은 목록 아래 링크). 행은 대기 시간 · 요약 · Badge.",
+    "fontSize": 11
+   },
+   "strokeStyle": "dashed"
+  }
+ ]
+}
