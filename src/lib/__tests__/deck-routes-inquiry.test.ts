@@ -22,6 +22,10 @@ it.each([
   '/d/finance',
   '/d/inquiry/\\x',
   '/d/inquiry/../finance',
+  '/d/inquiry/%2e%2e/finance',
+  '/d/inquiry/%2E%2E/x',
+  '/d/inquiry/%2f%2fevil.com',
+  '/d/inquiry/%E0%A4%A',
   undefined,
   42,
 ])('safeInquiryReturnPath 거부: %p', (p) =>

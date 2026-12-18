@@ -343,7 +343,7 @@ export function InquiryInbox() {
               <li key={row.id}>
                 <Link
                   href={rowHref(row.id)}
-                  className="block space-y-1 px-3 py-2.5 hover:bg-muted/50"
+                  className="block min-h-11 space-y-1 px-3 py-2.5 hover:bg-muted/50"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="min-w-0 truncate text-sm font-medium">
@@ -358,7 +358,7 @@ export function InquiryInbox() {
                   </div>
                   <p className="line-clamp-2 text-sm">{summaryText(row)}</p>
                   {holdLine(row)}
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground tabular-nums">
                     {waitOrDate(row)} · {row.brand?.name ?? '-'} ·{' '}
                     {row.category ? categoryLabel(row.category) : '미분류'}
                   </p>

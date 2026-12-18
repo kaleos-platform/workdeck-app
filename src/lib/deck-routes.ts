@@ -202,12 +202,23 @@ export function getInquiryConversationPath(id: string, from?: string): string {
  */
 export function safeInquiryReturnPath(from: unknown): string {
   if (typeof from !== 'string') return INQUIRY_INBOX_PATH
-  const ok =
-    (from.startsWith(`${INQUIRY_BASE_PATH}/`) || from.startsWith(`${INQUIRY_BASE_PATH}?`)) &&
-    !from.includes('//') &&
-    !from.includes('\\') &&
-    !from.split(/[?#]/)[0]!.split('/').includes('..')
-  return ok ? from : INQUIRY_INBOX_PATH
+  if (!from.startsWith(`${INQUIRY_BASE_PATH}/`) && !from.startsWith(`${INQUIRY_BASE_PATH}?`))
+    return INQUIRY_INBOX_PATH
+  // 인코딩(%2e%2e, %2f)으로 우회하지 못하게 경로를 디코딩해 다시 검사한다
+  let decoded: string
+  try {
+    decoded = decodeURIComponent(from)
+  } catch {
+    return INQUIRY_INBOX_PATH
+  }
+  const segments = decoded.split(/[?#]/)[0]!.split('/')
+  const bad =
+    from.includes('//') ||
+    from.includes('\\') ||
+    decoded.includes('//') ||
+    decoded.includes('\\') ||
+    segments.some((seg) => seg === '..' || seg === '.')
+  return bad ? INQUIRY_INBOX_PATH : from
 }
 
 export function getInquiryFormPath(id: string): string {
