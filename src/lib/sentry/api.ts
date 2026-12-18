@@ -70,13 +70,12 @@ export async function listIssues(service: 'web' | 'worker'): Promise<SentryIssue
 
 // 긴급 후보: 최근 24시간 내 발생한 미해결 이슈. 100건이 차면 일부만 본 것(truncated)
 export async function listRecentIssues(
-  service: 'web' | 'worker',
-  hours = 24
+  service: 'web' | 'worker'
 ): Promise<{ issues: SentryIssue[]; truncated: boolean }> {
-  const q = `is:unresolved environment:production lastSeen:-${hours}h ${service === 'worker' ? '' : '!'}service:worker`
+  const q = `is:unresolved environment:production lastSeen:-24h ${service === 'worker' ? '' : '!'}service:worker`
   const params = new URLSearchParams({
     query: q,
-    statsPeriod: `${hours}h`,
+    statsPeriod: '24h',
     sort: 'user',
     limit: '100',
   })
@@ -115,6 +114,15 @@ function isAuthentic(issueId: string, text: string): boolean {
           : (f.sha ?? '')
   const id = kind === 'urgent' ? f.since : kind === 'urgent-clear' ? f.at : f.id
   return verifyNoteSig(kind, issueId, id ?? '', sha, f.sig)
+}
+
+// 긴급 활성 판정(마지막 발생 24h 이내)용 — 이슈 한 건의 lastSeen
+export async function getIssueLastSeen(issueId: string): Promise<string> {
+  assertIssueId(issueId)
+  const d = (await sentryFetch(`/organizations/${org()}/issues/${issueId}/`)) as {
+    lastSeen?: string
+  }
+  return String(d.lastSeen)
 }
 
 export async function listComments(

@@ -191,3 +191,15 @@ describe('runSentryAutofixDigest', () => {
     expect(sendSystemNotification).toHaveBeenCalledWith(expect.objectContaining({ spaceId: 'ops' }))
   })
 })
+
+describe('긴급 줄', () => {
+  const urgentRow = { ...approval(), shortId: 'WEB-9', urgent: { active: true } } as ErrorRow
+  it('긴급 1건이면 헤더 다음 줄에 포함', () => {
+    const m = buildDigestMessage([urgentRow])!
+    expect(JSON.stringify(m.blocks)).toContain('긴급 1건')
+    expect(JSON.stringify(m.blocks)).toContain('WEB-9')
+  })
+  it('0건이면 미포함', () => {
+    expect(JSON.stringify(buildDigestMessage([approval()])!.blocks)).not.toContain('긴급')
+  })
+})

@@ -135,6 +135,9 @@ describe('긴급 노트 서명 검증', () => {
     ]
     expect(await serveFor('99', [...bad, ...good])).toEqual(good)
   })
+  it('서명 없는 일반 `autofix:request urgent`(id= 없음)는 통과', async () => {
+    expect(await serveFor('99', ['autofix:request urgent'])).toEqual(['autofix:request urgent'])
+  })
 })
 
 describe('listRecentIssues', () => {
@@ -156,6 +159,7 @@ describe('listRecentIssues', () => {
     expect(url).toContain('lastSeen:-24h')
     expect(url).toContain(' service:worker')
     expect(url).toContain('limit=100')
+    expect(url).toContain('statsPeriod=24h')
     expect(r.truncated).toBe(true)
     expect(r.issues[0]).toMatchObject({ id: '0', count: 3, service: 'worker' })
   })

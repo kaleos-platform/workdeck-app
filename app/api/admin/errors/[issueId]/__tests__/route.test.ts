@@ -5,6 +5,7 @@ const requireAdminPermission = jest.fn()
 const writeAuditLog = jest.fn()
 const listComments = jest.fn()
 const addComment = jest.fn()
+const getIssueLastSeen = jest.fn()
 
 jest.mock('server-only', () => ({}))
 jest.mock('@/lib/admin/auth', () => ({
@@ -15,9 +16,10 @@ jest.mock('@/lib/sentry/api', () => ({
   isSentryApiConfigured: () => true,
   listComments: (...a: unknown[]) => listComments(...a),
   addComment: (...a: unknown[]) => addComment(...a),
+  getIssueLastSeen: (...a: unknown[]) => getIssueLastSeen(...a),
 }))
 
-import { noteSig } from '@/lib/sentry/autofix-sig'
+import { noteSig, urgentNote } from '@/lib/sentry/autofix-sig'
 import { POST } from '../route'
 
 const N = '20261127-010203-0a1b2c3d'
@@ -32,6 +34,7 @@ beforeEach(() => {
   requireAdminPermission.mockResolvedValue({ ok: true, user: { id: 'u1' } })
   listComments.mockResolvedValue([])
   addComment.mockResolvedValue(undefined)
+  getIssueLastSeen.mockResolvedValue(new Date().toISOString())
 })
 
 describe('POST action=analyze', () => {
@@ -135,5 +138,47 @@ describe('POST action=approve', () => {
     expect(addComment.mock.calls[0][1]).toBe(
       `autofix:approve id=${ID} sha=${SHA} by=admin sig=${noteSig('approve', '99', ID, SHA)}`
     )
+  })
+})
+
+describe('긴급 action', () => {
+  const urgentOn = () => [
+    { text: urgentNote('99', 'admin'), dateCreated: new Date().toISOString() },
+  ]
+
+  it('request-urgent: 비긴급이면 409', async () => {
+    const res = await call({ action: 'request-urgent' })
+    expect(res.status).toBe(409)
+    expect(addComment).not.toHaveBeenCalled()
+  })
+  it('request-urgent: 긴급이면 서명된 요청 메모', async () => {
+    listComments.mockResolvedValue(urgentOn())
+    const res = await call({ action: 'request-urgent' })
+    expect(res.status).toBe(200)
+    expect(addComment.mock.calls[0][1]).toMatch(
+      /^autofix:request urgent id=\d{8}-\d{6}-[0-9a-f]{8} sig=[0-9a-f]{32}$/
+    )
+    expect(writeAuditLog.mock.calls[0][4]).toMatchObject({ action: 'request-urgent' })
+  })
+  it('서명 키 없으면 urgent·request-urgent 503', async () => {
+    delete process.env.SENTRY_AUTOFIX_NOTE_SECRET
+    expect((await call({ action: 'urgent' })).status).toBe(503)
+    expect((await call({ action: 'request-urgent' })).status).toBe(503)
+  })
+  it('urgent: 활성이면 skipped, 아니면 urgent 메모', async () => {
+    listComments.mockResolvedValue(urgentOn())
+    expect(await (await call({ action: 'urgent' })).json()).toEqual({ ok: true, skipped: true })
+    listComments.mockResolvedValue([])
+    expect((await call({ action: 'urgent' })).status).toBe(200)
+    expect(addComment.mock.calls[0][1]).toMatch(/^autofix:urgent since=\S+ by=admin sig=/)
+  })
+  it('urgent-clear: 활성일 때만', async () => {
+    expect(await (await call({ action: 'urgent-clear' })).json()).toEqual({
+      ok: true,
+      skipped: true,
+    })
+    listComments.mockResolvedValue(urgentOn())
+    expect((await call({ action: 'urgent-clear' })).status).toBe(200)
+    expect(addComment.mock.calls[0][1]).toMatch(/^autofix:urgent-clear at=\S+ by=admin sig=/)
   })
 })

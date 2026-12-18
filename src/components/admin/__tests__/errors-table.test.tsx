@@ -29,6 +29,7 @@ const row = (over: Partial<ErrorRow>): ErrorRow => ({
   fixPending: false,
   fixRunnerAfter: false,
   history: [],
+  urgent: { active: false },
   ...over,
 })
 const rows = [

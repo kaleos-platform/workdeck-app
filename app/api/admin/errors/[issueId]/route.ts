@@ -2,17 +2,27 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireAdminPermission, writeAuditLog } from '@/lib/admin/auth'
 import { errorResponse } from '@/lib/api-helpers'
-import { addComment, isSentryApiConfigured, listComments } from '@/lib/sentry/api'
-import { analyzeRequestNote, isNoteSigConfigured, noteSig } from '@/lib/sentry/autofix-sig'
+import { addComment, getIssueLastSeen, isSentryApiConfigured, listComments } from '@/lib/sentry/api'
+import {
+  analyzeRequestNote,
+  isNoteSigConfigured,
+  noteSig,
+  urgentClearNote,
+  urgentNote,
+  urgentRequestNote,
+} from '@/lib/sentry/autofix-sig'
 import {
   canApprove,
   parseAutofixState,
   parsePreview,
+  parseUrgent,
   shouldWriteNote,
 } from '@/lib/sentry/autofix-status'
 
 const bodySchema = z.discriminatedUnion('action', [
-  z.object({ action: z.enum(['request', 'skip', 'analyze']) }),
+  z.object({
+    action: z.enum(['request', 'skip', 'analyze', 'urgent', 'urgent-clear', 'request-urgent']),
+  }),
   z.object({
     action: z.literal('approve'),
     id: z.string().regex(/^\d{8}-\d{6}-[0-9a-f]{4}-[A-Za-z0-9-]{3,40}$/),
@@ -32,15 +42,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ iss
   if (!isSentryApiConfigured()) return errorResponse('Sentry API 가 설정되지 않았습니다', 503)
 
   const body = parsed.data
-  if ((body.action === 'approve' || body.action === 'analyze') && !isNoteSigConfigured()) {
+  if (body.action !== 'request' && body.action !== 'skip' && !isNoteSigConfigured()) {
     return errorResponse('승인 서명 키가 설정되지 않았습니다', 503)
   }
   const { action } = body
   let state
   let hasPreview = false
+  let urgentActive = false
   try {
     const comments = await listComments(issueId)
     state = parseAutofixState(comments)
+    if (
+      body.action === 'urgent' ||
+      body.action === 'urgent-clear' ||
+      body.action === 'request-urgent'
+    ) {
+      urgentActive = parseUrgent(comments, await getIssueLastSeen(issueId)).active
+    }
     if (body.action === 'approve') hasPreview = !!parsePreview(comments, body)
   } catch {
     return errorResponse('Sentry 노트 조회 실패', 502)
@@ -52,6 +70,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ iss
     if (!hasPreview) {
       return errorResponse('수정안 내용이 비공개 이슈에 게시되지 않아 승인할 수 없습니다', 409)
     }
+  } else if (body.action === 'urgent') {
+    if (urgentActive) return NextResponse.json({ ok: true, skipped: true })
+  } else if (body.action === 'urgent-clear') {
+    if (!urgentActive) return NextResponse.json({ ok: true, skipped: true })
+  } else if (body.action === 'request-urgent') {
+    if (!urgentActive) return errorResponse('긴급 오류만 즉시 수정할 수 있습니다', 409)
+    if (!shouldWriteNote(state, 'request')) return NextResponse.json({ ok: true, skipped: true })
   } else if (!shouldWriteNote(state, body.action === 'analyze' ? 'analyze-request' : body.action)) {
     return NextResponse.json({ ok: true, skipped: true })
   }
@@ -61,7 +86,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ iss
       ? `autofix:approve id=${body.id} sha=${body.sha} by=admin sig=${noteSig('approve', issueId, body.id, body.sha)}`
       : body.action === 'analyze'
         ? analyzeRequestNote(issueId, 'admin')
-        : `autofix:${body.action}`
+        : body.action === 'urgent'
+          ? urgentNote(issueId, 'admin')
+          : body.action === 'urgent-clear'
+            ? urgentClearNote(issueId, 'admin')
+            : body.action === 'request-urgent'
+              ? urgentRequestNote(issueId)
+              : `autofix:${body.action}`
 
   // 감사 기록이 먼저 — 기록에 실패하면 노트를 쓰지 않는다
   await writeAuditLog(auth.user.id, 'sentryIssue.autofix', 'sentryIssue', issueId, {

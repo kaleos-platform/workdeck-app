@@ -1,6 +1,6 @@
 import 'server-only'
 import type { ErrorRow } from '@/components/admin/errors-table'
-import { listComments, listIssues } from '@/lib/sentry/api'
+import { listComments, listIssues, listRecentIssues, type SentryIssue } from '@/lib/sentry/api'
 import {
   deriveStage,
   parseAutofixState,
@@ -8,7 +8,9 @@ import {
   parseHistory,
   parsePreview,
   parseTriage,
+  parseUrgent,
   type AutofixState,
+  type UrgentState,
 } from './autofix-status'
 
 const PRIORITY_RANK = { P1: 1, P2: 2, P3: 3 } as const
@@ -17,53 +19,71 @@ const PRIORITY_RANK = { P1: 1, P2: 2, P3: 3 } as const
 export async function buildErrorRows(
   service: 'all' | 'web' | 'worker',
   limit = 25
-): Promise<{ rows: ErrorRow[]; counts: { web: number; worker: number } }> {
+): Promise<{
+  rows: ErrorRow[]
+  counts: { web: number; worker: number }
+  urgentTruncated: boolean
+}> {
   const [web, worker] = await Promise.all([listIssues('web'), listIssues('worker')])
   const counts = { web: web.length, worker: worker.length }
   const candidates = service === 'web' ? web : service === 'worker' ? worker : [...web, ...worker]
-  const notes = await Promise.all(
-    candidates.map(async (i) => {
-      const none = {
-        autofix: { kind: 'none' } as AutofixState,
-        triage: null,
-        fix: { fixPending: false, fixRunnerAfter: false },
-        history: [],
-        preview: null,
-      }
-      if (i.numComments <= 0) return none
+  const toRow = async (i: SentryIssue): Promise<ErrorRow> => {
+    let autofix: AutofixState = { kind: 'none' }
+    let triage: ReturnType<typeof parseTriage> = null
+    let fix = { fixPending: false, fixRunnerAfter: false } as ReturnType<typeof parseFixRequest>
+    let history: ReturnType<typeof parseHistory> = []
+    let preview: ReturnType<typeof parsePreview> = null
+    let urgent: UrgentState = { active: false }
+    if (i.numComments > 0) {
       try {
         const comments = await listComments(i.id)
-        const autofix = parseAutofixState(comments)
-        const state = autofix.kind === 'ready' || autofix.kind === 'approve' ? autofix : {}
-        return {
-          autofix,
-          triage: parseTriage(comments),
-          fix: parseFixRequest(comments),
-          history: parseHistory(comments),
-          preview: parsePreview(comments, state),
-        }
+        autofix = parseAutofixState(comments)
+        triage = parseTriage(comments)
+        fix = parseFixRequest(comments)
+        history = parseHistory(comments)
+        preview = parsePreview(
+          comments,
+          autofix.kind === 'ready' || autofix.kind === 'approve' ? autofix : {}
+        )
+        urgent = parseUrgent(comments, i.lastSeen)
       } catch {
         // 노트 한 건 조회 실패가 목록 전체를 막지 않게 한다
-        return none
       }
-    })
+    }
+    return {
+      ...i,
+      autofix,
+      triage,
+      ...fix,
+      history,
+      ...(preview ? { preview } : {}),
+      stage: deriveStage(autofix, triage),
+      urgent,
+    }
+  }
+  // 상위 25건 밖이어도 최근 24시간 긴급은 보이게 — 메모가 있는 이슈만 조회한다
+  const svcs = service === 'all' ? (['web', 'worker'] as const) : ([service] as const)
+  const recent = await Promise.all(
+    svcs.map((s) =>
+      listRecentIssues(s).catch(() => ({ issues: [] as SentryIssue[], truncated: false }))
+    )
   )
+  const known = new Set(candidates.map((i) => i.id))
+  const extra = recent.flatMap((r) => r.issues).filter((i) => !known.has(i.id) && i.numComments > 0)
+  const [base, extraRows] = await Promise.all([
+    Promise.all(candidates.map(toRow)),
+    Promise.all(extra.map(toRow)),
+  ])
   const rank = (r: ErrorRow) =>
     r.stage === 'approval' ? 0 : r.triage ? PRIORITY_RANK[r.triage.p] : 4
-  const rows = candidates
-    .map((i, idx): ErrorRow => {
-      const { autofix, triage, fix, history, preview } = notes[idx]
-      return {
-        ...i,
-        autofix,
-        triage,
-        ...fix,
-        history,
-        ...(preview ? { preview } : {}),
-        stage: deriveStage(autofix, triage),
-      }
-    })
-    .sort((a, b) => rank(a) - rank(b) || b.userCount - a.userCount || b.count - a.count)
+  const rows = [...base, ...extraRows.filter((r) => r.urgent.active)]
+    .sort(
+      (a, b) =>
+        Number(b.urgent.active) - Number(a.urgent.active) ||
+        rank(a) - rank(b) ||
+        b.userCount - a.userCount ||
+        b.count - a.count
+    )
     .slice(0, limit)
-  return { rows, counts }
+  return { rows, counts, urgentTruncated: recent.some((r) => r.truncated) }
 }

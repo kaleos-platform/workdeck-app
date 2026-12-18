@@ -52,6 +52,7 @@ import {
   type AutofixState,
   type Stage,
   type Triage,
+  type UrgentState,
 } from '@/lib/sentry/autofix-status'
 
 export type ErrorRow = {
@@ -68,6 +69,7 @@ export type ErrorRow = {
   autofix: AutofixState
   triage: Triage | null
   stage: Stage
+  urgent: UrgentState
   // 수정 요청 대기(분석 메모는 제외하고 판단) — 분석 단계여도 요청이 대기 중이면 표시한다
   fixPending: boolean
   fixRequestAt?: string
