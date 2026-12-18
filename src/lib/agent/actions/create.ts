@@ -299,7 +299,7 @@ export async function createPendingAction(draft: PendingActionDraft): Promise<Pe
   const expiresAt = new Date(Date.now() + (def.expiryHours ?? DEFAULT_TTL_HOURS) * 60 * 60 * 1000)
 
   try {
-    const insertAction = (db: Prisma.TransactionClient | typeof prisma) =>
+    const insertAction = (db: Prisma.TransactionClient) =>
       db.agentPendingAction.create({
         data: {
           spaceId: draft.spaceId,
