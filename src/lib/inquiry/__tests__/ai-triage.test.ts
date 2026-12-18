@@ -518,6 +518,18 @@ describe('보류와 분석·초안', () => {
     expect(state).toBe('DONE')
     expect(noDraft).not.toHaveBeenCalled()
   })
+  it('보류 중이어도 ToolUserError 가 아닌 오류는 삼키지 않는다', async () => {
+    setup()
+    propose.mockImplementation(async () => {
+      convStatus = 'ON_HOLD'
+      throw new Error('db down')
+    })
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    attempts = 2
+    await triageConversation('c1')
+    spy.mockRestore()
+    expect(state).toBe('FAILED')
+  })
   it('보류 아닌데 제안이 실패하면 오류가 그대로 전파된다(기존 동작)', async () => {
     setup()
     propose.mockRejectedValue(new Error('boom'))

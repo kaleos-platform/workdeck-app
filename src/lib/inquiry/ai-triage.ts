@@ -493,7 +493,7 @@ async function saveDraftAndPropose(
       where: { id: ctx.id },
       select: { status: true },
     })
-    if (cur?.status === 'ON_HOLD') return
+    if (cur?.status === 'ON_HOLD' && err instanceof ToolUserError) return
     throw err
   }
   const action = await prisma.agentPendingAction.findUnique({

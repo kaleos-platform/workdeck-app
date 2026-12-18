@@ -123,7 +123,17 @@ export async function holdConversation(
     })
     return { ok: true }
   })
-  if (r.ok) await rejectPendingReplies(id, userId)
+  if (r.ok) {
+    // 보류는 이미 커밋됐다 — 카드 정리 실패가 성공을 500 으로 바꾸지 않게 한다(replyCycle 로 실행은 막혀 있다)
+    try {
+      await rejectPendingReplies(id, userId)
+    } catch (err) {
+      console.error('[inquiry-hold] PENDING 거절 실패', {
+        conversationId: id,
+        error: err instanceof Error ? err.name : 'unknown',
+      })
+    }
+  }
   return r
 }
 

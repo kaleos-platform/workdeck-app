@@ -247,6 +247,16 @@ describe('보류·해제', () => {
   const holdRow = (over = {}) =>
     p.$queryRaw.mockResolvedValue([{ status: 'DRAFT_READY', sendState: 'IDLE', ...over }])
 
+  test('holdConversation — 커밋 뒤 PENDING 거절이 throw 해도 보류는 성공으로 돌려준다', async () => {
+    holdRow()
+    p.inquiryMessage.findMany.mockRejectedValue(new Error('slack down'))
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    await expect(holdConversation('s1', 'c1', 'u1', '이유')).resolves.toEqual({ ok: true })
+    expect(p.inquiryConversation.update.mock.calls[0]![0].data.status).toBe('ON_HOLD')
+    expect(JSON.stringify(spy.mock.calls)).toContain('c1')
+    spy.mockRestore()
+  })
+
   test('holdConversation — 같은 트랜잭션에서 FOR UPDATE 조회 후 update, 커밋 뒤 PENDING 거절', async () => {
     holdRow()
     setPending(['a-old'])
