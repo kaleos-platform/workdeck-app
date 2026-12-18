@@ -54,6 +54,10 @@ const base: DraftConversation = {
     show: { logo: true, contact: true, links: true },
   },
   recipientMasked: 'k***@gmail.com',
+  holdReason: null,
+  heldAt: null,
+  rawPurgedAt: null,
+  rawRetentionUntil: null,
 }
 
 beforeEach(() => {
@@ -399,5 +403,75 @@ describe('보낸 답장 카드 — 발송 방식별 전달 안내', () => {
     )
     expect(screen.getByText(HINT)).toBeTruthy()
     expect(screen.queryByText(/워크덱 기본 발송으로 보냈습니다/)).toBeNull()
+  })
+})
+
+describe('보류', () => {
+  const held: DraftConversation = {
+    ...base,
+    status: 'ON_HOLD',
+    holdReason: '결제 확인 대기',
+    heldAt: '2026-12-10T01:00:00.000Z',
+    rawRetentionUntil: '2027-12-10T01:00:00.000Z',
+  }
+
+  it('보류 버튼 → 이유 필수 → hold POST·토스트·갱신', async () => {
+    const onChanged = jest.fn()
+    fetchMock.mockResolvedValueOnce(res(200, { ok: true }))
+    render(<InquiryDraftPanel c={{ ...base, status: 'NEEDS_REPLY' }} onChanged={onChanged} />)
+    fireEvent.click(screen.getByRole('button', { name: '보류' }))
+    expect(await screen.findByRole('heading', { name: '보류' })).toBeTruthy()
+    const input = screen.getByLabelText('이유 *') as HTMLTextAreaElement
+    expect(input.maxLength).toBe(200)
+    const confirm = screen.getByRole('button', { name: '보류하기' }) as HTMLButtonElement
+    expect(confirm.disabled).toBe(true)
+    fireEvent.change(input, { target: { value: '결제 확인 대기' } })
+    fireEvent.click(confirm)
+    await waitFor(() => expect(onChanged).toHaveBeenCalled())
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/d/inquiry/conversations/c1/hold',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ reason: '결제 확인 대기' }),
+      })
+    )
+    expect(toast.success).toHaveBeenCalledWith('보류했습니다')
+  })
+
+  it('보류 중이면 배너·보류 해제를 보이고 보류·초안 다시 만들기는 없다', async () => {
+    const onChanged = jest.fn()
+    fetchMock.mockResolvedValueOnce(res(200, { ok: true }))
+    render(<InquiryDraftPanel c={held} onChanged={onChanged} />)
+    expect(screen.getByText('보류 중')).toBeTruthy()
+    expect(screen.getByText(/결제 확인 대기/)).toBeTruthy()
+    expect(screen.getByText(/원문 보관 기한/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '보류' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '초안 다시 만들기' })).toBeNull()
+    expect((screen.getByRole('button', { name: '발송' }) as HTMLButtonElement).disabled).toBe(false)
+    expect(screen.getByRole('button', { name: '답장 없이 완료' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '보류 해제' }))
+    await waitFor(() => expect(onChanged).toHaveBeenCalled())
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/d/inquiry/conversations/c1/unhold',
+      expect.objectContaining({ method: 'POST' })
+    )
+  })
+
+  it('원문이 파기됐으면 안내를 보이고 발송을 막는다', () => {
+    render(
+      <InquiryDraftPanel
+        c={{ ...held, rawPurgedAt: '2027-12-11T00:00:00.000Z', rawRetentionUntil: null }}
+        onChanged={jest.fn()}
+      />
+    )
+    expect(
+      screen.getByText(
+        '원문이 보관 기한이 지나 파기되어 답장할 수 없어요 — 「답장 없이 완료」로 정리하세요'
+      )
+    ).toBeTruthy()
+    expect((screen.getByRole('button', { name: '발송' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(
+      (screen.getByRole('button', { name: '답장 없이 완료' }) as HTMLButtonElement).disabled
+    ).toBe(false)
   })
 })
