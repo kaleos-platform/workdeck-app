@@ -1,0 +1,235 @@
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  INQUIRY_FORM_NEW_PATH,
+  INQUIRY_INBOX_PATH,
+  INQUIRY_KNOWLEDGE_PATH,
+} from '@/lib/deck-routes'
+import type { InquiryOverview } from '@/lib/inquiry/overview'
+import { InquiryDailyChart } from './inquiry-daily-chart'
+import { InquiryWaitList } from './inquiry-wait-list'
+
+const ALL = '__all__'
+const pulse = 'animate-pulse rounded-md bg-muted'
+
+function medianLabel(ms: number | null): string {
+  if (ms == null) return '—'
+  const h = Math.round(ms / 3600e3)
+  return h < 1 ? `${Math.max(1, Math.round(ms / 60e3))}분` : `${h}시간`
+}
+
+export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const params = useSearchParams()
+  const brandId = params.get('brandId')
+  const [brands, setBrands] = useState<{ id: string; name: string }[]>([])
+  const [loaded, setLoaded] = useState<{ brandId: string | null; data: InquiryOverview } | null>(
+    null
+  )
+  const data = loaded && loaded.brandId === brandId ? loaded.data : null
+  const [failed, setFailed] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    fetch('/api/d/inquiry/brands')
+      .then((r) => (r.ok ? r.json() : { brands: [] }))
+      .then((d: { brands: { id: string; name: string }[] }) => setBrands(d.brands))
+      .catch(() => setBrands([]))
+  }, [])
+
+  const load = useCallback(() => {
+    const qs = brandId ? `?brandId=${encodeURIComponent(brandId)}` : ''
+    fetch(`/api/d/inquiry/overview${qs}`)
+      .then((r) => {
+        if (!r.ok) throw new Error('overview')
+        return r.json() as Promise<InquiryOverview>
+      })
+      .then((d) => {
+        setNow(Date.now())
+        setFailed(false)
+        setLoaded({ brandId, data: d })
+      })
+      .catch(() => setFailed(true))
+  }, [brandId])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const inbox = (status: string, extra = '') => {
+    const q = new URLSearchParams({ status })
+    if (brandId) q.set('brandId', brandId)
+    return `${INQUIRY_INBOX_PATH}?${q.toString()}${extra}`
+  }
+
+  const brandSelect = brands.length >= 2 && (
+    <Select
+      value={brandId ?? ALL}
+      onValueChange={(v) => {
+        const next = new URLSearchParams(params.toString())
+        if (v === ALL) next.delete('brandId')
+        else next.set('brandId', v)
+        const qs = next.toString()
+        router.replace(qs ? `${pathname}?${qs}` : pathname)
+      }}
+    >
+      <SelectTrigger className="w-full sm:w-44" aria-label="브랜드">
+        <SelectValue placeholder="브랜드" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ALL}>모든 브랜드</SelectItem>
+        {brands.map((b) => (
+          <SelectItem key={b.id} value={b.id}>
+            {b.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+
+  if (failed)
+    return (
+      <div className="space-y-3">
+        {brandSelect}
+        <p className="text-sm text-destructive">현황을 불러오지 못했어요.</p>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setFailed(false)
+            load()
+          }}
+        >
+          다시 불러오기
+        </Button>
+      </div>
+    )
+
+  if (!data)
+    return (
+      <div className="space-y-6" aria-busy>
+        {brandSelect}
+        <div className={`${pulse} h-16`} />
+        <div className={`${pulse} h-40`} />
+        <div className={`${pulse} h-28`} />
+        <div className={`${pulse} h-24`} />
+      </div>
+    )
+
+  if (!data.hasAny)
+    return (
+      <div className="space-y-3 py-16 text-center">
+        <h2 className="text-lg font-semibold">아직 접수된 문의가 없어요</h2>
+        <p className="text-sm text-muted-foreground">
+          문의가 들어오면 여기에서 처리할 일과 응대 현황을 볼 수 있어요.
+        </p>
+        {canAdmin && (
+          <Button asChild>
+            <Link href={INQUIRY_FORM_NEW_PATH}>문의 폼 만들기</Link>
+          </Button>
+        )}
+      </div>
+    )
+
+  const c = data.counts
+  const chips: [string, number, string][] = [
+    ['답장 필요', c.needsReply, 'NEEDS_REPLY'],
+    ['초안 준비', c.draftReady, 'DRAFT_READY'],
+    ['보류', c.onHold, 'ON_HOLD'],
+    ['24시간 넘게 대기', c.over24h, 'OPEN'],
+    ['오늘 접수', c.today, 'ALL'],
+    ['스팸 의심', c.spam, 'SPAM_SUSPECTED'],
+  ]
+  const l = data.last30
+
+  return (
+    <div className="space-y-8">
+      {brandSelect}
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold tabular-nums">처리할 문의 {c.open}건</h2>
+        <div className="flex flex-wrap gap-2">
+          {chips.map(([label, n, status]) => (
+            <Button key={label} variant="outline" size="sm" asChild className="min-h-11 sm:min-h-8">
+              <Link href={inbox(status)}>
+                {label} <span className="tabular-nums">{n}</span>
+              </Link>
+            </Button>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h3 className="text-sm font-semibold">오래 기다리는 문의</h3>
+        {data.oldest.length === 0 ? (
+          <p className="text-sm text-muted-foreground">지금 처리할 문의가 없어요</p>
+        ) : (
+          <InquiryWaitList rows={data.oldest} now={now} />
+        )}
+        <Link
+          href={inbox('OPEN')}
+          className="inline-block py-2 text-sm underline underline-offset-4"
+        >
+          문의함에서 모두 보기
+        </Link>
+      </section>
+
+      <section className="space-y-3">
+        <h3 className="text-sm font-semibold">최근 30일</h3>
+        <p className="text-sm text-muted-foreground">
+          접수 <span className="tabular-nums">{l.received}</span>건 · 답장{' '}
+          <span className="tabular-nums">{l.replied}</span>건 · 첫 답장까지 중앙값{' '}
+          <span className="tabular-nums">{medianLabel(l.medianFirstReplyMs)}</span>
+        </p>
+        <InquiryDailyChart days={l.daily} />
+      </section>
+
+      <section className="space-y-3">
+        <h3 className="text-sm font-semibold">많이 들어온 분류</h3>
+        {data.topCategories.length === 0 ? (
+          <p className="text-sm text-muted-foreground">분류된 문의가 아직 없어요</p>
+        ) : (
+          <ul className="divide-y rounded-md border">
+            {data.topCategories.map((t) => (
+              <li key={t.key}>
+                <Link
+                  href={inbox('ALL', `&category=${encodeURIComponent(t.key)}`)}
+                  className="flex min-h-11 items-center justify-between px-3 text-sm hover:bg-muted/50"
+                >
+                  <span>{t.label}</span>
+                  <span className="text-muted-foreground tabular-nums">{t.count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {data.knowledgeGaps !== null && (
+          <p className="text-sm text-muted-foreground">
+            응대 지식이 부족한 질문 <span className="tabular-nums">{data.knowledgeGaps}</span>건
+            {brandId && ' (전체 브랜드 기준)'}
+            {canAdmin && (
+              <>
+                {' '}
+                <Link href={INQUIRY_KNOWLEDGE_PATH} className="underline underline-offset-4">
+                  응대 지식 보기
+                </Link>
+              </>
+            )}
+          </p>
+        )}
+      </section>
+    </div>
+  )
+}
