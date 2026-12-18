@@ -126,4 +126,40 @@ describe('hermes-client', () => {
     const { client } = mk(async () => json({}, 401))
     await expect(client.ping()).rejects.toBeInstanceOf(HermesUnreachableError)
   })
+
+  it('status: waiting_for_approval 이면 approval(request_id·command·description)을 함께 돌려주고 state 는 running', async () => {
+    const { client } = mk(async () =>
+      json({
+        status: 'waiting_for_approval',
+        approval: { request_id: 'ab'.repeat(16), command: 'ls', description: 'd', choices: [] },
+      })
+    )
+    expect(await client.status('r')).toMatchObject({
+      state: 'running',
+      approval: { requestId: 'ab'.repeat(16), command: 'ls', description: 'd' },
+    })
+  })
+
+  it('status: request_id 가 없으면 requestId undefined, 다른 상태면 approval 없음', async () => {
+    const a = mk(async () =>
+      json({ status: 'waiting_for_approval', approval: { command: 'ls', description: 'd' } })
+    )
+    expect((await a.client.status('r')).approval?.requestId).toBeUndefined()
+    const b = mk(async () => json({ status: 'running', approval: { request_id: 'x' } }))
+    expect((await b.client.status('r')).approval).toBeUndefined()
+  })
+
+  it('approve: POST /approval {choice, request_id}, 200 → ok, 409 → not_pending, 그 외 throw', async () => {
+    const ok = mk(async () => json({ ok: true }))
+    expect(await ok.client.approve('run 1', 'once', 'rid')).toBe('ok')
+    expect(ok.calls[0].url).toBe('http://127.0.0.1:8642/v1/runs/run%201/approval')
+    expect(JSON.parse(ok.calls[0].init.body as string)).toEqual({
+      choice: 'once',
+      request_id: 'rid',
+    })
+    const conflict = mk(async () => json({ error: 'approval_not_pending' }, 409))
+    expect(await conflict.client.approve('r', 'deny', 'rid')).toBe('not_pending')
+    const bad = mk(async () => json({}, 400))
+    await expect(bad.client.approve('r', 'once', 'rid')).rejects.toThrow('hermes approval 400')
+  })
 })

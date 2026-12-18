@@ -14,9 +14,17 @@ import {
 import { remainingMs, type Deadline } from '@/lib/agent/turns/types'
 import { TERMINAL_JOB_STATUSES, type JobStatus } from './state'
 import { enforceOn } from '@/lib/agent/billing/credit-ledger'
+import { approvalStatusLabel, readPendingApproval } from '@/lib/agent/turns/approval'
 
 export const CARD_EVENT_TYPE = 'workdeck_job_card'
 export const CANCEL_ACTION_ID = 'job_cancel'
+export const APPROVAL_ONCE_ACTION_ID = 'job_approval_once'
+export const APPROVAL_DENY_ACTION_ID = 'job_approval_deny'
+
+/** 카드에 그릴 Hermes 명령 승인. pending = 버튼 표시, status = 결정·결과 문구만. */
+export type CardApproval =
+  | { kind: 'pending'; turnId: string; key: string; description: string; command: string }
+  | { kind: 'status'; label: string }
 
 export type CardResult = 'posted' | 'updated' | 'skipped' | 'retry' | 'failed'
 
@@ -33,7 +41,8 @@ export function renderJobCard(
   job: { id: string; spaceId: string; status: string },
   agentName: string,
   approvalCount: number,
-  credit: { shadow: boolean } | null
+  credit: { shadow: boolean } | null,
+  approval: CardApproval | null = null
 ): { text: string; blocks: unknown[] } {
   const status = job.status as JobStatus
   const label = STATUS_LABEL[status] ?? job.status
@@ -44,11 +53,51 @@ export function renderJobCard(
     lines.push(`승인 대기 ${approvalCount}건 · <${url}|웹에서 승인>`)
   }
   if (credit) lines.push(credit.shadow ? '크레딧: 기록만' : '크레딧: 사용 중')
+  const terminal = TERMINAL_JOB_STATUSES.includes(status)
+  // 종료된 작업에는 승인 버튼·문구를 그리지 않는다.
+  const shown = terminal ? null : approval
+  const approvalLine =
+    shown?.kind === 'pending'
+      ? `🔐 *승인 필요*: ${escapeMrkdwn(stripMassMentions(shown.description))}`
+      : shown
+        ? `🔐 ${escapeMrkdwn(shown.label)}`
+        : null
+  if (approvalLine) lines.push(approvalLine)
   const blocks: unknown[] = [{ type: 'section', text: { type: 'mrkdwn', text: lines.join('\n') } }]
-  if (!TERMINAL_JOB_STATUSES.includes(status)) {
+  // 명령은 rich_text 로 원문 그대로 — mrkdwn 파싱을 하지 않아 escape·자르기 없이 같은 글자가 보인다.
+  if (shown?.kind === 'pending')
+    blocks.push({
+      type: 'rich_text',
+      elements: [
+        {
+          type: 'rich_text_preformatted',
+          elements: [{ type: 'text', text: shown.command }],
+        },
+      ],
+    })
+  if (!terminal) {
+    const approvalButtons =
+      shown?.kind === 'pending'
+        ? [
+            {
+              type: 'button',
+              text: { type: 'plain_text', text: '이번만 승인', emoji: true },
+              action_id: APPROVAL_ONCE_ACTION_ID,
+              value: `${shown.turnId}:${shown.key}`,
+            },
+            {
+              type: 'button',
+              text: { type: 'plain_text', text: '거부', emoji: true },
+              style: 'danger',
+              action_id: APPROVAL_DENY_ACTION_ID,
+              value: `${shown.turnId}:${shown.key}`,
+            },
+          ]
+        : []
     blocks.push({
       type: 'actions',
       elements: [
+        ...approvalButtons,
         {
           type: 'button',
           text: { type: 'plain_text', text: '취소', emoji: true },
@@ -59,6 +108,28 @@ export function renderJobCard(
     })
   }
   return { text: lines.join('\n').replace(/\*/g, ''), blocks }
+}
+
+/** 이 Job 의 RUNNING 턴에 걸린 Hermes 명령 승인(턴 하나에 한 건). 없으면 null. */
+async function currentApproval(jobId: string): Promise<CardApproval | null> {
+  const turns = await prisma.agentTurn.findMany({
+    where: { jobId, status: 'RUNNING' },
+    select: { id: true, pendingApproval: true },
+  })
+  for (const t of turns) {
+    const a = readPendingApproval(t.pendingApproval)
+    if (!a) continue
+    const label = approvalStatusLabel(a)
+    if (label) return { kind: 'status', label }
+    return {
+      kind: 'pending',
+      turnId: t.id,
+      key: a.key,
+      description: a.description,
+      command: a.command,
+    }
+  }
+  return null
 }
 
 /** 이 Job 의 현재 승인 대기 건수(만료 제외). */
@@ -109,6 +180,7 @@ async function deliver(jobId: string, deadline: Deadline): Promise<CardResult> {
   })
   if (!job) return 'skipped'
   const approvals = await countPendingApprovals(jobId)
+  const hermesApproval = await currentApproval(jobId)
   const v = job.stateVersion
 
   const release = async (): Promise<CardResult> => {
@@ -192,7 +264,8 @@ async function deliver(jobId: string, deadline: Deadline): Promise<CardResult> {
     job.agent.name,
     approvals,
     // 크레딧 줄은 강제 모드에서 원장을 쓰는 Job 에만 보인다. 그림자 모드(기본)는 사용자에게 아무것도 바꾸지 않는다.
-    enforceOn() && job.creditYearMonth ? { shadow: false } : null
+    enforceOn() && job.creditYearMonth ? { shadow: false } : null,
+    hermesApproval
   )
   const metadata = { event_type: CARD_EVENT_TYPE, event_payload: { job_id: jobId } }
   try {

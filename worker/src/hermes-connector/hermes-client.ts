@@ -36,13 +36,27 @@ export interface StartInput {
   images: Array<{ mediaType: string; base64: string }>
 }
 export type RunState = 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted'
+/** `waiting_for_approval` 상태의 승인 요청. request_id 는 Hermes 가 요청마다 붙이는 uuid4 hex(없으면 undefined). */
+export interface HermesApproval {
+  requestId?: string
+  command: string
+  description: string
+}
 export const isTerminal = (s: RunState) => s !== 'running'
 
 export interface HermesClient {
   ping(): Promise<void>
   /** 같은 키·같은 입력이면 Hermes 가 기존 run_id 를 돌려준다(replay). */
   start(i: StartInput): Promise<string>
-  status(runId: string): Promise<{ state: RunState; output?: string; error?: string }>
+  status(runId: string): Promise<{
+    state: RunState
+    output?: string
+    error?: string
+    /** status 가 waiting_for_approval 일 때만. state 는 계속 running 으로 본다. */
+    approval?: HermesApproval
+  }>
+  /** 'not_pending' = 409(approval_not_active·approval_not_pending): 이미 시간 초과·처리돼 적용되지 않았다. */
+  approve(runId: string, choice: 'once' | 'deny', requestId: string): Promise<'ok' | 'not_pending'>
   /** 'not_active' = 409(run_not_active)·404: 이 프로세스에서 활성이 아님(재시작·이미 종료). */
   stop(runId: string): Promise<'stopped' | 'not_active'>
 }
@@ -108,14 +122,39 @@ export function createHermesClient(o: {
       const res = await call(`/v1/runs/${encodeURIComponent(runId)}`)
       if (res.status === 404) throw new HermesRunNotFoundError('hermes status 404')
       if (!res.ok) throw new Error(`hermes status ${res.status}`)
-      const b = (await res.json()) as { status?: string; output?: unknown; error?: unknown }
+      const b = (await res.json()) as {
+        status?: string
+        output?: unknown
+        error?: unknown
+        approval?: { request_id?: unknown; command?: unknown; description?: unknown } | null
+      }
       // 모르는 상태는 진행 중으로 본다(닫힘: 종료를 확인하기 전에는 다음 작업을 받지 않는다).
       const state = (TERMINAL.has(b.status ?? '') ? b.status : 'running') as RunState
       return {
         state,
         output: typeof b.output === 'string' ? b.output : undefined,
         error: typeof b.error === 'string' ? b.error : undefined,
+        approval:
+          b.status === 'waiting_for_approval' && b.approval && typeof b.approval === 'object'
+            ? {
+                requestId:
+                  typeof b.approval.request_id === 'string' ? b.approval.request_id : undefined,
+                command: typeof b.approval.command === 'string' ? b.approval.command : '',
+                description:
+                  typeof b.approval.description === 'string' ? b.approval.description : '',
+              }
+            : undefined,
       }
+    },
+    async approve(runId, choice, requestId) {
+      const res = await call(`/v1/runs/${encodeURIComponent(runId)}/approval`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ choice, request_id: requestId }),
+      })
+      if (res.status === 409) return 'not_pending'
+      if (!res.ok) throw new Error(`hermes approval ${res.status}`)
+      return 'ok'
     },
     async stop(runId) {
       const res = await call(`/v1/runs/${encodeURIComponent(runId)}/stop`, { method: 'POST' })

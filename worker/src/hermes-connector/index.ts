@@ -12,6 +12,8 @@ import type { ActiveRun, RunState } from './run-state.js'
 import { createWorkdeckClient, WorkdeckHttpError } from './workdeck-client.js'
 import type { TurnResult, WorkdeckClient } from './workdeck-client.js'
 
+// 서버 approval 라우트의 request_id 형식과 같다.
+const APPROVAL_KEY_RE = /^[a-f0-9]{16,64}$/
 const MAX_TEXT = 40_000 // result 라우트 한도
 const MAX_ERROR = 2_000
 const SUBMIT_ATTEMPTS = 3
@@ -33,6 +35,8 @@ export interface Config {
   workerId: string
   stateDir: string
   protectionBypass?: string
+  /** APPROVAL_RELAY=1 — trusted 연결기만. Hermes 명령 승인 요청을 Workdeck 카드 버튼으로 중계한다. */
+  approvalRelay: boolean
 }
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
@@ -56,6 +60,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     workerId: need('HERMES_CONNECTOR_WORKER_ID'),
     stateDir: env.STATE_DIR ?? '/state',
     protectionBypass: env.WORKDECK_PROTECTION_BYPASS || undefined,
+    approvalRelay: env.APPROVAL_RELAY === '1',
   }
 }
 
@@ -77,6 +82,8 @@ export interface Deps {
   turnCheckMs: number
   /** uncertain 으로 칸을 막아 둔 시각(마지막 안내 로그 시각). 연결기 재시작 시 사라진다 — 서버 크론 알림이 본 경보다. */
   blockedLogAt?: number
+  /** Hermes 명령 승인 중계(APPROVAL_RELAY=1). 없으면 승인 요청을 보고도 아무것도 하지 않는다(Hermes 시간 초과 거부). */
+  approvalRelay?: boolean
   log: (msg: string) => void
 }
 
@@ -112,10 +119,39 @@ async function turnStatusOf(d: Deps, turnId: string): Promise<string | null> {
 }
 
 /**
+ * 미보고 승인 적용 결과를 1회 보낸다. 성공하거나 영구 거절(400·403·404)이면 기록에서 지운다.
+ * true = 더 보낼 것 없음, false = 5xx·네트워크 오류로 남음(다음 poll·다음 턴에 다시).
+ */
+async function flushApprovalReport(d: Deps, h: { rec: ActiveRun }): Promise<boolean> {
+  const r = h.rec.approvalReport
+  if (!r) return true
+  try {
+    await d.workdeck.reportApproval(h.rec.turnId, { event: 'resolved', ...r })
+  } catch (e) {
+    const permanent = e instanceof WorkdeckHttpError && [400, 403, 404].includes(e.status)
+    d.log(
+      `승인 결과 보고 실패: turn=${h.rec.turnId} ${e instanceof Error ? e.message : e}${permanent ? ' — 영구 거절, 기록을 버린다' : ''}`
+    )
+    if (!permanent) return false
+  }
+  h.rec = { ...h.rec }
+  delete h.rec.approvalReport
+  d.state.write(h.rec)
+  return true
+}
+
+/**
  * run 종료를 서버에 알려 실행 칸을 비운다(재시도). 성공해야만 로컬 기록을 지운다.
  * 끝내 실패하면 endPending 으로 기록을 남기고 false — 다음 턴에 이것만 다시 보내며 claim 하지 않는다.
  */
-async function finishRun(d: Deps, rec: ActiveRun, uncertain: boolean): Promise<boolean> {
+async function finishRun(d: Deps, rec0: ActiveRun, uncertain: boolean): Promise<boolean> {
+  // 미보고 승인 결과가 있으면 먼저 보낸다. 못 보내면 state 를 지우지 않고 endPending 처럼 다음 claim 을 막는다.
+  const h = { rec: rec0 }
+  if (!(await flushApprovalReport(d, h))) {
+    d.state.write({ ...h.rec, endPending: { uncertain } })
+    return false
+  }
+  const rec = h.rec
   for (let i = 1; i <= RUN_ENDED_ATTEMPTS; i++) {
     try {
       await d.workdeck.runEnded(rec.turnId, { uncertain })
@@ -153,7 +189,19 @@ const bare = (turnId: string): ActiveRun => ({
  * 남은 기록 처리. 종료가 확인되고 서버 칸을 비운 뒤에만 지운다.
  * true = 정리 끝, false = 아직(claim 하지 않고 다음 턴에 다시 본다).
  */
-async function recover(d: Deps, rec: ActiveRun): Promise<boolean> {
+async function recover(d: Deps, rec0: ActiveRun): Promise<boolean> {
+  let rec = rec0
+  // approve 를 부른 뒤 죽었다 — 적용 여부를 모르니 다시 부르지 않고 unknown 으로 보고한다.
+  if (rec.approvalPending && !rec.approvalReport) {
+    const { approvalPending, ...rest } = rec
+    rec = { ...rest, approvalReport: { key: approvalPending.key, outcome: 'unknown' } }
+    d.state.write(rec)
+  }
+  if (rec.approvalReport && !rec.endPending) {
+    const h = { rec }
+    if (!(await flushApprovalReport(d, h))) return false
+    rec = h.rec
+  }
   // run 은 이미 끝났고 칸 해제만 남은 경우.
   if (rec.endPending) return finishRun(d, rec, rec.endPending.uncertain)
   // claim 직후·start 전에 멈춘 기록 — start 를 보낸 적이 없어 run 이 없다.
@@ -217,7 +265,8 @@ async function waitForRun(
   d: Deps,
   runId: string,
   turnId: string,
-  deadlineMs: number
+  deadlineMs: number,
+  h: { rec: ActiveRun }
 ): Promise<WaitResult> {
   let stopped = false
   let timedOut = false
@@ -229,6 +278,80 @@ async function waitForRun(
   let lastTurnCheck = Number.NEGATIVE_INFINITY
   let stoppedAt = 0
   let lastWaitLog = 0
+  // 승인 중계 상태(이 run 안에서만). activeKey = 서버에 requested 를 알린 현재 승인, handled = approve 를 이미 시도한 key.
+  let activeKey: string | null = null
+  const handled = new Set<string>()
+  const skipped = new Set<string>()
+  const save = (patch: Partial<ActiveRun>) => {
+    h.rec = { ...h.rec, ...patch }
+    d.state.write(h.rec)
+  }
+  const relayApproval = async (
+    approval: { requestId?: string; command: string; description: string } | undefined
+  ) => {
+    const hk =
+      approval?.requestId && APPROVAL_KEY_RE.test(approval.requestId) ? approval.requestId : null
+    if (approval && !hk && !skipped.has('')) {
+      skipped.add('')
+      d.log(
+        `승인 요청에 request_id 가 없거나 형식이 틀려 중계하지 않는다(Hermes 시간 초과 거부): turn=${turnId}`
+      )
+    }
+    // 이전 승인이 결정 없이 끝났다 — 시간 초과. 새 요청을 알리기 전에 이전 결과부터 확정한다.
+    if (activeKey && activeKey !== hk) {
+      if (!handled.has(activeKey)) save({ approvalReport: { key: activeKey, outcome: 'expired' } })
+      activeKey = null
+    }
+    if (!(await flushApprovalReport(d, h))) return
+    if (!approval || !hk || stopped) return
+    if (activeKey !== hk && !skipped.has(hk)) {
+      try {
+        const r = await d.workdeck.reportApproval(turnId, {
+          event: 'requested',
+          key: hk,
+          description: approval.description,
+          command: approval.command,
+        })
+        if (r.relay) activeKey = hk
+        else {
+          skipped.add(hk)
+          d.log(`서버가 승인 중계를 거절했다(카드 없음 등): turn=${turnId}`)
+        }
+      } catch (e) {
+        const permanent = e instanceof WorkdeckHttpError && [400, 403, 404, 409].includes(e.status)
+        if (permanent) skipped.add(hk) // 명령이 너무 길거나 칸이 맞지 않음 — Hermes 시간 초과 거부로 둔다.
+        d.log(
+          `승인 요청 보고 실패: turn=${turnId} ${e instanceof Error ? e.message : e}${permanent ? ' — 중계 포기' : ''}`
+        )
+      }
+      return
+    }
+    if (activeKey !== hk || handled.has(hk)) return
+    let seen: Awaited<ReturnType<WorkdeckClient['turnApproval']>>
+    try {
+      seen = await d.workdeck.turnApproval(turnId)
+    } catch (e) {
+      d.log(`승인 결정 확인 실패: turn=${turnId} ${e instanceof Error ? e.message : e}`)
+      return
+    }
+    if (!seen || seen.key !== hk || !seen.decision) return
+    // approve 직전에 턴이 아직 RUNNING 인지 한 번 더 본다(취소·만료된 턴의 승인을 적용하지 않는다).
+    if ((await turnStatusOf(d, turnId)) !== 'RUNNING') return
+    handled.add(hk)
+    save({ approvalPending: { key: hk, choice: seen.decision } }) // approve 전에 남긴다 — 죽으면 unknown 으로 보고.
+    let outcome: 'applied' | 'not_pending' | 'unknown'
+    try {
+      outcome =
+        (await d.hermes.approve(runId, seen.decision, hk)) === 'ok' ? 'applied' : 'not_pending'
+    } catch (e) {
+      outcome = 'unknown'
+      d.log(`approve 결과를 알 수 없다: turn=${turnId} ${e instanceof Error ? e.message : e}`)
+    }
+    h.rec = { ...h.rec, approvalReport: { key: hk, outcome } }
+    delete h.rec.approvalPending
+    d.state.write(h.rec)
+    await flushApprovalReport(d, h)
+  }
   const stop = async () => {
     if (stopped) return
     await d.hermes.stop(runId)
@@ -248,7 +371,9 @@ async function waitForRun(
         `stop 후 종료 대기: turn=${turnId} run=${runId} ${Math.round((d.now() - stoppedAt) / 60_000)}분째`
       )
     }
-    if (!stopped && d.now() - lastTurnCheck >= d.turnCheckMs) {
+    // 승인 대기 중에는 결정을 빨리 보도록 턴 상태 확인 간격을 줄인다.
+    const checkMs = activeKey ? Math.min(d.turnCheckMs, 3000) : d.turnCheckMs
+    if (!stopped && d.now() - lastTurnCheck >= checkMs) {
       lastTurnCheck = d.now()
       try {
         if ((await d.workdeck.turnStatus(turnId)) !== 'RUNNING') {
@@ -273,6 +398,8 @@ async function waitForRun(
     }
     if (st && isTerminal(st.state)) {
       if (st.state === 'completed' || graced) {
+        // 결정 없이 끝난 승인은 expired 로, 못 보낸 결과는 한 번 더 보내 본다(남으면 finishRun 이 이어받는다).
+        if (d.approvalRelay) await relayApproval(undefined)
         if (!stopped) {
           // 완료 관측 직후 취소와 경쟁할 수 있다 — 제출 전에 한 번 더 확인한다.
           const cur = await turnStatusOf(d, turnId)
@@ -287,6 +414,7 @@ async function waitForRun(
       continue
     }
     graced = false
+    if (st && d.approvalRelay) await relayApproval(st.approval)
     if (st && !stopped && d.now() >= deadlineMs) {
       timedOut = true
       await stop()
@@ -350,6 +478,7 @@ export async function runOnce(d: Deps): Promise<'worked' | 'idle' | 'blocked'> {
   const start = { sessionId: `turn:${turn.id}`, prompt: turn.prompt, images }
   const rec: ActiveRun = { turnId: turn.id, idempotencyKey: turn.id, runId: null, start }
   d.state.write(rec) // start 요청 전에 먼저 — 응답을 잃거나 죽어도 기록이 남는다.
+  const h = { rec }
   let result: TurnResult | null
   d.setActive(turn.credential)
   try {
@@ -362,15 +491,16 @@ export async function runOnce(d: Deps): Promise<'worked' | 'idle' | 'blocked'> {
       await submit(d, turn.id, { ok: false, error: 'hermes rejected the request' })
       return (await finishRun(d, rec, false)) ? 'worked' : 'blocked'
     }
-    d.state.write({ ...rec, runId })
-    const w = await waitForRun(d, runId, turn.id, deadlineMs)
+    h.rec = { ...rec, runId }
+    d.state.write(h.rec)
+    const w = await waitForRun(d, runId, turn.id, deadlineMs, h)
     result = w.closed ? null : toResult(w) // 서버가 닫은 턴은 제출하지 않는다
   } finally {
     d.setActive(null)
   }
   if (result) await submit(d, turn.id, result)
-  // waitForRun 이 종료를 확인한 뒤에만 여기에 온다.
-  return (await finishRun(d, rec, false)) ? 'worked' : 'blocked'
+  // waitForRun 이 종료를 확인한 뒤에만 여기에 온다. 미보고 승인 결과가 있으면 finishRun 이 먼저 보낸다.
+  return (await finishRun(d, h.rec.approvalReport ? h.rec : rec, false)) ? 'worked' : 'blocked'
 }
 
 export interface LoopControl {
@@ -439,6 +569,7 @@ async function main(): Promise<void> {
     graceMs: 5000,
     maxHermesFailures: 10,
     turnCheckMs: 10_000,
+    approvalRelay: cfg.approvalRelay,
     log,
   }
   let code = 0
