@@ -597,9 +597,47 @@ describe('긴급 칸', () => {
   })
 
   it('수정 요청 대기면 즉시 수정 대신 대기 문구', () => {
-    render(<ErrorsTable rows={[urgentRow({ fixPending: true, fixUrgent: true })]} {...props} />)
-    expect(screen.queryByRole('button', { name: '즉시 수정' })).toBeNull()
-    expect(screen.getByText('즉시 수정 대기 · 10분 안 시작')).toBeInTheDocument()
+    jest.useFakeTimers().setSystemTime(Date.parse('2026-11-20T03:00:00Z')) // 12:00 KST
+    try {
+      render(
+        <ErrorsTable
+          rows={[
+            urgentRow({
+              fixPending: true,
+              fixUrgent: true,
+              fixRequestAt: '2026-11-20T02:50:00Z',
+            }),
+          ]}
+          {...props}
+        />
+      )
+      expect(screen.queryByRole('button', { name: '즉시 수정' })).toBeNull()
+      expect(screen.getByText('즉시 수정 대기 · 10분 안 시작')).toBeInTheDocument()
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it('긴급 요청이 24시간 지났거나 03:15~06:30 KST 면 정기 대기 문구', () => {
+    for (const [now, req] of [
+      ['2026-11-20T03:00:00Z', '2026-11-18T03:00:00Z'], // 만료
+      ['2026-11-19T19:00:00Z', '2026-11-19T18:50:00Z'], // 04:00 KST 보호 구간
+    ]) {
+      jest.useFakeTimers().setSystemTime(Date.parse(now))
+      try {
+        const { unmount } = render(
+          <ErrorsTable
+            rows={[urgentRow({ fixPending: true, fixUrgent: true, fixRequestAt: req })]}
+            {...props}
+          />
+        )
+        expect(screen.getByText('정기 수정 대기(04:30)')).toBeInTheDocument()
+        expect(screen.queryByText(/10분 안 시작/)).toBeNull()
+        unmount()
+      } finally {
+        jest.useRealTimers()
+      }
+    }
   })
 
   it('일반 수정 요청 대기면 즉시 수정 버튼과 정기 대기 문구', () => {

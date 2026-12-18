@@ -777,13 +777,13 @@ test('러너 분석 요청이 24시간 안이면 다시 쓰지 않는다', async
   assert.equal(f.notes.filter((x) => /^autofix:analyze-request/.test(x)).length, 0)
 })
 
-test('분석 요청이 없어도(후보 0) 긴급 재조정은 실행된다', async () => {
+test('분석 요청이 없어도 긴급 재조정은 실행되고 같은 주기에 분석한다', async () => {
   const f = world({
     issues: [recent],
     comments: { [A.id]: [cm(urgentText(T0 - 20 * MIN, 'admin'), T0 - 20 * MIN)] },
   })
   const r = await f.run()
-  assert.deepEqual(r.results, [])
+  assert.equal(r.results.length, 1) // 같은 주기에 방금 쓴 요청으로 분석까지 진행
   assert.equal(reqNotes(f).length, 1)
 })
 
@@ -843,6 +843,36 @@ test('보호 구간에도 하트비트는 남는다', async () => {
   await f.run()
   assert.ok(fs.existsSync(path.join(f.cfg.stateDir, 'heartbeat', 'analyze')))
   assert.equal(f.notes.length, 0)
+})
+
+test('러너 자동 해제 뒤 재발하면 바로 다시 긴급 지정', async () => {
+  const f = world({
+    issues: [recent],
+    comments: {
+      [A.id]: [
+        cm(urgentText(T0 - 72 * 3_600_000), T0 - 72 * 3_600_000),
+        cm(
+          lib.urgentClearNote({
+            at: iso(T0 - 60 * MIN),
+            by: 'runner',
+            sig: lib.urgentClearSig(A.id, iso(T0 - 60 * MIN), SECRET),
+          }),
+          T0 - 60 * MIN
+        ),
+      ],
+    },
+  })
+  f.hour = [hourOf(A.id, 50)]
+  await f.run()
+  assert.equal(urgentNotes(f).length, 1)
+})
+
+test('긴급 지정과 같은 주기에 분석을 시작한다', async () => {
+  const f = world({ issues: [recent] })
+  f.hour = [hourOf(A.id, 50)]
+  const r = await f.run()
+  assert.equal(reqNotes(f).length, 1)
+  assert.equal(r.results.length, 1)
 })
 
 test('24시간 조용한 긴급은 러너가 해제 메모를 남긴다', async () => {

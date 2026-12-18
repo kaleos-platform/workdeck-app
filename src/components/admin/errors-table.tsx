@@ -188,7 +188,7 @@ function UrgentPanel({
                   즉시 분석
                 </Button>
               )}
-              {r.fixPending && r.fixUrgent ? (
+              {isUrgentFixWaiting(r) ? (
                 <span className="text-xs text-muted-foreground">즉시 수정 대기 · 10분 안 시작</span>
               ) : (
                 !fixInProgress(r) && (
@@ -428,6 +428,19 @@ const canShowApprove = (r: ErrorRow) => isApprovable(r.autofix) && !!r.preview
 
 const FIX_DELAY_MS = 86_400_000
 
+// 즉시 수정 러너는 03:15~06:30 KST 에 시작하지 않고, 긴급 요청은 24시간 뒤 만료된다
+const inUrgentBlackoutKst = (now: number) => {
+  const m = (Math.floor(now / 60_000) + 9 * 60) % (24 * 60)
+  return m >= 3 * 60 + 15 && m < 6 * 60 + 30
+}
+
+const isUrgentFixWaiting = (r: ErrorRow, now: number = Date.now()) =>
+  r.fixPending &&
+  r.fixUrgent &&
+  !!r.fixRequestAt &&
+  now - Date.parse(r.fixRequestAt) < FIX_DELAY_MS &&
+  !inUrgentBlackoutKst(now)
+
 const isFixDelayed = (r: ErrorRow) =>
   !!r.fixRequestAt && !r.fixRunnerAfter && Date.now() - Date.parse(r.fixRequestAt) > FIX_DELAY_MS
 
@@ -617,6 +630,12 @@ export function ErrorsTable({
       }
       if (!res.ok) {
         toast.error('처리하지 못했습니다. 잠시 후 다시 시도해 주세요')
+        return
+      }
+      const data = await res.json?.().catch(() => null)
+      if (data?.skipped && action === 'request-urgent') {
+        toast.info('이미 즉시 수정이 요청되어 있습니다')
+        router.refresh()
         return
       }
       toast.success(ACTION_DONE[action] ?? '제외했습니다')

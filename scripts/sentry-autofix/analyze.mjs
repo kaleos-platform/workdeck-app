@@ -384,7 +384,9 @@ async function urgentPass({ issues, comments, secret, org, getPage, cfg, deps, l
         const st = hour?.get(i.id)
         const p1 =
           lib.latestTriage(cs)?.p === 'P1' && now - Date.parse(i.lastSeen) < lib.URGENT.p1RecentMs
-        const held = u.clearedAt && now - Date.parse(u.clearedAt) < lib.URGENT.clearHoldMs
+        // 운영자가 직접 해제한 긴급만 24시간 재지정을 막는다 — 러너 자동 해제 뒤 재발은 바로 다시 지정
+        const held =
+          u.clearedBy === 'admin' && now - Date.parse(u.clearedAt) < lib.URGENT.clearHoldMs
         if (designated < URGENT_CAP && !held && ((st && lib.isUrgentByStats(st)) || p1)) {
           const since = new Date(now).toISOString()
           await put(
@@ -436,10 +438,10 @@ async function urgentPass({ issues, comments, secret, org, getPage, cfg, deps, l
     const d = new Date(now).toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-')
     const nonce = `${d}-${crypto.randomBytes(4).toString('hex')}`
     try {
-      await put(
-        i.id,
-        `autofix:analyze-request id=${nonce} by=runner sig=${lib.analyzeRequestSig(i.id, nonce, secret)}`
-      )
+      const text = `autofix:analyze-request id=${nonce} by=runner sig=${lib.analyzeRequestSig(i.id, nonce, secret)}`
+      await put(i.id, text)
+      // 같은 주기의 분석 선정이 이 요청을 보도록 메모리 목록에도 넣는다
+      if (!cfg.noWrite) cs.push({ text, dateCreated: new Date(now).toISOString() })
       requested++
     } catch {
       log(`${i.shortId}: 긴급 분석 요청 쓰기 실패`)

@@ -14,6 +14,7 @@ import {
 import {
   canApprove,
   parseAutofixState,
+  parseFixRequest,
   parsePreview,
   parseUrgent,
   shouldWriteNote,
@@ -48,6 +49,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ iss
   const { action } = body
   let state
   let hasPreview = false
+  let fix: ReturnType<typeof parseFixRequest> | undefined
   let urgentActive = false
   try {
     const comments = await listComments(issueId)
@@ -59,6 +61,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ iss
     ) {
       urgentActive = parseUrgent(comments, await getIssueLastSeen(issueId)).active
     }
+    if (body.action === 'request-urgent') fix = parseFixRequest(comments)
     if (body.action === 'approve') hasPreview = !!parsePreview(comments, body)
   } catch {
     return errorResponse('Sentry 노트 조회 실패', 502)
@@ -76,7 +79,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ iss
     if (!urgentActive) return NextResponse.json({ ok: true, skipped: true })
   } else if (body.action === 'request-urgent') {
     if (!urgentActive) return errorResponse('긴급 오류만 즉시 수정할 수 있습니다', 409)
-    if (!shouldWriteNote(state, 'request')) return NextResponse.json({ ok: true, skipped: true })
+    // 만료된(24시간 지난) 긴급 요청은 러너가 더 보지 않으므로 다시 쓴다
+    if (
+      fix?.fixPending &&
+      fix.fixUrgent &&
+      Date.now() - Date.parse(fix.fixRequestAt ?? '') < 86_400_000
+    )
+      return NextResponse.json({ ok: true, skipped: true })
+    if (['running', 'ready', 'pr', 'approve'].includes(state.kind))
+      return errorResponse('수정이 이미 진행 중입니다', 409)
   } else if (!shouldWriteNote(state, body.action === 'analyze' ? 'analyze-request' : body.action)) {
     return NextResponse.json({ ok: true, skipped: true })
   }

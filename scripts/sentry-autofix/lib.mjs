@@ -1303,7 +1303,7 @@ export function urgentClearNote({ at, by, sig }) {
 
 // 서명 검증한 urgent/urgent-clear 만 본다. 최신 urgent 가 최신 clear 보다 나중이고 lastSeen 이 quietMs 안이면 active
 export function parseUrgent(comments, { issueId, secret, lastSeen, now }) {
-  let since, by, clearedAt
+  let since, by, clearedAt, clearedBy
   for (const c of comments || []) {
     const line = String(c?.text ?? '')
       .trim()
@@ -1323,14 +1323,15 @@ export function parseUrgent(comments, { issueId, secret, lastSeen, now }) {
       Number.isFinite(Date.parse(m[1])) &&
       verifyNoteSig('urgent-clear', issueId, m[1], ZERO16, secret, m[3])
     ) {
-      if (!clearedAt || Date.parse(m[1]) > Date.parse(clearedAt)) clearedAt = m[1]
+      if (!clearedAt || Date.parse(m[1]) > Date.parse(clearedAt))
+        [clearedAt, clearedBy] = [m[1], m[2]]
     }
   }
   const quiet = now - Date.parse(lastSeen) < URGENT.quietMs
   const active = !!since && (!clearedAt || Date.parse(since) > Date.parse(clearedAt)) && quiet
   const r = { active }
   if (since) ((r.since = since), (r.by = by))
-  if (clearedAt) r.clearedAt = clearedAt
+  if (clearedAt) ((r.clearedAt = clearedAt), (r.clearedBy = clearedBy))
   return r
 }
 

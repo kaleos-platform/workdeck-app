@@ -494,9 +494,10 @@ export type UrgentState = {
   since?: string
   by?: 'runner' | 'admin'
   clearedAt?: string
+  clearedBy?: 'runner' | 'admin'
 }
 const URGENT_NOTE = /^autofix:urgent since=(\S+) by=(runner|admin) sig=[0-9a-f]{32}$/
-const URGENT_CLEAR_NOTE = /^autofix:urgent-clear at=(\S+) by=(?:runner|admin) sig=[0-9a-f]{32}$/
+const URGENT_CLEAR_NOTE = /^autofix:urgent-clear at=(\S+) by=(runner|admin) sig=[0-9a-f]{32}$/
 
 // comments 는 listComments 가 서명 검증한 것. 최신 urgent 가 최신 clear 보다 엄격히 나중이고 lastSeen 이 24h 안이면 active
 export function parseUrgent(
@@ -507,6 +508,7 @@ export function parseUrgent(
   let since: string | undefined
   let by: 'runner' | 'admin' | undefined
   let clearedAt: string | undefined
+  let clearedBy: 'runner' | 'admin' | undefined
   for (const c of comments) {
     const line = c.text.trim().split('\n')[0]
     let m = URGENT_NOTE.exec(line)
@@ -521,9 +523,9 @@ export function parseUrgent(
       Number.isFinite(Date.parse(m[1])) &&
       (!clearedAt || Date.parse(m[1]) > Date.parse(clearedAt))
     )
-      clearedAt = m[1]
+      [clearedAt, clearedBy] = [m[1], m[2] as 'runner' | 'admin']
   }
   const quiet = now - Date.parse(lastSeen) < URGENT_QUIET_MS
   const active = !!since && (!clearedAt || Date.parse(since) > Date.parse(clearedAt)) && quiet
-  return { active, ...(since ? { since, by } : {}), ...(clearedAt ? { clearedAt } : {}) }
+  return { active, ...(since ? { since, by } : {}), ...(clearedAt ? { clearedAt, clearedBy } : {}) }
 }

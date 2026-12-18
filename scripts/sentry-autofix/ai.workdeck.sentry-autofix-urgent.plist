@@ -17,7 +17,7 @@
     <key>PATH</key>
     <string>/Users/kaleos/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
   </dict>
-  <!-- 10분마다 즉시 수정 요청 1건. 04:30 run·publish·analyze 와 같은 run lock 을 한 번만 시도하고, 03:45~06:30 KST 에는 시작하지 않는다 -->
+  <!-- 10분마다 즉시 수정 요청 1건. 04:30 run·publish·analyze 와 같은 run lock 을 한 번만 시도하고, 03:15~06:30 KST 에는 시작하지 않는다 -->
   <key>StartInterval</key>
   <integer>600</integer>
   <key>StandardOutPath</key>

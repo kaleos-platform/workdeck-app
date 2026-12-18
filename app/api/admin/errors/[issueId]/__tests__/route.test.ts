@@ -160,6 +160,35 @@ describe('긴급 action', () => {
     )
     expect(writeAuditLog.mock.calls[0][4]).toMatchObject({ action: 'request-urgent' })
   })
+  it('request-urgent: 최신이 일반 request 여도 서명된 긴급 요청을 쓴다', async () => {
+    listComments.mockResolvedValue([
+      ...urgentOn(),
+      { text: 'autofix:request', dateCreated: new Date(Date.now() + 1000).toISOString() },
+    ])
+    const res = await call({ action: 'request-urgent' })
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true })
+    expect(addComment.mock.calls[0][1]).toMatch(
+      /^autofix:request urgent id=\d{8}-\d{6}-[0-9a-f]{8} sig=[0-9a-f]{32}$/
+    )
+  })
+  it('request-urgent: 이미 긴급 요청이면 skipped, 진행 중이면 409', async () => {
+    const urgentReq = {
+      text: `autofix:request urgent id=${N} sig=${'0'.repeat(32)}`,
+      dateCreated: new Date(Date.now() + 1000).toISOString(),
+    }
+    listComments.mockResolvedValue([...urgentOn(), urgentReq])
+    expect(await (await call({ action: 'request-urgent' })).json()).toEqual({
+      ok: true,
+      skipped: true,
+    })
+    listComments.mockResolvedValue([
+      ...urgentOn(),
+      { text: 'autofix:running until=2099-01-01T00:00:00Z', dateCreated: urgentReq.dateCreated },
+    ])
+    expect((await call({ action: 'request-urgent' })).status).toBe(409)
+    expect(addComment).not.toHaveBeenCalled()
+  })
   it('서명 키 없으면 urgent·request-urgent 503', async () => {
     delete process.env.SENTRY_AUTOFIX_NOTE_SECRET
     expect((await call({ action: 'urgent' })).status).toBe(503)
