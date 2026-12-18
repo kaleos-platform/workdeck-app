@@ -11,7 +11,7 @@ jest.mock('../inquiry-internal-memo', () => ({
 }))
 jest.mock('../inquiry-draft-panel', () => ({ InquiryDraftPanel: () => null }))
 
-function mockDetail(aiMeta: unknown, customer: unknown = null) {
+function mockDetail(aiMeta: unknown, customer: unknown = null, rawPurgedAt: string | null = null) {
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
     status: 200,
@@ -23,7 +23,7 @@ function mockDetail(aiMeta: unknown, customer: unknown = null) {
         internalMemo: '전화 예정',
         source: null,
         spamReason: null,
-        rawPurgedAt: null,
+        rawPurgedAt,
         createdAt: '2026-12-01T00:00:00Z',
         form: { id: 'f', name: '폼' },
         brand: null,
@@ -107,4 +107,11 @@ test.each([
   render(<InquiryDetail id="c1" from={from} />)
   expect(await screen.findByText('본문')).toBeInTheDocument()
   expect(screen.getAllByRole('link', { name: /목록으로/ })[0]).toHaveAttribute('href', href)
+})
+
+test('원문이 파기된 문의는 메모 편집 칸을 숨긴다', async () => {
+  mockDetail({}, null, '2026-12-18T00:00:00Z')
+  render(<InquiryDetail id="c1" />)
+  await screen.findByText('본문')
+  expect(screen.queryByText('메모:전화 예정')).not.toBeInTheDocument()
 })

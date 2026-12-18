@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import {
+  setInternalMemo,
   holdConversation,
   unholdConversation,
   recoverUnknownSend,
@@ -365,6 +366,30 @@ describe('보류·해제', () => {
     expect(p.inquiryConversation.updateMany.mock.calls[1]![0]).toEqual({
       where: { id: 'c1', status: 'NEEDS_REPLY' },
       data: { status: 'DRAFT_READY' },
+    })
+  })
+})
+
+describe('내부 메모 원문 파기 경계', () => {
+  test('파기된 문의에는 메모를 다시 저장할 수 없다', async () => {
+    setConv({ rawPurgedAt: new Date() })
+    p.inquiryConversation.updateMany.mockImplementation(async ({ where }) => ({
+      count: where.rawPurgedAt === null ? 0 : 1,
+    }))
+    expect(await setInternalMemo('s1', 'c1', '새 개인정보')).toMatchObject({
+      ok: false,
+      status: 409,
+    })
+  })
+  test('파기되지 않은 문의는 메모를 저장한다', async () => {
+    expect(await setInternalMemo('s1', 'c1', '확인 예정')).toEqual({ ok: true })
+  })
+  test('없는 문의는 404', async () => {
+    p.inquiryConversation.updateMany.mockResolvedValue({ count: 0 })
+    p.inquiryConversation.findFirst.mockResolvedValue(null)
+    expect(await setInternalMemo('s1', 'missing', '확인 예정')).toMatchObject({
+      ok: false,
+      status: 404,
     })
   })
 })

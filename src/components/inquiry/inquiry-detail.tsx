@@ -206,7 +206,7 @@ export function InquiryDetail({ id, from }: { id: string; from?: string }) {
         </section>
 
         <aside className="space-y-4" aria-label="관련 정보">
-          <InquiryInternalMemo id={c.id} initial={c.internalMemo ?? null} />
+          {!c.rawPurgedAt && <InquiryInternalMemo id={c.id} initial={c.internalMemo ?? null} />}
           <div>
             <h2 className="mb-1.5 text-sm font-semibold">같은 이메일의 이전 문의</h2>
             {previous.length === 0 ? (

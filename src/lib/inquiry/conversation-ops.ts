@@ -54,10 +54,18 @@ export async function setInternalMemo(
   memo: string | null
 ): Promise<OpResult> {
   const r = await prisma.inquiryConversation.updateMany({
-    where: { id, spaceId },
+    // 파기와 메모 저장을 같은 행의 조건부 갱신으로 직렬화한다.
+    where: { id, spaceId, rawPurgedAt: null },
     data: { internalMemo: memo },
   })
-  return r.count === 1 ? { ok: true } : fail(404, '문의를 찾을 수 없습니다')
+  if (r.count === 1) return { ok: true }
+  const existing = await prisma.inquiryConversation.findFirst({
+    where: { id, spaceId },
+    select: { id: true },
+  })
+  return existing
+    ? fail(409, '원문이 파기된 문의에는 메모를 저장할 수 없습니다')
+    : fail(404, '문의를 찾을 수 없습니다')
 }
 
 /** 스팸 의심 해제 → 정상 접수로 돌리고 분석 대기 상태로 되돌린다(호출자가 after(triage) 실행) */
