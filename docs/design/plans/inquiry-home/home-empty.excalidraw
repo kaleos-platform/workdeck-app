@@ -1,0 +1,116 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "e1",
+      "x": 0,
+      "y": 0,
+      "text": "문의 현황 ⑧ 빈 상태·로딩·오류 — desktop 900",
+      "fontSize": 12
+    },
+    {
+      "type": "rectangle",
+      "id": "e2",
+      "x": 0,
+      "y": 30,
+      "width": 900,
+      "height": 500,
+      "backgroundColor": "#f3f4f6",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "",
+        "fontSize": 12
+      }
+    },
+    {
+      "type": "text",
+      "id": "e3",
+      "x": 24,
+      "y": 50,
+      "text": "문의 현황",
+      "fontSize": 24
+    },
+    {
+      "type": "rectangle",
+      "id": "e4",
+      "x": 150,
+      "y": 110,
+      "width": 600,
+      "height": 220,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "⑧ 접수된 문의가 한 번도 없을 때\n\n아직 접수된 문의가 없어요\n문의 폼을 만들면 고객 문의가 여기에 모여요\n\n\n",
+        "fontSize": 13
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "e5",
+      "x": 370,
+      "y": 280,
+      "width": 160,
+      "height": 36,
+      "backgroundColor": "#d1d5db",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "Button(primary) 문의 폼 만들기",
+        "fontSize": 10
+      }
+    },
+    {
+      "type": "text",
+      "id": "e6",
+      "x": 24,
+      "y": 360,
+      "text": "이 버튼이 페이지의 유일한 primary CTA",
+      "fontSize": 12
+    },
+    {
+      "type": "rectangle",
+      "id": "e7",
+      "x": 24,
+      "y": 400,
+      "width": 420,
+      "height": 70,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "섹션별 로딩: Skeleton (칩·목록·숫자·차트 각각)",
+        "fontSize": 11
+      },
+      "strokeStyle": "dashed"
+    },
+    {
+      "type": "rectangle",
+      "id": "e8",
+      "x": 456,
+      "y": 400,
+      "width": 420,
+      "height": 70,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#374151",
+      "label": {
+        "text": "섹션별 오류: 한 줄 \"불러오지 못했어요\" + 「다시 불러오기」",
+        "fontSize": 11
+      },
+      "strokeStyle": "dashed"
+    },
+    {
+      "type": "text",
+      "id": "e9",
+      "x": 150,
+      "y": 338,
+      "text": "② 목록만 비었을 때: \"지금 처리할 문의가 없어요\"",
+      "fontSize": 14
+    }
+  ]
+}
