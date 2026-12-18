@@ -3,8 +3,8 @@
  */
 jest.mock('server-only', () => ({}))
 
-import { noteSig } from '../autofix-sig'
-import { listComments } from '../api'
+import { noteSig, urgentNote, urgentClearNote, urgentRequestNote } from '../autofix-sig'
+import { listComments, listRecentIssues } from '../api'
 
 const ID = '20261125-043000-ab12-WEB-1A'
 const SHA = '0123456789abcdef'
@@ -118,3 +118,55 @@ function serveFor(issueId: string, texts: string[]) {
   mockFetch.mockResolvedValue({ ok: true, json: async () => texts.map(mk) })
   return listComments(issueId).then((r) => r.map((c) => c.text))
 }
+
+describe('긴급 노트 서명 검증', () => {
+  it('서명 틀린 urgent·urgent-clear·urgent 요청은 버리고 정상은 유지', async () => {
+    const z = '0'.repeat(32)
+    const good = [
+      urgentNote('99', 'admin'),
+      urgentClearNote('99', 'runner'),
+      urgentRequestNote('99'),
+      'autofix:request',
+    ]
+    const bad = [
+      `autofix:urgent since=2026-12-18T00:00:00.000Z by=admin sig=${z}`,
+      `autofix:urgent-clear at=2026-12-18T00:00:00.000Z by=admin sig=${z}`,
+      `autofix:request urgent id=20261218-010203-0a1b2c3d sig=${z}`,
+    ]
+    expect(await serveFor('99', [...bad, ...good])).toEqual(good)
+  })
+  it('서명 없는 일반 `autofix:request urgent`(id= 없음)는 통과', async () => {
+    expect(await serveFor('99', ['autofix:request urgent'])).toEqual(['autofix:request urgent'])
+  })
+})
+
+describe('listRecentIssues', () => {
+  const raw = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      id: String(i),
+      shortId: `S-${i}`,
+      title: 't',
+      permalink: 'p',
+      count: '3',
+      userCount: 1,
+      firstSeen: 'a',
+      lastSeen: 'b',
+    }))
+  it('lastSeen:-24h·limit=100 쿼리, 100건이면 truncated', async () => {
+    mockFetch.mockResolvedValue({ ok: true, json: async () => raw(100) })
+    const r = await listRecentIssues('worker')
+    const url = decodeURIComponent(String(mockFetch.mock.calls.at(-1)![0])).replace(/\+/g, ' ')
+    expect(url).toContain('lastSeen:-24h')
+    expect(url).toContain(' service:worker')
+    expect(url).toContain('limit=100')
+    expect(url).toContain('statsPeriod=24h')
+    expect(r.truncated).toBe(true)
+    expect(r.issues[0]).toMatchObject({ id: '0', count: 3, service: 'worker' })
+  })
+  it('99건이면 truncated 아님, web 은 !service:worker', async () => {
+    mockFetch.mockResolvedValue({ ok: true, json: async () => raw(99) })
+    const r = await listRecentIssues('web')
+    expect(r.truncated).toBe(false)
+    expect(decodeURIComponent(String(mockFetch.mock.calls.at(-1)![0]))).toContain('!service:worker')
+  })
+})

@@ -101,6 +101,29 @@ node scripts/sentry-autofix/analyze.mjs --no-write --no-slack   # 수동 1회(�
 
 호스트에 `gh auth login`(kaleos-dev, 대상 저장소 이슈 쓰기 권한)과 `SENTRY_AUTOFIX_NOTE_SECRET`·전용 Codex 로그인·docker 이미지가 필요하다. 중지: `launchctl unload ~/Library/LaunchAgents/ai.workdeck.sentry-autofix-analyze.plist`.
 
+### urgent (긴급 이슈 점검)
+
+`ai.workdeck.sentry-autofix-urgent.plist` 는 `run.mjs --urgent` 를 주기 실행한다.
+
+```bash
+cp ai.workdeck.sentry-autofix-urgent.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/ai.workdeck.sentry-autofix-urgent.plist
+launchctl list | grep sentry-autofix-urgent   # 확인
+```
+
+중지: `launchctl unload ~/Library/LaunchAgents/ai.workdeck.sentry-autofix-urgent.plist`.
+
+### heartbeat (분석 러너 하트비트 점검)
+
+analyze 는 매 실행 시작에 `~/.local/state/workdeck-autofix/heartbeat/analyze` 에 시각을 쓴다. `heartbeat.mjs` 가 15분마다 이를 보고, 30분 넘게 멈췄거나 없으면 Slack 으로 알린다(KST 하루 1회, `heartbeat/alerted`).
+
+```bash
+cp ai.workdeck.sentry-autofix-heartbeat.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/ai.workdeck.sentry-autofix-heartbeat.plist
+node scripts/sentry-autofix/heartbeat.mjs   # 수동 1회(ok|alerted|suppressed 출력)
+launchctl list | grep sentry-autofix
+```
+
+중지: `launchctl unload ~/Library/LaunchAgents/ai.workdeck.sentry-autofix-heartbeat.plist`.
+
 ## 테스트
 
 ```bash
