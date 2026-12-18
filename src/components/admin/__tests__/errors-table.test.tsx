@@ -557,3 +557,76 @@ describe('수정 요청 진행 표시', () => {
     )
   })
 })
+
+describe('긴급 칸', () => {
+  const urgentRow = (over: Partial<ErrorRow> = {}) =>
+    row({
+      id: 'u',
+      shortId: 'APP-U',
+      title: '긴급 오류',
+      userCount: 4,
+      urgent: { active: true, since: '2026-11-20T00:30:00Z', by: 'runner' },
+      ...over,
+    })
+
+  it('활성 긴급이 없으면 칸을 숨긴다', () => {
+    render(<ErrorsTable rows={rows} {...props} />)
+    expect(screen.queryByRole('region', { name: '긴급' })).toBeNull()
+  })
+
+  it('활성 긴급이면 칸과 버튼 3종, 행 배지를 보인다', () => {
+    render(<ErrorsTable rows={[urgentRow()]} {...props} />)
+    const panel = screen.getByRole('region', { name: '긴급' })
+    expect(within(panel).getByText('긴급 (1)')).toBeInTheDocument()
+    expect(within(panel).getByText(/사용자 4명 · 감지 09:30/)).toBeInTheDocument()
+    for (const n of ['즉시 분석', '즉시 수정', '긴급 해제']) {
+      expect(within(panel).getByRole('button', { name: n })).toBeInTheDocument()
+    }
+    expect(inTable().getByText('긴급')).toBeInTheDocument()
+  })
+
+  it('분석 기록이 있으면 즉시 분석을 숨긴다', () => {
+    render(
+      <ErrorsTable
+        rows={[urgentRow({ autofix: { kind: 'analyzed' }, stage: 'analyzed' })]}
+        {...props}
+      />
+    )
+    expect(screen.queryByRole('button', { name: '즉시 분석' })).toBeNull()
+  })
+
+  it('수정 요청 대기면 즉시 수정 대신 대기 문구', () => {
+    render(<ErrorsTable rows={[urgentRow({ fixPending: true })]} {...props} />)
+    expect(screen.queryByRole('button', { name: '즉시 수정' })).toBeNull()
+    expect(screen.getByText('즉시 수정 대기 · 10분 안 시작')).toBeInTheDocument()
+  })
+
+  it('즉시 수정 → request-urgent 호출, 긴급 해제는 확인 후 urgent-clear', async () => {
+    mockFetch.mockResolvedValue({ ok: true, status: 200 })
+    render(<ErrorsTable rows={[urgentRow()]} {...props} />)
+    fireEvent.click(screen.getByRole('button', { name: '즉시 수정' }))
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled())
+    expect(JSON.parse(mockFetch.mock.calls.at(-1)![1].body)).toEqual({ action: 'request-urgent' })
+
+    mockFetch.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: '긴급 해제' }))
+    expect(mockFetch).not.toHaveBeenCalled()
+    fireEvent.click(await screen.findByRole('button', { name: '해제' }))
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled())
+    expect(JSON.parse(mockFetch.mock.calls.at(-1)![1].body)).toEqual({ action: 'urgent-clear' })
+  })
+
+  it('truncated 면 경고 문구', () => {
+    render(<ErrorsTable rows={[urgentRow()]} {...props} urgentTruncated />)
+    expect(screen.getByText('긴급 후보 일부만 확인')).toBeInTheDocument()
+  })
+
+  it('긴급이 아닌 행 상세에 긴급 지정 버튼', () => {
+    render(<ErrorsTable rows={[row({ id: 'n', title: '평범', stage: 'confirm' })]} {...props} />)
+    fireEvent.click(within(screen.getByRole('list')).getByRole('button', { name: /평범/ }))
+    fireEvent.click(screen.getByRole('button', { name: '긴급 지정' }))
+    return waitFor(() =>
+      expect(JSON.parse(mockFetch.mock.calls.at(-1)![1].body)).toEqual({ action: 'urgent' })
+    )
+  })
+})

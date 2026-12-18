@@ -41,11 +41,15 @@ export default async function AdminErrorsPage({
   let rows: ErrorRow[]
   let summary: Summary
   let counts: { web: number; worker: number }
+  let urgentRows: ErrorRow[] = []
+  let urgentTruncated = false
   let lastActivity: { at: string; shortId: string; kind: AutofixKind } | null = null
   try {
     const built = await buildErrorRows(service)
     counts = built.counts
     const all = built.rows
+    urgentRows = all.filter((r) => r.urgent.active)
+    urgentTruncated = built.urgentTruncated
     summary = {
       total: all.length,
       approval: all.filter((r) => r.stage === 'approval').length,
@@ -83,6 +87,8 @@ export default async function AdminErrorsPage({
         summary={summary}
         counts={counts}
         lastActivity={lastActivity}
+        urgentRows={urgentRows}
+        urgentTruncated={urgentTruncated}
       />
     </div>
   )
