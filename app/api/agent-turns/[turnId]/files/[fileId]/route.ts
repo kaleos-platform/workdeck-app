@@ -24,6 +24,7 @@ export async function GET(
       spaceId: worker.spaceId,
       executor: 'hermes',
       status: 'RUNNING',
+      ...(worker.lane === 'all' ? {} : { untrustedContext: worker.lane === 'untrusted' }),
     },
     select: { input: true },
   })

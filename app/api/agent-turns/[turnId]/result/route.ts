@@ -51,7 +51,13 @@ export async function POST(
   if (!result) return bad('본문 형식이 올바르지 않습니다')
 
   const turn = await prisma.agentTurn.findFirst({
-    where: { id: turnId, agentId: worker.agentId, spaceId: worker.spaceId, executor: 'hermes' },
+    where: {
+      id: turnId,
+      agentId: worker.agentId,
+      spaceId: worker.spaceId,
+      executor: 'hermes',
+      ...(worker.lane === 'all' ? {} : { untrustedContext: worker.lane === 'untrusted' }),
+    },
     select: { id: true, spaceId: true, channelId: true, threadTs: true, jobId: true },
   })
   if (!turn) return NextResponse.json({ message: '작업을 찾을 수 없습니다' }, { status: 404 })

@@ -855,6 +855,11 @@ export type AdminAuditLog = Prisma.AdminAuditLogModel
  */
 export type WorkerToken = Prisma.WorkerTokenModel
 /**
+ * Model AgentExecutorLane
+ * 
+ */
+export type AgentExecutorLane = Prisma.AgentExecutorLaneModel
+/**
  * Model AgentTurn
  * 
  */

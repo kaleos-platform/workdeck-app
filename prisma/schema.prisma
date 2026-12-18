@@ -873,7 +873,10 @@ model SpaceAgent {
   iconUrl         String?
   restrictMembers Boolean  @default(false)
   allowedUserIds  String[] @default([])
+  // Hermes 실행 칸 분리 모드: "all"(칸 하나) | "split"(trusted/untrusted 칸). 전환은 scripts/agent-lane.ts 만.
+  hermesLaneMode  String   @default("all")
 
+  executorLanes      AgentExecutorLane[]
   turns              AgentTurn[]
   jobs               AgentJob[]
   turnCredentials    AgentTurnCredential[]
@@ -4980,12 +4983,29 @@ model WorkerToken {
   lastUsedAt DateTime?
   // 특정 에이전트 전용 토큰이면 그 에이전트. null = Space 공용
   agentId    String?
+  // Hermes 분리 모드(SpaceAgent.hermesLaneMode='split')에서 이 토큰이 받는 턴의 신뢰 등급: 'trusted' | 'untrusted'. null = 등급 없음
+  turnTrust  String?
 
   space Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   agent SpaceAgent? @relation(fields: [agentId], references: [id], onDelete: Cascade)
 
   @@index([spaceId])
   @@index([agentId])
+}
+
+// Hermes 실행 칸 — 인스턴스 하나에 run 하나. 키 = (에이전트, lane). lane: 'all'(분리 모드 아님) | 'trusted' | 'untrusted'.
+// 칸은 연결기가 "run 종료 확인"을 알릴 때만 비고, runId 를 잃으면 uncertainAt 으로 막혀 관리자 해제 전까지 어떤 연결기도 claim 하지 못한다.
+model AgentExecutorLane {
+  agentId         String
+  lane            String
+  busyTurnId      String?
+  uncertainAt     DateTime?
+  uncertainTurnId String?
+  updatedAt       DateTime  @updatedAt
+
+  agent SpaceAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@id([agentId, lane])
 }
 
 // 메신저(Slack) 메시지 1건 = 에이전트 작업 1건. 큐 + 결과 + 답글 발신함.

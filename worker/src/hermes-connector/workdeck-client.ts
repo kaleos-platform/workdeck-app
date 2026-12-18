@@ -28,6 +28,10 @@ export interface WorkdeckClient {
   claim(workerId: string): Promise<ClaimedTurn | null>
   file(turnId: string, fileId: string): Promise<{ mediaType: string; base64: string }>
   submit(turnId: string, body: TurnResult): Promise<void>
+  /** 서버 쪽 턴 상태(QUEUED|RUNNING|DONE|FAILED). 취소·기한 만료는 RUNNING 이 아니게 보인다. */
+  turnStatus(turnId: string): Promise<string>
+  /** Hermes run 종료 확인(또는 runId 를 잃어 알 수 없음 = uncertain)을 알려 실행 칸을 비운다. 멱등. */
+  runEnded(turnId: string, opts: { uncertain: boolean }): Promise<void>
 }
 
 export function createWorkdeckClient(o: {
@@ -71,6 +75,21 @@ export function createWorkdeckClient(o: {
         body: JSON.stringify(body),
       })
       if (!res.ok) throw new WorkdeckHttpError(res.status, `submit ${res.status}`)
+    },
+    async turnStatus(turnId) {
+      const res = await call(`/api/agent-turns/${encodeURIComponent(turnId)}`)
+      if (!res.ok) throw new WorkdeckHttpError(res.status, `turnStatus ${res.status}`)
+      const b = (await res.json()) as { status?: unknown }
+      if (typeof b.status !== 'string') throw new Error('turnStatus: status 없음')
+      return b.status
+    },
+    async runEnded(turnId, opts) {
+      const res = await call(`/api/agent-turns/${encodeURIComponent(turnId)}/run-ended`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uncertain: opts.uncertain }),
+      })
+      if (!res.ok) throw new WorkdeckHttpError(res.status, `runEnded ${res.status}`)
     },
   }
 }
