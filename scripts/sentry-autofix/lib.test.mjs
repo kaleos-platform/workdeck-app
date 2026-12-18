@@ -541,6 +541,7 @@ test('인자: --publish 등 미지원 플래그는 거부', () => {
     fixture: 'a.json',
     noSlack: true,
     noWrite: false,
+    urgent: false,
   })
   assert.equal(parseArgs(['--no-write']).noWrite, true)
 })

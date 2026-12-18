@@ -45,11 +45,7 @@ class Fail extends Error {
   }
 }
 
-// 일일 러너(04:30, lock 대기 약 5분)를 보호한다: now+40분이 04:25 KST 를 넘는 03:45 부터 06:30 까지 시작하지 않는다
-export function inBlackout(now) {
-  const kstMin = (Math.floor(now / MIN) + 9 * 60) % (24 * 60)
-  return kstMin >= 3 * 60 + 45 && kstMin < 6 * 60 + 30
-}
+export const inBlackout = lib.inBlackout
 
 const writeJsonAtomic = (file, obj) => {
   const tmp = `${file}.${process.pid}.tmp`

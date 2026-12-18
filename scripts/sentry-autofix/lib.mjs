@@ -1033,8 +1033,16 @@ export function buildPrBody({ facts, verify, reviewVerdict, files, touchedTests,
 export const OUT_CODE = /^[\w.:/@()[\]$+,=-]{1,120}$/
 
 // Slack 요약 — Codex 원문 분석·원본 오류 메시지는 싣지 않는다
-export function buildSlackSummary({ runId, dry = true, results, failure, warnings = [], triage }) {
-  const lines = [`Sentry 자동 수정 ${dry ? '(dry)' : ''} run=${runId}`]
+export function buildSlackSummary({
+  runId,
+  dry = true,
+  results,
+  failure,
+  warnings = [],
+  triage,
+  urgent = false,
+}) {
+  const lines = [`Sentry ${urgent ? '즉시 수정' : '자동 수정'} ${dry ? '(dry)' : ''} run=${runId}`]
   for (const w of warnings) lines.push(`경고: ${w}`)
   if (failure) lines.push(`실패: ${failure}`)
   if (triage)
@@ -1332,6 +1340,27 @@ export function parseUrgentRequest(text, issueId, secret, now) {
   if (!m || !verifyNoteSig('urgent-request', issueId, m[1], ZERO16, secret, m[2])) return null
   if (!analyzeFresh(m[1], now)) return null
   return { nonce: m[1], at: new Date(nonceTime(m[1])).toISOString() }
+}
+
+// 최신 수정 흐름 메모가 서명 맞는 긴급 요청이면 { nonce, at } — 분석 흐름·긴급·판단 메모는 수정 흐름이 아니다
+export function latestUrgentRequest(comments, issueId, secret, now) {
+  const fix = (comments || [])
+    .map((c) => [
+      String(c?.text ?? '')
+        .trim()
+        .split('\n')[0],
+      Date.parse(c?.dateCreated),
+    ])
+    .filter(([t]) => KNOWN.test(t) && !/^autofix:(analyze-|analyzing|analyzed)/.test(t))
+    .sort((a, b) => a[1] - b[1])
+  const last = fix[fix.length - 1]
+  return last ? parseUrgentRequest(last[0], issueId, secret, now) : null
+}
+
+// 일일 러너(04:30, lock 대기 약 5분)를 보호한다: 03:45 부터 06:30 KST 까지 poller 는 시작하지 않는다
+export function inBlackout(now) {
+  const kstMin = (Math.floor(now / 60_000) + 9 * 60) % (24 * 60)
+  return kstMin >= 3 * 60 + 45 && kstMin < 6 * 60 + 30
 }
 
 // verdict.json 엄격 검사: 키 3개뿐, 값은 고정 코드

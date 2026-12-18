@@ -378,11 +378,12 @@ export function makeRunId(now) {
 }
 
 export function parseArgs(argv) {
-  const out = { issue: null, fixture: null, noSlack: false, noWrite: false }
+  const out = { issue: null, fixture: null, noSlack: false, noWrite: false, urgent: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--no-slack') out.noSlack = true
     else if (a === '--no-write') out.noWrite = true
+    else if (a === '--urgent') out.urgent = true
     else if (a === '--issue' && argv[i + 1]) out.issue = argv[++i]
     else if (a === '--fixture' && argv[i + 1]) out.fixture = argv[++i]
     else throw new Error(`알 수 없는 인자: ${a}`)
@@ -1445,7 +1446,16 @@ export async function runDaily({ argv, cfg, deps }) {
   let triage = new Map()
   let triageCounts
   const report = (extra) =>
-    deps.slack(lib.buildSlackSummary({ runId, results, warnings, triage: triageCounts, ...extra }))
+    deps.slack(
+      lib.buildSlackSummary({
+        runId,
+        results,
+        warnings,
+        triage: triageCounts,
+        urgent: args.urgent,
+        ...extra,
+      })
+    )
   // Sentry 노트 쓰기: 픽스처·--no-write 는 쓰지 않고 로그만. 실패는 Slack 경고로 모아 run 은 계속
   const canWrite = !fixture && !args.noWrite && !cfg.noWrite
   const log = deps.log ?? console.log
@@ -1469,23 +1479,27 @@ export async function runDaily({ argv, cfg, deps }) {
     }
   }
 
-  const pre = await preflight(cfg, deps)
+  // 즉시 수정(--urgent): 10분 주기 poller. 보호 구간·lock 사용 중이면 조용히 끝낸다.
+  // 사전 점검은 후보를 찾은 뒤에 한다(후보가 없는 대부분의 주기에는 docker 를 건드리지 않는다)
+  if (args.urgent && lib.inBlackout(deps.now())) return { exitCode: 0, results, runId }
+  const pre = args.urgent ? { problems: [], warnings: [] } : await preflight(cfg, deps)
   const problems = [...pre.problems]
   if (!fixture && !parseEnvFile(cfg.envFile)?.SENTRY_API_TOKEN)
     problems.push('SENTRY_API_TOKEN 없음')
   warnings.push(...pre.warnings)
   if (problems.length) {
-    await report({ failure: `사전 점검 실패 — ${problems.join(' / ')}` })
+    if (args.urgent) log(`즉시 수정 건너뜀 — ${problems.join(' / ')}`)
+    else await report({ failure: `사전 점검 실패 — ${problems.join(' / ')}` })
     return { exitCode: 1, results, runId }
   }
   let lock = acquireLock(cfg.stateDir, { maxMs: cfg.lockMaxMs, now: deps.now() })
-  // 다른 실행(publish 등)이 잠깐 쥐고 있을 수 있다 — 30초 간격으로 최대 10번 다시 시도
-  for (let n = 0; !lock && n < 10; n++) {
+  // 다른 실행(publish 등)이 잠깐 쥐고 있을 수 있다 — 30초 간격으로 최대 10번 다시 시도(즉시 수정은 다음 주기로 미룬다)
+  for (let n = 0; !args.urgent && !lock && n < 10; n++) {
     await deps.sleep(30_000)
     lock = acquireLock(cfg.stateDir, { maxMs: cfg.lockMaxMs, now: deps.now() })
   }
   if (!lock) {
-    await report({ failure: '이전 실행이 아직 진행 중(lock)' })
+    if (!args.urgent) await report({ failure: '이전 실행이 아직 진행 중(lock)' })
     return { exitCode: 0, results, runId }
   }
   if (lock.stale) warnings.push('오래된 lock 을 회수했다')
@@ -1643,30 +1657,40 @@ export async function runDaily({ argv, cfg, deps }) {
   }
   try {
     // 전용 Codex 토큰 갱신: run lock 아래·프록시 기동 전. 실패해도 남은 시간이 있으면 계속한다
-    const expBefore = authExpSec(cfg)
-    if (expBefore !== null && expBefore * 1000 - deps.now() <= cfg.authRefreshHours * 3_600_000) {
-      let r
-      try {
-        r = await deps.refreshAuth()
-      } catch {
-        r = { ok: false, error: 'exception' }
+    // 반환: 사전 점검 실패 문구(없으면 null). 즉시 수정은 후보를 찾은 뒤에 부른다
+    const prepareRun = async () => {
+      const expBefore = authExpSec(cfg)
+      if (expBefore !== null && expBefore * 1000 - deps.now() <= cfg.authRefreshHours * 3_600_000) {
+        let r
+        try {
+          r = await deps.refreshAuth()
+        } catch {
+          r = { ok: false, error: 'exception' }
+        }
+        const expAfter = authExpSec(cfg)
+        if (r.ok && expAfter !== null && expAfter > expBefore) {
+          const i = warnings.indexOf(AUTH_WARN_72H)
+          if (i >= 0) warnings.splice(i, 1)
+        } else {
+          warnings.push(
+            `토큰 자동 갱신 실패(${r.ok ? 'not-extended' : r.error}) — 재로그인이 필요할 수 있음`
+          )
+        }
       }
-      const expAfter = authExpSec(cfg)
-      if (r.ok && expAfter !== null && expAfter > expBefore) {
-        const i = warnings.indexOf(AUTH_WARN_72H)
-        if (i >= 0) warnings.splice(i, 1)
-      } else {
-        warnings.push(
-          `토큰 자동 갱신 실패(${r.ok ? 'not-extended' : r.error}) — 재로그인이 필요할 수 있음`
-        )
+      const expNow = authExpSec(cfg)
+      if (expNow === null || (expNow * 1000 - deps.now()) / 3_600_000 < cfg.authMinHours) {
+        return 'access token 만료 임박(재로그인 필요)'
+      }
+      await killResidue(cfg, deps) // lock 을 쥔 지금은 다른 run 이 없다 — 이전 run 의 잔재 컨테이너만 이름으로 정리
+      return null
+    }
+    if (!args.urgent) {
+      const msg = await prepareRun()
+      if (msg) {
+        await report({ failure: `사전 점검 실패 — ${msg}` })
+        return { exitCode: 1, results, runId }
       }
     }
-    const expNow = authExpSec(cfg)
-    if (expNow === null || (expNow * 1000 - deps.now()) / 3_600_000 < cfg.authMinHours) {
-      await report({ failure: '사전 점검 실패 — access token 만료 임박(재로그인 필요)' })
-      return { exitCode: 1, results, runId }
-    }
-    await killResidue(cfg, deps) // lock 을 쥔 지금은 다른 run 이 없다 — 이전 run 의 잔재 컨테이너만 이름으로 정리
     const token = fixture ? null : parseEnvFile(cfg.envFile).SENTRY_API_TOKEN
     const org = encodeURIComponent(parseEnvFile(cfg.envFile)?.SENTRY_ORG ?? 'kaleos')
     const project = encodeURIComponent(parseEnvFile(cfg.envFile)?.SENTRY_PROJECT ?? 'workdeck-app')
@@ -1682,27 +1706,8 @@ export async function runDaily({ argv, cfg, deps }) {
         dateCreated: c.dateCreated,
       }))
 
-    // 후보 수집: 픽스처 / --issue / 일일 선정. notesSnap = 선정 때 본 댓글(결과 메모 직전 비교용)
-    let candidates
-    let notesSnap = new Map()
-    const getEvent = async (issue) =>
-      fixture ? fixture.event : get(`/organizations/${org}/issues/${issue.id}/events/latest/`)
-    if (fixture) candidates = [fixture.issue]
-    else if (args.issue) {
-      const sid = await get(`/organizations/${org}/shortids/${encodeURIComponent(args.issue)}/`)
-      // 수동 실행도 운영자의 skip 노트는 존중한다
-      const snap = await notesOf(sid.group.id)
-      notesSnap.set(sid.group.id, snap)
-      const j = lib.judgeIssue(lib.parseNotes(snap), deps.now())
-      if (j.why === 'skip') {
-        results.push({
-          shortId: String(sid.group.shortId),
-          status: 'skipped',
-          reasons: ['autofix-skip-note'],
-        })
-        candidates = []
-      } else candidates = [sid.group]
-    } else {
+    // 미해결 production 이슈(사용자 많은 순, 최대 200건): 일일 선정·즉시 수정이 함께 쓴다
+    const collectIssues = async () => {
       const q = new URLSearchParams({
         query: 'is:unresolved environment:production lastSeen:-14d',
         statsPeriod: '14d',
@@ -1722,7 +1727,7 @@ export async function runDaily({ argv, cfg, deps }) {
       }
       if (raw.length > lib.MAX_ISSUES_COLLECT || cursor)
         warnings.push(`미해결 이슈가 ${lib.MAX_ISSUES_COLLECT}건을 넘어 일부만 수집`)
-      const issues = raw.slice(0, lib.MAX_ISSUES_COLLECT).map((i) => ({
+      return raw.slice(0, lib.MAX_ISSUES_COLLECT).map((i) => ({
         id: String(i.id),
         shortId: String(i.shortId),
         title: String(i.title),
@@ -1734,6 +1739,83 @@ export async function runDaily({ argv, cfg, deps }) {
         count: Number(i.count),
         userCount: Number(i.userCount ?? 0),
       }))
+    }
+
+    // 후보 수집: 픽스처 / --issue / 일일 선정. notesSnap = 선정 때 본 댓글(결과 메모 직전 비교용)
+    let candidates
+    let notesSnap = new Map()
+    const getEvent = async (issue) =>
+      fixture ? fixture.event : get(`/organizations/${org}/issues/${issue.id}/events/latest/`)
+    // 즉시 수정: 긴급 활성 + 최신 수정 흐름 메모가 서명 맞는 요청인 이슈 중 사용자 많은 순 1건.
+    // 메모는 lock 안에서 새로 읽는다. 재시도 3회를 넘긴 요청은 urgent-retry-exhausted 로 닫고 다음 후보를 본다
+    const noteSecret = parseEnvFile(cfg.envFile)?.SENTRY_AUTOFIX_NOTE_SECRET
+    const stillRequested = async (issue) => {
+      const n = await notesOf(issue.id).catch(() => null)
+      return !n || !!lib.latestUrgentRequest(n, issue.id, noteSecret, deps.now())
+    }
+    const pickUrgent = async () => {
+      if (!noteSecret || noteSecret.length < 32) return []
+      const issues = (await collectIssues()).sort((x, y) => y.userCount - x.userCount)
+      for (let n = 0; n < issues.length; n += 10) {
+        const chunk = await Promise.all(
+          issues.slice(n, n + 10).map(async (i) => [i, await notesOf(i.id).catch(() => null)])
+        )
+        for (const [i, notes] of chunk) {
+          if (!notes) continue
+          if (
+            !lib.parseUrgent(notes, {
+              issueId: i.id,
+              secret: noteSecret,
+              lastSeen: i.lastSeen,
+              now: deps.now(),
+            }).active
+          )
+            continue
+          const req = lib.latestUrgentRequest(notes, i.id, noteSecret, deps.now())
+          if (!req) continue
+          const f = fOf(failures[i.shortId])
+          if (f.n && Date.parse(req.at) > f.at) {
+            delete failures[i.shortId]
+            writeJsonAtomic(failFile, failures)
+          } else if (f.n >= cfg.maxFailures) {
+            await putNote(i.id, lib.failedNote('urgent-retry-exhausted'))
+            continue
+          }
+          notesSnap.set(i.id, notes)
+          return [i]
+        }
+      }
+      return []
+    }
+    if (fixture) candidates = [fixture.issue]
+    else if (args.urgent) {
+      candidates = await pickUrgent()
+      if (!candidates.length) return { exitCode: 0, results, runId } // 조용히 종료(Slack 없음)
+      const pre2 = await preflight(cfg, deps)
+      warnings.push(...pre2.warnings)
+      const msg = pre2.problems[0] ? pre2.problems.join(' / ') : await prepareRun()
+      if (msg) {
+        // 운영자가 화면에서 볼 수 있게 남긴다 — 이 메모가 최신이 되어 같은 요청을 매 주기 다시 잡지 않는다
+        await putNote(candidates[0].id, lib.failedNote('preflight-failed'))
+        await report({ failure: `사전 점검 실패 — ${msg}` })
+        return { exitCode: 1, results, runId }
+      }
+    } else if (args.issue) {
+      const sid = await get(`/organizations/${org}/shortids/${encodeURIComponent(args.issue)}/`)
+      // 수동 실행도 운영자의 skip 노트는 존중한다
+      const snap = await notesOf(sid.group.id)
+      notesSnap.set(sid.group.id, snap)
+      const j = lib.judgeIssue(lib.parseNotes(snap), deps.now())
+      if (j.why === 'skip') {
+        results.push({
+          shortId: String(sid.group.shortId),
+          status: 'skipped',
+          reasons: ['autofix-skip-note'],
+        })
+        candidates = []
+      } else candidates = [sid.group]
+    } else {
+      const issues = await collectIssues()
       // skip 우선 판단을 위해 최근 노트 하나가 아니라 전체 노트를 본다
       // 한 이슈의 댓글 조회가 실패해도 그 이슈만 건너뛴다(개수는 Slack 경고)
       const settled = []
@@ -1854,7 +1936,14 @@ export async function runDaily({ argv, cfg, deps }) {
       if (r.status !== 'insufficient') worked++
       // 일시 오류(deadline·error)는 횟수를 세어 3회면 제외한다
       const key = r.shortId
-      if (
+      if (args.urgent) {
+        // 결과 메모가 남지 않아 요청이 아직 최신이면(메모 없이 죽음·쓰기 실패 등) 다음 주기에 다시 시도하도록 센다
+        if (await stillRequested(issue)) bump(key)
+        else {
+          delete failures[key]
+          writeJsonAtomic(failFile, failures)
+        }
+      } else if (
         r.status === 'failed' &&
         r.reasons.some((x) => x === 'deadline' || x.startsWith('error:'))
       )
