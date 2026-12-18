@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { INQUIRY_BASE_PATH, getInquiryConversationPath } from '@/lib/deck-routes'
 import { InquiryCustomerBadge, type InquiryCustomerVia } from './inquiry-customer-badge'
 import { InquiryDeleteButton } from './inquiry-delete-button'
+import { InquiryInternalMemo } from './inquiry-internal-memo'
 import { InquiryDraftPanel, type DraftConversation } from './inquiry-draft-panel'
 import { InquiryStatusBadge, formatInquiryDateTime, type InquiryStatus } from './inquiry-status'
 
@@ -23,6 +24,7 @@ type Detail = {
     previousCount: number
   } | null
   conversation: Omit<DraftConversation, 'messages'> & {
+    internalMemo?: string | null
     source: string | null
     spamReason: string | null
     rawPurgedAt: string | null
@@ -203,6 +205,7 @@ export function InquiryDetail({ id }: { id: string }) {
         </section>
 
         <aside className="space-y-4" aria-label="관련 정보">
+          <InquiryInternalMemo id={c.id} initial={c.internalMemo ?? null} />
           <div>
             <h2 className="mb-1.5 text-sm font-semibold">같은 이메일의 이전 문의</h2>
             {previous.length === 0 ? (

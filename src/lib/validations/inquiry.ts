@@ -213,7 +213,12 @@ export const knowledgeGapHandledSchema = z.object({ handled: z.boolean() })
 
 // ─── 대화 조작 ────────────────────────────────────────────────────────────────
 
-export const updateConversationCategorySchema = z.object({ category: z.string().min(1).max(40) })
+export const updateConversationSchema = z
+  .object({
+    category: z.string().min(1).max(40).optional(),
+    internalMemo: z.string().max(2000).optional(),
+  })
+  .refine((v) => v.category !== undefined || v.internalMemo !== undefined)
 export const resolveConversationSchema = z.object({ note: z.string().trim().min(1).max(200) })
 export const holdConversationSchema = z.object({ reason: z.string().trim().min(1).max(200) })
 export const webReplySchema = z.object({ body: z.string().trim().min(1).max(10_000) })

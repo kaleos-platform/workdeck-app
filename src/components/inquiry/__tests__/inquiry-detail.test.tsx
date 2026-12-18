@@ -6,6 +6,9 @@ jest.mock('next/link', () => ({
   default: (p: { children: React.ReactNode }) => <a>{p.children}</a>,
 }))
 jest.mock('../inquiry-delete-button', () => ({ InquiryDeleteButton: () => null }))
+jest.mock('../inquiry-internal-memo', () => ({
+  InquiryInternalMemo: (p: { initial: string | null }) => <div>메모:{p.initial}</div>,
+}))
 jest.mock('../inquiry-draft-panel', () => ({ InquiryDraftPanel: () => null }))
 
 function mockDetail(aiMeta: unknown, customer: unknown = null) {
@@ -17,6 +20,7 @@ function mockDetail(aiMeta: unknown, customer: unknown = null) {
         id: 'c1',
         status: 'NEW',
         category: null,
+        internalMemo: '전화 예정',
         source: null,
         spamReason: null,
         rawPurgedAt: null,
@@ -85,4 +89,10 @@ test.each([
   expect(await screen.findByText(label)).toBeInTheDocument()
   for (const value of ['고객사', 'a1', 'u1', '/orders', '이전 문의 2건'])
     expect(screen.getByText(value)).toBeInTheDocument()
+})
+
+test('내부 메모 칸에 저장된 메모를 넘긴다', async () => {
+  mockDetail({})
+  render(<InquiryDetail id="c1" />)
+  expect(await screen.findByText('메모:전화 예정')).toBeInTheDocument()
 })

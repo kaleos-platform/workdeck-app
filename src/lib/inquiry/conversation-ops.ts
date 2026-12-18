@@ -47,6 +47,19 @@ export async function setCategory(
   return r.count === 1 ? { ok: true } : fail(404, '문의를 찾을 수 없습니다')
 }
 
+/** 직원용 내부 메모 — 고객 화면·메일·AI 입력에는 쓰지 않는다 */
+export async function setInternalMemo(
+  spaceId: string,
+  id: string,
+  memo: string | null
+): Promise<OpResult> {
+  const r = await prisma.inquiryConversation.updateMany({
+    where: { id, spaceId },
+    data: { internalMemo: memo },
+  })
+  return r.count === 1 ? { ok: true } : fail(404, '문의를 찾을 수 없습니다')
+}
+
 /** 스팸 의심 해제 → 정상 접수로 돌리고 분석 대기 상태로 되돌린다(호출자가 after(triage) 실행) */
 export async function releaseSpam(spaceId: string, id: string): Promise<OpResult> {
   const r = await prisma.inquiryConversation.updateMany({

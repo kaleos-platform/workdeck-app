@@ -1,6 +1,12 @@
 /** @jest-environment node */
 import { NextRequest } from 'next/server'
-import { GET } from '../route'
+import { GET, PATCH } from '../route'
+import { setCategory, setInternalMemo } from '@/lib/inquiry/conversation-ops'
+
+jest.mock('@/lib/inquiry/conversation-ops', () => ({
+  setCategory: jest.fn(async () => ({ ok: true })),
+  setInternalMemo: jest.fn(async () => ({ ok: true })),
+}))
 const decryptCustomer = jest.fn()
 jest.mock('@/lib/del/encryption', () => ({
   decryptPii: (...a: unknown[]) => decryptCustomer(...a),
@@ -352,6 +358,7 @@ describe('상세 GET — 보류·보관 기한', () => {
     const heldAt = new Date('2026-02-01T00:00:00Z')
     const c = await get({ holdReason: '결제 확인 대기', heldAt })
     expect(c.holdReason).toBe('결제 확인 대기')
+    expect(c.internalMemo).toBeNull()
     expect(c.heldAt).toBe(heldAt.toISOString())
     expect(typeof c.rawRetentionUntil).toBe('string')
     const d = new Date(c.rawRetentionUntil)
@@ -364,5 +371,31 @@ describe('상세 GET — 보류·보관 기한', () => {
     expect(c.holdReason).toBeNull()
     expect(c.heldAt).toBeNull()
     expect(c.rawRetentionUntil).toBeNull()
+  })
+})
+
+describe('PATCH — 분류·내부 메모', () => {
+  const patch = (body: unknown) =>
+    PATCH(new NextRequest('http://localhost/x', { method: 'PATCH', body: JSON.stringify(body) }), {
+      params: Promise.resolve({ id: 'c1' }),
+    })
+  beforeEach(() => jest.clearAllMocks())
+  it('공백뿐인 메모는 null 로 저장', async () => {
+    expect((await patch({ internalMemo: '  ' }))!.status).toBe(200)
+    expect(setInternalMemo).toHaveBeenCalledWith('s1', 'c1', null)
+  })
+  it('메모 내부 공백·앞뒤는 그대로 저장', async () => {
+    await patch({ internalMemo: ' a  b ' })
+    expect(setInternalMemo).toHaveBeenCalledWith('s1', 'c1', ' a  b ')
+  })
+  it('2001자·빈 본문은 400', async () => {
+    expect((await patch({ internalMemo: 'a'.repeat(2001) }))!.status).toBe(400)
+    expect((await patch({}))!.status).toBe(400)
+    expect(setInternalMemo).not.toHaveBeenCalled()
+  })
+  it('category 는 setCategory', async () => {
+    await patch({ category: 'x' })
+    expect(setCategory).toHaveBeenCalledWith('s1', 'c1', 'x')
+    expect(setInternalMemo).not.toHaveBeenCalled()
   })
 })
