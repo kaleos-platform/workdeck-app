@@ -19,6 +19,7 @@ import {
   type InventoryApiRowPayload,
 } from './api-client.js'
 import { decryptSecret } from './encryption.js'
+import { isAnalysisIntervalDue } from './analysis-scheduler.js'
 import { collectCoupangReport } from './collector.js'
 import type { InventoryCollectorResult } from './inventory-collector.js'
 import { collectInventoryData } from './inventory-collector.js'
@@ -1100,15 +1101,15 @@ async function triggerAnalysisAfterCollection(
   if (!schedule) return
 
   // intervalDays 경과 여부 확인 — 분석 간격이 지나야 수집 후 자동 분석
-  if (schedule.lastAnalyzedAt) {
-    const lastAnalyzed = new Date(schedule.lastAnalyzedAt)
-    const diffDays = (Date.now() - lastAnalyzed.getTime()) / (1000 * 60 * 60 * 24)
-    if (diffDays < schedule.intervalDays) {
-      console.log(
-        `[orchestrator] 수집 후 분석 스킵 — 마지막 분석으로부터 ${diffDays.toFixed(1)}일 (간격: ${schedule.intervalDays}일)`
-      )
-      return
-    }
+  if (
+    schedule.lastAnalyzedAt &&
+    !isAnalysisIntervalDue(schedule.lastAnalyzedAt, schedule.intervalDays)
+  ) {
+    const diffDays = (Date.now() - new Date(schedule.lastAnalyzedAt).getTime()) / 86_400_000
+    console.log(
+      `[orchestrator] 수집 후 분석 스킵 — 마지막 분석으로부터 ${diffDays.toFixed(1)}일 (간격: ${schedule.intervalDays}일)`
+    )
+    return
   }
 
   console.log('[orchestrator] 수집 후 자동 분석 트리거 실행')
