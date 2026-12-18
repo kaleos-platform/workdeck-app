@@ -3,7 +3,7 @@ import { isSentryApiConfigured } from '@/lib/sentry/api'
 import { buildErrorRows } from '@/lib/sentry/error-rows'
 import { escapeMrkdwn } from '@/lib/slack/mrkdwn'
 import { OPS_SPACE_ID, sendSystemNotification } from '@/lib/slack/send-notification'
-import { isApprovable, triageReason } from './autofix-status'
+import { isApprovable, STAGE_LABELS, triageReason } from './autofix-status'
 
 const ADMIN_URL = 'https://admin.workdeck.work/admin/errors?stage=approval'
 const MAX_ITEMS = 5
@@ -23,13 +23,24 @@ export function buildDigestMessage(rows: ErrorRow[]) {
   const confirm = rows.filter(
     (r) => r.stage === 'confirm' || (r.stage === 'approval' && !isApprovable(r.autofix))
   )
-  if (approval.length === 0 && confirm.length === 0) return null
+  const urgent = rows.filter((r) => r.urgent?.active)
+  if (approval.length === 0 && confirm.length === 0 && urgent.length === 0) return null
 
   const n = (p: 'P1' | 'P2' | 'P3') => rows.filter((r) => r.triage?.p === p).length
   const unjudged = rows.filter((r) => !r.triage).length
   const header = `Sentry 오류 판단 — P1 ${n('P1')} · P2 ${n('P2')} · P3 ${n('P3')} · 판단 전 ${unjudged}`
 
   const blocks: unknown[] = [{ type: 'section', text: { type: 'mrkdwn', text: `*${header}*` } }]
+  if (urgent.length > 0) {
+    const items = urgent
+      .slice(0, MAX_ITEMS)
+      .map((r) => `${safe(r.shortId, 30)} ${STAGE_LABELS[r.stage]}`)
+      .join(' · ')
+    blocks.push({
+      type: 'section',
+      text: { type: 'mrkdwn', text: `*긴급 ${urgent.length}건* · ${items}` },
+    })
+  }
   for (const r of approval.slice(0, MAX_ITEMS)) {
     const a = r.autofix
     const text =
