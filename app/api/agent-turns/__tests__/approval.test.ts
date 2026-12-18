@@ -89,7 +89,11 @@ beforeEach(() => {
   exec.mockResolvedValue(1)
   updateMany.mockResolvedValue({ count: 1 })
   tx.mockImplementation(async (fn: (t: unknown) => unknown) =>
-    fn({ $executeRaw: exec, agentTurn: { updateMany } })
+    fn({
+      $executeRaw: exec,
+      $queryRaw: jest.fn().mockResolvedValue([{ status: 'RUNNING' }]),
+      agentTurn: { updateMany },
+    })
   )
 })
 

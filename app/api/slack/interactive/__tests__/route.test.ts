@@ -355,7 +355,7 @@ describe('작업 카드 승인 버튼(job_approval_once / job_approval_deny)', (
       cardTs: '111.222',
     })
     p.$transaction.mockImplementation(async (fn: (t: unknown) => unknown) =>
-      fn({ $executeRaw: exec })
+      fn({ $executeRaw: exec, $queryRaw: jest.fn().mockResolvedValue([{ status: 'RUNNING' }]) })
     )
     member.mockResolvedValue({ userId: 'u-req', role: 'MEMBER' })
   })
@@ -376,8 +376,8 @@ describe('작업 카드 승인 버튼(job_approval_once / job_approval_deny)', (
     const sql = exec.mock.calls[0][0].join(' ')
     expect(sql).toContain(`"status" = 'RUNNING'`)
     expect(sql).toContain('"deadlineAt" >')
-    expect(sql).toContain(`NOT ("pendingApproval" ? 'decision')`)
-    expect(sql).toContain(`NOT ("pendingApproval" ? 'outcome')`)
+    expect(sql).toContain(`"pendingApproval"->'decision' IS NULL`)
+    expect(sql).toContain(`"pendingApproval"->'outcome' IS NULL`)
     expect(exec.mock.calls[0]).toContain('once')
     expect(exec.mock.calls[0]).toContain(KEY)
     expect(exec.mock.calls[1][0].join(' ')).toContain('"stateVersion" + 1')

@@ -164,3 +164,11 @@ AND NOT ("pendingApproval" ? 'decision') AND NOT ("pendingApproval" ? 'outcome')
 - 직접 검증: 관련 8 suites 165 tests 통과, 루트 `tsc --noEmit --incremental false` 통과, worker index·loop test 명시 경로 strict tsc 통과, 수정 2파일 ESLint 통과. env 파일을 로드하지 않는 임시 SWC Jest 설정을 사용했다. loopback 서버 시험은 sandbox EPERM 후 권한 검토를 거쳐 재실행했다. Node localStorage ExperimentalWarning은 있었다.
 - 독립 읽기 전용 코드 리뷰에서 추가 blocker 없음. 리뷰어는 테스트를 재실행하지 않았다.
 - 실제 DB JSONB SQL·Slack 렌더·승인/거부/시간 초과·다른 사용자 클릭 프리뷰는 미실행. 이 검증 전에는 호환 시험 #4 해결이나 전체 전환 통과로 판정하지 않는다. credentials·운영 DB·서비스는 접근/변경하지 않았다.
+
+## opus 코드 리뷰 반영 (2026-12-19, MEDIUM 1·LOW 5)
+
+- MEDIUM 잠금 순서(턴→Job) 교착 → 결정·resolved 트랜잭션 첫 문장 `lockJob` + `withTxRetry`.
+- LOW jsonb `?` → `->'x' IS NULL` 로 바꿈(의미 동일). 실제 DB 동작은 프리뷰에서 확인.
+- LOW 공백 명령 → 400.
+- LOW 카드 명령은 Hermes 가 마스킹(`redact_sensitive_text`)한 문자열 — 비밀값 부분만 실제 명령과 다르다(의도, 비밀 노출 방지).
+- 보류: 401 영구 목록 미포함(run-ended 4xx 처리와 일관, 토큰 폐기는 사람 확인 대상), RUNNING 턴 여럿일 때 표시 우선순위(trusted 턴은 Job당 1개).

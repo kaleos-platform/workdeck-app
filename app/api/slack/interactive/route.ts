@@ -24,7 +24,8 @@ import { APPROVAL_KEY_RE, type ApprovalChoice } from '@/lib/agent/turns/approval
 import { finishToolAudit, startToolAudit } from '@/lib/agent/audit'
 import { cancelJob } from '@/lib/agent/jobs/job'
 import { deliverReply } from '@/lib/agent/turns/reply'
-import { TERMINAL_JOB_STATUSES, type JobStatus } from '@/lib/agent/jobs/state'
+import { TERMINAL_JOB_STATUSES, lockJob, type JobStatus } from '@/lib/agent/jobs/state'
+import { withTxRetry } from '@/lib/concurrency'
 import { hasRole } from '@/lib/auth/roles'
 import { syncSlackDecision } from '@/lib/slack/sync-decision'
 import { decryptBotToken } from '@/lib/slack/token-crypto'
@@ -167,20 +168,24 @@ async function handleJobApproval(
     args: { choice, key },
   })
   const now = new Date()
-  const decided = await prisma.$transaction(async (tx) => {
-    const n = await tx.$executeRaw`
+  // 잠금 순서(Job → 턴)를 지키고 교착 시 다시 실행한다 — 조건부 UPDATE 라 재실행해도 한 번만 기록된다.
+  const decided = await withTxRetry(() =>
+    prisma.$transaction(async (tx) => {
+      await lockJob(tx, job.id)
+      const n = await tx.$executeRaw`
       UPDATE "AgentTurn" SET "pendingApproval" = "pendingApproval" || jsonb_build_object(
         'decision', ${choice}::text, 'decidedByUserId', ${member.userId}::text, 'decidedAt', ${now.toISOString()}::text)
       WHERE "id" = ${turn.id} AND "jobId" = ${job.id} AND "status" = 'RUNNING' AND "deadlineAt" > ${now}
         AND "pendingApproval"->>'key' = ${key}
-        AND NOT ("pendingApproval" ? 'decision') AND NOT ("pendingApproval" ? 'outcome')`
-    if (n === 0) return false
-    await tx.$executeRaw`
+        AND "pendingApproval"->'decision' IS NULL AND "pendingApproval"->'outcome' IS NULL`
+      if (n === 0) return false
+      await tx.$executeRaw`
       UPDATE "AgentJob" SET "stateVersion" = "stateVersion" + 1,
         "cardDirtyAt" = COALESCE("cardDirtyAt", ${now})
       WHERE "id" = ${job.id}`
-    return true
-  })
+      return true
+    })
+  )
   await finishToolAudit(auditId, {
     outcome: decided ? 'ok' : 'denied',
     durationMs: Date.now() - now.getTime(),

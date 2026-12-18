@@ -1,5 +1,7 @@
 import { after, NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withTxRetry } from '@/lib/concurrency'
+import { lockJob } from '@/lib/agent/jobs/state'
 import { deliverJobCard } from '@/lib/agent/jobs/card'
 import { requireAgentWorker } from '@/lib/agent/turns/worker'
 import { finishToolAudit, startToolAudit } from '@/lib/agent/audit'
@@ -121,19 +123,23 @@ export async function POST(
     if (!cur || cur.key !== key || cur.outcome)
       return NextResponse.json({ ok: true, ignored: true })
     const jobId = turn.jobId
-    const done = await prisma.$transaction(async (tx) => {
-      const n = await tx.$executeRaw`
+    // 잠금 순서(Job → 턴)를 지키고 교착 시 다시 실행한다(조건부 UPDATE 라 멱등).
+    const done = await withTxRetry(() =>
+      prisma.$transaction(async (tx) => {
+        if (jobId) await lockJob(tx, jobId)
+        const n = await tx.$executeRaw`
         UPDATE "AgentTurn" SET "pendingApproval" = "pendingApproval" || jsonb_build_object('outcome', ${outcome}::text)
-        WHERE "id" = ${turn.id} AND "pendingApproval"->>'key' = ${key} AND NOT ("pendingApproval" ? 'outcome')`
-      if (n === 0) return false
-      // 종료된 Job 의 카드는 다시 그리지 않는다.
-      if (jobId)
-        await tx.$executeRaw`
+        WHERE "id" = ${turn.id} AND "pendingApproval"->>'key' = ${key} AND "pendingApproval"->'outcome' IS NULL`
+        if (n === 0) return false
+        // 종료된 Job 의 카드는 다시 그리지 않는다.
+        if (jobId)
+          await tx.$executeRaw`
           UPDATE "AgentJob" SET "stateVersion" = "stateVersion" + 1,
             "cardDirtyAt" = COALESCE("cardDirtyAt", ${new Date()})
           WHERE "id" = ${jobId} AND "cardStatus" <> 'FAILED' AND "status" IN ('QUEUED', 'RUNNING')`
-      return true
-    })
+        return true
+      })
+    )
     if (!done) return NextResponse.json({ ok: true, ignored: true })
     // 적용 결과 감사 기록(결과는 이미 반영됐으니 실패해도 응답은 막지 않는다).
     try {
