@@ -22,6 +22,7 @@ export type OrderFulfillment = {
 }
 
 export type OrderProduct = {
+  clientKey?: string
   name: string
   quantity: number
   // 매칭된 카탈로그 옵션 — 배송 파일 생성 시 상품명 소스로 사용
@@ -44,7 +45,9 @@ function QtyInput({
   value,
   onCommit,
   className,
+  label,
 }: {
+  label?: string
   value: number
   onCommit: (n: number) => void
   className?: string
@@ -65,6 +68,7 @@ function QtyInput({
 
   return (
     <Input
+      aria-label={label}
       type="text"
       inputMode="numeric"
       value={local}
@@ -94,7 +98,9 @@ function MatchSummary({
   canMatch,
   onOpen,
   onClear,
+  mobile = false,
 }: {
+  mobile?: boolean
   product: OrderProduct
   canMatch: boolean
   onOpen?: () => void
@@ -120,7 +126,8 @@ function MatchSummary({
       <div
         className={cn(
           'flex w-full items-start gap-1 rounded-sm border border-emerald-200 bg-emerald-50/60 p-1',
-          canMatch && 'hover:bg-emerald-50'
+          canMatch && 'hover:bg-emerald-50',
+          mobile && 'dark:border-emerald-800 dark:bg-emerald-950'
         )}
       >
         <button
@@ -129,7 +136,8 @@ function MatchSummary({
           onClick={canMatch ? onOpen : undefined}
           className={cn(
             'flex min-w-0 flex-1 flex-col gap-0.5 text-left',
-            canMatch && 'cursor-pointer'
+            canMatch && 'cursor-pointer',
+            mobile && 'min-h-11'
           )}
           title={canMatch ? '매칭 수정' : '판매채널을 먼저 지정해 주세요'}
         >
@@ -139,10 +147,13 @@ function MatchSummary({
             return (
               <div
                 key={`${f.optionId}-${fi}`}
-                className="flex items-baseline gap-1 text-[10px] leading-tight text-emerald-800"
+                className={cn(
+                  'flex items-baseline gap-1 text-[10px] leading-tight text-emerald-800',
+                  mobile && 'flex-wrap text-xs text-emerald-700 dark:text-emerald-400'
+                )}
               >
                 <span className="shrink-0 text-emerald-600/70">ㄴ</span>
-                <span className="truncate font-medium">
+                <span className={cn('font-medium', mobile ? 'min-w-0 break-all' : 'truncate')}>
                   {f.productName}{' '}
                   {f.optionName && (
                     <span className="font-normal text-emerald-700/90">{f.optionName}</span>
@@ -165,7 +176,10 @@ function MatchSummary({
               e.stopPropagation()
               onClear()
             }}
-            className="shrink-0 rounded-sm p-0.5 text-emerald-700/60 transition-colors hover:bg-emerald-100 hover:text-emerald-900"
+            className={cn(
+              'shrink-0 rounded-sm p-0.5 text-emerald-700/60 transition-colors hover:bg-emerald-100 hover:text-emerald-900',
+              mobile && 'flex min-h-11 min-w-11 items-center justify-center dark:text-emerald-400'
+            )}
             title="매칭 해제"
             aria-label="매칭 해제"
           >
@@ -184,7 +198,8 @@ function MatchSummary({
         onClick={canMatch ? onOpen : undefined}
         className={cn(
           'inline-flex w-full items-center gap-1 rounded-sm border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-left text-[10px] leading-tight text-amber-700',
-          canMatch && 'cursor-pointer hover:bg-amber-100'
+          canMatch && 'cursor-pointer hover:bg-amber-100',
+          mobile && 'min-h-11 text-xs dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400'
         )}
         title={canMatch ? '상품 옵션 매칭' : '판매채널을 먼저 지정해 주세요'}
       >
@@ -215,7 +230,11 @@ export function OrderProductNamesCell({
   onItemAdd,
   onItemRemove,
   onItemNameCommit,
+  mobile = false,
+  onItemPatch,
 }: {
+  mobile?: boolean
+  onItemPatch?: (itemId: string, patch: { quantity: number }) => void | Promise<void>
   value: OrderProduct[]
   onChange: (products: OrderProduct[]) => void
   maxItems?: number
@@ -237,7 +256,7 @@ export function OrderProductNamesCell({
       void onItemAdd()
       return
     }
-    onChange([...value, { name: '', quantity: 1 }])
+    onChange([...value, { clientKey: crypto.randomUUID(), name: '', quantity: 1 }])
   }
 
   function removeProduct(index: number) {
@@ -274,33 +293,64 @@ export function OrderProductNamesCell({
     void onItemNameCommit(index, name, item)
   }
 
+  function commitQty(index: number, quantity: number) {
+    const item = value[index]
+    if (!item || item.quantity === quantity) return
+    onChange(value.map((product, i) => (i === index ? { ...product, quantity } : product)))
+    if (item.itemId && onItemPatch) void onItemPatch(item.itemId, { quantity })
+  }
+
   return (
     <div className="space-y-2">
       {value.map((product, i) => {
         // 채널이 있으면 매칭 가능 — itemId가 없어도(미저장 행) 부모가 저장 후 다이얼로그 오픈
         const canMatch = matchEnabled
         return (
-          <div key={i} className="space-y-1">
+          <div
+            key={product.clientKey ?? product.itemId ?? i}
+            role={mobile ? 'group' : undefined}
+            aria-label={mobile ? `상품 ${i + 1}` : undefined}
+            className={cn('space-y-1', mobile && 'border-b pb-3')}
+          >
             <div className="flex items-start gap-1">
               <Textarea
+                aria-label={mobile ? `상품명 ${i + 1}` : undefined}
                 rows={1}
                 title={product.name}
                 readOnly={!allowNameEdit}
                 className={cn(
                   'field-sizing-content max-h-12 min-h-7 resize-none px-2 py-1 text-xs leading-tight font-medium shadow-none md:text-xs',
                   invalid && !product.name && 'border-destructive/50 ring-2 ring-destructive/50',
-                  !allowNameEdit && 'cursor-default bg-muted/30'
+                  !allowNameEdit && 'cursor-default bg-muted/30',
+                  mobile && 'max-h-none min-h-11 min-w-0 flex-1 text-sm md:text-sm'
                 )}
                 value={product.name}
                 onChange={(e) => updateName(i, trimStart(e.target.value))}
                 onBlur={(e) => commitName(i, trimStart(e.target.value))}
                 placeholder={invalid ? '상품명 *' : '상품명'}
               />
+              {mobile && (
+                <div className="w-20 shrink-0 space-y-1">
+                  <span className="text-xs text-muted-foreground">수량</span>
+                  <QtyInput
+                    label={`수량 ${i + 1}`}
+                    value={product.quantity}
+                    onCommit={(quantity) => commitQty(i, quantity)}
+                    className={cn(
+                      'h-11 text-sm',
+                      product.name &&
+                        product.quantity < 1 &&
+                        'border-destructive/50 ring-2 ring-destructive/50'
+                    )}
+                  />
+                </div>
+              )}
               {allowRemove && value.length > 1 && (
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 flex-shrink-0"
+                  className={mobile ? 'h-11 w-11 shrink-0' : 'h-7 w-7 flex-shrink-0'}
+                  aria-label={mobile ? `상품 ${i + 1} 삭제` : '상품 삭제'}
                   onClick={() => removeProduct(i)}
                   title="삭제"
                 >
@@ -309,6 +359,7 @@ export function OrderProductNamesCell({
               )}
             </div>
             <MatchSummary
+              mobile={mobile}
               product={product}
               canMatch={canMatch}
               onOpen={() => onOpenMatch?.(i)}
@@ -321,7 +372,10 @@ export function OrderProductNamesCell({
         <Button
           variant="ghost"
           size="sm"
-          className={cn('h-6 text-xs', invalid && value.length === 0 && 'text-destructive')}
+          className={cn(
+            mobile ? 'min-h-11 text-sm' : 'h-6 text-xs',
+            invalid && value.length === 0 && 'text-destructive'
+          )}
           onClick={addProduct}
         >
           <Plus className="mr-1 h-3 w-3" />
@@ -362,7 +416,7 @@ export function OrderProductQtyCell({
   return (
     <div className="space-y-2">
       {value.map((product, i) => (
-        <div key={i} className="space-y-1">
+        <div key={product.clientKey ?? product.itemId ?? i} className="space-y-1">
           <QtyInput
             value={product.quantity}
             onCommit={(n) => commitQty(i, n)}

@@ -1,6 +1,9 @@
 'use client'
 
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useEffect } from 'react'
+import { useBelowSm } from '@/hooks/use-below-sm'
+import { MobileRegistrationList } from './mobile-registration-list'
+import { getRegistrationRowValidation } from './registration-validation'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -56,6 +59,9 @@ type Channel = {
 }
 
 type RegistrationTableProps = {
+  editingId: string | null
+  onEditingIdChange: (id: string | null) => void
+  matchOpen?: boolean
   rows: OrderRow[]
   onChange: (rows: OrderRow[]) => void
   shippingMethods: ShippingMethod[]
@@ -139,7 +145,22 @@ export function RegistrationTable({
   onItemAdd,
   onItemRemove,
   onItemNameCommit,
+  editingId,
+  onEditingIdChange,
+  matchOpen = false,
 }: RegistrationTableProps) {
+  const isMobile = useBelowSm()
+  const previousMobile = useRef(isMobile)
+  useEffect(() => {
+    if (
+      previousMobile.current !== isMobile ||
+      (editingId && !rows.some((r) => r.tempId === editingId))
+    ) {
+      onEditingIdChange(null)
+    }
+    previousMobile.current = isMobile
+  }, [isMobile, editingId, rows, onEditingIdChange])
+
   const selectionEnabled = !!selectedIds && !!onSelectionChange
   const lastClickedIndexRef = useRef<number | null>(null)
   // onFocus 시 각 셀의 초기값 스냅샷 — key: `${tempId}:${field}`
@@ -160,7 +181,9 @@ export function RegistrationTable({
   )
 
   function addRow() {
-    onChange([...rows, createEmptyRow()])
+    const row = createEmptyRow()
+    onChange([...rows, row])
+    if (isMobile) onEditingIdChange(row.tempId)
   }
 
   function removeRow(tempId: string) {
@@ -203,6 +226,331 @@ export function RegistrationTable({
     onChange(rows.map((r) => (r.tempId === tempId ? { ...r, [field]: value } : r)))
   }
 
+  function renderRowFields(row: OrderRow, mobile = false) {
+    const {
+      missingShipping,
+      missingChannel,
+      missingRecipient,
+      missingPhone,
+      missingAddress,
+      missingProducts,
+      missingQuantity,
+      missingOrderDate,
+      missingOrderNumber,
+      missingPayment,
+    } = getRegistrationRowValidation(row, channels)
+
+    return {
+      shippingMethod: (
+        <Select
+          value={row.shippingMethodId || NO_VALUE}
+          onValueChange={(v) => {
+            const newVal = v === NO_VALUE ? '' : v
+            updateRow(row.tempId, 'shippingMethodId', newVal)
+            if (!row.tempId.startsWith('temp-') && onRowPatch) {
+              void onRowPatch(row.tempId, { shippingMethodId: newVal || null })
+            }
+          }}
+        >
+          <SelectTrigger
+            aria-label="배송방식"
+            className={cn(
+              mobile ? 'h-11 min-h-11 w-full min-w-0 text-sm' : 'h-8 w-full min-w-0 text-xs',
+              missingShipping && REQUIRED_INVALID
+            )}
+          >
+            <SelectValue placeholder="선택" />
+          </SelectTrigger>
+          <SelectContent className={mobile ? '[&_[role=option]]:min-h-11' : undefined}>
+            <SelectItem value={NO_VALUE}>선택</SelectItem>
+            {shippingMethods.map((m) => (
+              <SelectItem key={m.id} value={m.id}>
+                {m.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ),
+      channel: (
+        <Select
+          value={row.channelId || NO_VALUE}
+          onValueChange={(v) => {
+            const newVal = v === NO_VALUE ? '' : v
+            updateRow(row.tempId, 'channelId', newVal)
+            if (!row.tempId.startsWith('temp-') && onRowPatch) {
+              void onRowPatch(row.tempId, { channelId: newVal || null })
+            }
+          }}
+        >
+          <SelectTrigger
+            aria-label="판매채널"
+            className={cn(
+              mobile ? 'h-11 min-h-11 w-full min-w-0 text-sm' : 'h-8 w-full min-w-0 text-xs',
+              missingChannel && REQUIRED_INVALID
+            )}
+          >
+            <SelectValue placeholder="선택" />
+          </SelectTrigger>
+          <SelectContent className={mobile ? '[&_[role=option]]:min-h-11' : undefined}>
+            <SelectItem value={NO_VALUE}>선택</SelectItem>
+            {channels.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                {c.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ),
+      recipientName: (
+        <Textarea
+          aria-label="받는분"
+          rows={1}
+          className={cn(
+            mobile ? 'min-h-11 resize-y text-sm' : CELL_TEXTAREA,
+            missingRecipient && REQUIRED_INVALID
+          )}
+          value={row.recipientName}
+          onFocus={() => {
+            focusSnapRef.current.set(`${row.tempId}:recipientName`, row.recipientName)
+          }}
+          onChange={(e) => updateRow(row.tempId, 'recipientName', trimStart(e.target.value))}
+          onBlur={(e) => {
+            const current = trimStart(e.target.value)
+            patchIfChanged(row.tempId, 'recipientName', current, {
+              recipientName: current,
+              phone: row.phone,
+              address: row.address,
+            })
+          }}
+          placeholder="이름"
+        />
+      ),
+      phone: (
+        <Textarea
+          aria-label="전화번호"
+          rows={1}
+          className={cn(
+            mobile ? 'min-h-11 resize-y text-sm' : CELL_TEXTAREA,
+            missingPhone && REQUIRED_INVALID
+          )}
+          value={row.phone}
+          onFocus={() => {
+            focusSnapRef.current.set(`${row.tempId}:phone`, row.phone)
+          }}
+          onChange={(e) => updateRow(row.tempId, 'phone', trimStart(e.target.value))}
+          onBlur={(e) => {
+            const current = trimStart(e.target.value)
+            patchIfChanged(row.tempId, 'phone', current, {
+              recipientName: row.recipientName,
+              phone: current,
+              address: row.address,
+            })
+          }}
+          placeholder="010-0000-0000"
+        />
+      ),
+      address: (
+        <Textarea
+          aria-label="주소"
+          rows={1}
+          className={cn(
+            mobile ? 'min-h-11 resize-y text-sm' : CELL_TEXTAREA,
+            missingAddress && REQUIRED_INVALID
+          )}
+          value={row.address}
+          onFocus={() => {
+            focusSnapRef.current.set(`${row.tempId}:address`, row.address)
+          }}
+          onChange={(e) => updateRow(row.tempId, 'address', trimStart(e.target.value))}
+          onBlur={(e) => {
+            const current = trimStart(e.target.value)
+            patchIfChanged(row.tempId, 'address', current, {
+              recipientName: row.recipientName,
+              phone: row.phone,
+              address: current,
+            })
+          }}
+          placeholder="주소"
+        />
+      ),
+      postalCode: (
+        <Input
+          aria-label="우편번호"
+          inputMode="numeric"
+          className={mobile ? 'h-11 text-sm tabular-nums' : 'h-8 text-xs tabular-nums'}
+          value={row.postalCode}
+          onFocus={() => {
+            focusSnapRef.current.set(`${row.tempId}:postalCode`, row.postalCode)
+          }}
+          onChange={(e) =>
+            updateRow(row.tempId, 'postalCode', e.target.value.replace(/[^0-9-]/g, ''))
+          }
+          onBlur={(e) => {
+            const current = e.target.value.trim()
+            patchIfChanged(row.tempId, 'postalCode', current, { postalCode: current })
+          }}
+          placeholder="12345"
+        />
+      ),
+      deliveryMessage: (
+        <Textarea
+          aria-label="배송메시지"
+          rows={1}
+          className={mobile ? 'min-h-11 resize-y text-sm' : CELL_TEXTAREA}
+          value={row.deliveryMessage}
+          onFocus={() => {
+            focusSnapRef.current.set(`${row.tempId}:deliveryMessage`, row.deliveryMessage)
+          }}
+          onChange={(e) => updateRow(row.tempId, 'deliveryMessage', trimStart(e.target.value))}
+          onBlur={(e) => {
+            const current = trimStart(e.target.value)
+            patchIfChanged(row.tempId, 'deliveryMessage', current, {
+              deliveryMessage: current,
+            })
+          }}
+          placeholder="메시지"
+        />
+      ),
+      products: (
+        <OrderProductNamesCell
+          mobile={mobile}
+          onItemPatch={
+            onItemPatch ? (itemId, patch) => onItemPatch(row.tempId, itemId, patch) : undefined
+          }
+          value={row.items}
+          onChange={(items) => updateRow(row.tempId, 'items', items)}
+          invalid={missingProducts}
+          matchEnabled={!!row.channelId}
+          onOpenMatch={(idx) => onOpenMatch?.(row, idx)}
+          onClearMatch={onClearMatch ? (idx) => onClearMatch(row, idx) : undefined}
+          onItemAdd={onItemAdd ? () => onItemAdd(row.tempId) : undefined}
+          onItemRemove={
+            onItemRemove ? (idx, item) => onItemRemove(row.tempId, idx, item) : undefined
+          }
+          onItemNameCommit={
+            onItemNameCommit
+              ? (idx, name, item) => onItemNameCommit(row.tempId, idx, name, item)
+              : undefined
+          }
+        />
+      ),
+      quantity: (
+        <OrderProductQtyCell
+          value={row.items}
+          onChange={(items) => updateRow(row.tempId, 'items', items)}
+          onItemPatch={
+            onItemPatch ? (itemId, patch) => onItemPatch(row.tempId, itemId, patch) : undefined
+          }
+          invalid={missingQuantity}
+        />
+      ),
+      orderDate: (
+        <Input
+          aria-label="주문일자"
+          className={cn(
+            mobile ? 'h-11 text-sm' : 'h-8 text-xs',
+            missingOrderDate && REQUIRED_INVALID
+          )}
+          type="date"
+          value={row.orderDate}
+          onChange={(e) => {
+            const newVal = e.target.value
+            updateRow(row.tempId, 'orderDate', newVal)
+            if (!row.tempId.startsWith('temp-') && onRowPatch && newVal) {
+              void onRowPatch(row.tempId, { orderDate: newVal })
+            }
+          }}
+        />
+      ),
+      orderNumber: (
+        <Textarea
+          aria-label="주문번호"
+          rows={1}
+          className={cn(
+            mobile ? 'min-h-11 resize-y text-sm' : CELL_TEXTAREA,
+            missingOrderNumber && REQUIRED_INVALID
+          )}
+          value={row.orderNumber}
+          onFocus={() => {
+            focusSnapRef.current.set(`${row.tempId}:orderNumber`, row.orderNumber)
+          }}
+          onChange={(e) => updateRow(row.tempId, 'orderNumber', trimStart(e.target.value))}
+          onBlur={(e) => {
+            const current = trimStart(e.target.value)
+            patchIfChanged(row.tempId, 'orderNumber', current, {
+              orderNumber: current,
+            })
+          }}
+          placeholder="주문번호"
+        />
+      ),
+      paymentAmount: (
+        <Input
+          aria-label="결제금액"
+          className={cn(
+            mobile ? 'h-11 text-right text-sm' : 'h-8 text-right text-xs',
+            missingPayment && REQUIRED_INVALID
+          )}
+          type="text"
+          inputMode="numeric"
+          value={row.paymentAmount ? Number(row.paymentAmount).toLocaleString('ko-KR') : ''}
+          onFocus={() => {
+            focusSnapRef.current.set(`${row.tempId}:paymentAmount`, row.paymentAmount)
+          }}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/[^0-9]/g, '')
+            updateRow(row.tempId, 'paymentAmount', digits)
+          }}
+          onBlur={(e) => {
+            const digits = e.target.value.replace(/[^0-9]/g, '')
+            patchIfChanged(row.tempId, 'paymentAmount', digits, {
+              paymentAmount: digits ? Number(digits) : null,
+            })
+          }}
+          placeholder="금액"
+        />
+      ),
+      memo: (
+        <Textarea
+          aria-label="메모"
+          rows={1}
+          className={mobile ? 'min-h-11 resize-y text-sm' : CELL_TEXTAREA}
+          value={row.memo}
+          onFocus={() => {
+            focusSnapRef.current.set(`${row.tempId}:memo`, row.memo)
+          }}
+          onChange={(e) => updateRow(row.tempId, 'memo', trimStart(e.target.value))}
+          onBlur={(e) => {
+            const current = trimStart(e.target.value)
+            patchIfChanged(row.tempId, 'memo', current, { memo: current })
+          }}
+          placeholder="메모"
+        />
+      ),
+    }
+  }
+
+  if (isMobile) {
+    const editingRow = rows.find((row) => row.tempId === editingId)
+    return (
+      <MobileRegistrationList
+        rows={rows}
+        channels={channels}
+        selectedIds={selectedIds}
+        selectionEnabled={selectionEnabled}
+        allSelected={allSelected}
+        someSelected={someSelected}
+        onToggleAll={toggleAll}
+        onToggleRow={toggleRow}
+        onAdd={addRow}
+        onRemove={removeRow}
+        editingId={editingId}
+        onEditingIdChange={onEditingIdChange}
+        matchOpen={matchOpen}
+        fields={editingRow ? renderRowFields(editingRow, true) : {}}
+      />
+    )
+  }
   return (
     <div className="space-y-2">
       <div className="rounded-md border">
@@ -251,24 +599,7 @@ export function RegistrationTable({
               </TableRow>
             ) : (
               rows.map((row, idx) => {
-                const channel = channels.find((c) => c.id === row.channelId)
-                const requireOrderNumber = channel?.requireOrderNumber ?? false
-                const requirePayment = channel?.requirePayment ?? false
-                const requireOrderDate = channel?.requireOrderDate ?? false
-
-                const validItems = row.items.filter((i) => i.name && i.quantity >= 1)
-                const missingShipping = !row.shippingMethodId
-                const missingChannel = !row.channelId
-                const missingRecipient = !row.recipientName
-                const missingPhone = !row.phone
-                const missingAddress = !row.address
-                const missingProducts = validItems.length === 0
-                const missingQuantity = row.items.some(
-                  (i) => i.name && (!i.quantity || i.quantity < 1)
-                )
-                const missingOrderDate = requireOrderDate && !row.orderDate
-                const missingOrderNumber = requireOrderNumber && !row.orderNumber
-                const missingPayment = requirePayment && !row.paymentAmount
+                const fields = renderRowFields(row)
 
                 return (
                   <TableRow
@@ -295,64 +626,8 @@ export function RegistrationTable({
                         />
                       </TableCell>
                     )}
-                    <TableCell>
-                      <Select
-                        value={row.shippingMethodId || NO_VALUE}
-                        onValueChange={(v) => {
-                          const newVal = v === NO_VALUE ? '' : v
-                          updateRow(row.tempId, 'shippingMethodId', newVal)
-                          if (!row.tempId.startsWith('temp-') && onRowPatch) {
-                            void onRowPatch(row.tempId, { shippingMethodId: newVal || null })
-                          }
-                        }}
-                      >
-                        <SelectTrigger
-                          className={cn(
-                            'h-8 w-full min-w-0 text-xs',
-                            missingShipping && REQUIRED_INVALID
-                          )}
-                        >
-                          <SelectValue placeholder="선택" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={NO_VALUE}>선택</SelectItem>
-                          {shippingMethods.map((m) => (
-                            <SelectItem key={m.id} value={m.id}>
-                              {m.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell>
-                      <Select
-                        value={row.channelId || NO_VALUE}
-                        onValueChange={(v) => {
-                          const newVal = v === NO_VALUE ? '' : v
-                          updateRow(row.tempId, 'channelId', newVal)
-                          if (!row.tempId.startsWith('temp-') && onRowPatch) {
-                            void onRowPatch(row.tempId, { channelId: newVal || null })
-                          }
-                        }}
-                      >
-                        <SelectTrigger
-                          className={cn(
-                            'h-8 w-full min-w-0 text-xs',
-                            missingChannel && REQUIRED_INVALID
-                          )}
-                        >
-                          <SelectValue placeholder="선택" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={NO_VALUE}>선택</SelectItem>
-                          {channels.map((c) => (
-                            <SelectItem key={c.id} value={c.id}>
-                              {c.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
+                    <TableCell>{fields.shippingMethod}</TableCell>
+                    <TableCell>{fields.channel}</TableCell>
                     <TableCell
                       className={cn(
                         STICKY_RECIPIENT,
@@ -361,226 +636,24 @@ export function RegistrationTable({
                       )}
                       style={stickyRecipientStyle}
                     >
-                      <Textarea
-                        rows={1}
-                        className={cn(CELL_TEXTAREA, missingRecipient && REQUIRED_INVALID)}
-                        value={row.recipientName}
-                        onFocus={() => {
-                          focusSnapRef.current.set(`${row.tempId}:recipientName`, row.recipientName)
-                        }}
-                        onChange={(e) =>
-                          updateRow(row.tempId, 'recipientName', trimStart(e.target.value))
-                        }
-                        onBlur={(e) => {
-                          const current = trimStart(e.target.value)
-                          patchIfChanged(row.tempId, 'recipientName', current, {
-                            recipientName: current,
-                            phone: row.phone,
-                            address: row.address,
-                          })
-                        }}
-                        placeholder="이름"
-                      />
+                      {fields.recipientName}
                     </TableCell>
-                    <TableCell>
-                      <Textarea
-                        rows={1}
-                        className={cn(CELL_TEXTAREA, missingPhone && REQUIRED_INVALID)}
-                        value={row.phone}
-                        onFocus={() => {
-                          focusSnapRef.current.set(`${row.tempId}:phone`, row.phone)
-                        }}
-                        onChange={(e) => updateRow(row.tempId, 'phone', trimStart(e.target.value))}
-                        onBlur={(e) => {
-                          const current = trimStart(e.target.value)
-                          patchIfChanged(row.tempId, 'phone', current, {
-                            recipientName: row.recipientName,
-                            phone: current,
-                            address: row.address,
-                          })
-                        }}
-                        placeholder="010-0000-0000"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Textarea
-                        rows={1}
-                        className={cn(CELL_TEXTAREA, missingAddress && REQUIRED_INVALID)}
-                        value={row.address}
-                        onFocus={() => {
-                          focusSnapRef.current.set(`${row.tempId}:address`, row.address)
-                        }}
-                        onChange={(e) =>
-                          updateRow(row.tempId, 'address', trimStart(e.target.value))
-                        }
-                        onBlur={(e) => {
-                          const current = trimStart(e.target.value)
-                          patchIfChanged(row.tempId, 'address', current, {
-                            recipientName: row.recipientName,
-                            phone: row.phone,
-                            address: current,
-                          })
-                        }}
-                        placeholder="주소"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        inputMode="numeric"
-                        className="h-8 text-xs tabular-nums"
-                        value={row.postalCode}
-                        onFocus={() => {
-                          focusSnapRef.current.set(`${row.tempId}:postalCode`, row.postalCode)
-                        }}
-                        onChange={(e) =>
-                          updateRow(
-                            row.tempId,
-                            'postalCode',
-                            e.target.value.replace(/[^0-9-]/g, '')
-                          )
-                        }
-                        onBlur={(e) => {
-                          const current = e.target.value.trim()
-                          patchIfChanged(row.tempId, 'postalCode', current, { postalCode: current })
-                        }}
-                        placeholder="12345"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Textarea
-                        rows={1}
-                        className={CELL_TEXTAREA}
-                        value={row.deliveryMessage}
-                        onFocus={() => {
-                          focusSnapRef.current.set(
-                            `${row.tempId}:deliveryMessage`,
-                            row.deliveryMessage
-                          )
-                        }}
-                        onChange={(e) =>
-                          updateRow(row.tempId, 'deliveryMessage', trimStart(e.target.value))
-                        }
-                        onBlur={(e) => {
-                          const current = trimStart(e.target.value)
-                          patchIfChanged(row.tempId, 'deliveryMessage', current, {
-                            deliveryMessage: current,
-                          })
-                        }}
-                        placeholder="메시지"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <OrderProductNamesCell
-                        value={row.items}
-                        onChange={(items) => updateRow(row.tempId, 'items', items)}
-                        invalid={missingProducts}
-                        matchEnabled={!!row.channelId}
-                        onOpenMatch={(idx) => onOpenMatch?.(row, idx)}
-                        onClearMatch={onClearMatch ? (idx) => onClearMatch(row, idx) : undefined}
-                        onItemAdd={onItemAdd ? () => onItemAdd(row.tempId) : undefined}
-                        onItemRemove={
-                          onItemRemove
-                            ? (idx, item) => onItemRemove(row.tempId, idx, item)
-                            : undefined
-                        }
-                        onItemNameCommit={
-                          onItemNameCommit
-                            ? (idx, name, item) => onItemNameCommit(row.tempId, idx, name, item)
-                            : undefined
-                        }
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <OrderProductQtyCell
-                        value={row.items}
-                        onChange={(items) => updateRow(row.tempId, 'items', items)}
-                        onItemPatch={
-                          onItemPatch
-                            ? (itemId, patch) => onItemPatch(row.tempId, itemId, patch)
-                            : undefined
-                        }
-                        invalid={missingQuantity}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        className={cn('h-8 text-xs', missingOrderDate && REQUIRED_INVALID)}
-                        type="date"
-                        value={row.orderDate}
-                        onChange={(e) => {
-                          const newVal = e.target.value
-                          updateRow(row.tempId, 'orderDate', newVal)
-                          if (!row.tempId.startsWith('temp-') && onRowPatch && newVal) {
-                            void onRowPatch(row.tempId, { orderDate: newVal })
-                          }
-                        }}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Textarea
-                        rows={1}
-                        className={cn(CELL_TEXTAREA, missingOrderNumber && REQUIRED_INVALID)}
-                        value={row.orderNumber}
-                        onFocus={() => {
-                          focusSnapRef.current.set(`${row.tempId}:orderNumber`, row.orderNumber)
-                        }}
-                        onChange={(e) =>
-                          updateRow(row.tempId, 'orderNumber', trimStart(e.target.value))
-                        }
-                        onBlur={(e) => {
-                          const current = trimStart(e.target.value)
-                          patchIfChanged(row.tempId, 'orderNumber', current, {
-                            orderNumber: current,
-                          })
-                        }}
-                        placeholder="주문번호"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        className={cn('h-8 text-right text-xs', missingPayment && REQUIRED_INVALID)}
-                        type="text"
-                        inputMode="numeric"
-                        value={
-                          row.paymentAmount ? Number(row.paymentAmount).toLocaleString('ko-KR') : ''
-                        }
-                        onFocus={() => {
-                          focusSnapRef.current.set(`${row.tempId}:paymentAmount`, row.paymentAmount)
-                        }}
-                        onChange={(e) => {
-                          const digits = e.target.value.replace(/[^0-9]/g, '')
-                          updateRow(row.tempId, 'paymentAmount', digits)
-                        }}
-                        onBlur={(e) => {
-                          const digits = e.target.value.replace(/[^0-9]/g, '')
-                          patchIfChanged(row.tempId, 'paymentAmount', digits, {
-                            paymentAmount: digits ? Number(digits) : null,
-                          })
-                        }}
-                        placeholder="금액"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Textarea
-                        rows={1}
-                        className={CELL_TEXTAREA}
-                        value={row.memo}
-                        onFocus={() => {
-                          focusSnapRef.current.set(`${row.tempId}:memo`, row.memo)
-                        }}
-                        onChange={(e) => updateRow(row.tempId, 'memo', trimStart(e.target.value))}
-                        onBlur={(e) => {
-                          const current = trimStart(e.target.value)
-                          patchIfChanged(row.tempId, 'memo', current, { memo: current })
-                        }}
-                        placeholder="메모"
-                      />
-                    </TableCell>
+                    <TableCell>{fields.phone}</TableCell>
+                    <TableCell>{fields.address}</TableCell>
+                    <TableCell>{fields.postalCode}</TableCell>
+                    <TableCell>{fields.deliveryMessage}</TableCell>
+                    <TableCell>{fields.products}</TableCell>
+                    <TableCell>{fields.quantity}</TableCell>
+                    <TableCell>{fields.orderDate}</TableCell>
+                    <TableCell>{fields.orderNumber}</TableCell>
+                    <TableCell>{fields.paymentAmount}</TableCell>
+                    <TableCell>{fields.memo}</TableCell>
                     <TableCell>
                       <Button
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8"
+                        aria-label="주문 삭제"
                         onClick={() => removeRow(row.tempId)}
                       >
                         <Trash2 className="h-3 w-3" />
