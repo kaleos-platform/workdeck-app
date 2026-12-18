@@ -74,3 +74,54 @@ for (const [width, height] of screens) {
     )
   })
 }
+
+for (const [width, height] of [...screens, [640, 900], [1280, 844]]) {
+  test('계정 행 작업과 펼치기를 구분한다 ' + width, async ({ page }) => {
+    const longName = '배송대행업체별도서산간추가운임정산수수료'
+    await page.setViewportSize({ width, height })
+    await openScreen(page, 'accounts', {
+      '/api/finance/categories': {
+        tree: [
+          {
+            ...expense,
+            id: 'root',
+            name: '지출',
+            children: [{ ...group, flowRole: 'OPEX', children: [{ ...leaf, name: longName }] }],
+          },
+        ],
+      },
+      '/api/finance/rules': { rules: [] },
+    })
+    const expand = page.getByRole('button', { name: '펼치기' })
+    if (width < 640) await expectTouchTargets(expand, 1)
+    await expand.tap()
+    const actions = page.getByRole('button', { name: longName + ' 작업' })
+    await expect(page.getByText(longName, { exact: true })).toBeVisible()
+    if (width >= 640) {
+      await expect(actions).toBeHidden()
+      await expect(page.getByRole('button', { name: '편집', exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: '삭제', exact: true })).toHaveCount(2)
+      return
+    }
+    await expectTouchTargets(page.getByRole('button', { name: /영업비용/ }), 1)
+    await expectTouchTargets(actions, 1)
+    const labelBox = await page.getByText(longName, { exact: true }).boundingBox()
+    expect(labelBox!.x + labelBox!.width).toBeLessThanOrEqual((await actions.boundingBox())!.x)
+    await actions.tap()
+    const menu = page.getByRole('menu')
+    await expectTouchTargets(menu.getByRole('menuitem'), 3)
+    const bounds = await menu.boundingBox()
+    expect(bounds!.x).toBeGreaterThanOrEqual(0)
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width)
+    await page.touchscreen.tap(8, 8)
+    await expect(menu).toBeHidden()
+    await expect(actions).toBeVisible()
+    await actions.tap()
+    await menu.getByRole('menuitem', { name: '편집' }).tap()
+    await expect(page.getByRole('dialog', { name: '항목 편집' })).toBeVisible()
+    await page.getByRole('button', { name: '취소' }).tap()
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await expect(actions).toBeFocused()
+    await expectScreenFits(page)
+  })
+}
