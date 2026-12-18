@@ -138,3 +138,19 @@ test('includeKnowledgeGaps true → 숫자, oldest 연락처 암호문 없음', 
   })
   expect(o.topCategories).toEqual([{ key: 'quote', label: '견적', count: 4 }])
 })
+
+test('oldest: 요약이 없으면 첫 문의 본문 앞 80자를 보인다', async () => {
+  p.inquiryConversation.findMany.mockResolvedValueOnce([
+    {
+      id: 'c2',
+      status: 'NEEDS_REPLY',
+      summary: null,
+      createdAt: new Date('2026-12-01T00:00:00Z'),
+      contactNameEnc: 'ENC',
+      contactNameIv: 'IV',
+      messages: [{ bodyText: '가'.repeat(100) }],
+    },
+  ] as never)
+  const o = await getInquiryOverview('s1', null, now, { includeKnowledgeGaps: false })
+  expect(o.oldest[0].summary).toBe('가'.repeat(80))
+})

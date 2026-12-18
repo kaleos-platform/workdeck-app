@@ -122,6 +122,13 @@ export async function getInquiryOverview(
         status: true,
         summary: true,
         createdAt: true,
+        // 요약이 없으면(AI 실패·미분류) 문의함처럼 첫 문의 본문 앞부분을 보인다
+        messages: {
+          where: { direction: 'INBOUND' },
+          orderBy: { createdAt: 'asc' },
+          take: 1,
+          select: { bodyText: true },
+        },
         contactNameEnc: true,
         contactNameIv: true,
       },
@@ -150,7 +157,7 @@ export async function getInquiryOverview(
     oldest: oldestRows.map((r) => ({
       id: r.id,
       status: r.status as OpenStatus,
-      summary: r.summary,
+      summary: r.summary ?? r.messages[0]?.bodyText.slice(0, 80) ?? null,
       name: decryptInquiryContact({
         contactNameEnc: r.contactNameEnc,
         contactNameIv: r.contactNameIv,
