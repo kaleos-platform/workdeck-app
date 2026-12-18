@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AlertTriangle, Search } from 'lucide-react'
@@ -32,12 +32,15 @@ import {
   getInquiryConversationPath,
 } from '@/lib/deck-routes'
 import {
-  INQUIRY_STATUS_TABS,
+  INQUIRY_INBOX_TABS,
   InquiryStatusBadge,
   SPAM_REASON_LABELS,
   formatInquiryDateTime,
+  formatInquiryWait,
+  type InquiryInboxFilter,
   type InquiryStatus,
 } from './inquiry-status'
+import { INQUIRY_OPEN_STATUSES } from '@/lib/validations/inquiry'
 
 type Row = {
   customerVia?: InquiryCustomerVia
@@ -45,6 +48,7 @@ type Row = {
   status: InquiryStatus
   category: string | null
   spamReason: string | null
+  holdReason?: string | null
   createdAt: string
   brand: { id: string; name: string } | null
   summary: string | null
@@ -68,7 +72,7 @@ type ListResponse = {
   total: number
   page: number
   pageSize: number
-  counts: Partial<Record<InquiryStatus, number>>
+  counts: Partial<Record<InquiryInboxFilter, number>>
   categories: string[]
 }
 
@@ -81,8 +85,10 @@ export function InquiryInbox() {
   const pathname = usePathname()
   const params = useSearchParams()
   const statusParam = params.get('status')
-  const status: InquiryStatus =
-    INQUIRY_STATUS_TABS.find((t) => t.value === statusParam)?.value ?? 'NEEDS_REPLY'
+  const status: InquiryInboxFilter =
+    statusParam === 'SPAM_SUSPECTED'
+      ? 'SPAM_SUSPECTED'
+      : (INQUIRY_INBOX_TABS.find((t) => t.value === statusParam)?.value ?? 'OPEN')
   const brandId = params.get('brandId') ?? ALL
   const category = params.get('category') ?? ALL
   const q = params.get('q') ?? ''
@@ -92,6 +98,8 @@ export function InquiryInbox() {
   const [result, setResult] = useState<{ key: string; data: ListResponse | null } | null>(null)
   const [brands, setBrands] = useState<{ id: string; name: string }[]>([])
   const [info, setInfo] = useState<SettingsInfo | null>(null)
+  // 대기 시간 기준 시각 — 목록을 받을 때마다 갱신(렌더 중 Date.now 호출 금지)
+  const [now, setNow] = useState(() => Date.now())
 
   const setParam = useCallback(
     (patch: Record<string, string | null>) => {
@@ -140,7 +148,11 @@ export function InquiryInbox() {
     let alive = true
     fetch(`/api/d/inquiry/conversations?${queryString}`)
       .then((r) => (r.ok ? (r.json() as Promise<ListResponse>) : Promise.reject(new Error())))
-      .then((d) => alive && setResult({ key: queryString, data: d }))
+      .then((d) => {
+        if (!alive) return
+        setNow(Date.now())
+        setResult({ key: queryString, data: d })
+      })
       .catch(() => alive && setResult({ key: queryString, data: null }))
     return () => {
       alive = false
@@ -153,6 +165,20 @@ export function InquiryInbox() {
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1
   const isSpamTab = status === 'SPAM_SUSPECTED'
+  // 상세의 「목록으로」가 필터를 유지하도록 현재 목록 주소 전체를 넘긴다
+  const here = params.toString() ? `${pathname}?${params.toString()}` : pathname
+  const rowHref = (id: string) => getInquiryConversationPath(id, here)
+  const spamCount = data?.counts.SPAM_SUSPECTED ?? 0
+  // 진행 중 문의는 얼마나 기다렸는지, 끝난 문의는 접수 시각
+  const isOpenRow = (r: Row) => (INQUIRY_OPEN_STATUSES as readonly string[]).includes(r.status)
+  const waitOrDate = (r: Row) =>
+    isOpenRow(r)
+      ? formatInquiryWait(now - new Date(r.createdAt).getTime())
+      : formatInquiryDateTime(r.createdAt)
+  const holdLine = (r: Row) =>
+    r.status === 'ON_HOLD' && r.holdReason ? (
+      <p className="truncate text-xs text-muted-foreground">보류 사유: {r.holdReason}</p>
+    ) : null
 
   const summaryText = (row: Row) =>
     isSpamTab
@@ -219,29 +245,41 @@ export function InquiryInbox() {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {INQUIRY_STATUS_TABS.map((t) => (
+          {INQUIRY_INBOX_TABS.map((t) => (
             <SelectItem key={t.value} value={t.value}>
               {t.label} ({data?.counts[t.value] ?? 0})
             </SelectItem>
           ))}
+          <SelectItem value="SPAM_SUSPECTED">스팸 의심 ({spamCount})</SelectItem>
         </SelectContent>
       </Select>
-      <Tabs
-        value={status}
-        onValueChange={(v) => setParam({ status: v })}
-        className="hidden sm:flex"
-      >
-        <TabsList className="w-full max-w-full justify-start overflow-x-auto">
-          {INQUIRY_STATUS_TABS.map((t) => (
-            <TabsTrigger key={t.value} value={t.value} className="flex-none gap-1.5">
-              {t.label}
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {data?.counts[t.value] ?? 0}
-              </span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <div className="hidden items-center gap-2 sm:flex">
+        <Tabs value={status} onValueChange={(v) => setParam({ status: v })} className="min-w-0">
+          <TabsList className="max-w-full justify-start overflow-x-auto">
+            {INQUIRY_INBOX_TABS.map((t, i) => (
+              <Fragment key={t.value}>
+                {i > 0 && t.group !== INQUIRY_INBOX_TABS[i - 1]!.group && (
+                  <span aria-hidden className="mx-1 h-4 w-px self-center bg-border" />
+                )}
+                <TabsTrigger value={t.value} className="flex-none gap-1.5">
+                  {t.label}
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {data?.counts[t.value] ?? 0}
+                  </span>
+                </TabsTrigger>
+              </Fragment>
+            ))}
+          </TabsList>
+        </Tabs>
+        <Button
+          variant="ghost"
+          size="sm"
+          className={cn('ml-auto text-muted-foreground', isSpamTab && 'text-foreground')}
+          onClick={() => setParam({ status: 'SPAM_SUSPECTED' })}
+        >
+          스팸 의심 <span className="tabular-nums">{spamCount}</span>
+        </Button>
+      </div>
 
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <Select value={brandId} onValueChange={(v) => setParam({ brandId: v })}>
@@ -304,7 +342,7 @@ export function InquiryInbox() {
             {data?.conversations.map((row) => (
               <li key={row.id}>
                 <Link
-                  href={getInquiryConversationPath(row.id)}
+                  href={rowHref(row.id)}
                   className="block space-y-1 px-3 py-2.5 hover:bg-muted/50"
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -319,8 +357,9 @@ export function InquiryInbox() {
                     </span>
                   </div>
                   <p className="line-clamp-2 text-sm">{summaryText(row)}</p>
+                  {holdLine(row)}
                   <p className="text-xs text-muted-foreground">
-                    {formatInquiryDateTime(row.createdAt)} · {row.brand?.name ?? '-'} ·{' '}
+                    {waitOrDate(row)} · {row.brand?.name ?? '-'} ·{' '}
                     {row.category ? categoryLabel(row.category) : '미분류'}
                   </p>
                 </Link>
@@ -334,7 +373,7 @@ export function InquiryInbox() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-28">접수</TableHead>
+              <TableHead className="w-28">대기·접수</TableHead>
               <TableHead className="w-32">브랜드</TableHead>
               <TableHead className="w-28">분류</TableHead>
               <TableHead className="w-44">이름 · 회사</TableHead>
@@ -369,15 +408,12 @@ export function InquiryInbox() {
                   onClick={(e) => {
                     // 링크 클릭은 Link 가 이동한다 — 행 onClick 과 이중 이동 방지
                     if ((e.target as HTMLElement).closest('a')) return
-                    router.push(getInquiryConversationPath(row.id))
+                    router.push(rowHref(row.id))
                   }}
                 >
                   <TableCell className="text-xs whitespace-nowrap tabular-nums">
-                    <Link
-                      href={getInquiryConversationPath(row.id)}
-                      className="underline-offset-2 hover:underline"
-                    >
-                      {formatInquiryDateTime(row.createdAt)}
+                    <Link href={rowHref(row.id)} className="underline-offset-2 hover:underline">
+                      {waitOrDate(row)}
                     </Link>
                   </TableCell>
                   <TableCell className="truncate">{row.brand?.name ?? '-'}</TableCell>
@@ -389,12 +425,10 @@ export function InquiryInbox() {
                     {row.company && <span className="text-muted-foreground"> · {row.company}</span>}
                   </TableCell>
                   <TableCell className="max-w-0">
-                    <Link
-                      href={getInquiryConversationPath(row.id)}
-                      className="block truncate hover:underline"
-                    >
+                    <Link href={rowHref(row.id)} className="block truncate hover:underline">
                       {summaryText(row)}
                     </Link>
+                    {holdLine(row)}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">{rowBadges(row)}</div>

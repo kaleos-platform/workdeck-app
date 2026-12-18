@@ -4,6 +4,8 @@ import { z } from 'zod'
 // 고정 항목(이름·이메일·문의 내용·동의)은 설정 대상이 아니다. 켜기/끄기·필수 여부만 연락처·회사에 있다.
 
 export const MAX_INQUIRY_QUESTIONS = 8
+/** 진행 중 = 아직 끝나지 않은 문의(목록 API·집계·화면 공용) */
+export const INQUIRY_OPEN_STATUSES = ['NEEDS_REPLY', 'DRAFT_READY', 'ON_HOLD'] as const
 export const INQUIRY_BODY_MAX = 5000
 export const INQUIRY_NAME_MAX = 100
 export const INQUIRY_FOLLOWUP_ANSWER_MAX = 1000
