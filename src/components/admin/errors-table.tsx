@@ -5,6 +5,16 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { ArrowDown, ArrowUp, ArrowUpDown, ExternalLink } from 'lucide-react'
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -52,6 +62,7 @@ import {
   type AutofixState,
   type Stage,
   type Triage,
+  type UrgentState,
 } from '@/lib/sentry/autofix-status'
 
 export type ErrorRow = {
@@ -68,10 +79,12 @@ export type ErrorRow = {
   autofix: AutofixState
   triage: Triage | null
   stage: Stage
+  urgent: UrgentState
   // 수정 요청 대기(분석 메모는 제외하고 판단) — 분석 단계여도 요청이 대기 중이면 표시한다
   fixPending: boolean
   fixRequestAt?: string
   fixRunnerAfter: boolean
+  fixUrgent: boolean
   // 처리 이력(시간순, 최근 20건)
   history: HistoryEntry[]
   // 서명 검증을 통과하고 ready 의 id·sha 와 같은 수정안 미리보기(비공개 이슈)
@@ -95,9 +108,132 @@ type Props = {
   summary: Summary
   counts: { web: number; worker: number }
   lastActivity: { at: string; shortId: string; kind: AutofixKind } | null
+  // 긴급 칸에 쓸 행(단계·우선순위 필터와 무관). 생략하면 rows 에서 고른다
+  urgentRows?: ErrorRow[]
+  urgentTruncated?: boolean
 }
 
-type Action = 'request' | 'skip' | 'approve' | 'analyze'
+type Action =
+  | 'request'
+  | 'skip'
+  | 'approve'
+  | 'analyze'
+  | 'urgent'
+  | 'urgent-clear'
+  | 'request-urgent'
+
+const ACTION_DONE: Partial<Record<Action, string>> = {
+  request: '수정을 요청했습니다',
+  analyze: '분석을 요청했습니다',
+  approve: 'PR 올리기를 승인했습니다',
+  urgent: '긴급으로 지정했습니다',
+  'urgent-clear': '긴급을 해제했습니다',
+  'request-urgent': '즉시 수정을 요청했습니다',
+}
+
+const hasAnalysisRecord = (r: ErrorRow) =>
+  ['analyze-request', 'analyzing', 'analyzed', 'analyze-failed'].includes(r.autofix.kind)
+
+// 수정이 이미 진행 중이거나 승인 대기·PR 단계면 즉시 수정을 숨긴다
+const fixInProgress = (r: ErrorRow) =>
+  ['running', 'ready', 'pr'].includes(r.autofix.kind) || r.stage === 'approval'
+
+const kstTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+
+function UrgentPanel({
+  rows,
+  truncated,
+  busyId,
+  onAct,
+  onClear,
+}: {
+  rows: ErrorRow[]
+  truncated: boolean
+  busyId: string | null
+  onAct: (row: ErrorRow, action: Action) => void
+  onClear: (row: ErrorRow) => void
+}) {
+  if (rows.length === 0) return null
+  return (
+    <section
+      aria-label="긴급"
+      className="flex flex-col gap-2 rounded-md border border-destructive/40 p-3"
+    >
+      <h2 className="text-sm font-semibold text-destructive">긴급 ({rows.length})</h2>
+      {truncated && (
+        <p className="text-xs text-amber-700 dark:text-amber-400">긴급 후보 일부만 확인</p>
+      )}
+      <ul className="flex flex-col gap-3">
+        {rows.map((r) => (
+          <li key={r.id} className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium break-words">{r.title}</span>
+            <span className="text-xs text-muted-foreground" suppressHydrationWarning>
+              사용자 {r.userCount}명{r.urgent.since && ` · 감지 ${kstTime(r.urgent.since)}`} ·{' '}
+              {r.fixPending ? '수정 요청됨' : STAGE_LABELS[r.stage]}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {!hasAnalysisRecord(r) && (
+                <Button
+                  size="sm"
+                  className="h-11 sm:h-8"
+                  disabled={busyId === r.id}
+                  onClick={() => onAct(r, 'analyze')}
+                >
+                  즉시 분석
+                </Button>
+              )}
+              {isUrgentFixWaiting(r) ? (
+                <span className="text-xs text-muted-foreground">즉시 수정 대기 · 10분 안 시작</span>
+              ) : (
+                !fixInProgress(r) && (
+                  <>
+                    {r.fixPending && (
+                      <span className="text-xs text-muted-foreground">
+                        정기 수정 대기({AUTOFIX_RUN_KST})
+                      </span>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-11 sm:h-8"
+                      disabled={busyId === r.id}
+                      onClick={() => onAct(r, 'request-urgent')}
+                    >
+                      즉시 수정
+                    </Button>
+                  </>
+                )
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-11 sm:h-8"
+                disabled={busyId === r.id}
+                onClick={() => onClear(r)}
+              >
+                긴급 해제
+              </Button>
+              <a
+                href={r.permalink}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center text-xs text-primary hover:underline sm:min-h-0"
+              >
+                Sentry ↗
+              </a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 const KIND_LABELS: Record<AutofixKind, string> = {
   none: '없음',
@@ -292,6 +428,19 @@ const canShowApprove = (r: ErrorRow) => isApprovable(r.autofix) && !!r.preview
 
 const FIX_DELAY_MS = 86_400_000
 
+// 즉시 수정 러너는 03:15~06:30 KST 에 시작하지 않고, 긴급 요청은 24시간 뒤 만료된다
+const inUrgentBlackoutKst = (now: number) => {
+  const m = (Math.floor(now / 60_000) + 9 * 60) % (24 * 60)
+  return m >= 3 * 60 + 15 && m < 6 * 60 + 30
+}
+
+const isUrgentFixWaiting = (r: ErrorRow, now: number = Date.now()) =>
+  r.fixPending &&
+  r.fixUrgent &&
+  !!r.fixRequestAt &&
+  now - Date.parse(r.fixRequestAt) < FIX_DELAY_MS &&
+  !inUrgentBlackoutKst(now)
+
 const isFixDelayed = (r: ErrorRow) =>
   !!r.fixRequestAt && !r.fixRunnerAfter && Date.now() - Date.parse(r.fixRequestAt) > FIX_DELAY_MS
 
@@ -412,8 +561,12 @@ export function ErrorsTable({
   summary,
   counts,
   lastActivity,
+  urgentRows,
+  urgentTruncated = false,
 }: Props) {
   const router = useRouter()
+  const [clearTarget, setClearTarget] = useState<ErrorRow | null>(null)
+  const urgentList = urgentRows ?? rows.filter((r) => r.urgent.active)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   // null = 서버 순서(우선순위 → 사용자 많은 순 → 발생 많은 순)
@@ -468,22 +621,24 @@ export function ErrorsTable({
       })
       if (await redirectIfMfaRequired(res)) return
       if (res.status === 409) {
-        toast.error('수정안이 바뀌었습니다. 새로고침 후 다시 확인하세요')
+        toast.error(
+          action === 'request-urgent' || action === 'urgent-clear'
+            ? '긴급 상태가 바뀌었습니다. 새로고침 후 다시 확인하세요'
+            : '수정안이 바뀌었습니다. 새로고침 후 다시 확인하세요'
+        )
         return
       }
       if (!res.ok) {
         toast.error('처리하지 못했습니다. 잠시 후 다시 시도해 주세요')
         return
       }
-      toast.success(
-        action === 'request'
-          ? '수정을 요청했습니다'
-          : action === 'analyze'
-            ? '분석을 요청했습니다'
-            : action === 'approve'
-              ? 'PR 올리기를 승인했습니다'
-              : '제외했습니다'
-      )
+      const data = await res.json?.().catch(() => null)
+      if (data?.skipped && action === 'request-urgent') {
+        toast.info('이미 즉시 수정이 요청되어 있습니다')
+        router.refresh()
+        return
+      }
+      toast.success(ACTION_DONE[action] ?? '제외했습니다')
       setOpenId(null)
       router.refresh()
     } catch {
@@ -568,6 +723,34 @@ export function ErrorsTable({
           </Button>
         ))}
       </div>
+      <UrgentPanel
+        rows={urgentList}
+        truncated={urgentTruncated}
+        busyId={pendingId}
+        onAct={act}
+        onClear={setClearTarget}
+      />
+      <AlertDialog open={!!clearTarget} onOpenChange={(o) => !o && setClearTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>긴급을 해제할까요?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {clearTarget?.title} — 즉시 처리 대상에서 빠지고 정기 처리로 돌아갑니다
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (clearTarget) void act(clearTarget, 'urgent-clear')
+                setClearTarget(null)
+              }}
+            >
+              해제
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs value={service} onValueChange={(v) => go({ service: v })}>
           <TabsList>
@@ -648,6 +831,7 @@ export function ErrorsTable({
                 className="flex min-h-11 w-full flex-col gap-1.5 rounded-md border p-3 text-left text-sm"
               >
                 <span className="flex items-center gap-2">
+                  {r.urgent.active && <Badge variant="destructive">긴급</Badge>}
                   <PriorityBadge triage={r.triage} />
                   <StageBadge row={r} />
                 </span>
@@ -703,7 +887,10 @@ export function ErrorsTable({
                 return (
                   <TableRow key={r.id} className="cursor-pointer" onClick={() => setOpenId(r.id)}>
                     <TableCell>
-                      <PriorityBadge triage={r.triage} />
+                      <div className="flex flex-col items-start gap-1">
+                        {r.urgent.active && <Badge variant="destructive">긴급</Badge>}
+                        <PriorityBadge triage={r.triage} />
+                      </div>
                     </TableCell>
                     <TableCell className="max-w-md">
                       <a
@@ -955,6 +1142,17 @@ export function ErrorsTable({
                   </section>
                 )}
                 <ActionButtons row={open} busy={pendingId === open.id} onAct={act} inSheet />
+                {!open.urgent.active && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-11 w-fit sm:h-8"
+                    disabled={pendingId === open.id}
+                    onClick={() => act(open, 'urgent')}
+                  >
+                    긴급 지정
+                  </Button>
+                )}
               </div>
             </>
           )}

@@ -44,7 +44,7 @@ const KNOWN =
 
 const NONCE = '(\\d{8}-\\d{6}-[0-9a-f]{8})'
 const ANALYZE_REQUEST = new RegExp(
-  `^autofix:analyze-request id=${NONCE} by=(admin|slack) sig=([0-9a-f]{32})$`
+  `^autofix:analyze-request id=${NONCE} by=(admin|slack|runner) sig=([0-9a-f]{32})$`
 )
 const ANALYZING = new RegExp(`^autofix:analyzing id=${NONCE} until=(\\S+)$`)
 const ANALYZED = new RegExp(
@@ -427,7 +427,13 @@ const isAnalyzeNote = (t: string) => /^autofix:(analyze-|analyzing|analyzed)/.te
 // 수정 러너가 쓰는 메모 — 분석 러너 메모는 수정 처리 여부와 무관하다
 const RUNNER_NOTE = /^autofix:(running|pr|analysis|failed|ready)(\s|$)/
 
-export type FixRequest = { fixPending: boolean; fixRequestAt?: string; fixRunnerAfter: boolean }
+export type FixRequest = {
+  fixPending: boolean
+  fixRequestAt?: string
+  fixRunnerAfter: boolean
+  // 대기 중인 요청이 긴급(`request urgent id=`)일 때만 true
+  fixUrgent: boolean
+}
 
 export function parseFixRequest(comments: Comment[]): FixRequest {
   const valid = comments
@@ -435,11 +441,12 @@ export function parseFixRequest(comments: Comment[]): FixRequest {
     .sort((a, b) => Date.parse(b.dateCreated) - Date.parse(a.dateCreated))
   const latest = valid.find((c) => !isAnalyzeNote(c.text.trim()))
   if (!latest || !/^autofix:request(\s|$)/.test(latest.text.trim()))
-    return { fixPending: false, fixRunnerAfter: false }
+    return { fixPending: false, fixRunnerAfter: false, fixUrgent: false }
   const t = Date.parse(latest.dateCreated)
   return {
     fixPending: true,
     fixRequestAt: latest.dateCreated,
+    fixUrgent: /^autofix:request urgent id=/.test(latest.text.trim()),
     fixRunnerAfter: valid.some(
       (c) => Date.parse(c.dateCreated) > t && RUNNER_NOTE.test(c.text.trim())
     ),
@@ -479,4 +486,46 @@ export function parsePreview(
     )
     .sort((a, b) => b.at - a.at)[0]
   return found?.m ? { id: found.m[1], sha: found.m[2], issue: Number(found.m[3]) } : null
+}
+
+export const URGENT_QUIET_MS = 86_400_000
+export type UrgentState = {
+  active: boolean
+  since?: string
+  by?: 'runner' | 'admin'
+  clearedAt?: string
+  clearedBy?: 'runner' | 'admin'
+}
+const URGENT_NOTE = /^autofix:urgent since=(\S+) by=(runner|admin) sig=[0-9a-f]{32}$/
+const URGENT_CLEAR_NOTE = /^autofix:urgent-clear at=(\S+) by=(runner|admin) sig=[0-9a-f]{32}$/
+
+// comments 는 listComments 가 서명 검증한 것. 최신 urgent 가 최신 clear 보다 엄격히 나중이고 lastSeen 이 24h 안이면 active
+export function parseUrgent(
+  comments: Comment[],
+  lastSeen: string,
+  now: number = Date.now()
+): UrgentState {
+  let since: string | undefined
+  let by: 'runner' | 'admin' | undefined
+  let clearedAt: string | undefined
+  let clearedBy: 'runner' | 'admin' | undefined
+  for (const c of comments) {
+    const line = c.text.trim().split('\n')[0]
+    let m = URGENT_NOTE.exec(line)
+    if (m && Number.isFinite(Date.parse(m[1]))) {
+      if (!since || Date.parse(m[1]) > Date.parse(since))
+        [since, by] = [m[1], m[2] as 'runner' | 'admin']
+      continue
+    }
+    m = URGENT_CLEAR_NOTE.exec(line)
+    if (
+      m &&
+      Number.isFinite(Date.parse(m[1])) &&
+      (!clearedAt || Date.parse(m[1]) > Date.parse(clearedAt))
+    )
+      [clearedAt, clearedBy] = [m[1], m[2] as 'runner' | 'admin']
+  }
+  const quiet = now - Date.parse(lastSeen) < URGENT_QUIET_MS
+  const active = !!since && (!clearedAt || Date.parse(since) > Date.parse(clearedAt)) && quiet
+  return { active, ...(since ? { since, by } : {}), ...(clearedAt ? { clearedAt, clearedBy } : {}) }
 }

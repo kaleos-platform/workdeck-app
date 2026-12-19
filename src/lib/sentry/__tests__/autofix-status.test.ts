@@ -12,6 +12,7 @@ import {
   reasonText,
   parseAutofixState,
   parseTriage,
+  parseUrgent,
   shouldWriteNote,
   triageReason,
 } from '../autofix-status'
@@ -448,4 +449,60 @@ describe('parsePreview', () => {
     expect(parsePreview([note(ID, SHA, '12345678', '2026-12-17T01:00:01Z')])).toBeNull()
     expect(parsePreview([note(ID, 'xyz', 3, '2026-12-17T01:00:01Z')])).toBeNull()
   })
+})
+
+describe('parseUrgent', () => {
+  const NOW = Date.parse('2026-12-18T12:00:00Z')
+  const LAST = '2026-12-18T11:00:00Z'
+  const u = (t: string, by = 'runner') =>
+    c(`autofix:urgent since=${t} by=${by} sig=${'a'.repeat(32)}`, t)
+  const k = (t: string) => c(`autofix:urgent-clear at=${t} by=admin sig=${'b'.repeat(32)}`, t)
+
+  test('urgent 만 있으면 active', () => {
+    expect(parseUrgent([u('2026-12-18T10:00:00Z')], LAST, NOW)).toEqual({
+      active: true,
+      since: '2026-12-18T10:00:00Z',
+      by: 'runner',
+    })
+  })
+  test('clear 가 더 늦으면 비활성(clearedAt), 같은 시각도 비활성, urgent 가 더 늦으면 다시 활성', () => {
+    const t1 = '2026-12-18T10:00:00Z'
+    const t2 = '2026-12-18T10:30:00Z'
+    const r = parseUrgent([u(t1), k(t2)], LAST, NOW)
+    expect(r.active).toBe(false)
+    expect(r.clearedAt).toBe(t2)
+    expect(parseUrgent([u(t1), k(t1)], LAST, NOW).active).toBe(false)
+    expect(parseUrgent([u(t1), k(t1), u(t2, 'admin')], LAST, NOW)).toMatchObject({
+      active: true,
+      by: 'admin',
+      since: t2,
+    })
+  })
+  test('lastSeen 24시간+1ms 전이면 비활성, 정확히 24시간 전도 비활성(경계)', () => {
+    const e = [u('2026-12-17T00:00:00Z')]
+    expect(parseUrgent(e, new Date(NOW - 86_400_000 - 1).toISOString(), NOW).active).toBe(false)
+    expect(parseUrgent(e, new Date(NOW - 86_400_000).toISOString(), NOW).active).toBe(false)
+    expect(parseUrgent(e, new Date(NOW - 86_399_999).toISOString(), NOW).active).toBe(true)
+  })
+  test('없으면 inactive', () => {
+    expect(parseUrgent([], LAST, NOW)).toEqual({ active: false })
+  })
+})
+
+test('analyze-request by=runner 도 분석 요청 상태', () => {
+  const t = `autofix:analyze-request id=20261218-010203-0a1b2c3d by=runner sig=${'a'.repeat(32)}`
+  expect(parseAutofixState([c(t, '2026-12-18T01:02:03Z')]).kind).toBe('analyze-request')
+})
+
+test('parseFixRequest fixUrgent: 대기 중 요청이 request urgent id= 일 때만 true', () => {
+  const z = '0'.repeat(32)
+  const urgent = c(
+    `autofix:request urgent id=20261218-010203-0a1b2c3d sig=${z}`,
+    '2026-12-18T01:00:00Z'
+  )
+  expect(parseFixRequest([urgent])).toMatchObject({ fixPending: true, fixUrgent: true })
+  expect(parseFixRequest([c('autofix:request', '2026-12-18T01:00:00Z')]).fixUrgent).toBe(false)
+  expect(parseFixRequest([urgent, c('autofix:request', '2026-12-18T02:00:00Z')]).fixUrgent).toBe(
+    false
+  )
 })
