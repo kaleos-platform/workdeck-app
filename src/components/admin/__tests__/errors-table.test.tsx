@@ -680,11 +680,27 @@ describe('긴급 칸', () => {
 
   it('긴급이 아닌 행 상세에 긴급 지정 버튼', () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) })
-    render(<ErrorsTable rows={[row({ id: 'n', title: '평범', stage: 'confirm' })]} {...props} />)
+    render(
+      <ErrorsTable
+        rows={[
+          row({ id: 'n', title: '평범', stage: 'confirm', lastSeen: new Date().toISOString() }),
+        ]}
+        {...props}
+      />
+    )
     fireEvent.click(within(screen.getByRole('list')).getByRole('button', { name: /평범/ }))
     fireEvent.click(screen.getByRole('button', { name: '긴급 지정' }))
     return waitFor(() =>
       expect(JSON.parse(mockFetch.mock.calls.at(-1)![1].body)).toEqual({ action: 'urgent' })
     )
+  })
+
+  it('24시간 넘게 재발 없는 행은 긴급 지정 대신 안내', () => {
+    render(<ErrorsTable rows={[row({ id: 'q', title: '조용', stage: 'confirm' })]} {...props} />)
+    fireEvent.click(within(screen.getByRole('list')).getByRole('button', { name: /조용/ }))
+    expect(screen.queryByRole('button', { name: '긴급 지정' })).toBeNull()
+    expect(
+      screen.getByText('24시간 안에 발생한 오류만 긴급 지정할 수 있습니다')
+    ).toBeInTheDocument()
   })
 })
