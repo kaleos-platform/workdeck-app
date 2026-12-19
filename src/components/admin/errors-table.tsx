@@ -63,6 +63,7 @@ import {
   type Stage,
   type Triage,
   type UrgentState,
+  URGENT_QUIET_MS,
 } from '@/lib/sentry/autofix-status'
 
 export type ErrorRow = {
@@ -1142,17 +1143,22 @@ export function ErrorsTable({
                   </section>
                 )}
                 <ActionButtons row={open} busy={pendingId === open.id} onAct={act} inSheet />
-                {!open.urgent.active && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-11 w-fit sm:h-8"
-                    disabled={pendingId === open.id}
-                    onClick={() => act(open, 'urgent')}
-                  >
-                    긴급 지정
-                  </Button>
-                )}
+                {!open.urgent.active &&
+                  (Date.now() - Date.parse(open.lastSeen) < URGENT_QUIET_MS ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-11 w-fit sm:h-8"
+                      disabled={pendingId === open.id}
+                      onClick={() => act(open, 'urgent')}
+                    >
+                      긴급 지정
+                    </Button>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      24시간 안에 발생한 오류만 긴급 지정할 수 있습니다
+                    </p>
+                  ))}
               </div>
             </>
           )}
