@@ -1607,7 +1607,7 @@ function StagingRow({
         />
         {/* 규칙 힌트 */}
         {row.matchedRuleId && row.category && (
-          <span className="shrink-0 whitespace-nowrap text-[10px] text-muted-foreground">규칙</span>
+          <span className="shrink-0 text-[10px] whitespace-nowrap text-muted-foreground">규칙</span>
         )}
       </div>
       {row.classStatus !== 'CLASSIFIED' && (
@@ -2165,7 +2165,7 @@ function TransactionsPanel({
             onKeyDown={(e) => {
               if (e.key === 'Enter') onSearch()
             }}
-            className="h-8 w-36 text-xs max-sm:min-h-11 max-sm:min-w-0 max-sm:flex-1"
+            className="h-8 w-36 text-xs max-sm:h-11 max-sm:min-w-0 max-sm:flex-1"
             aria-label="시작일"
           />
           <span className="text-xs text-muted-foreground">~</span>
@@ -2176,7 +2176,7 @@ function TransactionsPanel({
             onKeyDown={(e) => {
               if (e.key === 'Enter') onSearch()
             }}
-            className="h-8 w-36 text-xs max-sm:min-h-11 max-sm:min-w-0 max-sm:flex-1"
+            className="h-8 w-36 text-xs max-sm:h-11 max-sm:min-w-0 max-sm:flex-1"
             aria-label="종료일"
           />
           {(dateFrom || dateTo) && (
@@ -2184,7 +2184,7 @@ function TransactionsPanel({
               size="icon"
               variant="ghost"
               onClick={onClearDates}
-              className="h-8 w-8 shrink-0 text-muted-foreground"
+              className="h-8 w-8 shrink-0 text-muted-foreground max-sm:size-11"
               aria-label="기간 필터 해제"
             >
               <X className="size-3.5" />
@@ -2198,7 +2198,7 @@ function TransactionsPanel({
               value={filterAccountId || 'all'}
               onValueChange={(v) => onFilterAccountIdChange(v === 'all' ? '' : v)}
             >
-              <SelectTrigger className="h-8 w-52 text-xs">
+              <SelectTrigger className="h-8 w-52 text-xs max-sm:data-[size=default]:h-11">
                 <SelectValue placeholder="전체 계좌" />
               </SelectTrigger>
               <SelectContent>
@@ -2228,14 +2228,14 @@ function TransactionsPanel({
             defaultType="EXPENSE"
             placeholder="전체 계정과목"
             searchPlaceholder="계정과목 검색..."
-            triggerClassName="h-8 w-44 text-xs"
+            triggerClassName="h-8 w-44 text-xs max-sm:h-11"
           />
           {filterCategoryIds.length > 0 && (
             <Button
               size="icon"
               variant="ghost"
               onClick={onClearCategories}
-              className="h-8 w-8 shrink-0 text-muted-foreground"
+              className="h-8 w-8 shrink-0 text-muted-foreground max-sm:size-11"
               aria-label="계정과목 필터 해제"
             >
               <X className="size-3.5" />
@@ -2248,7 +2248,7 @@ function TransactionsPanel({
             value={filterDirection}
             onValueChange={(v) => onFilterDirectionChange(v as 'all' | 'IN' | 'OUT')}
           >
-            <SelectTrigger className="h-8 w-24 text-xs">
+            <SelectTrigger className="h-8 w-24 text-xs max-sm:data-[size=default]:h-11">
               <SelectValue placeholder="전체" />
             </SelectTrigger>
             <SelectContent>
@@ -2265,7 +2265,7 @@ function TransactionsPanel({
             value={filterScope}
             onValueChange={(v) => onScopeChange(v as 'all' | 'included' | 'excluded')}
           >
-            <SelectTrigger className="h-8 w-28 text-xs">
+            <SelectTrigger className="h-8 w-28 text-xs max-sm:data-[size=default]:h-11">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -2276,7 +2276,7 @@ function TransactionsPanel({
           </Select>
         </div>
         {/* 이체 제외 — 계좌 간 이체 거래를 결과에서 뺀다(현금흐름 딥링크가 자동 체크). 변경 즉시 재조회. */}
-        <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
+        <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground max-sm:min-h-11">
           <Checkbox
             checked={filterExcludeTransfer}
             onCheckedChange={(v) => onToggleExcludeTransfer(v === true)}
@@ -2284,7 +2284,12 @@ function TransactionsPanel({
           />
           이체 제외
         </label>
-        <Button size="sm" variant="outline" onClick={onSearch} className="h-8">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onSearch}
+          className="h-8 max-sm:h-11 max-sm:px-4"
+        >
           검색
         </Button>
 
@@ -2660,7 +2665,7 @@ function TransactionRow({
         mobile={mobile}
       />
       {txn.matchedRuleId && txn.category && (
-        <span className="shrink-0 whitespace-nowrap text-[10px] text-muted-foreground">규칙</span>
+        <span className="shrink-0 text-[10px] whitespace-nowrap text-muted-foreground">규칙</span>
       )}
     </div>
   )
