@@ -17,6 +17,7 @@ import {
   parseFixRequest,
   parsePreview,
   parseUrgent,
+  URGENT_QUIET_MS,
   shouldWriteNote,
 } from '@/lib/sentry/autofix-status'
 
@@ -51,6 +52,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ iss
   let hasPreview = false
   let fix: ReturnType<typeof parseFixRequest> | undefined
   let urgentActive = false
+  let lastSeen = ''
   try {
     const comments = await listComments(issueId)
     state = parseAutofixState(comments)
@@ -59,7 +61,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ iss
       body.action === 'urgent-clear' ||
       body.action === 'request-urgent'
     ) {
-      urgentActive = parseUrgent(comments, await getIssueLastSeen(issueId)).active
+      lastSeen = await getIssueLastSeen(issueId)
+      urgentActive = parseUrgent(comments, lastSeen).active
     }
     if (body.action === 'request-urgent') fix = parseFixRequest(comments)
     if (body.action === 'approve') hasPreview = !!parsePreview(comments, body)
@@ -75,6 +78,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ iss
     }
   } else if (body.action === 'urgent') {
     if (urgentActive) return NextResponse.json({ ok: true, skipped: true })
+    // 러너가 24시간 재발 없는 긴급을 다음 주기에 곧바로 해제하므로 막는다
+    if (Date.now() - Date.parse(lastSeen) >= URGENT_QUIET_MS)
+      return errorResponse('24시간 안에 발생한 오류만 긴급 지정할 수 있습니다', 409)
   } else if (body.action === 'urgent-clear') {
     if (!urgentActive) return NextResponse.json({ ok: true, skipped: true })
   } else if (body.action === 'request-urgent') {
