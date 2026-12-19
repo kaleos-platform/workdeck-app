@@ -117,6 +117,7 @@ export type AgentTurnCountAggregateOutputType = {
   replyAttempts: number
   replyLeaseUntil: number
   jobId: number
+  pendingApproval: number
   _all: number
 }
 
@@ -212,6 +213,7 @@ export type AgentTurnCountAggregateInputType = {
   replyAttempts?: true
   replyLeaseUntil?: true
   jobId?: true
+  pendingApproval?: true
   _all?: true
 }
 
@@ -328,6 +330,7 @@ export type AgentTurnGroupByOutputType = {
   replyAttempts: number
   replyLeaseUntil: Date | null
   jobId: string | null
+  pendingApproval: runtime.JsonValue | null
   _count: AgentTurnCountAggregateOutputType | null
   _avg: AgentTurnAvgAggregateOutputType | null
   _sum: AgentTurnSumAggregateOutputType | null
@@ -380,6 +383,7 @@ export type AgentTurnWhereInput = {
   replyAttempts?: Prisma.IntFilter<"AgentTurn"> | number
   replyLeaseUntil?: Prisma.DateTimeNullableFilter<"AgentTurn"> | Date | string | null
   jobId?: Prisma.StringNullableFilter<"AgentTurn"> | string | null
+  pendingApproval?: Prisma.JsonNullableFilter<"AgentTurn">
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   agent?: Prisma.XOR<Prisma.SpaceAgentScalarRelationFilter, Prisma.SpaceAgentWhereInput>
   job?: Prisma.XOR<Prisma.AgentJobNullableScalarRelationFilter, Prisma.AgentJobWhereInput> | null
@@ -413,6 +417,7 @@ export type AgentTurnOrderByWithRelationInput = {
   replyAttempts?: Prisma.SortOrder
   replyLeaseUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   jobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  pendingApproval?: Prisma.SortOrderInput | Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
   agent?: Prisma.SpaceAgentOrderByWithRelationInput
   job?: Prisma.AgentJobOrderByWithRelationInput
@@ -450,6 +455,7 @@ export type AgentTurnWhereUniqueInput = Prisma.AtLeast<{
   replyAttempts?: Prisma.IntFilter<"AgentTurn"> | number
   replyLeaseUntil?: Prisma.DateTimeNullableFilter<"AgentTurn"> | Date | string | null
   jobId?: Prisma.StringNullableFilter<"AgentTurn"> | string | null
+  pendingApproval?: Prisma.JsonNullableFilter<"AgentTurn">
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   agent?: Prisma.XOR<Prisma.SpaceAgentScalarRelationFilter, Prisma.SpaceAgentWhereInput>
   job?: Prisma.XOR<Prisma.AgentJobNullableScalarRelationFilter, Prisma.AgentJobWhereInput> | null
@@ -483,6 +489,7 @@ export type AgentTurnOrderByWithAggregationInput = {
   replyAttempts?: Prisma.SortOrder
   replyLeaseUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   jobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  pendingApproval?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AgentTurnCountOrderByAggregateInput
   _avg?: Prisma.AgentTurnAvgOrderByAggregateInput
   _max?: Prisma.AgentTurnMaxOrderByAggregateInput
@@ -520,6 +527,7 @@ export type AgentTurnScalarWhereWithAggregatesInput = {
   replyAttempts?: Prisma.IntWithAggregatesFilter<"AgentTurn"> | number
   replyLeaseUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"AgentTurn"> | Date | string | null
   jobId?: Prisma.StringNullableWithAggregatesFilter<"AgentTurn"> | string | null
+  pendingApproval?: Prisma.JsonNullableWithAggregatesFilter<"AgentTurn">
 }
 
 export type AgentTurnCreateInput = {
@@ -546,6 +554,7 @@ export type AgentTurnCreateInput = {
   replyTs?: string | null
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   space: Prisma.SpaceCreateNestedOneWithoutAgentTurnsInput
   agent: Prisma.SpaceAgentCreateNestedOneWithoutTurnsInput
   job?: Prisma.AgentJobCreateNestedOneWithoutTurnsInput
@@ -579,6 +588,7 @@ export type AgentTurnUncheckedCreateInput = {
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
   jobId?: string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   credential?: Prisma.AgentTurnCredentialUncheckedCreateNestedOneWithoutTurnInput
 }
 
@@ -606,6 +616,7 @@ export type AgentTurnUpdateInput = {
   replyTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   space?: Prisma.SpaceUpdateOneRequiredWithoutAgentTurnsNestedInput
   agent?: Prisma.SpaceAgentUpdateOneRequiredWithoutTurnsNestedInput
   job?: Prisma.AgentJobUpdateOneWithoutTurnsNestedInput
@@ -639,6 +650,7 @@ export type AgentTurnUncheckedUpdateInput = {
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   credential?: Prisma.AgentTurnCredentialUncheckedUpdateOneWithoutTurnNestedInput
 }
 
@@ -669,6 +681,7 @@ export type AgentTurnCreateManyInput = {
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
   jobId?: string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type AgentTurnUpdateManyMutationInput = {
@@ -695,6 +708,7 @@ export type AgentTurnUpdateManyMutationInput = {
   replyTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type AgentTurnUncheckedUpdateManyInput = {
@@ -724,6 +738,7 @@ export type AgentTurnUncheckedUpdateManyInput = {
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type AgentTurnListRelationFilter = {
@@ -769,6 +784,7 @@ export type AgentTurnCountOrderByAggregateInput = {
   replyAttempts?: Prisma.SortOrder
   replyLeaseUntil?: Prisma.SortOrder
   jobId?: Prisma.SortOrder
+  pendingApproval?: Prisma.SortOrder
 }
 
 export type AgentTurnAvgOrderByAggregateInput = {
@@ -1004,6 +1020,7 @@ export type AgentTurnCreateWithoutSpaceInput = {
   replyTs?: string | null
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   agent: Prisma.SpaceAgentCreateNestedOneWithoutTurnsInput
   job?: Prisma.AgentJobCreateNestedOneWithoutTurnsInput
   credential?: Prisma.AgentTurnCredentialCreateNestedOneWithoutTurnInput
@@ -1035,6 +1052,7 @@ export type AgentTurnUncheckedCreateWithoutSpaceInput = {
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
   jobId?: string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   credential?: Prisma.AgentTurnCredentialUncheckedCreateNestedOneWithoutTurnInput
 }
 
@@ -1094,6 +1112,7 @@ export type AgentTurnScalarWhereInput = {
   replyAttempts?: Prisma.IntFilter<"AgentTurn"> | number
   replyLeaseUntil?: Prisma.DateTimeNullableFilter<"AgentTurn"> | Date | string | null
   jobId?: Prisma.StringNullableFilter<"AgentTurn"> | string | null
+  pendingApproval?: Prisma.JsonNullableFilter<"AgentTurn">
 }
 
 export type AgentTurnCreateWithoutAgentInput = {
@@ -1120,6 +1139,7 @@ export type AgentTurnCreateWithoutAgentInput = {
   replyTs?: string | null
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   space: Prisma.SpaceCreateNestedOneWithoutAgentTurnsInput
   job?: Prisma.AgentJobCreateNestedOneWithoutTurnsInput
   credential?: Prisma.AgentTurnCredentialCreateNestedOneWithoutTurnInput
@@ -1151,6 +1171,7 @@ export type AgentTurnUncheckedCreateWithoutAgentInput = {
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
   jobId?: string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   credential?: Prisma.AgentTurnCredentialUncheckedCreateNestedOneWithoutTurnInput
 }
 
@@ -1204,6 +1225,7 @@ export type AgentTurnCreateWithoutJobInput = {
   replyTs?: string | null
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   space: Prisma.SpaceCreateNestedOneWithoutAgentTurnsInput
   agent: Prisma.SpaceAgentCreateNestedOneWithoutTurnsInput
   credential?: Prisma.AgentTurnCredentialCreateNestedOneWithoutTurnInput
@@ -1235,6 +1257,7 @@ export type AgentTurnUncheckedCreateWithoutJobInput = {
   replyTs?: string | null
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   credential?: Prisma.AgentTurnCredentialUncheckedCreateNestedOneWithoutTurnInput
 }
 
@@ -1288,6 +1311,7 @@ export type AgentTurnCreateWithoutCredentialInput = {
   replyTs?: string | null
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   space: Prisma.SpaceCreateNestedOneWithoutAgentTurnsInput
   agent: Prisma.SpaceAgentCreateNestedOneWithoutTurnsInput
   job?: Prisma.AgentJobCreateNestedOneWithoutTurnsInput
@@ -1320,6 +1344,7 @@ export type AgentTurnUncheckedCreateWithoutCredentialInput = {
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
   jobId?: string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type AgentTurnCreateOrConnectWithoutCredentialInput = {
@@ -1362,6 +1387,7 @@ export type AgentTurnUpdateWithoutCredentialInput = {
   replyTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   space?: Prisma.SpaceUpdateOneRequiredWithoutAgentTurnsNestedInput
   agent?: Prisma.SpaceAgentUpdateOneRequiredWithoutTurnsNestedInput
   job?: Prisma.AgentJobUpdateOneWithoutTurnsNestedInput
@@ -1394,6 +1420,7 @@ export type AgentTurnUncheckedUpdateWithoutCredentialInput = {
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type AgentTurnCreateManySpaceInput = {
@@ -1422,6 +1449,7 @@ export type AgentTurnCreateManySpaceInput = {
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
   jobId?: string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type AgentTurnUpdateWithoutSpaceInput = {
@@ -1448,6 +1476,7 @@ export type AgentTurnUpdateWithoutSpaceInput = {
   replyTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   agent?: Prisma.SpaceAgentUpdateOneRequiredWithoutTurnsNestedInput
   job?: Prisma.AgentJobUpdateOneWithoutTurnsNestedInput
   credential?: Prisma.AgentTurnCredentialUpdateOneWithoutTurnNestedInput
@@ -1479,6 +1508,7 @@ export type AgentTurnUncheckedUpdateWithoutSpaceInput = {
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   credential?: Prisma.AgentTurnCredentialUncheckedUpdateOneWithoutTurnNestedInput
 }
 
@@ -1508,6 +1538,7 @@ export type AgentTurnUncheckedUpdateManyWithoutSpaceInput = {
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type AgentTurnCreateManyAgentInput = {
@@ -1536,6 +1567,7 @@ export type AgentTurnCreateManyAgentInput = {
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
   jobId?: string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type AgentTurnUpdateWithoutAgentInput = {
@@ -1562,6 +1594,7 @@ export type AgentTurnUpdateWithoutAgentInput = {
   replyTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   space?: Prisma.SpaceUpdateOneRequiredWithoutAgentTurnsNestedInput
   job?: Prisma.AgentJobUpdateOneWithoutTurnsNestedInput
   credential?: Prisma.AgentTurnCredentialUpdateOneWithoutTurnNestedInput
@@ -1593,6 +1626,7 @@ export type AgentTurnUncheckedUpdateWithoutAgentInput = {
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   credential?: Prisma.AgentTurnCredentialUncheckedUpdateOneWithoutTurnNestedInput
 }
 
@@ -1622,6 +1656,7 @@ export type AgentTurnUncheckedUpdateManyWithoutAgentInput = {
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   jobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type AgentTurnCreateManyJobInput = {
@@ -1650,6 +1685,7 @@ export type AgentTurnCreateManyJobInput = {
   replyTs?: string | null
   replyAttempts?: number
   replyLeaseUntil?: Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type AgentTurnUpdateWithoutJobInput = {
@@ -1676,6 +1712,7 @@ export type AgentTurnUpdateWithoutJobInput = {
   replyTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   space?: Prisma.SpaceUpdateOneRequiredWithoutAgentTurnsNestedInput
   agent?: Prisma.SpaceAgentUpdateOneRequiredWithoutTurnsNestedInput
   credential?: Prisma.AgentTurnCredentialUpdateOneWithoutTurnNestedInput
@@ -1707,6 +1744,7 @@ export type AgentTurnUncheckedUpdateWithoutJobInput = {
   replyTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   credential?: Prisma.AgentTurnCredentialUncheckedUpdateOneWithoutTurnNestedInput
 }
 
@@ -1736,6 +1774,7 @@ export type AgentTurnUncheckedUpdateManyWithoutJobInput = {
   replyTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   replyLeaseUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pendingApproval?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 
@@ -1767,6 +1806,7 @@ export type AgentTurnSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   replyAttempts?: boolean
   replyLeaseUntil?: boolean
   jobId?: boolean
+  pendingApproval?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   agent?: boolean | Prisma.SpaceAgentDefaultArgs<ExtArgs>
   job?: boolean | Prisma.AgentTurn$jobArgs<ExtArgs>
@@ -1800,6 +1840,7 @@ export type AgentTurnSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   replyAttempts?: boolean
   replyLeaseUntil?: boolean
   jobId?: boolean
+  pendingApproval?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   agent?: boolean | Prisma.SpaceAgentDefaultArgs<ExtArgs>
   job?: boolean | Prisma.AgentTurn$jobArgs<ExtArgs>
@@ -1832,6 +1873,7 @@ export type AgentTurnSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   replyAttempts?: boolean
   replyLeaseUntil?: boolean
   jobId?: boolean
+  pendingApproval?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   agent?: boolean | Prisma.SpaceAgentDefaultArgs<ExtArgs>
   job?: boolean | Prisma.AgentTurn$jobArgs<ExtArgs>
@@ -1864,9 +1906,10 @@ export type AgentTurnSelectScalar = {
   replyAttempts?: boolean
   replyLeaseUntil?: boolean
   jobId?: boolean
+  pendingApproval?: boolean
 }
 
-export type AgentTurnOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "agentId" | "executor" | "status" | "channelId" | "threadTs" | "messageTs" | "requesterUserId" | "requesterSlackUserId" | "workId" | "input" | "untrustedContext" | "resultText" | "error" | "deadlineAt" | "claimedBy" | "startedAt" | "finishedAt" | "createdAt" | "replyStatus" | "replyText" | "replyTs" | "replyAttempts" | "replyLeaseUntil" | "jobId", ExtArgs["result"]["agentTurn"]>
+export type AgentTurnOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "agentId" | "executor" | "status" | "channelId" | "threadTs" | "messageTs" | "requesterUserId" | "requesterSlackUserId" | "workId" | "input" | "untrustedContext" | "resultText" | "error" | "deadlineAt" | "claimedBy" | "startedAt" | "finishedAt" | "createdAt" | "replyStatus" | "replyText" | "replyTs" | "replyAttempts" | "replyLeaseUntil" | "jobId" | "pendingApproval", ExtArgs["result"]["agentTurn"]>
 export type AgentTurnInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   agent?: boolean | Prisma.SpaceAgentDefaultArgs<ExtArgs>
@@ -1919,6 +1962,7 @@ export type $AgentTurnPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     replyAttempts: number
     replyLeaseUntil: Date | null
     jobId: string | null
+    pendingApproval: runtime.JsonValue | null
   }, ExtArgs["result"]["agentTurn"]>
   composites: {}
 }
@@ -2372,6 +2416,7 @@ export interface AgentTurnFieldRefs {
   readonly replyAttempts: Prisma.FieldRef<"AgentTurn", 'Int'>
   readonly replyLeaseUntil: Prisma.FieldRef<"AgentTurn", 'DateTime'>
   readonly jobId: Prisma.FieldRef<"AgentTurn", 'String'>
+  readonly pendingApproval: Prisma.FieldRef<"AgentTurn", 'Json'>
 }
     
 

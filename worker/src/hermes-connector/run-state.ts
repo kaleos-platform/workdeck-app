@@ -15,6 +15,10 @@ export interface ActiveRun {
   /** 'pre-start' = claim 직후·start 전 기록. run 이 없음이 보장된다(복구 시 새 run 없이 실패 제출 + 칸 해제). */
   phase?: 'pre-start'
   endPending?: { uncertain: boolean }
+  /** approve 호출 직전 기록. 호출 뒤 죽었다면 결과를 모른다 — 재시작 시 approve 를 다시 부르지 않고 unknown 으로 보고한다. */
+  approvalPending?: { key: string; choice: 'once' | 'deny' }
+  /** 서버에 아직 못 알린 승인 적용 결과. 2xx 를 받을 때까지 재시도한다. */
+  approvalReport?: { key: string; outcome: 'applied' | 'not_pending' | 'expired' | 'unknown' }
 }
 
 export interface RunState {

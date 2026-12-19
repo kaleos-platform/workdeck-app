@@ -7,7 +7,12 @@ import {
   type HermesClient,
 } from '../hermes-client'
 import type { ActiveRun, RunState } from '../run-state'
-import { WorkdeckHttpError, type ClaimedTurn, type WorkdeckClient } from '../workdeck-client'
+import {
+  WorkdeckHttpError,
+  type ApprovalReport,
+  type ClaimedTurn,
+  type WorkdeckClient,
+} from '../workdeck-client'
 
 const turn = (over: Partial<ClaimedTurn> = {}): ClaimedTurn => ({
   id: 't1',
@@ -43,6 +48,9 @@ function setup(init: { state?: ActiveRun | null; now?: () => number } = {}) {
       output: 'answer',
     })),
     stop: jest.fn<ReturnType<HermesClient['stop']>, [string]>(async () => 'stopped'),
+    approve: jest.fn<ReturnType<HermesClient['approve']>, [string, 'once' | 'deny', string]>(
+      async () => 'ok'
+    ),
   } satisfies HermesClient
   const workdeck = {
     claim: jest.fn(async (): Promise<ClaimedTurn | null> => turn()),
@@ -50,6 +58,10 @@ function setup(init: { state?: ActiveRun | null; now?: () => number } = {}) {
     submit: jest.fn(async () => undefined),
     turnStatus: jest.fn<Promise<string>, [string]>(async () => 'RUNNING'),
     runEnded: jest.fn<Promise<void>, [string, { uncertain: boolean }]>(async () => undefined),
+    reportApproval: jest.fn<ReturnType<WorkdeckClient['reportApproval']>, [string, ApprovalReport]>(
+      async () => ({ relay: true })
+    ),
+    turnApproval: jest.fn<ReturnType<WorkdeckClient['turnApproval']>, [string]>(async () => null),
   } satisfies WorkdeckClient
   const setActive = jest.fn((c: string | null) => {
     events.push(`setActive(${c})`)
@@ -590,4 +602,307 @@ describe('fail-closed (칸 해제·취소 전파·복구)', () => {
     )
     expect(waits.length).toBeGreaterThanOrEqual(2)
   })
+})
+
+describe('Hermes 명령 승인 중계(approvalRelay)', () => {
+  const KEY = 'a'.repeat(32)
+  const KEY2 = 'b'.repeat(32)
+  const waiting = (key: string | null = KEY) => ({
+    state: 'running' as const,
+    approval: {
+      requestId: key ?? undefined,
+      command: 'echo `id` && ls',
+      description: 'Notion 쓰기',
+    },
+  })
+  const running = { state: 'running' as const }
+  const done = { state: 'completed' as const, output: 'answer' }
+  /** 주어진 순서로 status 를 돌려주고 마지막 값을 반복한다. */
+  const sequence = (s: ReturnType<typeof setup>, ...seq: Array<Record<string, unknown>>) => {
+    let i = 0
+    s.hermes.status.mockImplementation(async () => seq[Math.min(i++, seq.length - 1)] as never)
+  }
+  const relaySetup = () => {
+    const s = setup()
+    s.deps.approvalRelay = true
+    return s
+  }
+  const calls = (s: ReturnType<typeof setup>, event: string) =>
+    s.workdeck.reportApproval.mock.calls.filter((c) => c[1].event === event)
+
+  it('env 없으면(approvalRelay 꺼짐) 승인 대기를 봐도 아무것도 하지 않는다', async () => {
+    const s = setup()
+    sequence(s, waiting(), waiting(), done)
+    await runOnce(s.deps)
+    expect(s.workdeck.reportApproval).not.toHaveBeenCalled()
+    expect(s.hermes.approve).not.toHaveBeenCalled()
+  })
+
+  it('승인 대기 → requested 1회(명령 원문 그대로) → 결정 once → approve 1회 → resolved applied', async () => {
+    const s = relaySetup()
+    sequence(s, waiting(), waiting(), waiting(), waiting(), done)
+    s.workdeck.turnApproval.mockResolvedValue({ key: KEY, decision: 'once' })
+    expect(await runOnce(s.deps)).toBe('worked')
+    expect(calls(s, 'requested')).toHaveLength(1)
+    expect(calls(s, 'requested')[0]).toEqual([
+      't1',
+      { event: 'requested', key: KEY, description: 'Notion 쓰기', command: 'echo `id` && ls' },
+    ])
+    expect(s.hermes.approve).toHaveBeenCalledTimes(1)
+    expect(s.hermes.approve).toHaveBeenCalledWith('run_1', 'once', KEY)
+    expect(calls(s, 'resolved')).toEqual([
+      ['t1', { event: 'resolved', key: KEY, outcome: 'applied' }],
+    ])
+    expect(s.workdeck.submit).toHaveBeenCalledWith('t1', { ok: true, text: 'answer' })
+    expect(s.workdeck.runEnded).toHaveBeenCalled()
+  })
+
+  it('approve 전에 run-state 에 approvalPending 을 남기고, 결과는 approvalReport 로 바꿔 쓴다', async () => {
+    const s = relaySetup()
+    sequence(s, waiting(), waiting(), waiting(), done)
+    s.workdeck.turnApproval.mockResolvedValue({ key: KEY, decision: 'deny' })
+    const seen: Array<ActiveRun> = []
+    s.hermes.approve.mockImplementation(async () => {
+      seen.push(s.stored() as ActiveRun)
+      return 'ok'
+    })
+    await runOnce(s.deps)
+    expect(seen[0].approvalPending).toEqual({ key: KEY, choice: 'deny' })
+    const writes = (s.state.write as jest.Mock).mock.calls.map((c) => c[0] as ActiveRun)
+    expect(writes.some((w) => w.approvalReport?.outcome === 'applied')).toBe(true)
+  })
+
+  it('request_id 가 없거나 형식이 틀리면 중계하지 않는다', async () => {
+    for (const bad of [null, 'XYZ']) {
+      const s = relaySetup()
+      sequence(s, waiting(bad), waiting(bad), done)
+      await runOnce(s.deps)
+      expect(s.workdeck.reportApproval).not.toHaveBeenCalled()
+      expect(s.hermes.approve).not.toHaveBeenCalled()
+    }
+  })
+
+  it('서버가 relay:false(카드 없음)면 더 보내지 않고 approve 도 안 한다', async () => {
+    const s = relaySetup()
+    s.workdeck.reportApproval.mockResolvedValue({ relay: false })
+    s.workdeck.turnApproval.mockResolvedValue({ key: KEY, decision: 'once' })
+    sequence(s, waiting(), waiting(), waiting(), done)
+    await runOnce(s.deps)
+    expect(calls(s, 'requested')).toHaveLength(1)
+    expect(s.hermes.approve).not.toHaveBeenCalled()
+  })
+
+  it('requested 가 400(명령 2,500자 초과 등)이면 중계 포기 — 재시도 없음', async () => {
+    const s = relaySetup()
+    s.workdeck.reportApproval.mockRejectedValue(new WorkdeckHttpError(400, 'approval 400'))
+    sequence(s, waiting(), waiting(), waiting(), done)
+    await runOnce(s.deps)
+    expect(calls(s, 'requested')).toHaveLength(1)
+    expect(s.hermes.approve).not.toHaveBeenCalled()
+  })
+
+  it('requested 가 5xx 면 다음 poll 에 다시 보낸다', async () => {
+    const s = relaySetup()
+    s.workdeck.reportApproval
+      .mockRejectedValueOnce(new WorkdeckHttpError(503, 'approval 503'))
+      .mockResolvedValue({ relay: true })
+    sequence(s, waiting(), waiting(), waiting(), done)
+    await runOnce(s.deps)
+    expect(calls(s, 'requested')).toHaveLength(2)
+  })
+
+  it('Hermes 409(not_pending) → resolved not_pending', async () => {
+    const s = relaySetup()
+    s.hermes.approve.mockResolvedValue('not_pending')
+    s.workdeck.turnApproval.mockResolvedValue({ key: KEY, decision: 'once' })
+    sequence(s, waiting(), waiting(), waiting(), done)
+    await runOnce(s.deps)
+    expect(calls(s, 'resolved')[0][1]).toEqual({
+      event: 'resolved',
+      key: KEY,
+      outcome: 'not_pending',
+    })
+  })
+
+  it('결정을 읽은 뒤 턴이 취소됐으면 approve 를 부르지 않는다', async () => {
+    const s = relaySetup()
+    s.workdeck.turnApproval.mockImplementation(async () => {
+      s.workdeck.turnStatus.mockResolvedValue('FAILED') // 결정 읽은 직후 카드 취소
+      return { key: KEY, decision: 'once' }
+    })
+    let i = 0
+    s.hermes.status.mockImplementation(async () => {
+      i++
+      return (i <= 6 ? waiting() : { state: 'cancelled' as const }) as never
+    })
+    await runOnce(s.deps)
+    expect(s.hermes.approve).not.toHaveBeenCalled()
+    expect(s.hermes.stop).toHaveBeenCalled() // 기존 취소 흐름 그대로
+  })
+
+  it('approve 가 네트워크 오류면 outcome unknown 으로 보고한다(재호출 없음)', async () => {
+    const s = relaySetup()
+    s.hermes.approve.mockRejectedValue(new HermesUnreachableError('reset'))
+    s.workdeck.turnApproval.mockResolvedValue({ key: KEY, decision: 'once' })
+    sequence(s, waiting(), waiting(), waiting(), waiting(), done)
+    await runOnce(s.deps)
+    expect(s.hermes.approve).toHaveBeenCalledTimes(1)
+    expect(calls(s, 'resolved')[0][1]).toEqual({ event: 'resolved', key: KEY, outcome: 'unknown' })
+  })
+
+  it('결정 없이 승인 대기가 끝나면(시간 초과) resolved expired', async () => {
+    const s = relaySetup()
+    sequence(s, waiting(), waiting(), running, done)
+    await runOnce(s.deps)
+    expect(calls(s, 'resolved')).toEqual([
+      ['t1', { event: 'resolved', key: KEY, outcome: 'expired' }],
+    ])
+    expect(s.hermes.approve).not.toHaveBeenCalled()
+  })
+
+  it('resolved 보고 실패 → 기록에 남기고 다음 poll 에 재시도, 성공하면 기록에서 지운다', async () => {
+    const s = relaySetup()
+    s.workdeck.turnApproval.mockResolvedValue({ key: KEY, decision: 'once' })
+    s.workdeck.reportApproval.mockImplementation(async (_t, b) => {
+      if (b.event === 'resolved' && calls(s, 'resolved').length === 1)
+        throw new WorkdeckHttpError(503, 'approval 503')
+      return { relay: true }
+    })
+    sequence(s, waiting(), waiting(), waiting(), running, running, done)
+    await runOnce(s.deps)
+    expect(calls(s, 'resolved').length).toBeGreaterThanOrEqual(2)
+    const writes = (s.state.write as jest.Mock).mock.calls.map((c) => c[0] as ActiveRun)
+    expect(writes.some((w) => w.approvalReport)).toBe(true)
+    expect(s.hermes.approve).toHaveBeenCalledTimes(1)
+    expect(s.stored()).toBeNull()
+  })
+
+  it('보고를 못 한 채 종료하면 finishRun 이 state 를 지우지 않고 다음 claim 을 막은 채 보고를 먼저 재시도한다', async () => {
+    const s = relaySetup()
+    s.workdeck.turnApproval.mockResolvedValue({ key: KEY, decision: 'once' })
+    let failResolved = true
+    s.workdeck.reportApproval.mockImplementation(async (_t, b) => {
+      if (b.event === 'resolved' && failResolved) throw new WorkdeckHttpError(503, 'x')
+      return { relay: true }
+    })
+    sequence(s, waiting(), waiting(), waiting(), done)
+    expect(await runOnce(s.deps)).toBe('blocked')
+    expect(s.workdeck.runEnded).not.toHaveBeenCalled()
+    expect(s.state.clear).not.toHaveBeenCalled()
+    expect(s.stored()).toMatchObject({
+      endPending: { uncertain: false },
+      approvalReport: { key: KEY, outcome: 'applied' },
+    })
+    s.workdeck.claim.mockClear()
+    failResolved = false
+    expect(await runOnce(s.deps)).toBe('worked')
+    expect(s.workdeck.claim).not.toHaveBeenCalled()
+    expect(s.workdeck.runEnded).toHaveBeenCalledWith('t1', { uncertain: false })
+    expect(s.stored()).toBeNull()
+  })
+
+  it('종료된 턴의 resolved 가 영구 4xx 면 기록을 버리고 다음 작업으로 간다', async () => {
+    const s = relaySetup()
+    s.workdeck.turnApproval.mockResolvedValue({ key: KEY, decision: 'once' })
+    s.workdeck.reportApproval.mockImplementation(async (_t, b) => {
+      if (b.event === 'resolved') throw new WorkdeckHttpError(404, 'approval 404')
+      return { relay: true }
+    })
+    sequence(s, waiting(), waiting(), waiting(), done)
+    expect(await runOnce(s.deps)).toBe('worked')
+    expect(s.workdeck.runEnded).toHaveBeenCalled()
+    expect(s.stored()).toBeNull()
+  })
+
+  it('approve 직후 재시작: approvalPending 만 있으면 approve 를 다시 부르지 않고 unknown 으로 보고', async () => {
+    const rec: ActiveRun = {
+      turnId: 't1',
+      idempotencyKey: 't1',
+      runId: 'run_1',
+      start: { sessionId: 'turn:t1', prompt: 'hello', images: [] },
+      approvalPending: { key: KEY, choice: 'once' },
+    }
+    const s = setup({ state: rec })
+    s.hermes.status.mockResolvedValue({ state: 'completed', output: 'x' })
+    await runOnce(s.deps)
+    expect(s.hermes.approve).not.toHaveBeenCalled()
+    expect(s.workdeck.reportApproval).toHaveBeenCalledWith('t1', {
+      event: 'resolved',
+      key: KEY,
+      outcome: 'unknown',
+    })
+  })
+
+  it('재시작: approvalReport 가 있으면 그대로 재전송한다(보고 실패면 claim 없이 blocked)', async () => {
+    const rec: ActiveRun = {
+      turnId: 't1',
+      idempotencyKey: 't1',
+      runId: 'run_1',
+      start: { sessionId: 'turn:t1', prompt: 'hello', images: [] },
+      approvalReport: { key: KEY, outcome: 'applied' },
+    }
+    const s = setup({ state: rec })
+    s.workdeck.reportApproval.mockRejectedValueOnce(new WorkdeckHttpError(503, 'x'))
+    expect(await runOnce(s.deps)).toBe('blocked')
+    expect(s.workdeck.claim).not.toHaveBeenCalled()
+    s.hermes.status.mockResolvedValue({ state: 'completed', output: 'x' })
+    await runOnce(s.deps)
+    expect(s.workdeck.reportApproval).toHaveBeenLastCalledWith('t1', {
+      event: 'resolved',
+      key: KEY,
+      outcome: 'applied',
+    })
+  })
+
+  it('연속 승인: 이전 resolved 가 확정되기 전에는 새 requested 를 보내지 않는다', async () => {
+    const s = relaySetup()
+    s.workdeck.turnApproval.mockResolvedValue({ key: KEY, decision: 'once' })
+    const resolvedOk = false
+    s.workdeck.reportApproval.mockImplementation(async (_t, b) => {
+      if (b.event === 'resolved' && !resolvedOk) throw new WorkdeckHttpError(503, 'x')
+      return { relay: true }
+    })
+    sequence(s, waiting(KEY), waiting(KEY), waiting(KEY), waiting(KEY2), waiting(KEY2), done)
+    s.workdeck.reportApproval.mockImplementationOnce(async () => ({ relay: true })) // 첫 requested
+    // 두 번째 requested(KEY2) 직전까지 resolved 가 계속 실패하므로 requested 는 KEY 한 번뿐이어야 한다.
+    await runOnce(s.deps)
+    expect(calls(s, 'requested').map((c) => (c[1] as { key: string }).key)).toEqual([KEY])
+  })
+})
+
+describe('승인 결과 보고 장애 중 복구', () => {
+  it.each(['approvalReport', 'approvalPending'] as const)(
+    '%s가 남아도 실행 중 run부터 중단한다',
+    async (field) => {
+      const rec: ActiveRun = {
+        turnId: 't1',
+        idempotencyKey: 't1',
+        runId: 'run_1',
+        start: { sessionId: 'turn:t1', prompt: 'hello', images: [] },
+        ...(field === 'approvalReport'
+          ? { approvalReport: { key: 'a'.repeat(32), outcome: 'applied' as const } }
+          : { approvalPending: { key: 'a'.repeat(32), choice: 'once' as const } }),
+      }
+      const s = setup({ state: rec })
+      s.hermes.status.mockResolvedValue({ state: 'running' })
+      s.workdeck.reportApproval.mockRejectedValue(new WorkdeckHttpError(503, 'unavailable'))
+      expect(await runOnce(s.deps)).toBe('blocked')
+      expect(s.hermes.stop).toHaveBeenCalledWith('run_1')
+      expect(s.hermes.approve).not.toHaveBeenCalled()
+      expect(s.workdeck.claim).not.toHaveBeenCalled()
+      expect(s.state.clear).not.toHaveBeenCalled()
+      expect(s.stored()?.approvalReport).toEqual({
+        key: 'a'.repeat(32),
+        outcome: field === 'approvalReport' ? 'applied' : 'unknown',
+      })
+      s.hermes.status.mockResolvedValue({ state: 'completed', output: 'x' })
+      expect(await runOnce(s.deps)).toBe('blocked')
+      expect(s.workdeck.runEnded).not.toHaveBeenCalled()
+      expect(s.stored()?.endPending).toEqual({ uncertain: false })
+      s.workdeck.reportApproval.mockResolvedValue({ relay: true })
+      expect(await runOnce(s.deps)).toBe('worked')
+      expect(s.workdeck.runEnded).toHaveBeenCalledWith('t1', { uncertain: false })
+      expect(s.stored()).toBeNull()
+    }
+  )
 })
