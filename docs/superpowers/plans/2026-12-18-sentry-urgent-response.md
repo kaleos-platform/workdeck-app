@@ -36,10 +36,12 @@
 ### Task 1: 러너 lib — 긴급 규칙·메모
 
 **Files:**
+
 - Modify: `scripts/sentry-autofix/lib.mjs` (상수 영역, `ANALYZE_REQUEST` 근처 1214행)
 - Test: `scripts/sentry-autofix/lib.test.mjs`
 
 **Interfaces:**
+
 - Produces:
   - `URGENT = { users1h: 3, count1h: 50, p1RecentMs: 24*3_600_000, quietMs: 24*3_600_000, clearHoldMs: 24*3_600_000 }`
   - `isUrgentByStats({ users1h: number, count1h: number }): boolean`
@@ -61,28 +63,59 @@ test('isUrgentByStats 경계', () => {
   assert.equal(lib.isUrgentByStats({ users1h: 0, count1h: 50 }), true)
 })
 test('parseUrgent: 서명 맞는 최신 urgent 만 활성, clear 뒤면 비활성, 24h 조용하면 비활성', () => {
-  const S = 'x'.repeat(32), id = '123', since = '2026-12-18T01:00:00.000Z'
-  const u = { text: lib.urgentNote({ since, by: 'runner', sig: lib.urgentSig(id, since, S) }), dateCreated: since }
+  const S = 'x'.repeat(32),
+    id = '123',
+    since = '2026-12-18T01:00:00.000Z'
+  const u = {
+    text: lib.urgentNote({ since, by: 'runner', sig: lib.urgentSig(id, since, S) }),
+    dateCreated: since,
+  }
   const now = Date.parse('2026-12-18T02:00:00Z')
   assert.equal(lib.parseUrgent([u], { issueId: id, secret: S, lastSeen: since, now }).active, true)
-  const forged = { text: `autofix:urgent since=${since} by=runner sig=${'0'.repeat(32)}`, dateCreated: since }
-  assert.equal(lib.parseUrgent([forged], { issueId: id, secret: S, lastSeen: since, now }).active, false)
+  const forged = {
+    text: `autofix:urgent since=${since} by=runner sig=${'0'.repeat(32)}`,
+    dateCreated: since,
+  }
+  assert.equal(
+    lib.parseUrgent([forged], { issueId: id, secret: S, lastSeen: since, now }).active,
+    false
+  )
   const at = '2026-12-18T01:30:00.000Z'
-  const c = { text: lib.urgentClearNote({ at, by: 'admin', sig: lib.urgentClearSig(id, at, S) }), dateCreated: at }
+  const c = {
+    text: lib.urgentClearNote({ at, by: 'admin', sig: lib.urgentClearSig(id, at, S) }),
+    dateCreated: at,
+  }
   const r = lib.parseUrgent([u, c], { issueId: id, secret: S, lastSeen: since, now })
-  assert.equal(r.active, false); assert.equal(r.clearedAt, at)
-  assert.equal(lib.parseUrgent([u], { issueId: id, secret: S, lastSeen: since, now: Date.parse('2026-12-19T01:00:01Z') }).active, false)
+  assert.equal(r.active, false)
+  assert.equal(r.clearedAt, at)
+  assert.equal(
+    lib.parseUrgent([u], {
+      issueId: id,
+      secret: S,
+      lastSeen: since,
+      now: Date.parse('2026-12-19T01:00:01Z'),
+    }).active,
+    false
+  )
 })
 test('parseUrgentRequest: 서명·이슈·24h 검증', () => {
-  const S = 'x'.repeat(32), n = '20261218-010000-abcdef12', now = Date.parse('2026-12-18T02:00:00Z')
+  const S = 'x'.repeat(32),
+    n = '20261218-010000-abcdef12',
+    now = Date.parse('2026-12-18T02:00:00Z')
   const ok = `autofix:request urgent id=${n} sig=${lib.urgentRequestSig('123', n, S)}`
   assert.ok(lib.parseUrgentRequest(ok, '123', S, now))
   assert.equal(lib.parseUrgentRequest(ok, '999', S, now), null) // 다른 이슈 재사용
-  assert.equal(lib.parseUrgentRequest(`autofix:request urgent id=${n} sig=${'0'.repeat(32)}`, '123', S, now), null)
+  assert.equal(
+    lib.parseUrgentRequest(`autofix:request urgent id=${n} sig=${'0'.repeat(32)}`, '123', S, now),
+    null
+  )
   assert.equal(lib.parseUrgentRequest(ok, '123', S, Date.parse('2026-12-19T01:00:01Z')), null) // 만료
 })
 test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
-  assert.match(`autofix:analyze-request id=20261218-010000-abcdef12 by=runner sig=${'a'.repeat(32)}`, lib.ANALYZE_REQUEST)
+  assert.match(
+    `autofix:analyze-request id=20261218-010000-abcdef12 by=runner sig=${'a'.repeat(32)}`,
+    lib.ANALYZE_REQUEST
+  )
 })
 ```
 
@@ -94,16 +127,19 @@ test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
 ### Task 2: 러너 analyze — 긴급 지정·분석 재조정·하트비트
 
 **Files:**
+
 - Modify: `scripts/sentry-autofix/analyze.mjs` (`analyzeRun` 65행~: 이슈 수집 직후, **분석 후보 없음 조기 반환보다 앞**)
 - Test: `scripts/sentry-autofix/analyze.test.mjs`
 
 **Interfaces:**
+
 - Consumes: Task 1 전부, 기존 `lib.analyzeRequestSig`, 러너 triage 메모(`lib.mjs` 214행 `TRIAGE_NOTE`) — 파싱 함수가 export 안 돼 있으면 `parseTriageNote(text): {p,cat,act}|null` export
 - Produces:
   - 하트비트: `analyzeRun` 첫 줄에서 `<stateDir>/heartbeat/analyze` 에 ISO 시각 기록(보호 구간·lock 실패로 일찍 끝나도 기록)
   - `fetchHourStats(): Map<issueId, {count1h, users1h}> | null` — `GET /organizations/<org>/issues/?project=<projectId>&query=is:unresolved environment:production&start=<now-1h ISO>&end=<now ISO>&limit=100`, `Link` 커서로 끝까지(최대 5쪽). 실패 시 `null`(긴급 판정만 건너뜀, log 한 줄). projectId 는 기존 이슈 응답의 `project.id`.
 
 동작(이슈 수집 직후, 순서대로):
+
 1. **지정**: 각 미해결 이슈의 `parseUrgent` 가 비활성이고 (`isUrgentByStats` 또는 triage P1 + `now-lastSeen<24h`) 이고 `clearedAt` 이 없거나 24시간 지났으면 `urgentNote(by=runner, since=now)` 작성. 한 주기 최대 3건. 지정한 건만 Slack `긴급 ${shortId} 1시간 ${c}회·사용자 ${u}명 — 분석 시작 · https://admin.workdeck.work/admin/errors` (Slack 실패는 log 만, 재시도 없음 — Sentry 알림이 1차 경로).
 2. **분석 재조정**(출처 무관, 매 주기): 활성 긴급 이슈 중 분석 상태가 없는 것(최신 분석 계열 메모가 `analyzed` 도, 24h 안 `analyze-request`/`analyzing` 도 아님. `analyze-failed` 는 기존 `analyzeRetry` 규칙상 재시도 가능할 때만 다시 요청) → `analyze-request by=runner` 서명 메모 작성. 주기당 최대 3건.
 3. **분석 선택 우선순위**: 기존 `pickAnalysis` 후보 정렬에서 활성 긴급 이슈를 맨 앞으로(같은 주기에 방금 쓴 요청은 다음 주기에 잡혀도 무방).
@@ -128,11 +164,13 @@ test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
 ### Task 3: 러너 run — 즉시 수정 모드(`--urgent`)
 
 **Files:**
+
 - Modify: `scripts/sentry-autofix/run.mjs` (`parseArgs` 380행, `runDaily` lock 1481행·후보 선택 1686행 부근)
 - Create: `scripts/sentry-autofix/ai.workdeck.sentry-autofix-urgent.plist` (`StartInterval 600`, `run.mjs --urgent`, 로그 `~/Library/Logs/workdeck-autofix/urgent.log`)
 - Test: `scripts/sentry-autofix/integration.test.mjs` 또는 새 `run-urgent.test.mjs`(기존 runDaily 가짜 deps 패턴)
 
 **Interfaces:**
+
 - Consumes: Task 1 `parseUrgent`, `parseUrgentRequest`
 - Produces: `parseArgs` → `out.urgent: boolean`. `--urgent` 동작:
   1. 보호 구간(03:45–06:30)이면 즉시 종료(일일 러너가 요청 건 우선 처리).
@@ -158,11 +196,13 @@ test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
 ### Task 3b: 러너 하트비트 점검
 
 **Files:**
+
 - Create: `scripts/sentry-autofix/heartbeat.mjs`, `scripts/sentry-autofix/ai.workdeck.sentry-autofix-heartbeat.plist`(15분, `StartInterval 900`)
 - Modify: `scripts/sentry-autofix/README.md`(설치·확인 명령)
 - Test: `scripts/sentry-autofix/heartbeat.test.mjs`
 
 **Interfaces:**
+
 - Produces: `checkHeartbeat({ stateDir, now, slack }): Promise<'ok'|'alerted'|'suppressed'>` — `heartbeat/analyze` 가 30분보다 오래됐거나 없으면 Slack `자동 수정 분석 러너가 ${n}분째 돌지 않습니다 — launchctl list | grep sentry-autofix 확인` 후 `heartbeat/alerted` 에 날짜(KST) 기록. 같은 날 이미 알렸으면 `suppressed`.
 
 - [ ] **Step 1: 실패 테스트** — 10분 전 → `ok`·slack 0 / 40분 전 → `alerted`·slack 1 / 같은 날 두 번째 → `suppressed` / 파일 없음 → `alerted`
@@ -174,6 +214,7 @@ test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
 ### Task 4: 어드민 — 긴급 메모 서명·파싱
 
 **Files:**
+
 - Modify: `src/lib/sentry/autofix-sig.ts` (`NoteKind` 에 `'urgent' | 'urgent-clear' | 'urgent-request'`, `urgentNote(issueId, by, now)`·`urgentClearNote(issueId, by, now)`·`urgentRequestNote(issueId, now)` 추가 — 마지막은 `autofix:request urgent id=<NONCE> sig=…`)
 - Modify: `src/lib/sentry/api.ts` (`isAuthentic` kind 정규식에 `urgent|urgent-clear`; id = `since` / `at`, sha = `'0'.repeat(16)`. `autofix:request urgent id=` 로 시작하면 kind `urgent-request` 로 검증 — 서명 틀리면 버림. 서명 없는 일반 `autofix:request` 는 지금처럼 통과)
 - Modify: `src/lib/sentry/api.ts` `listIssues` 와 별도로 `listRecentIssues(service, hours=24)` — `lastSeen:-24h`, `limit=100`, 100건 꽉 차면 `truncated:true` 반환(화면에 "긴급 후보 일부만 확인" 경고)
@@ -181,6 +222,7 @@ test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
 - Test: `src/lib/sentry/__tests__/api.test.ts`, `src/lib/sentry/__tests__/autofix-status.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `type UrgentState = { active: boolean; since?: string; by?: 'runner' | 'admin'; clearedAt?: string }`
   - `parseUrgent(comments: Comment[], lastSeen: string, now?: number): UrgentState` — 입력 comments 는 이미 `listComments` 가 서명 검증한 것. 규칙은 Task 1 과 동일.
@@ -197,6 +239,7 @@ test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
 ### Task 5: 어드민 — 긴급 행 구성·API 동작·일일 요약
 
 **Files:**
+
 - Modify: `src/lib/sentry/error-rows.ts` (행에 `urgent: UrgentState`; 정렬 첫 키 = 활성 긴급; 기존 상위 25건에 없는 `listRecentIssues` 결과 중 `numComments>0` 인 것만 메모를 읽어 활성 긴급이면 행에 추가 — 25건 상한 밖 긴급도 표시)
 - Modify: `src/components/admin/errors-table.tsx` (`ErrorRow` 타입에 `urgent` 필드만 — UI 는 Task 6)
 - Modify: `app/api/admin/errors/[issueId]/route.ts` (action 추가: `urgent`, `urgent-clear`, `request-urgent`)
@@ -204,6 +247,7 @@ test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
 - Test: `src/lib/sentry/__tests__/error-rows.test.ts`, `src/lib/sentry/__tests__/autofix-digest.test.ts`, 라우트 테스트(기존 패턴 없으면 `app/api/admin/errors/[issueId]/__tests__/route.test.ts` 생성)
 
 **Interfaces:**
+
 - Consumes: Task 4 `parseUrgent`, `urgentNote`, `urgentClearNote`
 - Produces (route body):
   - `{action:'urgent'}` → 이미 활성이면 `{ok:true, skipped:true}`, 아니면 `urgentNote(issueId,'admin')`. 서명 키 없으면 503.
@@ -223,19 +267,23 @@ test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
 ### Task 6: 어드민 UI — 「긴급」 칸
 
 **Files:**
+
 - Modify: `src/components/admin/errors-table.tsx`
 - 참고: 루트 `DESIGN.md`, `.claude/skills/workdeck-ui`
 
 **Interfaces:**
+
 - Consumes: `row.urgent`, route action 3종
 
 화면(대화에서 합의한 텍스트 시안 기준):
+
 ```
 ┌ 긴급 (1) ─────────────────────────────────────────────┐
 │ ● <오류 제목>  사용자 N명 · 감지 HH:MM(since) · <단계 라벨>     │
 │   [즉시 분석] [즉시 수정] [긴급 해제]   [Sentry ↗]            │
 └───────────────────────────────────────────────────────┘
 ```
+
 - 활성 긴급 0건이면 칸 자체 숨김. 표 위, 요약 칩 아래.
 - 「즉시 분석」 = 기존 `analyze` action(분석 기록이 이미 있으면 숨김). 「즉시 수정」 = `request-urgent`(이미 요청 대기면 「즉시 수정 대기 · 10분 안 시작」 표시). 「긴급 해제」 = `urgent-clear`(확인 대화상자).
 - 각 표 행에도 활성 긴급이면 상태 색 `destructive` 작은 배지 「긴급」, 상세에 「긴급 지정」 버튼(비활성일 때).
@@ -249,9 +297,11 @@ test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
 ### Task 7: Sentry 알림 규칙 안내·운영 반영
 
 **Files:**
+
 - Create: `docs/ops/sentry-urgent-alerts.md` — 규칙 2개 설정값(이름·환경 production·조건·액션 Slack #agent-dev·재알림 60분)과 설정 화면 단계
 
 규칙(정확한 화면 항목 이름은 작성 시 Sentry 공식 문서로 확인 — Context7/문서 조회 후 기재):
+
 1. 「긴급: 1시간 사용자 3명」 — 이벤트가 들어올 때마다 평가되는 빈도 조건("issue 가 1시간에 N명 이상 사용자에게 발생") 사용. "새 이슈 생성 시"만 평가되는 조건으로 만들지 않는다(기존 이슈가 나중에 기준을 넘는 경우를 놓침). 환경 production, 액션 Slack `#agent-dev`, Action interval 60분
 2. 「긴급: 1시간 50회」 — 같은 방식, "1시간 이벤트 50회 초과"
 

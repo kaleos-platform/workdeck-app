@@ -201,6 +201,13 @@ describe('긴급 action', () => {
     expect((await call({ action: 'urgent' })).status).toBe(200)
     expect(addComment.mock.calls[0][1]).toMatch(/^autofix:urgent since=\S+ by=admin sig=/)
   })
+  it('urgent: 24시간 넘게 재발 없는 오류는 409(러너가 곧바로 해제하므로)', async () => {
+    getIssueLastSeen.mockResolvedValue(new Date(Date.now() - 25 * 3_600_000).toISOString())
+    listComments.mockResolvedValue([])
+    const res = await call({ action: 'urgent' })
+    expect(res.status).toBe(409)
+    expect(addComment).not.toHaveBeenCalled()
+  })
   it('urgent-clear: 활성일 때만', async () => {
     expect(await (await call({ action: 'urgent-clear' })).json()).toEqual({
       ok: true,
