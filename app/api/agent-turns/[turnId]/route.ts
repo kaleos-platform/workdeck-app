@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { LaneForbiddenError, resolveLane } from '@/lib/agent/turns/lane'
 import { requireAgentWorker } from '@/lib/agent/turns/worker'
+import { readPendingApproval } from '@/lib/agent/turns/approval'
 
 export const runtime = 'nodejs'
 
@@ -33,9 +34,12 @@ export async function GET(
       executor: 'hermes',
       ...(lane === 'all' ? {} : { untrustedContext: lane === 'untrusted' }),
     },
-    select: { status: true },
+    select: { status: true, pendingApproval: true },
   })
   if (!turn)
     return NextResponse.json({ message: '작업을 찾을 수 없습니다' }, { status: 404, headers })
-  return NextResponse.json({ status: turn.status }, { headers })
+  // 승인 요청이 있으면 key·결정만 알린다(결정 전에는 decision null). 하위 호환: 기존 status 유지.
+  const a = readPendingApproval(turn.pendingApproval)
+  const approval = a ? { key: a.key, decision: a.decision ?? null } : null
+  return NextResponse.json({ status: turn.status, approval }, { headers })
 }

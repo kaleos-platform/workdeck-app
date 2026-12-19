@@ -28,8 +28,14 @@ jest.mock('@/lib/prisma', () => ({
   prisma: {
     agentPendingAction: { findUnique: jest.fn() },
     agentJob: { findUnique: jest.fn() },
+    agentTurn: { findUnique: jest.fn() },
+    $transaction: jest.fn(),
     slackInstallation: { findUnique: jest.fn() },
   },
+}))
+jest.mock('@/lib/agent/audit', () => ({
+  startToolAudit: jest.fn(async () => 'aud1'),
+  finishToolAudit: jest.fn(),
 }))
 jest.mock('@/lib/slack/verify', () => ({ verifySlackSignature: () => true }))
 jest.mock('@/lib/slack/client', () => ({ postResponseUrl: jest.fn().mockResolvedValue(undefined) }))
@@ -37,7 +43,11 @@ jest.mock('@/lib/slack/sync-decision', () => ({ syncSlackDecision: jest.fn() }))
 jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb-test' }))
 jest.mock('@/lib/slack/member-link', () => ({ resolveSlackMember: jest.fn() }))
 jest.mock('@/lib/agent/jobs/job', () => ({ cancelJob: jest.fn() }))
-jest.mock('@/lib/agent/jobs/card', () => ({ deliverJobCard: jest.fn() }))
+jest.mock('@/lib/agent/jobs/card', () => ({
+  deliverJobCard: jest.fn(),
+  APPROVAL_ONCE_ACTION_ID: 'job_approval_once',
+  APPROVAL_DENY_ACTION_ID: 'job_approval_deny',
+}))
 jest.mock('@/lib/agent/turns/reply', () => ({ deliverReply: jest.fn() }))
 jest.mock('@/lib/agent/actions/execute', () => ({
   approveAndExecute: jest.fn(),
@@ -47,6 +57,8 @@ jest.mock('@/lib/agent/actions/execute', () => ({
 const p = prisma as unknown as {
   agentPendingAction: { findUnique: jest.Mock }
   agentJob: { findUnique: jest.Mock }
+  agentTurn: { findUnique: jest.Mock }
+  $transaction: jest.Mock
   slackInstallation: { findUnique: jest.Mock }
 }
 const member = resolveSlackMember as jest.Mock
@@ -55,12 +67,17 @@ const approve = approveAndExecute as jest.Mock
 const reject = rejectAction as jest.Mock
 const ephemeral = postResponseUrl as jest.Mock
 
-function click(actionIdName = 'agent_action_approve', value = 'act-1') {
+function click(
+  actionIdName = 'agent_action_approve',
+  value = 'act-1',
+  extra: { messageTs?: string; channel?: string } = {}
+) {
   const payload = {
     type: 'block_actions',
     user: { id: 'U1' },
     team: { id: 'T1' },
-    channel: { id: 'C1' },
+    channel: { id: extra.channel ?? 'C1' },
+    message: extra.messageTs ? { ts: extra.messageTs } : undefined,
     response_url: 'https://hooks.slack.test/r',
     actions: [{ action_id: actionIdName, value }],
   }
@@ -314,5 +331,120 @@ describe('작업 카드 취소 버튼(job_cancel)', () => {
     cancel.mockResolvedValue(false)
     await press()
     expect(ephemeral.mock.calls[0][1].text).toContain('이미')
+  })
+})
+
+describe('작업 카드 승인 버튼(job_approval_once / job_approval_deny)', () => {
+  const card = deliverJobCard as jest.Mock
+  const KEY = 'a'.repeat(32)
+  const VALUE = `t1:${KEY}`
+  const exec = jest.fn()
+  beforeEach(() => {
+    exec.mockReset().mockResolvedValue(1)
+    p.agentTurn.findUnique.mockResolvedValue({
+      id: 't1',
+      spaceId: 'space-1',
+      workId: 'wk1',
+      jobId: 'job-1',
+      requesterUserId: 'u-req',
+    })
+    p.agentJob.findUnique.mockResolvedValue({
+      id: 'job-1',
+      spaceId: 'space-1',
+      channelId: 'C1',
+      cardTs: '111.222',
+    })
+    p.$transaction.mockImplementation(async (fn: (t: unknown) => unknown) =>
+      fn({ $executeRaw: exec, $queryRaw: jest.fn().mockResolvedValue([{ status: 'RUNNING' }]) })
+    )
+    member.mockResolvedValue({ userId: 'u-req', role: 'MEMBER' })
+  })
+  const press = async (
+    id = 'job_approval_once',
+    value = VALUE,
+    extra = { messageTs: '111.222' }
+  ) => {
+    const res = await POST(click(id, value, extra))
+    await flush()
+    return res
+  }
+
+  test('요청자 본인 → 결정 기록(조건부 UPDATE) + stateVersion + 1 + 카드 갱신', async () => {
+    const res = await press()
+    expect(res.status).toBe(200)
+    expect(exec).toHaveBeenCalledTimes(2)
+    const sql = exec.mock.calls[0][0].join(' ')
+    expect(sql).toContain(`"status" = 'RUNNING'`)
+    expect(sql).toContain('"deadlineAt" >')
+    expect(sql).toContain(`"pendingApproval"->'decision' IS NULL`)
+    expect(sql).toContain(`"pendingApproval"->'outcome' IS NULL`)
+    expect(exec.mock.calls[0]).toContain('once')
+    expect(exec.mock.calls[0]).toContain(KEY)
+    expect(exec.mock.calls[1][0].join(' ')).toContain('"stateVersion" + 1')
+    expect(card).toHaveBeenCalledWith('job-1', expect.anything())
+  })
+
+  test('거부 버튼은 deny 로 기록', async () => {
+    await press('job_approval_deny')
+    expect(exec.mock.calls[0]).toContain('deny')
+  })
+
+  test('요청자가 아닌 사용자(ADMIN 포함) → 거절 안내, 기록 없음', async () => {
+    member.mockResolvedValue({ userId: 'u-admin', role: 'ADMIN' })
+    await press()
+    expect(ephemeral.mock.calls[0][1].text).toContain('요청자 본인만')
+    expect(p.$transaction).not.toHaveBeenCalled()
+  })
+
+  test('조건부 UPDATE 0행(이중 클릭·만료·결과 기록 뒤) → 이미 처리 안내, 카드 갱신 없음', async () => {
+    exec.mockResolvedValueOnce(0)
+    await press()
+    expect(ephemeral.mock.calls[0][1].text).toContain('이미 처리됐거나 만료')
+    expect(exec).toHaveBeenCalledTimes(1)
+    expect(card).not.toHaveBeenCalled()
+  })
+
+  test('다른 카드(message.ts 불일치)·다른 채널·메시지 없음 → 무시', async () => {
+    await press('job_approval_once', VALUE, { messageTs: '999.000' })
+    await POST(click('job_approval_once', VALUE, { messageTs: '111.222', channel: 'C9' }))
+    await flush()
+    await press('job_approval_once', VALUE, {} as never)
+    expect(p.$transaction).not.toHaveBeenCalled()
+    expect(member).not.toHaveBeenCalled()
+  })
+
+  test('team 설치 불일치(cross-team) → 무시', async () => {
+    p.slackInstallation.findUnique.mockResolvedValue(null)
+    await press()
+    expect(p.$transaction).not.toHaveBeenCalled()
+  })
+
+  test('value 형식 오류·턴 없음·Job 없는 턴 → 무시', async () => {
+    await press('job_approval_once', 'garbage')
+    await press('job_approval_once', 't1:ZZ')
+    p.agentTurn.findUnique.mockResolvedValue(null)
+    await press()
+    p.agentTurn.findUnique.mockResolvedValue({ id: 't1', spaceId: 'space-1', jobId: null })
+    await press()
+    expect(p.$transaction).not.toHaveBeenCalled()
+  })
+
+  test('다른 Job(Space 불일치) 의 턴 value → 무시', async () => {
+    p.agentJob.findUnique.mockResolvedValue({
+      id: 'job-1',
+      spaceId: 'space-other',
+      channelId: 'C1',
+      cardTs: '111.222',
+    })
+    await press()
+    expect(p.$transaction).not.toHaveBeenCalled()
+  })
+
+  test('처리 중 오류 → 실패 ephemeral', async () => {
+    p.$transaction.mockRejectedValue(new Error('db down'))
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    await press()
+    expect(ephemeral.mock.calls.at(-1)[1].text).toContain('승인 처리에 실패')
+    spy.mockRestore()
   })
 })

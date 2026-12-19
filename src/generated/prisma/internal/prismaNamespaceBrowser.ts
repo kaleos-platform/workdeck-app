@@ -3184,7 +3184,8 @@ export const AgentTurnScalarFieldEnum = {
   replyTs: 'replyTs',
   replyAttempts: 'replyAttempts',
   replyLeaseUntil: 'replyLeaseUntil',
-  jobId: 'jobId'
+  jobId: 'jobId',
+  pendingApproval: 'pendingApproval'
 } as const
 
 export type AgentTurnScalarFieldEnum = (typeof AgentTurnScalarFieldEnum)[keyof typeof AgentTurnScalarFieldEnum]

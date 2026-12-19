@@ -46,4 +46,39 @@ describe('workdeck-client', () => {
     expect(calls[1][0]).toBe('https://wd.example/api/agent-turns/t1/run-ended')
     expect(calls[1][1].body).toBe('{"uncertain":true}')
   })
+
+  it('reportApproval: POST /approval 본문 그대로, relay:false 응답을 전한다, 오류는 WorkdeckHttpError', async () => {
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ relay: false })))
+      .mockResolvedValueOnce(new Response('{}', { status: 400 }))
+    const c = createWorkdeckClient({
+      baseUrl: 'https://wd.example',
+      token: 'wdw_x',
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    })
+    const body = { event: 'resolved', key: 'k', outcome: 'applied' } as const
+    expect(await c.reportApproval('t1', body)).toEqual({ relay: false })
+    expect(fetchImpl.mock.calls[0][0]).toBe('https://wd.example/api/agent-turns/t1/approval')
+    expect(fetchImpl.mock.calls[0][1].body).toBe(JSON.stringify(body))
+    await expect(c.reportApproval('t1', body)).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('turnApproval: 응답의 approval {key, decision}, 없으면 null', async () => {
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ status: 'RUNNING', approval: { key: 'k', decision: 'once' } })
+        )
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: 'RUNNING', approval: null })))
+    const c = createWorkdeckClient({
+      baseUrl: 'https://wd.example',
+      token: 'wdw_x',
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    })
+    expect(await c.turnApproval('t1')).toEqual({ key: 'k', decision: 'once' })
+    expect(await c.turnApproval('t1')).toBeNull()
+  })
 })

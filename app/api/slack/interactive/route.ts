@@ -15,10 +15,17 @@ import { prisma } from '@/lib/prisma'
 import { verifySlackSignature } from '@/lib/slack/verify'
 import { postResponseUrl } from '@/lib/slack/client'
 import { approveAndExecute, rejectAction } from '@/lib/agent/actions/execute'
-import { deliverJobCard } from '@/lib/agent/jobs/card'
+import {
+  APPROVAL_DENY_ACTION_ID,
+  APPROVAL_ONCE_ACTION_ID,
+  deliverJobCard,
+} from '@/lib/agent/jobs/card'
+import { APPROVAL_KEY_RE, type ApprovalChoice } from '@/lib/agent/turns/approval'
+import { finishToolAudit, startToolAudit } from '@/lib/agent/audit'
 import { cancelJob } from '@/lib/agent/jobs/job'
 import { deliverReply } from '@/lib/agent/turns/reply'
-import { TERMINAL_JOB_STATUSES, type JobStatus } from '@/lib/agent/jobs/state'
+import { TERMINAL_JOB_STATUSES, lockJob, type JobStatus } from '@/lib/agent/jobs/state'
+import { withTxRetry } from '@/lib/concurrency'
 import { hasRole } from '@/lib/auth/roles'
 import { syncSlackDecision } from '@/lib/slack/sync-decision'
 import { decryptBotToken } from '@/lib/slack/token-crypto'
@@ -42,7 +49,7 @@ interface BlockActionsPayload {
   team?: { id?: string }
   channel?: { id?: string }
   response_url?: string
-  message?: { blocks?: unknown[] }
+  message?: { ts?: string; blocks?: unknown[] }
   actions?: Array<{ action_id?: string; value?: string }>
 }
 
@@ -102,6 +109,90 @@ async function handleJobCancel(payload: BlockActionsPayload, jobId: string) {
   const deadline = { endsAt: Date.now() + 30_000 }
   await deliverJobCard(job.id, deadline)
   for (const id of canceledTurnIds) await deliverReply(id, deadline)
+}
+
+/**
+ * 작업 카드 [이번만 승인]/[거부] 버튼(Hermes 명령 승인). value = `turnId:key`.
+ * 취소 버튼과 같은 가드(team 설치·원본 채널) + 이 카드(message.ts === job.cardTs)에서 온 클릭만,
+ * 턴 요청자 본인만 허용한다. 결정은 한 번의 조건부 UPDATE 로 기록하고(이중 클릭·만료·결과 기록 뒤 차단)
+ * 같은 트랜잭션에서 Job stateVersion + 1 로 카드를 더럽힌다. 적용은 커넥터가 한다.
+ */
+async function handleJobApproval(
+  payload: BlockActionsPayload,
+  value: string,
+  choice: ApprovalChoice
+) {
+  const teamId = payload.team?.id
+  const slackUserId = payload.user?.id
+  const sep = value.indexOf(':')
+  if (!teamId || !slackUserId || sep < 0) return
+  const turnId = value.slice(0, sep)
+  const key = value.slice(sep + 1)
+  if (!turnId || !APPROVAL_KEY_RE.test(key)) return
+  const turn = await prisma.agentTurn.findUnique({
+    where: { id: turnId },
+    select: { id: true, spaceId: true, workId: true, jobId: true, requesterUserId: true },
+  })
+  if (!turn?.jobId) return
+  const job = await prisma.agentJob.findUnique({
+    where: { id: turn.jobId },
+    select: { id: true, spaceId: true, channelId: true, cardTs: true },
+  })
+  if (!job || job.spaceId !== turn.spaceId) return
+  const installation = await findTeamInstallationForSpace(job.spaceId, teamId)
+  if (!installation) return // cross-team 위조 — 조용히 무시
+  if (payload.channel?.id !== job.channelId) return
+  // 다른 카드의 버튼 value 를 옮겨 붙인 클릭 차단.
+  if (!job.cardTs || payload.message?.ts !== job.cardTs) return
+  const reply = async (text: string) => {
+    if (payload.response_url) await postEphemeral(payload.response_url, text)
+  }
+  const member = await resolveSlackMember({
+    spaceId: job.spaceId,
+    teamId,
+    slackUserId,
+    getBotToken: () => decryptBotToken(installation.botToken, installation.botTokenIv),
+  })
+  if (!member) {
+    return reply(
+      '워크덱 구성원과 Slack 연결이 없어 승인할 수 없습니다. 관리자에게 Slack 연결을 요청하세요.'
+    )
+  }
+  if (member.userId !== turn.requesterUserId) return reply('요청자 본인만 승인할 수 있습니다.')
+  const auditId = await startToolAudit({
+    spaceId: turn.spaceId,
+    workId: turn.workId,
+    actor: { type: 'user', id: member.userId },
+    requesterUserId: turn.requesterUserId,
+    tool: 'agent-turn.approval',
+    args: { choice, key },
+  })
+  const now = new Date()
+  // 잠금 순서(Job → 턴)를 지키고 교착 시 다시 실행한다 — 조건부 UPDATE 라 재실행해도 한 번만 기록된다.
+  const decided = await withTxRetry(() =>
+    prisma.$transaction(async (tx) => {
+      await lockJob(tx, job.id)
+      const n = await tx.$executeRaw`
+      UPDATE "AgentTurn" SET "pendingApproval" = "pendingApproval" || jsonb_build_object(
+        'decision', ${choice}::text, 'decidedByUserId', ${member.userId}::text, 'decidedAt', ${now.toISOString()}::text)
+      WHERE "id" = ${turn.id} AND "jobId" = ${job.id} AND "status" = 'RUNNING' AND "deadlineAt" > ${now}
+        AND "pendingApproval"->>'key' = ${key}
+        AND "pendingApproval"->'decision' IS NULL AND "pendingApproval"->'outcome' IS NULL`
+      if (n === 0) return false
+      await tx.$executeRaw`
+      UPDATE "AgentJob" SET "stateVersion" = "stateVersion" + 1,
+        "cardDirtyAt" = COALESCE("cardDirtyAt", ${now})
+      WHERE "id" = ${job.id}`
+      return true
+    })
+  )
+  await finishToolAudit(auditId, {
+    outcome: decided ? 'ok' : 'denied',
+    durationMs: Date.now() - now.getTime(),
+    decryptedCredentialIds: [],
+  })
+  if (!decided) return reply('이미 처리됐거나 만료된 요청입니다.')
+  await deliverJobCard(job.id, { endsAt: Date.now() + 30_000 })
 }
 
 export async function POST(req: NextRequest) {
@@ -179,6 +270,27 @@ export async function POST(req: NextRequest) {
           await postEphemeral(
             payload.response_url,
             '작업을 취소하지 못했어요. 잠시 뒤 취소 버튼을 다시 눌러 주세요.'
+          )
+      })
+    )
+    return NextResponse.json({ ok: true })
+  }
+
+  // Hermes 명령 승인 버튼(작업 카드) — 취소 버튼과 같이 after() 에서 처리한다.
+  const jobApproval = payload.actions?.find(
+    (a) => a.action_id === APPROVAL_ONCE_ACTION_ID || a.action_id === APPROVAL_DENY_ACTION_ID
+  )
+  if (jobApproval?.value) {
+    const choice: ApprovalChoice =
+      jobApproval.action_id === APPROVAL_ONCE_ACTION_ID ? 'once' : 'deny'
+    const value = jobApproval.value
+    after(() =>
+      handleJobApproval(payload, value, choice).catch(async (err) => {
+        console.error('[slack] 작업 승인 처리 실패:', err)
+        if (payload.response_url)
+          await postEphemeral(
+            payload.response_url,
+            '승인 처리에 실패했어요. 잠시 뒤 버튼을 다시 눌러 주세요.'
           )
       })
     )
