@@ -172,3 +172,14 @@ AND NOT ("pendingApproval" ? 'decision') AND NOT ("pendingApproval" ? 'outcome')
 - LOW 공백 명령 → 400.
 - LOW 카드 명령은 Hermes 가 마스킹(`redact_sensitive_text`)한 문자열 — 비밀값 부분만 실제 명령과 다르다(의도, 비밀 노출 방지).
 - 보류: 401 영구 목록 미포함(run-ended 4xx 처리와 일관, 토큰 폐기는 사람 확인 대상), RUNNING 턴 여럿일 때 표시 우선순위(trusted 턴은 Job당 1개).
+
+## 프리뷰 시험 결과 (2026-12-19, cf5e632b, dev DB)
+
+가짜 Hermes(승인 계약 흉내) + 임시 connector(`APPROVAL_RELAY=1`, trusted 토큰) → PR 프리뷰. Slack 클릭은 운영 URL 고정이라 결정은 interactive 와 같은 SQL 스크립트로 실행.
+
+- A 이번만 승인: Hermes 에 같은 request_id 로 1회 전달, 이중 결정 2번째 0행, outcome applied, stateVersion 증가. jsonb `||`·`->` SQL 실DB 동작 확인.
+- B 거부 → deny 전달·applied. C 같은 run 연속 2건 → 새 request_id 마다 새 요청, 첫 결정 재사용 없음.
+- D 무응답 → Hermes 시간 초과, outcome expired, 늦은 결정 0행. H 대기 중 카드 취소 → stop, 칸 10초 뒤 해제, 종료 턴에 expired 기록.
+- E 2,500자 → 중계·승인. F 2,501자 → 400, 중계 포기(시간 초과 거부). G request_id 없음 → 중계 안 함. 카드 FAILED → relay:false.
+- 카드 블록을 칼스 봇으로 #agent-dev 게시: Slack 이 두 카드(특수문자 97자·2,500자) 수락, 저장된 명령 텍스트가 보낸 원문과 동일. `<!channel>` 은 채널 알림 위험으로 게시 시험에서 제외.
+- 남은 확인: 실제 버튼 클릭(요청자·타인)은 운영 배포 뒤 호환 테스트 #4 에서.
