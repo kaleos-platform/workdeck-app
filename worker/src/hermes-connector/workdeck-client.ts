@@ -24,12 +24,20 @@ export interface ClaimedTurn {
 }
 export type TurnResult = { ok: true; text: string } | { ok: false; error: string }
 
+export type ApprovalReport =
+  | { event: 'requested'; key: string; description: string; command: string }
+  | { event: 'resolved'; key: string; outcome: 'applied' | 'not_pending' | 'expired' | 'unknown' }
+
 export interface WorkdeckClient {
   claim(workerId: string): Promise<ClaimedTurn | null>
   file(turnId: string, fileId: string): Promise<{ mediaType: string; base64: string }>
   submit(turnId: string, body: TurnResult): Promise<void>
   /** 서버 쪽 턴 상태(QUEUED|RUNNING|DONE|FAILED). 취소·기한 만료는 RUNNING 이 아니게 보인다. */
   turnStatus(turnId: string): Promise<string>
+  /** 승인 요청(requested)·적용 결과(resolved) 보고. requested 는 relay=false 면 중계하지 않는다. 실패는 WorkdeckHttpError. */
+  reportApproval(turnId: string, body: ApprovalReport): Promise<{ relay: boolean }>
+  /** 서버가 기록한 승인 결정. 승인 요청이 없으면 null. */
+  turnApproval(turnId: string): Promise<{ key: string; decision: 'once' | 'deny' | null } | null>
   /** Hermes run 종료 확인(또는 runId 를 잃어 알 수 없음 = uncertain)을 알려 실행 칸을 비운다. 멱등. */
   runEnded(turnId: string, opts: { uncertain: boolean }): Promise<void>
 }
@@ -82,6 +90,27 @@ export function createWorkdeckClient(o: {
       const b = (await res.json()) as { status?: unknown }
       if (typeof b.status !== 'string') throw new Error('turnStatus: status 없음')
       return b.status
+    },
+    async reportApproval(turnId, body) {
+      const res = await call(`/api/agent-turns/${encodeURIComponent(turnId)}/approval`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      if (!res.ok) throw new WorkdeckHttpError(res.status, `approval ${res.status}`)
+      const b = (await res.json()) as { relay?: unknown }
+      return { relay: b.relay !== false }
+    },
+    async turnApproval(turnId) {
+      const res = await call(`/api/agent-turns/${encodeURIComponent(turnId)}`)
+      if (!res.ok) throw new WorkdeckHttpError(res.status, `turnApproval ${res.status}`)
+      const a = ((await res.json()) as { approval?: { key?: unknown; decision?: unknown } | null })
+        .approval
+      if (!a || typeof a.key !== 'string') return null
+      return {
+        key: a.key,
+        decision: a.decision === 'once' || a.decision === 'deny' ? a.decision : null,
+      }
     },
     async runEnded(turnId, opts) {
       const res = await call(`/api/agent-turns/${encodeURIComponent(turnId)}/run-ended`, {
