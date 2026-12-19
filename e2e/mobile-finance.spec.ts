@@ -170,6 +170,17 @@ for (const [width, height] of [...screens, [640, 900], [1280, 844]]) {
       }
       await expect(page.getByRole('table')).toHaveCount(0)
       await expectTouchTargets(memo, 1)
+      if (!staged) {
+        // 전체 거래 필터 — WebKit 은 date 입력의 min-height 를 무시하고, Select 는 data-size 높이가 우선한다.
+        await expectTouchTargets(page.getByLabel(/^(시작일|종료일)$/), 2)
+        await expectTouchTargets(
+          page.getByRole('combobox').filter({ hasText: /^(전체 계좌|전체|분석 대상|분석 제외)$/ }),
+          3
+        )
+        await expectTouchTargets(page.getByRole('button', { name: '전체 계정과목' }), 1)
+        await expectTouchTargets(page.getByRole('button', { name: '검색', exact: true }), 1)
+        await expectTouchTargets(page.locator('label').filter({ hasText: '이체 제외' }), 1)
+      }
       const card = page.getByRole('article').filter({ hasText: label })
       await expect(card.getByText(/32,500/)).toBeVisible()
       expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
