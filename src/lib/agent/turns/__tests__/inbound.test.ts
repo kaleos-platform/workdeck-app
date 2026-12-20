@@ -6,7 +6,8 @@ import { resolveEventSpace } from '@/lib/slack/tenant'
 import { resolveSlackMember } from '@/lib/slack/member-link'
 import { routeAgentMessage } from '@/lib/agent/router'
 import { postMessage } from '@/lib/slack/client'
-import { loadChannelDefaultAgentId, loadMessengerAgents } from '../gate'
+import { findThreadAgent, loadChannelDefaultAgentId, loadMessengerAgents } from '../gate'
+import { prisma } from '@/lib/prisma'
 import { fetchThreadHistory } from '../context'
 import { createTurn, drainThread } from '../queue'
 import { createJobWithTurn, jobsEnabledFor } from '@/lib/agent/jobs/job'
@@ -19,7 +20,7 @@ jest.mock('@/lib/account/withdrawn', () => ({
   isSpaceOwnerWithdrawing: async () => mockWithdrawn.owner,
 }))
 
-
+jest.mock('@/lib/prisma', () => ({ prisma: { agentTurn: { findMany: jest.fn() } } }))
 jest.mock('@/lib/slack/tenant')
 jest.mock('@/lib/slack/member-link')
 jest.mock('@/lib/agent/router')
@@ -35,6 +36,7 @@ jest.mock('../gate', () => ({
   ...jest.requireActual('../gate'),
   loadMessengerAgents: jest.fn(),
   loadChannelDefaultAgentId: jest.fn(),
+  findThreadAgent: jest.fn(),
 }))
 jest.mock('../context', () => ({
   ...jest.requireActual('../context'),
@@ -69,6 +71,7 @@ const msgFrom = (i: number, user: string) => ({
   text: `m${i}`,
   ts: `${i}.0`,
   isBot: false,
+  edited: false,
 })
 
 beforeEach(() => {
@@ -85,6 +88,8 @@ beforeEach(() => {
   ;(jobsEnabledFor as jest.Mock).mockReturnValue(false)
   ;(createJobWithTurn as jest.Mock).mockResolvedValue({ id: 'T-9', jobId: 'J-1', created: true })
   ;(loadConversation as jest.Mock).mockResolvedValue([])
+  ;(prisma.agentTurn.findMany as jest.Mock).mockResolvedValue([])
+  delete process.env.AGENT_THREAD_COMPAT_OFF
   ;(routeAgentMessage as jest.Mock).mockResolvedValue({ text: '답' })
 })
 
@@ -278,5 +283,108 @@ describe('handleInbound', () => {
       'handled'
     )
     err.mockRestore()
+  })
+})
+
+describe('Slack 이스케이프', () => {
+  it('input.text 와 내장 봇 text 는 &amp;·&lt;·&gt; 를 풀고, 호출어 매칭은 원문 그대로', async () => {
+    await handleInbound(ev({ text: '에밀리 a &amp;&amp; b &lt;x&gt;' }), dl)
+    expect(createTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ input: expect.objectContaining({ text: '에밀리 a && b <x>' }) })
+    )
+    await handleInbound(ev({ kind: 'mention', text: '<@UBOT> &lt;b&gt;' }), dl)
+    expect(routeAgentMessage).toHaveBeenCalledWith(expect.objectContaining({ text: '<b>' }))
+  })
+})
+
+describe('스레드 호환(Job 허용 Space)', () => {
+  const reply = (o: Partial<InboundEvent> = {}) =>
+    ev({ text: '그럼 다음은?', threadTs: '1.0', ts: '3.0', ...o })
+  const turnRow = (replyTs: string) => ({ replyTs })
+  beforeEach(() => {
+    ;(jobsEnabledFor as jest.Mock).mockReturnValue(true)
+    ;(fetchThreadHistory as jest.Mock).mockResolvedValue({
+      history: [msgFrom(1, 'U1')],
+      historySource: 'thread',
+    })
+  })
+
+  it('호출어 없는 답글 → 스레드 에이전트로 이어 간다(Job 으로 생성)', async () => {
+    ;(findThreadAgent as jest.Mock).mockResolvedValue(agent)
+    expect(await handleInbound(reply(), dl)).toBe('handled')
+    expect(findThreadAgent).toHaveBeenCalledWith(
+      expect.objectContaining({ spaceId: 'S1', threadTs: '1.0', user: 'U1' })
+    )
+    expect(createJobWithTurn).toHaveBeenCalledWith(expect.objectContaining({ agentId: 'ag1' }))
+  })
+  it('스레드 에이전트가 없거나(비활성·턴 없음) 멘션이 아닌 최상위면 무시', async () => {
+    ;(findThreadAgent as jest.Mock).mockResolvedValue(null)
+    expect(await handleInbound(reply(), dl)).toBe('ignored')
+    expect(await handleInbound(ev({ text: '그냥' }), dl)).toBe('ignored')
+    expect(createJobWithTurn).not.toHaveBeenCalled()
+  })
+  it('다른 에이전트 호출어가 있으면 그 에이전트(스레드 조회 없음)', async () => {
+    await handleInbound(reply({ text: '에밀리 이건?' }), dl)
+    expect(findThreadAgent).not.toHaveBeenCalled()
+  })
+  it('권한 없는 에이전트로 이어 가면 안내 없이 ignored', async () => {
+    ;(findThreadAgent as jest.Mock).mockResolvedValue({ ...agent, restrictMembers: true })
+    expect(await handleInbound(reply(), dl)).toBe('ignored')
+    expect(postGateNotice).not.toHaveBeenCalled()
+  })
+  it('Job 없는 Space 면 이어 말하기를 끈다', async () => {
+    ;(jobsEnabledFor as jest.Mock).mockReturnValue(false)
+    ;(findThreadAgent as jest.Mock).mockResolvedValue(agent)
+    expect(await handleInbound(reply(), dl)).toBe('ignored')
+    expect(findThreadAgent).not.toHaveBeenCalled()
+  })
+  it('AGENT_THREAD_COMPAT_OFF=1 이면 이어 말하기를 끈다', async () => {
+    process.env.AGENT_THREAD_COMPAT_OFF = '1'
+    ;(findThreadAgent as jest.Mock).mockResolvedValue(agent)
+    expect(await handleInbound(reply(), dl)).toBe('ignored')
+  })
+
+  describe('자기 trusted 답글 신뢰', () => {
+    const botReply = (ts: string, o = {}) => ({
+      ...msgFrom(2, 'UBOT'),
+      ts,
+      isBot: true,
+      ...o,
+    })
+    const run = async (history: unknown[], rows: { replyTs: string }[] = [turnRow('2.0')]) => {
+      ;(fetchThreadHistory as jest.Mock).mockResolvedValue({ history, historySource: 'thread' })
+      ;(prisma.agentTurn.findMany as jest.Mock).mockResolvedValue(rows)
+      await handleInbound(ev({ threadTs: '1.0', ts: '3.0' }), dl)
+      return (createJobWithTurn as jest.Mock).mock.calls[0][0].untrustedContext
+    }
+    it('요청자 글 + 같은 에이전트 trusted 답글 → trusted, 조회 조건에 agentId·POSTED·untrusted=false', async () => {
+      expect(await run([msgFrom(1, 'U1'), botReply('2.0')])).toBe(false)
+      expect(prisma.agentTurn.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            spaceId: 'S1',
+            channelId: 'C1',
+            threadTs: '1.0',
+            agentId: 'ag1',
+            untrustedContext: false,
+            replyStatus: 'POSTED',
+          }),
+        })
+      )
+    })
+    it('집합에 없는 봇 글·편집된 답글·다른 봇 → untrusted', async () => {
+      expect(await run([msgFrom(1, 'U1'), botReply('9.0')])).toBe(true)
+    })
+    it('편집된 답글 → untrusted', async () => {
+      expect(await run([botReply('2.0', { edited: true })])).toBe(true)
+    })
+    it('다른 봇(user 다름) → untrusted', async () => {
+      expect(await run([botReply('2.0', { slackUserId: 'UX' })])).toBe(true)
+    })
+    it('스위치가 켜지면(OFF=1) 지금 규칙: 봇 글은 untrusted, 조회도 안 한다', async () => {
+      process.env.AGENT_THREAD_COMPAT_OFF = '1'
+      expect(await run([botReply('2.0')])).toBe(true)
+      expect(prisma.agentTurn.findMany).not.toHaveBeenCalled()
+    })
   })
 })

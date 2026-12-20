@@ -24,6 +24,7 @@ const h = (o: Partial<TurnHistoryMessage> = {}): TurnHistoryMessage => ({
   text: 't',
   ts: '1.0',
   isBot: false,
+  edited: false,
   ...o,
 })
 
@@ -31,7 +32,7 @@ beforeEach(() => get.mockReset())
 
 describe('fetchThreadHistory', () => {
   it('최상위 → slackGet 미호출, none', async () => {
-    const r = await fetchThreadHistory('t', { channel: 'C1', ts: '10.3' })
+    const r = await fetchThreadHistory('t', 'UB', { channel: 'C1', ts: '10.3' })
     expect(r).toEqual({ history: [], historySource: 'none' })
     expect(get).not.toHaveBeenCalled()
   })
@@ -45,7 +46,7 @@ describe('fetchThreadHistory', () => {
         response_metadata: { next_cursor: 'c2' },
       })
       .mockResolvedValueOnce({ ok: true, messages: [msg('2.0'), msg('10.3')] })
-    const r = await fetchThreadHistory('t', ev)
+    const r = await fetchThreadHistory('t', 'UB', ev)
     expect(r.historySource).toBe('thread')
     expect(r.history).toHaveLength(41)
     expect(r.history.some((m) => m.ts === '10.3')).toBe(false)
@@ -57,7 +58,7 @@ describe('fetchThreadHistory', () => {
       ok: true,
       messages: [msg('1.0', 'UB', { bot_id: 'B1' }), msg('1.1', null)],
     })
-    const r = await fetchThreadHistory('t', ev)
+    const r = await fetchThreadHistory('t', 'UB', ev)
     expect(r.history[0]).toMatchObject({ slackUserId: 'UB', isBot: true })
     expect(r.history[1]).toMatchObject({ slackUserId: null })
   })
@@ -79,14 +80,20 @@ describe('fetchThreadHistory', () => {
     ],
   ])('%s → unavailable', async (_n, setup) => {
     setup()
-    expect(await fetchThreadHistory('t', ev)).toEqual({ history: [], historySource: 'unavailable' })
+    expect(await fetchThreadHistory('t', 'UB', ev)).toEqual({
+      history: [],
+      historySource: 'unavailable',
+    })
   })
 })
 
 describe('fetchThreadHistory has_more', () => {
   it('next_cursor 없이 has_more true → unavailable(fail-closed)', async () => {
     get.mockResolvedValue({ ok: true, messages: [msg('1.0')], has_more: true })
-    expect(await fetchThreadHistory('t', ev)).toEqual({ history: [], historySource: 'unavailable' })
+    expect(await fetchThreadHistory('t', 'UB', ev)).toEqual({
+      history: [],
+      historySource: 'unavailable',
+    })
   })
 })
 
@@ -169,11 +176,12 @@ describe('downloadSlackImage 호스트', () => {
   })
 })
 
+const NONE: ReadonlySet<string> = new Set()
 describe('isUntrusted', () => {
   const base = { files: [], notes: [] }
   it('다른 사람 메시지·봇 메시지·첨부 → true, 요청자 본인만(thread) → false', () => {
     const t = (history: TurnHistoryMessage[], o = {}) =>
-      isUntrusted({ history, historySource: 'thread', ...base, ...o }, 'U1')
+      isUntrusted({ history, historySource: 'thread', ...base, ...o }, 'U1', NONE, 'UB')
     expect(t([h({ slackUserId: 'U2' })])).toBe(true)
     expect(t([h({ slackUserId: 'UB', isBot: true })])).toBe(true)
     expect(t([h({ isBot: true })])).toBe(true)
@@ -184,14 +192,77 @@ describe('isUntrusted', () => {
     expect(t([h(), h()])).toBe(false)
   })
   it('unavailable·stored·slackUserId null → true', () => {
-    expect(isUntrusted({ history: [], historySource: 'unavailable', ...base }, 'U1')).toBe(true)
-    expect(isUntrusted({ history: [], historySource: 'stored', ...base }, 'U1')).toBe(true)
     expect(
-      isUntrusted({ history: [h({ slackUserId: null })], historySource: 'thread', ...base }, 'U1')
+      isUntrusted({ history: [], historySource: 'unavailable', ...base }, 'U1', NONE, 'UB')
+    ).toBe(true)
+    expect(isUntrusted({ history: [], historySource: 'stored', ...base }, 'U1', NONE, 'UB')).toBe(
+      true
+    )
+    expect(
+      isUntrusted(
+        { history: [h({ slackUserId: null })], historySource: 'thread', ...base },
+        'U1',
+        NONE,
+        'UB'
+      )
     ).toBe(true)
   })
   it('최상위(none)·첨부 없음 → false', () => {
-    expect(isUntrusted({ history: [], historySource: 'none', ...base }, 'U1')).toBe(false)
+    expect(isUntrusted({ history: [], historySource: 'none', ...base }, 'U1', NONE, 'UB')).toBe(
+      false
+    )
+  })
+})
+
+describe('isUntrusted 자기 trusted 답글', () => {
+  const base = { files: [], notes: [], historySource: 'thread' as const }
+  const mine = (o: Partial<TurnHistoryMessage> = {}) =>
+    h({ slackUserId: 'UB', isBot: true, ts: '2.0', ...o })
+  const run = (history: TurnHistoryMessage[], ts: string[] = ['2.0']) =>
+    isUntrusted({ history, ...base }, 'U1', new Set(ts), 'UB')
+  it('요청자 글 + 집합에 든 봇 계정 미편집 답글 → trusted', () => {
+    expect(run([h(), mine(), h({ ts: '3.0' })])).toBe(false)
+  })
+  it('집합에 없는 봇 글(untrusted 턴 답글·다른 에이전트·slack_post)·다른 채널 같은 ts 아님 → untrusted', () => {
+    expect(run([h(), mine({ ts: '9.9' })])).toBe(true)
+    expect(run([h(), mine()], [])).toBe(true)
+  })
+  it('다른 봇(user 다름)·편집된 답글·다른 사람 글 → untrusted', () => {
+    expect(run([h(), mine({ slackUserId: 'UOTHER' })])).toBe(true)
+    expect(run([h(), mine({ edited: true })])).toBe(true)
+    expect(run([h(), mine(), h({ slackUserId: 'U2', ts: '3.0' })])).toBe(true)
+  })
+  it('봇이 아닌 사람 글이 집합 ts 와 같아도 신뢰 규칙은 요청자 본인 여부만 본다', () => {
+    expect(run([h({ slackUserId: 'U2', ts: '2.0' })])).toBe(true)
+  })
+})
+
+describe('fetchThreadHistory 카드·이스케이프·edited', () => {
+  const cardMsg = (user: string) => ({
+    ...msg('1.5', user, { bot_id: 'B1' }),
+    metadata: { event_type: 'workdeck_job_card', event_payload: { job_id: 'J' } },
+  })
+  it('봇 작업 카드는 이력에서 빼고, 같은 metadata 의 다른 앱 글은 남긴다', async () => {
+    get.mockResolvedValueOnce({ ok: true, messages: [msg('1.0'), cardMsg('UB'), cardMsg('UX')] })
+    const r = await fetchThreadHistory('t', 'UB', ev)
+    expect(r.history.map((m) => m.slackUserId)).toEqual(['U1', 'UX'])
+    expect(get.mock.calls[0][2]).toMatchObject({ include_all_metadata: 'true' })
+  })
+  it('edited 필드로 edited 를 채운다', async () => {
+    get.mockResolvedValueOnce({
+      ok: true,
+      messages: [msg('1.0', 'UB', { bot_id: 'B', edited: { user: 'UB', ts: '1.1' } }), msg('1.2')],
+    })
+    const r = await fetchThreadHistory('t', 'UB', ev)
+    expect(r.history.map((m) => m.edited)).toEqual([true, false])
+  })
+  it('text 의 &amp;·&lt;·&gt; 를 푼다', async () => {
+    get.mockResolvedValueOnce({
+      ok: true,
+      messages: [{ ts: '1.0', user: 'U1', text: 'a &amp;&amp; b &lt;x&gt;' }],
+    })
+    const r = await fetchThreadHistory('t', 'UB', ev)
+    expect(r.history[0].text).toBe('a && b <x>')
   })
 })
 

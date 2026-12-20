@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import type { NextRequest } from 'next/server'
 import { POST } from '../route'
-import { hasCallWordCandidate } from '@/lib/agent/turns/gate'
+import { hasAgentThread, hasCallWordCandidate } from '@/lib/agent/turns/gate'
 import { processInbox, recordInboxEvent } from '@/lib/agent/turns/inbox'
 
 const afterMock = jest.fn()
@@ -15,7 +15,11 @@ jest.mock('next/server', () => ({
   },
 }))
 jest.mock('@/lib/slack/verify', () => ({ verifySlackSignature: () => true }))
-jest.mock('@/lib/agent/turns/gate', () => ({ hasCallWordCandidate: jest.fn() }))
+jest.mock('@/lib/agent/turns/gate', () => ({
+  hasCallWordCandidate: jest.fn(),
+  hasAgentThread: jest.fn(),
+  threadCompatOn: () => process.env.AGENT_THREAD_COMPAT_OFF !== '1',
+}))
 jest.mock('@/lib/agent/turns/inbox', () => ({
   recordInboxEvent: jest.fn(),
   processInbox: jest.fn().mockResolvedValue(undefined),
@@ -23,6 +27,7 @@ jest.mock('@/lib/agent/turns/inbox', () => ({
 
 const record = recordInboxEvent as jest.Mock
 const candidate = hasCallWordCandidate as jest.Mock
+const agentThread = hasAgentThread as jest.Mock
 
 function req(event: Record<string, unknown>, headers: Record<string, string> = {}) {
   const body = JSON.stringify({ type: 'event_callback', team_id: 'T1', event_id: 'Ev1', event })
@@ -37,6 +42,8 @@ describe('POST /api/slack/events', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     candidate.mockResolvedValue(true)
+    agentThread.mockResolvedValue(false)
+    delete process.env.AGENT_THREAD_COMPAT_OFF
     record.mockResolvedValue({ id: 'in1', inserted: true })
   })
 
@@ -51,6 +58,44 @@ describe('POST /api/slack/events', () => {
     const res = await POST(req(msg))
     expect(res.status).toBe(200)
     expect(record).not.toHaveBeenCalled()
+  })
+
+  describe('호출어 없는 스레드 답글', () => {
+    const reply = { ...msg, text: '그럼 다음은?', thread_ts: '1.0' }
+    beforeEach(() => candidate.mockResolvedValue(false))
+
+    it('요청자가 연 스레드(hasAgentThread 참) → message 로 기록', async () => {
+      agentThread.mockResolvedValue(true)
+      await POST(req(reply))
+      expect(agentThread).toHaveBeenCalledWith('T1', 'C1', '1.0', 'U1')
+      expect(record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: 'message',
+          event: expect.objectContaining({ threadTs: '1.0' }),
+        })
+      )
+    })
+    it('에이전트 스레드가 아니면 무시', async () => {
+      await POST(req(reply))
+      expect(record).not.toHaveBeenCalled()
+    })
+    it('thread_ts 없는 최상위 메시지는 스레드 조회를 하지 않고 무시', async () => {
+      agentThread.mockResolvedValue(true)
+      await POST(req({ ...msg, text: '그냥' }))
+      expect(agentThread).not.toHaveBeenCalled()
+      expect(record).not.toHaveBeenCalled()
+    })
+    it('AGENT_THREAD_COMPAT_OFF=1 이면 무시', async () => {
+      process.env.AGENT_THREAD_COMPAT_OFF = '1'
+      agentThread.mockResolvedValue(true)
+      await POST(req(reply))
+      expect(agentThread).not.toHaveBeenCalled()
+      expect(record).not.toHaveBeenCalled()
+    })
+    it('스레드 조회 DB 예외 → 500', async () => {
+      agentThread.mockRejectedValue(new Error('db'))
+      expect((await POST(req(reply))).status).toBe(500)
+    })
   })
 
   it('허용되지 않은 subtype message → insert 없음', async () => {

@@ -3,8 +3,17 @@ import { postMessage } from '@/lib/slack/client'
 import { resolveEventSpace } from '@/lib/slack/tenant'
 import { resolveSlackMember } from '@/lib/slack/member-link'
 import { routeAgentMessage } from '@/lib/agent/router'
+import { unescapeSlackText } from '@/lib/slack/mrkdwn'
+import { prisma } from '@/lib/prisma'
 import { loadConversation } from '@/lib/agent/llm/conversation'
-import { canUseAgent, loadChannelDefaultAgentId, loadMessengerAgents, selectAgent } from './gate'
+import {
+  canUseAgent,
+  findThreadAgent,
+  loadChannelDefaultAgentId,
+  loadMessengerAgents,
+  selectAgent,
+  threadCompatOn,
+} from './gate'
 import {
   HISTORY_LIMIT,
   extractFiles,
@@ -93,7 +102,22 @@ export async function handleInbound(
     loadMessengerAgents(spaceId),
     loadChannelDefaultAgentId(spaceId, ev.channel),
   ])
-  const sel = selectAgent({ text: ev.text, isMention, defaultAgentId, agents })
+  const jobsOn = jobsEnabledFor(spaceId)
+  const compat = jobsOn && threadCompatOn()
+  let sel = selectAgent({ text: ev.text, isMention, defaultAgentId, agents })
+  if (sel.kind === 'ignore' && !isMention && ev.threadTs && compat) {
+    // 호출어 없는 스레드 답글: 요청자가 연 스레드의 에이전트로 이어 간다(Job 허용 Space 만).
+    const threadAgent = await findThreadAgent({
+      spaceId,
+      teamId: ev.teamId,
+      channel: ev.channel,
+      threadTs: ev.threadTs,
+      user: ev.user,
+      defaultAgentId,
+      agents,
+    })
+    if (threadAgent) sel = { kind: 'agent', agent: threadAgent }
+  }
   if (sel.kind === 'ignore') return 'ignored'
 
   const getBotToken = () => decryptBotToken(installation.botToken, installation.botTokenIv)
@@ -123,7 +147,7 @@ export async function handleInbound(
   }
 
   // 5. 내장 봇
-  const cleanText = stripMention(ev.text, installation.botUserId)
+  const cleanText = unescapeSlackText(stripMention(ev.text, installation.botUserId))
   if (sel.kind === 'builtin') {
     const { text } = await routeAgentMessage({
       spaceId,
@@ -148,7 +172,7 @@ export async function handleInbound(
 
   // 7. 맥락 수집
   const botToken = getBotToken()
-  const thread = await fetchThreadHistory(botToken, {
+  const thread = await fetchThreadHistory(botToken, installation.botUserId, {
     channel: ev.channel,
     ts: ev.ts,
     threadTs: ev.threadTs,
@@ -169,6 +193,7 @@ export async function handleInbound(
           text: t.content,
           ts: '',
           isBot: t.role === 'assistant',
+          edited: false,
         })
       )
     }
@@ -176,7 +201,29 @@ export async function handleInbound(
   const { files, notes } = extractFiles(ev.files)
 
   // 8. 신뢰 판정은 자르기 전 전체 이력으로 한다.
-  const untrustedContext = isUntrusted({ history, historySource, files, notes }, ev.user)
+  // 같은 에이전트가 trusted 로 게시한 답글만 요청자 본인 글처럼 센다(스위치가 꺼져 있거나 Job 없는 Space 면 비운다).
+  const trustedReplyTs = new Set<string>()
+  if (compat && ev.threadTs) {
+    const rows = await prisma.agentTurn.findMany({
+      where: {
+        spaceId,
+        channelId: ev.channel,
+        threadTs,
+        agentId: agent.id,
+        untrustedContext: false,
+        replyStatus: 'POSTED',
+        replyTs: { not: null },
+      },
+      select: { replyTs: true },
+    })
+    for (const r of rows) if (r.replyTs) trustedReplyTs.add(r.replyTs)
+  }
+  const untrustedContext = isUntrusted(
+    { history, historySource, files, notes },
+    ev.user,
+    trustedReplyTs,
+    installation.botUserId
+  )
   const input: TurnInput = {
     text: cleanText,
     history: history.slice(-HISTORY_LIMIT),
@@ -187,7 +234,7 @@ export async function handleInbound(
 
   // 9. 작업 생성(이미 있으면 이어서 진행). 코디네이터는 위 selectAgent 결과로 1명에게 라우팅만 한다(LLM 없음).
   // Job 허용 Space 면 Job+턴을 한 트랜잭션으로 만든다.
-  const create = jobsEnabledFor(spaceId) ? createJobWithTurn : createTurn
+  const create = jobsOn ? createJobWithTurn : createTurn
   let turn
   try {
     turn = await create({

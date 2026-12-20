@@ -127,3 +127,88 @@ export async function hasCallWordCandidate(teamId: string, text: string): Promis
   })
   return matchCallWord(text, rows) !== null
 }
+
+/** 긴급 중단 스위치: `AGENT_THREAD_COMPAT_OFF=1` 이면 스레드 호환(자기 답글 신뢰·호출어 없는 이어 말하기)을 끈다. 호출 때 읽는다. */
+export const threadCompatOn = () => process.env.AGENT_THREAD_COMPAT_OFF !== '1'
+
+const inboxThreadWhere = (teamId: string, channel: string, threadTs: string, user: string) => ({
+  teamId,
+  AND: [
+    { event: { path: ['channel'], equals: channel } },
+    { event: { path: ['user'], equals: user } },
+    {
+      OR: [
+        { event: { path: ['ts'], equals: threadTs } },
+        { event: { path: ['threadTs'], equals: threadTs } },
+      ],
+    },
+  ],
+})
+
+/**
+ * 이 스레드를 요청자(user)가 이미 에이전트에게 열었는가: 턴이 있거나, 아직 턴이 없으면 수신함에 그 사용자의 이벤트가 있다.
+ * 동기 경로용이라 Space·에이전트 상태는 보지 않는다(inbound 가 다시 거른다).
+ */
+export async function hasAgentThread(
+  teamId: string,
+  channel: string,
+  threadTs: string,
+  user: string
+): Promise<boolean> {
+  const turn = await prisma.agentTurn.findFirst({
+    where: {
+      channelId: channel,
+      threadTs,
+      requesterSlackUserId: user,
+      space: { slackInstallation: { teamId } },
+    },
+    select: { id: true },
+  })
+  if (turn) return true
+  const inbox = await prisma.slackEventInbox.findFirst({
+    where: inboxThreadWhere(teamId, channel, threadTs, user),
+    select: { id: true },
+  })
+  return inbox !== null
+}
+
+/**
+ * 호출어 없이 이어 말한 스레드의 에이전트를 찾는다. 1) 요청자가 연 가장 최근 턴의 에이전트,
+ * 2) 첫 턴이 생기기 전이면 수신함의 가장 이른 이벤트에 selectAgent 를 다시 적용한 결과(에이전트일 때만).
+ * 결과는 활성 에이전트 목록(agents)에 있을 때만 돌려준다.
+ */
+export async function findThreadAgent(i: {
+  spaceId: string
+  teamId: string
+  channel: string
+  threadTs: string
+  user: string
+  defaultAgentId: string | null
+  agents: MessengerAgent[]
+}): Promise<MessengerAgent | null> {
+  const turn = await prisma.agentTurn.findFirst({
+    where: {
+      spaceId: i.spaceId,
+      channelId: i.channel,
+      threadTs: i.threadTs,
+      requesterSlackUserId: i.user,
+    },
+    orderBy: { createdAt: 'desc' },
+    select: { agentId: true },
+  })
+  if (turn) return i.agents.find((a) => a.id === turn.agentId) ?? null
+  const first = await prisma.slackEventInbox.findFirst({
+    where: inboxThreadWhere(i.teamId, i.channel, i.threadTs, i.user),
+    orderBy: { createdAt: 'asc' },
+    select: { kind: true, event: true },
+  })
+  if (!first) return null
+  const text = (first.event as { text?: unknown } | null)?.text
+  const sel = selectAgent({
+    text: typeof text === 'string' ? text : '',
+    isMention: first.kind === 'mention',
+    defaultAgentId: i.defaultAgentId,
+    agents: i.agents,
+  })
+  return sel.kind === 'agent' ? sel.agent : null
+}
