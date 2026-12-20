@@ -343,6 +343,14 @@ export const DelBatchSource = {
 export type DelBatchSource = (typeof DelBatchSource)[keyof typeof DelBatchSource]
 
 
+export const DelOrderType = {
+  NORMAL: 'NORMAL',
+  EXCHANGE: 'EXCHANGE'
+} as const
+
+export type DelOrderType = (typeof DelOrderType)[keyof typeof DelOrderType]
+
+
 export const ChannelShippingFeeType = {
   FIXED: 'FIXED',
   PERCENT: 'PERCENT'

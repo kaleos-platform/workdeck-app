@@ -250,6 +250,7 @@ export type InvStorageLocationWhereInput = {
   reorderPlans?: Prisma.ReorderPlanListRelationFilter
   reorderPlansOwnStockIn?: Prisma.ReorderPlanListRelationFilter
   shippingMethods?: Prisma.DelShippingMethodListRelationFilter
+  delOrderReturns?: Prisma.DelOrderListRelationFilter
 }
 
 export type InvStorageLocationOrderByWithRelationInput = {
@@ -277,6 +278,7 @@ export type InvStorageLocationOrderByWithRelationInput = {
   reorderPlans?: Prisma.ReorderPlanOrderByRelationAggregateInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanOrderByRelationAggregateInput
   shippingMethods?: Prisma.DelShippingMethodOrderByRelationAggregateInput
+  delOrderReturns?: Prisma.DelOrderOrderByRelationAggregateInput
 }
 
 export type InvStorageLocationWhereUniqueInput = Prisma.AtLeast<{
@@ -308,6 +310,7 @@ export type InvStorageLocationWhereUniqueInput = Prisma.AtLeast<{
   reorderPlans?: Prisma.ReorderPlanListRelationFilter
   reorderPlansOwnStockIn?: Prisma.ReorderPlanListRelationFilter
   shippingMethods?: Prisma.DelShippingMethodListRelationFilter
+  delOrderReturns?: Prisma.DelOrderListRelationFilter
 }, "id" | "spaceId_externalSource">
 
 export type InvStorageLocationOrderByWithAggregationInput = {
@@ -370,6 +373,7 @@ export type InvStorageLocationCreateInput = {
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateInput = {
@@ -396,6 +400,7 @@ export type InvStorageLocationUncheckedCreateInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUpdateInput = {
@@ -422,6 +427,7 @@ export type InvStorageLocationUpdateInput = {
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateInput = {
@@ -448,6 +454,7 @@ export type InvStorageLocationUncheckedUpdateInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationCreateManyInput = {
@@ -728,6 +735,22 @@ export type InvStorageLocationUpdateOneWithoutShippingMethodsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InvStorageLocationUpdateToOneWithWhereWithoutShippingMethodsInput, Prisma.InvStorageLocationUpdateWithoutShippingMethodsInput>, Prisma.InvStorageLocationUncheckedUpdateWithoutShippingMethodsInput>
 }
 
+export type InvStorageLocationCreateNestedOneWithoutDelOrderReturnsInput = {
+  create?: Prisma.XOR<Prisma.InvStorageLocationCreateWithoutDelOrderReturnsInput, Prisma.InvStorageLocationUncheckedCreateWithoutDelOrderReturnsInput>
+  connectOrCreate?: Prisma.InvStorageLocationCreateOrConnectWithoutDelOrderReturnsInput
+  connect?: Prisma.InvStorageLocationWhereUniqueInput
+}
+
+export type InvStorageLocationUpdateOneWithoutDelOrderReturnsNestedInput = {
+  create?: Prisma.XOR<Prisma.InvStorageLocationCreateWithoutDelOrderReturnsInput, Prisma.InvStorageLocationUncheckedCreateWithoutDelOrderReturnsInput>
+  connectOrCreate?: Prisma.InvStorageLocationCreateOrConnectWithoutDelOrderReturnsInput
+  upsert?: Prisma.InvStorageLocationUpsertWithoutDelOrderReturnsInput
+  disconnect?: Prisma.InvStorageLocationWhereInput | boolean
+  delete?: Prisma.InvStorageLocationWhereInput | boolean
+  connect?: Prisma.InvStorageLocationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InvStorageLocationUpdateToOneWithWhereWithoutDelOrderReturnsInput, Prisma.InvStorageLocationUpdateWithoutDelOrderReturnsInput>, Prisma.InvStorageLocationUncheckedUpdateWithoutDelOrderReturnsInput>
+}
+
 export type InvStorageLocationCreateNestedOneWithoutProductionRunStockInsInput = {
   create?: Prisma.XOR<Prisma.InvStorageLocationCreateWithoutProductionRunStockInsInput, Prisma.InvStorageLocationUncheckedCreateWithoutProductionRunStockInsInput>
   connectOrCreate?: Prisma.InvStorageLocationCreateOrConnectWithoutProductionRunStockInsInput
@@ -799,6 +822,7 @@ export type InvStorageLocationCreateWithoutSpaceInput = {
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutSpaceInput = {
@@ -824,6 +848,7 @@ export type InvStorageLocationUncheckedCreateWithoutSpaceInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutSpaceInput = {
@@ -893,6 +918,7 @@ export type InvStorageLocationCreateWithoutMovementsInput = {
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutMovementsInput = {
@@ -918,6 +944,7 @@ export type InvStorageLocationUncheckedCreateWithoutMovementsInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutMovementsInput = {
@@ -948,6 +975,7 @@ export type InvStorageLocationCreateWithoutIncomingTransfersInput = {
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutIncomingTransfersInput = {
@@ -973,6 +1001,7 @@ export type InvStorageLocationUncheckedCreateWithoutIncomingTransfersInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutIncomingTransfersInput = {
@@ -1014,6 +1043,7 @@ export type InvStorageLocationUpdateWithoutMovementsInput = {
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutMovementsInput = {
@@ -1039,6 +1069,7 @@ export type InvStorageLocationUncheckedUpdateWithoutMovementsInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUpsertWithoutIncomingTransfersInput = {
@@ -1075,6 +1106,7 @@ export type InvStorageLocationUpdateWithoutIncomingTransfersInput = {
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutIncomingTransfersInput = {
@@ -1100,6 +1132,7 @@ export type InvStorageLocationUncheckedUpdateWithoutIncomingTransfersInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationCreateWithoutStockLevelsInput = {
@@ -1125,6 +1158,7 @@ export type InvStorageLocationCreateWithoutStockLevelsInput = {
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutStockLevelsInput = {
@@ -1150,6 +1184,7 @@ export type InvStorageLocationUncheckedCreateWithoutStockLevelsInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutStockLevelsInput = {
@@ -1191,6 +1226,7 @@ export type InvStorageLocationUpdateWithoutStockLevelsInput = {
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutStockLevelsInput = {
@@ -1216,6 +1252,7 @@ export type InvStorageLocationUncheckedUpdateWithoutStockLevelsInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationCreateWithoutReconciliationsInput = {
@@ -1241,6 +1278,7 @@ export type InvStorageLocationCreateWithoutReconciliationsInput = {
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutReconciliationsInput = {
@@ -1266,6 +1304,7 @@ export type InvStorageLocationUncheckedCreateWithoutReconciliationsInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutReconciliationsInput = {
@@ -1307,6 +1346,7 @@ export type InvStorageLocationUpdateWithoutReconciliationsInput = {
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutReconciliationsInput = {
@@ -1332,6 +1372,7 @@ export type InvStorageLocationUncheckedUpdateWithoutReconciliationsInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationCreateWithoutLocationMappingsInput = {
@@ -1357,6 +1398,7 @@ export type InvStorageLocationCreateWithoutLocationMappingsInput = {
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutLocationMappingsInput = {
@@ -1382,6 +1424,7 @@ export type InvStorageLocationUncheckedCreateWithoutLocationMappingsInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutLocationMappingsInput = {
@@ -1423,6 +1466,7 @@ export type InvStorageLocationUpdateWithoutLocationMappingsInput = {
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutLocationMappingsInput = {
@@ -1448,6 +1492,7 @@ export type InvStorageLocationUncheckedUpdateWithoutLocationMappingsInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationCreateWithoutReconExcludedCodesInput = {
@@ -1473,6 +1518,7 @@ export type InvStorageLocationCreateWithoutReconExcludedCodesInput = {
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutReconExcludedCodesInput = {
@@ -1498,6 +1544,7 @@ export type InvStorageLocationUncheckedCreateWithoutReconExcludedCodesInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutReconExcludedCodesInput = {
@@ -1539,6 +1586,7 @@ export type InvStorageLocationUpdateWithoutReconExcludedCodesInput = {
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutReconExcludedCodesInput = {
@@ -1564,6 +1612,7 @@ export type InvStorageLocationUncheckedUpdateWithoutReconExcludedCodesInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationCreateWithoutSettingsDefaultInput = {
@@ -1589,6 +1638,7 @@ export type InvStorageLocationCreateWithoutSettingsDefaultInput = {
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutSettingsDefaultInput = {
@@ -1614,6 +1664,7 @@ export type InvStorageLocationUncheckedCreateWithoutSettingsDefaultInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutSettingsDefaultInput = {
@@ -1655,6 +1706,7 @@ export type InvStorageLocationUpdateWithoutSettingsDefaultInput = {
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutSettingsDefaultInput = {
@@ -1680,6 +1732,7 @@ export type InvStorageLocationUncheckedUpdateWithoutSettingsDefaultInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationCreateWithoutShippingMethodsInput = {
@@ -1705,6 +1758,7 @@ export type InvStorageLocationCreateWithoutShippingMethodsInput = {
   productionRunStockIns?: Prisma.ProductionRunCreateNestedManyWithoutStockInLocationInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutShippingMethodsInput = {
@@ -1730,6 +1784,7 @@ export type InvStorageLocationUncheckedCreateWithoutShippingMethodsInput = {
   productionRunStockIns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutStockInLocationInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutShippingMethodsInput = {
@@ -1771,6 +1826,7 @@ export type InvStorageLocationUpdateWithoutShippingMethodsInput = {
   productionRunStockIns?: Prisma.ProductionRunUpdateManyWithoutStockInLocationNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutShippingMethodsInput = {
@@ -1796,6 +1852,127 @@ export type InvStorageLocationUncheckedUpdateWithoutShippingMethodsInput = {
   productionRunStockIns?: Prisma.ProductionRunUncheckedUpdateManyWithoutStockInLocationNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
+}
+
+export type InvStorageLocationCreateWithoutDelOrderReturnsInput = {
+  id?: string
+  name: string
+  type?: $Enums.InvStorageLocationType
+  isActive?: boolean
+  externalSource?: string | null
+  externalIntegrationKey?: string | null
+  syncProvider?: string | null
+  syncSecretName?: string | null
+  autoReconcileWeekly?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutInvLocationsInput
+  stockLevels?: Prisma.InvStockLevelCreateNestedManyWithoutLocationInput
+  movements?: Prisma.InvMovementCreateNestedManyWithoutLocationInput
+  incomingTransfers?: Prisma.InvMovementCreateNestedManyWithoutToLocationInput
+  locationMappings?: Prisma.InvLocationProductMapCreateNestedManyWithoutLocationInput
+  reconExcludedCodes?: Prisma.InvReconExcludedCodeCreateNestedManyWithoutLocationInput
+  reconciliations?: Prisma.InvReconciliationCreateNestedManyWithoutLocationInput
+  settingsDefault?: Prisma.InvSettingsCreateNestedManyWithoutDefaultLocationInput
+  productionRunStockIns?: Prisma.ProductionRunCreateNestedManyWithoutStockInLocationInput
+  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
+  reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
+  shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+}
+
+export type InvStorageLocationUncheckedCreateWithoutDelOrderReturnsInput = {
+  id?: string
+  spaceId: string
+  name: string
+  type?: $Enums.InvStorageLocationType
+  isActive?: boolean
+  externalSource?: string | null
+  externalIntegrationKey?: string | null
+  syncProvider?: string | null
+  syncSecretName?: string | null
+  autoReconcileWeekly?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stockLevels?: Prisma.InvStockLevelUncheckedCreateNestedManyWithoutLocationInput
+  movements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutLocationInput
+  incomingTransfers?: Prisma.InvMovementUncheckedCreateNestedManyWithoutToLocationInput
+  locationMappings?: Prisma.InvLocationProductMapUncheckedCreateNestedManyWithoutLocationInput
+  reconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedCreateNestedManyWithoutLocationInput
+  reconciliations?: Prisma.InvReconciliationUncheckedCreateNestedManyWithoutLocationInput
+  settingsDefault?: Prisma.InvSettingsUncheckedCreateNestedManyWithoutDefaultLocationInput
+  productionRunStockIns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutStockInLocationInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
+  reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
+  shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+}
+
+export type InvStorageLocationCreateOrConnectWithoutDelOrderReturnsInput = {
+  where: Prisma.InvStorageLocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.InvStorageLocationCreateWithoutDelOrderReturnsInput, Prisma.InvStorageLocationUncheckedCreateWithoutDelOrderReturnsInput>
+}
+
+export type InvStorageLocationUpsertWithoutDelOrderReturnsInput = {
+  update: Prisma.XOR<Prisma.InvStorageLocationUpdateWithoutDelOrderReturnsInput, Prisma.InvStorageLocationUncheckedUpdateWithoutDelOrderReturnsInput>
+  create: Prisma.XOR<Prisma.InvStorageLocationCreateWithoutDelOrderReturnsInput, Prisma.InvStorageLocationUncheckedCreateWithoutDelOrderReturnsInput>
+  where?: Prisma.InvStorageLocationWhereInput
+}
+
+export type InvStorageLocationUpdateToOneWithWhereWithoutDelOrderReturnsInput = {
+  where?: Prisma.InvStorageLocationWhereInput
+  data: Prisma.XOR<Prisma.InvStorageLocationUpdateWithoutDelOrderReturnsInput, Prisma.InvStorageLocationUncheckedUpdateWithoutDelOrderReturnsInput>
+}
+
+export type InvStorageLocationUpdateWithoutDelOrderReturnsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumInvStorageLocationTypeFieldUpdateOperationsInput | $Enums.InvStorageLocationType
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  externalSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalIntegrationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  syncProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  syncSecretName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoReconcileWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutInvLocationsNestedInput
+  stockLevels?: Prisma.InvStockLevelUpdateManyWithoutLocationNestedInput
+  movements?: Prisma.InvMovementUpdateManyWithoutLocationNestedInput
+  incomingTransfers?: Prisma.InvMovementUpdateManyWithoutToLocationNestedInput
+  locationMappings?: Prisma.InvLocationProductMapUpdateManyWithoutLocationNestedInput
+  reconExcludedCodes?: Prisma.InvReconExcludedCodeUpdateManyWithoutLocationNestedInput
+  reconciliations?: Prisma.InvReconciliationUpdateManyWithoutLocationNestedInput
+  settingsDefault?: Prisma.InvSettingsUpdateManyWithoutDefaultLocationNestedInput
+  productionRunStockIns?: Prisma.ProductionRunUpdateManyWithoutStockInLocationNestedInput
+  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
+  reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
+  shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+}
+
+export type InvStorageLocationUncheckedUpdateWithoutDelOrderReturnsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumInvStorageLocationTypeFieldUpdateOperationsInput | $Enums.InvStorageLocationType
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  externalSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  externalIntegrationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  syncProvider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  syncSecretName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  autoReconcileWeekly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stockLevels?: Prisma.InvStockLevelUncheckedUpdateManyWithoutLocationNestedInput
+  movements?: Prisma.InvMovementUncheckedUpdateManyWithoutLocationNestedInput
+  incomingTransfers?: Prisma.InvMovementUncheckedUpdateManyWithoutToLocationNestedInput
+  locationMappings?: Prisma.InvLocationProductMapUncheckedUpdateManyWithoutLocationNestedInput
+  reconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedUpdateManyWithoutLocationNestedInput
+  reconciliations?: Prisma.InvReconciliationUncheckedUpdateManyWithoutLocationNestedInput
+  settingsDefault?: Prisma.InvSettingsUncheckedUpdateManyWithoutDefaultLocationNestedInput
+  productionRunStockIns?: Prisma.ProductionRunUncheckedUpdateManyWithoutStockInLocationNestedInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
+  reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
+  shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
 }
 
 export type InvStorageLocationCreateWithoutProductionRunStockInsInput = {
@@ -1821,6 +1998,7 @@ export type InvStorageLocationCreateWithoutProductionRunStockInsInput = {
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutProductionRunStockInsInput = {
@@ -1846,6 +2024,7 @@ export type InvStorageLocationUncheckedCreateWithoutProductionRunStockInsInput =
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutProductionRunStockInsInput = {
@@ -1887,6 +2066,7 @@ export type InvStorageLocationUpdateWithoutProductionRunStockInsInput = {
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutProductionRunStockInsInput = {
@@ -1912,6 +2092,7 @@ export type InvStorageLocationUncheckedUpdateWithoutProductionRunStockInsInput =
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationCreateWithoutReorderPlansInput = {
@@ -1937,6 +2118,7 @@ export type InvStorageLocationCreateWithoutReorderPlansInput = {
   productionRunStockIns?: Prisma.ProductionRunCreateNestedManyWithoutStockInLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutReorderPlansInput = {
@@ -1962,6 +2144,7 @@ export type InvStorageLocationUncheckedCreateWithoutReorderPlansInput = {
   productionRunStockIns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutStockInLocationInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutOwnLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutReorderPlansInput = {
@@ -1992,6 +2175,7 @@ export type InvStorageLocationCreateWithoutReorderPlansOwnStockInInput = {
   productionRunStockIns?: Prisma.ProductionRunCreateNestedManyWithoutStockInLocationInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutLocationInput
   shippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationUncheckedCreateWithoutReorderPlansOwnStockInInput = {
@@ -2017,6 +2201,7 @@ export type InvStorageLocationUncheckedCreateWithoutReorderPlansOwnStockInInput 
   productionRunStockIns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutStockInLocationInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutLocationInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutLocationInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput
 }
 
 export type InvStorageLocationCreateOrConnectWithoutReorderPlansOwnStockInInput = {
@@ -2058,6 +2243,7 @@ export type InvStorageLocationUpdateWithoutReorderPlansInput = {
   productionRunStockIns?: Prisma.ProductionRunUpdateManyWithoutStockInLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutReorderPlansInput = {
@@ -2083,6 +2269,7 @@ export type InvStorageLocationUncheckedUpdateWithoutReorderPlansInput = {
   productionRunStockIns?: Prisma.ProductionRunUncheckedUpdateManyWithoutStockInLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUpsertWithoutReorderPlansOwnStockInInput = {
@@ -2119,6 +2306,7 @@ export type InvStorageLocationUpdateWithoutReorderPlansOwnStockInInput = {
   productionRunStockIns?: Prisma.ProductionRunUpdateManyWithoutStockInLocationNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutReorderPlansOwnStockInInput = {
@@ -2144,6 +2332,7 @@ export type InvStorageLocationUncheckedUpdateWithoutReorderPlansOwnStockInInput 
   productionRunStockIns?: Prisma.ProductionRunUncheckedUpdateManyWithoutStockInLocationNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationCreateManySpaceInput = {
@@ -2183,6 +2372,7 @@ export type InvStorageLocationUpdateWithoutSpaceInput = {
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateWithoutSpaceInput = {
@@ -2208,6 +2398,7 @@ export type InvStorageLocationUncheckedUpdateWithoutSpaceInput = {
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutLocationNestedInput
   reorderPlansOwnStockIn?: Prisma.ReorderPlanUncheckedUpdateManyWithoutOwnLocationNestedInput
   shippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutLocationNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput
 }
 
 export type InvStorageLocationUncheckedUpdateManyWithoutSpaceInput = {
@@ -2241,6 +2432,7 @@ export type InvStorageLocationCountOutputType = {
   reorderPlans: number
   reorderPlansOwnStockIn: number
   shippingMethods: number
+  delOrderReturns: number
 }
 
 export type InvStorageLocationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2255,6 +2447,7 @@ export type InvStorageLocationCountOutputTypeSelect<ExtArgs extends runtime.Type
   reorderPlans?: boolean | InvStorageLocationCountOutputTypeCountReorderPlansArgs
   reorderPlansOwnStockIn?: boolean | InvStorageLocationCountOutputTypeCountReorderPlansOwnStockInArgs
   shippingMethods?: boolean | InvStorageLocationCountOutputTypeCountShippingMethodsArgs
+  delOrderReturns?: boolean | InvStorageLocationCountOutputTypeCountDelOrderReturnsArgs
 }
 
 /**
@@ -2344,6 +2537,13 @@ export type InvStorageLocationCountOutputTypeCountShippingMethodsArgs<ExtArgs ex
   where?: Prisma.DelShippingMethodWhereInput
 }
 
+/**
+ * InvStorageLocationCountOutputType without action
+ */
+export type InvStorageLocationCountOutputTypeCountDelOrderReturnsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DelOrderWhereInput
+}
+
 
 export type InvStorageLocationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2370,6 +2570,7 @@ export type InvStorageLocationSelect<ExtArgs extends runtime.Types.Extensions.In
   reorderPlans?: boolean | Prisma.InvStorageLocation$reorderPlansArgs<ExtArgs>
   reorderPlansOwnStockIn?: boolean | Prisma.InvStorageLocation$reorderPlansOwnStockInArgs<ExtArgs>
   shippingMethods?: boolean | Prisma.InvStorageLocation$shippingMethodsArgs<ExtArgs>
+  delOrderReturns?: boolean | Prisma.InvStorageLocation$delOrderReturnsArgs<ExtArgs>
   _count?: boolean | Prisma.InvStorageLocationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["invStorageLocation"]>
 
@@ -2434,6 +2635,7 @@ export type InvStorageLocationInclude<ExtArgs extends runtime.Types.Extensions.I
   reorderPlans?: boolean | Prisma.InvStorageLocation$reorderPlansArgs<ExtArgs>
   reorderPlansOwnStockIn?: boolean | Prisma.InvStorageLocation$reorderPlansOwnStockInArgs<ExtArgs>
   shippingMethods?: boolean | Prisma.InvStorageLocation$shippingMethodsArgs<ExtArgs>
+  delOrderReturns?: boolean | Prisma.InvStorageLocation$delOrderReturnsArgs<ExtArgs>
   _count?: boolean | Prisma.InvStorageLocationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InvStorageLocationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2458,6 +2660,7 @@ export type $InvStorageLocationPayload<ExtArgs extends runtime.Types.Extensions.
     reorderPlans: Prisma.$ReorderPlanPayload<ExtArgs>[]
     reorderPlansOwnStockIn: Prisma.$ReorderPlanPayload<ExtArgs>[]
     shippingMethods: Prisma.$DelShippingMethodPayload<ExtArgs>[]
+    delOrderReturns: Prisma.$DelOrderPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2878,6 +3081,7 @@ export interface Prisma__InvStorageLocationClient<T, Null = never, ExtArgs exten
   reorderPlans<T extends Prisma.InvStorageLocation$reorderPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvStorageLocation$reorderPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReorderPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reorderPlansOwnStockIn<T extends Prisma.InvStorageLocation$reorderPlansOwnStockInArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvStorageLocation$reorderPlansOwnStockInArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReorderPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shippingMethods<T extends Prisma.InvStorageLocation$shippingMethodsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvStorageLocation$shippingMethodsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DelShippingMethodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  delOrderReturns<T extends Prisma.InvStorageLocation$delOrderReturnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvStorageLocation$delOrderReturnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DelOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3576,6 +3780,30 @@ export type InvStorageLocation$shippingMethodsArgs<ExtArgs extends runtime.Types
   take?: number
   skip?: number
   distinct?: Prisma.DelShippingMethodScalarFieldEnum | Prisma.DelShippingMethodScalarFieldEnum[]
+}
+
+/**
+ * InvStorageLocation.delOrderReturns
+ */
+export type InvStorageLocation$delOrderReturnsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DelOrder
+   */
+  select?: Prisma.DelOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DelOrder
+   */
+  omit?: Prisma.DelOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DelOrderInclude<ExtArgs> | null
+  where?: Prisma.DelOrderWhereInput
+  orderBy?: Prisma.DelOrderOrderByWithRelationInput | Prisma.DelOrderOrderByWithRelationInput[]
+  cursor?: Prisma.DelOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DelOrderScalarFieldEnum | Prisma.DelOrderScalarFieldEnum[]
 }
 
 /**

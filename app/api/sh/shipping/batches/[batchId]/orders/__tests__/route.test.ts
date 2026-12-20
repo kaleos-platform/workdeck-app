@@ -135,4 +135,25 @@ describe('GET /api/sh/shipping/batches/[batchId]/orders', () => {
       })
     )
   })
+
+  test('응답에 교환 필드(orderType·원 주문번호·회수 필드)를 내려 수정 창이 유형을 잃지 않는다', async () => {
+    findOrders.mockResolvedValue([
+      order({
+        orderType: 'EXCHANGE',
+        originalOrderNumber: '2026120658753281',
+        returnLocationId: 'loc-1',
+        returnOptionId: 'opt-1',
+      }),
+    ] as never)
+    const response = (await GET(request('?q=ORDER'), {
+      params: Promise.resolve({ batchId: 'batch-1' }),
+    }))!
+    const body = await response.json()
+    expect(body.data[0]).toMatchObject({
+      orderType: 'EXCHANGE',
+      originalOrderNumber: '2026120658753281',
+      returnLocationId: 'loc-1',
+      returnOptionId: 'opt-1',
+    })
+  })
 })

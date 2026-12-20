@@ -17564,6 +17564,10 @@ export const DelOrderScalarFieldEnum = {
   orderDate: 'orderDate',
   orderNumber: 'orderNumber',
   paymentAmount: 'paymentAmount',
+  orderType: 'orderType',
+  originalOrderNumber: 'originalOrderNumber',
+  returnLocationId: 'returnLocationId',
+  returnOptionId: 'returnOptionId',
   createdAt: 'createdAt'
 } as const
 
@@ -20567,6 +20571,20 @@ export type EnumDelBatchSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$P
  * Reference to a field of type 'DelBatchSource[]'
  */
 export type ListEnumDelBatchSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DelBatchSource[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DelOrderType'
+ */
+export type EnumDelOrderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DelOrderType'>
+    
+
+
+/**
+ * Reference to a field of type 'DelOrderType[]'
+ */
+export type ListEnumDelOrderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DelOrderType[]'>
     
 
 
