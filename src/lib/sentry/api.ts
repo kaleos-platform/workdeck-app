@@ -38,9 +38,13 @@ async function sentryFetch(path: string, init?: RequestInit): Promise<unknown> {
     cache: 'no-store',
     signal: AbortSignal.timeout(10_000),
   })
-  if (!res.ok) throw new Error(`Sentry API ${res.status}`)
+  if (!res.ok) throw Object.assign(new Error(`Sentry API ${res.status}`), { status: res.status })
   return res.json()
 }
+
+// Sentry 가 준 링크라도 https://*.sentry.io/ 만 href 로 쓴다(javascript: 등 차단)
+export const safePermalink = (v: unknown) =>
+  /^https:\/\/([a-z0-9-]+\.)*sentry\.io\//i.test(String(v ?? '')) ? String(v) : '#'
 
 function toIssue(i: Record<string, unknown>, service: 'web' | 'worker'): SentryIssue {
   return {
@@ -48,7 +52,7 @@ function toIssue(i: Record<string, unknown>, service: 'web' | 'worker'): SentryI
     shortId: String(i.shortId),
     title: String(i.title),
     culprit: String(i.culprit ?? ''),
-    permalink: String(i.permalink),
+    permalink: safePermalink(i.permalink),
     count: Number(i.count),
     userCount: Number(i.userCount ?? 0),
     firstSeen: String(i.firstSeen),
@@ -86,11 +90,51 @@ export async function listRecentIssues(
   return { issues: data.map((i) => toIssue(i, service)), truncated: data.length >= 100 }
 }
 
+export type StatusIssue = SentryIssue & {
+  status: 'resolved' | 'ignored' | 'unresolved'
+  substatus?: string
+}
+
+// 처리 현황: 최근 30일 production 이슈 전체(is: 없음 → 모든 상태). 100건이 차면 일부만 본 것(truncated)
+export async function listIssues30d(
+  service: 'web' | 'worker'
+): Promise<{ issues: StatusIssue[]; truncated: boolean }> {
+  const q = `environment:production lastSeen:-30d ${service === 'worker' ? '' : '!'}service:worker`
+  const params = new URLSearchParams({ query: q, sort: 'date', limit: '100' })
+  const data = (await sentryFetch(`/projects/${org()}/${project()}/issues/?${params}`)) as Record<
+    string,
+    unknown
+  >[]
+  return {
+    issues: data.map((i) => ({
+      ...toIssue(i, service),
+      substatus: i.substatus ? String(i.substatus) : undefined,
+      status: (['resolved', 'ignored'].includes(String(i.status)) ? i.status : 'unresolved') as
+        | 'resolved'
+        | 'ignored'
+        | 'unresolved',
+    })),
+    truncated: data.length >= 100,
+  }
+}
+
+// 이슈 상세 activity 의 해결 처리 시각(오름차순)
+export async function getResolvedTimes(issueId: string): Promise<string[]> {
+  assertIssueId(issueId)
+  const d = (await sentryFetch(`/organizations/${org()}/issues/${issueId}/`)) as {
+    activity?: { type?: string; dateCreated?: string }[]
+  }
+  return (d.activity ?? [])
+    .filter((a) => /^set_resolved/.test(a.type ?? '') && a.dateCreated)
+    .map((a) => a.dateCreated as string)
+    .sort()
+}
+
 // ready · approve · analyze-request · analyzed · preview 노트는 서명이 맞는 것만 인정한다 (Sentry 접근권만으로 위조 불가)
 function isAuthentic(issueId: string, text: string): boolean {
   const first = text.trim().split('\n')[0]
   const base =
-    /^autofix:(ready|approve|analyze-request|analyzed|preview|urgent-clear|urgent)(\s|$)/.exec(
+    /^autofix:(ready|approve|analyze-request|analyzed|preview|urgent-clear|urgent|pr-open|merged|pr-closed)(\s|$)/.exec(
       first
     )?.[1] as NoteKind | undefined
   // 서명 없는 일반 request 는 통과, `request urgent id=` 만 긴급 요청으로 서명 검증
@@ -102,7 +146,10 @@ function isAuthentic(issueId: string, text: string): boolean {
     kind === 'analyze-request' ||
     kind === 'urgent-request' ||
     kind === 'urgent' ||
-    kind === 'urgent-clear'
+    kind === 'urgent-clear' ||
+    kind === 'pr-open' ||
+    kind === 'merged' ||
+    kind === 'pr-closed'
       ? '0'.repeat(16)
       : kind === 'analyzed'
         ? createHash('sha256')
@@ -112,7 +159,14 @@ function isAuthentic(issueId: string, text: string): boolean {
         : kind === 'preview'
           ? `${f.sha}:${f.issue}`
           : (f.sha ?? '')
-  const id = kind === 'urgent' ? f.since : kind === 'urgent-clear' ? f.at : f.id
+  const id =
+    kind === 'urgent'
+      ? f.since
+      : kind === 'urgent-clear'
+        ? f.at
+        : kind === 'pr-open' || kind === 'merged' || kind === 'pr-closed'
+          ? f.pr
+          : f.id
   return verifyNoteSig(kind, issueId, id ?? '', sha, f.sig)
 }
 

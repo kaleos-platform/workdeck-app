@@ -3771,3 +3771,25 @@ test('ANALYZE_REQUEST 가 by=runner 를 받는다', () => {
     lib.ANALYZE_REQUEST
   )
 })
+
+test('PR 상태 메모: 왕복·hasPrStateNote·KNOWN 제외', () => {
+  const S = 's'.repeat(40)
+  const mk = (kind, issue, pr, secret = S) =>
+    lib.prStateNote({ kind, pr, sig: lib.prStateSig(kind, issue, pr, secret) })
+  for (const kind of ['pr-open', 'merged', 'pr-closed']) {
+    const t = mk(kind, '111', 12)
+    const m = t.match(lib.PR_STATE_NOTE)
+    assert.ok(m)
+    assert.ok(lib.verifyNoteSig(kind, '111', '12', '0'.repeat(16), S, m[3]))
+    assert.equal(lib.KNOWN.test(t), false)
+    const has = (text, over = {}) =>
+      lib.hasPrStateNote([{ text }], { kind, pr: 12, issueId: '111', secret: S, ...over })
+    assert.equal(has(t), true)
+    assert.equal(has(`autofix:${kind} pr=12 sig=${'0'.repeat(32)}`), false)
+    assert.equal(has(`autofix:${kind} pr=12`), false)
+    assert.equal(has(mk(kind, '999', 12)), false) // 다른 이슈 id 서명
+    assert.equal(has(mk(kind, '111', 13)), false) // 다른 번호
+    assert.equal(has(t, { pr: 13 }), false)
+  }
+  assert.throws(() => lib.prStateNote({ kind: 'merged', pr: 1, sig: 'x' }), /bad-pr-state/)
+})

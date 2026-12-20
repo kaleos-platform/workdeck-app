@@ -496,8 +496,9 @@ export type UrgentState = {
   clearedAt?: string
   clearedBy?: 'runner' | 'admin'
 }
-const URGENT_NOTE = /^autofix:urgent since=(\S+) by=(runner|admin) sig=[0-9a-f]{32}$/
-const URGENT_CLEAR_NOTE = /^autofix:urgent-clear at=(\S+) by=(runner|admin) sig=[0-9a-f]{32}$/
+export const URGENT_NOTE = /^autofix:urgent since=(\S+) by=(runner|admin) sig=[0-9a-f]{32}$/
+export const URGENT_CLEAR_NOTE =
+  /^autofix:urgent-clear at=(\S+) by=(runner|admin) sig=[0-9a-f]{32}$/
 
 // comments 는 listComments 가 서명 검증한 것. 최신 urgent 가 최신 clear 보다 엄격히 나중이고 lastSeen 이 24h 안이면 active
 export function parseUrgent(

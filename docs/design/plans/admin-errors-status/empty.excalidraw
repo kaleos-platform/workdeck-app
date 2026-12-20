@@ -1,0 +1,88 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "rectangle",
+   "id": "e1",
+   "x": 0,
+   "y": 0,
+   "width": 900,
+   "height": 330,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "e2",
+   "x": 24,
+   "y": 16,
+   "text": "⑧ 빈 상태 (헤더·탭·② 문구·③ 지표 0은 그대로, 지표는 0도 숫자)",
+   "fontSize": 13,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "e3",
+   "x": 24,
+   "y": 44,
+   "width": 852,
+   "height": 26,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "label": {
+    "text": "③ 처음 발생 0 · 발생 중 현재 해결됨 0 · 30일 안 해결 처리됨 0 · 현재 제외됨 0 · 자동 수정 PR 열림 0 · 머지 0 · 닫힘 0 · 미검증 0",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e4",
+   "x": 24,
+   "y": 80,
+   "width": 852,
+   "height": 90,
+   "backgroundColor": "#f9fafb",
+   "fillStyle": "solid",
+   "strokeStyle": "dashed",
+   "label": {
+    "text": "⑤ 최근 30일 처리 완료 기록이 없습니다. 자동 수정·해결 기록이 쌓이면 여기에 보입니다.\n[ 오류 목록 보기 ]  (링크 → /admin/errors)",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "text",
+   "id": "e5",
+   "x": 24,
+   "y": 196,
+   "text": "⑨ 오류 상태 (조회 자체 실패, 헤더·탭 유지)",
+   "fontSize": 13,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "e6",
+   "x": 24,
+   "y": 224,
+   "width": 852,
+   "height": 70,
+   "backgroundColor": "#fee2e2",
+   "fillStyle": "solid",
+   "strokeColor": "#b91c1c",
+   "label": {
+    "text": "⑤ Sentry 기록을 불러오지 못했습니다  (text-destructive)\n잠시 뒤 다시 열어 보세요.",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
