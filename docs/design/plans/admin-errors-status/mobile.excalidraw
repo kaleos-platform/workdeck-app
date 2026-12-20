@@ -1,0 +1,401 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "rectangle",
+   "id": "e1",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 900,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "rectangle",
+   "id": "e2",
+   "x": 10,
+   "y": 10,
+   "width": 370,
+   "height": 34,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "label": {
+    "text": "네비 (햄버거) … 오류",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "text",
+   "id": "e3",
+   "x": 16,
+   "y": 58,
+   "text": "오류",
+   "fontSize": 20,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "text",
+   "id": "e4",
+   "x": 16,
+   "y": 88,
+   "text": "운영 오류 · Sentry 기준",
+   "fontSize": 11,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "e5",
+   "x": 16,
+   "y": 112,
+   "width": 179,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af",
+   "label": {
+    "text": "① Tabs 오류 목록",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e6",
+   "x": 195,
+   "y": 112,
+   "width": 179,
+   "height": 40,
+   "backgroundColor": "#d1d5db",
+   "fillStyle": "solid",
+   "label": {
+    "text": "처리 현황",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e7",
+   "x": 16,
+   "y": 164,
+   "width": 358,
+   "height": 44,
+   "backgroundColor": "#f9fafb",
+   "fillStyle": "solid",
+   "fs": 11,
+   "label": {
+    "text": "② 최근 30일 · Sentry 무료 요금제는 30일만 보관해 그 전 기록은 보이지 않습니다\n집계 14:05 (5분마다 갱신)",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e8",
+   "x": 16,
+   "y": 214,
+   "width": 358,
+   "height": 24,
+   "backgroundColor": "#fef3c7",
+   "fillStyle": "solid",
+   "fs": 11,
+   "label": {
+    "text": "⑦ (선택) 일부만 집계(3건 확인 못 함)",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "text",
+   "id": "e9",
+   "x": 16,
+   "y": 252,
+   "text": "③ 지표 — pill 줄바꿈",
+   "fontSize": 12,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "e10",
+   "x": 16,
+   "y": 272,
+   "width": 110,
+   "height": 28,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "roundness": {
+    "type": 3
+   },
+   "fs": 11,
+   "label": {
+    "text": "처음 발생 12",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e11",
+   "x": 140,
+   "y": 272,
+   "width": 165,
+   "height": 28,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "roundness": {
+    "type": 3
+   },
+   "fs": 11,
+   "label": {
+    "text": "발생 중 현재 해결됨 7",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e12",
+   "x": 16,
+   "y": 306,
+   "width": 176,
+   "height": 28,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "roundness": {
+    "type": 3
+   },
+   "fs": 11,
+   "label": {
+    "text": "30일 안 해결 처리됨 5",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e13",
+   "x": 210,
+   "y": 306,
+   "width": 110,
+   "height": 28,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "roundness": {
+    "type": 3
+   },
+   "fs": 11,
+   "label": {
+    "text": "현재 제외됨 2",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e14",
+   "x": 16,
+   "y": 340,
+   "width": 300,
+   "height": 28,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "roundness": {
+    "type": 3
+   },
+   "fs": 11,
+   "label": {
+    "text": "자동 수정 PR  열림 1 · 머지 2 · 닫힘 0",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e15",
+   "x": 16,
+   "y": 374,
+   "width": 120,
+   "height": 28,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "roundness": {
+    "type": 3
+   },
+   "fs": 11,
+   "label": {
+    "text": "PR 미검증 3",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "text",
+   "id": "e16",
+   "x": 16,
+   "y": 418,
+   "text": "④ 긴급 오류",
+   "fontSize": 12,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "e17",
+   "x": 16,
+   "y": 438,
+   "width": 358,
+   "height": 44,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "fs": 11,
+   "label": {
+    "text": "회차 2 · 해결 1 · 자연 소멸 1 · 진행 중 0\n해결 중앙값 42분",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e18",
+   "x": 16,
+   "y": 486,
+   "width": 358,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#d1d5db",
+   "fs": 11,
+   "label": {
+    "text": "WORKDECK-APP-1S  [해결]  42분\n감지 12-19 13:20",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "e19",
+   "x": 16,
+   "y": 530,
+   "width": 358,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#d1d5db",
+   "fs": 11,
+   "label": {
+    "text": "WORKDECK-APP-2K  [자연 소멸]  —\n감지 12-14 02:10",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "text",
+   "id": "e20",
+   "x": 16,
+   "y": 588,
+   "text": "⑤ 처리 완료 — 가로 스크롤 Table",
+   "fontSize": 12,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "e21",
+   "x": 16,
+   "y": 608,
+   "width": 358,
+   "height": 250,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#9ca3af"
+  },
+  {
+   "type": "rectangle",
+   "id": "e22",
+   "x": 16,
+   "y": 608,
+   "width": 150,
+   "height": 250,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "opacity": 60
+  },
+  {
+   "type": "text",
+   "id": "e23",
+   "x": 22,
+   "y": 614,
+   "text": "오류 (고정)",
+   "fontSize": 11,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "text",
+   "id": "e24",
+   "x": 22,
+   "y": 640,
+   "text": "TimeoutError: The …\nAPP-1S  [워커]\n\nTypeError: Cannot …\nAPP-2K  [웹]\n\nPrismaClientKnownR…\nAPP-1Q  [웹]\n\nError: read ECONNR…\nAPP-0X  [워커]\n\nZodError: Invalid …\nAPP-30  [웹]\n",
+   "fontSize": 11,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "text",
+   "id": "e25",
+   "x": 176,
+   "y": 614,
+   "text": "결과 · 걸린 시간 · 마지막 처리 →",
+   "fontSize": 11,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "text",
+   "id": "e26",
+   "x": 176,
+   "y": 640,
+   "text": "[해결] [PR …\n\n\n[해결] [PR …\n\n\n[제외] [분석만…\n\n\n[재발] [PR …\n\n\n[해결] [PR …\n\n",
+   "fontSize": 11,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "text",
+   "id": "e27",
+   "x": 290,
+   "y": 830,
+   "text": "← 가로 스크롤 →",
+   "fontSize": 10,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "e28",
+   "x": 16,
+   "y": 868,
+   "width": 358,
+   "height": 24,
+   "backgroundColor": "#f9fafb",
+   "fillStyle": "solid",
+   "fs": 11,
+   "label": {
+    "text": "⑥ 알려진 한계·자연 소멸 정의 (표 아래, 11px)",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
