@@ -159,7 +159,9 @@ export function ErrorsStatus({ status }: { status: ErrorStatus | null }) {
           <Table className="min-w-[760px] table-fixed">
             <TableHeader>
               <TableRow>
-                <TableHead className="sticky left-0 z-10 w-[260px] bg-background">오류</TableHead>
+                <TableHead className="sticky left-0 z-10 w-[140px] bg-background sm:w-[260px]">
+                  오류
+                </TableHead>
                 <TableHead className="w-[180px]">결과</TableHead>
                 <TableHead className="w-[120px]">걸린 시간</TableHead>
                 <TableHead className="w-[140px]">마지막 처리</TableHead>

@@ -17,11 +17,14 @@ export default async function AdminErrorsPage({
   const auth = await requireAdminPermission('ERRORS')
   if (!auth.ok) notFound()
 
+  const sp = await searchParams
   const header = (
     <div>
       <h1 className="text-lg font-semibold">오류</h1>
       <p className="text-sm text-muted-foreground">
-        운영 미해결 오류 · 최근 14일 · 우선순위 순 25건
+        {sp.tab === 'status'
+          ? '운영 오류 처리 결과 · 최근 30일'
+          : '운영 미해결 오류 · 최근 14일 · 우선순위 순 25건'}
       </p>
     </div>
   )
@@ -35,7 +38,6 @@ export default async function AdminErrorsPage({
     )
   }
 
-  const sp = await searchParams
   if (sp.tab === 'status') {
     let status: ErrorStatus | null = null
     try {
