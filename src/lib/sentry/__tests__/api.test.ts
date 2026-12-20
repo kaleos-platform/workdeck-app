@@ -4,7 +4,13 @@
 jest.mock('server-only', () => ({}))
 
 import { noteSig, urgentNote, urgentClearNote, urgentRequestNote } from '../autofix-sig'
-import { listComments, listRecentIssues } from '../api'
+import {
+  listComments,
+  listRecentIssues,
+  listIssues30d,
+  getResolvedTimes,
+  safePermalink,
+} from '../api'
 
 const ID = '20261125-043000-ab12-WEB-1A'
 const SHA = '0123456789abcdef'
@@ -168,5 +174,94 @@ describe('listRecentIssues', () => {
     const r = await listRecentIssues('web')
     expect(r.truncated).toBe(false)
     expect(decodeURIComponent(String(mockFetch.mock.calls.at(-1)![0]))).toContain('!service:worker')
+  })
+})
+
+describe('PR 상태 노트 서명 검증', () => {
+  const z = '0'.repeat(32)
+  const mkPr = (kind: string, id: string, n: number) =>
+    `autofix:${kind} pr=${n} sig=${noteSig(kind as 'merged', id, String(n), '0'.repeat(16))}`
+  it.each(['pr-open', 'merged', 'pr-closed'])(
+    '%s: 서명 맞으면 유지, 없음·0×32·다른 이슈·번호 변조는 버린다',
+    async (k) => {
+      const good = mkPr(k, '99', 12)
+      expect(
+        await serveFor('99', [
+          good,
+          `autofix:${k} pr=12`,
+          `autofix:${k} pr=12 sig=${z}`,
+          mkPr(k, '100', 12),
+          good.replace('pr=12', 'pr=13'),
+        ])
+      ).toEqual([good])
+    }
+  )
+  it('서명 없는 autofix:pr <url> 은 기존처럼 통과', async () => {
+    const t = 'autofix:pr https://github.com/kaleos-platform/workdeck-app/pull/5'
+    expect(await serveFor('99', [t])).toEqual([t])
+  })
+  it('러너 lib.mjs 와 같은 고정 벡터(키 k×40, 이슈 99, pr 12)', () => {
+    expect(noteSig('pr-open', '99', '12', '0'.repeat(16))).toBe('1fe091f6a7f2b996e2e80ddf959d137f')
+    expect(noteSig('merged', '99', '12', '0'.repeat(16))).toBe('aea7a7d6c45df87dd710bea6e2917388')
+    expect(noteSig('pr-closed', '99', '12', '0'.repeat(16))).toBe(
+      'b99982923f9bf78026a588ac0ec4d4ef'
+    )
+  })
+})
+
+describe('listIssues30d · getResolvedTimes', () => {
+  it('쿼리에 lastSeen:-30d, is: 없음, status 매핑, 100건이면 truncated', async () => {
+    const raw = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        id: String(i),
+        shortId: `S-${i}`,
+        title: 't',
+        permalink: 'p',
+        count: '3',
+        firstSeen: 'a',
+        lastSeen: 'b',
+        status: i === 0 ? 'resolved' : i === 1 ? 'ignored' : 'unresolved',
+      }))
+    mockFetch.mockResolvedValue({ ok: true, json: async () => raw(100) })
+    const r = await listIssues30d('worker')
+    const url = decodeURIComponent(String(mockFetch.mock.calls.at(-1)[0]))
+    expect(url).toContain('lastSeen:-30d')
+    expect(url).not.toContain('is:')
+    // 프로젝트 이슈 API 는 statsPeriod 로 '', '24h', '14d' 만 받는다(30d 는 400)
+    expect(url).not.toMatch(/statsPeriod=(?!24h|14d)/)
+    expect(r.issues.slice(0, 3).map((i) => i.status)).toEqual(['resolved', 'ignored', 'unresolved'])
+    expect(r.truncated).toBe(true)
+    mockFetch.mockResolvedValue({ ok: true, json: async () => raw(5) })
+    expect((await listIssues30d('web')).truncated).toBe(false)
+  })
+  it('set_resolved* 만, 오름차순', async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        activity: [
+          { type: 'set_resolved_in_release', dateCreated: '2026-12-10T00:00:00Z' },
+          { type: 'set_unresolved', dateCreated: '2026-12-09T00:00:00Z' },
+          { type: 'note', dateCreated: '2026-12-08T00:00:00Z' },
+          { type: 'set_resolved', dateCreated: '2026-12-01T00:00:00Z' },
+        ],
+      }),
+    })
+    expect(await getResolvedTimes('5')).toEqual(['2026-12-01T00:00:00Z', '2026-12-10T00:00:00Z'])
+  })
+  it('429 는 status 가 붙은 오류', async () => {
+    mockFetch.mockResolvedValue({ ok: false, status: 429, json: async () => ({}) })
+    await expect(getResolvedTimes('5')).rejects.toMatchObject({ status: 429 })
+  })
+})
+
+describe('safePermalink', () => {
+  it('sentry.io https 만 허용, 나머지는 #', () => {
+    expect(safePermalink('https://kaleos.sentry.io/issues/1/')).toBe(
+      'https://kaleos.sentry.io/issues/1/'
+    )
+    expect(safePermalink('javascript:alert(1)')).toBe('#')
+    expect(safePermalink('https://evil.com/sentry.io/')).toBe('#')
+    expect(safePermalink('https://sentry.io.evil.com/')).toBe('#')
+    expect(safePermalink(undefined)).toBe('#')
   })
 })
