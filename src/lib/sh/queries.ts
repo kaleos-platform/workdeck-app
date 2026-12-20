@@ -30,6 +30,7 @@ import {
   loadReorderStockInputs,
   optionDailyRate,
 } from '@/lib/inv/reorder-engine'
+import { SALES_ORDER_WHERE } from '@/lib/sh/order-type'
 
 // ────────────────────────────────────────────────────────────────────────────
 // sales-summary
@@ -74,7 +75,12 @@ async function aggregateRevenue(
   const orders =
     channelIds.length > 0
       ? await prisma.delOrder.findMany({
-          where: { spaceId, channelId: { in: channelIds }, orderDate: { gte: from, lte: to } },
+          where: {
+            spaceId,
+            channelId: { in: channelIds },
+            orderDate: { gte: from, lte: to },
+            ...SALES_ORDER_WHERE,
+          },
           select: { paymentAmount: true },
         })
       : []
@@ -162,6 +168,7 @@ export async function querySalesSummary(spaceId: string) {
             spaceId,
             channelId: { in: channelIds },
             orderDate: { gte: curFrom, lte: curTo },
+            ...SALES_ORDER_WHERE,
           },
         },
         select: itemSelect,
@@ -172,6 +179,7 @@ export async function querySalesSummary(spaceId: string) {
             spaceId,
             channelId: { in: channelIds },
             orderDate: { gte: prevFrom, lte: prevTo },
+            ...SALES_ORDER_WHERE,
           },
         },
         select: {
@@ -964,7 +972,7 @@ export async function queryProductRanking(spaceId: string) {
 
   // ── 수동채널 주문 라인 → 상품별 주문건수·판매량 집계 ─────────────────────
   const items = await prisma.delOrderItem.findMany({
-    where: { order: { spaceId, orderDate: { gte: from, lte: to } } },
+    where: { order: { spaceId, orderDate: { gte: from, lte: to }, ...SALES_ORDER_WHERE } },
     select: {
       quantity: true,
       optionId: true,

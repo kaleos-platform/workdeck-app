@@ -52,6 +52,10 @@ export type DelOrderMinAggregateOutputType = {
   orderDate: Date | null
   orderNumber: string | null
   paymentAmount: runtime.Decimal | null
+  orderType: $Enums.DelOrderType | null
+  originalOrderNumber: string | null
+  returnLocationId: string | null
+  returnOptionId: string | null
   createdAt: Date | null
 }
 
@@ -73,6 +77,10 @@ export type DelOrderMaxAggregateOutputType = {
   orderDate: Date | null
   orderNumber: string | null
   paymentAmount: runtime.Decimal | null
+  orderType: $Enums.DelOrderType | null
+  originalOrderNumber: string | null
+  returnLocationId: string | null
+  returnOptionId: string | null
   createdAt: Date | null
 }
 
@@ -94,6 +102,10 @@ export type DelOrderCountAggregateOutputType = {
   orderDate: number
   orderNumber: number
   paymentAmount: number
+  orderType: number
+  originalOrderNumber: number
+  returnLocationId: number
+  returnOptionId: number
   createdAt: number
   _all: number
 }
@@ -125,6 +137,10 @@ export type DelOrderMinAggregateInputType = {
   orderDate?: true
   orderNumber?: true
   paymentAmount?: true
+  orderType?: true
+  originalOrderNumber?: true
+  returnLocationId?: true
+  returnOptionId?: true
   createdAt?: true
 }
 
@@ -146,6 +162,10 @@ export type DelOrderMaxAggregateInputType = {
   orderDate?: true
   orderNumber?: true
   paymentAmount?: true
+  orderType?: true
+  originalOrderNumber?: true
+  returnLocationId?: true
+  returnOptionId?: true
   createdAt?: true
 }
 
@@ -167,6 +187,10 @@ export type DelOrderCountAggregateInputType = {
   orderDate?: true
   orderNumber?: true
   paymentAmount?: true
+  orderType?: true
+  originalOrderNumber?: true
+  returnLocationId?: true
+  returnOptionId?: true
   createdAt?: true
   _all?: true
 }
@@ -275,6 +299,10 @@ export type DelOrderGroupByOutputType = {
   orderDate: Date
   orderNumber: string | null
   paymentAmount: runtime.Decimal | null
+  orderType: $Enums.DelOrderType
+  originalOrderNumber: string | null
+  returnLocationId: string | null
+  returnOptionId: string | null
   createdAt: Date
   _count: DelOrderCountAggregateOutputType | null
   _avg: DelOrderAvgAggregateOutputType | null
@@ -319,11 +347,17 @@ export type DelOrderWhereInput = {
   orderDate?: Prisma.DateTimeFilter<"DelOrder"> | Date | string
   orderNumber?: Prisma.StringNullableFilter<"DelOrder"> | string | null
   paymentAmount?: Prisma.DecimalNullableFilter<"DelOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFilter<"DelOrder"> | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.StringNullableFilter<"DelOrder"> | string | null
+  returnLocationId?: Prisma.StringNullableFilter<"DelOrder"> | string | null
+  returnOptionId?: Prisma.StringNullableFilter<"DelOrder"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DelOrder"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   batch?: Prisma.XOR<Prisma.DelBatchScalarRelationFilter, Prisma.DelBatchWhereInput>
   shippingMethod?: Prisma.XOR<Prisma.DelShippingMethodNullableScalarRelationFilter, Prisma.DelShippingMethodWhereInput> | null
   channel?: Prisma.XOR<Prisma.ChannelNullableScalarRelationFilter, Prisma.ChannelWhereInput> | null
+  returnLocation?: Prisma.XOR<Prisma.InvStorageLocationNullableScalarRelationFilter, Prisma.InvStorageLocationWhereInput> | null
+  returnOption?: Prisma.XOR<Prisma.InvProductOptionNullableScalarRelationFilter, Prisma.InvProductOptionWhereInput> | null
   items?: Prisma.DelOrderItemListRelationFilter
 }
 
@@ -345,11 +379,17 @@ export type DelOrderOrderByWithRelationInput = {
   orderDate?: Prisma.SortOrder
   orderNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  orderType?: Prisma.SortOrder
+  originalOrderNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnLocationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnOptionId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
   batch?: Prisma.DelBatchOrderByWithRelationInput
   shippingMethod?: Prisma.DelShippingMethodOrderByWithRelationInput
   channel?: Prisma.ChannelOrderByWithRelationInput
+  returnLocation?: Prisma.InvStorageLocationOrderByWithRelationInput
+  returnOption?: Prisma.InvProductOptionOrderByWithRelationInput
   items?: Prisma.DelOrderItemOrderByRelationAggregateInput
 }
 
@@ -374,11 +414,17 @@ export type DelOrderWhereUniqueInput = Prisma.AtLeast<{
   orderDate?: Prisma.DateTimeFilter<"DelOrder"> | Date | string
   orderNumber?: Prisma.StringNullableFilter<"DelOrder"> | string | null
   paymentAmount?: Prisma.DecimalNullableFilter<"DelOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFilter<"DelOrder"> | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.StringNullableFilter<"DelOrder"> | string | null
+  returnLocationId?: Prisma.StringNullableFilter<"DelOrder"> | string | null
+  returnOptionId?: Prisma.StringNullableFilter<"DelOrder"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DelOrder"> | Date | string
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   batch?: Prisma.XOR<Prisma.DelBatchScalarRelationFilter, Prisma.DelBatchWhereInput>
   shippingMethod?: Prisma.XOR<Prisma.DelShippingMethodNullableScalarRelationFilter, Prisma.DelShippingMethodWhereInput> | null
   channel?: Prisma.XOR<Prisma.ChannelNullableScalarRelationFilter, Prisma.ChannelWhereInput> | null
+  returnLocation?: Prisma.XOR<Prisma.InvStorageLocationNullableScalarRelationFilter, Prisma.InvStorageLocationWhereInput> | null
+  returnOption?: Prisma.XOR<Prisma.InvProductOptionNullableScalarRelationFilter, Prisma.InvProductOptionWhereInput> | null
   items?: Prisma.DelOrderItemListRelationFilter
 }, "id">
 
@@ -400,6 +446,10 @@ export type DelOrderOrderByWithAggregationInput = {
   orderDate?: Prisma.SortOrder
   orderNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  orderType?: Prisma.SortOrder
+  originalOrderNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnLocationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  returnOptionId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.DelOrderCountOrderByAggregateInput
   _avg?: Prisma.DelOrderAvgOrderByAggregateInput
@@ -429,6 +479,10 @@ export type DelOrderScalarWhereWithAggregatesInput = {
   orderDate?: Prisma.DateTimeWithAggregatesFilter<"DelOrder"> | Date | string
   orderNumber?: Prisma.StringNullableWithAggregatesFilter<"DelOrder"> | string | null
   paymentAmount?: Prisma.DecimalNullableWithAggregatesFilter<"DelOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeWithAggregatesFilter<"DelOrder"> | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.StringNullableWithAggregatesFilter<"DelOrder"> | string | null
+  returnLocationId?: Prisma.StringNullableWithAggregatesFilter<"DelOrder"> | string | null
+  returnOptionId?: Prisma.StringNullableWithAggregatesFilter<"DelOrder"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DelOrder"> | Date | string
 }
 
@@ -446,11 +500,15 @@ export type DelOrderCreateInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
   createdAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutDelOrdersInput
   batch: Prisma.DelBatchCreateNestedOneWithoutOrdersInput
   shippingMethod?: Prisma.DelShippingMethodCreateNestedOneWithoutOrdersInput
   channel?: Prisma.ChannelCreateNestedOneWithoutDelOrdersInput
+  returnLocation?: Prisma.InvStorageLocationCreateNestedOneWithoutDelOrderReturnsInput
+  returnOption?: Prisma.InvProductOptionCreateNestedOneWithoutDelOrderReturnsInput
   items?: Prisma.DelOrderItemCreateNestedManyWithoutOrderInput
 }
 
@@ -472,6 +530,10 @@ export type DelOrderUncheckedCreateInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
   items?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOrderInput
 }
@@ -490,11 +552,15 @@ export type DelOrderUpdateInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutDelOrdersNestedInput
   batch?: Prisma.DelBatchUpdateOneRequiredWithoutOrdersNestedInput
   shippingMethod?: Prisma.DelShippingMethodUpdateOneWithoutOrdersNestedInput
   channel?: Prisma.ChannelUpdateOneWithoutDelOrdersNestedInput
+  returnLocation?: Prisma.InvStorageLocationUpdateOneWithoutDelOrderReturnsNestedInput
+  returnOption?: Prisma.InvProductOptionUpdateOneWithoutDelOrderReturnsNestedInput
   items?: Prisma.DelOrderItemUpdateManyWithoutOrderNestedInput
 }
 
@@ -516,6 +582,10 @@ export type DelOrderUncheckedUpdateInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOrderNestedInput
 }
@@ -538,6 +608,10 @@ export type DelOrderCreateManyInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
 }
 
@@ -555,6 +629,8 @@ export type DelOrderUpdateManyMutationInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -576,6 +652,10 @@ export type DelOrderUncheckedUpdateManyInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -607,6 +687,10 @@ export type DelOrderCountOrderByAggregateInput = {
   orderDate?: Prisma.SortOrder
   orderNumber?: Prisma.SortOrder
   paymentAmount?: Prisma.SortOrder
+  orderType?: Prisma.SortOrder
+  originalOrderNumber?: Prisma.SortOrder
+  returnLocationId?: Prisma.SortOrder
+  returnOptionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -632,6 +716,10 @@ export type DelOrderMaxOrderByAggregateInput = {
   orderDate?: Prisma.SortOrder
   orderNumber?: Prisma.SortOrder
   paymentAmount?: Prisma.SortOrder
+  orderType?: Prisma.SortOrder
+  originalOrderNumber?: Prisma.SortOrder
+  returnLocationId?: Prisma.SortOrder
+  returnOptionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -653,6 +741,10 @@ export type DelOrderMinOrderByAggregateInput = {
   orderDate?: Prisma.SortOrder
   orderNumber?: Prisma.SortOrder
   paymentAmount?: Prisma.SortOrder
+  orderType?: Prisma.SortOrder
+  originalOrderNumber?: Prisma.SortOrder
+  returnLocationId?: Prisma.SortOrder
+  returnOptionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -704,6 +796,90 @@ export type DelOrderUncheckedUpdateManyWithoutSpaceNestedInput = {
   connect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
   update?: Prisma.DelOrderUpdateWithWhereUniqueWithoutSpaceInput | Prisma.DelOrderUpdateWithWhereUniqueWithoutSpaceInput[]
   updateMany?: Prisma.DelOrderUpdateManyWithWhereWithoutSpaceInput | Prisma.DelOrderUpdateManyWithWhereWithoutSpaceInput[]
+  deleteMany?: Prisma.DelOrderScalarWhereInput | Prisma.DelOrderScalarWhereInput[]
+}
+
+export type DelOrderCreateNestedManyWithoutReturnOptionInput = {
+  create?: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnOptionInput, Prisma.DelOrderUncheckedCreateWithoutReturnOptionInput> | Prisma.DelOrderCreateWithoutReturnOptionInput[] | Prisma.DelOrderUncheckedCreateWithoutReturnOptionInput[]
+  connectOrCreate?: Prisma.DelOrderCreateOrConnectWithoutReturnOptionInput | Prisma.DelOrderCreateOrConnectWithoutReturnOptionInput[]
+  createMany?: Prisma.DelOrderCreateManyReturnOptionInputEnvelope
+  connect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+}
+
+export type DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput = {
+  create?: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnOptionInput, Prisma.DelOrderUncheckedCreateWithoutReturnOptionInput> | Prisma.DelOrderCreateWithoutReturnOptionInput[] | Prisma.DelOrderUncheckedCreateWithoutReturnOptionInput[]
+  connectOrCreate?: Prisma.DelOrderCreateOrConnectWithoutReturnOptionInput | Prisma.DelOrderCreateOrConnectWithoutReturnOptionInput[]
+  createMany?: Prisma.DelOrderCreateManyReturnOptionInputEnvelope
+  connect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+}
+
+export type DelOrderUpdateManyWithoutReturnOptionNestedInput = {
+  create?: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnOptionInput, Prisma.DelOrderUncheckedCreateWithoutReturnOptionInput> | Prisma.DelOrderCreateWithoutReturnOptionInput[] | Prisma.DelOrderUncheckedCreateWithoutReturnOptionInput[]
+  connectOrCreate?: Prisma.DelOrderCreateOrConnectWithoutReturnOptionInput | Prisma.DelOrderCreateOrConnectWithoutReturnOptionInput[]
+  upsert?: Prisma.DelOrderUpsertWithWhereUniqueWithoutReturnOptionInput | Prisma.DelOrderUpsertWithWhereUniqueWithoutReturnOptionInput[]
+  createMany?: Prisma.DelOrderCreateManyReturnOptionInputEnvelope
+  set?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  disconnect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  delete?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  connect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  update?: Prisma.DelOrderUpdateWithWhereUniqueWithoutReturnOptionInput | Prisma.DelOrderUpdateWithWhereUniqueWithoutReturnOptionInput[]
+  updateMany?: Prisma.DelOrderUpdateManyWithWhereWithoutReturnOptionInput | Prisma.DelOrderUpdateManyWithWhereWithoutReturnOptionInput[]
+  deleteMany?: Prisma.DelOrderScalarWhereInput | Prisma.DelOrderScalarWhereInput[]
+}
+
+export type DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput = {
+  create?: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnOptionInput, Prisma.DelOrderUncheckedCreateWithoutReturnOptionInput> | Prisma.DelOrderCreateWithoutReturnOptionInput[] | Prisma.DelOrderUncheckedCreateWithoutReturnOptionInput[]
+  connectOrCreate?: Prisma.DelOrderCreateOrConnectWithoutReturnOptionInput | Prisma.DelOrderCreateOrConnectWithoutReturnOptionInput[]
+  upsert?: Prisma.DelOrderUpsertWithWhereUniqueWithoutReturnOptionInput | Prisma.DelOrderUpsertWithWhereUniqueWithoutReturnOptionInput[]
+  createMany?: Prisma.DelOrderCreateManyReturnOptionInputEnvelope
+  set?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  disconnect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  delete?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  connect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  update?: Prisma.DelOrderUpdateWithWhereUniqueWithoutReturnOptionInput | Prisma.DelOrderUpdateWithWhereUniqueWithoutReturnOptionInput[]
+  updateMany?: Prisma.DelOrderUpdateManyWithWhereWithoutReturnOptionInput | Prisma.DelOrderUpdateManyWithWhereWithoutReturnOptionInput[]
+  deleteMany?: Prisma.DelOrderScalarWhereInput | Prisma.DelOrderScalarWhereInput[]
+}
+
+export type DelOrderCreateNestedManyWithoutReturnLocationInput = {
+  create?: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnLocationInput, Prisma.DelOrderUncheckedCreateWithoutReturnLocationInput> | Prisma.DelOrderCreateWithoutReturnLocationInput[] | Prisma.DelOrderUncheckedCreateWithoutReturnLocationInput[]
+  connectOrCreate?: Prisma.DelOrderCreateOrConnectWithoutReturnLocationInput | Prisma.DelOrderCreateOrConnectWithoutReturnLocationInput[]
+  createMany?: Prisma.DelOrderCreateManyReturnLocationInputEnvelope
+  connect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+}
+
+export type DelOrderUncheckedCreateNestedManyWithoutReturnLocationInput = {
+  create?: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnLocationInput, Prisma.DelOrderUncheckedCreateWithoutReturnLocationInput> | Prisma.DelOrderCreateWithoutReturnLocationInput[] | Prisma.DelOrderUncheckedCreateWithoutReturnLocationInput[]
+  connectOrCreate?: Prisma.DelOrderCreateOrConnectWithoutReturnLocationInput | Prisma.DelOrderCreateOrConnectWithoutReturnLocationInput[]
+  createMany?: Prisma.DelOrderCreateManyReturnLocationInputEnvelope
+  connect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+}
+
+export type DelOrderUpdateManyWithoutReturnLocationNestedInput = {
+  create?: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnLocationInput, Prisma.DelOrderUncheckedCreateWithoutReturnLocationInput> | Prisma.DelOrderCreateWithoutReturnLocationInput[] | Prisma.DelOrderUncheckedCreateWithoutReturnLocationInput[]
+  connectOrCreate?: Prisma.DelOrderCreateOrConnectWithoutReturnLocationInput | Prisma.DelOrderCreateOrConnectWithoutReturnLocationInput[]
+  upsert?: Prisma.DelOrderUpsertWithWhereUniqueWithoutReturnLocationInput | Prisma.DelOrderUpsertWithWhereUniqueWithoutReturnLocationInput[]
+  createMany?: Prisma.DelOrderCreateManyReturnLocationInputEnvelope
+  set?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  disconnect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  delete?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  connect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  update?: Prisma.DelOrderUpdateWithWhereUniqueWithoutReturnLocationInput | Prisma.DelOrderUpdateWithWhereUniqueWithoutReturnLocationInput[]
+  updateMany?: Prisma.DelOrderUpdateManyWithWhereWithoutReturnLocationInput | Prisma.DelOrderUpdateManyWithWhereWithoutReturnLocationInput[]
+  deleteMany?: Prisma.DelOrderScalarWhereInput | Prisma.DelOrderScalarWhereInput[]
+}
+
+export type DelOrderUncheckedUpdateManyWithoutReturnLocationNestedInput = {
+  create?: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnLocationInput, Prisma.DelOrderUncheckedCreateWithoutReturnLocationInput> | Prisma.DelOrderCreateWithoutReturnLocationInput[] | Prisma.DelOrderUncheckedCreateWithoutReturnLocationInput[]
+  connectOrCreate?: Prisma.DelOrderCreateOrConnectWithoutReturnLocationInput | Prisma.DelOrderCreateOrConnectWithoutReturnLocationInput[]
+  upsert?: Prisma.DelOrderUpsertWithWhereUniqueWithoutReturnLocationInput | Prisma.DelOrderUpsertWithWhereUniqueWithoutReturnLocationInput[]
+  createMany?: Prisma.DelOrderCreateManyReturnLocationInputEnvelope
+  set?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  disconnect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  delete?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  connect?: Prisma.DelOrderWhereUniqueInput | Prisma.DelOrderWhereUniqueInput[]
+  update?: Prisma.DelOrderUpdateWithWhereUniqueWithoutReturnLocationInput | Prisma.DelOrderUpdateWithWhereUniqueWithoutReturnLocationInput[]
+  updateMany?: Prisma.DelOrderUpdateManyWithWhereWithoutReturnLocationInput | Prisma.DelOrderUpdateManyWithWhereWithoutReturnLocationInput[]
   deleteMany?: Prisma.DelOrderScalarWhereInput | Prisma.DelOrderScalarWhereInput[]
 }
 
@@ -791,6 +967,10 @@ export type DelOrderUncheckedUpdateManyWithoutBatchNestedInput = {
   deleteMany?: Prisma.DelOrderScalarWhereInput | Prisma.DelOrderScalarWhereInput[]
 }
 
+export type EnumDelOrderTypeFieldUpdateOperationsInput = {
+  set?: $Enums.DelOrderType
+}
+
 export type DelOrderCreateNestedOneWithoutItemsInput = {
   create?: Prisma.XOR<Prisma.DelOrderCreateWithoutItemsInput, Prisma.DelOrderUncheckedCreateWithoutItemsInput>
   connectOrCreate?: Prisma.DelOrderCreateOrConnectWithoutItemsInput
@@ -861,10 +1041,14 @@ export type DelOrderCreateWithoutSpaceInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
   createdAt?: Date | string
   batch: Prisma.DelBatchCreateNestedOneWithoutOrdersInput
   shippingMethod?: Prisma.DelShippingMethodCreateNestedOneWithoutOrdersInput
   channel?: Prisma.ChannelCreateNestedOneWithoutDelOrdersInput
+  returnLocation?: Prisma.InvStorageLocationCreateNestedOneWithoutDelOrderReturnsInput
+  returnOption?: Prisma.InvProductOptionCreateNestedOneWithoutDelOrderReturnsInput
   items?: Prisma.DelOrderItemCreateNestedManyWithoutOrderInput
 }
 
@@ -885,6 +1069,10 @@ export type DelOrderUncheckedCreateWithoutSpaceInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
   items?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOrderInput
 }
@@ -936,7 +1124,163 @@ export type DelOrderScalarWhereInput = {
   orderDate?: Prisma.DateTimeFilter<"DelOrder"> | Date | string
   orderNumber?: Prisma.StringNullableFilter<"DelOrder"> | string | null
   paymentAmount?: Prisma.DecimalNullableFilter<"DelOrder"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFilter<"DelOrder"> | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.StringNullableFilter<"DelOrder"> | string | null
+  returnLocationId?: Prisma.StringNullableFilter<"DelOrder"> | string | null
+  returnOptionId?: Prisma.StringNullableFilter<"DelOrder"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DelOrder"> | Date | string
+}
+
+export type DelOrderCreateWithoutReturnOptionInput = {
+  id?: string
+  recipientNameEnc: string
+  recipientNameIv: string
+  phoneEnc: string
+  phoneIv: string
+  addressEnc: string
+  addressIv: string
+  postalCode?: string | null
+  deliveryMessage?: string | null
+  memo?: string | null
+  orderDate: Date | string
+  orderNumber?: string | null
+  paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  createdAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutDelOrdersInput
+  batch: Prisma.DelBatchCreateNestedOneWithoutOrdersInput
+  shippingMethod?: Prisma.DelShippingMethodCreateNestedOneWithoutOrdersInput
+  channel?: Prisma.ChannelCreateNestedOneWithoutDelOrdersInput
+  returnLocation?: Prisma.InvStorageLocationCreateNestedOneWithoutDelOrderReturnsInput
+  items?: Prisma.DelOrderItemCreateNestedManyWithoutOrderInput
+}
+
+export type DelOrderUncheckedCreateWithoutReturnOptionInput = {
+  id?: string
+  spaceId: string
+  batchId: string
+  shippingMethodId?: string | null
+  channelId?: string | null
+  recipientNameEnc: string
+  recipientNameIv: string
+  phoneEnc: string
+  phoneIv: string
+  addressEnc: string
+  addressIv: string
+  postalCode?: string | null
+  deliveryMessage?: string | null
+  memo?: string | null
+  orderDate: Date | string
+  orderNumber?: string | null
+  paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  createdAt?: Date | string
+  items?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type DelOrderCreateOrConnectWithoutReturnOptionInput = {
+  where: Prisma.DelOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnOptionInput, Prisma.DelOrderUncheckedCreateWithoutReturnOptionInput>
+}
+
+export type DelOrderCreateManyReturnOptionInputEnvelope = {
+  data: Prisma.DelOrderCreateManyReturnOptionInput | Prisma.DelOrderCreateManyReturnOptionInput[]
+  skipDuplicates?: boolean
+}
+
+export type DelOrderUpsertWithWhereUniqueWithoutReturnOptionInput = {
+  where: Prisma.DelOrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.DelOrderUpdateWithoutReturnOptionInput, Prisma.DelOrderUncheckedUpdateWithoutReturnOptionInput>
+  create: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnOptionInput, Prisma.DelOrderUncheckedCreateWithoutReturnOptionInput>
+}
+
+export type DelOrderUpdateWithWhereUniqueWithoutReturnOptionInput = {
+  where: Prisma.DelOrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.DelOrderUpdateWithoutReturnOptionInput, Prisma.DelOrderUncheckedUpdateWithoutReturnOptionInput>
+}
+
+export type DelOrderUpdateManyWithWhereWithoutReturnOptionInput = {
+  where: Prisma.DelOrderScalarWhereInput
+  data: Prisma.XOR<Prisma.DelOrderUpdateManyMutationInput, Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionInput>
+}
+
+export type DelOrderCreateWithoutReturnLocationInput = {
+  id?: string
+  recipientNameEnc: string
+  recipientNameIv: string
+  phoneEnc: string
+  phoneIv: string
+  addressEnc: string
+  addressIv: string
+  postalCode?: string | null
+  deliveryMessage?: string | null
+  memo?: string | null
+  orderDate: Date | string
+  orderNumber?: string | null
+  paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  createdAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutDelOrdersInput
+  batch: Prisma.DelBatchCreateNestedOneWithoutOrdersInput
+  shippingMethod?: Prisma.DelShippingMethodCreateNestedOneWithoutOrdersInput
+  channel?: Prisma.ChannelCreateNestedOneWithoutDelOrdersInput
+  returnOption?: Prisma.InvProductOptionCreateNestedOneWithoutDelOrderReturnsInput
+  items?: Prisma.DelOrderItemCreateNestedManyWithoutOrderInput
+}
+
+export type DelOrderUncheckedCreateWithoutReturnLocationInput = {
+  id?: string
+  spaceId: string
+  batchId: string
+  shippingMethodId?: string | null
+  channelId?: string | null
+  recipientNameEnc: string
+  recipientNameIv: string
+  phoneEnc: string
+  phoneIv: string
+  addressEnc: string
+  addressIv: string
+  postalCode?: string | null
+  deliveryMessage?: string | null
+  memo?: string | null
+  orderDate: Date | string
+  orderNumber?: string | null
+  paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnOptionId?: string | null
+  createdAt?: Date | string
+  items?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type DelOrderCreateOrConnectWithoutReturnLocationInput = {
+  where: Prisma.DelOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnLocationInput, Prisma.DelOrderUncheckedCreateWithoutReturnLocationInput>
+}
+
+export type DelOrderCreateManyReturnLocationInputEnvelope = {
+  data: Prisma.DelOrderCreateManyReturnLocationInput | Prisma.DelOrderCreateManyReturnLocationInput[]
+  skipDuplicates?: boolean
+}
+
+export type DelOrderUpsertWithWhereUniqueWithoutReturnLocationInput = {
+  where: Prisma.DelOrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.DelOrderUpdateWithoutReturnLocationInput, Prisma.DelOrderUncheckedUpdateWithoutReturnLocationInput>
+  create: Prisma.XOR<Prisma.DelOrderCreateWithoutReturnLocationInput, Prisma.DelOrderUncheckedCreateWithoutReturnLocationInput>
+}
+
+export type DelOrderUpdateWithWhereUniqueWithoutReturnLocationInput = {
+  where: Prisma.DelOrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.DelOrderUpdateWithoutReturnLocationInput, Prisma.DelOrderUncheckedUpdateWithoutReturnLocationInput>
+}
+
+export type DelOrderUpdateManyWithWhereWithoutReturnLocationInput = {
+  where: Prisma.DelOrderScalarWhereInput
+  data: Prisma.XOR<Prisma.DelOrderUpdateManyMutationInput, Prisma.DelOrderUncheckedUpdateManyWithoutReturnLocationInput>
 }
 
 export type DelOrderCreateWithoutShippingMethodInput = {
@@ -953,10 +1297,14 @@ export type DelOrderCreateWithoutShippingMethodInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
   createdAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutDelOrdersInput
   batch: Prisma.DelBatchCreateNestedOneWithoutOrdersInput
   channel?: Prisma.ChannelCreateNestedOneWithoutDelOrdersInput
+  returnLocation?: Prisma.InvStorageLocationCreateNestedOneWithoutDelOrderReturnsInput
+  returnOption?: Prisma.InvProductOptionCreateNestedOneWithoutDelOrderReturnsInput
   items?: Prisma.DelOrderItemCreateNestedManyWithoutOrderInput
 }
 
@@ -977,6 +1325,10 @@ export type DelOrderUncheckedCreateWithoutShippingMethodInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
   items?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOrderInput
 }
@@ -1021,10 +1373,14 @@ export type DelOrderCreateWithoutBatchInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
   createdAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutDelOrdersInput
   shippingMethod?: Prisma.DelShippingMethodCreateNestedOneWithoutOrdersInput
   channel?: Prisma.ChannelCreateNestedOneWithoutDelOrdersInput
+  returnLocation?: Prisma.InvStorageLocationCreateNestedOneWithoutDelOrderReturnsInput
+  returnOption?: Prisma.InvProductOptionCreateNestedOneWithoutDelOrderReturnsInput
   items?: Prisma.DelOrderItemCreateNestedManyWithoutOrderInput
 }
 
@@ -1045,6 +1401,10 @@ export type DelOrderUncheckedCreateWithoutBatchInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
   items?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOrderInput
 }
@@ -1089,11 +1449,15 @@ export type DelOrderCreateWithoutItemsInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
   createdAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutDelOrdersInput
   batch: Prisma.DelBatchCreateNestedOneWithoutOrdersInput
   shippingMethod?: Prisma.DelShippingMethodCreateNestedOneWithoutOrdersInput
   channel?: Prisma.ChannelCreateNestedOneWithoutDelOrdersInput
+  returnLocation?: Prisma.InvStorageLocationCreateNestedOneWithoutDelOrderReturnsInput
+  returnOption?: Prisma.InvProductOptionCreateNestedOneWithoutDelOrderReturnsInput
 }
 
 export type DelOrderUncheckedCreateWithoutItemsInput = {
@@ -1114,6 +1478,10 @@ export type DelOrderUncheckedCreateWithoutItemsInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
 }
 
@@ -1147,11 +1515,15 @@ export type DelOrderUpdateWithoutItemsInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutDelOrdersNestedInput
   batch?: Prisma.DelBatchUpdateOneRequiredWithoutOrdersNestedInput
   shippingMethod?: Prisma.DelShippingMethodUpdateOneWithoutOrdersNestedInput
   channel?: Prisma.ChannelUpdateOneWithoutDelOrdersNestedInput
+  returnLocation?: Prisma.InvStorageLocationUpdateOneWithoutDelOrderReturnsNestedInput
+  returnOption?: Prisma.InvProductOptionUpdateOneWithoutDelOrderReturnsNestedInput
 }
 
 export type DelOrderUncheckedUpdateWithoutItemsInput = {
@@ -1172,6 +1544,10 @@ export type DelOrderUncheckedUpdateWithoutItemsInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1189,10 +1565,14 @@ export type DelOrderCreateWithoutChannelInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
   createdAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutDelOrdersInput
   batch: Prisma.DelBatchCreateNestedOneWithoutOrdersInput
   shippingMethod?: Prisma.DelShippingMethodCreateNestedOneWithoutOrdersInput
+  returnLocation?: Prisma.InvStorageLocationCreateNestedOneWithoutDelOrderReturnsInput
+  returnOption?: Prisma.InvProductOptionCreateNestedOneWithoutDelOrderReturnsInput
   items?: Prisma.DelOrderItemCreateNestedManyWithoutOrderInput
 }
 
@@ -1213,6 +1593,10 @@ export type DelOrderUncheckedCreateWithoutChannelInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
   items?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOrderInput
 }
@@ -1260,6 +1644,10 @@ export type DelOrderCreateManySpaceInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
 }
 
@@ -1277,10 +1665,14 @@ export type DelOrderUpdateWithoutSpaceInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   batch?: Prisma.DelBatchUpdateOneRequiredWithoutOrdersNestedInput
   shippingMethod?: Prisma.DelShippingMethodUpdateOneWithoutOrdersNestedInput
   channel?: Prisma.ChannelUpdateOneWithoutDelOrdersNestedInput
+  returnLocation?: Prisma.InvStorageLocationUpdateOneWithoutDelOrderReturnsNestedInput
+  returnOption?: Prisma.InvProductOptionUpdateOneWithoutDelOrderReturnsNestedInput
   items?: Prisma.DelOrderItemUpdateManyWithoutOrderNestedInput
 }
 
@@ -1301,6 +1693,10 @@ export type DelOrderUncheckedUpdateWithoutSpaceInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOrderNestedInput
 }
@@ -1322,6 +1718,206 @@ export type DelOrderUncheckedUpdateManyWithoutSpaceInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DelOrderCreateManyReturnOptionInput = {
+  id?: string
+  spaceId: string
+  batchId: string
+  shippingMethodId?: string | null
+  channelId?: string | null
+  recipientNameEnc: string
+  recipientNameIv: string
+  phoneEnc: string
+  phoneIv: string
+  addressEnc: string
+  addressIv: string
+  postalCode?: string | null
+  deliveryMessage?: string | null
+  memo?: string | null
+  orderDate: Date | string
+  orderNumber?: string | null
+  paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  createdAt?: Date | string
+}
+
+export type DelOrderUpdateWithoutReturnOptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  recipientNameEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  recipientNameIv?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneIv?: Prisma.StringFieldUpdateOperationsInput | string
+  addressEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  addressIv?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutDelOrdersNestedInput
+  batch?: Prisma.DelBatchUpdateOneRequiredWithoutOrdersNestedInput
+  shippingMethod?: Prisma.DelShippingMethodUpdateOneWithoutOrdersNestedInput
+  channel?: Prisma.ChannelUpdateOneWithoutDelOrdersNestedInput
+  returnLocation?: Prisma.InvStorageLocationUpdateOneWithoutDelOrderReturnsNestedInput
+  items?: Prisma.DelOrderItemUpdateManyWithoutOrderNestedInput
+}
+
+export type DelOrderUncheckedUpdateWithoutReturnOptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchId?: Prisma.StringFieldUpdateOperationsInput | string
+  shippingMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientNameEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  recipientNameIv?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneIv?: Prisma.StringFieldUpdateOperationsInput | string
+  addressEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  addressIv?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOrderNestedInput
+}
+
+export type DelOrderUncheckedUpdateManyWithoutReturnOptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchId?: Prisma.StringFieldUpdateOperationsInput | string
+  shippingMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientNameEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  recipientNameIv?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneIv?: Prisma.StringFieldUpdateOperationsInput | string
+  addressEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  addressIv?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DelOrderCreateManyReturnLocationInput = {
+  id?: string
+  spaceId: string
+  batchId: string
+  shippingMethodId?: string | null
+  channelId?: string | null
+  recipientNameEnc: string
+  recipientNameIv: string
+  phoneEnc: string
+  phoneIv: string
+  addressEnc: string
+  addressIv: string
+  postalCode?: string | null
+  deliveryMessage?: string | null
+  memo?: string | null
+  orderDate: Date | string
+  orderNumber?: string | null
+  paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnOptionId?: string | null
+  createdAt?: Date | string
+}
+
+export type DelOrderUpdateWithoutReturnLocationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  recipientNameEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  recipientNameIv?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneIv?: Prisma.StringFieldUpdateOperationsInput | string
+  addressEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  addressIv?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutDelOrdersNestedInput
+  batch?: Prisma.DelBatchUpdateOneRequiredWithoutOrdersNestedInput
+  shippingMethod?: Prisma.DelShippingMethodUpdateOneWithoutOrdersNestedInput
+  channel?: Prisma.ChannelUpdateOneWithoutDelOrdersNestedInput
+  returnOption?: Prisma.InvProductOptionUpdateOneWithoutDelOrderReturnsNestedInput
+  items?: Prisma.DelOrderItemUpdateManyWithoutOrderNestedInput
+}
+
+export type DelOrderUncheckedUpdateWithoutReturnLocationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchId?: Prisma.StringFieldUpdateOperationsInput | string
+  shippingMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientNameEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  recipientNameIv?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneIv?: Prisma.StringFieldUpdateOperationsInput | string
+  addressEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  addressIv?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOrderNestedInput
+}
+
+export type DelOrderUncheckedUpdateManyWithoutReturnLocationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  batchId?: Prisma.StringFieldUpdateOperationsInput | string
+  shippingMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientNameEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  recipientNameIv?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneIv?: Prisma.StringFieldUpdateOperationsInput | string
+  addressEnc?: Prisma.StringFieldUpdateOperationsInput | string
+  addressIv?: Prisma.StringFieldUpdateOperationsInput | string
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1342,6 +1938,10 @@ export type DelOrderCreateManyShippingMethodInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
 }
 
@@ -1359,10 +1959,14 @@ export type DelOrderUpdateWithoutShippingMethodInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutDelOrdersNestedInput
   batch?: Prisma.DelBatchUpdateOneRequiredWithoutOrdersNestedInput
   channel?: Prisma.ChannelUpdateOneWithoutDelOrdersNestedInput
+  returnLocation?: Prisma.InvStorageLocationUpdateOneWithoutDelOrderReturnsNestedInput
+  returnOption?: Prisma.InvProductOptionUpdateOneWithoutDelOrderReturnsNestedInput
   items?: Prisma.DelOrderItemUpdateManyWithoutOrderNestedInput
 }
 
@@ -1383,6 +1987,10 @@ export type DelOrderUncheckedUpdateWithoutShippingMethodInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOrderNestedInput
 }
@@ -1404,6 +2012,10 @@ export type DelOrderUncheckedUpdateManyWithoutShippingMethodInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1424,6 +2036,10 @@ export type DelOrderCreateManyBatchInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
 }
 
@@ -1441,10 +2057,14 @@ export type DelOrderUpdateWithoutBatchInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutDelOrdersNestedInput
   shippingMethod?: Prisma.DelShippingMethodUpdateOneWithoutOrdersNestedInput
   channel?: Prisma.ChannelUpdateOneWithoutDelOrdersNestedInput
+  returnLocation?: Prisma.InvStorageLocationUpdateOneWithoutDelOrderReturnsNestedInput
+  returnOption?: Prisma.InvProductOptionUpdateOneWithoutDelOrderReturnsNestedInput
   items?: Prisma.DelOrderItemUpdateManyWithoutOrderNestedInput
 }
 
@@ -1465,6 +2085,10 @@ export type DelOrderUncheckedUpdateWithoutBatchInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOrderNestedInput
 }
@@ -1486,6 +2110,10 @@ export type DelOrderUncheckedUpdateManyWithoutBatchInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1506,6 +2134,10 @@ export type DelOrderCreateManyChannelInput = {
   orderDate: Date | string
   orderNumber?: string | null
   paymentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: $Enums.DelOrderType
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   createdAt?: Date | string
 }
 
@@ -1523,10 +2155,14 @@ export type DelOrderUpdateWithoutChannelInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutDelOrdersNestedInput
   batch?: Prisma.DelBatchUpdateOneRequiredWithoutOrdersNestedInput
   shippingMethod?: Prisma.DelShippingMethodUpdateOneWithoutOrdersNestedInput
+  returnLocation?: Prisma.InvStorageLocationUpdateOneWithoutDelOrderReturnsNestedInput
+  returnOption?: Prisma.InvProductOptionUpdateOneWithoutDelOrderReturnsNestedInput
   items?: Prisma.DelOrderItemUpdateManyWithoutOrderNestedInput
 }
 
@@ -1547,6 +2183,10 @@ export type DelOrderUncheckedUpdateWithoutChannelInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOrderNestedInput
 }
@@ -1568,6 +2208,10 @@ export type DelOrderUncheckedUpdateManyWithoutChannelInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderType?: Prisma.EnumDelOrderTypeFieldUpdateOperationsInput | $Enums.DelOrderType
+  originalOrderNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnLocationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  returnOptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1620,11 +2264,17 @@ export type DelOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   orderDate?: boolean
   orderNumber?: boolean
   paymentAmount?: boolean
+  orderType?: boolean
+  originalOrderNumber?: boolean
+  returnLocationId?: boolean
+  returnOptionId?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   batch?: boolean | Prisma.DelBatchDefaultArgs<ExtArgs>
   shippingMethod?: boolean | Prisma.DelOrder$shippingMethodArgs<ExtArgs>
   channel?: boolean | Prisma.DelOrder$channelArgs<ExtArgs>
+  returnLocation?: boolean | Prisma.DelOrder$returnLocationArgs<ExtArgs>
+  returnOption?: boolean | Prisma.DelOrder$returnOptionArgs<ExtArgs>
   items?: boolean | Prisma.DelOrder$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.DelOrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["delOrder"]>
@@ -1647,11 +2297,17 @@ export type DelOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   orderDate?: boolean
   orderNumber?: boolean
   paymentAmount?: boolean
+  orderType?: boolean
+  originalOrderNumber?: boolean
+  returnLocationId?: boolean
+  returnOptionId?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   batch?: boolean | Prisma.DelBatchDefaultArgs<ExtArgs>
   shippingMethod?: boolean | Prisma.DelOrder$shippingMethodArgs<ExtArgs>
   channel?: boolean | Prisma.DelOrder$channelArgs<ExtArgs>
+  returnLocation?: boolean | Prisma.DelOrder$returnLocationArgs<ExtArgs>
+  returnOption?: boolean | Prisma.DelOrder$returnOptionArgs<ExtArgs>
 }, ExtArgs["result"]["delOrder"]>
 
 export type DelOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1672,11 +2328,17 @@ export type DelOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   orderDate?: boolean
   orderNumber?: boolean
   paymentAmount?: boolean
+  orderType?: boolean
+  originalOrderNumber?: boolean
+  returnLocationId?: boolean
+  returnOptionId?: boolean
   createdAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   batch?: boolean | Prisma.DelBatchDefaultArgs<ExtArgs>
   shippingMethod?: boolean | Prisma.DelOrder$shippingMethodArgs<ExtArgs>
   channel?: boolean | Prisma.DelOrder$channelArgs<ExtArgs>
+  returnLocation?: boolean | Prisma.DelOrder$returnLocationArgs<ExtArgs>
+  returnOption?: boolean | Prisma.DelOrder$returnOptionArgs<ExtArgs>
 }, ExtArgs["result"]["delOrder"]>
 
 export type DelOrderSelectScalar = {
@@ -1697,15 +2359,21 @@ export type DelOrderSelectScalar = {
   orderDate?: boolean
   orderNumber?: boolean
   paymentAmount?: boolean
+  orderType?: boolean
+  originalOrderNumber?: boolean
+  returnLocationId?: boolean
+  returnOptionId?: boolean
   createdAt?: boolean
 }
 
-export type DelOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "batchId" | "shippingMethodId" | "channelId" | "recipientNameEnc" | "recipientNameIv" | "phoneEnc" | "phoneIv" | "addressEnc" | "addressIv" | "postalCode" | "deliveryMessage" | "memo" | "orderDate" | "orderNumber" | "paymentAmount" | "createdAt", ExtArgs["result"]["delOrder"]>
+export type DelOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "batchId" | "shippingMethodId" | "channelId" | "recipientNameEnc" | "recipientNameIv" | "phoneEnc" | "phoneIv" | "addressEnc" | "addressIv" | "postalCode" | "deliveryMessage" | "memo" | "orderDate" | "orderNumber" | "paymentAmount" | "orderType" | "originalOrderNumber" | "returnLocationId" | "returnOptionId" | "createdAt", ExtArgs["result"]["delOrder"]>
 export type DelOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   batch?: boolean | Prisma.DelBatchDefaultArgs<ExtArgs>
   shippingMethod?: boolean | Prisma.DelOrder$shippingMethodArgs<ExtArgs>
   channel?: boolean | Prisma.DelOrder$channelArgs<ExtArgs>
+  returnLocation?: boolean | Prisma.DelOrder$returnLocationArgs<ExtArgs>
+  returnOption?: boolean | Prisma.DelOrder$returnOptionArgs<ExtArgs>
   items?: boolean | Prisma.DelOrder$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.DelOrderCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1714,12 +2382,16 @@ export type DelOrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   batch?: boolean | Prisma.DelBatchDefaultArgs<ExtArgs>
   shippingMethod?: boolean | Prisma.DelOrder$shippingMethodArgs<ExtArgs>
   channel?: boolean | Prisma.DelOrder$channelArgs<ExtArgs>
+  returnLocation?: boolean | Prisma.DelOrder$returnLocationArgs<ExtArgs>
+  returnOption?: boolean | Prisma.DelOrder$returnOptionArgs<ExtArgs>
 }
 export type DelOrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   batch?: boolean | Prisma.DelBatchDefaultArgs<ExtArgs>
   shippingMethod?: boolean | Prisma.DelOrder$shippingMethodArgs<ExtArgs>
   channel?: boolean | Prisma.DelOrder$channelArgs<ExtArgs>
+  returnLocation?: boolean | Prisma.DelOrder$returnLocationArgs<ExtArgs>
+  returnOption?: boolean | Prisma.DelOrder$returnOptionArgs<ExtArgs>
 }
 
 export type $DelOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1729,6 +2401,8 @@ export type $DelOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     batch: Prisma.$DelBatchPayload<ExtArgs>
     shippingMethod: Prisma.$DelShippingMethodPayload<ExtArgs> | null
     channel: Prisma.$ChannelPayload<ExtArgs> | null
+    returnLocation: Prisma.$InvStorageLocationPayload<ExtArgs> | null
+    returnOption: Prisma.$InvProductOptionPayload<ExtArgs> | null
     items: Prisma.$DelOrderItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1749,6 +2423,10 @@ export type $DelOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     orderDate: Date
     orderNumber: string | null
     paymentAmount: runtime.Decimal | null
+    orderType: $Enums.DelOrderType
+    originalOrderNumber: string | null
+    returnLocationId: string | null
+    returnOptionId: string | null
     createdAt: Date
   }, ExtArgs["result"]["delOrder"]>
   composites: {}
@@ -2148,6 +2826,8 @@ export interface Prisma__DelOrderClient<T, Null = never, ExtArgs extends runtime
   batch<T extends Prisma.DelBatchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DelBatchDefaultArgs<ExtArgs>>): Prisma.Prisma__DelBatchClient<runtime.Types.Result.GetResult<Prisma.$DelBatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   shippingMethod<T extends Prisma.DelOrder$shippingMethodArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DelOrder$shippingMethodArgs<ExtArgs>>): Prisma.Prisma__DelShippingMethodClient<runtime.Types.Result.GetResult<Prisma.$DelShippingMethodPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   channel<T extends Prisma.DelOrder$channelArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DelOrder$channelArgs<ExtArgs>>): Prisma.Prisma__ChannelClient<runtime.Types.Result.GetResult<Prisma.$ChannelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  returnLocation<T extends Prisma.DelOrder$returnLocationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DelOrder$returnLocationArgs<ExtArgs>>): Prisma.Prisma__InvStorageLocationClient<runtime.Types.Result.GetResult<Prisma.$InvStorageLocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  returnOption<T extends Prisma.DelOrder$returnOptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DelOrder$returnOptionArgs<ExtArgs>>): Prisma.Prisma__InvProductOptionClient<runtime.Types.Result.GetResult<Prisma.$InvProductOptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.DelOrder$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DelOrder$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DelOrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2195,6 +2875,10 @@ export interface DelOrderFieldRefs {
   readonly orderDate: Prisma.FieldRef<"DelOrder", 'DateTime'>
   readonly orderNumber: Prisma.FieldRef<"DelOrder", 'String'>
   readonly paymentAmount: Prisma.FieldRef<"DelOrder", 'Decimal'>
+  readonly orderType: Prisma.FieldRef<"DelOrder", 'DelOrderType'>
+  readonly originalOrderNumber: Prisma.FieldRef<"DelOrder", 'String'>
+  readonly returnLocationId: Prisma.FieldRef<"DelOrder", 'String'>
+  readonly returnOptionId: Prisma.FieldRef<"DelOrder", 'String'>
   readonly createdAt: Prisma.FieldRef<"DelOrder", 'DateTime'>
 }
     
@@ -2627,6 +3311,44 @@ export type DelOrder$channelArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   include?: Prisma.ChannelInclude<ExtArgs> | null
   where?: Prisma.ChannelWhereInput
+}
+
+/**
+ * DelOrder.returnLocation
+ */
+export type DelOrder$returnLocationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InvStorageLocation
+   */
+  select?: Prisma.InvStorageLocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InvStorageLocation
+   */
+  omit?: Prisma.InvStorageLocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvStorageLocationInclude<ExtArgs> | null
+  where?: Prisma.InvStorageLocationWhereInput
+}
+
+/**
+ * DelOrder.returnOption
+ */
+export type DelOrder$returnOptionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InvProductOption
+   */
+  select?: Prisma.InvProductOptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InvProductOption
+   */
+  omit?: Prisma.InvProductOptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvProductOptionInclude<ExtArgs> | null
+  where?: Prisma.InvProductOptionWhereInput
 }
 
 /**

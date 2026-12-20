@@ -4,6 +4,7 @@ import { isYmdDateString } from '@/lib/date-range'
 import { prisma } from '@/lib/prisma'
 import { EXTERNAL_SOURCE_COUPANG_ROCKET_GROWTH } from '@/lib/inv/external-sources'
 import { loadRocketDailyRevenue, sumRocketDaily } from '@/lib/sh/rocket-revenue'
+import { SALES_ORDER_WHERE } from '@/lib/sh/order-type'
 
 export async function GET(req: NextRequest) {
   const resolved = await resolveDeckContext('seller-hub')
@@ -71,6 +72,7 @@ export async function GET(req: NextRequest) {
         spaceId: resolved.space.id,
         channelId: { in: targetChannelIds },
         orderDate: { gte: from, lte: to },
+        ...SALES_ORDER_WHERE,
       },
       select: {
         channelId: true,
@@ -156,6 +158,7 @@ export async function GET(req: NextRequest) {
         spaceId: resolved.space.id,
         channelId: { in: targetChannelIds },
         orderDate: { gte: from, lte: to },
+        ...SALES_ORDER_WHERE,
       },
       select: {
         channelId: true,
@@ -167,6 +170,7 @@ export async function GET(req: NextRequest) {
         spaceId: resolved.space.id,
         channelId: { in: targetChannelIds },
         orderDate: { gte: prevFrom, lte: prevTo },
+        ...SALES_ORDER_WHERE,
       },
       select: {
         channelId: true,

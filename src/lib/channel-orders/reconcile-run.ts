@@ -42,6 +42,63 @@ export const loadSettings = (spaceId: string) =>
     include: { channel: { select: { id: true, name: true, adminUrl: true } } },
   })
 
+/**
+ * 대조용 DelOrder 조회 조건. 교환은 주문번호가 비어도 읽어야 하므로 주문번호 OR 을 쓰되,
+ * 기존 「이 채널 또는 채널 미지정」 OR 과는 AND 로 묶는다(다른 채널 주문이 섞이면 안 된다).
+ */
+export function delOrderWhere(spaceId: string, channelId: string, now: Date) {
+  return {
+    spaceId,
+    // 관측 로드 범위(30일)와 동일 + 여유 1일 — W 밖 등록도 B 짝 찾기에 쓴다. A/D 필터는 judge() 가 한다.
+    orderDate: { gte: new Date(now.getTime() - 31 * DAY) },
+    batch: { source: 'MANUAL' as const },
+    AND: [
+      { OR: [{ channelId }, { channelId: null }] },
+      { OR: [{ orderNumber: { not: null } }, { orderType: 'EXCHANGE' as const }] },
+    ],
+  }
+}
+
+type DelOrderRow = {
+  orderNumber: string | null
+  orderDate: Date
+  channelId: string | null
+  orderType: 'NORMAL' | 'EXCHANGE'
+  originalOrderNumber: string | null
+  batch: { status: string }
+  items: Array<{ quantity: number; optionId: string | null; listingId: string | null }>
+}
+
+/**
+ * 엑셀(수동 등록) 주문을 판정 입력으로 나눈다.
+ * - excel: NORMAL 이고 주문번호가 있는 행만 → A·C·D·B 어디에도 교환이 영향을 주지 않는다.
+ * - exchanges: 이 채널의 EXCHANGE 행. 원 주문번호(정규화)별 수량 — 원 주문과 짝짓기용.
+ */
+export function splitDelOrders(rows: DelOrderRow[], channelId: string) {
+  const excel: ExcelOrder[] = []
+  const exchanges: Array<{ ref: string; qty: number }> = []
+  for (const o of rows) {
+    const quantity = o.items.reduce((n, i) => n + i.quantity, 0)
+    if (o.orderType === 'EXCHANGE') {
+      const ref = o.originalOrderNumber ? normalizeOrderNumber(o.originalOrderNumber) : ''
+      if (o.channelId === channelId && ref) exchanges.push({ ref, qty: quantity })
+      continue
+    }
+    if (o.orderNumber == null) continue
+    excel.push({
+      orderNumber: o.orderNumber,
+      orderDate: o.orderDate,
+      quantity,
+      completed: o.batch.status === 'COMPLETED',
+      targets: o.items.map((i) =>
+        i.listingId ? `L:${i.listingId}` : i.optionId ? `O:${i.optionId}` : null
+      ),
+      channelLinked: o.channelId === channelId,
+    })
+  }
+  return { excel, exchanges }
+}
+
 async function loadChannelInputs(s: SettingRow, now: Date) {
   const channelId = s.channelId
   // 대사 한 번의 판정 창 W 는 가장 최근 전수 조회의 시작 시각으로 정해진다(없으면 지금 기준 — 어차피 게이트에서 판정 불가).
@@ -63,18 +120,13 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
       select: { aliasName: true, optionId: true, listingId: true },
     }),
     prisma.delOrder.findMany({
-      where: {
-        spaceId: s.spaceId,
-        orderNumber: { not: null },
-        // 관측 로드 범위(30일)와 동일 + 여유 1일 — W 밖 등록도 B 짝 찾기에 쓴다. A/D 필터는 judge() 가 한다.
-        orderDate: { gte: new Date(now.getTime() - 31 * DAY) },
-        batch: { source: 'MANUAL' },
-        OR: [{ channelId }, { channelId: null }],
-      },
+      where: delOrderWhere(s.spaceId, channelId, now),
       select: {
         orderNumber: true,
         orderDate: true,
         channelId: true,
+        orderType: true,
+        originalOrderNumber: true,
         batch: { select: { status: true } },
         items: { select: { quantity: true, optionId: true, listingId: true } },
       },
@@ -105,16 +157,7 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
       null,
     lastSeenAt: l.lastSeenAt,
   }))
-  const excel: ExcelOrder[] = delOrders.map((o) => ({
-    orderNumber: o.orderNumber as string,
-    orderDate: o.orderDate,
-    quantity: o.items.reduce((n, i) => n + i.quantity, 0),
-    completed: o.batch.status === 'COMPLETED',
-    targets: o.items.map((i) =>
-      i.listingId ? `L:${i.listingId}` : i.optionId ? `O:${i.optionId}` : null
-    ),
-    channelLinked: o.channelId === channelId,
-  }))
+  const { excel, exchanges } = splitDelOrders(delOrders, channelId)
   const scanLines: ScanLine[] =
     lastScan?.status === 'SUCCEEDED'
       ? (
@@ -129,7 +172,7 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
           paidAt: r.paidAt,
         }))
       : []
-  return { obs, excel, scanLines, lastScan, recentObserve, window }
+  return { obs, excel, exchanges, scanLines, lastScan, recentObserve, window }
 }
 
 /** 채널에 저장한 관리자 URL 우선. 없으면 공식 관리자 첫 화면 — 카페24는 관리자 경로 근거가 없어 링크 없음. */

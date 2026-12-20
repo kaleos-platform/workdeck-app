@@ -36,6 +36,10 @@ export type OrderEditInitial = {
   memo: string | null
   shippingMethodId: string | null
   channelId: string | null
+  orderType?: 'NORMAL' | 'EXCHANGE'
+  originalOrderNumber?: string | null
+  /** 묶음 완료 여부 — 유형 변경 안내 문구용 */
+  batchCompleted?: boolean
   items: { name: string; quantity: number }[]
 }
 
@@ -66,6 +70,8 @@ type EditForm = {
   memo: string
   shippingMethodId: string
   channelId: string
+  orderType: 'NORMAL' | 'EXCHANGE'
+  originalOrderNumber: string
   items: { name: string; quantity: number }[]
 }
 
@@ -82,11 +88,34 @@ function buildInitialForm(initial: OrderEditInitial): EditForm {
     memo: initial.memo ?? '',
     shippingMethodId: initial.shippingMethodId ?? '',
     channelId: initial.channelId ?? '',
+    orderType: initial.orderType ?? 'NORMAL',
+    originalOrderNumber: initial.originalOrderNumber ?? '',
     items:
       initial.items.length > 0
         ? initial.items.map((i) => ({ name: i.name, quantity: i.quantity }))
         : [{ name: '', quantity: 1 }],
   }
+}
+
+/**
+ * 유형·원 주문번호를 실제로 바꿨을 때만 PATCH 에 싣는다.
+ * 목록 응답에 필드가 없거나 구버전이어도 교환 주문이 일반으로 되돌아가지 않게 하는 방어책.
+ */
+export function buildExchangePatch(
+  initial: Pick<OrderEditInitial, 'orderType' | 'originalOrderNumber'>,
+  form: Pick<EditForm, 'orderType' | 'originalOrderNumber'>
+): { orderType?: 'NORMAL' | 'EXCHANGE'; originalOrderNumber?: string | null } {
+  const initType = initial.orderType ?? 'NORMAL'
+  const initOrig = initial.originalOrderNumber ?? ''
+  const origNow = form.orderType === 'EXCHANGE' ? form.originalOrderNumber : ''
+  const patch: { orderType?: 'NORMAL' | 'EXCHANGE'; originalOrderNumber?: string | null } = {}
+  if (form.orderType !== initType) {
+    patch.orderType = form.orderType
+    patch.originalOrderNumber = form.orderType === 'EXCHANGE' ? form.originalOrderNumber : null
+  } else if (form.orderType === 'EXCHANGE' && origNow !== initOrig) {
+    patch.originalOrderNumber = form.originalOrderNumber
+  }
+  return patch
 }
 
 /**
@@ -177,6 +206,7 @@ export function OrderEditDialog({
           memo: form.memo || null,
           shippingMethodId: form.shippingMethodId || undefined,
           channelId: form.channelId || null,
+          ...buildExchangePatch(initial, form),
           items: form.items.filter((i) => i.name),
         }),
       })
@@ -353,6 +383,44 @@ export function OrderEditDialog({
                 </Select>
               </div>
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">주문 유형</Label>
+                <Select
+                  value={form.orderType}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, orderType: v === 'EXCHANGE' ? 'EXCHANGE' : 'NORMAL' }))
+                  }
+                >
+                  <SelectTrigger className="h-8 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="NORMAL">일반</SelectItem>
+                    <SelectItem value="EXCHANGE">교환</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {form.orderType === 'EXCHANGE' && (
+                <div className="space-y-1">
+                  <Label className="text-xs">원 주문번호</Label>
+                  <Input
+                    className="h-8 text-sm"
+                    value={form.originalOrderNumber}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, originalOrderNumber: e.target.value }))
+                    }
+                  />
+                </div>
+              )}
+            </div>
+            {initial.batchCompleted && form.orderType !== (initial.orderType ?? 'NORMAL') && (
+              <p className="text-xs text-muted-foreground">
+                {form.orderType === 'EXCHANGE'
+                  ? '이미 기록된 재고 출고는 그대로입니다. 자사로 회수했다면 재고 입출고에서 회수분을 기록하세요.'
+                  : '완료된 묶음은 유형을 바꿔도 이미 기록된 재고 이동은 그대로입니다.'}
+              </p>
+            )}
             <div className="space-y-1">
               <Label className="text-xs">메모</Label>
               <Textarea

@@ -5,6 +5,7 @@ import { encryptOrderPii, decryptPii } from '@/lib/del/encryption'
 import { maskName, maskPhone, maskAddress } from '@/lib/del/pii-masker'
 import { MAX_ITEMS_PER_ORDER } from '@/lib/sh/shipping-constants'
 import { matchesPaymentAmount } from '@/lib/sh/order-search'
+import { parseExchangeFields } from '@/lib/sh/order-type'
 
 // 검색 입력 제약 — oracle 마찰 완화
 const MIN_QUERY_LENGTH = 2
@@ -54,6 +55,8 @@ export async function GET(req: NextRequest) {
       postalCode: true,
       deliveryMessage: true,
       memo: true,
+      orderType: true,
+      originalOrderNumber: true,
       recipientNameEnc: true,
       recipientNameIv: true,
       phoneEnc: true,
@@ -92,6 +95,8 @@ export async function GET(req: NextRequest) {
     postalCode: string | null
     deliveryMessage: string | null
     memo: string | null
+    orderType: 'NORMAL' | 'EXCHANGE'
+    originalOrderNumber: string | null
     channel: { id: string; name: string } | null
     shippingMethod: { id: string; name: string } | null
     items: Array<{ name: string; quantity: number }>
@@ -136,6 +141,8 @@ export async function GET(req: NextRequest) {
       postalCode: o.postalCode,
       deliveryMessage: o.deliveryMessage,
       memo: o.memo,
+      orderType: o.orderType,
+      originalOrderNumber: o.originalOrderNumber,
       channel: o.channel,
       shippingMethod: o.shippingMethod,
       items: o.items,
@@ -160,6 +167,10 @@ type OrderInput = {
   orderDate: string
   orderNumber?: string | null
   paymentAmount?: number | null
+  orderType?: string
+  originalOrderNumber?: string | null
+  returnLocationId?: string | null
+  returnOptionId?: string | null
   items?: { name: string; quantity: number; optionId?: string | null }[]
 }
 
@@ -224,6 +235,15 @@ export async function POST(req: NextRequest) {
       continue
     }
 
+    const exchange = await parseExchangeFields(
+      input as unknown as Record<string, unknown>,
+      resolved.space.id
+    )
+    if (exchange && !exchange.ok) {
+      errors.push({ index: i, message: exchange.message })
+      continue
+    }
+
     const items = (input.items ?? []).slice(0, MAX_ITEMS_PER_ORDER)
     const encrypted = encryptOrderPii({
       recipientName: input.recipientName,
@@ -245,6 +265,7 @@ export async function POST(req: NextRequest) {
           orderDate: new Date(input.orderDate),
           orderNumber: input.orderNumber || null,
           paymentAmount: input.paymentAmount != null ? input.paymentAmount : null,
+          ...(exchange?.ok ? exchange.data : {}),
           items: {
             create: items.map((item) => ({
               name: item.name,

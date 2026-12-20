@@ -3,6 +3,7 @@ import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { encryptOrderPii } from '@/lib/del/encryption'
 import { MAX_ITEMS_PER_ORDER } from '@/lib/sh/shipping-constants'
+import { parseExchangeFields } from '@/lib/sh/order-type'
 
 type Params = { params: Promise<{ orderId: string }> }
 
@@ -59,6 +60,34 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     data.paymentAmount = body.paymentAmount != null ? Number(body.paymentAmount) : null
   }
   if (typeof body?.memo === 'string') data.memo = body.memo || null
+
+  // 교환 필드 — 서버 검증. 완료 묶음은 회수 필드 변경 불가, 회수 입고 기록이 있으면 일반 전환 불가.
+  const exchange = await parseExchangeFields(body, resolved.space.id, order.orderType)
+  if (exchange && !exchange.ok) return errorResponse(exchange.message, 400)
+  if (exchange?.ok) {
+    if (order.batch.status === 'COMPLETED') {
+      if (body.returnLocationId !== undefined || body.returnOptionId !== undefined) {
+        return errorResponse('완료된 묶음은 회수 위치·상품을 바꿀 수 없습니다', 400)
+      }
+      if (order.orderType === 'EXCHANGE' && exchange.data.orderType === 'NORMAL') {
+        const returned = await prisma.invMovement.count({
+          where: {
+            spaceId: resolved.space.id,
+            delBatchId: order.batchId,
+            type: 'RETURN',
+            referenceId: `delOrder:${orderId}`,
+          },
+        })
+        if (returned > 0) {
+          return errorResponse(
+            '회수 입고 기록이 있어 일반으로 바꿀 수 없습니다. 재고 조정으로 먼저 정리하세요.',
+            400
+          )
+        }
+      }
+    }
+    for (const [k, v] of Object.entries(exchange.data)) if (v !== undefined) data[k] = v
+  }
 
   // 상품 업데이트
   if (Array.isArray(body?.items)) {

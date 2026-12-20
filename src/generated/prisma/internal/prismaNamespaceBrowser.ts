@@ -1503,6 +1503,10 @@ export const DelOrderScalarFieldEnum = {
   orderDate: 'orderDate',
   orderNumber: 'orderNumber',
   paymentAmount: 'paymentAmount',
+  orderType: 'orderType',
+  originalOrderNumber: 'originalOrderNumber',
+  returnLocationId: 'returnLocationId',
+  returnOptionId: 'returnOptionId',
   createdAt: 'createdAt'
 } as const
 
