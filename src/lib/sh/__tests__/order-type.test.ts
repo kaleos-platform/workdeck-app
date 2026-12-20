@@ -60,7 +60,10 @@ it('EXCHANGE: 원 주문번호 trim·100자 절단, 위치·옵션 spaceId 로 �
     data: { orderType: 'EXCHANGE', returnLocationId: 'l', returnOptionId: 'o' },
   })
   if (r?.ok) expect(r.data.originalOrderNumber).toHaveLength(100)
-  expect(loc).toHaveBeenCalledWith({ where: { id: 'l', spaceId: 's' }, select: { id: true } })
+  expect(loc).toHaveBeenCalledWith({
+    where: { id: 'l', spaceId: 's', isActive: true },
+    select: { id: true },
+  })
   expect(opt).toHaveBeenCalledWith({
     where: { id: 'o', deletedAt: null, product: { spaceId: 's' } },
     select: { id: true },

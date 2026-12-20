@@ -98,6 +98,27 @@ function buildInitialForm(initial: OrderEditInitial): EditForm {
 }
 
 /**
+ * 유형·원 주문번호를 실제로 바꿨을 때만 PATCH 에 싣는다.
+ * 목록 응답에 필드가 없거나 구버전이어도 교환 주문이 일반으로 되돌아가지 않게 하는 방어책.
+ */
+export function buildExchangePatch(
+  initial: Pick<OrderEditInitial, 'orderType' | 'originalOrderNumber'>,
+  form: Pick<EditForm, 'orderType' | 'originalOrderNumber'>
+): { orderType?: 'NORMAL' | 'EXCHANGE'; originalOrderNumber?: string | null } {
+  const initType = initial.orderType ?? 'NORMAL'
+  const initOrig = initial.originalOrderNumber ?? ''
+  const origNow = form.orderType === 'EXCHANGE' ? form.originalOrderNumber : ''
+  const patch: { orderType?: 'NORMAL' | 'EXCHANGE'; originalOrderNumber?: string | null } = {}
+  if (form.orderType !== initType) {
+    patch.orderType = form.orderType
+    patch.originalOrderNumber = form.orderType === 'EXCHANGE' ? form.originalOrderNumber : null
+  } else if (form.orderType === 'EXCHANGE' && origNow !== initOrig) {
+    patch.originalOrderNumber = form.originalOrderNumber
+  }
+  return patch
+}
+
+/**
  * 주문 수정 다이얼로그 (공용).
  * 배송 데이터 상세 테이블 + 검색 결과 양쪽에서 사용.
  * PII는 열 때 POST /orders/[id]/decrypt로 로드, 저장은 PATCH /orders/[id].
@@ -185,8 +206,7 @@ export function OrderEditDialog({
           memo: form.memo || null,
           shippingMethodId: form.shippingMethodId || undefined,
           channelId: form.channelId || null,
-          orderType: form.orderType,
-          originalOrderNumber: form.orderType === 'EXCHANGE' ? form.originalOrderNumber : null,
+          ...buildExchangePatch(initial, form),
           items: form.items.filter((i) => i.name),
         }),
       })

@@ -70,10 +70,10 @@ export async function parseExchangeFields(
     const id = typeof body.returnLocationId === 'string' ? body.returnLocationId : ''
     if (id) {
       const found = await prisma.invStorageLocation.findFirst({
-        where: { id, spaceId },
+        where: { id, spaceId, isActive: true },
         select: { id: true },
       })
-      if (!found) return fail('회수 위치를 찾을 수 없습니다')
+      if (!found) return fail('회수 위치를 찾을 수 없거나 비활성입니다')
     }
     data.returnLocationId = id || null
   }
