@@ -3,6 +3,8 @@ import { requireAdminPermission } from '@/lib/admin/auth'
 import { ErrorsTable, type ErrorRow, type Summary } from '@/components/admin/errors-table'
 import { isSentryApiConfigured } from '@/lib/sentry/api'
 import { buildErrorRows } from '@/lib/sentry/error-rows'
+import { ErrorsPageTabs, ErrorsStatus } from '@/components/admin/errors-status'
+import { loadErrorStatus, type ErrorStatus } from '@/lib/sentry/status-data'
 import { STAGE_LABELS, type Stage, type AutofixKind } from '@/lib/sentry/autofix-status'
 
 const SERVICES = ['all', 'web', 'worker'] as const
@@ -10,7 +12,7 @@ const SERVICES = ['all', 'web', 'worker'] as const
 export default async function AdminErrorsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string; stage?: string; priority?: string }>
+  searchParams: Promise<{ service?: string; stage?: string; priority?: string; tab?: string }>
 }) {
   const auth = await requireAdminPermission('ERRORS')
   if (!auth.ok) notFound()
@@ -34,6 +36,21 @@ export default async function AdminErrorsPage({
   }
 
   const sp = await searchParams
+  if (sp.tab === 'status') {
+    let status: ErrorStatus | null = null
+    try {
+      status = await loadErrorStatus()
+    } catch {
+      // 오류 문구는 ErrorsStatus 가 표시(헤더·탭 유지)
+    }
+    return (
+      <div className="flex flex-col gap-6">
+        {header}
+        <ErrorsPageTabs active="status" />
+        <ErrorsStatus status={status} />
+      </div>
+    )
+  }
   const service = SERVICES.find((s) => s === sp.service) ?? 'all'
   const stage = (Object.keys(STAGE_LABELS) as Stage[]).find((k) => k === sp.stage)
   const priority = sp.priority === 'P1' ? 'P1' : undefined
@@ -79,6 +96,7 @@ export default async function AdminErrorsPage({
   return (
     <div className="flex flex-col gap-6">
       {header}
+      <ErrorsPageTabs active="list" />
       <ErrorsTable
         rows={rows}
         service={service}
