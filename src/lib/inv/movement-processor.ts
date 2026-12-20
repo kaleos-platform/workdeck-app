@@ -664,6 +664,10 @@ export type BatchOutboundItem = {
   locationId: string
   quantity: number
   channelId?: string | null
+  /** 기본 OUTBOUND. RETURN 은 재고 +수량(교환 회수 입고) */
+  type?: 'OUTBOUND' | 'RETURN'
+  reason?: string
+  referenceId?: string
 }
 
 /**
@@ -713,17 +717,25 @@ export async function applyBatchOutbound(
   }
 
   for (const item of items) {
-    await upsertStockLevel(tx, spaceId, item.optionId, item.locationId, -item.quantity)
+    const type = item.type ?? 'OUTBOUND'
+    await upsertStockLevel(
+      tx,
+      spaceId,
+      item.optionId,
+      item.locationId,
+      type === 'RETURN' ? item.quantity : -item.quantity
+    )
     await tx.invMovement.create({
       data: {
         spaceId,
         optionId: item.optionId,
         locationId: item.locationId,
         channelId: item.channelId ?? null,
-        type: 'OUTBOUND',
+        type,
         quantity: item.quantity,
         movementDate,
-        reason: '배송 묶음 출고',
+        reason: item.reason ?? '배송 묶음 출고',
+        referenceId: item.referenceId ?? null,
         delBatchId,
       },
     })

@@ -36,6 +36,10 @@ export type OrderEditInitial = {
   memo: string | null
   shippingMethodId: string | null
   channelId: string | null
+  orderType?: 'NORMAL' | 'EXCHANGE'
+  originalOrderNumber?: string | null
+  /** 묶음 완료 여부 — 유형 변경 안내 문구용 */
+  batchCompleted?: boolean
   items: { name: string; quantity: number }[]
 }
 
@@ -66,6 +70,8 @@ type EditForm = {
   memo: string
   shippingMethodId: string
   channelId: string
+  orderType: 'NORMAL' | 'EXCHANGE'
+  originalOrderNumber: string
   items: { name: string; quantity: number }[]
 }
 
@@ -82,6 +88,8 @@ function buildInitialForm(initial: OrderEditInitial): EditForm {
     memo: initial.memo ?? '',
     shippingMethodId: initial.shippingMethodId ?? '',
     channelId: initial.channelId ?? '',
+    orderType: initial.orderType ?? 'NORMAL',
+    originalOrderNumber: initial.originalOrderNumber ?? '',
     items:
       initial.items.length > 0
         ? initial.items.map((i) => ({ name: i.name, quantity: i.quantity }))
@@ -177,6 +185,8 @@ export function OrderEditDialog({
           memo: form.memo || null,
           shippingMethodId: form.shippingMethodId || undefined,
           channelId: form.channelId || null,
+          orderType: form.orderType,
+          originalOrderNumber: form.orderType === 'EXCHANGE' ? form.originalOrderNumber : null,
           items: form.items.filter((i) => i.name),
         }),
       })
@@ -353,6 +363,44 @@ export function OrderEditDialog({
                 </Select>
               </div>
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">주문 유형</Label>
+                <Select
+                  value={form.orderType}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, orderType: v === 'EXCHANGE' ? 'EXCHANGE' : 'NORMAL' }))
+                  }
+                >
+                  <SelectTrigger className="h-8 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="NORMAL">일반</SelectItem>
+                    <SelectItem value="EXCHANGE">교환</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {form.orderType === 'EXCHANGE' && (
+                <div className="space-y-1">
+                  <Label className="text-xs">원 주문번호</Label>
+                  <Input
+                    className="h-8 text-sm"
+                    value={form.originalOrderNumber}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, originalOrderNumber: e.target.value }))
+                    }
+                  />
+                </div>
+              )}
+            </div>
+            {initial.batchCompleted && form.orderType !== (initial.orderType ?? 'NORMAL') && (
+              <p className="text-xs text-muted-foreground">
+                {form.orderType === 'EXCHANGE'
+                  ? '이미 기록된 재고 출고는 그대로입니다. 자사로 회수했다면 재고 입출고에서 회수분을 기록하세요.'
+                  : '완료된 묶음은 유형을 바꿔도 이미 기록된 재고 이동은 그대로입니다.'}
+              </p>
+            )}
             <div className="space-y-1">
               <Label className="text-xs">메모</Label>
               <Textarea

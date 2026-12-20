@@ -17,6 +17,7 @@ import { EXTERNAL_SOURCE_COUPANG_ROCKET_GROWTH } from '@/lib/inv/external-source
 import { loadRocketDailyOptionQty } from '@/lib/inv/coupang-sales-to-movement'
 import { allocateOrderPayment } from '@/lib/sh/order-payment-alloc'
 import type { DemandChannel } from '@/lib/inv/option-demand'
+import { SALES_ORDER_WHERE } from '@/lib/sh/order-type'
 
 export type ProductSalesRow = {
   date: string // YYYY-MM-DD (KST)
@@ -171,6 +172,7 @@ export async function loadProductSales(
       spaceId,
       channelId: { in: channels.map((c) => c.id) },
       orderDate: { gte: from, lte: to },
+      ...SALES_ORDER_WHERE,
     },
     select: {
       channelId: true,

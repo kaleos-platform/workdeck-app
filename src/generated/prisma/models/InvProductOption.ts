@@ -307,6 +307,7 @@ export type InvProductOptionWhereInput = {
   productionRunItems?: Prisma.ProductionRunItemListRelationFilter
   pricingScenarioItems?: Prisma.PricingScenarioItemListRelationFilter
   delOrderItems?: Prisma.DelOrderItemListRelationFilter
+  delOrderReturns?: Prisma.DelOrderListRelationFilter
   channelAliases?: Prisma.ChannelProductAliasListRelationFilter
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentListRelationFilter
   shippingLabels?: Prisma.DelShippingMethodLabelListRelationFilter
@@ -339,6 +340,7 @@ export type InvProductOptionOrderByWithRelationInput = {
   productionRunItems?: Prisma.ProductionRunItemOrderByRelationAggregateInput
   pricingScenarioItems?: Prisma.PricingScenarioItemOrderByRelationAggregateInput
   delOrderItems?: Prisma.DelOrderItemOrderByRelationAggregateInput
+  delOrderReturns?: Prisma.DelOrderOrderByRelationAggregateInput
   channelAliases?: Prisma.ChannelProductAliasOrderByRelationAggregateInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentOrderByRelationAggregateInput
   shippingLabels?: Prisma.DelShippingMethodLabelOrderByRelationAggregateInput
@@ -374,6 +376,7 @@ export type InvProductOptionWhereUniqueInput = Prisma.AtLeast<{
   productionRunItems?: Prisma.ProductionRunItemListRelationFilter
   pricingScenarioItems?: Prisma.PricingScenarioItemListRelationFilter
   delOrderItems?: Prisma.DelOrderItemListRelationFilter
+  delOrderReturns?: Prisma.DelOrderListRelationFilter
   channelAliases?: Prisma.ChannelProductAliasListRelationFilter
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentListRelationFilter
   shippingLabels?: Prisma.DelShippingMethodLabelListRelationFilter
@@ -449,6 +452,7 @@ export type InvProductOptionCreateInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -480,6 +484,7 @@ export type InvProductOptionUncheckedCreateInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -511,6 +516,7 @@ export type InvProductOptionUpdateInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -542,6 +548,7 @@ export type InvProductOptionUncheckedUpdateInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -790,6 +797,22 @@ export type InvProductOptionUpdateOneRequiredWithoutShippingLabelsNestedInput = 
   update?: Prisma.XOR<Prisma.XOR<Prisma.InvProductOptionUpdateToOneWithWhereWithoutShippingLabelsInput, Prisma.InvProductOptionUpdateWithoutShippingLabelsInput>, Prisma.InvProductOptionUncheckedUpdateWithoutShippingLabelsInput>
 }
 
+export type InvProductOptionCreateNestedOneWithoutDelOrderReturnsInput = {
+  create?: Prisma.XOR<Prisma.InvProductOptionCreateWithoutDelOrderReturnsInput, Prisma.InvProductOptionUncheckedCreateWithoutDelOrderReturnsInput>
+  connectOrCreate?: Prisma.InvProductOptionCreateOrConnectWithoutDelOrderReturnsInput
+  connect?: Prisma.InvProductOptionWhereUniqueInput
+}
+
+export type InvProductOptionUpdateOneWithoutDelOrderReturnsNestedInput = {
+  create?: Prisma.XOR<Prisma.InvProductOptionCreateWithoutDelOrderReturnsInput, Prisma.InvProductOptionUncheckedCreateWithoutDelOrderReturnsInput>
+  connectOrCreate?: Prisma.InvProductOptionCreateOrConnectWithoutDelOrderReturnsInput
+  upsert?: Prisma.InvProductOptionUpsertWithoutDelOrderReturnsInput
+  disconnect?: Prisma.InvProductOptionWhereInput | boolean
+  delete?: Prisma.InvProductOptionWhereInput | boolean
+  connect?: Prisma.InvProductOptionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InvProductOptionUpdateToOneWithWhereWithoutDelOrderReturnsInput, Prisma.InvProductOptionUpdateWithoutDelOrderReturnsInput>, Prisma.InvProductOptionUncheckedUpdateWithoutDelOrderReturnsInput>
+}
+
 export type InvProductOptionCreateNestedOneWithoutDelOrderItemsInput = {
   create?: Prisma.XOR<Prisma.InvProductOptionCreateWithoutDelOrderItemsInput, Prisma.InvProductOptionUncheckedCreateWithoutDelOrderItemsInput>
   connectOrCreate?: Prisma.InvProductOptionCreateOrConnectWithoutDelOrderItemsInput
@@ -943,6 +966,7 @@ export type InvProductOptionCreateWithoutProductInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -973,6 +997,7 @@ export type InvProductOptionUncheckedCreateWithoutProductInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -1050,6 +1075,7 @@ export type InvProductOptionCreateWithoutMovementsInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -1080,6 +1106,7 @@ export type InvProductOptionUncheckedCreateWithoutMovementsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -1126,6 +1153,7 @@ export type InvProductOptionUpdateWithoutMovementsInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -1156,6 +1184,7 @@ export type InvProductOptionUncheckedUpdateWithoutMovementsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -1186,6 +1215,7 @@ export type InvProductOptionCreateWithoutStockLevelsInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -1216,6 +1246,7 @@ export type InvProductOptionUncheckedCreateWithoutStockLevelsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -1262,6 +1293,7 @@ export type InvProductOptionUpdateWithoutStockLevelsInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -1292,6 +1324,7 @@ export type InvProductOptionUncheckedUpdateWithoutStockLevelsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -1322,6 +1355,7 @@ export type InvProductOptionCreateWithoutLocationMappingItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -1352,6 +1386,7 @@ export type InvProductOptionUncheckedCreateWithoutLocationMappingItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -1398,6 +1433,7 @@ export type InvProductOptionUpdateWithoutLocationMappingItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -1428,6 +1464,7 @@ export type InvProductOptionUncheckedUpdateWithoutLocationMappingItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -1459,6 +1496,7 @@ export type InvProductOptionCreateWithoutShippingLabelsInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   listingItems?: Prisma.ProductListingItemCreateNestedManyWithoutOptionInput
@@ -1489,6 +1527,7 @@ export type InvProductOptionUncheckedCreateWithoutShippingLabelsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   listingItems?: Prisma.ProductListingItemUncheckedCreateNestedManyWithoutOptionInput
@@ -1535,6 +1574,7 @@ export type InvProductOptionUpdateWithoutShippingLabelsInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   listingItems?: Prisma.ProductListingItemUpdateManyWithoutOptionNestedInput
@@ -1565,8 +1605,149 @@ export type InvProductOptionUncheckedUpdateWithoutShippingLabelsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
+  listingItems?: Prisma.ProductListingItemUncheckedUpdateManyWithoutOptionNestedInput
+  fulfillments?: Prisma.DelOrderItemFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
+  reorderPlanItems?: Prisma.ReorderPlanItemUncheckedUpdateManyWithoutOptionNestedInput
+  reorderAccuracies?: Prisma.ReorderPlanAccuracyUncheckedUpdateManyWithoutOptionNestedInput
+}
+
+export type InvProductOptionCreateWithoutDelOrderReturnsInput = {
+  id?: string
+  name: string
+  sku?: string | null
+  costPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  costVatIncluded?: boolean
+  retailPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sizeLabel?: string | null
+  setSizeLabel?: string | null
+  attributeValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  safetyStockQty?: number
+  status?: $Enums.InvOptionStatus
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  product: Prisma.InvProductCreateNestedOneWithoutOptionsInput
+  movements?: Prisma.InvMovementCreateNestedManyWithoutOptionInput
+  stockLevels?: Prisma.InvStockLevelCreateNestedManyWithoutOptionInput
+  locationMappingItems?: Prisma.InvLocationProductMapItemCreateNestedManyWithoutOptionInput
+  productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
+  pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
+  delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
+  aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
+  shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
+  listingItems?: Prisma.ProductListingItemCreateNestedManyWithoutOptionInput
+  fulfillments?: Prisma.DelOrderItemFulfillmentCreateNestedManyWithoutOptionInput
+  reorderPlanItems?: Prisma.ReorderPlanItemCreateNestedManyWithoutOptionInput
+  reorderAccuracies?: Prisma.ReorderPlanAccuracyCreateNestedManyWithoutOptionInput
+}
+
+export type InvProductOptionUncheckedCreateWithoutDelOrderReturnsInput = {
+  id?: string
+  productId: string
+  name: string
+  sku?: string | null
+  costPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  costVatIncluded?: boolean
+  retailPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sizeLabel?: string | null
+  setSizeLabel?: string | null
+  attributeValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  safetyStockQty?: number
+  status?: $Enums.InvOptionStatus
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  movements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutOptionInput
+  stockLevels?: Prisma.InvStockLevelUncheckedCreateNestedManyWithoutOptionInput
+  locationMappingItems?: Prisma.InvLocationProductMapItemUncheckedCreateNestedManyWithoutOptionInput
+  productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
+  pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
+  aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
+  shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
+  listingItems?: Prisma.ProductListingItemUncheckedCreateNestedManyWithoutOptionInput
+  fulfillments?: Prisma.DelOrderItemFulfillmentUncheckedCreateNestedManyWithoutOptionInput
+  reorderPlanItems?: Prisma.ReorderPlanItemUncheckedCreateNestedManyWithoutOptionInput
+  reorderAccuracies?: Prisma.ReorderPlanAccuracyUncheckedCreateNestedManyWithoutOptionInput
+}
+
+export type InvProductOptionCreateOrConnectWithoutDelOrderReturnsInput = {
+  where: Prisma.InvProductOptionWhereUniqueInput
+  create: Prisma.XOR<Prisma.InvProductOptionCreateWithoutDelOrderReturnsInput, Prisma.InvProductOptionUncheckedCreateWithoutDelOrderReturnsInput>
+}
+
+export type InvProductOptionUpsertWithoutDelOrderReturnsInput = {
+  update: Prisma.XOR<Prisma.InvProductOptionUpdateWithoutDelOrderReturnsInput, Prisma.InvProductOptionUncheckedUpdateWithoutDelOrderReturnsInput>
+  create: Prisma.XOR<Prisma.InvProductOptionCreateWithoutDelOrderReturnsInput, Prisma.InvProductOptionUncheckedCreateWithoutDelOrderReturnsInput>
+  where?: Prisma.InvProductOptionWhereInput
+}
+
+export type InvProductOptionUpdateToOneWithWhereWithoutDelOrderReturnsInput = {
+  where?: Prisma.InvProductOptionWhereInput
+  data: Prisma.XOR<Prisma.InvProductOptionUpdateWithoutDelOrderReturnsInput, Prisma.InvProductOptionUncheckedUpdateWithoutDelOrderReturnsInput>
+}
+
+export type InvProductOptionUpdateWithoutDelOrderReturnsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  costVatIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  retailPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sizeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  setSizeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributeValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  safetyStockQty?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumInvOptionStatusFieldUpdateOperationsInput | $Enums.InvOptionStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  product?: Prisma.InvProductUpdateOneRequiredWithoutOptionsNestedInput
+  movements?: Prisma.InvMovementUpdateManyWithoutOptionNestedInput
+  stockLevels?: Prisma.InvStockLevelUpdateManyWithoutOptionNestedInput
+  locationMappingItems?: Prisma.InvLocationProductMapItemUpdateManyWithoutOptionNestedInput
+  productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
+  pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
+  delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
+  aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
+  shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
+  listingItems?: Prisma.ProductListingItemUpdateManyWithoutOptionNestedInput
+  fulfillments?: Prisma.DelOrderItemFulfillmentUpdateManyWithoutOptionNestedInput
+  reorderPlanItems?: Prisma.ReorderPlanItemUpdateManyWithoutOptionNestedInput
+  reorderAccuracies?: Prisma.ReorderPlanAccuracyUpdateManyWithoutOptionNestedInput
+}
+
+export type InvProductOptionUncheckedUpdateWithoutDelOrderReturnsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  costVatIncluded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  retailPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sizeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  setSizeLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attributeValues?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  safetyStockQty?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumInvOptionStatusFieldUpdateOperationsInput | $Enums.InvOptionStatus
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  movements?: Prisma.InvMovementUncheckedUpdateManyWithoutOptionNestedInput
+  stockLevels?: Prisma.InvStockLevelUncheckedUpdateManyWithoutOptionNestedInput
+  locationMappingItems?: Prisma.InvLocationProductMapItemUncheckedUpdateManyWithoutOptionNestedInput
+  productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
+  pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
+  aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
+  shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
   listingItems?: Prisma.ProductListingItemUncheckedUpdateManyWithoutOptionNestedInput
   fulfillments?: Prisma.DelOrderItemFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   reorderPlanItems?: Prisma.ReorderPlanItemUncheckedUpdateManyWithoutOptionNestedInput
@@ -1594,6 +1775,7 @@ export type InvProductOptionCreateWithoutDelOrderItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemCreateNestedManyWithoutOptionInput
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -1624,6 +1806,7 @@ export type InvProductOptionUncheckedCreateWithoutDelOrderItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemUncheckedCreateNestedManyWithoutOptionInput
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -1670,6 +1853,7 @@ export type InvProductOptionUpdateWithoutDelOrderItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemUpdateManyWithoutOptionNestedInput
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -1700,6 +1884,7 @@ export type InvProductOptionUncheckedUpdateWithoutDelOrderItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemUncheckedUpdateManyWithoutOptionNestedInput
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -1731,6 +1916,7 @@ export type InvProductOptionCreateWithoutChannelAliasesInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
   listingItems?: Prisma.ProductListingItemCreateNestedManyWithoutOptionInput
@@ -1761,6 +1947,7 @@ export type InvProductOptionUncheckedCreateWithoutChannelAliasesInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
   listingItems?: Prisma.ProductListingItemUncheckedCreateNestedManyWithoutOptionInput
@@ -1807,6 +1994,7 @@ export type InvProductOptionUpdateWithoutChannelAliasesInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
   listingItems?: Prisma.ProductListingItemUpdateManyWithoutOptionNestedInput
@@ -1837,6 +2025,7 @@ export type InvProductOptionUncheckedUpdateWithoutChannelAliasesInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
   listingItems?: Prisma.ProductListingItemUncheckedUpdateManyWithoutOptionNestedInput
@@ -1867,6 +2056,7 @@ export type InvProductOptionCreateWithoutAliasFulfillmentsInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
   listingItems?: Prisma.ProductListingItemCreateNestedManyWithoutOptionInput
@@ -1897,6 +2087,7 @@ export type InvProductOptionUncheckedCreateWithoutAliasFulfillmentsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
   listingItems?: Prisma.ProductListingItemUncheckedCreateNestedManyWithoutOptionInput
@@ -1943,6 +2134,7 @@ export type InvProductOptionUpdateWithoutAliasFulfillmentsInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
   listingItems?: Prisma.ProductListingItemUpdateManyWithoutOptionNestedInput
@@ -1973,6 +2165,7 @@ export type InvProductOptionUncheckedUpdateWithoutAliasFulfillmentsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
   listingItems?: Prisma.ProductListingItemUncheckedUpdateManyWithoutOptionNestedInput
@@ -2002,6 +2195,7 @@ export type InvProductOptionCreateWithoutProductionRunItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -2032,6 +2226,7 @@ export type InvProductOptionUncheckedCreateWithoutProductionRunItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -2078,6 +2273,7 @@ export type InvProductOptionUpdateWithoutProductionRunItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -2108,6 +2304,7 @@ export type InvProductOptionUncheckedUpdateWithoutProductionRunItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -2138,6 +2335,7 @@ export type InvProductOptionCreateWithoutPricingScenarioItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemCreateNestedManyWithoutOptionInput
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -2168,6 +2366,7 @@ export type InvProductOptionUncheckedCreateWithoutPricingScenarioItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemUncheckedCreateNestedManyWithoutOptionInput
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -2214,6 +2413,7 @@ export type InvProductOptionUpdateWithoutPricingScenarioItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemUpdateManyWithoutOptionNestedInput
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -2244,6 +2444,7 @@ export type InvProductOptionUncheckedUpdateWithoutPricingScenarioItemsInput = {
   locationMappingItems?: Prisma.InvLocationProductMapItemUncheckedUpdateManyWithoutOptionNestedInput
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -2275,6 +2476,7 @@ export type InvProductOptionCreateWithoutListingItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -2305,6 +2507,7 @@ export type InvProductOptionUncheckedCreateWithoutListingItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -2351,6 +2554,7 @@ export type InvProductOptionUpdateWithoutListingItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -2381,6 +2585,7 @@ export type InvProductOptionUncheckedUpdateWithoutListingItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -2411,6 +2616,7 @@ export type InvProductOptionCreateWithoutFulfillmentsInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -2441,6 +2647,7 @@ export type InvProductOptionUncheckedCreateWithoutFulfillmentsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -2487,6 +2694,7 @@ export type InvProductOptionUpdateWithoutFulfillmentsInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -2517,6 +2725,7 @@ export type InvProductOptionUncheckedUpdateWithoutFulfillmentsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -2547,6 +2756,7 @@ export type InvProductOptionCreateWithoutReorderPlanItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -2577,6 +2787,7 @@ export type InvProductOptionUncheckedCreateWithoutReorderPlanItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -2623,6 +2834,7 @@ export type InvProductOptionUpdateWithoutReorderPlanItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -2653,6 +2865,7 @@ export type InvProductOptionUncheckedUpdateWithoutReorderPlanItemsInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -2683,6 +2896,7 @@ export type InvProductOptionCreateWithoutReorderAccuraciesInput = {
   productionRunItems?: Prisma.ProductionRunItemCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutOptionInput
@@ -2713,6 +2927,7 @@ export type InvProductOptionUncheckedCreateWithoutReorderAccuraciesInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedCreateNestedManyWithoutOptionInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedCreateNestedManyWithoutOptionInput
   delOrderItems?: Prisma.DelOrderItemUncheckedCreateNestedManyWithoutOptionInput
+  delOrderReturns?: Prisma.DelOrderUncheckedCreateNestedManyWithoutReturnOptionInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutOptionInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedCreateNestedManyWithoutOptionInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutOptionInput
@@ -2759,6 +2974,7 @@ export type InvProductOptionUpdateWithoutReorderAccuraciesInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -2789,6 +3005,7 @@ export type InvProductOptionUncheckedUpdateWithoutReorderAccuraciesInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -2835,6 +3052,7 @@ export type InvProductOptionUpdateWithoutProductInput = {
   productionRunItems?: Prisma.ProductionRunItemUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutOptionNestedInput
@@ -2865,6 +3083,7 @@ export type InvProductOptionUncheckedUpdateWithoutProductInput = {
   productionRunItems?: Prisma.ProductionRunItemUncheckedUpdateManyWithoutOptionNestedInput
   pricingScenarioItems?: Prisma.PricingScenarioItemUncheckedUpdateManyWithoutOptionNestedInput
   delOrderItems?: Prisma.DelOrderItemUncheckedUpdateManyWithoutOptionNestedInput
+  delOrderReturns?: Prisma.DelOrderUncheckedUpdateManyWithoutReturnOptionNestedInput
   channelAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutOptionNestedInput
   aliasFulfillments?: Prisma.ChannelProductAliasFulfillmentUncheckedUpdateManyWithoutOptionNestedInput
   shippingLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutOptionNestedInput
@@ -2903,6 +3122,7 @@ export type InvProductOptionCountOutputType = {
   productionRunItems: number
   pricingScenarioItems: number
   delOrderItems: number
+  delOrderReturns: number
   channelAliases: number
   aliasFulfillments: number
   shippingLabels: number
@@ -2919,6 +3139,7 @@ export type InvProductOptionCountOutputTypeSelect<ExtArgs extends runtime.Types.
   productionRunItems?: boolean | InvProductOptionCountOutputTypeCountProductionRunItemsArgs
   pricingScenarioItems?: boolean | InvProductOptionCountOutputTypeCountPricingScenarioItemsArgs
   delOrderItems?: boolean | InvProductOptionCountOutputTypeCountDelOrderItemsArgs
+  delOrderReturns?: boolean | InvProductOptionCountOutputTypeCountDelOrderReturnsArgs
   channelAliases?: boolean | InvProductOptionCountOutputTypeCountChannelAliasesArgs
   aliasFulfillments?: boolean | InvProductOptionCountOutputTypeCountAliasFulfillmentsArgs
   shippingLabels?: boolean | InvProductOptionCountOutputTypeCountShippingLabelsArgs
@@ -2978,6 +3199,13 @@ export type InvProductOptionCountOutputTypeCountPricingScenarioItemsArgs<ExtArgs
  */
 export type InvProductOptionCountOutputTypeCountDelOrderItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DelOrderItemWhereInput
+}
+
+/**
+ * InvProductOptionCountOutputType without action
+ */
+export type InvProductOptionCountOutputTypeCountDelOrderReturnsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DelOrderWhereInput
 }
 
 /**
@@ -3053,6 +3281,7 @@ export type InvProductOptionSelect<ExtArgs extends runtime.Types.Extensions.Inte
   productionRunItems?: boolean | Prisma.InvProductOption$productionRunItemsArgs<ExtArgs>
   pricingScenarioItems?: boolean | Prisma.InvProductOption$pricingScenarioItemsArgs<ExtArgs>
   delOrderItems?: boolean | Prisma.InvProductOption$delOrderItemsArgs<ExtArgs>
+  delOrderReturns?: boolean | Prisma.InvProductOption$delOrderReturnsArgs<ExtArgs>
   channelAliases?: boolean | Prisma.InvProductOption$channelAliasesArgs<ExtArgs>
   aliasFulfillments?: boolean | Prisma.InvProductOption$aliasFulfillmentsArgs<ExtArgs>
   shippingLabels?: boolean | Prisma.InvProductOption$shippingLabelsArgs<ExtArgs>
@@ -3128,6 +3357,7 @@ export type InvProductOptionInclude<ExtArgs extends runtime.Types.Extensions.Int
   productionRunItems?: boolean | Prisma.InvProductOption$productionRunItemsArgs<ExtArgs>
   pricingScenarioItems?: boolean | Prisma.InvProductOption$pricingScenarioItemsArgs<ExtArgs>
   delOrderItems?: boolean | Prisma.InvProductOption$delOrderItemsArgs<ExtArgs>
+  delOrderReturns?: boolean | Prisma.InvProductOption$delOrderReturnsArgs<ExtArgs>
   channelAliases?: boolean | Prisma.InvProductOption$channelAliasesArgs<ExtArgs>
   aliasFulfillments?: boolean | Prisma.InvProductOption$aliasFulfillmentsArgs<ExtArgs>
   shippingLabels?: boolean | Prisma.InvProductOption$shippingLabelsArgs<ExtArgs>
@@ -3154,6 +3384,7 @@ export type $InvProductOptionPayload<ExtArgs extends runtime.Types.Extensions.In
     productionRunItems: Prisma.$ProductionRunItemPayload<ExtArgs>[]
     pricingScenarioItems: Prisma.$PricingScenarioItemPayload<ExtArgs>[]
     delOrderItems: Prisma.$DelOrderItemPayload<ExtArgs>[]
+    delOrderReturns: Prisma.$DelOrderPayload<ExtArgs>[]
     channelAliases: Prisma.$ChannelProductAliasPayload<ExtArgs>[]
     aliasFulfillments: Prisma.$ChannelProductAliasFulfillmentPayload<ExtArgs>[]
     shippingLabels: Prisma.$DelShippingMethodLabelPayload<ExtArgs>[]
@@ -3579,6 +3810,7 @@ export interface Prisma__InvProductOptionClient<T, Null = never, ExtArgs extends
   productionRunItems<T extends Prisma.InvProductOption$productionRunItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvProductOption$productionRunItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductionRunItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pricingScenarioItems<T extends Prisma.InvProductOption$pricingScenarioItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvProductOption$pricingScenarioItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PricingScenarioItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   delOrderItems<T extends Prisma.InvProductOption$delOrderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvProductOption$delOrderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DelOrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  delOrderReturns<T extends Prisma.InvProductOption$delOrderReturnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvProductOption$delOrderReturnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DelOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   channelAliases<T extends Prisma.InvProductOption$channelAliasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvProductOption$channelAliasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChannelProductAliasPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aliasFulfillments<T extends Prisma.InvProductOption$aliasFulfillmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvProductOption$aliasFulfillmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChannelProductAliasFulfillmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shippingLabels<T extends Prisma.InvProductOption$shippingLabelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InvProductOption$shippingLabelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DelShippingMethodLabelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4167,6 +4399,30 @@ export type InvProductOption$delOrderItemsArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.DelOrderItemScalarFieldEnum | Prisma.DelOrderItemScalarFieldEnum[]
+}
+
+/**
+ * InvProductOption.delOrderReturns
+ */
+export type InvProductOption$delOrderReturnsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DelOrder
+   */
+  select?: Prisma.DelOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DelOrder
+   */
+  omit?: Prisma.DelOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DelOrderInclude<ExtArgs> | null
+  where?: Prisma.DelOrderWhereInput
+  orderBy?: Prisma.DelOrderOrderByWithRelationInput | Prisma.DelOrderOrderByWithRelationInput[]
+  cursor?: Prisma.DelOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DelOrderScalarFieldEnum | Prisma.DelOrderScalarFieldEnum[]
 }
 
 /**

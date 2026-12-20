@@ -34,6 +34,8 @@ export async function POST(_req: NextRequest, { params }: Params) {
       deliveryMessage: true,
       memo: true,
       paymentAmount: true,
+      orderType: true,
+      originalOrderNumber: true,
       items: { select: { name: true, quantity: true } },
     },
   })
@@ -73,6 +75,9 @@ export async function POST(_req: NextRequest, { params }: Params) {
       deliveryMessage: source.deliveryMessage,
       memo: source.memo,
       paymentAmount: source.paymentAmount,
+      // 유형·원 주문번호는 복사, 회수 필드는 복사 안 함(RETURN 중복 방지)
+      orderType: source.orderType,
+      originalOrderNumber: source.originalOrderNumber,
       // 재주문: 주문번호 비움 + 주문일자 오늘
       orderNumber: null,
       orderDate: new Date(),

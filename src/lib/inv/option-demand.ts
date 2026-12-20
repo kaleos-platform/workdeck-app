@@ -11,6 +11,7 @@
 import { prisma } from '@/lib/prisma'
 import { EXTERNAL_SOURCE_COUPANG_ROCKET_GROWTH } from '@/lib/inv/external-sources'
 import { loadRocketDailyOptionQty } from '@/lib/inv/coupang-sales-to-movement'
+import { SALES_ORDER_WHERE } from '@/lib/sh/order-type'
 
 export type OptionQtyRow = {
   date: string // YYYY-MM-DD (KST)
@@ -83,6 +84,7 @@ export async function loadOptionDemand(
         spaceId,
         channelId: { in: targetChannelIds },
         orderDate: { gte: from, lte: to },
+        ...SALES_ORDER_WHERE,
       },
     },
     select: {

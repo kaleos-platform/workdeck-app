@@ -867,6 +867,23 @@ export type EnumDelBatchSourceWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumDelBatchSourceFilter<$PrismaModel>
 }
 
+export type EnumDelOrderTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DelOrderType | Prisma.EnumDelOrderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DelOrderType[] | Prisma.ListEnumDelOrderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DelOrderType[] | Prisma.ListEnumDelOrderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDelOrderTypeFilter<$PrismaModel> | $Enums.DelOrderType
+}
+
+export type EnumDelOrderTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DelOrderType | Prisma.EnumDelOrderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DelOrderType[] | Prisma.ListEnumDelOrderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DelOrderType[] | Prisma.ListEnumDelOrderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDelOrderTypeWithAggregatesFilter<$PrismaModel> | $Enums.DelOrderType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDelOrderTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDelOrderTypeFilter<$PrismaModel>
+}
+
 export type EnumChannelShippingFeeTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.ChannelShippingFeeType | Prisma.EnumChannelShippingFeeTypeFieldRefInput<$PrismaModel>
   in?: $Enums.ChannelShippingFeeType[] | Prisma.ListEnumChannelShippingFeeTypeFieldRefInput<$PrismaModel>
@@ -3113,6 +3130,23 @@ export type NestedEnumDelBatchSourceWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDelBatchSourceFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDelBatchSourceFilter<$PrismaModel>
+}
+
+export type NestedEnumDelOrderTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DelOrderType | Prisma.EnumDelOrderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DelOrderType[] | Prisma.ListEnumDelOrderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DelOrderType[] | Prisma.ListEnumDelOrderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDelOrderTypeFilter<$PrismaModel> | $Enums.DelOrderType
+}
+
+export type NestedEnumDelOrderTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DelOrderType | Prisma.EnumDelOrderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DelOrderType[] | Prisma.ListEnumDelOrderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DelOrderType[] | Prisma.ListEnumDelOrderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDelOrderTypeWithAggregatesFilter<$PrismaModel> | $Enums.DelOrderType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDelOrderTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDelOrderTypeFilter<$PrismaModel>
 }
 
 export type NestedEnumChannelShippingFeeTypeFilter<$PrismaModel = never> = {
