@@ -429,6 +429,7 @@ export async function publishRun({ cfg, deps }) {
     try {
       st = JSON.parse(fs.readFileSync(stateFile, 'utf8')) ?? {}
     } catch {}
+    if (!st || typeof st !== 'object' || Array.isArray(st)) st = {}
     const now = deps.now()
     const cands = []
     for (const id of ids) {

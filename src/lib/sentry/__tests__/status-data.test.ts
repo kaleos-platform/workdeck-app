@@ -120,6 +120,15 @@ it('연속 실패 3회면 중단', async () => {
   expect(r.missed).toBe(20)
 })
 
+it('regressed 미해결 이슈도 상세 조회 → 재발·30일 해결 포함', async () => {
+  serve([issue(1, { substatus: 'regressed' })])
+  getResolvedTimes.mockResolvedValue([new Date().toISOString()])
+  const r = await loadErrorStatus()
+  expect(getResolvedTimes).toHaveBeenCalledWith('1')
+  expect(r.counts.resolvedIn30d.n).toBe(1)
+  expect(r.done[0]).toMatchObject({ relapsed: true })
+})
+
 it('상세 한 건 타임아웃 → 그 행만 null(걸린 시간 없음)', async () => {
   serve([issue(1, { status: 'resolved' }), issue(2, { status: 'resolved' })])
   getResolvedTimes.mockImplementation(async (id: string) => {

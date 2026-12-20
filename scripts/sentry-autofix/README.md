@@ -77,6 +77,7 @@ node scripts/sentry-autofix/publish.mjs   # 첫 PR 은 수동 1회로 확인
 - 호스트에 `gh auth login`(kaleos-dev, `repo` 권한)이 되어 있어야 한다. push·PR 은 이 인증을 쓴다. launchd PATH 에 `gh`(`/opt/homebrew/bin`)가 있다.
 - `vercel.json` 의 `git.deploymentEnabled` 에 `autofix/*: false` 를 넣어 이 브랜치의 Preview 배포를 막는다(와일드카드 동작은 첫 PR 에서 확인, 배포가 뜨면 poller 를 중지).
 - **권고**: `develop` 브랜치 보호(직접 push 금지)를 켠다. 현재는 보호가 없어 호스트 인증으로 develop 직접 push 가 기술적으로 가능하다(코드는 `autofix/` 접두만 허용).
+- 알려진 한계: PR 이 닫힌 뒤 다시 열리거나 머지돼도 메모는 「닫힘」으로 남는다. Sentry 메모 조회는 첫 페이지(100건)만 읽어, 댓글이 100개를 넘는 이슈는 pr-open 메모가 중복될 수 있다.
 - 중지: `launchctl unload ~/Library/LaunchAgents/ai.workdeck.sentry-autofix-publish.plist`
 
 ## analyze (분석 요청 → 비공개 이슈)

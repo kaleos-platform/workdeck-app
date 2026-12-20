@@ -224,6 +224,7 @@ export function ErrorsStatus({ status }: { status: ErrorStatus | null }) {
 
       <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
         <li>Sentry 30일 보관 한도 안의 기록만 집계합니다.</li>
+        <li>30일보다 전에 시작된 긴급 에피소드는 표시하지 않습니다.</li>
         <li>
           30일 넘게 발생이 없던 오류가 오늘 해결된 경우는 조회 대상에 없어 빠질 수 있고, 상세 조회는
           호출 예산 안에서만 하므로 일부 칸은 「—」일 수 있습니다.

@@ -150,14 +150,15 @@ export function buildStatus(input: {
     const cs = comments.get(i.id) ?? []
     const rt = resolved.get(i.id) ?? null
     if (ms(i.firstSeen) >= since30) counts.firstSeen30d++
-    if (i.status === 'resolved') {
-      counts.resolvedNow++
-      if (rt === null) counts.resolvedIn30d.complete = false
-    }
+    const eps = urgentEpisodes(cs, rt, now).filter((e) => ms(e.since) >= since30)
+    const regressed = i.substatus === 'regressed'
+    if (i.status === 'resolved') counts.resolvedNow++
+    // 상세 조회 대상(해결됨·재발·긴급 에피소드)인데 못 가져왔으면 30일 해결 수는 불완전
+    if ((i.status === 'resolved' || regressed || eps.length) && rt === null)
+      counts.resolvedIn30d.complete = false
     if (i.status === 'ignored') counts.ignoredNow++
     if (rt?.some((t) => ms(t) >= since30)) counts.resolvedIn30d.n++
 
-    const eps = urgentEpisodes(cs, rt, now).filter((e) => ms(e.since) >= since30)
     for (const e of eps) {
       urgent.episodes++
       urgent[e.outcome]++
@@ -171,7 +172,7 @@ export function buildStatus(input: {
 
     const autofixLines = cs.filter((c) => /^autofix:/.test(line(c)))
     const analysis = cs.some((c) => /^autofix:(analysis|analyzed)(\s|$)/.test(line(c)))
-    const relapsed = i.status === 'unresolved' && !!rt?.length
+    const relapsed = i.status === 'unresolved' && (!!rt?.length || regressed)
     if (i.status === 'unresolved' && !relapsed && !verified.length && !unverified && !analysis)
       continue
     const lastResolved = rt?.length ? rt[rt.length - 1] : undefined

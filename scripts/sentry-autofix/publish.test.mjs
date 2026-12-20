@@ -635,6 +635,17 @@ test('PR MERGED → merged 메모 1번·marker merged·다음 run gh 호출 없�
   assert.equal(f.notes.length, 1)
 })
 
+for (const bad of ['5', '[]']) {
+  test(`pr-check.json 내용 ${bad} → run 계속`, async () => {
+    const { cfg } = setup()
+    addPr(cfg, ID, 77)
+    fs.writeFileSync(path.join(cfg.stateDir, 'pr-check.json'), bad)
+    const f = fakes({ comments: liveComments, prView: viewFake({ 77: 'OPEN' }) })
+    await publishRun({ cfg, deps: f.deps })
+    assert.deepEqual(f.notes, [stateNote('pr-open', 77)])
+  })
+}
+
 test('PR OPEN → pr-open 1번, 다시 OPEN 이어도 추가 없음, marker 바이트 그대로', async () => {
   const { cfg } = setup()
   const file = addPr(cfg, ID, 77)

@@ -86,7 +86,10 @@ export async function listRecentIssues(
   return { issues: data.map((i) => toIssue(i, service)), truncated: data.length >= 100 }
 }
 
-export type StatusIssue = SentryIssue & { status: 'resolved' | 'ignored' | 'unresolved' }
+export type StatusIssue = SentryIssue & {
+  status: 'resolved' | 'ignored' | 'unresolved'
+  substatus?: string
+}
 
 // 처리 현황: 최근 30일 production 이슈 전체(is: 없음 → 모든 상태). 100건이 차면 일부만 본 것(truncated)
 export async function listIssues30d(
@@ -101,6 +104,7 @@ export async function listIssues30d(
   return {
     issues: data.map((i) => ({
       ...toIssue(i, service),
+      substatus: i.substatus ? String(i.substatus) : undefined,
       status: (['resolved', 'ignored'].includes(String(i.status)) ? i.status : 'unresolved') as
         | 'resolved'
         | 'ignored'

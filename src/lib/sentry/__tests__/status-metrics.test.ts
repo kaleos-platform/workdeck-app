@@ -120,6 +120,22 @@ describe('buildStatus', () => {
     expect(v.counts.resolvedNow).toBe(0)
     expect(v.done[0]).toMatchObject({ relapsed: true })
   })
+  it('regressed 미해결 이슈: 재발 배지, 30일 해결 처리됨 포함', () => {
+    const v = build([issue('1', { substatus: 'regressed' })], {}, { '1': [iso(3 * D)] })
+    expect(v.counts.resolvedIn30d.n).toBe(1)
+    expect(v.done[0]).toMatchObject({ relapsed: true })
+    expect(build([issue('2', { substatus: 'regressed' })]).done[0]).toMatchObject({
+      relapsed: true,
+    })
+  })
+  it('상세 대상(regressed·긴급)이 null 이면 complete=false', () => {
+    expect(build([issue('1', { substatus: 'regressed' })]).counts.resolvedIn30d.complete).toBe(
+      false
+    )
+    const v = build([issue('2')], { '2': [urg(iso(2 * D))] })
+    expect(v.counts.resolvedIn30d.complete).toBe(false)
+    expect(build([issue('3')]).counts.resolvedIn30d.complete).toBe(true)
+  })
   it('오래 조용하다 오늘 해결: 처음 발생 아님, 해결 처리됨 포함', () => {
     const v = build(
       [issue('1', { status: 'resolved', firstSeen: iso(40 * D), lastSeen: iso(40 * D) })],

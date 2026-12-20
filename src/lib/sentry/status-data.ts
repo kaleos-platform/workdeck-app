@@ -66,6 +66,9 @@ async function load(): Promise<ErrorStatus> {
     urgentEpisodes(comments.get(i.id) ?? [], [], now).some((e) => Date.parse(e.since) >= since30)
   const detail = [
     ...issues.filter(hasUrgent),
+    ...issues.filter(
+      (i) => i.status === 'unresolved' && i.substatus === 'regressed' && !hasUrgent(i)
+    ),
     ...issues.filter((i) => i.status === 'resolved' && !hasUrgent(i)),
   ]
   const d = await runLimited(detail, DETAIL_BUDGET, DETAIL_CONCURRENCY, (i) =>
