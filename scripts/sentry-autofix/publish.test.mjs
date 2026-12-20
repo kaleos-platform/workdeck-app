@@ -96,6 +96,7 @@ function fakes({
   vercel = VERCEL,
   remoteTree = 'tree1',
   issues = [],
+  prView = () => ({ status: 1, stdout: '' }),
 }) {
   const f = { calls: [], notes: [], slack: [], prs, remoteBranch, noteFails, issues, prBody: null }
   f.deps = {
@@ -115,6 +116,7 @@ function fakes({
       const key = [cmd, ...args].find((a) => failOn[a])
       if (key) return { status: 1, stdout: '', stderr: '' }
       const bodyOf = () => fs.readFileSync(args[args.indexOf('--body-file') + 1], 'utf8')
+      if (cmd === 'gh' && args[0] === 'pr' && args[1] === 'view') return prView(args[2])
       if (cmd === 'gh' && args[0] === 'issue' && args[1] === 'list')
         return { status: 0, stdout: JSON.stringify(f.issues) }
       if (cmd === 'gh' && args[0] === 'issue' && args[1] === 'view') {
@@ -308,10 +310,13 @@ test('정상 경로: 명령 순서·push refspec·PR 인자·pr 노트·marker',
   assert.equal(mk.url, PR)
   assert.equal(mk.commit, 'c'.repeat(40))
   assert.equal(fs.existsSync(path.join(cfg.stateDir, 'publish', ID)), false) // 클론 정리
-  // marker 가 있으면 다음 run 은 아무것도 안 한다
+  // marker 가 있으면 다음 run 은 PR 상태 확인(gh pr view)만 한다
   f.calls.length = 0
   await publishRun({ cfg, deps: f.deps })
-  assert.deepEqual(f.calls, [])
+  assert.deepEqual(
+    f.calls.map((c) => c.slice(0, 3).join(' ')),
+    ['gh pr view']
+  )
 })
 
 test('승인 노트 2개 → PR 1개', async () => {
@@ -562,4 +567,173 @@ test('preview.json 이슈의 첫 줄이 다르거나 sha 가 다르면 검색으
   assert.ok(f1.prBody.includes('issues/5'))
   const f2 = await withPreview({ preview: () => ({ issue: 77, sha: 'f'.repeat(16) }), issues })
   assert.ok(f2.prBody.includes('issues/5'))
+})
+
+// ---------- PR 상태 확인 패스 ----------
+const DAY = 24 * 3_600_000
+const prUrl = (n) => `https://github.com/kaleos-platform/workdeck-app/pull/${n}`
+const stateNote = (kind, pr, issue = ISSUE) =>
+  lib.prStateNote({ kind, pr, sig: lib.prStateSig(kind, issue, pr, SECRET) })
+// pending 묶음(manifest 만) + marker. 기본 id 는 setup() 의 ID(이미 있음)
+function addPr(cfg, id, pr, { at = T - 3600_000, status = 'pr', manifest = true } = {}) {
+  if (manifest) {
+    fs.mkdirSync(path.join(cfg.stateDir, 'pending', id), { recursive: true })
+    fs.writeFileSync(
+      path.join(cfg.stateDir, 'pending', id, 'manifest.json'),
+      JSON.stringify({
+        status: 'ready',
+        sentryIssueId: ISSUE,
+        shortId: SHORT,
+        createdAt: '2026-11-01T00:00:00Z',
+      })
+    )
+  }
+  const file = path.join(cfg.stateDir, 'published', `${id}.json`)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(
+    file,
+    JSON.stringify({
+      status,
+      url: prUrl(pr),
+      commit: 'c'.repeat(40),
+      at: new Date(at).toISOString(),
+    })
+  )
+  return file
+}
+// gh pr view 대역: states[n] = 'OPEN'|'MERGED'|'CLOSED'|'FAIL'|'HEAD'(헤드 불일치)
+const viewFake =
+  (states, idOf = () => ID) =>
+  (url) => {
+    const n = Number(url.match(/(\d+)$/)[1])
+    const st = states[n]
+    if (st === 'FAIL') return { status: 1, stdout: '' }
+    const headRefName = st === 'HEAD' ? 'autofix/other' : `autofix/${idOf(n)}`
+    return {
+      status: 0,
+      stdout: JSON.stringify({ number: n, state: st === 'HEAD' ? 'MERGED' : st, headRefName }),
+    }
+  }
+const views = (f) => f.calls.filter((c) => c[0] === 'gh' && c[1] === 'pr' && c[2] === 'view')
+const liveComments = (f) => f.notes.map((t) => comment(t))
+const readState = (cfg) =>
+  JSON.parse(fs.readFileSync(path.join(cfg.stateDir, 'pr-check.json'), 'utf8'))
+const readMarker = (cfg, id = ID) =>
+  JSON.parse(fs.readFileSync(path.join(cfg.stateDir, 'published', `${id}.json`), 'utf8'))
+
+test('PR MERGED → merged 메모 1번·marker merged·다음 run gh 호출 없음', async () => {
+  const { cfg } = setup()
+  addPr(cfg, ID, 77)
+  const f = fakes({ comments: liveComments, prView: viewFake({ 77: 'MERGED' }) })
+  const r = await publishRun({ cfg, deps: f.deps })
+  assert.deepEqual(f.notes, [stateNote('merged', 77)])
+  assert.deepEqual(r.results, [{ id: ID, status: 'merged', pr: 77 }])
+  assert.equal(readMarker(cfg).status, 'merged')
+  assert.equal(readState(cfg)[ID], undefined)
+  await publishRun({ cfg, deps: f.deps })
+  assert.equal(views(f).length, 1)
+  assert.equal(f.notes.length, 1)
+})
+
+test('PR OPEN → pr-open 1번, 다시 OPEN 이어도 추가 없음, marker 바이트 그대로', async () => {
+  const { cfg } = setup()
+  const file = addPr(cfg, ID, 77)
+  const before = fs.readFileSync(file)
+  const f = fakes({ comments: liveComments, prView: viewFake({ 77: 'OPEN' }) })
+  await publishRun({ cfg, deps: f.deps })
+  assert.deepEqual(f.notes, [stateNote('pr-open', 77)])
+  assert.equal(readState(cfg)[ID].fails, 0)
+  assert.equal(fs.statSync(path.join(cfg.stateDir, 'pr-check.json')).mode & 0o777, 0o600)
+  await publishRun({ cfg, deps: f.deps })
+  assert.equal(views(f).length, 2)
+  assert.equal(f.notes.length, 1)
+  assert.ok(fs.readFileSync(file).equals(before))
+})
+
+test('PR CLOSED → pr-closed 1번·marker closed', async () => {
+  const { cfg } = setup()
+  addPr(cfg, ID, 77)
+  const f = fakes({ comments: liveComments, prView: viewFake({ 77: 'CLOSED' }) })
+  await publishRun({ cfg, deps: f.deps })
+  assert.deepEqual(f.notes, [stateNote('pr-closed', 77)])
+  assert.equal(readMarker(cfg).status, 'closed')
+})
+
+test('headRefName 불일치 → 메모 없음·fails=1·nextAt 설정', async () => {
+  const { cfg } = setup()
+  addPr(cfg, ID, 77)
+  const f = fakes({ comments: liveComments, prView: viewFake({ 77: 'HEAD' }) })
+  await publishRun({ cfg, deps: f.deps })
+  assert.deepEqual(f.notes, [])
+  const st = readState(cfg)[ID]
+  assert.equal(st.fails, 1)
+  assert.equal(st.checkedAt, T)
+  assert.equal(st.nextAt, T + 20 * 60_000)
+  assert.equal(readMarker(cfg).status, 'pr')
+  await publishRun({ cfg, deps: f.deps }) // 백오프 중 — 다시 부르지 않는다
+  assert.equal(views(f).length, 1)
+})
+
+test('이미 같은 서명 메모가 있으면 쓰지 않는다', async () => {
+  const { cfg } = setup()
+  addPr(cfg, ID, 77)
+  const f = fakes({
+    comments: () => [comment(stateNote('merged', 77))],
+    prView: viewFake({ 77: 'MERGED' }),
+  })
+  await publishRun({ cfg, deps: f.deps })
+  assert.deepEqual(f.notes, [])
+  assert.equal(readMarker(cfg).status, 'merged')
+})
+
+test('addComment 실패 → marker pr 유지, 백오프 뒤 회차에 1번 씀', async () => {
+  const { cfg } = setup()
+  addPr(cfg, ID, 77)
+  const f = fakes({ comments: liveComments, noteFails: 1, prView: viewFake({ 77: 'CLOSED' }) })
+  await publishRun({ cfg, deps: f.deps })
+  assert.deepEqual(f.notes, [])
+  assert.equal(readMarker(cfg).status, 'pr')
+  assert.equal(readState(cfg)[ID].fails, 1)
+  f.deps.now = () => T + 30 * 60_000
+  await publishRun({ cfg, deps: f.deps })
+  assert.deepEqual(f.notes, [stateNote('pr-closed', 77)])
+  assert.equal(readMarker(cfg).status, 'closed')
+})
+
+test('공정성: 오래 열린 25 + 최근 머지 1 + 실패 3 → 회차당 gh ≤ 20, 2회차 안에 머지 기록, 실패는 백오프', async () => {
+  const { cfg } = setup()
+  const idOf = (n) => `20261125-043000-ab12-X${String(n).padStart(3, '0')}`
+  const states = {}
+  for (let n = 1; n <= 25; n++) {
+    addPr(cfg, idOf(n), n, { at: T - 20 * DAY + n })
+    states[n] = 'OPEN'
+  }
+  addPr(cfg, idOf(30), 30, { at: T - 3600_000 })
+  states[30] = 'MERGED'
+  for (const n of [40, 41, 42]) {
+    addPr(cfg, idOf(n), n)
+    states[n] = 'FAIL'
+  }
+  const f = fakes({ comments: liveComments, prView: viewFake(states, idOf) })
+  await publishRun({ cfg, deps: f.deps })
+  assert.ok(views(f).length <= 20)
+  const first = views(f).length
+  await publishRun({ cfg, deps: f.deps })
+  assert.ok(views(f).length - first <= 20)
+  assert.ok(f.notes.includes(stateNote('merged', 30)))
+  for (const n of [40, 41, 42])
+    assert.ok(views(f).filter((c) => c[3] === prUrl(n)).length <= 1, `fail ${n}`)
+})
+
+test('30일 넘은 marker 는 호출 없음, lock 이 잡혀 있어도 호출 없음', async () => {
+  const { cfg } = setup()
+  addPr(cfg, ID, 77, { at: T - 31 * DAY })
+  const f = fakes({ comments: liveComments, prView: viewFake({ 77: 'MERGED' }) })
+  await publishRun({ cfg, deps: f.deps })
+  assert.equal(views(f).length, 0)
+  addPr(cfg, ID, 77)
+  const held = acquireLock(cfg.stateDir)
+  await publishRun({ cfg, deps: f.deps })
+  held.release()
+  assert.equal(views(f).length, 0)
 })

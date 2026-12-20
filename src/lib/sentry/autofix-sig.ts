@@ -11,6 +11,9 @@ export type NoteKind =
   | 'urgent'
   | 'urgent-clear'
   | 'urgent-request'
+  | 'pr-open'
+  | 'merged'
+  | 'pr-closed'
 
 const secret = () => {
   const s = process.env.SENTRY_AUTOFIX_NOTE_SECRET

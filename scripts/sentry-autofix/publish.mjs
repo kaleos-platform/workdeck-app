@@ -19,6 +19,9 @@ const PUBLISH_REF = /^autofix\/\d{8}-\d{6}-[0-9a-f]{4}-[A-Za-z0-9-]{3,40}$/
 const PENDING_ID = /^\d{8}-\d{6}-[0-9a-f]{4}-[A-Za-z0-9-]{3,40}$/
 const APPROVE =
   /^autofix:approve id=(\S+) sha=([0-9a-f]{16}) by=(?:admin|slack) sig=([0-9a-f]{32})$/
+const PR_CHECK_MAX_AGE_MS = 30 * 24 * 3_600_000 // 이보다 오래된 PR marker 는 확인하지 않는다
+const PR_CHECK_BUDGET = 20 // 회차당 gh pr view 호출 상한
+const PR_STATE_KIND = { OPEN: 'pr-open', MERGED: 'merged', CLOSED: 'pr-closed' }
 const MAX_ATTEMPTS = 6 // 일시 오류 연속 횟수(10분 주기 → 약 1시간)를 넘으면 실패로 기록
 
 // push·PR 대상 ref 는 이것만 통과한다(develop·main·경로 탈출 거부)
@@ -418,6 +421,76 @@ export async function publishRun({ cfg, deps }) {
           else writeMarker(id, { status: 'retry', attempts })
         }
       }
+    }
+
+    // ---- PR 상태 확인: marker `pr` 인 PR 의 열림·머지·닫힘을 서명 메모로 남긴다(종결되면 marker 도 닫는다) ----
+    const stateFile = path.join(cfg.stateDir, 'pr-check.json')
+    let st = {}
+    try {
+      st = JSON.parse(fs.readFileSync(stateFile, 'utf8')) ?? {}
+    } catch {}
+    const now = deps.now()
+    const cands = []
+    for (const id of ids) {
+      const marker = readMarker(id)
+      if (marker?.status !== 'pr' || !(now - Date.parse(marker.at) < PR_CHECK_MAX_AGE_MS)) continue
+      if ((st[id]?.nextAt ?? 0) > now || results.some((r) => r.id === id)) continue // 이번 run 에 막 만든 PR 은 다음 run 에
+      cands.push({ id, marker })
+    }
+    // 가장 오래 확인 안 한 것부터(없으면 맨 앞) — 예산이 모자라도 모든 PR 이 돌아가며 확인된다
+    cands.sort((a, b) => (st[a.id]?.checkedAt ?? 0) - (st[b.id]?.checkedAt ?? 0))
+    let budget = PR_CHECK_BUDGET
+    for (const { id, marker } of cands) {
+      if (budget <= 0) break
+      try {
+        const m = JSON.parse(readSafe(path.join(pendingRoot, id, 'manifest.json'), 1 << 20))
+        const issueId = String(m?.sentryIssueId ?? '')
+        const pr = Number(
+          String(marker.url).match(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/(\d+)$/)?.[1]
+        )
+        if (!/^\d{1,20}$/.test(issueId) || !Number.isInteger(pr) || pr > 9_999_999)
+          throw new Error('bad-marker')
+        budget--
+        const g = run('gh', ['pr', 'view', marker.url, '--json', 'number,state,headRefName'], {
+          timeout: 60_000,
+        })
+        if (g.status !== 0) throw new Error('gh-failed')
+        const v = JSON.parse(g.stdout)
+        const kind = PR_STATE_KIND[v.state]
+        // 다른 브랜치·번호의 PR 을 가리키는 marker 는 믿지 않는다
+        if (!kind || v.headRefName !== `autofix/${id}` || v.number !== pr)
+          throw new Error('mismatch')
+        const comments = (
+          await deps.fetchJson(
+            `https://sentry.io/api/0/organizations/${org}/issues/${issueId}/comments/`,
+            env.SENTRY_API_TOKEN
+          )
+        ).map((c) => ({ text: c.data?.text ?? '', dateCreated: c.dateCreated }))
+        if (!lib.hasPrStateNote(comments, { kind, pr, issueId, secret }))
+          await deps.addComment(
+            issueId,
+            lib.prStateNote({ kind, pr, sig: lib.prStateSig(kind, issueId, pr, secret) })
+          )
+        results.push({ id, status: kind, pr })
+        if (kind === 'pr-open') st[id] = { checkedAt: now, fails: 0, nextAt: 0 }
+        else {
+          const { url, commit } = marker
+          writeMarker(id, { status: kind === 'merged' ? 'merged' : 'closed', url, commit })
+          delete st[id]
+        }
+      } catch {
+        const fails = (st[id]?.fails ?? 0) + 1
+        st[id] = {
+          checkedAt: now,
+          fails,
+          nextAt: now + Math.min(10 * 60_000 * 2 ** fails, 6 * 3_600_000),
+        }
+        log(`${id}: PR 상태 확인 실패 (${fails}회)`)
+      }
+    }
+    if (cands.length) {
+      fs.writeFileSync(stateFile, JSON.stringify(st), { mode: 0o600 })
+      fs.chmodSync(stateFile, 0o600)
     }
     return { exitCode: 0, results }
   } finally {

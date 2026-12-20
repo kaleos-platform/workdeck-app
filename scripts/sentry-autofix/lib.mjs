@@ -1280,6 +1280,30 @@ export const isUrgentByStats = ({ users1h, count1h }) =>
 
 export const urgentSig = (issueId, since, secret) =>
   noteSig('urgent', issueId, since, ZERO16, secret)
+// PR 상태 메모(open/merged/closed) — 서명에 이슈 id·PR 번호를 묶어 다른 이슈로 재사용 못 하게 한다
+export const PR_STATE_NOTE = /^autofix:(pr-open|merged|pr-closed) pr=(\d{1,7}) sig=([0-9a-f]{32})$/
+export const prStateSig = (kind, issueId, pr, secret) =>
+  noteSig(kind, issueId, String(pr), ZERO16, secret)
+export function prStateNote({ kind, pr, sig }) {
+  const t = `autofix:${kind} pr=${pr} sig=${sig}`
+  if (!PR_STATE_NOTE.test(t)) throw new Error('bad-pr-state')
+  return t
+}
+export function hasPrStateNote(comments, { kind, pr, issueId, secret }) {
+  return (comments || []).some((c) => {
+    const m = String(c?.text ?? '')
+      .trim()
+      .split('\n')[0]
+      .match(PR_STATE_NOTE)
+    return (
+      !!m &&
+      m[1] === kind &&
+      m[2] === String(pr) &&
+      verifyNoteSig(kind, issueId, m[2], ZERO16, secret, m[3])
+    )
+  })
+}
+
 export const urgentClearSig = (issueId, at, secret) =>
   noteSig('urgent-clear', issueId, at, ZERO16, secret)
 export const urgentRequestSig = (issueId, nonce, secret) =>

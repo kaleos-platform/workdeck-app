@@ -65,6 +65,8 @@ run.mjs 와 같은 run lock 을 쓰므로 04:30 실행 중에는 조용히 끝�
 6. 작업 clone(`publish/<pendingId>`)은 호스트가 만든 디렉터리라 컨테이너가 만진 적이 없다 — 그래서 여기서만 호스트 `rmSync` 로 지운다.
 7. 분석 전문은 공개 PR 본문에 넣지 않는다. publish 가 `analysis.md`(sha256 재검증)를 비공개 저장소 `kaleos-platform/kaleos-ax-project` 이슈(라벨 `sentry-analysis`, 첫 줄 `수정안 ID: <pendingId>` 로 재시도 중복 방지)로 올리고 PR 본문에는 그 링크만 둔다(옛 묶음의 `## 분석` 구간은 제거). 이슈 조회 실패는 일시 오류(PR 안 만듦).
 
+8. PR 상태 확인(같은 run lock 안, pending 처리 뒤): marker `status: pr`(30일 이내, 러너 업데이트 전 PR 포함 — 소급)마다 `gh pr view <url> --json number,state,headRefName` 로 `headRefName == autofix/<pendingId>`·번호 일치를 확인하고, OPEN/MERGED/CLOSED 를 서명 메모 `autofix:<pr-open|merged|pr-closed> pr=<n> sig=<32hex>`(`noteSig(kind, issueId, String(pr), 0×16)`)로 Sentry 에 1번만 남긴다(같은 서명 메모가 있으면 안 씀). MERGED/CLOSED 면 marker 를 `merged`/`closed` 로 바꿔 더는 보지 않는다. 회차당 gh 호출 예산 20, 마지막 확인이 오래된 것부터. 실패(gh·검증·Sentry)는 `<stateDir>/pr-check.json`(0600, `{[pendingId]:{checkedAt,fails,nextAt}}`, 시각은 epoch ms)에 기록하고 `min(10분×2^fails, 6시간)` 백오프. 이번 run 에 막 만든 PR 은 다음 run 에 확인한다.
+
 설치·전제:
 
 ```bash
