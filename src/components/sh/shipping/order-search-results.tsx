@@ -30,6 +30,8 @@ type SearchOrder = {
   postalCode: string | null
   deliveryMessage: string | null
   memo: string | null
+  orderType?: 'NORMAL' | 'EXCHANGE'
+  originalOrderNumber?: string | null
   channel: Channel | null
   shippingMethod: ShippingMethod | null
   items: SearchItem[]
@@ -358,6 +360,9 @@ export function OrderSearchResults({ query, shippingMethods, channels }: Props) 
             memo: editOrder.memo,
             shippingMethodId: editOrder.shippingMethod?.id ?? null,
             channelId: editOrder.channel?.id ?? null,
+            orderType: editOrder.orderType,
+            originalOrderNumber: editOrder.originalOrderNumber,
+            batchCompleted: true, // 검색은 완료 묶음만
             items: editOrder.items,
           }}
           shippingMethods={shippingMethods}

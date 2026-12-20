@@ -116,6 +116,8 @@ interface Order {
   postalCode: string | null
   deliveryMessage: string | null
   memo: string | null
+  orderType?: 'NORMAL' | 'EXCHANGE'
+  originalOrderNumber?: string | null
   orderDate: string
   orderNumber: string | null
   paymentAmount: string | null
@@ -673,6 +675,9 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
             memo: editOrder.memo,
             shippingMethodId: editOrder.shippingMethod?.id ?? null,
             channelId: editOrder.channel?.id ?? null,
+            orderType: editOrder.orderType,
+            originalOrderNumber: editOrder.originalOrderNumber,
+            batchCompleted: true, // 주문 목록은 완료 묶음만 보여준다
             items: editOrder.items.map((i) => ({ name: i.name, quantity: i.quantity })),
           }}
           shippingMethods={shippingMethods}

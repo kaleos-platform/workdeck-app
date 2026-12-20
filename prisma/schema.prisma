@@ -1830,6 +1830,7 @@ model InvProductOption {
   productionRunItems   ProductionRunItem[]
   pricingScenarioItems PricingScenarioItem[]
   delOrderItems        DelOrderItem[]
+  delOrderReturns      DelOrder[]                @relation("DelOrderReturnOption")
   channelAliases       ChannelProductAlias[]
   aliasFulfillments    ChannelProductAliasFulfillment[]
   shippingLabels       DelShippingMethodLabel[]
@@ -1875,6 +1876,7 @@ model InvStorageLocation {
   reorderPlans           ReorderPlan[] // 연동위치 세트 발주 계획의 대상 위치
   reorderPlansOwnStockIn ReorderPlan[]           @relation("ReorderPlanOwnLocation")
   shippingMethods        DelShippingMethod[] // 이 위치를 출고 위치로 쓰는 배송 방식
+  delOrderReturns        DelOrder[]          @relation("DelOrderReturnLocation")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2146,6 +2148,11 @@ model DelBatch {
 }
 
 // 개별 주문 (배송 등록 행 1개)
+enum DelOrderType {
+  NORMAL
+  EXCHANGE
+}
+
 model DelOrder {
   id               String  @id @default(cuid())
   spaceId          String
@@ -2169,10 +2176,18 @@ model DelOrder {
   orderNumber   String?
   paymentAmount Decimal? @db.Decimal(18, 2)
 
-  space          Space              @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  batch          DelBatch           @relation(fields: [batchId], references: [id], onDelete: Cascade)
-  shippingMethod DelShippingMethod? @relation(fields: [shippingMethodId], references: [id])
-  channel        Channel?           @relation(fields: [channelId], references: [id], onDelete: SetNull)
+  // 교환 재발송 — NOT NULL이라 필터는 orderType: 'NORMAL' (nullable + not 함정 회피)
+  orderType           DelOrderType @default(NORMAL)
+  originalOrderNumber String? // 교환일 때 원 채널 주문번호(원문)
+  returnLocationId    String? // 회수 입고 위치. null=입고 안 함. THIRD_PARTY면 기록 안 함
+  returnOptionId      String? // 회수 상품(원 옵션). 교체 옵션(items)과 다를 수 있음
+
+  space          Space               @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  batch          DelBatch            @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  shippingMethod DelShippingMethod?  @relation(fields: [shippingMethodId], references: [id])
+  channel        Channel?            @relation(fields: [channelId], references: [id], onDelete: SetNull)
+  returnLocation InvStorageLocation? @relation("DelOrderReturnLocation", fields: [returnLocationId], references: [id], onDelete: SetNull)
+  returnOption   InvProductOption?   @relation("DelOrderReturnOption", fields: [returnOptionId], references: [id], onDelete: SetNull)
   items          DelOrderItem[]
 
   createdAt DateTime @default(now())
