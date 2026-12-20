@@ -221,6 +221,8 @@ describe('listIssues30d · getResolvedTimes', () => {
     const url = decodeURIComponent(String(mockFetch.mock.calls.at(-1)[0]))
     expect(url).toContain('lastSeen:-30d')
     expect(url).not.toContain('is:')
+    // 프로젝트 이슈 API 는 statsPeriod 로 '', '24h', '14d' 만 받는다(30d 는 400)
+    expect(url).not.toMatch(/statsPeriod=(?!24h|14d)/)
     expect(r.issues.slice(0, 3).map((i) => i.status)).toEqual(['resolved', 'ignored', 'unresolved'])
     expect(r.truncated).toBe(true)
     mockFetch.mockResolvedValue({ ok: true, json: async () => raw(5) })

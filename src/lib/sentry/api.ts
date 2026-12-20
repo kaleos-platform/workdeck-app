@@ -96,7 +96,7 @@ export async function listIssues30d(
   service: 'web' | 'worker'
 ): Promise<{ issues: StatusIssue[]; truncated: boolean }> {
   const q = `environment:production lastSeen:-30d ${service === 'worker' ? '' : '!'}service:worker`
-  const params = new URLSearchParams({ query: q, statsPeriod: '30d', sort: 'date', limit: '100' })
+  const params = new URLSearchParams({ query: q, sort: 'date', limit: '100' })
   const data = (await sentryFetch(`/projects/${org()}/${project()}/issues/?${params}`)) as Record<
     string,
     unknown
