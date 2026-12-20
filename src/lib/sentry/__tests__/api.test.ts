@@ -4,7 +4,13 @@
 jest.mock('server-only', () => ({}))
 
 import { noteSig, urgentNote, urgentClearNote, urgentRequestNote } from '../autofix-sig'
-import { listComments, listRecentIssues, listIssues30d, getResolvedTimes } from '../api'
+import {
+  listComments,
+  listRecentIssues,
+  listIssues30d,
+  getResolvedTimes,
+  safePermalink,
+} from '../api'
 
 const ID = '20261125-043000-ab12-WEB-1A'
 const SHA = '0123456789abcdef'
@@ -245,5 +251,17 @@ describe('listIssues30d · getResolvedTimes', () => {
   it('429 는 status 가 붙은 오류', async () => {
     mockFetch.mockResolvedValue({ ok: false, status: 429, json: async () => ({}) })
     await expect(getResolvedTimes('5')).rejects.toMatchObject({ status: 429 })
+  })
+})
+
+describe('safePermalink', () => {
+  it('sentry.io https 만 허용, 나머지는 #', () => {
+    expect(safePermalink('https://kaleos.sentry.io/issues/1/')).toBe(
+      'https://kaleos.sentry.io/issues/1/'
+    )
+    expect(safePermalink('javascript:alert(1)')).toBe('#')
+    expect(safePermalink('https://evil.com/sentry.io/')).toBe('#')
+    expect(safePermalink('https://sentry.io.evil.com/')).toBe('#')
+    expect(safePermalink(undefined)).toBe('#')
   })
 })

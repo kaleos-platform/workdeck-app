@@ -42,13 +42,17 @@ async function sentryFetch(path: string, init?: RequestInit): Promise<unknown> {
   return res.json()
 }
 
+// Sentry 가 준 링크라도 https://*.sentry.io/ 만 href 로 쓴다(javascript: 등 차단)
+export const safePermalink = (v: unknown) =>
+  /^https:\/\/([a-z0-9-]+\.)*sentry\.io\//i.test(String(v ?? '')) ? String(v) : '#'
+
 function toIssue(i: Record<string, unknown>, service: 'web' | 'worker'): SentryIssue {
   return {
     id: String(i.id),
     shortId: String(i.shortId),
     title: String(i.title),
     culprit: String(i.culprit ?? ''),
-    permalink: String(i.permalink),
+    permalink: safePermalink(i.permalink),
     count: Number(i.count),
     userCount: Number(i.userCount ?? 0),
     firstSeen: String(i.firstSeen),

@@ -46,14 +46,16 @@ const hhmm = (iso: string) =>
     hour12: false,
   })
 const when = (iso: string) =>
-  new Date(iso).toLocaleString('ko-KR', {
-    timeZone: 'Asia/Seoul',
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  })
+  Number.isNaN(Date.parse(iso))
+    ? '—'
+    : new Date(iso).toLocaleString('ko-KR', {
+        timeZone: 'Asia/Seoul',
+        month: 'numeric',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      })
 function dur(ms?: number) {
   if (ms === undefined) return '—'
   const m = Math.round(ms / 60_000)
@@ -227,6 +229,10 @@ export function ErrorsStatus({ status }: { status: ErrorStatus | null }) {
       <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
         <li>Sentry 30일 보관 한도 안의 기록만 집계합니다.</li>
         <li>30일보다 전에 시작된 긴급 에피소드는 표시하지 않습니다.</li>
+        <li>
+          Sentry 는 재발 표시를 약 7일 뒤 지우므로, 그보다 오래된 재발 이슈는 「재발」·「30일 안
+          해결 처리됨」에서 빠질 수 있습니다.
+        </li>
         <li>
           30일 넘게 발생이 없던 오류가 오늘 해결된 경우는 조회 대상에 없어 빠질 수 있고, 상세 조회는
           호출 예산 안에서만 하므로 일부 칸은 「—」일 수 있습니다.
