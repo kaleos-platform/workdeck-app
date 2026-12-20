@@ -38,7 +38,9 @@ interface SlackMsg {
 export async function fetchThreadHistory(
   token: string,
   botUserId: string,
-  ev: { channel: string; ts: string; threadTs?: string }
+  ev: { channel: string; ts: string; threadTs?: string },
+  /** 작업 카드를 이력에서 뺀다(스레드 호환 스위치를 따른다 — 꺼지면 예전처럼 카드도 봇 메시지로 남는다). */
+  dropCards = true
 ): Promise<{ history: TurnHistoryMessage[]; historySource: 'none' | 'thread' | 'unavailable' }> {
   if (!ev.threadTs) return { history: [], historySource: 'none' }
   const unavailable = { history: [], historySource: 'unavailable' as const }
@@ -57,7 +59,8 @@ export async function fetchThreadHistory(
       for (const m of (res.messages as SlackMsg[] | undefined) ?? []) {
         if (m.ts === ev.ts) continue
         // 작업 카드는 신뢰하지 않으므로 이력에서 뺀다(다른 앱이 같은 metadata 를 붙인 글은 남긴다).
-        if (m.metadata?.event_type === CARD_EVENT_TYPE && m.user === botUserId) continue
+        if (dropCards && m.metadata?.event_type === CARD_EVENT_TYPE && m.user === botUserId)
+          continue
         history.push({
           slackUserId: m.user ?? null,
           author: m.username ?? null,

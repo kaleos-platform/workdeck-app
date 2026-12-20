@@ -332,6 +332,16 @@ describe('스레드 호환(Job 허용 Space)', () => {
     expect(await handleInbound(reply(), dl)).toBe('ignored')
     expect(postGateNotice).not.toHaveBeenCalled()
   })
+  it('봇 멘션이 든 스레드 답글은 app_mention 이 따로 오므로 무시(중복 실행 방지)', async () => {
+    ;(findThreadAgent as jest.Mock).mockResolvedValue(agent)
+    expect(await handleInbound(reply({ text: '<@UBOT> 그럼 다음은?' }), dl)).toBe('ignored')
+    expect(createJobWithTurn).not.toHaveBeenCalled()
+  })
+  it('스위치가 꺼지면 카드도 이력에 남긴다(fetchThreadHistory dropCards=false)', async () => {
+    process.env.AGENT_THREAD_COMPAT_OFF = '1'
+    await handleInbound(reply({ text: '에밀리 이건?' }), dl)
+    expect((fetchThreadHistory as jest.Mock).mock.calls[0][3]).toBe(false)
+  })
   it('Job 없는 Space 면 이어 말하기를 끈다', async () => {
     ;(jobsEnabledFor as jest.Mock).mockReturnValue(false)
     ;(findThreadAgent as jest.Mock).mockResolvedValue(agent)
@@ -366,6 +376,7 @@ describe('스레드 호환(Job 허용 Space)', () => {
             channelId: 'C1',
             threadTs: '1.0',
             agentId: 'ag1',
+            requesterSlackUserId: expect.any(String),
             untrustedContext: false,
             replyStatus: 'POSTED',
           }),

@@ -172,11 +172,16 @@ export async function handleInbound(
 
   // 7. 맥락 수집
   const botToken = getBotToken()
-  const thread = await fetchThreadHistory(botToken, installation.botUserId, {
-    channel: ev.channel,
-    ts: ev.ts,
-    threadTs: ev.threadTs,
-  })
+  const thread = await fetchThreadHistory(
+    botToken,
+    installation.botUserId,
+    {
+      channel: ev.channel,
+      ts: ev.ts,
+      threadTs: ev.threadTs,
+    },
+    compat
+  )
   let history = thread.history
   let historySource: TurnInput['historySource'] = thread.historySource
   if (historySource === 'unavailable') {
@@ -210,6 +215,7 @@ export async function handleInbound(
         channelId: ev.channel,
         threadTs,
         agentId: agent.id,
+        requesterSlackUserId: ev.user,
         untrustedContext: false,
         replyStatus: 'POSTED',
         replyTs: { not: null },

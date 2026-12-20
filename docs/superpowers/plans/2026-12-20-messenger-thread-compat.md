@@ -41,7 +41,7 @@
 - (b) 에이전트 선택(`inbound.ts` 3단계): `selectAgent` 가 ignore 이고 멘션이 아니며 `ev.threadTs` 가 있으면 이 순서로 찾는다.
   1. 그 스레드에서 이 요청자가 연 가장 최근 `AgentTurn` 의 agentId.
   2. 없으면(첫 턴 생성 전) 수신함에서 같은 스레드·같은 사용자의 가장 이른 이벤트에 **기존 `selectAgent` 를 그대로 다시 적용**(`text`, `isMention = event.kind === 'mention'`, 채널 기본 에이전트, agents). 결과가 `agent` 일 때만 사용(내장 봇·ignore 는 이어 가지 않음). 호출어 없는 멘션으로 시작한 스레드도 채널 기본 에이전트로 이어 간다.
-  찾은 에이전트가 `agents`(ACTIVE) 에 있을 때만 이어 간다. 이후 단계(구성원 확인·`canUseAgent`·신뢰 판정·Job)는 동일하게 탄다.
+     찾은 에이전트가 `agents`(ACTIVE) 에 있을 때만 이어 간다. 이후 단계(구성원 확인·`canUseAgent`·신뢰 판정·Job)는 동일하게 탄다.
 - **Job 허용 Space(`jobsEnabledFor(spaceId)`)에서만** 1·2번을 켠다. Job 없는 턴은 롤백 때 `cancelJob` 으로 취소할 수 없어서다(Codex 2차). 운영 에밀리 Space 는 Job 허용.
 - 다른 사람이 호출어 없이 단 답글은 지금처럼 무시한다(기존 봇은 누구 답글이든 이어 갈 수 있으나, 남의 요청 스레드에 끼어드는 실행을 막으려고 좁힌다 — 차이로 기록).
 - 호출어·멘션이 있으면 지금 규칙(호출어 우선) 그대로. 봇 멘션이 든 message 는 app_mention 이 따로 오므로 지금처럼 무시.
@@ -59,6 +59,7 @@
 - 저장된 대화(`loadConversation`)는 이미 우리가 쓴 평문이라 풀지 않는다.
 
 ## 변경 파일
+
 - `src/lib/agent/turns/context.ts` (isUntrusted 인자, fetchThreadHistory 텍스트 풀기)
 - `src/lib/agent/turns/inbound.ts` (trustedTs 조회, 스레드 이어 말하기 선택, cleanText 풀기)
 - `src/lib/agent/turns/gate.ts` (`hasAgentThread`, 스레드 에이전트 조회 헬퍼)
@@ -67,6 +68,7 @@
 - 테스트: 위 파일들의 `__tests__`
 
 ## 단계
+
 1. `unescapeSlackText` + 적용 + 테스트(`a &amp;&amp; b`, `&lt;file&gt;`, `&amp;lt;` → `&lt;`).
 2. `isUntrusted` trustedReplyTs·botUserId·edited + 카드 이력 제외 + `findPostedMessage` 봇 확인 + 테스트
    (자기 trusted 답글만 → trusted / 카드는 이력에서 빠지고 판정에 영향 없음 / untrusted 턴 답글·다른 에이전트 답글·다른 봇(user 다름)·편집된 답글·다른 사람 → untrusted /
@@ -76,12 +78,14 @@
 4. jest 관련 스위트, tsc, 변경 파일 eslint·prettier.
 
 ## 검증
+
 - 프리뷰는 Slack 이벤트 URL 이 운영 고정이라 실제 Slack 으로 못 본다 → 단위 테스트 + 운영 반영 뒤 #monitor-workdeck 에서 확인:
   ① 새 스레드 요청 → 답 → 호출어 없이 이어 말하기 → 같은 trusted 칸(claimedBy macmini-emily-trusted)·도구 사용
   ② `&&` 든 명령 요청 → 턴 입력에 `&&` 원문
   ③ 다른 사람이 호출어 없이 스레드 답글 → 무시.
 
 ## 롤백 (Codex 지적 반영)
+
 - 신뢰 등급은 턴 생성 때 저장되고 큐는 저장값으로 칸을 고른다 → 코드만 되돌려도 이미 만든 trusted 턴은 실행될 수 있다. 순서:
   1. 즉시 `AGENT_THREAD_COMPAT_OFF=1` 운영 env + 재배포(또는 revert PR).
   2. 급하면 trusted connector 정지(`docker compose -f docker-compose.hermes.yml stop emily-hermes-connector-trusted`) — 새 trusted 실행 차단, untrusted 는 계속.
@@ -90,11 +94,13 @@
 - 스키마 변경 없음.
 
 ## 위험
+
 - trusted 답글 재사용: 답글이 trusted 세션 밖으로 나가 다른 사람 턴의 이력이 되는 경우는 원래대로 untrusted 판정(다른 사람 글이 있으면 untrusted). 1번은 "요청자 + 자기 trusted 답글만" 인 스레드만 바꾼다.
 - 이어 말하기 오작동: 요청자가 스레드에서 다른 사람에게 하는 말에도 에밀리가 반응할 수 있다(기존 봇과 같은 동작). 호출어 없는 답글은 이벤트 수신 때 DB 조회 1회가 늘어난다(스레드 답글만, 인덱스 사용).
 - 이스케이프 풀기로 Hermes 가 `<`·`>` 를 원문으로 받는다 — 사용자가 실제로 쓴 글자이므로 의도. Slack 링크 문법은 그대로라 바뀌는 범위는 세 글자뿐.
 
 ## Codex 리뷰 반영 (12-20, needs-attention 5건 → 반영 5)
+
 1. 복구된 replyTs 출처 미검증 → 신뢰 조건에 `user === botUserId`·미편집 추가, `findPostedMessage` 가 봇 메시지만 채택.
 2. 카드 신뢰 → 카드는 신뢰하지 않고 이력에서 제외.
 3. 세션 전제 오류 → 전제 정정, 도구 결과 재주입 위험을 에디에게 물어 "기존 봇과 같게" 수용(12-20).
@@ -102,6 +108,16 @@
 5. revert 로 trusted 턴을 못 되돌림 → 긴급 중단 스위치 + 롤백 절차(커넥터 정지·대기 턴 취소·감사 확인).
 
 ## Codex 2차 리뷰 반영 (needs-attention 3건 → 반영 2, 보류 1)
+
 1. 멘션으로 시작한 스레드의 빠른 답글 → 수신함 이벤트에 기존 selectAgent 를 그대로 재적용.
 2. Job 없는 trusted 턴 롤백 불가 → 1·2번을 Job 허용 Space 로 제한.
 3. 보류: 두 이벤트 POST 가 겹쳐 답글 조회가 첫 요청 수신함 기록보다 먼저 일어나는 순서 역전. 첫 요청 기록은 수 ms 안에 끝나고, 사람이 그 사이에 스레드 답글을 다는 일은 사실상 없다(스레드는 첫 메시지가 보인 뒤에야 열 수 있음). 모든 스레드 답글을 수신함에 쌓는 비용이 더 커서 잔여 위험으로 둔다. 실제로 유실되면 사용자가 호출어를 붙여 다시 보내면 된다.
+
+## opus 코드 리뷰 반영 (12-20, MEDIUM 2·LOW 4)
+
+- MEDIUM 수신함 전체 스캔·무정리 → 대체 조회를 최근 15분 행으로 제한(순서 경쟁용). 인덱스·정리 작업은 행이 늘 때(`ponytail:` 주석).
+- MEDIUM 카드 제외가 스위치를 안 따름 → `fetchThreadHistory(..., dropCards = compat)`, 스위치 끄면 예전처럼 카드도 봇 메시지.
+- LOW 신뢰 집합에 요청자 조건 없음 → `requesterSlackUserId: ev.user` 추가(남이 연 스레드의 답글은 신뢰 안 함).
+- LOW 테스트 공백 → 봇 멘션 든 스레드 답글 무시, 스위치 끈 카드 판정 테스트 추가. inbound 테스트 실제 의존성으로 통과(29 suites/370).
+- 확인: 봇 토큰 게시 메시지의 `user` = 봇 사용자 id(칼스 봇 실제 메시지로 확인, 12-20).
+- 보류: `thread_broadcast`(채널에도 보내기) 답글은 호출어 없이 이어 가지 않음 — 기존 수신 조건 그대로, 차이로 기록. AgentTurn 조회 spaceId 미지정 — 결과는 맞고 테이블 작음.

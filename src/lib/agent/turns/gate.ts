@@ -131,8 +131,13 @@ export async function hasCallWordCandidate(teamId: string, text: string): Promis
 /** 긴급 중단 스위치: `AGENT_THREAD_COMPAT_OFF=1` 이면 스레드 호환(자기 답글 신뢰·호출어 없는 이어 말하기)을 끈다. 호출 때 읽는다. */
 export const threadCompatOn = () => process.env.AGENT_THREAD_COMPAT_OFF !== '1'
 
+// 수신함 대체 조회는 첫 턴이 생기기 전의 순서 경쟁만 막으면 된다 — 최근 행만 본다.
+// ponytail: 수신함은 정리 작업·teamId 인덱스가 없다. 행이 수만 개로 늘면 @@index([teamId, createdAt]) 와 정리 작업 추가.
+const INBOX_WINDOW_MS = 15 * 60_000
+
 const inboxThreadWhere = (teamId: string, channel: string, threadTs: string, user: string) => ({
   teamId,
+  createdAt: { gte: new Date(Date.now() - INBOX_WINDOW_MS) },
   AND: [
     { event: { path: ['channel'], equals: channel } },
     { event: { path: ['user'], equals: user } },

@@ -248,6 +248,11 @@ describe('fetchThreadHistory 카드·이스케이프·edited', () => {
     expect(r.history.map((m) => m.slackUserId)).toEqual(['U1', 'UX'])
     expect(get.mock.calls[0][2]).toMatchObject({ include_all_metadata: 'true' })
   })
+  it('dropCards=false(스위치 꺼짐)면 카드도 봇 메시지로 남는다', async () => {
+    get.mockResolvedValueOnce({ ok: true, messages: [msg('1.0'), cardMsg('UB')] })
+    const r = await fetchThreadHistory('t', 'UB', ev, false)
+    expect(r.history.map((m) => m.slackUserId)).toEqual(['U1', 'UB'])
+  })
   it('edited 필드로 edited 를 채운다', async () => {
     get.mockResolvedValueOnce({
       ok: true,

@@ -172,6 +172,10 @@ describe('hasAgentThread', () => {
     mockInboxFind.mockResolvedValue({ id: 'i' })
     expect(await hasAgentThread('T1', 'C1', '1.0', 'U1')).toBe(true)
     expect(mockInboxFind.mock.calls[0][0].where).toMatchObject({ teamId: 'T1' })
+    // 최근 15분 행만 본다(순서 경쟁용 대체 조회).
+    const since = mockInboxFind.mock.calls[0][0].where.createdAt.gte as Date
+    expect(Date.now() - since.getTime()).toBeGreaterThan(14 * 60_000)
+    expect(Date.now() - since.getTime()).toBeLessThan(16 * 60_000)
   })
   it('둘 다 없으면 false', async () => {
     mockTurnFind.mockResolvedValue(null)
