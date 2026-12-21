@@ -14,6 +14,7 @@ void slackApi
 beforeEach(() => get.mockReset())
 const withMeta = (turnId: string) => ({
   ts: '5.5',
+  user: 'UB',
   metadata: { event_type: 'workdeck_agent_reply', event_payload: { turn_id: turnId } },
 })
 
@@ -51,31 +52,33 @@ describe('findPostedReply', () => {
         response_metadata: { next_cursor: 'b' },
       })
       .mockResolvedValueOnce({ ok: true, messages: [withMeta('T1')] })
-    expect(await findPostedReply('t', 'C', '1.0', 'T1')).toEqual({ kind: 'found', ts: '5.5' })
+    expect(await findPostedReply('t', 'C', '1.0', 'T1', 'UB')).toEqual({ kind: 'found', ts: '5.5' })
     expect(get.mock.calls[0][2]).toMatchObject({ include_all_metadata: 'true', limit: '200' })
   })
   it('끝까지 봤는데 없음 → not_found; 다른 turn_id 는 무시', async () => {
     get.mockResolvedValue({ ok: true, messages: [withMeta('OTHER')] })
-    expect(await findPostedReply('t', 'C', '1.0', 'T1')).toEqual({ kind: 'not_found' })
+    expect(await findPostedReply('t', 'C', '1.0', 'T1', 'UB')).toEqual({ kind: 'not_found' })
   })
   it('10쪽 초과·ok:false·예외 → unsearchable', async () => {
     get.mockResolvedValue({ ok: true, messages: [], response_metadata: { next_cursor: 'x' } })
-    expect(await findPostedReply('t', 'C', '1.0', 'T1')).toEqual({ kind: 'unsearchable' })
+    expect(await findPostedReply('t', 'C', '1.0', 'T1', 'UB')).toEqual({ kind: 'unsearchable' })
     expect(get).toHaveBeenCalledTimes(10)
     get.mockReset().mockResolvedValue({ ok: false, error: 'missing_scope' })
-    expect(await findPostedReply('t', 'C', '1.0', 'T1')).toEqual({ kind: 'unsearchable' })
+    expect(await findPostedReply('t', 'C', '1.0', 'T1', 'UB')).toEqual({ kind: 'unsearchable' })
     get.mockReset().mockRejectedValue(new Error('x'))
-    expect(await findPostedReply('t', 'C', '1.0', 'T1')).toEqual({ kind: 'unsearchable' })
+    expect(await findPostedReply('t', 'C', '1.0', 'T1', 'UB')).toEqual({ kind: 'unsearchable' })
   })
 })
 
 describe('findPostedReply 추가', () => {
   it('next_cursor 없이 has_more true → unsearchable', async () => {
     get.mockResolvedValue({ ok: true, messages: [], has_more: true })
-    expect(await findPostedReply('t', 'C', '1.0', 'T1')).toEqual({ kind: 'unsearchable' })
+    expect(await findPostedReply('t', 'C', '1.0', 'T1', 'UB')).toEqual({ kind: 'unsearchable' })
   })
   it('마감이 가까우면 호출 없이 deadline', async () => {
-    expect(await findPostedReply('t', 'C', '1.0', 'T1', { endsAt: Date.now() + 100 })).toEqual({
+    expect(
+      await findPostedReply('t', 'C', '1.0', 'T1', 'UB', { endsAt: Date.now() + 100 })
+    ).toEqual({
       kind: 'deadline',
     })
     expect(get).not.toHaveBeenCalled()
@@ -120,9 +123,10 @@ describe('buildPostBody 코드포인트', () => {
 describe('findPostedMessage(일반화)', () => {
   const card = (jobId: string) => ({
     ts: '7.7',
+    user: 'UB',
     metadata: { event_type: 'workdeck_job_card', event_payload: { job_id: jobId } },
   })
-  const match = { eventType: 'workdeck_job_card', key: 'job_id', value: 'J1' }
+  const match = { eventType: 'workdeck_job_card', key: 'job_id', value: 'J1', botUserId: 'UB' }
 
   it('(eventType, key, value) 가 모두 맞는 메시지만 찾는다', async () => {
     get.mockResolvedValueOnce({ ok: true, messages: [withMeta('J1'), card('J2'), card('J1')] })
@@ -130,6 +134,10 @@ describe('findPostedMessage(일반화)', () => {
   })
   it('같은 key 라도 eventType 이 다르면 찾지 못한다(답글 메타데이터와 섞이지 않는다)', async () => {
     get.mockResolvedValueOnce({ ok: true, messages: [withMeta('J1')] })
+    expect(await findPostedMessage('t', 'C', '1.0', match)).toEqual({ kind: 'not_found' })
+  })
+  it('같은 metadata 라도 봇 계정(user)이 아닌 메시지는 채택하지 않는다', async () => {
+    get.mockResolvedValueOnce({ ok: true, messages: [{ ...card('J1'), user: 'UOTHER' }] })
     expect(await findPostedMessage('t', 'C', '1.0', match)).toEqual({ kind: 'not_found' })
   })
 })

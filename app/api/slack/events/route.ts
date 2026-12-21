@@ -13,7 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { after } from 'next/server'
 import { verifySlackSignature } from '@/lib/slack/verify'
-import { hasCallWordCandidate } from '@/lib/agent/turns/gate'
+import { hasAgentThread, hasCallWordCandidate, threadCompatOn } from '@/lib/agent/turns/gate'
 import { processInbox, recordInboxEvent } from '@/lib/agent/turns/inbox'
 import type { InboundEvent } from '@/lib/agent/turns/inbound'
 import type { SlackFileRef } from '@/lib/agent/turns/context'
@@ -77,7 +77,11 @@ export async function POST(req: NextRequest) {
     } else if (
       ev.type === 'message' &&
       (ev.subtype === undefined || ev.subtype === 'file_share') &&
-      (await hasCallWordCandidate(teamId, ev.text ?? ''))
+      ((await hasCallWordCandidate(teamId, ev.text ?? '')) ||
+        // 호출어 없는 스레드 답글: 요청자가 이미 에이전트에게 연 스레드면 받는다(Job 허용 여부는 inbound 가 거른다).
+        (threadCompatOn() &&
+          ev.thread_ts !== undefined &&
+          (await hasAgentThread(teamId, ev.channel, ev.thread_ts, ev.user))))
     ) {
       kind = 'message'
     } else {
