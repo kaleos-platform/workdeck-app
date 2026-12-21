@@ -4,6 +4,8 @@ import {
   canUseAgent,
   loadMessengerAgents,
   hasCallWordCandidate,
+  hasAgentThread,
+  findThreadAgent,
   requesterStillAllowed,
 } from '../gate'
 import { replyTextFor, turnThreadTs } from '../types'
@@ -11,6 +13,8 @@ import type { MessengerAgent } from '../types'
 
 const mockFindMany = jest.fn()
 const mockMemberFind = jest.fn()
+const mockTurnFind = jest.fn()
+const mockInboxFind = jest.fn()
 let mockWithdrawn = false
 jest.mock('@/lib/account/withdrawn', () => ({ isUserWithdrawn: async () => mockWithdrawn }))
 jest.mock('@/lib/prisma', () => ({
@@ -18,6 +22,8 @@ jest.mock('@/lib/prisma', () => ({
     spaceMember: { findUnique: (...a: unknown[]) => mockMemberFind(...a) },
     spaceAgent: { findMany: (...a: unknown[]) => mockFindMany(...a) },
     spaceSlackChannel: { findFirst: jest.fn() },
+    agentTurn: { findFirst: (...a: unknown[]) => mockTurnFind(...a) },
+    slackEventInbox: { findFirst: (...a: unknown[]) => mockInboxFind(...a) },
   },
 }))
 
@@ -143,4 +149,83 @@ test('requesterStillAllowed — 구성원이어도 탈퇴 신청 중이면 거�
   mockWithdrawn = true
   await expect(requesterStillAllowed(ag('a', null), 's1', 'u1')).resolves.toBe(false)
   mockWithdrawn = false
+})
+
+describe('hasAgentThread', () => {
+  beforeEach(() => {
+    mockTurnFind.mockReset()
+    mockInboxFind.mockReset()
+  })
+  it('같은 스레드·요청자 턴이 있으면 true(수신함 조회 없음)', async () => {
+    mockTurnFind.mockResolvedValue({ id: 't' })
+    expect(await hasAgentThread('T1', 'C1', '1.0', 'U1')).toBe(true)
+    expect(mockTurnFind.mock.calls[0][0].where).toMatchObject({
+      channelId: 'C1',
+      threadTs: '1.0',
+      requesterSlackUserId: 'U1',
+      space: { slackInstallation: { teamId: 'T1' } },
+    })
+    expect(mockInboxFind).not.toHaveBeenCalled()
+  })
+  it('턴이 없어도 수신함에 같은 스레드·사용자 이벤트가 있으면 true', async () => {
+    mockTurnFind.mockResolvedValue(null)
+    mockInboxFind.mockResolvedValue({ id: 'i' })
+    expect(await hasAgentThread('T1', 'C1', '1.0', 'U1')).toBe(true)
+    expect(mockInboxFind.mock.calls[0][0].where).toMatchObject({ teamId: 'T1' })
+    // 최근 15분 행만 본다(순서 경쟁용 대체 조회).
+    const since = mockInboxFind.mock.calls[0][0].where.createdAt.gte as Date
+    expect(Date.now() - since.getTime()).toBeGreaterThan(14 * 60_000)
+    expect(Date.now() - since.getTime()).toBeLessThan(16 * 60_000)
+  })
+  it('둘 다 없으면 false', async () => {
+    mockTurnFind.mockResolvedValue(null)
+    mockInboxFind.mockResolvedValue(null)
+    expect(await hasAgentThread('T1', 'C1', '1.0', 'U2')).toBe(false)
+  })
+})
+
+describe('findThreadAgent', () => {
+  const base = {
+    spaceId: 'S1',
+    teamId: 'T1',
+    channel: 'C1',
+    threadTs: '1.0',
+    user: 'U1',
+    defaultAgentId: 'em',
+    agents,
+  }
+  beforeEach(() => {
+    mockTurnFind.mockReset()
+    mockInboxFind.mockReset()
+  })
+  it('가장 최근 턴의 에이전트(활성 목록에 있을 때)', async () => {
+    mockTurnFind.mockResolvedValue({ agentId: 'mx' })
+    expect(await findThreadAgent(base)).toBe(agents[1])
+    expect(mockTurnFind.mock.calls[0][0]).toMatchObject({ orderBy: { createdAt: 'desc' } })
+  })
+  it('턴의 에이전트가 비활성(목록에 없음) → null', async () => {
+    mockTurnFind.mockResolvedValue({ agentId: 'gone' })
+    expect(await findThreadAgent(base)).toBeNull()
+    expect(mockInboxFind).not.toHaveBeenCalled()
+  })
+  it('턴 없음 → 수신함 가장 이른 이벤트의 호출어로 다시 선택', async () => {
+    mockTurnFind.mockResolvedValue(null)
+    mockInboxFind.mockResolvedValue({ kind: 'message', event: { text: 'max 확인' } })
+    expect(await findThreadAgent(base)).toBe(agents[1])
+    expect(mockInboxFind.mock.calls[0][0]).toMatchObject({ orderBy: { createdAt: 'asc' } })
+  })
+  it('호출어 없는 멘션으로 시작한 스레드 → 채널 기본 에이전트', async () => {
+    mockTurnFind.mockResolvedValue(null)
+    mockInboxFind.mockResolvedValue({ kind: 'mention', event: { text: '<@UB> 안녕' } })
+    expect(await findThreadAgent(base)).toBe(agents[0])
+  })
+  it('내장 봇·ignore·수신함 없음 → null', async () => {
+    mockTurnFind.mockResolvedValue(null)
+    mockInboxFind.mockResolvedValue({ kind: 'mention', event: { text: '안녕' } })
+    expect(await findThreadAgent({ ...base, defaultAgentId: null })).toBeNull()
+    mockInboxFind.mockResolvedValue({ kind: 'message', event: { text: '안녕' } })
+    expect(await findThreadAgent(base)).toBeNull()
+    mockInboxFind.mockResolvedValue(null)
+    expect(await findThreadAgent(base)).toBeNull()
+  })
 })

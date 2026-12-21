@@ -1,5 +1,6 @@
 import { slackGet } from '@/lib/slack/client'
-import { escapeMrkdwn } from '@/lib/slack/mrkdwn'
+import { escapeMrkdwn, unescapeSlackText } from '@/lib/slack/mrkdwn'
+import { CARD_EVENT_TYPE } from '@/lib/agent/jobs/card'
 import type { TurnFile, TurnHistoryMessage, TurnInput } from './types'
 
 export const HISTORY_LIMIT = 30
@@ -26,6 +27,8 @@ interface SlackMsg {
   bot_id?: string
   subtype?: string
   username?: string
+  edited?: unknown
+  metadata?: { event_type?: string }
 }
 
 /**
@@ -34,7 +37,10 @@ interface SlackMsg {
  */
 export async function fetchThreadHistory(
   token: string,
-  ev: { channel: string; ts: string; threadTs?: string }
+  botUserId: string,
+  ev: { channel: string; ts: string; threadTs?: string },
+  /** 작업 카드를 이력에서 뺀다(스레드 호환 스위치를 따른다 — 꺼지면 예전처럼 카드도 봇 메시지로 남는다). */
+  dropCards = true
 ): Promise<{ history: TurnHistoryMessage[]; historySource: 'none' | 'thread' | 'unavailable' }> {
   if (!ev.threadTs) return { history: [], historySource: 'none' }
   const unavailable = { history: [], historySource: 'unavailable' as const }
@@ -46,17 +52,22 @@ export async function fetchThreadHistory(
         channel: ev.channel,
         ts: ev.threadTs,
         limit: '200',
+        include_all_metadata: 'true',
         ...(cursor ? { cursor } : {}),
       })
       if (!res.ok) return unavailable
       for (const m of (res.messages as SlackMsg[] | undefined) ?? []) {
         if (m.ts === ev.ts) continue
+        // 작업 카드는 신뢰하지 않으므로 이력에서 뺀다(다른 앱이 같은 metadata 를 붙인 글은 남긴다).
+        if (dropCards && m.metadata?.event_type === CARD_EVENT_TYPE && m.user === botUserId)
+          continue
         history.push({
           slackUserId: m.user ?? null,
           author: m.username ?? null,
-          text: (m.text ?? '').slice(0, MAX_MSG_CHARS),
+          text: unescapeSlackText((m.text ?? '').slice(0, MAX_MSG_CHARS)),
           ts: m.ts,
           isBot: Boolean(m.bot_id) || m.subtype === 'bot_message',
+          edited: Boolean(m.edited),
         })
       }
       cursor =
@@ -130,7 +141,10 @@ export async function downloadSlackImage(
   }
 }
 
-/** fail-closed: 요청자 본인 글만 읽었거나 최상위·첨부 없음일 때만 false. */
+/**
+ * fail-closed: 요청자 본인 글만 읽었거나 최상위·첨부 없음일 때만 false.
+ * 봇 메시지는 우리 trusted 답글(trustedReplyTs)이고 봇 계정이 쓴 미편집 글일 때만 본인 글처럼 센다.
+ */
 export function isUntrusted(
   i: {
     history: TurnHistoryMessage[]
@@ -138,13 +152,16 @@ export function isUntrusted(
     files: TurnFile[]
     notes: string[]
   },
-  requesterSlackUserId: string
+  requesterSlackUserId: string,
+  trustedReplyTs: ReadonlySet<string>,
+  botUserId: string
 ): boolean {
   if (i.historySource === 'unavailable' || i.historySource === 'stored') return true
   if (i.files.length > 0 || i.notes.length > 0) return true
-  return i.history.some(
-    (m) => m.slackUserId === null || m.slackUserId !== requesterSlackUserId || m.isBot
-  )
+  return i.history.some((m) => {
+    if (m.isBot) return !(trustedReplyTs.has(m.ts) && m.slackUserId === botUserId && !m.edited)
+    return m.slackUserId === null || m.slackUserId !== requesterSlackUserId
+  })
 }
 
 /**

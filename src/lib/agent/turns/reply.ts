@@ -49,7 +49,7 @@ export async function findPostedMessage(
   token: string,
   channel: string,
   threadTs: string,
-  match: { eventType: string; key: string; value: string },
+  match: { eventType: string; key: string; value: string; botUserId: string },
   deadline?: Deadline
 ): Promise<FindResult> {
   try {
@@ -67,10 +67,12 @@ export async function findPostedMessage(
       for (const m of (res.messages as
         | {
             ts: string
+            user?: string
             metadata?: { event_type?: string; event_payload?: Record<string, unknown> }
           }[]
         | undefined) ?? []) {
         if (
+          m.user === match.botUserId &&
           m.metadata?.event_type === match.eventType &&
           m.metadata.event_payload?.[match.key] === match.value
         )
@@ -92,13 +94,14 @@ export const findPostedReply = (
   channel: string,
   threadTs: string,
   turnId: string,
+  botUserId: string,
   deadline?: Deadline
 ) =>
   findPostedMessage(
     token,
     channel,
     threadTs,
-    { eventType: EVENT_TYPE, key: 'turn_id', value: turnId },
+    { eventType: EVENT_TYPE, key: 'turn_id', value: turnId, botUserId },
     deadline
   )
 
@@ -185,12 +188,14 @@ export async function deliverReply(turnId: string, deadline: Deadline): Promise<
 
   const install = await prisma.slackInstallation.findUnique({
     where: { spaceId: turn.spaceId },
-    select: { botToken: true, botTokenIv: true, scope: true },
+    select: { botToken: true, botTokenIv: true, scope: true, botUserId: true },
   })
   let token: string
+  let botUserId: string
   try {
     if (!install) throw new Error('not_installed')
     token = decryptBotToken(install.botToken, install.botTokenIv)
+    botUserId = install.botUserId
   } catch {
     await finish('POSTING', { replyStatus: 'FAILED' })
     return 'failed'
@@ -198,7 +203,14 @@ export async function deliverReply(turnId: string, deadline: Deadline): Promise<
 
   let from = 'POSTING'
   if (prev === 'UNKNOWN' || prev === 'POSTING') {
-    const found = await findPostedReply(token, turn.channelId, turn.threadTs, turn.id, budget)
+    const found = await findPostedReply(
+      token,
+      turn.channelId,
+      turn.threadTs,
+      turn.id,
+      botUserId,
+      budget
+    )
     if (found.kind === 'deadline') return release()
     if (found.kind === 'found') {
       await finish('POSTING', { replyStatus: 'POSTED', replyTs: found.ts })
