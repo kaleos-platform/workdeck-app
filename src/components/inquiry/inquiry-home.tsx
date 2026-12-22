@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -152,98 +152,146 @@ export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
     )
 
   const c = data.counts
-  const chips: [string, number, string][] = [
-    ['답장 필요', c.needsReply, 'NEEDS_REPLY'],
+  const chips: [string, number, string, boolean?][] = [
+    ['답장 필요', c.needsReply, 'NEEDS_REPLY', true],
     ['초안 준비', c.draftReady, 'DRAFT_READY'],
     ['보류', c.onHold, 'ON_HOLD'],
-    ['24시간 넘게 대기', c.over24h, 'OPEN'],
+    ['24시간 넘게 대기', c.over24h, 'OPEN', true],
     ['오늘 접수', c.today, 'ALL'],
     ['스팸 의심', c.spam, 'SPAM_SUSPECTED'],
   ]
   const l = data.last30
+  const maxCategory = Math.max(1, ...data.topCategories.map((t) => t.count))
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {brandSelect}
 
-      <section className="space-y-3">
+      <section className="space-y-3 rounded-lg border bg-card p-4">
         <h2 className="text-lg font-semibold tabular-nums">처리할 문의 {c.open}건</h2>
         <div className="flex flex-wrap gap-2">
-          {chips.map(([label, n, status]) => (
-            <Button key={label} variant="outline" size="sm" asChild className="min-h-11 sm:min-h-8">
+          {chips.map(([label, n, status, urgent]) => (
+            <Button
+              key={label}
+              variant="outline"
+              size="sm"
+              asChild
+              className={`min-h-11 sm:min-h-8 ${
+                n === 0
+                  ? 'text-muted-foreground'
+                  : urgent
+                    ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400 dark:hover:bg-amber-900'
+                    : ''
+              }`}
+            >
               <Link href={inbox(status)}>
-                {label} <span className="tabular-nums">{n}</span>
+                {label} <span className={`tabular-nums ${n > 0 ? 'font-semibold' : ''}`}>{n}</span>
               </Link>
             </Button>
           ))}
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h3 className="text-sm font-semibold">오래 기다리는 문의</h3>
-        {data.oldest.length === 0 ? (
-          <p className="text-sm text-muted-foreground">지금 처리할 문의가 없어요</p>
-        ) : (
-          <InquiryWaitList rows={data.oldest} now={now} />
-        )}
-        <Link
-          href={inbox('OPEN')}
-          className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel
+          title="오래 기다리는 문의"
+          action={
+            <Link
+              href={inbox('OPEN')}
+              className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:min-h-8"
+            >
+              문의함에서 모두 보기
+            </Link>
+          }
         >
-          문의함에서 모두 보기
-        </Link>
-      </section>
+          {data.oldest.length === 0 ? (
+            <p className="px-4 py-6 text-sm text-muted-foreground">지금 처리할 문의가 없어요</p>
+          ) : (
+            <InquiryWaitList rows={data.oldest} now={now} />
+          )}
+        </Panel>
 
-      <section className="space-y-3">
-        <h3 className="text-sm font-semibold">최근 30일</h3>
-        <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
-          <span>
-            접수 <span className="tabular-nums">{l.received}건</span>
-          </span>
-          <span>
-            답장 <span className="tabular-nums">{l.replied}건</span>
-          </span>
-          <span>
-            첫 답장까지 중앙값{' '}
-            <span className="tabular-nums">{medianLabel(l.medianFirstReplyMs)}</span>
-          </span>
+        <Panel title="많이 들어온 분류">
+          {data.topCategories.length === 0 ? (
+            <p className="px-4 py-6 text-sm text-muted-foreground">분류된 문의가 아직 없어요</p>
+          ) : (
+            <ul className="divide-y">
+              {data.topCategories.map((t) => (
+                <li key={t.key}>
+                  <Link
+                    href={inbox('ALL', `&category=${encodeURIComponent(t.key)}`)}
+                    className="grid min-h-11 grid-cols-[minmax(0,7rem)_1fr_3rem] items-center gap-3 px-4 text-sm hover:bg-muted/50"
+                  >
+                    <span className="truncate">{t.label}</span>
+                    {/* 분류끼리 비교하는 가로 막대 — 가장 많은 분류가 칸을 다 채운다 */}
+                    <span className="h-2.5 rounded-full bg-muted" aria-hidden>
+                      <span
+                        className="block h-full rounded-full bg-chart-2"
+                        style={{ width: `${Math.max(4, (t.count / maxCategory) * 100)}%` }}
+                      />
+                    </span>
+                    <span className="text-right font-medium tabular-nums">{t.count}건</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {data.knowledgeGaps !== null && (
+            <p className="border-t px-4 py-3 text-sm text-muted-foreground">
+              응대 지식이 부족한 질문 <span className="tabular-nums">{data.knowledgeGaps}</span>건
+              {canAdmin && (
+                <>
+                  {' '}
+                  <Link href={INQUIRY_KNOWLEDGE_PATH} className="underline underline-offset-4">
+                    응대 지식 보기
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
+        </Panel>
+      </div>
+
+      <Panel title="최근 30일">
+        <dl className="flex flex-wrap gap-x-10 gap-y-3 px-4 pt-4">
+          {(
+            [
+              ['접수', `${l.received}건`],
+              ['답장', `${l.replied}건`],
+              ['첫 답장까지 중앙값', medianLabel(l.medianFirstReplyMs)],
+            ] as const
+          ).map(([k, v]) => (
+            <div key={k} className="space-y-1">
+              <dt className="text-xs text-muted-foreground">{k}</dt>
+              <dd className="text-xl font-semibold tabular-nums">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="px-2 pt-2 pb-3">
+          <InquiryDailyChart days={l.daily} />
         </div>
-        <InquiryDailyChart days={l.daily} />
-      </section>
-
-      <section className="space-y-3">
-        <h3 className="text-sm font-semibold">많이 들어온 분류</h3>
-        {data.topCategories.length === 0 ? (
-          <p className="text-sm text-muted-foreground">분류된 문의가 아직 없어요</p>
-        ) : (
-          <ul className="divide-y rounded-md border">
-            {data.topCategories.map((t) => (
-              <li key={t.key}>
-                <Link
-                  href={inbox('ALL', `&category=${encodeURIComponent(t.key)}`)}
-                  className="flex min-h-11 items-center justify-between px-3 text-sm hover:bg-muted/50"
-                >
-                  <span>{t.label}</span>
-                  <span className="text-muted-foreground tabular-nums">{t.count}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        {data.knowledgeGaps !== null && (
-          <p className="text-sm text-muted-foreground">
-            응대 지식이 부족한 질문 <span className="tabular-nums">{data.knowledgeGaps}</span>건
-            {canAdmin && (
-              <>
-                {' '}
-                <Link href={INQUIRY_KNOWLEDGE_PATH} className="underline underline-offset-4">
-                  응대 지식 보기
-                </Link>
-              </>
-            )}
-          </p>
-        )}
-      </section>
+      </Panel>
     </div>
+  )
+}
+
+// 현황 화면의 구역 하나. 카드 중첩 없이 머리줄 + 본문(목록은 가장자리까지)
+function Panel({
+  title,
+  action,
+  children,
+}: {
+  title: string
+  action?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section className="overflow-hidden rounded-lg border bg-card">
+      <div className="flex min-h-12 items-center justify-between gap-2 border-b px-4">
+        <h3 className="text-sm font-medium">{title}</h3>
+        {action}
+      </div>
+      {children}
+    </section>
   )
 }
