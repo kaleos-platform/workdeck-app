@@ -1,5 +1,5 @@
 import { decryptBotToken } from '@/lib/slack/token-crypto'
-import { postMessage } from '@/lib/slack/client'
+import { getBotId, postMessage } from '@/lib/slack/client'
 import { resolveEventSpace } from '@/lib/slack/tenant'
 import { resolveSlackMember } from '@/lib/slack/member-link'
 import { routeAgentMessage } from '@/lib/agent/router'
@@ -224,11 +224,14 @@ export async function handleInbound(
     })
     for (const r of rows) if (r.replyTs) trustedReplyTs.add(r.replyTs)
   }
+  // username 답글은 user 없이 bot_id 만 온다 — 우리 trusted 답글이 이력에 있을 때만 auth.test 로 bot_id 를 얻는다.
+  const needsBotId = history.some((m) => m.isBot && trustedReplyTs.has(m.ts))
+  const botId = needsBotId ? await getBotId(botToken, installation.botUserId) : null
   const untrustedContext = isUntrusted(
     { history, historySource, files, notes },
     ev.user,
     trustedReplyTs,
-    installation.botUserId
+    { userId: installation.botUserId, botId }
   )
   const input: TurnInput = {
     text: cleanText,

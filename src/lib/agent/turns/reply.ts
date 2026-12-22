@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { slackApi, slackGet, type SlackApiResponse } from '@/lib/slack/client'
+import { getBotId, slackApi, slackGet, type SlackApiResponse } from '@/lib/slack/client'
 import { escapeMrkdwn, stripMassMentions } from '@/lib/slack/mrkdwn'
 import { decryptBotToken } from '@/lib/slack/token-crypto'
 import { remainingMs, type Deadline } from './types'
@@ -54,6 +54,7 @@ export async function findPostedMessage(
 ): Promise<FindResult> {
   try {
     let cursor: string | undefined
+    let botId: string | null | undefined // username 답글(user 없음) 비교용 — 처음 필요할 때 한 번만 조회
     for (let page = 0; page < MAX_FIND_PAGES; page++) {
       if (deadline && remainingMs(deadline) < CALL_NEEDS_MS) return { kind: 'deadline' }
       const res = await slackGet(token, 'conversations.replies', {
@@ -68,15 +69,24 @@ export async function findPostedMessage(
         | {
             ts: string
             user?: string
+            bot_id?: string
             metadata?: { event_type?: string; event_payload?: Record<string, unknown> }
           }[]
         | undefined) ?? []) {
         if (
-          m.user === match.botUserId &&
-          m.metadata?.event_type === match.eventType &&
-          m.metadata.event_payload?.[match.key] === match.value
+          m.metadata?.event_type !== match.eventType ||
+          m.metadata.event_payload?.[match.key] !== match.value
         )
-          return { kind: 'found', ts: m.ts }
+          continue
+        if (m.user === match.botUserId) return { kind: 'found', ts: m.ts }
+        if (m.user || !m.bot_id) continue
+        if (botId === undefined) {
+          if (deadline && remainingMs(deadline) < CALL_NEEDS_MS) return { kind: 'deadline' }
+          botId = await getBotId(token, match.botUserId)
+        }
+        // 확인 못 하면 없다고 단정하지 않는다 — 호출자가 lease 를 풀고 나중에 다시 찾는다(재게시 금지).
+        if (botId === null) return { kind: 'deadline' }
+        if (m.bot_id === botId) return { kind: 'found', ts: m.ts }
       }
       cursor =
         (res.response_metadata as { next_cursor?: string } | undefined)?.next_cursor || undefined
