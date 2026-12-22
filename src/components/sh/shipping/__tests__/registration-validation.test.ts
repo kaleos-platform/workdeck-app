@@ -1,4 +1,4 @@
-import type { OrderRow } from '../registration-table'
+import { createEmptyRow, type OrderRow } from '../registration-table'
 import {
   getRegistrationRowValidation,
   isRegistrationRowComplete,
@@ -163,5 +163,15 @@ describe('parseExchangePrefill', () => {
     )
     expect(r?.name).toHaveLength(200)
     expect(r?.originalOrderNumber).toHaveLength(100)
+  })
+})
+
+describe('createEmptyRow 주문일자', () => {
+  afterEach(() => jest.useRealTimers())
+  it('KST 오늘 — UTC 로는 전날인 자정~오전 9시에도 KST 날짜', () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-21T16:30:00.000Z')) // KST 12-22 01:30
+    expect(createEmptyRow().orderDate).toBe('2026-12-22')
+    jest.setSystemTime(new Date('2026-12-22T14:59:00.000Z')) // KST 12-22 23:59
+    expect(createEmptyRow().orderDate).toBe('2026-12-22')
   })
 })

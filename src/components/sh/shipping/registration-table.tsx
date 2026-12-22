@@ -117,7 +117,8 @@ export function createEmptyRow(): OrderRow {
     address: '',
     postalCode: '',
     deliveryMessage: '',
-    orderDate: new Date().toISOString().split('T')[0],
+    // KST 오늘 — UTC 로 자르면 자정~오전 9시에 어제가 된다
+    orderDate: new Date(Date.now() + 9 * 3_600_000).toISOString().split('T')[0],
     channelId: '',
     orderNumber: '',
     paymentAmount: '',

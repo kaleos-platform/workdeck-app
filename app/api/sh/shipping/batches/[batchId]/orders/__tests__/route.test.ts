@@ -107,6 +107,32 @@ describe('GET /api/sh/shipping/batches/[batchId]/orders', () => {
     ] as never)
   })
 
+  test('교환 회수 상품(returnOption)을 필요한 필드만 내려준다', async () => {
+    findOrders.mockResolvedValue([
+      order({
+        orderType: 'EXCHANGE',
+        returnOptionId: 'opt-1',
+        returnOption: {
+          id: 'opt-1',
+          name: '그린',
+          sku: 'SECRET-SKU',
+          product: { name: '공식명', internalName: '관리명', spaceId: 'space-1' },
+        },
+      }),
+      order({ id: 'plain' }),
+    ] as never)
+    const response = (await GET(request('?q=ORDER'), {
+      params: Promise.resolve({ batchId: 'batch-1' }),
+    }))!
+    const body = await response.json()
+    expect(body.data[0].returnOption).toEqual({
+      id: 'opt-1',
+      name: '그린',
+      product: { name: '공식명', internalName: '관리명' },
+    })
+    expect(body.data[1].returnOption).toBeNull()
+  })
+
   test('결제금액 검색을 기존 상품명 OR 검색과 함께 적용한다', async () => {
     const response = (await GET(request('?q=39000'), {
       params: Promise.resolve({ batchId: 'batch-1' }),
