@@ -66,6 +66,42 @@ describe('ChannelOrderTodo', () => {
     )
   })
 
+  it('묶음 제목은 칩과 같은 짧은 이름, 채널은 영문 접미사 없이, 0건 칩은 흐리게', () => {
+    renderView(base)
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('배송 등록 안 됨 1')
+    expect(screen.queryByText(/\(cafe24\)/)).toBeNull()
+    expect(screen.getAllByText('자사몰').length).toBeGreaterThan(0)
+    const zero = screen.getByRole('link', { name: /교환 재발송 0/ })
+    expect(zero.className).toContain('text-muted-foreground')
+    expect(screen.getByRole('link', { name: /배송 등록 안 됨 1/ }).className).not.toContain(
+      'text-muted-foreground'
+    )
+  })
+
+  it('채널에 없는 등록 주문은 「채널 주문 없음」으로 표시', () => {
+    renderView({
+      ...base,
+      groups: [
+        {
+          id: 'A',
+          title: 'x',
+          items: [
+            {
+              ...row,
+              lines: [],
+              productName: null,
+              overdueAt: null,
+              code: 'excel_missing_in_obs',
+              registered: 1,
+            },
+          ],
+        },
+      ],
+    })
+    expect(screen.getAllByText('채널 주문 없음').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/워크덱에는 1개 등록됨/).length).toBeGreaterThan(0)
+  })
+
   it('처리 완료: 기본 사유를 서버에 보내고 refresh', async () => {
     renderView(base)
     fireEvent.click(screen.getAllByRole('button', { name: '처리 완료' })[0])
@@ -144,8 +180,9 @@ describe('ChannelOrderTodo', () => {
       method: 'sm1',
     })
     expect(screen.getAllByText('교환 진행').length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/원 주문 환불은 위킵에 등록하세요/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/N배송 교환은 위킵에서 처리/).length).toBeGreaterThan(0)
+    // 안내문은 묶음 제목 아래 한 번만(행마다 반복하지 않는다)
+    expect(screen.getAllByText(/원 주문 환불은 위킵에 등록하세요/)).toHaveLength(1)
+    expect(screen.getAllByText(/N배송 교환 건은 위킵에서 처리/)).toHaveLength(1)
     // R(N배송 교환)에는 교환 배송 등록 링크가 없다
     expect(screen.getAllByRole('link', { name: '교환 배송 등록' })).toHaveLength(2) // X 행의 표·모바일 목록
     fireEvent.click(screen.getAllByRole('button', { name: '처리 완료' })[0])
@@ -237,8 +274,6 @@ describe('ChannelOrderTodo', () => {
       ],
     })
     expect(screen.getByText('지금 확인할 주문이 없습니다.')).toBeTruthy()
-    expect(
-      screen.getByText(/쿠팡\(coupang\) — 지금은 확인할 수 없습니다\(수집 지연\)/)
-    ).toBeTruthy()
+    expect(screen.getByText(/쿠팡 — 지금은 확인할 수 없습니다\(수집 지연\)/)).toBeTruthy()
   })
 })
