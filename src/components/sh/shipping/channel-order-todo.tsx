@@ -38,6 +38,7 @@ import {
   SELLER_HUB_SHIPPING_REGISTRATION_PATH,
 } from '@/lib/deck-routes'
 import { cn } from '@/lib/utils'
+import { overdueLabel, shortChannelName } from '@/lib/channel-orders/display'
 import type { AckView, LineView, RowView, TodoView } from '@/lib/channel-orders/todo-view'
 
 const GROUP_SHORT: Record<string, string> = {
@@ -54,6 +55,16 @@ const GROUP_LINK: Record<string, { href: string; label: string } | undefined> = 
   E: { href: SELLER_HUB_SHIPPING_ORDERS_PATH, label: '배송 데이터 열기' },
   A: { href: SELLER_HUB_SHIPPING_ORDERS_PATH, label: '배송 데이터 열기' },
   D: { href: SELLER_HUB_SHIPPING_ORDERS_PATH, label: '배송 데이터 열기' },
+}
+/** 묶음 제목 아래 설명 — 줄마다 반복하지 않고 묶음당 한 번만 */
+const GROUP_DESC: Record<string, string> = {
+  B: '채널에는 있는데 워크덱에 배송이 등록되지 않은 주문입니다.',
+  X: '교환 배송을 등록하세요. 위킵 출고 주문이면 원 주문 환불은 위킵에 등록하세요.',
+  R: '3PL(위킵·N배송) 출고 주문이면 위킵에 환불이 등록됐는지 확인한 뒤 처리 완료를 누르세요. N배송 교환 건은 위킵에서 처리하니 처리됐는지 확인하세요.',
+  E: '배송은 등록했지만 채널에 송장이 들어가지 않은 주문입니다.',
+  A: '등록 수량·주문이 채널과 다른 주문입니다.',
+  D: '채널에서 취소됐는데 배송 묶음에 남은 주문입니다.',
+  OLD: '오래 처리되지 않은 주문입니다. 채널에서 직접 확인하세요.',
 }
 const ACKABLE = new Set(['B', 'X', 'R', 'E', 'OLD'])
 const CLAIM_GROUPS = new Set(['X', 'R'])
@@ -92,10 +103,6 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const md = (iso: string | null) =>
   iso ? `${pad(kst(iso).getUTCMonth() + 1)}-${pad(kst(iso).getUTCDate())}` : '-'
 const hm = (iso: string) => `${pad(kst(iso).getUTCHours())}:${pad(kst(iso).getUTCMinutes())}`
-const ago = (from: string, now: string) => {
-  const ms = Math.max(0, new Date(now).getTime() - new Date(from).getTime())
-  return ms < 86_400_000 ? `${Math.floor(ms / 3_600_000)}시간` : `${Math.floor(ms / 86_400_000)}일`
-}
 
 const CLAIM_BADGE =
   'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950 dark:border-amber-800 dark:text-amber-400'
@@ -120,26 +127,14 @@ function StatusBadge({ line, claim }: { line: LineView; claim?: boolean }) {
 /** 항목 아래 한 줄 안내 — 출고 기한 경과, 등록 수량 차이, 채널 주문 없음. */
 function notes(row: RowView, groupId: string, now: string): string[] {
   const out: string[] = []
-  if (groupId === 'E')
-    out.push(row.dueAt ? `출고 기한 ${ago(row.dueAt, now)} 지남` : '출고 기한 지남')
-  if (row.overdueAt) out.push(`출고 기한 ${ago(row.overdueAt, now)} 지남`)
-  if (row.code === 'excel_missing_in_obs')
-    out.push(`채널 주문에 없음${row.registered != null ? ` · 등록 ${row.registered}개` : ''}`)
+  if (groupId === 'E') out.push(row.dueAt ? overdueLabel(row.dueAt, now) : '출고 기한 지남')
+  if (row.overdueAt) out.push(overdueLabel(row.overdueAt, now))
+  if (row.code === 'excel_missing_in_obs' && row.registered != null)
+    out.push(`워크덱에는 ${row.registered}개 등록됨`)
   if (row.code === 'exchange' && row.registered)
     out.push(`교환 ${row.channelQty}개 중 ${row.registered}개만 등록됨`)
   if (row.code === 'qty_lt_excel') out.push(`등록 ${row.registered}개 · 채널 ${row.channelQty}개`)
   return out
-}
-
-/** 교환·반품 묶음 안내 한 줄(ⓘ) — 사람이 3PL 쪽 처리를 확인하도록 */
-function info(row: RowView, groupId: string): string | null {
-  if (groupId === 'X')
-    return '교환 배송을 등록하세요. 위킵 출고 주문이면 원 주문 환불은 위킵에 등록하세요.'
-  if (groupId === 'R')
-    return row.code === 'exchange_3pl'
-      ? 'N배송 교환은 위킵에서 처리합니다. 위킵에 처리됐는지 확인한 뒤 처리 완료를 누르세요.'
-      : '3PL(위킵·N배송) 출고 주문이면 위킵에 환불이 등록됐는지 확인한 뒤 처리 완료를 누르세요.'
-  return null
 }
 
 function ChannelName({ row }: { row: RowView }) {
@@ -149,20 +144,22 @@ function ChannelName({ row }: { row: RowView }) {
       target="_blank"
       rel="noopener noreferrer"
       className="underline-offset-2 hover:underline"
-      title="채널 관리자 열기"
+      title={`${row.channel} 관리자 열기`}
     >
-      {row.channel}
+      {shortChannelName(row.channel)}
     </a>
   ) : (
-    <>{row.channel}</>
+    <span title={row.channel}>{shortChannelName(row.channel)}</span>
   )
 }
 
 function ProductText({ line, row }: { line?: LineView; row: RowView }) {
-  const name = line ? line.productName : (row.productName ?? '-')
+  if (!line && !row.productName)
+    return <span className="block text-muted-foreground">채널 주문 없음</span>
+  const name = line ? line.productName : row.productName
   const text = line?.optionText ? `${name} · ${line.optionText}` : name
   return (
-    <span className="block truncate" title={text}>
+    <span className="line-clamp-2 break-words" title={text ?? undefined}>
       {text}
     </span>
   )
@@ -202,12 +199,13 @@ function ItemsTable({
         {rows.map((r) => {
           const lines: Array<LineView | undefined> = r.lines.length ? r.lines : [undefined]
           const sub = notes(r, groupId, now)
-          const hint = info(r, groupId)
           return (
             <Fragment key={r.fullKey}>
               {lines.map((l, i) => (
                 <TableRow key={i} className={cn(i > 0 && 'border-t-0', sub.length && 'border-b-0')}>
-                  <TableCell className="truncate">{i === 0 && <ChannelName row={r} />}</TableCell>
+                  <TableCell className="break-words whitespace-normal">
+                    {i === 0 && <ChannelName row={r} />}
+                  </TableCell>
                   <TableCell className="truncate tabular-nums" title={r.ref}>
                     {i === 0 && r.ref}
                   </TableCell>
@@ -238,20 +236,11 @@ function ItemsTable({
                 </TableRow>
               ))}
               {sub.length > 0 && (
-                <TableRow className={hint ? 'border-b-0' : undefined}>
+                <TableRow>
                   <TableCell />
                   <TableCell colSpan={8} className="pt-0 text-xs text-red-600 dark:text-red-400">
                     <TriangleAlert className="mr-1 inline size-3" aria-hidden />
                     {sub.join(' · ')}
-                  </TableCell>
-                </TableRow>
-              )}
-              {hint && (
-                <TableRow>
-                  <TableCell />
-                  <TableCell colSpan={8} className="pt-0 text-xs text-muted-foreground">
-                    <Info className="mr-1 inline size-3" aria-hidden />
-                    {hint}
                   </TableCell>
                 </TableRow>
               )}
@@ -280,7 +269,6 @@ function ItemsList({
     <ul className="divide-y rounded-md border sm:hidden">
       {rows.map((r) => {
         const sub = notes(r, groupId, now)
-        const hint = info(r, groupId)
         return (
           <li key={r.fullKey} className="space-y-1.5 p-3 text-sm">
             <p className="font-medium">
@@ -293,7 +281,7 @@ function ItemsList({
                     ? l.optionText
                       ? `${l.productName} · ${l.optionText}`
                       : l.productName
-                    : (r.productName ?? '-')}
+                    : (r.productName ?? '채널 주문 없음')}
                   {l && <span className="tabular-nums"> ×{l.quantity}</span>}
                 </p>
                 {l && (
@@ -312,12 +300,6 @@ function ItemsList({
               <p className="text-xs text-red-600 dark:text-red-400">
                 <TriangleAlert className="mr-1 inline size-3" aria-hidden />
                 {sub.join(' · ')}
-              </p>
-            )}
-            {hint && (
-              <p className="text-xs text-muted-foreground">
-                <Info className="mr-1 inline size-3" aria-hidden />
-                {hint}
               </p>
             )}
             {groupId === 'X' && (
@@ -479,7 +461,7 @@ function AckedSection({ acked }: { acked: AckView[] }) {
             <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
               <span className="min-w-0 flex-1 basis-60 space-y-0.5">
                 <span className="block break-words">
-                  {a.channel} · <span className="tabular-nums">{a.orderRef}</span>
+                  {shortChannelName(a.channel)} · <span className="tabular-nums">{a.orderRef}</span>
                   {a.productName ? ` · ${a.productName}` : ''}
                 </span>
                 <span className="block text-xs break-words text-muted-foreground">
@@ -526,10 +508,14 @@ export function ChannelOrderTodo({
   }
   const total = Object.values(view.counts).reduce((a, b) => a + b, 0)
   const shown = view.groups.reduce((n, g) => n + g.items.length, 0)
-  const chip = (active: boolean) =>
+  const chip = (active: boolean, count?: number) =>
     cn(
       'inline-flex h-8 items-center gap-1 rounded-full border px-3 text-xs',
-      active ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted'
+      active
+        ? 'border-primary bg-primary text-primary-foreground'
+        : count === 0
+          ? 'border-dashed text-muted-foreground hover:bg-muted'
+          : 'font-medium hover:bg-muted'
     )
 
   return (
@@ -560,7 +546,11 @@ export function ChannelOrderTodo({
               전체
             </Link>
             {Object.entries(GROUP_SHORT).map(([id, label]) => (
-              <Link key={id} href={href(id, activeChannel)} className={chip(activeGroup === id)}>
+              <Link
+                key={id}
+                href={href(id, activeChannel)}
+                className={chip(activeGroup === id, view.counts[id as keyof typeof view.counts])}
+              >
                 {label}{' '}
                 <span className="tabular-nums">{view.counts[id as keyof typeof view.counts]}</span>
               </Link>
@@ -595,7 +585,7 @@ export function ChannelOrderTodo({
                 <SelectItem value="all">채널: 전체</SelectItem>
                 {view.channels.map((c) => (
                   <SelectItem key={c.id} value={c.id}>
-                    {c.name}
+                    {shortChannelName(c.name)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -613,7 +603,7 @@ export function ChannelOrderTodo({
                   href={href(activeGroup, c.id)}
                   className={chip(activeChannel === c.id)}
                 >
-                  {c.name}
+                  {shortChannelName(c.name)}
                 </Link>
               ))}
             </div>
@@ -635,7 +625,7 @@ export function ChannelOrderTodo({
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
               )}
               <span>
-                {n.channel} — {n.text}
+                {shortChannelName(n.channel)} — {n.text}
               </span>
             </p>
           ))}
@@ -661,18 +651,22 @@ export function ChannelOrderTodo({
               const link = GROUP_LINK[g.id]
               return (
                 <section key={g.id} className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-lg font-semibold">
-                      {g.title} <span className="tabular-nums">{g.items.length}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="min-w-0 text-lg font-semibold">
+                      {GROUP_SHORT[g.id] ?? g.title}{' '}
+                      <span className="tabular-nums">{g.items.length}</span>
                     </h2>
                     {link && (
-                      <Button asChild variant="ghost" size="sm" className="h-11 sm:h-8">
+                      <Button asChild variant="ghost" size="sm" className="h-11 shrink-0 sm:h-8">
                         <Link href={link.href}>
                           {link.label} <ArrowRight aria-hidden />
                         </Link>
                       </Button>
                     )}
                   </div>
+                  {GROUP_DESC[g.id] && (
+                    <p className="text-sm text-muted-foreground">{GROUP_DESC[g.id]}</p>
+                  )}
                   <ItemsTable
                     rows={g.items}
                     groupId={g.id}
