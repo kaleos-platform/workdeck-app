@@ -67,6 +67,14 @@ export async function GET(req: NextRequest, { params }: Params) {
     },
     channel: { select: { id: true, name: true } },
     shippingMethod: { select: { id: true, name: true } },
+    // 교환 회수 상품 표시용
+    returnOption: {
+      select: {
+        id: true,
+        name: true,
+        product: { select: { name: true, internalName: true } },
+      },
+    },
   } as const
 
   type OrderWithRelations = Prisma.DelOrderGetPayload<{ include: typeof include }>
@@ -174,6 +182,19 @@ export async function GET(req: NextRequest, { params }: Params) {
       originalOrderNumber: order.originalOrderNumber,
       returnLocationId: order.returnLocationId,
       returnOptionId: order.returnOptionId,
+      // 교환 회수 상품 표시용(필요한 필드만)
+      returnOption: order.returnOption
+        ? {
+            id: order.returnOption.id,
+            name: order.returnOption.name,
+            product: order.returnOption.product
+              ? {
+                  name: order.returnOption.product.name,
+                  internalName: order.returnOption.product.internalName,
+                }
+              : null,
+          }
+        : null,
       orderDate: order.orderDate,
       orderNumber: order.orderNumber,
       paymentAmount: order.paymentAmount,

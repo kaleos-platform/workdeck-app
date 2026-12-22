@@ -19,6 +19,7 @@ export type ObsLine = {
   dispatchedAt: Date | null
   deliveryKind: string
   productName: string
+  optionText?: string | null
   /** 별칭 사전으로 대응된 상품 대상('L:id'|'O:id'). 없으면 null */
   target: string | null
   /** 관측이 이 행을 마지막으로 본 시각 */
@@ -40,6 +41,8 @@ export type ExcelOrder = {
   /** 이 채널로 연결된 주문인지(channelId) */
   channelLinked: boolean
   orderDate: Date
+  /** 미리 채우기용 — 같은 주문 키 NORMAL 엑셀 주문의 배송 방식 */
+  shippingMethodId?: string | null
 }
 
 const DAY = 86_400_000
@@ -131,7 +134,13 @@ export function statusCategory(status: string, claimStatus?: string | null): Sta
 // ─── 판정 A~F ─────────────────────────────────────────────────────────────────
 
 /** A 의 출처 — 배송 등록(엑셀) 대조인지, 수집(관측↔전수)끼리의 차이인지. */
-export type FindingCode = 'excel_missing_in_obs' | 'qty_lt_excel' | 'scan_vs_obs'
+export type FindingCode =
+  | 'excel_missing_in_obs'
+  | 'qty_lt_excel'
+  | 'scan_vs_obs'
+  | 'exchange'
+  | 'return'
+  | 'exchange_3pl'
 /** ref·note 는 기록용. 나머지는 Slack 할 일 리포트 표시용(분류에 쓰지 않음). */
 export type Finding = {
   ref: string
@@ -144,6 +153,12 @@ export type Finding = {
   dueAt?: Date
   registered?: number
   channelQty?: number
+  /** X·R — 미리 채우기·표시용. lineKey = 첫 미등록(X)/해당(R) 줄의 상품주문 키 */
+  lineKey?: string
+  optionText?: string | null
+  quantity?: number
+  target?: string | null
+  shippingMethodId?: string | null
 }
 /** F 는 정보(상태 시차) — 이상으로 세지 않는다. */
 export type Verdict = {
@@ -153,7 +168,14 @@ export type Verdict = {
   D: Finding[]
   E: Finding[]
   F: Finding[]
+  /** 교환 재발송 필요 */
+  X: Finding[]
+  /** 반품·N배송 교환 — 3PL 환불 등록 확인 */
+  R: Finding[]
 }
+
+const isExchangeClaim = (c: string | null) => !!c && /^EXCHANGE/i.test(c) && !/REJECT/i.test(c)
+const isReturnClaim = (c: string | null) => !!c && /^RETURN/i.test(c) && !/REJECT/i.test(c)
 
 export function judge(input: {
   now: Date
@@ -162,6 +184,8 @@ export function judge(input: {
   scan: ScanLine[]
   excel: ExcelOrder[]
   rule: MatchRule
+  /** 이 채널의 교환 DelOrder — 정규화한 원 주문번호별 수량 */
+  exchanges?: Array<{ ref: string; qty: number }>
 }): Verdict {
   const { now, window: W, rule } = input
   const inW = (d: Date) => d.getTime() >= W.from.getTime() && d.getTime() < W.to.getTime()
@@ -177,7 +201,7 @@ export function judge(input: {
     const d = kstDate(e.orderDate)
     return d >= d0 && d <= d1
   })
-  const v: Verdict = { A: [], B: [], C: [], D: [], E: [], F: [] }
+  const v: Verdict = { A: [], B: [], C: [], D: [], E: [], F: [], X: [], R: [] }
   const hours = (d: Date) => Math.max(0, Math.floor((now.getTime() - d.getTime()) / 3_600_000))
 
   // A (나)↔(가): 행 키 단위 + 행별 수량·상태 범주. 범주 차이는 관측이 scan 시작 전에 본 행이면 시차(F).
@@ -224,6 +248,8 @@ export function judge(input: {
         dueAt: l.shippingDueAt,
       })
   }
+
+  claimFindings(input, v)
 
   if (!rule) {
     if (excel.length || eligible.length)
@@ -332,6 +358,88 @@ export function judge(input: {
   return v
 }
 
+/**
+ * X·R — 30일 전체 관측(W 필터 전) 기준. 교환은 상품주문 줄 단위 + 수량으로 짝(교환 DelOrder)을 확인한다.
+ * ponytail: 같은 줄의 두 번째 교환(재교환)은 첫 교환 등록 수량에 가려진다. 생기면 claimId 수집을 추가한다.
+ */
+function claimFindings(
+  input: {
+    obs: ObsLine[]
+    excel: ExcelOrder[]
+    rule: MatchRule
+    exchanges?: Array<{ ref: string; qty: number }>
+  },
+  v: Verdict
+) {
+  const { rule } = input
+  const qtyByRef = new Map<string, number>()
+  for (const e of input.exchanges ?? []) qtyByRef.set(e.ref, (qtyByRef.get(e.ref) ?? 0) + e.qty)
+  const keyFor = (l: ObsLine) => (rule ? keyOf(l, rule.field) : normalizeOrderNumber(l.orderId))
+  const live = input.obs
+    .filter((l) => !isCancelled({ channelStatus: l.status, claimStatus: l.claimStatus }))
+    .sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime() || a.key.localeCompare(b.key))
+  const shipMethod = (k: string) =>
+    input.excel.find((e) => normalizeOrderNumber(e.orderNumber) === k)?.shippingMethodId ?? null
+  const base = (l: ObsLine, k: string, code: FindingCode, note: string): Finding => ({
+    ref: l.orderId,
+    note,
+    key: k,
+    lineKey: l.key,
+    code,
+    productName: l.productName,
+    optionText: l.optionText ?? null,
+    quantity: l.quantity,
+    target: l.target,
+    paidAt: l.paidAt,
+    shippingMethodId: shipMethod(k),
+  })
+
+  // 교환 줄: 주문(orderId)별 교환 줄 수 — 주문번호 입력 짝은 줄이 하나뿐일 때만 인정
+  const exLines = live.filter(
+    (l) => isExchangeClaim(l.claimStatus) && l.deliveryKind !== ARRIVAL_GUARANTEE
+  )
+  const perOrder = new Map<string, number>()
+  for (const l of exLines) {
+    const o = normalizeOrderNumber(l.orderId)
+    perOrder.set(o, (perOrder.get(o) ?? 0) + 1)
+  }
+  const done = new Set<string>()
+  for (const l of exLines) {
+    const k = keyFor(l)
+    if (done.has(k)) continue
+    const lineRef = normalizeOrderNumber(l.key)
+    let matched = qtyByRef.get(lineRef) ?? 0
+    if (matched < l.quantity) {
+      const o = normalizeOrderNumber(l.orderId)
+      if (perOrder.get(o) === 1) {
+        matched = Math.max(
+          matched,
+          qtyByRef.get(o) ?? 0,
+          qtyByRef.get(normalizeOrderNumber(l.key.split(':')[0])) ?? 0
+        )
+      }
+    }
+    if (matched >= l.quantity) continue
+    done.add(k)
+    v.X.push({
+      ...base(l, k, 'exchange', `${l.productName} · 교환 재발송 미등록`),
+      quantity: l.quantity - matched,
+      registered: matched,
+      channelQty: l.quantity,
+    })
+  }
+
+  const rDone = new Set<string>()
+  for (const l of live) {
+    const is3pl = isExchangeClaim(l.claimStatus) && l.deliveryKind === ARRIVAL_GUARANTEE
+    if (!is3pl && !isReturnClaim(l.claimStatus)) continue
+    const k = keyFor(l)
+    if (rDone.has(k)) continue
+    rDone.add(k)
+    v.R.push(base(l, k, is3pl ? 'exchange_3pl' : 'return', is3pl ? 'N배송 교환' : '반품 클레임'))
+  }
+}
+
 export const counts = (v: Verdict) => ({
   A: v.A.length,
   B: v.B.length,
@@ -339,6 +447,8 @@ export const counts = (v: Verdict) => ({
   D: v.D.length,
   E: v.E.length,
   F: v.F.length,
+  X: v.X.length,
+  R: v.R.length,
 })
 
 // ─── 키 진단 리포트 ───────────────────────────────────────────────────────────

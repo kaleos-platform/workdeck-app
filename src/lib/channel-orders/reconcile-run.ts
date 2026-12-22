@@ -63,6 +63,7 @@ type DelOrderRow = {
   orderNumber: string | null
   orderDate: Date
   channelId: string | null
+  shippingMethodId?: string | null
   orderType: 'NORMAL' | 'EXCHANGE'
   originalOrderNumber: string | null
   batch: { status: string }
@@ -94,6 +95,7 @@ export function splitDelOrders(rows: DelOrderRow[], channelId: string) {
         i.listingId ? `L:${i.listingId}` : i.optionId ? `O:${i.optionId}` : null
       ),
       channelLinked: o.channelId === channelId,
+      shippingMethodId: o.shippingMethodId ?? null,
     })
   }
   return { excel, exchanges }
@@ -125,6 +127,7 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
         orderNumber: true,
         orderDate: true,
         channelId: true,
+        shippingMethodId: true,
         orderType: true,
         originalOrderNumber: true,
         batch: { select: { status: true } },
@@ -151,6 +154,7 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
     dispatchedAt: l.dispatchedAt,
     deliveryKind: l.deliveryKind,
     productName: l.productName,
+    optionText: l.optionText,
     target:
       aliasMap.get(normalizeAlias(`${l.productName} ${l.optionText ?? ''}`)) ??
       aliasMap.get(normalizeAlias(l.productName)) ??
@@ -217,6 +221,7 @@ export async function reconcileChannel(s: SettingRow, now: Date): Promise<Channe
       scan: inp.scanLines,
       excel: inp.excel,
       rule,
+      exchanges: inp.exchanges,
     }),
   }
 }
@@ -272,6 +277,8 @@ export const REASON_KO: Record<string, string> = {
 /** 순서 = 중복 제거 우선순위. 한 주문은 앞 묶음에 한 번만. */
 export const GROUPS = [
   { id: 'B', title: '배송 등록 안 된 주문' },
+  { id: 'X', title: '교환 재발송 필요' },
+  { id: 'R', title: '반품 — 3PL 환불 등록 확인' },
   { id: 'E', title: '등록했지만 채널에 송장이 안 들어간 주문' },
   { id: 'A', title: '등록 수량·주문이 채널과 다른 주문' },
   { id: 'D', title: '채널에서 취소됐는데 배송 묶음에 남은 주문' },
@@ -279,7 +286,14 @@ export const GROUPS = [
 ] as const
 export type GroupId = (typeof GROUPS)[number]['id']
 /** 처리 완료(ack) 대상 묶음 — A·D 는 배송 데이터 자체가 어긋난 것이라 처리 완료로 숨기지 않는다. */
-export const ACKABLE_GROUPS: readonly GroupId[] = ['B', 'E', 'OLD']
+export const ACKABLE_GROUPS: readonly GroupId[] = ['B', 'X', 'R', 'E', 'OLD']
+/** X·R 처리 완료는 묶음 접두 키로 저장한다 — B/E/OLD 처리 완료와 같은 주문이어도 서로 덮지 않는다. */
+export const PREFIXED_ACK_GROUPS: readonly GroupId[] = ['X', 'R']
+export const ackKeyOf = (group: GroupId, key: string) =>
+  PREFIXED_ACK_GROUPS.includes(group) ? `${group}#${key}` : key
+/** 처리 완료 행 → collectTodos skipKeys(`channelId|orderKey`, X·R 은 orderKey 가 이미 접두 키). */
+export const ackSkipKeys = (acks: Array<{ channelId: string; orderKey: string }>) =>
+  new Set(acks.map((a) => `${a.channelId}|${a.orderKey}`))
 /** Slack 묶음 머리 링크 = 채널 주문 대조 화면의 해당 묶음. */
 export const TODO_PAGE_PATH = SELLER_HUB_SHIPPING_CHANNEL_ORDERS_PATH
 export const CONTEXT_LINE =
@@ -310,7 +324,12 @@ function itemLine(group: string, it: Item, now: Date): string {
   const name = cut(it.channel, 20)
   const parts = [it.adminUrl ? `<${it.adminUrl}|${name}>` : name, cut(f.ref, 30)]
   if (f.productName) parts.push(cut(f.productName, 30))
-  if (group === 'E') parts.push(f.dueAt ? `기한 ${ago(f.dueAt, now)} 지남` : '출고 기한 지남')
+  if (group === 'X') parts.push('교환 재발송 등록 필요 · 위킵 출고면 원 주문 환불은 위킵에')
+  else if (group === 'R')
+    parts.push(
+      f.code === 'exchange_3pl' ? 'N배송 교환 — 위킵 처리 확인' : '반품 — 3PL 환불 등록 확인'
+    )
+  else if (group === 'E') parts.push(f.dueAt ? `기한 ${ago(f.dueAt, now)} 지남` : '출고 기한 지남')
   else if (f.code === 'excel_missing_in_obs') parts.push('등록했는데 채널 주문에 없음')
   else {
     if (f.code === 'qty_lt_excel') parts.push(`등록 ${f.registered}개 · 채널 ${f.channelQty}개`)
@@ -379,9 +398,10 @@ export function collectTodos(
           overdue: due.get(k),
         }
         // ponytail: 처리 완료 뒤 등록→송장 미입력(E)도 숨김, 되돌리기로 복구
-        if (ACKABLE_GROUPS.includes(g.id) && opts.skipKeys?.has(k)) {
-          if (!suppressedSeen.has(k)) {
-            suppressedSeen.add(k)
+        const ackKey = `${o.channelId}|${ackKeyOf(g.id, f.key ?? normalizeOrderNumber(f.ref))}`
+        if (ACKABLE_GROUPS.includes(g.id) && opts.skipKeys?.has(ackKey)) {
+          if (!suppressedSeen.has(ackKey)) {
+            suppressedSeen.add(ackKey)
             suppressed.push({ group: g.id, item })
           }
           continue
