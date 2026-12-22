@@ -88,7 +88,7 @@ export interface DeckLandingContent {
   featureStyle?: 'grid' | 'rows'
   /** 이 업무를 주로 쓰는 업종·현장 칩 */
   industries?: string[]
-  /** utm_source가 맞는 방문자에게만 보이는 이전 안내 */
+  /** utm_source가 맞는 방문자에게만 보이는 안내(다른 서비스에서 넘어온 방문자용) */
   migration?: DeckLandingMigration
   screenshots?: DeckLandingScreenshot[]
   workflow?: DeckLandingWorkflowStep[]
@@ -102,6 +102,8 @@ export interface DeckLandingContent {
 export interface DeckLandingMigration {
   /** 이 값과 utm_source가 같을 때만 렌더 */
   utmSource: string
+  /** ISO 시각. 있으면 이 시각부터 블록을 숨긴다(방문자 브라우저 시각 기준) */
+  until?: string
   headline: string
   points: string[]
   ctas: DeckLandingCta[]
