@@ -129,6 +129,21 @@ export function parseStatusPage(body: unknown): {
   return { items, more }
 }
 
+/**
+ * 클레임 값. 네이버 productOrder 는 claimType(CANCEL·RETURN·EXCHANGE…)과 claimStatus 를 따로 준다
+ * (저장소 픽스처: claimType CANCEL + claimStatus CANCEL_DONE, 운영 확인값 EXCHANGE_REDELIVERING).
+ * COLLECTING·COLLECT_DONE(수거 중·수거 완료)은 교환과 반품이 같이 써서 claimStatus 만으로는 유형을 잃는다
+ * → 유형을 접두로 붙인다(EXCHANGE_COLLECTING). 판별식이 ^EXCHANGE·^RETURN 이라 이어서 처리된다.
+ * 공식 enum 문서는 확인하지 못했다 — 접두 정규식이라 세부 값이 달라도 동작한다.
+ */
+function claimOf(po: Record<string, unknown>): unknown {
+  const status = po.claimStatus
+  const type = po.claimType
+  if (typeof status === 'string' && /^COLLECT/i.test(status) && typeof type === 'string' && type)
+    return `${type}_${status}`
+  return status ?? type
+}
+
 /** query 응답 → 관측 행(화이트리스트). */
 export function parseQueryRows(body: unknown, changed: Map<string, string | null>): OrderLine[] {
   const b = rec(body)
@@ -148,7 +163,7 @@ export function parseQueryRows(body: unknown, changed: Map<string, string | null
       optionText: clip(po.productOption, 500),
       quantity: reqQty(po.quantity),
       channelStatus: reqText(po.productOrderStatus, 'productOrderStatus').slice(0, 300),
-      claimStatus: clip(po.claimStatus ?? po.claimType, 100),
+      claimStatus: clip(claimOf(po), 100),
       deliveryKind: clip(po.deliveryAttributeType, 300) ?? 'NORMAL',
       shippingDueAt: iso(po.shippingDueDate),
       carrierCode: clip(delivery?.deliveryCompany, 100),

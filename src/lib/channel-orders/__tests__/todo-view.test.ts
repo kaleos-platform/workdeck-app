@@ -24,7 +24,7 @@ import { buildTodoView, lineKey, loadTodoView, type Outcome } from '../todo-view
 
 const NOW = new Date('2026-12-16T05:00:00.000Z')
 const DAYMS = 86_400_000
-const empty = (): Verdict => ({ A: [], B: [], C: [], D: [], E: [], F: [] })
+const empty = (): Verdict => ({ A: [], B: [], C: [], D: [], E: [], F: [], X: [], R: [] })
 const f = (key: string, extra: Partial<Finding> = {}): Finding => ({
   ref: key,
   note: '',
@@ -121,6 +121,41 @@ describe('buildTodoView', () => {
     })
   })
 
+  it('X·R 행에 미리 채우기 값(줄 키·옵션·수량·단일 옵션 id·배송 방식)이 실린다', () => {
+    const v = view([
+      judged({
+        X: [
+          f('1', {
+            code: 'exchange',
+            lineKey: 'P1',
+            optionText: '그린',
+            quantity: 2,
+            target: 'O:opt1',
+            shippingMethodId: 'sm1',
+          }),
+        ],
+      }),
+    ])
+    expect(v.groups.find((g) => g.id === 'X')!.items[0]).toMatchObject({
+      lineKey: 'P1',
+      optionText: '그린',
+      quantity: 2,
+      optionId: 'opt1',
+      shippingMethodId: 'sm1',
+    })
+    // 판매채널 묶음(L:) 별칭은 회수 상품 후보가 아니다
+    const l = view([judged({ X: [f('1', { code: 'exchange', target: 'L:lst1' })] })])
+    expect(l.groups.find((g) => g.id === 'X')!.items[0].optionId).toBeNull()
+  })
+
+  it('R 처리 완료는 접두 키 R#로 찾고, B 처리 완료와 따로 acked 에 나온다', () => {
+    const v = view([judged({ R: [f('1', { code: 'return' })] })], {
+      acks: [{ ...ack('R#1', 'r1'), group: 'R' }, ack('1', 'b1')],
+    })
+    expect(v.groups.find((g) => g.id === 'R')!.items).toHaveLength(0)
+    expect(v.acked.map((a) => a.id)).toEqual(['r1'])
+  })
+
   it('지금 후보가 아닌 처리 완료는 acked 에 안 나온다', () => {
     expect(view([judged({ B: [f('2')] })], { acks: [ack('gone')] }).acked).toEqual([])
   })
@@ -130,10 +165,10 @@ describe('buildTodoView', () => {
     const g = (v: ReturnType<typeof view>) =>
       v.groups.map((x) => `${x.id}:${x.items.length}`).join(',')
     expect(g(view(o, { filter: { group: 'D' } }))).toBe('D:1')
-    expect(g(view(o, { filter: { channel: 'ch2' } }))).toBe('B:1,E:0,A:0,D:0,OLD:0')
+    expect(g(view(o, { filter: { channel: 'ch2' } }))).toBe('B:1,X:0,R:0,E:0,A:0,D:0,OLD:0')
     expect(view(o, { filter: { channel: 'ch2' } }).counts.D).toBe(0)
     expect(g(view(o, { filter: { group: 'ZZ', channel: 'other-space' } }))).toBe(
-      'B:2,E:0,A:0,D:1,OLD:0'
+      'B:2,X:0,R:0,E:0,A:0,D:1,OLD:0'
     )
   })
 

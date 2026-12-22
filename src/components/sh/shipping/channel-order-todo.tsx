@@ -42,6 +42,8 @@ import type { AckView, LineView, RowView, TodoView } from '@/lib/channel-orders/
 
 const GROUP_SHORT: Record<string, string> = {
   B: '배송 등록 안 됨',
+  X: '교환 재발송',
+  R: '반품 확인',
   E: '송장 미입력',
   A: '수량·주문 불일치',
   D: '취소인데 남음',
@@ -53,10 +55,12 @@ const GROUP_LINK: Record<string, { href: string; label: string } | undefined> = 
   A: { href: SELLER_HUB_SHIPPING_ORDERS_PATH, label: '배송 데이터 열기' },
   D: { href: SELLER_HUB_SHIPPING_ORDERS_PATH, label: '배송 데이터 열기' },
 }
-const ACKABLE = new Set(['B', 'E', 'OLD'])
+const ACKABLE = new Set(['B', 'X', 'R', 'E', 'OLD'])
+const CLAIM_GROUPS = new Set(['X', 'R'])
 const REASON_LABEL: Record<string, string> = {
   FACTORY_DIRECT: '공장 직출고',
   TEST: '테스트·더미 주문',
+  CLAIM_CHECKED: '교환·반품 처리 확인함',
   OTHER: '기타',
 }
 const CATEGORY: Record<LineView['category'], { label: string; cls: string }> = {
@@ -71,6 +75,17 @@ const CATEGORY: Record<LineView['category'], { label: string; cls: string }> = {
   CANCELLED: { label: '취소', cls: 'text-muted-foreground' },
 }
 
+/** 「교환 배송 등록」 링크 — 등록 화면이 같은 규칙으로 검증한다(parseExchangePrefill). 개인정보는 싣지 않는다. */
+export function exchangeRegisterHref(r: RowView): string {
+  const q = new URLSearchParams({ exchange: '1', ch: r.channelId, orig: r.lineKey ?? r.ref })
+  const name = [r.productName, r.optionText].filter(Boolean).join(' ')
+  if (name) q.set('name', name.slice(0, 200))
+  if (r.quantity != null) q.set('qty', String(r.quantity))
+  if (r.optionId) q.set('opt', r.optionId)
+  if (r.shippingMethodId) q.set('method', r.shippingMethodId)
+  return `${SELLER_HUB_SHIPPING_REGISTRATION_PATH}?${q}`
+}
+
 const KST = 9 * 3_600_000
 const kst = (iso: string) => new Date(new Date(iso).getTime() + KST)
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -82,7 +97,18 @@ const ago = (from: string, now: string) => {
   return ms < 86_400_000 ? `${Math.floor(ms / 3_600_000)}시간` : `${Math.floor(ms / 86_400_000)}일`
 }
 
-function StatusBadge({ line }: { line: LineView }) {
+const CLAIM_BADGE =
+  'bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950 dark:border-amber-800 dark:text-amber-400'
+
+function StatusBadge({ line, claim }: { line: LineView; claim?: boolean }) {
+  if (claim && /\/ *(EXCHANGE|RETURN)/i.test(line.rawStatus)) {
+    const label = /\/ *EXCHANGE/i.test(line.rawStatus) ? '교환 진행' : '반품 진행'
+    return (
+      <Badge variant="outline" className={cn('font-normal', CLAIM_BADGE)} title={line.rawStatus}>
+        {label}
+      </Badge>
+    )
+  }
   const c = CATEGORY[line.category]
   return (
     <Badge variant="outline" className={cn('font-normal', c.cls)} title={line.rawStatus}>
@@ -99,8 +125,21 @@ function notes(row: RowView, groupId: string, now: string): string[] {
   if (row.overdueAt) out.push(`출고 기한 ${ago(row.overdueAt, now)} 지남`)
   if (row.code === 'excel_missing_in_obs')
     out.push(`채널 주문에 없음${row.registered != null ? ` · 등록 ${row.registered}개` : ''}`)
+  if (row.code === 'exchange' && row.registered)
+    out.push(`교환 ${row.channelQty}개 중 ${row.registered}개만 등록됨`)
   if (row.code === 'qty_lt_excel') out.push(`등록 ${row.registered}개 · 채널 ${row.channelQty}개`)
   return out
+}
+
+/** 교환·반품 묶음 안내 한 줄(ⓘ) — 사람이 3PL 쪽 처리를 확인하도록 */
+function info(row: RowView, groupId: string): string | null {
+  if (groupId === 'X')
+    return '교환 배송을 등록하세요. 위킵 출고 주문이면 원 주문 환불은 위킵에 등록하세요.'
+  if (groupId === 'R')
+    return row.code === 'exchange_3pl'
+      ? 'N배송 교환은 위킵에서 처리합니다. 위킵에 처리됐는지 확인한 뒤 처리 완료를 누르세요.'
+      : '3PL(위킵·N배송) 출고 주문이면 위킵에 환불이 등록됐는지 확인한 뒤 처리 완료를 누르세요.'
+  return null
 }
 
 function ChannelName({ row }: { row: RowView }) {
@@ -141,6 +180,7 @@ function ItemsTable({
   onAck: (r: RowView, groupId: string) => void
 }) {
   const ackable = ACKABLE.has(groupId)
+  const claim = CLAIM_GROUPS.has(groupId)
   return (
     <Table className="hidden table-fixed sm:table">
       <TableHeader>
@@ -153,7 +193,7 @@ function ItemsTable({
           <TableHead className="w-[84px]">채널 상태</TableHead>
           <TableHead className="w-[56px]">송장</TableHead>
           <TableHead className="w-[64px]">발송일</TableHead>
-          <TableHead className="w-[100px]">
+          <TableHead className={groupId === 'X' ? 'w-[220px]' : 'w-[100px]'}>
             <span className="sr-only">처리</span>
           </TableHead>
         </TableRow>
@@ -162,6 +202,7 @@ function ItemsTable({
         {rows.map((r) => {
           const lines: Array<LineView | undefined> = r.lines.length ? r.lines : [undefined]
           const sub = notes(r, groupId, now)
+          const hint = info(r, groupId)
           return (
             <Fragment key={r.fullKey}>
               {lines.map((l, i) => (
@@ -175,24 +216,42 @@ function ItemsTable({
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{l?.quantity ?? ''}</TableCell>
                   <TableCell className="tabular-nums">{md(l?.paidAt ?? r.paidAt)}</TableCell>
-                  <TableCell>{l && <StatusBadge line={l} />}</TableCell>
+                  <TableCell>{l && <StatusBadge line={l} claim={claim} />}</TableCell>
                   <TableCell>{l ? (l.hasTracking ? '있음' : '없음') : ''}</TableCell>
                   <TableCell className="tabular-nums">{l ? md(l.dispatchedAt) : ''}</TableCell>
                   <TableCell>
-                    {i === 0 && ackable && (
-                      <Button size="sm" variant="outline" onClick={() => onAck(r, groupId)}>
-                        처리 완료
-                      </Button>
+                    {i === 0 && (
+                      <div className="flex justify-end gap-2">
+                        {groupId === 'X' && (
+                          <Button asChild size="sm">
+                            <Link href={exchangeRegisterHref(r)}>교환 배송 등록</Link>
+                          </Button>
+                        )}
+                        {ackable && (
+                          <Button size="sm" variant="outline" onClick={() => onAck(r, groupId)}>
+                            처리 완료
+                          </Button>
+                        )}
+                      </div>
                     )}
                   </TableCell>
                 </TableRow>
               ))}
               {sub.length > 0 && (
-                <TableRow>
+                <TableRow className={hint ? 'border-b-0' : undefined}>
                   <TableCell />
                   <TableCell colSpan={8} className="pt-0 text-xs text-red-600 dark:text-red-400">
                     <TriangleAlert className="mr-1 inline size-3" aria-hidden />
                     {sub.join(' · ')}
+                  </TableCell>
+                </TableRow>
+              )}
+              {hint && (
+                <TableRow>
+                  <TableCell />
+                  <TableCell colSpan={8} className="pt-0 text-xs text-muted-foreground">
+                    <Info className="mr-1 inline size-3" aria-hidden />
+                    {hint}
                   </TableCell>
                 </TableRow>
               )}
@@ -216,10 +275,12 @@ function ItemsList({
   onAck: (r: RowView, groupId: string) => void
 }) {
   const ackable = ACKABLE.has(groupId)
+  const claim = CLAIM_GROUPS.has(groupId)
   return (
     <ul className="divide-y rounded-md border sm:hidden">
       {rows.map((r) => {
         const sub = notes(r, groupId, now)
+        const hint = info(r, groupId)
         return (
           <li key={r.fullKey} className="space-y-1.5 p-3 text-sm">
             <p className="font-medium">
@@ -238,7 +299,7 @@ function ItemsList({
                 {l && (
                   <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                     <span className="tabular-nums">결제 {md(l.paidAt)}</span>
-                    <StatusBadge line={l} />
+                    <StatusBadge line={l} claim={claim} />
                     <span>송장 {l.hasTracking ? '있음' : '없음'}</span>
                     {l.dispatchedAt && (
                       <span className="tabular-nums">발송 {md(l.dispatchedAt)}</span>
@@ -253,9 +314,24 @@ function ItemsList({
                 {sub.join(' · ')}
               </p>
             )}
+            {hint && (
+              <p className="text-xs text-muted-foreground">
+                <Info className="mr-1 inline size-3" aria-hidden />
+                {hint}
+              </p>
+            )}
+            {groupId === 'X' && (
+              <Button asChild className="h-11 w-full">
+                <Link href={exchangeRegisterHref(r)}>교환 배송 등록</Link>
+              </Button>
+            )}
             {ackable && (
-              <div className="flex justify-end">
-                <Button variant="outline" className="h-11" onClick={() => onAck(r, groupId)}>
+              <div className={groupId === 'X' ? undefined : 'flex justify-end'}>
+                <Button
+                  variant="outline"
+                  className={cn('h-11', groupId === 'X' && 'w-full')}
+                  onClick={() => onAck(r, groupId)}
+                >
                   처리 완료
                 </Button>
               </div>
@@ -275,7 +351,8 @@ function AckDialog({
   onClose: () => void
 }) {
   const router = useRouter()
-  const [reason, setReason] = useState('FACTORY_DIRECT')
+  const claim = !!target && CLAIM_GROUPS.has(target.groupId)
+  const [reason, setReason] = useState(claim ? 'CLAIM_CHECKED' : 'FACTORY_DIRECT')
   const [memo, setMemo] = useState('')
   const [busy, setBusy] = useState(false)
   const needMemo = reason === 'OTHER' && !memo.trim()
@@ -290,6 +367,7 @@ function AckDialog({
         body: JSON.stringify({
           channelId: target.row.channelId,
           orderKey: target.row.orderKey,
+          group: target.groupId,
           reason,
           memo: memo.trim() || undefined,
         }),
@@ -302,7 +380,7 @@ function AckDialog({
       }
       toast.success('처리 완료 — Slack 알림에서도 빠집니다')
       setMemo('')
-      setReason('FACTORY_DIRECT')
+      setReason(claim ? 'CLAIM_CHECKED' : 'FACTORY_DIRECT')
       onClose()
       router.refresh()
     } catch {
@@ -318,8 +396,10 @@ function AckDialog({
         <DialogHeader>
           <DialogTitle>처리 완료</DialogTitle>
           <DialogDescription>
-            {target?.row.ref} 주문을 워크덱 밖에서 처리한 주문으로 표시합니다. 이 목록과 Slack
-            알림에서 빠지고, 재고·배송 데이터는 바뀌지 않습니다.
+            {claim
+              ? `${target?.row.ref} 주문의 교환·반품을 확인한 것으로 표시합니다.`
+              : `${target?.row.ref} 주문을 워크덱 밖에서 처리한 주문으로 표시합니다.`}{' '}
+            이 목록과 Slack 알림에서 빠지고, 재고·배송 데이터는 바뀌지 않습니다.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -328,11 +408,15 @@ function AckDialog({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {Object.entries(REASON_LABEL).map(([v, l]) => (
-                <SelectItem key={v} value={v}>
-                  {l}
-                </SelectItem>
-              ))}
+              {Object.entries(REASON_LABEL)
+                .filter(([v]) =>
+                  claim ? v === 'CLAIM_CHECKED' || v === 'OTHER' : v !== 'CLAIM_CHECKED'
+                )
+                .map(([v, l]) => (
+                  <SelectItem key={v} value={v}>
+                    {l}
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
           <Textarea
@@ -609,7 +693,7 @@ export function ChannelOrderTodo({
         </>
       )}
       <AckDialog
-        key={target?.row.fullKey ?? 'closed'}
+        key={target ? `${target.groupId}|${target.row.fullKey}` : 'closed'}
         target={target}
         onClose={() => setTarget(null)}
       />

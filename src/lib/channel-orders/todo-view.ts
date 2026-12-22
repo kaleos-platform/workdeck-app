@@ -5,6 +5,8 @@ import { normalizeOrderNumber } from './normalize'
 import {
   GROUPS,
   REASON_KO,
+  ackKeyOf,
+  ackSkipKeys,
   collectTodos,
   loadAcks,
   loadSettings,
@@ -39,6 +41,13 @@ export type RowView = {
   code: string | null
   registered: number | null
   channelQty: number | null
+  /** X·R 미리 채우기 값 — 개인정보 없음 */
+  lineKey: string | null
+  optionText: string | null
+  quantity: number | null
+  /** 별칭이 단일 옵션('O:id')일 때만 — 회수 상품 후보 */
+  optionId: string | null
+  shippingMethodId: string | null
   lines: LineView[]
 }
 export type AckView = {
@@ -126,7 +135,7 @@ export function buildTodoView(input: {
     input.filter?.group && GROUP_IDS.has(input.filter.group) ? input.filter.group : null
 
   const real = outcomes.filter((o): o is ChannelOutcome => o.mode !== 'failed')
-  const skipKeys = new Set(acks.map((a) => `${a.channelId}|${a.orderKey}`))
+  const skipKeys = ackSkipKeys(acks)
   const { groups, suppressed } = collectTodos(real, { skipKeys })
 
   const byLine = new Map<string, LineRow[]>()
@@ -148,6 +157,11 @@ export function buildTodoView(input: {
     code: it.f.code ?? null,
     registered: it.f.registered ?? null,
     channelQty: it.f.channelQty ?? null,
+    lineKey: it.f.lineKey ?? null,
+    optionText: it.f.optionText ?? null,
+    quantity: it.f.quantity ?? null,
+    optionId: it.f.target?.startsWith('O:') ? it.f.target.slice(2) : null,
+    shippingMethodId: it.f.shippingMethodId ?? null,
     // 채널 행이 없는 항목(excel_missing_in_obs)은 줄 상세가 없다
     lines: (it.f.code === 'excel_missing_in_obs' ? [] : (byLine.get(it.fullKey) ?? []))
       .sort(
@@ -200,7 +214,7 @@ export function buildTodoView(input: {
     .filter((s) => inCh(s.item.channelId))
     .flatMap((s) => {
       const a = ackByKey.get(
-        `${s.item.channelId}|${s.item.f.key ?? normalizeOrderNumber(s.item.f.ref)}`
+        `${s.item.channelId}|${ackKeyOf(s.group, s.item.f.key ?? normalizeOrderNumber(s.item.f.ref))}`
       )
       return a
         ? [
@@ -263,7 +277,7 @@ export async function loadTodoView(
   // 줄 상세는 화면에 나올 주문(처리 완료 포함)만 읽는다.
   const { groups, suppressed } = collectTodos(
     outcomes.filter((o): o is ChannelOutcome => o.mode !== 'failed'),
-    { skipKeys: new Set(acks.map((a) => `${a.channelId}|${a.orderKey}`)) }
+    { skipKeys: ackSkipKeys(acks) }
   )
   const items = [...groups.flatMap((g) => g.items), ...suppressed.map((s) => s.item)].filter(
     (i) => i.f.code !== 'excel_missing_in_obs'

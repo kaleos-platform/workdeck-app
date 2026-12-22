@@ -23,6 +23,12 @@ function orderFields(row: OrderRow) {
     orderNumber: row.orderNumber,
     paymentAmount: row.paymentAmount ? Number(row.paymentAmount) : null,
     memo: row.memo,
+    // 교환 4필드 — NORMAL 이면 서버가 나머지를 비운다
+    orderType: row.orderType,
+    originalOrderNumber:
+      row.orderType === 'EXCHANGE' ? row.originalOrderNumber.trim() || null : null,
+    returnLocationId: row.orderType === 'EXCHANGE' ? row.returnLocationId || null : null,
+    returnOptionId: row.orderType === 'EXCHANGE' ? row.returnOptionId || null : null,
   }
 }
 

@@ -67,6 +67,14 @@ export async function GET(req: NextRequest, { params }: Params) {
     },
     channel: { select: { id: true, name: true } },
     shippingMethod: { select: { id: true, name: true } },
+    // 교환 회수 상품 표시용
+    returnOption: {
+      select: {
+        id: true,
+        name: true,
+        product: { select: { name: true, internalName: true } },
+      },
+    },
   } as const
 
   type OrderWithRelations = Prisma.DelOrderGetPayload<{ include: typeof include }>

@@ -4,6 +4,7 @@ import {
   judge,
   statusCategory,
   type ExcelOrder,
+  type MatchRule,
   type GateInput,
   type ObsLine,
   type ScanLine,
@@ -114,7 +115,7 @@ describe('judge', () => {
       excel: [excel('O1', 1), excel('o-1', 2)],
       rule: RULE,
     })
-    expect(v).toEqual({ A: [], B: [], C: [], D: [], E: [], F: [] })
+    expect(v).toEqual({ A: [], B: [], C: [], D: [], E: [], F: [], X: [], R: [] })
   })
 
   it('일대다: 관측 행 여러 개 합계 = 엑셀 한 건', () => {
@@ -416,5 +417,98 @@ describe('diagnose 모드 출력', () => {
       matched: 1,
       total: 1,
     })
+  })
+})
+
+describe('교환·반품 클레임 X·R', () => {
+  // 결제 20일 전(W 밖) 출고 완료 + 교환 재배송 중
+  const old = hAgo(24 * 20)
+  const ex = (o: Partial<ObsLine> & { key: string }) =>
+    obs({
+      orderId: 'O1',
+      paidAt: old,
+      claimStatus: 'EXCHANGE_REDELIVERING',
+      dispatchedAt: old,
+      trackingNumber: 'T1',
+      ...o,
+    })
+  const run = (
+    lines: ObsLine[],
+    exchanges: Array<{ ref: string; qty: number }> = [],
+    rule: MatchRule = RULE
+  ) => judge({ now: NOW, window: WIN, obs: lines, scan: [], excel: [], rule, exchanges })
+
+  it('W 밖 결제 교환 줄도 짝이 없으면 X (미리 채우기 값 포함)', () => {
+    const v = run([ex({ key: 'P1', quantity: 2, productName: '텀블러' })])
+    expect(v.X).toHaveLength(1)
+    expect(v.X[0]).toMatchObject({
+      ref: 'O1',
+      key: 'O1',
+      lineKey: 'P1',
+      quantity: 2,
+      code: 'exchange',
+      productName: '텀블러',
+    })
+  })
+
+  it('줄 키로 짝이 있으면 X 없음', () => {
+    expect(run([ex({ key: 'P1' })], [{ ref: 'P1', qty: 1 }]).X).toHaveLength(0)
+  })
+
+  it('거짓 A 해소: 교환 행이 원 상품주문번호로 짝지어지면 X 도 A 도 없다', () => {
+    const v = run([ex({ key: 'P1' })], [{ ref: 'P1', qty: 1 }])
+    expect(v.A).toHaveLength(0)
+    expect(v.X).toHaveLength(0)
+  })
+
+  it('주문번호 입력은 교환 줄이 하나뿐일 때만 짝', () => {
+    expect(run([ex({ key: 'P1' })], [{ ref: 'O1', qty: 1 }]).X).toHaveLength(0)
+    const two = run([ex({ key: 'P1' }), ex({ key: 'P2' })], [{ ref: 'O1', qty: 1 }])
+    expect(two.X).toHaveLength(1) // 주문 키 단위 1건
+    expect(two.X[0].lineKey).toBe('P1')
+  })
+
+  it('줄 단위: 한 줄만 짝이면 다른 줄이 X 에 남는다', () => {
+    const v = run([ex({ key: 'P1' }), ex({ key: 'P2' })], [{ ref: 'P1', qty: 1 }])
+    expect(v.X).toHaveLength(1)
+    expect(v.X[0].lineKey).toBe('P2')
+  })
+
+  it('수량 부족이면 X 유지 + 등록/교환 수량', () => {
+    const v = run([ex({ key: 'P1', quantity: 3 })], [{ ref: 'P1', qty: 1 }])
+    expect(v.X).toHaveLength(1)
+    expect(v.X[0]).toMatchObject({ registered: 1, channelQty: 3, quantity: 2 })
+  })
+
+  it('REJECT 교환·취소는 제외', () => {
+    expect(run([ex({ key: 'P1', claimStatus: 'EXCHANGE_REJECT' })]).X).toHaveLength(0)
+    expect(run([ex({ key: 'P1', claimStatus: 'CANCEL_DONE' })]).X).toHaveLength(0)
+  })
+
+  it('반품 클레임은 R(code return)', () => {
+    const v = run([ex({ key: 'P1', claimStatus: 'RETURN_REQUEST' })])
+    expect(v.R).toHaveLength(1)
+    expect(v.R[0].code).toBe('return')
+    expect(v.X).toHaveLength(0)
+  })
+
+  it('N배송 교환은 X 가 아니라 R(exchange_3pl)', () => {
+    const v = run([ex({ key: 'P1', deliveryKind: 'ARRIVAL_GUARANTEE' })])
+    expect(v.X).toHaveLength(0)
+    expect(v.R[0].code).toBe('exchange_3pl')
+  })
+
+  it('규칙 null(rule 없음)이어도 X', () => {
+    const v = run([ex({ key: 'P1' })], [], null)
+    expect(v.X).toHaveLength(1)
+    expect(v.X[0].key).toBe('O1')
+  })
+
+  it('교환 줄 송장 없음 + 기한 지남이면 E 에도 잡히지만 X 로도 나온다(묶음 순서가 E 를 가림)', () => {
+    const v = run([
+      ex({ key: 'P1', trackingNumber: null, dispatchedAt: null, shippingDueAt: hAgo(30) }),
+    ])
+    expect(v.X).toHaveLength(1)
+    expect(v.E).toHaveLength(1)
   })
 })

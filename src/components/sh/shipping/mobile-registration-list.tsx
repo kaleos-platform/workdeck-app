@@ -16,11 +16,13 @@ import {
   isRegistrationRowComplete,
   isOrderProductMatched,
   type RegistrationChannel,
+  type RegistrationLocation,
 } from './registration-validation'
 
 type Props = {
   rows: OrderRow[]
   channels: RegistrationChannel[]
+  locations?: RegistrationLocation[]
   selectedIds?: Set<string>
   selectionEnabled: boolean
   allSelected: boolean
@@ -61,6 +63,7 @@ const groups = [
     title: '주문 정보',
     fields: [
       ['orderDate', '주문일자'],
+      ['orderType', '유형 · 교환 정보'],
       ['orderNumber', '주문번호'],
       ['paymentAmount', '결제금액'],
       ['memo', '메모'],
@@ -71,6 +74,7 @@ const groups = [
 export function MobileRegistrationList({
   rows,
   channels,
+  locations = [],
   selectedIds,
   selectionEnabled,
   allSelected,
@@ -146,7 +150,7 @@ export function MobileRegistrationList({
                     .join(' · ') || '상품 미입력'}
                 </span>
                 <span className="flex flex-wrap gap-2 text-xs">
-                  {!isRegistrationRowComplete(item, channels) && (
+                  {!isRegistrationRowComplete(item, channels, locations) && (
                     <span className="text-destructive">필수 정보 누락</span>
                   )}
                   {item.items.some(

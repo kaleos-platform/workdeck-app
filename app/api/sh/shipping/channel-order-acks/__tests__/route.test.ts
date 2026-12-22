@@ -13,7 +13,7 @@ jest.mock('@/lib/api-helpers', () => ({
   errorResponse: (message: string, status: number) => ({ status, json: async () => ({ message }) }),
 }))
 jest.mock('@/lib/prisma', () => ({
-  prisma: { channelOrderAck: { upsert: jest.fn(), deleteMany: jest.fn() } },
+  prisma: { channelOrderAck: { upsert: jest.fn(), deleteMany: jest.fn(), findMany: jest.fn() } },
 }))
 jest.mock('@/lib/channel-orders/reconcile-run', () => ({
   ...jest.requireActual('@/lib/channel-orders/reconcile-run'),
@@ -31,7 +31,7 @@ import {
 import type { Finding, Verdict } from '@/lib/channel-orders/reconcile'
 import { DELETE, POST } from '../route'
 
-const empty = (): Verdict => ({ A: [], B: [], C: [], D: [], E: [], F: [] })
+const empty = (): Verdict => ({ A: [], B: [], C: [], D: [], E: [], F: [], X: [], R: [] })
 const fnd = (key: string, extra: Partial<Finding> = {}): Finding => ({
   ref: `REF-${key}`,
   note: '',
@@ -50,7 +50,7 @@ const judge = (v: Partial<Verdict>, old: Finding[] = []): ChannelOutcome => ({
 const post = async (body: unknown) =>
   (await POST({ json: async () => body } as Parameters<typeof POST>[0]))!
 const upsert = jest.mocked(prisma.channelOrderAck.upsert)
-const ok = { channelId: 'ch1', orderKey: '1', reason: 'FACTORY_DIRECT' }
+const ok = { channelId: 'ch1', orderKey: '1', group: 'B', reason: 'FACTORY_DIRECT' }
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -60,6 +60,7 @@ beforeEach(() => {
   jest.mocked(loadSettings).mockResolvedValue([{ channelId: 'ch1' }] as never)
   jest.mocked(reconcileChannel).mockResolvedValue(judge({ B: [fnd('1')] }))
   upsert.mockResolvedValue({ id: 'ack1' } as never)
+  jest.mocked(prisma.channelOrderAck.findMany).mockResolvedValue([] as never)
 })
 
 describe('POST channel-order-acks', () => {
@@ -73,7 +74,6 @@ describe('POST channel-order-acks', () => {
       ...ok,
       orderRef: '해킹',
       productName: '해킹',
-      group: 'OLD',
       spaceId: 'other',
     })
     expect(res.status).toBe(201)
@@ -97,8 +97,8 @@ describe('POST channel-order-acks', () => {
     jest
       .mocked(reconcileChannel)
       .mockResolvedValue(judge({ E: [fnd('1', { dueAt: new Date() })] }, [fnd('9')]))
-    expect((await post(ok)).status).toBe(201)
-    expect((await post({ ...ok, orderKey: '9' })).status).toBe(201)
+    expect((await post({ ...ok, group: 'E' })).status).toBe(201)
+    expect((await post({ ...ok, group: 'OLD', orderKey: '9' })).status).toBe(201)
     expect(upsert.mock.calls[1][0].create).toMatchObject({ group: 'OLD' })
   })
 
@@ -137,6 +137,55 @@ describe('POST channel-order-acks', () => {
       .mockResolvedValue(judge({ A: [fnd('1', { code: 'qty_lt_excel' })], D: [fnd('2')] }))
     expect((await post(ok)).status).toBe(409)
     expect((await post({ ...ok, orderKey: '2' })).status).toBe(409)
+  })
+
+  it('요청한 묶음에 없는 항목은 409 — B 후보를 OLD 로 처리 완료할 수 없다', async () => {
+    expect((await post({ ...ok, group: 'OLD' })).status).toBe(409)
+    expect((await post({ ...ok, group: 'ZZ' })).status).toBe(400)
+    expect((await post({ ...ok, group: undefined })).status).toBe(400)
+    expect(upsert).not.toHaveBeenCalled()
+  })
+
+  it('X·R 은 접두 키(X#/R#)로 저장한다', async () => {
+    jest
+      .mocked(reconcileChannel)
+      .mockResolvedValue(
+        judge({ X: [fnd('1', { code: 'exchange' })], R: [fnd('2', { code: 'return' })] })
+      )
+    expect((await post({ ...ok, group: 'X', reason: 'CLAIM_CHECKED' })).status).toBe(201)
+    expect(upsert.mock.calls[0][0].where).toEqual({
+      channelId_orderKey: { channelId: 'ch1', orderKey: 'X#1' },
+    })
+    expect(upsert.mock.calls[0][0].create).toMatchObject({ orderKey: 'X#1', group: 'X' })
+    expect((await post({ ...ok, group: 'R', orderKey: '2', reason: 'CLAIM_CHECKED' })).status).toBe(
+      201
+    )
+    expect(upsert.mock.calls[1][0].where).toEqual({
+      channelId_orderKey: { channelId: 'ch1', orderKey: 'R#2' },
+    })
+  })
+
+  it('B 처리 완료가 있는 주문의 R 처리 완료 → R#K 가 생기고 B 행은 건드리지 않는다', async () => {
+    jest
+      .mocked(prisma.channelOrderAck.findMany)
+      .mockResolvedValue([{ channelId: 'ch1', orderKey: '1' }] as never)
+    jest
+      .mocked(reconcileChannel)
+      .mockResolvedValue(judge({ B: [fnd('1')], R: [fnd('1', { code: 'return' })] }))
+    expect((await post({ ...ok, group: 'R', reason: 'CLAIM_CHECKED' })).status).toBe(201)
+    expect(upsert).toHaveBeenCalledTimes(1)
+    expect(upsert.mock.calls[0][0].where).toEqual({
+      channelId_orderKey: { channelId: 'ch1', orderKey: 'R#1' },
+    })
+  })
+
+  it('이미 처리 완료한 X 는 409, CLAIM_CHECKED 는 X·R 외 묶음에서 400', async () => {
+    jest
+      .mocked(prisma.channelOrderAck.findMany)
+      .mockResolvedValue([{ channelId: 'ch1', orderKey: 'X#1' }] as never)
+    jest.mocked(reconcileChannel).mockResolvedValue(judge({ X: [fnd('1', { code: 'exchange' })] }))
+    expect((await post({ ...ok, group: 'X', reason: 'CLAIM_CHECKED' })).status).toBe(409)
+    expect((await post({ ...ok, reason: 'CLAIM_CHECKED' })).status).toBe(400)
   })
 
   it('검증: OTHER 는 메모 필수(공백뿐이면 400), 잘못된 사유·긴 값 400, 메모 trim', async () => {
