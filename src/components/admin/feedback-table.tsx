@@ -194,7 +194,11 @@ export function FeedbackTable({
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-b align-top text-sm hover:bg-muted/40">
+              // 행 전체 클릭: 링크는 본문 칸 하나만 두고 after 로 행을 덮는다(탭 정지 1개·새 탭 열기 유지)
+              <tr
+                key={r.id}
+                className="relative border-b align-top text-sm hover:bg-muted/40 has-[a:focus-visible]:bg-muted/40 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-ring"
+              >
                 <td className="p-2 text-xs text-muted-foreground">
                   {new Date(r.createdAt).toLocaleDateString('ko-KR')}
                 </td>
@@ -217,7 +221,7 @@ export function FeedbackTable({
                 <td className="p-2">
                   <Link
                     href={`/admin/feedback/${r.id}`}
-                    className="line-clamp-2 break-words hover:underline"
+                    className="line-clamp-2 break-words outline-none after:absolute after:inset-0 hover:underline"
                   >
                     {r.body}
                   </Link>
