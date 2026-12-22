@@ -21,6 +21,8 @@ export interface TurnHistoryMessage {
   text: string
   ts: string
   isBot: boolean
+  /** Slack bot_id — username 을 덮어쓴 봇 글은 user 없이 이것만 온다. */
+  botId?: string | null
   edited: boolean
 }
 

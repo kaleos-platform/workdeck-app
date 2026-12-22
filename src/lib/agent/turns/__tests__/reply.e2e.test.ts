@@ -4,7 +4,11 @@ import { slackApi, slackGet } from '@/lib/slack/client'
 import { createTurn } from '../queue'
 import { deliverReply } from '../reply'
 
-jest.mock('@/lib/slack/client', () => ({ slackApi: jest.fn(), slackGet: jest.fn() }))
+jest.mock('@/lib/slack/client', () => ({
+  slackApi: jest.fn(),
+  slackGet: jest.fn(),
+  getBotId: jest.fn(async () => null),
+}))
 jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb-test' }))
 const api = slackApi as jest.Mock
 const get = slackGet as jest.Mock

@@ -5,7 +5,7 @@ import { AgentCreditExceededError } from '@/lib/agent/billing/credit-ledger'
 import { resolveEventSpace } from '@/lib/slack/tenant'
 import { resolveSlackMember } from '@/lib/slack/member-link'
 import { routeAgentMessage } from '@/lib/agent/router'
-import { postMessage } from '@/lib/slack/client'
+import { getBotId, postMessage } from '@/lib/slack/client'
 import { findThreadAgent, loadChannelDefaultAgentId, loadMessengerAgents } from '../gate'
 import { prisma } from '@/lib/prisma'
 import { fetchThreadHistory } from '../context'
@@ -76,6 +76,7 @@ const msgFrom = (i: number, user: string) => ({
 
 beforeEach(() => {
   jest.resetAllMocks()
+  ;(getBotId as jest.Mock).mockResolvedValue(null)
   ;(resolveEventSpace as jest.Mock).mockResolvedValue({
     status: 'routed',
     installation: { spaceId: 'S1', botToken: 'x', botTokenIv: 'x', botUserId: 'UBOT', scope: '' },
@@ -391,6 +392,20 @@ describe('스레드 호환(Job 허용 Space)', () => {
     })
     it('다른 봇(user 다름) → untrusted', async () => {
       expect(await run([botReply('2.0', { slackUserId: 'UX' })])).toBe(true)
+    })
+    it('username 답글(user 없음, bot_id 일치) → trusted, auth.test 는 필요할 때만', async () => {
+      ;(getBotId as jest.Mock).mockResolvedValue('B1')
+      const named = botReply('2.0', { slackUserId: null, botId: 'B1' })
+      expect(await run([msgFrom(1, 'U1'), named])).toBe(false)
+      expect(getBotId).toHaveBeenCalledWith('xoxb-test', 'UBOT')
+    })
+    it('username 답글인데 bot_id 조회 실패(null) → untrusted', async () => {
+      const named = botReply('2.0', { slackUserId: null, botId: 'B1' })
+      expect(await run([msgFrom(1, 'U1'), named])).toBe(true)
+    })
+    it('우리 trusted 답글이 이력에 없으면 getBotId 를 부르지 않는다', async () => {
+      expect(await run([msgFrom(1, 'U1')])).toBe(false)
+      expect(getBotId).not.toHaveBeenCalled()
     })
     it('스위치가 켜지면(OFF=1) 지금 규칙: 봇 글은 untrusted, 조회도 안 한다', async () => {
       process.env.AGENT_THREAD_COMPAT_OFF = '1'

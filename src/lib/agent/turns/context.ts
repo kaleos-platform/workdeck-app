@@ -66,6 +66,7 @@ export async function fetchThreadHistory(
           author: m.username ?? null,
           text: unescapeSlackText((m.text ?? '').slice(0, MAX_MSG_CHARS)),
           ts: m.ts,
+          botId: m.bot_id ?? null,
           isBot: Boolean(m.bot_id) || m.subtype === 'bot_message',
           edited: Boolean(m.edited),
         })
@@ -143,7 +144,7 @@ export async function downloadSlackImage(
 
 /**
  * fail-closed: 요청자 본인 글만 읽었거나 최상위·첨부 없음일 때만 false.
- * 봇 메시지는 우리 trusted 답글(trustedReplyTs)이고 봇 계정이 쓴 미편집 글일 때만 본인 글처럼 센다.
+ * 봇 메시지는 우리 trusted 답글(trustedReplyTs)이고 우리 봇이 쓴(user 또는 bot_id 일치) 미편집 글일 때만 본인 글처럼 센다.
  */
 export function isUntrusted(
   i: {
@@ -154,12 +155,17 @@ export function isUntrusted(
   },
   requesterSlackUserId: string,
   trustedReplyTs: ReadonlySet<string>,
-  botUserId: string
+  bot: { userId: string; botId: string | null }
 ): boolean {
   if (i.historySource === 'unavailable' || i.historySource === 'stored') return true
   if (i.files.length > 0 || i.notes.length > 0) return true
   return i.history.some((m) => {
-    if (m.isBot) return !(trustedReplyTs.has(m.ts) && m.slackUserId === botUserId && !m.edited)
+    if (m.isBot)
+      return !(
+        trustedReplyTs.has(m.ts) &&
+        !m.edited &&
+        (m.slackUserId === bot.userId || (!!bot.botId && m.botId === bot.botId))
+      )
     return m.slackUserId === null || m.slackUserId !== requesterSlackUserId
   })
 }

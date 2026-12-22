@@ -1,5 +1,6 @@
-import { slackApi, slackGet } from '@/lib/slack/client'
+import { getBotId, slackApi, slackGet } from '@/lib/slack/client'
 import {
+  CALL_NEEDS_MS,
   classifyPostError,
   findPostedMessage,
   findPostedReply,
@@ -7,8 +8,13 @@ import {
   buildPostBody,
 } from '../reply'
 
-jest.mock('@/lib/slack/client', () => ({ slackApi: jest.fn(), slackGet: jest.fn() }))
+jest.mock('@/lib/slack/client', () => ({
+  slackApi: jest.fn(),
+  slackGet: jest.fn(),
+  getBotId: jest.fn(),
+}))
 const get = slackGet as jest.Mock
+const botIdOf = getBotId as jest.Mock
 void slackApi
 
 beforeEach(() => get.mockReset())
@@ -139,5 +145,46 @@ describe('findPostedMessage(일반화)', () => {
   it('같은 metadata 라도 봇 계정(user)이 아닌 메시지는 채택하지 않는다', async () => {
     get.mockResolvedValueOnce({ ok: true, messages: [{ ...card('J1'), user: 'UOTHER' }] })
     expect(await findPostedMessage('t', 'C', '1.0', match)).toEqual({ kind: 'not_found' })
+  })
+})
+
+describe('findPostedMessage username 답글(user 없음)', () => {
+  const named = (botId: string) => ({
+    ts: '8.8',
+    bot_id: botId,
+    metadata: { event_type: 'workdeck_job_card', event_payload: { job_id: 'J1' } },
+  })
+  const match = { eventType: 'workdeck_job_card', key: 'job_id', value: 'J1', botUserId: 'UB' }
+  beforeEach(() => botIdOf.mockReset())
+
+  it('bot_id 가 우리 것이면 찾는다', async () => {
+    botIdOf.mockResolvedValue('B1')
+    get.mockResolvedValueOnce({ ok: true, messages: [named('B1')] })
+    expect(await findPostedMessage('t', 'C', '1.0', match)).toEqual({ kind: 'found', ts: '8.8' })
+    expect(botIdOf).toHaveBeenCalledWith('t', 'UB')
+  })
+  it('다른 bot_id 는 무시한다', async () => {
+    botIdOf.mockResolvedValue('B1')
+    get.mockResolvedValueOnce({ ok: true, messages: [named('B2')] })
+    expect(await findPostedMessage('t', 'C', '1.0', match)).toEqual({ kind: 'not_found' })
+  })
+  it('auth.test 실패 → deadline(재게시하지 않는다)', async () => {
+    botIdOf.mockResolvedValue(null)
+    get.mockResolvedValueOnce({ ok: true, messages: [named('B1')] })
+    expect(await findPostedMessage('t', 'C', '1.0', match)).toEqual({ kind: 'deadline' })
+  })
+  it('남은 시간이 부족하면 auth.test 를 부르지 않고 deadline', async () => {
+    const deadline = { endsAt: Date.now() + CALL_NEEDS_MS + 200 }
+    get.mockImplementationOnce(async () => {
+      deadline.endsAt = Date.now() + 100 // 목록을 읽는 사이 시간이 줄었다
+      return { ok: true, messages: [named('B1')] }
+    })
+    expect(await findPostedMessage('t', 'C', '1.0', match, deadline)).toEqual({ kind: 'deadline' })
+    expect(botIdOf).not.toHaveBeenCalled()
+  })
+  it('metadata 가 다르면 auth.test 를 부르지 않는다', async () => {
+    get.mockResolvedValueOnce({ ok: true, messages: [{ ts: '1', bot_id: 'B1' }] })
+    expect(await findPostedMessage('t', 'C', '1.0', match)).toEqual({ kind: 'not_found' })
+    expect(botIdOf).not.toHaveBeenCalled()
   })
 })

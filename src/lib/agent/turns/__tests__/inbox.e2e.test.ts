@@ -8,6 +8,7 @@ jest.mock('@/lib/slack/client', () => ({
   slackGet: jest.fn(async () => ({ ok: true, messages: [] })),
   slackApi: jest.fn(async () => ({ ok: true, ts: '9.9' })),
   postMessage: jest.fn(async () => ({ ok: true })),
+  getBotId: jest.fn(async () => null),
 }))
 jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'xoxb-test' }))
 jest.mock('@/lib/agent/llm/agent-loop', () => ({
