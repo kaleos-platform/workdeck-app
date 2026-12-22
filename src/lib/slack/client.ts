@@ -65,6 +65,29 @@ export async function slackGet(
   )
 }
 
+const botIdCache = new Map<string, string>()
+/** 테스트용 — 캐시를 비운다. */
+export const __resetBotIdCache = () => botIdCache.clear()
+
+/**
+ * 봇 앱의 bot_id(auth.test). username 을 덮어쓴 메시지는 user 없이 bot_id 만 와서 필요하다.
+ * 성공만 프로세스 메모리에 캐시하고, 실패·예외는 null(캐시 안 함).
+ */
+export async function getBotId(token: string, botUserId: string): Promise<string | null> {
+  const hit = botIdCache.get(botUserId)
+  if (hit) return hit
+  try {
+    const res = await slackGet(token, 'auth.test', {})
+    if (res.ok && res.user_id === botUserId && typeof res.bot_id === 'string' && res.bot_id) {
+      botIdCache.set(botUserId, res.bot_id)
+      return res.bot_id
+    }
+  } catch {
+    // 실패는 null — 호출자가 fail-closed 로 처리한다.
+  }
+  return null
+}
+
 /** chat.postMessage — 성공 시 { ok, ts, channel } 반환. thread_ts 지정 시 스레드 답글. */
 export async function postMessage(
   token: string,
