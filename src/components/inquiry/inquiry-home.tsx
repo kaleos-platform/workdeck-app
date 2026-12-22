@@ -152,11 +152,11 @@ export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
     )
 
   const c = data.counts
-  const chips: [string, number, string][] = [
-    ['답장 필요', c.needsReply, 'NEEDS_REPLY'],
+  const chips: [string, number, string, boolean?][] = [
+    ['답장 필요', c.needsReply, 'NEEDS_REPLY', true],
     ['초안 준비', c.draftReady, 'DRAFT_READY'],
     ['보류', c.onHold, 'ON_HOLD'],
-    ['24시간 넘게 대기', c.over24h, 'OPEN'],
+    ['24시간 넘게 대기', c.over24h, 'OPEN', true],
     ['오늘 접수', c.today, 'ALL'],
     ['스팸 의심', c.spam, 'SPAM_SUSPECTED'],
   ]
@@ -170,19 +170,22 @@ export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
       <section className="space-y-3 rounded-lg border bg-card p-4">
         <h2 className="text-lg font-semibold tabular-nums">처리할 문의 {c.open}건</h2>
         <div className="flex flex-wrap gap-2">
-          {chips.map(([label, n, status]) => (
+          {chips.map(([label, n, status, urgent]) => (
             <Button
               key={label}
               variant="outline"
               size="sm"
               asChild
-              className={`min-h-11 sm:min-h-8 ${n === 0 ? 'text-muted-foreground' : ''}`}
+              className={`min-h-11 sm:min-h-8 ${
+                n === 0
+                  ? 'text-muted-foreground'
+                  : urgent
+                    ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400 dark:hover:bg-amber-900'
+                    : ''
+              }`}
             >
               <Link href={inbox(status)}>
-                {label}{' '}
-                <span className={`tabular-nums ${n > 0 ? 'font-semibold text-foreground' : ''}`}>
-                  {n}
-                </span>
+                {label} <span className={`tabular-nums ${n > 0 ? 'font-semibold' : ''}`}>{n}</span>
               </Link>
             </Button>
           ))}
@@ -250,7 +253,7 @@ export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
       </div>
 
       <Panel title="최근 30일">
-        <dl className="grid grid-cols-3 gap-4 px-4 pt-4">
+        <dl className="flex flex-wrap gap-x-10 gap-y-3 px-4 pt-4">
           {(
             [
               ['접수', `${l.received}건`],
