@@ -8,7 +8,7 @@ const HOUR = 3600e3
 
 export function InquiryWaitList({ rows, now }: { rows: InquiryOverview['oldest']; now: number }) {
   return (
-    <ul className="divide-y rounded-md border">
+    <ul className="divide-y">
       {rows.map((r) => {
         const wait = Math.max(0, now - new Date(r.createdAt).getTime())
         const late = wait > 24 * HOUR
@@ -17,7 +17,7 @@ export function InquiryWaitList({ rows, now }: { rows: InquiryOverview['oldest']
           <li key={r.id}>
             <Link
               href={getInquiryConversationPath(r.id, INQUIRY_HOME_PATH)}
-              className="block min-h-11 space-y-1.5 px-3 py-2.5 hover:bg-muted/50"
+              className="block min-h-11 space-y-1.5 px-4 py-2.5 hover:bg-muted/50"
             >
               <div className="flex items-center gap-2">
                 <InquiryStatusBadge status={r.status} />

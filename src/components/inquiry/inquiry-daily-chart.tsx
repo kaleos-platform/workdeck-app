@@ -1,7 +1,16 @@
 'use client'
 
 import { useBelowSm } from '@/hooks/use-below-sm'
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 
 type Day = { date: string; received: number }
 
@@ -20,15 +29,23 @@ export function dailyChartSummary(days: Day[]): string {
 
 function Bars({ days, interval }: { days: Day[]; interval: number }) {
   return (
-    <ResponsiveContainer width="100%" height={96}>
-      <BarChart data={days} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+    <ResponsiveContainer width="100%" height={176}>
+      <BarChart data={days} margin={{ top: 16, right: 8, bottom: 0, left: 0 }}>
+        <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
         <XAxis
           dataKey="date"
           interval={interval}
           tickFormatter={(v: string) => `${md(v).m}/${md(v).d}`}
           tickLine={false}
+          axisLine={{ stroke: 'var(--border)' }}
+          tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
+        />
+        <YAxis
+          allowDecimals={false}
+          width={28}
+          tickLine={false}
           axisLine={false}
-          tick={{ fontSize: 11 }}
+          tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
         />
         <Tooltip
           cursor={{ fill: 'var(--muted)' }}
@@ -47,10 +64,20 @@ function Bars({ days, interval }: { days: Day[]; interval: number }) {
         />
         <Bar
           dataKey="received"
-          fill="var(--primary)"
-          radius={[2, 2, 0, 0]}
+          fill="var(--chart-2)"
+          radius={[3, 3, 0, 0]}
+          maxBarSize={20}
           isAnimationActive={false}
-        />
+        >
+          {/* 하루 접수가 적어 막대만으로는 값을 읽기 어렵다 — 0이 아닌 날만 값을 바로 표시 */}
+          <LabelList
+            dataKey="received"
+            position="top"
+            fontSize={11}
+            fill="var(--foreground)"
+            formatter={(v) => (Number(v) > 0 ? v : '')}
+          />
+        </Bar>
       </BarChart>
     </ResponsiveContainer>
   )

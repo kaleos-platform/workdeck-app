@@ -221,7 +221,7 @@ export function FeedbackTable({
                 <td className="p-2">
                   <Link
                     href={`/admin/feedback/${r.id}`}
-                    className="line-clamp-2 break-words outline-none after:absolute after:inset-0 hover:underline"
+                    className="line-clamp-2 break-words outline-none after:absolute after:inset-0"
                   >
                     {r.body}
                   </Link>
