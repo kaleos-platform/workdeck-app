@@ -81,6 +81,10 @@ describe('NegativeKeywordsView', () => {
     fireEvent.click(screen.getByLabelText('가 선택'))
     fireEvent.click(screen.getByRole('button', { name: '선택 해제' }))
     expect(screen.queryByText(/개 선택됨/)).toBeNull()
+    // 해제 후 shift+클릭은 직전 기준 행을 쓰지 않고 그 행만 선택한다
+    fireEvent.click(screen.getByLabelText('나 선택'), { shiftKey: true })
+    expect(screen.getByLabelText('나 선택')).toBeChecked()
+    expect(screen.getByLabelText('가 선택')).not.toBeChecked()
   })
 
   it('보호 키워드는 체크박스가 없다', async () => {

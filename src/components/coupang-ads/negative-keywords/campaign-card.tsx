@@ -58,8 +58,16 @@ function SelectTable<T extends { keyword: string }>({
   /** shift+클릭 = 직전 클릭 행부터 범위를 클릭한 행의 새 상태로 맞춘다 */
   const toggleRow = (index: number, shiftKey: boolean) => {
     const checked = !selected.includes(rows[index].keyword)
-    const from = shiftKey && lastIndex.current !== null ? Math.min(lastIndex.current, index) : index
-    const to = shiftKey && lastIndex.current !== null ? Math.max(lastIndex.current, index) : index
+    // 선택이 비었으면(해제·제거·다른 카드 선택 후) 직전 기준 행은 무효 — 행이 빠져 index 가 어긋난다
+    const anchor =
+      shiftKey &&
+      selected.length > 0 &&
+      lastIndex.current !== null &&
+      lastIndex.current < rows.length
+        ? lastIndex.current
+        : index
+    const from = Math.min(anchor, index)
+    const to = Math.max(anchor, index)
     onToggle(
       rows.slice(from, to + 1).map((r) => r.keyword),
       checked
@@ -409,7 +417,10 @@ export function CampaignCard({
       >
         <span className="text-sm font-semibold">{selected.length}개 선택됨</span>
         {tab === 'marginLoss' && (
-          <span className="text-xs text-amber-300">매출 {won(marginRevenue)} 함께 사라짐</span>
+          <span className="text-xs text-background/70">
+            매출 {won(marginRevenue)} 함께 사라짐
+            {selectedCore > 0 && ` · 주력 검색어 ${selectedCore}개 — 입찰·목표 ROAS 조정 먼저`}
+          </span>
         )}
       </FloatingActionBar>
       <TermDictionaryDialog
