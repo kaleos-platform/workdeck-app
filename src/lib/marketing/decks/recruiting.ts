@@ -14,9 +14,6 @@ export function recruitingTrustPoints(aiLive: boolean): string[] {
   ]
 }
 
-const OPENING_MIGRATION_NOTICE_URL =
-  'https://workdeck-work.notion.site/40982f170039814c9eb1dcc3ad51d800'
-
 const EMAIL_FEATURE: DeckLandingFeature = {
   icon: 'mail',
   title: '이메일 알림',
@@ -97,20 +94,19 @@ export const recruitingLanding: DeckLandingContent = {
       height: 1000,
     },
   },
+  // 오프닝워크 사용자 할인(2026-12-22 결정): 2027-01-18까지 도입 신청·가입 시 월 13,500원을 구독 유지 동안 적용.
+  // 적용은 운영자가 수동으로 한다. 도입 신청 폼은 utm을 MarketingLead.utm에 저장하므로 utm_source=opening으로 찾는다.
   migration: {
     utmSource: 'opening',
-    headline: '오프닝워크를 쓰고 계셨나요? 서비스 종료 전에 그대로 옮겨 오세요.',
+    // 1월 18일(KST)까지만 보이고 1월 19일 0시부터 자동으로 숨는다
+    until: '2027-01-19T00:00:00+09:00',
+    headline: '오프닝워크를 쓰셨던 분께는 월 13,500원으로 드립니다.',
     points: [
-      '월 13,500원(부가세 포함)을 계속 보장합니다 — 정가 {price}',
-      '최근 1년의 공고·템플릿·매장·직무·브랜드를 옮겨 드립니다 (지원자·계정은 옮기지 않습니다)',
+      '1월 18일까지 도입 신청·가입하시면 월 13,500원(부가세 포함)으로 이용하실 수 있습니다 — 정가 {price}',
+      '구독을 유지하는 동안 이 금액이 계속 적용됩니다 (해지 후 다시 구독하면 정가)',
       '7일 무료 체험으로 먼저 써 보고 결정하세요',
-      '이전 신청은 12월 18일까지 받습니다',
     ],
-    ctas: [
-      // 이전 신청 접수는 공지 안의 경로로 받는다(도입 신청 폼은 utm을 저장하지 않음)
-      { label: '이전 안내·신청 방법 보기', href: OPENING_MIGRATION_NOTICE_URL },
-      { label: '먼저 무료로 써 보기', href: '#apply' },
-    ],
+    ctas: [{ label: '도입 신청하기', href: '#apply' }],
     comparison: {
       headline: '오프닝워크에서 하던 일, 여기서는 이렇게',
       columns: ['오프닝워크', '워크덱 모집 관리', '차이'],
