@@ -161,6 +161,7 @@ export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
     ['스팸 의심', c.spam, 'SPAM_SUSPECTED'],
   ]
   const l = data.last30
+  const maxCategory = Math.max(1, ...data.topCategories.map((t) => t.count))
 
   return (
     <div className="space-y-4">
@@ -216,10 +217,17 @@ export function InquiryHome({ canAdmin }: { canAdmin: boolean }) {
                 <li key={t.key}>
                   <Link
                     href={inbox('ALL', `&category=${encodeURIComponent(t.key)}`)}
-                    className="flex min-h-11 items-center justify-between px-4 text-sm hover:bg-muted/50"
+                    className="grid min-h-11 grid-cols-[minmax(0,7rem)_1fr_3rem] items-center gap-3 px-4 text-sm hover:bg-muted/50"
                   >
-                    <span>{t.label}</span>
-                    <span className="font-medium tabular-nums">{t.count}건</span>
+                    <span className="truncate">{t.label}</span>
+                    {/* 분류끼리 비교하는 가로 막대 — 가장 많은 분류가 칸을 다 채운다 */}
+                    <span className="h-2.5 rounded-full bg-muted" aria-hidden>
+                      <span
+                        className="block h-full rounded-full bg-chart-2"
+                        style={{ width: `${Math.max(4, (t.count / maxCategory) * 100)}%` }}
+                      />
+                    </span>
+                    <span className="text-right font-medium tabular-nums">{t.count}건</span>
                   </Link>
                 </li>
               ))}
