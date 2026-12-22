@@ -45,7 +45,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { RegistrationTable, type OrderRow } from '@/components/sh/shipping/registration-table'
+import {
+  RegistrationTable,
+  createEmptyRow,
+  type OrderRow,
+} from '@/components/sh/shipping/registration-table'
 import type { OrderProduct } from '@/components/sh/shipping/order-product-fields'
 import { BulkPasteDialog } from '@/components/sh/shipping/bulk-paste-dialog'
 import { DeliveryFileDialog } from '@/components/sh/shipping/delivery-file-dialog'
@@ -56,10 +60,17 @@ import { saveDraftOrders, type DraftReceipt } from '@/components/sh/shipping/dra
 import {
   isRegistrationRowSavable,
   isRegistrationRowComplete,
+  parseExchangePrefill,
   isOrderProductMatched,
 } from '@/components/sh/shipping/registration-validation'
 
-type ShippingMethod = { id: string; name: string; defaultSplitMode?: 'order' | 'option' }
+type ShippingMethod = {
+  id: string
+  name: string
+  defaultSplitMode?: 'order' | 'option'
+  locationId?: string | null
+}
+type Location = { id: string; name: string; type: string }
 type Channel = {
   id: string
   name: string
@@ -69,6 +80,12 @@ type Channel = {
   requireOrderDate: boolean
 }
 
+function returnLabel(
+  o: { name: string; product: { name: string; internalName: string | null } | null } | null
+) {
+  return o ? `${o.product?.internalName || o.product?.name || ''} · ${o.name}` : undefined
+}
+
 export default function ShippingRegistrationPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -76,6 +93,8 @@ export default function ShippingRegistrationPage() {
   const [orderCount, setOrderCount] = useState(0)
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([])
   const [channels, setChannels] = useState<Channel[]>([])
+  const [locations, setLocations] = useState<Location[]>([])
+  const prefillDone = useRef(false)
   const [baseDataLoaded, setBaseDataLoaded] = useState(false)
   const [rows, renderRows] = useState<OrderRow[]>([])
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -151,18 +170,64 @@ export default function ShippingRegistrationPage() {
     }
   }, [searchParams, router])
 
+  // 채널 주문 대조의 「교환 배송 등록」 — 기본 데이터·활성 묶음이 준비되면 미저장 행 1개를 추가하고 주소창을 정리한다.
+  // PII(받는분·전화·주소)는 URL 로 오지 않으므로 직접 입력한다.
+  useEffect(() => {
+    if (prefillDone.current || !baseDataLoaded || !activeBatchId) return
+    if (searchParams.get('exchange') !== '1') return
+    prefillDone.current = true
+    const p = parseExchangePrefill(searchParams, channels, shippingMethods)
+    if (p) {
+      const loc = shippingMethods.find((m) => m.id === p.shippingMethodId)?.locationId ?? ''
+      const row: OrderRow = {
+        ...createEmptyRow(),
+        orderType: 'EXCHANGE',
+        channelId: p.channelId,
+        originalOrderNumber: p.originalOrderNumber,
+        orderNumber: p.originalOrderNumber,
+        paymentAmount: '0',
+        shippingMethodId: p.shippingMethodId,
+        items: p.name ? [{ name: p.name, quantity: p.quantity }] : [],
+        returnLocationId: locations.some((l) => l.id === loc) ? loc : '',
+        returnOptionId: p.optionId,
+      }
+      setRows((prev) => [...prev, row])
+      toast.info('교환 정보를 채웠습니다. 받는분·전화·주소와 교체 상품을 입력하세요.')
+    } else toast.error('교환 정보를 읽지 못했습니다. 직접 입력해 주세요.')
+    router.replace('/d/seller-ops/shipping/registration')
+  }, [
+    searchParams,
+    router,
+    baseDataLoaded,
+    activeBatchId,
+    channels,
+    shippingMethods,
+    locations,
+    setRows,
+  ])
+
   const loadBaseData = useCallback(async () => {
     try {
-      const [bRes, mRes, cRes] = await Promise.all([
+      const [bRes, mRes, cRes, lRes] = await Promise.all([
         fetch('/api/sh/shipping/batches?status=DRAFT&pageSize=1'),
         fetch('/api/sh/shipping/shipping-methods?isActive=true'),
         fetch('/api/del/channels?isActive=true'),
+        // 위치 목록 실패는 교환 회수 위치 선택만 막는다 — 등록 자체는 계속한다
+        fetch('/api/sh/inventory/locations?isActive=true').catch(() => null),
       ])
       const bData = await bRes.json()
       const mData = await mRes.json()
       const cData = await cRes.json()
+      const lData = lRes?.ok ? await lRes.json().catch(() => ({})) : {}
       setShippingMethods(mData.methods ?? [])
       setChannels(cData.channels ?? [])
+      setLocations(
+        ((lData.locations ?? []) as Location[]).map((l) => ({
+          id: l.id,
+          name: l.name,
+          type: l.type,
+        }))
+      )
       setBaseDataLoaded(true)
 
       if (bData.data?.length > 0) {
@@ -292,6 +357,18 @@ export default function ShippingRegistrationPage() {
               }
             }),
             memo: (order.memo as string) ?? '',
+            orderType: (order.orderType === 'EXCHANGE' ? 'EXCHANGE' : 'NORMAL') as
+              | 'EXCHANGE'
+              | 'NORMAL',
+            originalOrderNumber: (order.originalOrderNumber as string | null) ?? '',
+            returnLocationId: (order.returnLocationId as string | null) ?? '',
+            returnOptionId: (order.returnOptionId as string | null) ?? '',
+            returnOptionLabel: returnLabel(
+              order.returnOption as {
+                name: string
+                product: { name: string; internalName: string | null } | null
+              } | null
+            ),
           }))
           // 기존 tempId(미저장) 행은 재fetch 시에도 유지 — 파일 업로드 후 수동 입력 행 누적 보존
           setRows((prev) => {
@@ -389,7 +466,7 @@ export default function ShippingRegistrationPage() {
           rowsRef.current.some(
             (r) =>
               r.tempId.startsWith('temp-') ||
-              !isRegistrationRowComplete(r, channels) ||
+              !isRegistrationRowComplete(r, channels, locations) ||
               r.items.some((i) => i.name && !isOrderProductMatched(i))
           ))
       ) {
@@ -962,7 +1039,8 @@ export default function ShippingRegistrationPage() {
   const hasUnmatchedItems = rows.some((r) =>
     r.items.some((i) => i.name && !isOrderProductMatched(i))
   )
-  const allRowsValid = rows.length > 0 && rows.every((r) => isRegistrationRowComplete(r, channels))
+  const allRowsValid =
+    rows.length > 0 && rows.every((r) => isRegistrationRowComplete(r, channels, locations))
   const actionsDisabled = rows.length === 0 || !allRowsValid || hasUnmatchedItems || needsSetup
   const actionsDisabledReason = needsSetup
     ? '배송 방식·판매 채널 등록이 필요합니다'
@@ -1153,6 +1231,7 @@ export default function ShippingRegistrationPage() {
         onChange={setRows}
         shippingMethods={shippingMethods}
         channels={channels}
+        locations={locations}
         onRemove={handleRemoveRow}
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}

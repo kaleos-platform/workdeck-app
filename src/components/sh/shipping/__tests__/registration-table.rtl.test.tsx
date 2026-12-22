@@ -25,6 +25,10 @@ const row: OrderRow = {
   paymentAmount: '',
   memo: '',
   items: [{ itemId: 'item-one', name: '예시 상품', quantity: 2, optionId: 'option' }],
+  orderType: 'NORMAL',
+  originalOrderNumber: '',
+  returnLocationId: '',
+  returnOptionId: '',
 }
 const originalMedia = window.matchMedia
 beforeEach(() => {

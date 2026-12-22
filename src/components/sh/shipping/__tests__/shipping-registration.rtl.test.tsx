@@ -48,6 +48,10 @@ const draft = (): OrderRow => ({
   paymentAmount: '',
   orderNumber: '',
   items: ['가', '나', '다'].map((name) => ({ name, quantity: 1, optionId: 'matched' })),
+  orderType: 'NORMAL',
+  originalOrderNumber: '',
+  returnLocationId: '',
+  returnOptionId: '',
 })
 const saved = {
   index: 0,
@@ -100,6 +104,7 @@ async function setup(failFirstPatch = false) {
           },
         ],
       })
+    if (path === '/api/sh/inventory/locations') return response({ locations: [] })
     if (path === 'batches/draft/orders') return response({ data: [] })
     throw Error(path)
   }) as typeof fetch

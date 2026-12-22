@@ -20,6 +20,11 @@ const row = {
   code: null,
   registered: null,
   channelQty: null,
+  lineKey: null,
+  optionText: null,
+  quantity: null,
+  optionId: null,
+  shippingMethodId: null,
   lines: [
     {
       productName: '북커버 키트',
@@ -38,7 +43,7 @@ const base: TodoView = {
   hasChannels: true,
   channels: [{ id: 'ch1', name: '자사몰(cafe24)' }],
   notes: [],
-  counts: { B: 1, E: 0, A: 0, D: 0, OLD: 0 },
+  counts: { B: 1, X: 0, R: 0, E: 0, A: 0, D: 0, OLD: 0 },
   groups: [{ id: 'B', title: '배송 등록 안 된 주문', items: [row] }],
   acked: [],
 }
@@ -72,9 +77,83 @@ describe('ChannelOrderTodo', () => {
     expect(JSON.parse((init as RequestInit).body as string)).toEqual({
       channelId: 'ch1',
       orderKey: '20261210-0000014',
+      group: 'B',
       reason: 'FACTORY_DIRECT',
     })
     await waitFor(() => expect(refresh).toHaveBeenCalled())
+  })
+
+  const claimLine = (raw: string) => ({
+    ...row.lines[0],
+    productName: '텀블러',
+    optionText: '그린',
+    quantity: 2,
+    category: 'SHIPPED' as const,
+    rawStatus: raw,
+    hasTracking: true,
+  })
+  const xRow = {
+    ...row,
+    fullKey: 'ch1|O1',
+    orderKey: 'O1',
+    ref: 'O1',
+    productName: '텀블러',
+    overdueAt: null,
+    code: 'exchange',
+    lineKey: 'P1',
+    optionText: '그린',
+    quantity: 2,
+    optionId: 'opt1',
+    shippingMethodId: 'sm1',
+    lines: [claimLine('PAYED / EXCHANGE_REDELIVERING')],
+  }
+  const xView: TodoView = {
+    ...base,
+    counts: { ...base.counts, B: 0, X: 1, R: 1 },
+    groups: [
+      { id: 'X', title: '교환 재발송 필요', items: [xRow] },
+      {
+        id: 'R',
+        title: '반품 — 3PL 환불 등록 확인',
+        items: [
+          {
+            ...xRow,
+            fullKey: 'ch1|O2',
+            orderKey: 'O2',
+            ref: 'O2',
+            code: 'exchange_3pl',
+            lines: [claimLine('PAYED / EXCHANGE_REDELIVERING')],
+          },
+        ],
+      },
+    ],
+  }
+
+  it('X 묶음: 교환 배송 등록 링크(미리 채우기 값)·교환 진행 배지·안내, 처리 완료는 group X + CLAIM_CHECKED', async () => {
+    renderView(xView)
+    const link = screen.getAllByRole('link', { name: '교환 배송 등록' })[0]
+    const url = new URL(link.getAttribute('href')!, 'http://x')
+    expect(url.pathname).toBe('/d/seller-ops/shipping/registration')
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      exchange: '1',
+      ch: 'ch1',
+      orig: 'P1',
+      name: '텀블러 그린',
+      qty: '2',
+      opt: 'opt1',
+      method: 'sm1',
+    })
+    expect(screen.getAllByText('교환 진행').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/원 주문 환불은 위킵에 등록하세요/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/N배송 교환은 위킵에서 처리/).length).toBeGreaterThan(0)
+    // R(N배송 교환)에는 교환 배송 등록 링크가 없다
+    expect(screen.getAllByRole('link', { name: '교환 배송 등록' })).toHaveLength(2) // X 행의 표·모바일 목록
+    fireEvent.click(screen.getAllByRole('button', { name: '처리 완료' })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: '처리 완료' }).at(-1)!)
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled())
+    expect(
+      JSON.parse((jest.mocked(global.fetch).mock.calls[0][1] as RequestInit).body as string)
+    ).toEqual({ channelId: 'ch1', orderKey: 'O1', group: 'X', reason: 'CLAIM_CHECKED' })
   })
 
   it('처리 완료 창을 닫았다 다시 열면 사유·메모가 초기화된다', async () => {
@@ -146,7 +225,7 @@ describe('ChannelOrderTodo', () => {
     unmount()
     renderView({
       ...base,
-      counts: { B: 0, E: 0, A: 0, D: 0, OLD: 0 },
+      counts: { B: 0, X: 0, R: 0, E: 0, A: 0, D: 0, OLD: 0 },
       groups: [],
       notes: [
         {
