@@ -66,6 +66,27 @@ describe('NegativeKeywordsView', () => {
     expect(screen.getByLabelText('가 선택')).not.toBeChecked()
   })
 
+  it('shift+클릭으로 범위 선택, 선택하면 하단 바에 개수가 보인다', async () => {
+    await ready()
+    expect(screen.queryByText(/개 선택됨/)).toBeNull()
+    fireEvent.click(screen.getByLabelText('가 선택'))
+    fireEvent.click(screen.getByLabelText('나 선택'), { shiftKey: true })
+    expect(screen.getByLabelText('가 선택')).toBeChecked()
+    expect(screen.getByLabelText('나 선택')).toBeChecked()
+    expect(screen.getByText('2개 선택됨')).toBeInTheDocument()
+    // shift+클릭한 행이 해제되면 범위 전체가 해제된다
+    fireEvent.click(screen.getByLabelText('가 선택'), { shiftKey: true })
+    expect(screen.getByLabelText('나 선택')).not.toBeChecked()
+    expect(screen.queryByText(/개 선택됨/)).toBeNull()
+    fireEvent.click(screen.getByLabelText('가 선택'))
+    fireEvent.click(screen.getByRole('button', { name: '선택 해제' }))
+    expect(screen.queryByText(/개 선택됨/)).toBeNull()
+    // 해제 후 shift+클릭은 직전 기준 행을 쓰지 않고 그 행만 선택한다
+    fireEvent.click(screen.getByLabelText('나 선택'), { shiftKey: true })
+    expect(screen.getByLabelText('나 선택')).toBeChecked()
+    expect(screen.getByLabelText('가 선택')).not.toBeChecked()
+  })
+
   it('보호 키워드는 체크박스가 없다', async () => {
     await ready()
     expect(screen.getByText('보호어')).toBeInTheDocument()
@@ -161,7 +182,7 @@ describe('NegativeKeywordsView', () => {
       await ready9()
       expect(screen.queryByText(/함께 사라져요/)).toBeNull()
       fireEvent.click(screen.getByLabelText('손해어 선택'))
-      expect(screen.getByText(/60,000원/)).toBeInTheDocument()
+      expect(screen.getByText(/함께 사라져요/)).toHaveTextContent('60,000원')
     })
 
     it('관련 있음: relevant POST 후 행이 사라진다', async () => {

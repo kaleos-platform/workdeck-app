@@ -1,12 +1,13 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, ChevronDown } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { FloatingActionBar, floatingActionButtonClass } from '@/components/ui/floating-action-bar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Table,
@@ -53,6 +54,26 @@ function SelectTable<T extends { keyword: string }>({
   selected: string[]
   onToggle: (keywords: string[], checked: boolean) => void
 }) {
+  const lastIndex = useRef<number | null>(null)
+  /** shift+클릭 = 직전 클릭 행부터 범위를 클릭한 행의 새 상태로 맞춘다 */
+  const toggleRow = (index: number, shiftKey: boolean) => {
+    const checked = !selected.includes(rows[index].keyword)
+    // 선택이 비었으면(해제·제거·다른 카드 선택 후) 직전 기준 행은 무효 — 행이 빠져 index 가 어긋난다
+    const anchor =
+      shiftKey &&
+      selected.length > 0 &&
+      lastIndex.current !== null &&
+      lastIndex.current < rows.length
+        ? lastIndex.current
+        : index
+    const from = Math.min(anchor, index)
+    const to = Math.max(anchor, index)
+    onToggle(
+      rows.slice(from, to + 1).map((r) => r.keyword),
+      checked
+    )
+    lastIndex.current = index
+  }
   return (
     <Table>
       <TableHeader>
@@ -79,13 +100,14 @@ function SelectTable<T extends { keyword: string }>({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <TableRow key={r.keyword}>
             <TableCell>
               <Checkbox
                 aria-label={`${r.keyword} 선택`}
                 checked={selected.includes(r.keyword)}
-                onCheckedChange={(v) => onToggle([r.keyword], v === true)}
+                onClick={(e) => toggleRow(i, e.shiftKey)}
+                onCheckedChange={() => {}}
               />
             </TableCell>
             <TableCell>
@@ -161,23 +183,16 @@ export function CampaignCard({
     .reduce((s, k) => s + k.revenue, 0)
   const selectedCore = c.marginLoss.filter((k) => k.core && selected.includes(k.keyword)).length
 
-  const removeButtons = (keywords: string[], label = '제거 후 복사') => (
+  const barButton = (label: string, onClick: () => void) => (
     <Button
+      type="button"
       size="sm"
-      disabled={busy || keywords.length === 0}
-      onClick={() => onRemoveCopy(keywords)}
+      variant="ghost"
+      className={floatingActionButtonClass}
+      disabled={busy}
+      onClick={onClick}
     >
-      {label} ({keywords.length}개 선택)
-    </Button>
-  )
-  const dismissButton = (
-    <Button
-      variant="outline"
-      size="sm"
-      disabled={busy || selected.length === 0}
-      onClick={() => onDismiss(selected)}
-    >
-      제외 안 함
+      {label}
     </Button>
   )
 
@@ -248,10 +263,6 @@ export function CampaignCard({
                     { head: '마지막 지출일', cell: (k) => k.lastSpendDate ?? '-' },
                   ]}
                 />
-                <div className="flex flex-wrap justify-end gap-2">
-                  {dismissButton}
-                  {removeButtons(selected)}
-                </div>
               </>
             )}
             <ProtectedList c={c} />
@@ -331,10 +342,6 @@ export function CampaignCard({
                         </AlertDescription>
                       </Alert>
                     )}
-                    <div className="flex flex-wrap justify-end gap-2">
-                      {dismissButton}
-                      {removeButtons(selected)}
-                    </div>
                   </>
                 )}
               </>
@@ -384,29 +391,38 @@ export function CampaignCard({
                     </div>
                   )}
                 />
-                <div className="flex flex-wrap justify-end gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={busy || selected.length === 0}
-                    onClick={() => onRelevant(selected)}
-                  >
-                    관련 있음 ({selected.length}개)
-                  </Button>
-                  <Button
-                    size="sm"
-                    disabled={busy || selected.length === 0}
-                    onClick={() => handleMismatch(selected)}
-                  >
-                    상품과 안 맞음 ({selected.length}개)
-                  </Button>
-                </div>
               </>
             )}
           </TabsContent>
         </Tabs>
       </CardContent>
 
+      <FloatingActionBar
+        open={selected.length > 0}
+        onClear={onClearSelection}
+        clearDisabled={busy}
+        actions={
+          tab === 'review' ? (
+            <>
+              {barButton('관련 있음', () => onRelevant(selected))}
+              {barButton('상품과 안 맞음', () => handleMismatch(selected))}
+            </>
+          ) : (
+            <>
+              {barButton('제외 안 함', () => onDismiss(selected))}
+              {barButton('제거 후 복사', () => onRemoveCopy(selected))}
+            </>
+          )
+        }
+      >
+        <span className="text-sm font-semibold">{selected.length}개 선택됨</span>
+        {tab === 'marginLoss' && (
+          <span className="text-xs text-background/70">
+            매출 {won(marginRevenue)} 함께 사라짐
+            {selectedCore > 0 && ` · 주력 검색어 ${selectedCore}개 — 입찰·목표 ROAS 조정 먼저`}
+          </span>
+        )}
+      </FloatingActionBar>
       <TermDictionaryDialog
         campaignId={c.campaignId}
         campaignName={c.campaignName}
