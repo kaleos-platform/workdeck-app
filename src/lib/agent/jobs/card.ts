@@ -224,12 +224,14 @@ async function deliver(jobId: string, deadline: Deadline): Promise<CardResult> {
 
   const install = await prisma.slackInstallation.findUnique({
     where: { spaceId: job.spaceId },
-    select: { botToken: true, botTokenIv: true },
+    select: { botToken: true, botTokenIv: true, botUserId: true },
   })
   let token: string
+  let botUserId: string
   try {
     if (!install) throw new Error('not_installed')
     token = decryptBotToken(install.botToken, install.botTokenIv)
+    botUserId = install.botUserId
   } catch {
     await prisma.$executeRaw`
       UPDATE "AgentJob" SET "cardStatus" = 'FAILED', "cardLeaseId" = NULL, "cardLeaseUntil" = NULL
@@ -244,7 +246,7 @@ async function deliver(jobId: string, deadline: Deadline): Promise<CardResult> {
       token,
       job.channelId,
       job.threadTs,
-      { eventType: CARD_EVENT_TYPE, key: 'job_id', value: jobId },
+      { eventType: CARD_EVENT_TYPE, key: 'job_id', value: jobId, botUserId },
       budget
     )
     if (found.kind === 'deadline') return release()

@@ -21,6 +21,7 @@ export interface TurnHistoryMessage {
   text: string
   ts: string
   isBot: boolean
+  edited: boolean
 }
 
 export interface TurnFile {
