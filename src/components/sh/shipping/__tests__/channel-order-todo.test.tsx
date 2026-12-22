@@ -73,6 +73,10 @@ describe('ChannelOrderTodo', () => {
     expect(screen.getAllByText('자사몰').length).toBeGreaterThan(0)
     const zero = screen.getByRole('link', { name: /교환 재발송 0/ })
     expect(zero.className).toContain('text-muted-foreground')
+    // 한국어 어절 단위 줄바꿈 + 상품 칸 nowrap 해제(2줄 clamp 동작 조건)
+    const cell = screen.getAllByText('북커버 키트 · 네이비')[0].closest('td')!
+    expect(cell.className).toContain('whitespace-normal')
+    expect(cell.className).toContain('break-keep')
     expect(screen.getByRole('link', { name: /배송 등록 안 됨 1/ }).className).not.toContain(
       'text-muted-foreground'
     )
@@ -191,6 +195,12 @@ describe('ChannelOrderTodo', () => {
     expect(
       JSON.parse((jest.mocked(global.fetch).mock.calls[0][1] as RequestInit).body as string)
     ).toEqual({ channelId: 'ch1', orderKey: 'O1', group: 'X', reason: 'CLAIM_CHECKED' })
+  })
+
+  it('반품 묶음: N배송 교환 행이 없으면 N배송 교환 문장은 없다', () => {
+    renderView({ ...xView, groups: [{ id: 'R', title: 'r', items: [{ ...xRow, code: null }] }] })
+    expect(screen.getAllByText(/위킵에 환불이 등록됐는지/)).toHaveLength(1)
+    expect(screen.queryByText(/N배송 교환 건은/)).toBeNull()
   })
 
   it('처리 완료 창을 닫았다 다시 열면 사유·메모가 초기화된다', async () => {

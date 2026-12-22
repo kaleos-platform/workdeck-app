@@ -60,11 +60,18 @@ const GROUP_LINK: Record<string, { href: string; label: string } | undefined> = 
 const GROUP_DESC: Record<string, string> = {
   B: '채널에는 있는데 워크덱에 배송이 등록되지 않은 주문입니다.',
   X: '교환 배송을 등록하세요. 위킵 출고 주문이면 원 주문 환불은 위킵에 등록하세요.',
-  R: '3PL(위킵·N배송) 출고 주문이면 위킵에 환불이 등록됐는지 확인한 뒤 처리 완료를 누르세요. N배송 교환 건은 위킵에서 처리하니 처리됐는지 확인하세요.',
+  R: '3PL(위킵·N배송) 출고 주문이면 위킵에 환불이 등록됐는지 확인한 뒤 처리 완료를 누르세요.',
   E: '배송은 등록했지만 채널에 송장이 들어가지 않은 주문입니다.',
-  A: '등록 수량·주문이 채널과 다른 주문입니다.',
+  A: '워크덱에 등록한 수량이나 주문이 채널과 다른 주문입니다.',
   D: '채널에서 취소됐는데 배송 묶음에 남은 주문입니다.',
   OLD: '오래 처리되지 않은 주문입니다. 채널에서 직접 확인하세요.',
+}
+/** 반품 묶음에 N배송 교환 건이 있을 때만 두 번째 문장을 붙인다 */
+function groupDesc(id: string, items: RowView[]): string | undefined {
+  const base = GROUP_DESC[id]
+  return id === 'R' && items.some((r) => r.code === 'exchange_3pl')
+    ? `${base} N배송 교환 건은 위킵에서 처리하니 처리됐는지 확인하세요.`
+    : base
 }
 const ACKABLE = new Set(['B', 'X', 'R', 'E', 'OLD'])
 const CLAIM_GROUPS = new Set(['X', 'R'])
@@ -101,7 +108,7 @@ const KST = 9 * 3_600_000
 const kst = (iso: string) => new Date(new Date(iso).getTime() + KST)
 const pad = (n: number) => String(n).padStart(2, '0')
 const md = (iso: string | null) =>
-  iso ? `${pad(kst(iso).getUTCMonth() + 1)}-${pad(kst(iso).getUTCDate())}` : '-'
+  iso ? `${pad(kst(iso).getUTCMonth() + 1)}-${pad(kst(iso).getUTCDate())}` : ''
 const hm = (iso: string) => `${pad(kst(iso).getUTCHours())}:${pad(kst(iso).getUTCMinutes())}`
 
 const CLAIM_BADGE =
@@ -159,7 +166,7 @@ function ProductText({ line, row }: { line?: LineView; row: RowView }) {
   const name = line ? line.productName : row.productName
   const text = line?.optionText ? `${name} · ${line.optionText}` : name
   return (
-    <span className="line-clamp-2 break-words" title={text ?? undefined}>
+    <span className="line-clamp-2 break-keep" title={text ?? undefined}>
       {text}
     </span>
   )
@@ -203,13 +210,13 @@ function ItemsTable({
             <Fragment key={r.fullKey}>
               {lines.map((l, i) => (
                 <TableRow key={i} className={cn(i > 0 && 'border-t-0', sub.length && 'border-b-0')}>
-                  <TableCell className="break-words whitespace-normal">
+                  <TableCell className="break-keep whitespace-normal">
                     {i === 0 && <ChannelName row={r} />}
                   </TableCell>
                   <TableCell className="truncate tabular-nums" title={r.ref}>
                     {i === 0 && r.ref}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="break-keep whitespace-normal">
                     <ProductText line={l} row={r} />
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{l?.quantity ?? ''}</TableCell>
@@ -276,7 +283,7 @@ function ItemsList({
             </p>
             {(r.lines.length ? r.lines : [undefined]).map((l, i) => (
               <div key={i} className="space-y-0.5">
-                <p className="break-words">
+                <p className="break-words break-keep">
                   {l
                     ? l.optionText
                       ? `${l.productName} · ${l.optionText}`
@@ -460,11 +467,11 @@ function AckedSection({ acked }: { acked: AckView[] }) {
           {acked.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3">
               <span className="min-w-0 flex-1 basis-60 space-y-0.5">
-                <span className="block break-words">
+                <span className="block break-words break-keep">
                   {shortChannelName(a.channel)} · <span className="tabular-nums">{a.orderRef}</span>
                   {a.productName ? ` · ${a.productName}` : ''}
                 </span>
-                <span className="block text-xs break-words text-muted-foreground">
+                <span className="block text-xs break-words break-keep text-muted-foreground">
                   {REASON_LABEL[a.reason] ?? a.reason} · {md(a.createdAt)} 처리
                   {a.memo ? ` · ${a.memo}` : ''}
                 </span>
@@ -664,8 +671,10 @@ export function ChannelOrderTodo({
                       </Button>
                     )}
                   </div>
-                  {GROUP_DESC[g.id] && (
-                    <p className="text-sm text-muted-foreground">{GROUP_DESC[g.id]}</p>
+                  {groupDesc(g.id, g.items) && (
+                    <p className="text-sm break-keep text-muted-foreground">
+                      {groupDesc(g.id, g.items)}
+                    </p>
                   )}
                   <ItemsTable
                     rows={g.items}
