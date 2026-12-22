@@ -11,7 +11,7 @@ function isExternal(href: string) {
 /** 다른 서비스에서 옮겨 오는 방문자용 안내 블록 (utm_source 일치 시에만) */
 export function MigrationNotice({ migration }: { migration: DeckLandingMigration }) {
   return (
-    <UtmOnly source={migration.utmSource}>
+    <UtmOnly source={migration.utmSource} until={migration.until}>
       <section className="px-4 pb-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl space-y-5 rounded-xl border bg-muted/40 p-6 sm:p-8">
           <h2 className="text-xl font-bold break-keep sm:text-2xl">{migration.headline}</h2>
@@ -46,7 +46,7 @@ export function MigrationNotice({ migration }: { migration: DeckLandingMigration
 export function MigrationComparison({ migration }: { migration: DeckLandingMigration }) {
   const { comparison } = migration
   return (
-    <UtmOnly source={migration.utmSource}>
+    <UtmOnly source={migration.utmSource} until={migration.until}>
       <section className="border-t px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-4xl space-y-8">
           <h2 className="flex items-center justify-center gap-2 text-center text-2xl font-bold break-keep sm:text-3xl">
