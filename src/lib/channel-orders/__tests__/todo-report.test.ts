@@ -3,6 +3,7 @@ import {
   adminUrlFor,
   ago,
   buildTodoReport,
+  ackSkipKeys,
   collectTodos,
   ADMIN_LINK_HINT,
   CONTEXT_LINE,
@@ -12,7 +13,7 @@ import {
 
 const NOW = new Date('2026-12-15T00:00:00.000Z') // 09:00 KST
 const hAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000)
-const empty = (): Verdict => ({ A: [], B: [], C: [], D: [], E: [], F: [] })
+const empty = (): Verdict => ({ A: [], B: [], C: [], D: [], E: [], F: [], X: [], R: [] })
 const f = (key: string, extra: Partial<Finding> = {}): Finding => ({
   ref: key,
   note: '',
@@ -304,5 +305,75 @@ describe('buildTodoReport — ackedKeys', () => {
       ackedKeys: new Set(['ch1|1', 'ch1|2']),
     })
     expect(pm).toBeNull()
+  })
+})
+
+describe('X·R 묶음 — 순서·중복 제거·접두 처리 완료 키', () => {
+  const ex = (key: string, extra: Partial<Finding> = {}) =>
+    f(key, { code: 'exchange', lineKey: `P${key}`, quantity: 1, ...extra })
+  const ids = (r: ReturnType<typeof collectTodos>) =>
+    r.groups.filter((g) => g.items.length).map((g) => g.id)
+
+  it('GROUPS 순서 B,X,R,E,A,D,OLD', () => {
+    const r = collectTodos([judged({})], {})
+    expect(r.groups.map((g) => g.id)).toEqual(['B', 'X', 'R', 'E', 'A', 'D', 'OLD'])
+  })
+
+  it('교환 줄 송장 없음 + 기한 지남 → X 에만 나오고 E 에는 없다', () => {
+    const r = collectTodos([judged({ X: [ex('1')], E: [f('1', { dueAt: hAgo(30) })] })], {})
+    expect(ids(r)).toEqual(['X'])
+  })
+
+  it('B 처리 완료는 같은 주문의 R 을 숨기지 않는다', () => {
+    const r = collectTodos([judged({ B: [f('1')], R: [ex('1', { code: 'return' })] })], {
+      skipKeys: ackSkipKeys([{ channelId: 'ch1', orderKey: '1' }]),
+    })
+    expect(ids(r)).toEqual(['R']) // B 는 숨고, R 은 그대로 보인다
+  })
+
+  it('X 처리 완료는 X 만 숨긴다(접두 키 X#)', () => {
+    const r = collectTodos([judged({ X: [ex('1')], R: [ex('2', { code: 'return' })] })], {
+      skipKeys: ackSkipKeys([{ channelId: 'ch1', orderKey: 'X#1' }]),
+    })
+    expect(ids(r)).toEqual(['R'])
+    expect(r.suppressed.map((s) => s.group)).toEqual(['X'])
+  })
+
+  it('B·R 처리 완료가 서로 덮지 않는다 / R 되돌리기 뒤에도 B 처리 완료 유지', () => {
+    const v = { B: [f('1')], R: [ex('1', { code: 'return' })] }
+    const both = ackSkipKeys([
+      { channelId: 'ch1', orderKey: '1' },
+      { channelId: 'ch1', orderKey: 'R#1' },
+    ])
+    const a = collectTodos([judged(v)], { skipKeys: both })
+    expect(ids(a)).toEqual([])
+    expect(a.suppressed.map((s) => s.group).sort()).toEqual(['B', 'R'])
+    const afterRevert = collectTodos([judged(v)], {
+      skipKeys: ackSkipKeys([{ channelId: 'ch1', orderKey: '1' }]),
+    })
+    expect(ids(afterRevert)).toEqual(['R']) // B 처리 완료 유지(B 로 다시 안 나옴)
+  })
+
+  it('옛 키 `1` 로 저장된 반품 처리 완료는 X·R 에 영향 없다(접두 키만 인정)', () => {
+    const r = collectTodos([judged({ R: [ex('1', { code: 'return' })] })], {
+      skipKeys: ackSkipKeys([{ channelId: 'ch1', orderKey: '1' }]),
+    })
+    expect(ids(r)).toEqual(['R'])
+  })
+
+  it('Slack 줄: X·R 문구', () => {
+    const t = text(
+      build([
+        judged({
+          X: [ex('1')],
+          R: [ex('2', { code: 'return' }), ex('3', { code: 'exchange_3pl' })],
+        }),
+      ])
+    )
+    expect(t).toContain('교환 재발송 등록 필요')
+    expect(t).toContain('반품 — 3PL 환불 등록 확인')
+    expect(t).toContain('N배송 교환 — 위킵 처리 확인')
+    expect(t).toContain('group=X|')
+    expect(t).toContain('group=R|')
   })
 })

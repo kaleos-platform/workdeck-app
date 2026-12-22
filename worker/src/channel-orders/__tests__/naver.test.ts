@@ -116,6 +116,18 @@ describe('네이버 행 변환', () => {
     const json = JSON.stringify(row)
     for (const pii of ['홍길동', '010-1111', '수령인A', '비밀구']) expect(json).not.toContain(pii)
   })
+  it('수거 중·수거 완료는 클레임 유형을 접두로 붙인다(교환·반품 공용 값)', () => {
+    const claim = (over: Record<string, unknown>) =>
+      parseQueryRows({ data: [queryRow('P1', over)] }, new Map())[0].claimStatus
+    expect(claim({ claimType: 'EXCHANGE', claimStatus: 'COLLECTING' })).toBe('EXCHANGE_COLLECTING')
+    expect(claim({ claimType: 'RETURN', claimStatus: 'COLLECT_DONE' })).toBe('RETURN_COLLECT_DONE')
+    // 유형이 없으면 그대로, 다른 상태는 기존 값
+    expect(claim({ claimType: undefined, claimStatus: 'COLLECTING' })).toBe('COLLECTING')
+    expect(claim({ claimType: 'EXCHANGE', claimStatus: 'EXCHANGE_REDELIVERING' })).toBe(
+      'EXCHANGE_REDELIVERING'
+    )
+    expect(claim({ claimType: 'CANCEL', claimStatus: undefined })).toBe('CANCEL')
+  })
   it('긴 문자열은 스키마 한도로 자르되 키는 자르지 않는다', () => {
     const [row] = parseQueryRows(
       { data: [queryRow('K'.repeat(250), { productName: 'N'.repeat(900) })] },

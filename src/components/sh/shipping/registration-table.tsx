@@ -1,9 +1,14 @@
 'use client'
 
-import { useRef, useCallback, useEffect } from 'react'
+import { useRef, useCallback, useEffect, useState } from 'react'
 import { useBelowSm } from '@/hooks/use-below-sm'
 import { MobileRegistrationList } from './mobile-registration-list'
-import { getRegistrationRowValidation } from './registration-validation'
+import {
+  getRegistrationRowValidation,
+  isOwnReturnLocation,
+  type RegistrationLocation,
+} from './registration-validation'
+import { OptionPickerDialog } from '@/components/sh/products/listings/option-picker-dialog'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -46,9 +51,17 @@ export type OrderRow = {
   paymentAmount: string
   items: OrderProduct[]
   memo: string
+  /** 교환 재발송 — 판매·발주 수요에서 빠지고 대조에서 원 주문과 짝지어진다 */
+  orderType: 'NORMAL' | 'EXCHANGE'
+  originalOrderNumber: string
+  /** 회수 입고 위치('' = 입고 안 함). 3PL 위치면 기록하지 않는다 */
+  returnLocationId: string
+  returnOptionId: string
+  /** 회수 상품 표시 이름(서버 값이 아니라 화면용) */
+  returnOptionLabel?: string
 }
 
-type ShippingMethod = { id: string; name: string }
+type ShippingMethod = { id: string; name: string; locationId?: string | null }
 type Channel = {
   id: string
   name: string
@@ -66,6 +79,8 @@ type RegistrationTableProps = {
   onChange: (rows: OrderRow[]) => void
   shippingMethods: ShippingMethod[]
   channels: Channel[]
+  /** 활성 재고 위치 — 교환 회수 위치 선택·검증 */
+  locations?: RegistrationLocation[]
   onRemove?: (tempId: string) => void | Promise<void>
   selectedIds?: Set<string>
   onSelectionChange?: (ids: Set<string>) => void
@@ -102,12 +117,17 @@ export function createEmptyRow(): OrderRow {
     address: '',
     postalCode: '',
     deliveryMessage: '',
-    orderDate: new Date().toISOString().split('T')[0],
+    // KST 오늘 — UTC 로 자르면 자정~오전 9시에 어제가 된다
+    orderDate: new Date(Date.now() + 9 * 3_600_000).toISOString().split('T')[0],
     channelId: '',
     orderNumber: '',
     paymentAmount: '',
     items: [],
     memo: '',
+    orderType: 'NORMAL',
+    originalOrderNumber: '',
+    returnLocationId: '',
+    returnOptionId: '',
   }
 }
 
@@ -135,6 +155,7 @@ export function RegistrationTable({
   onChange,
   shippingMethods,
   channels,
+  locations = [],
   onRemove,
   selectedIds,
   onSelectionChange,
@@ -225,6 +246,35 @@ export function RegistrationTable({
   function updateRow(tempId: string, field: keyof OrderRow, value: unknown) {
     onChange(rows.map((r) => (r.tempId === tempId ? { ...r, [field]: value } : r)))
   }
+  function updateRowFields(tempId: string, patch: Partial<OrderRow>) {
+    onChange(rows.map((r) => (r.tempId === tempId ? { ...r, ...patch } : r)))
+  }
+  const saved = (tempId: string) => !tempId.startsWith('temp-') && !!onRowPatch
+  const [returnPickId, setReturnPickId] = useState<string | null>(null)
+
+  function changeType(row: OrderRow, type: 'NORMAL' | 'EXCHANGE') {
+    if (type === row.orderType) return
+    if (type === 'NORMAL') {
+      updateRowFields(row.tempId, {
+        orderType: 'NORMAL',
+        originalOrderNumber: '',
+        returnLocationId: '',
+        returnOptionId: '',
+        returnOptionLabel: undefined,
+      })
+      if (saved(row.tempId)) void onRowPatch!(row.tempId, { orderType: 'NORMAL' })
+      return
+    }
+    // 기본 회수 위치 = 배송 방식의 출고 위치(3PL 이면 결과적으로 기록 안 함), 없으면 입고 안 함
+    const loc = shippingMethods.find((m) => m.id === row.shippingMethodId)?.locationId ?? ''
+    const returnLocationId = locations.some((l) => l.id === loc) ? loc : ''
+    updateRowFields(row.tempId, { orderType: 'EXCHANGE', returnLocationId })
+    if (saved(row.tempId))
+      void onRowPatch!(row.tempId, {
+        orderType: 'EXCHANGE',
+        returnLocationId: returnLocationId || null,
+      })
+  }
 
   function renderRowFields(row: OrderRow, mobile = false) {
     const {
@@ -238,9 +288,113 @@ export function RegistrationTable({
       missingOrderDate,
       missingOrderNumber,
       missingPayment,
-    } = getRegistrationRowValidation(row, channels)
+      missingOriginalOrderNumber,
+      missingReturnOption,
+      returnItemsNotSingle,
+    } = getRegistrationRowValidation(row, channels, locations)
 
+    const exchange = row.orderType === 'EXCHANGE'
+    const ownReturn = isOwnReturnLocation(row, locations)
+    const sub = 'text-xs text-muted-foreground'
+    const triggerCls = mobile
+      ? 'h-11 min-h-11 w-full min-w-0 text-sm'
+      : 'h-8 w-full min-w-0 text-xs'
     return {
+      orderType: (
+        <div className="space-y-1">
+          <Select
+            value={row.orderType}
+            onValueChange={(v) => changeType(row, v as 'NORMAL' | 'EXCHANGE')}
+          >
+            <SelectTrigger aria-label="주문 유형" className={triggerCls}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className={mobile ? '[&_[role=option]]:min-h-11' : undefined}>
+              <SelectItem value="NORMAL">일반</SelectItem>
+              <SelectItem value="EXCHANGE">교환</SelectItem>
+            </SelectContent>
+          </Select>
+          {exchange && (
+            <>
+              <p className={sub}>원 주문번호</p>
+              <Input
+                aria-label="원 주문번호"
+                className={cn(
+                  mobile ? 'h-11 text-sm' : 'h-8 text-xs',
+                  missingOriginalOrderNumber && REQUIRED_INVALID
+                )}
+                value={row.originalOrderNumber}
+                onFocus={() => {
+                  focusSnapRef.current.set(
+                    `${row.tempId}:originalOrderNumber`,
+                    row.originalOrderNumber
+                  )
+                }}
+                onChange={(e) =>
+                  updateRow(row.tempId, 'originalOrderNumber', trimStart(e.target.value))
+                }
+                onBlur={(e) => {
+                  const current = e.target.value.trim()
+                  patchIfChanged(row.tempId, 'originalOrderNumber', current, {
+                    originalOrderNumber: current,
+                  })
+                }}
+                maxLength={100}
+                placeholder="원 주문번호 입력"
+              />
+              <p className={sub}>회수 위치</p>
+              <Select
+                value={row.returnLocationId || NO_VALUE}
+                onValueChange={(v) => {
+                  const id = v === NO_VALUE ? '' : v
+                  updateRow(row.tempId, 'returnLocationId', id)
+                  if (saved(row.tempId))
+                    void onRowPatch!(row.tempId, { returnLocationId: id || null })
+                }}
+              >
+                <SelectTrigger aria-label="회수 위치" className={triggerCls}>
+                  <SelectValue placeholder="입고 안 함" />
+                </SelectTrigger>
+                <SelectContent className={mobile ? '[&_[role=option]]:min-h-11' : undefined}>
+                  <SelectItem value={NO_VALUE}>입고 안 함(불량 등)</SelectItem>
+                  {locations.map((l) => (
+                    <SelectItem key={l.id} value={l.id}>
+                      {l.name}
+                      {l.type === 'THIRD_PARTY' ? '(기록 안 함)' : ''}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {ownReturn && (
+                <>
+                  <p className={sub}>회수 상품</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className={cn(
+                      'w-full justify-between font-normal',
+                      mobile ? 'h-11 text-sm' : 'h-8 text-xs',
+                      (missingReturnOption || returnItemsNotSingle) && REQUIRED_INVALID
+                    )}
+                    onClick={() => setReturnPickId(row.tempId)}
+                  >
+                    <span className="truncate">
+                      {row.returnOptionId ? (row.returnOptionLabel ?? '선택됨') : '회수 상품 선택'}
+                    </span>
+                    <span className="shrink-0 text-muted-foreground">변경 ▸</span>
+                  </Button>
+                  {returnItemsNotSingle && (
+                    <p className="text-xs text-destructive">
+                      자사 회수는 상품 1개(판매채널 묶음 제외)만 가능합니다. 「입고 안 함」으로
+                      바꾸세요.
+                    </p>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </div>
+      ),
       shippingMethod: (
         <Select
           value={row.shippingMethodId || NO_VALUE}
@@ -530,31 +684,53 @@ export function RegistrationTable({
     }
   }
 
+  const returnPickRow = rows.find((r) => r.tempId === returnPickId)
+  const picker = (
+    <OptionPickerDialog
+      open={!!returnPickRow}
+      onOpenChange={(o) => !o && setReturnPickId(null)}
+      onPick={(opt) => {
+        if (!returnPickRow) return
+        updateRowFields(returnPickRow.tempId, {
+          returnOptionId: opt.optionId,
+          returnOptionLabel: `${opt.productName} · ${opt.optionName}`,
+        })
+        if (saved(returnPickRow.tempId))
+          void onRowPatch!(returnPickRow.tempId, { returnOptionId: opt.optionId })
+        setReturnPickId(null)
+      }}
+    />
+  )
   if (isMobile) {
     const editingRow = rows.find((row) => row.tempId === editingId)
     return (
-      <MobileRegistrationList
-        rows={rows}
-        channels={channels}
-        selectedIds={selectedIds}
-        selectionEnabled={selectionEnabled}
-        allSelected={allSelected}
-        someSelected={someSelected}
-        onToggleAll={toggleAll}
-        onToggleRow={toggleRow}
-        onAdd={addRow}
-        onRemove={removeRow}
-        editingId={editingId}
-        onEditingIdChange={onEditingIdChange}
-        matchOpen={matchOpen}
-        fields={editingRow ? renderRowFields(editingRow, true) : {}}
-      />
+      <>
+        <MobileRegistrationList
+          rows={rows}
+          channels={channels}
+          locations={locations}
+          selectedIds={selectedIds}
+          selectionEnabled={selectionEnabled}
+          allSelected={allSelected}
+          someSelected={someSelected}
+          onToggleAll={toggleAll}
+          onToggleRow={toggleRow}
+          onAdd={addRow}
+          onRemove={removeRow}
+          editingId={editingId}
+          onEditingIdChange={onEditingIdChange}
+          matchOpen={matchOpen}
+          fields={editingRow ? renderRowFields(editingRow, true) : {}}
+        />
+        {picker}
+      </>
     )
   }
   return (
     <div className="space-y-2">
+      {picker}
       <div className="rounded-md border">
-        <Table className="min-w-[1800px] table-fixed [&_td]:px-1 [&_td:first-child]:pl-2 [&_td:last-child]:pr-2 [&_th]:px-1 [&_th:first-child]:pl-2 [&_th:last-child]:pr-2">
+        <Table className="min-w-[1950px] table-fixed [&_td]:px-1 [&_td:first-child]:pl-2 [&_td:last-child]:pr-2 [&_th]:px-1 [&_th:first-child]:pl-2 [&_th:last-child]:pr-2">
           <TableHeader>
             <TableRow>
               {selectionEnabled && (
@@ -568,6 +744,7 @@ export function RegistrationTable({
               )}
               <TableHead className="w-[112px]">배송방식</TableHead>
               <TableHead className="w-[124px]">판매채널</TableHead>
+              <TableHead className="w-[150px]">유형</TableHead>
               <TableHead
                 className={cn('w-[112px]', STICKY_RECIPIENT, 'z-30')}
                 style={stickyRecipientStyle}
@@ -591,7 +768,7 @@ export function RegistrationTable({
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={selectionEnabled ? 15 : 14}
+                  colSpan={selectionEnabled ? 16 : 15}
                   className="py-8 text-center text-muted-foreground"
                 >
                   주문을 추가해 주세요
@@ -628,6 +805,7 @@ export function RegistrationTable({
                     )}
                     <TableCell>{fields.shippingMethod}</TableCell>
                     <TableCell>{fields.channel}</TableCell>
+                    <TableCell>{fields.orderType}</TableCell>
                     <TableCell
                       className={cn(
                         STICKY_RECIPIENT,

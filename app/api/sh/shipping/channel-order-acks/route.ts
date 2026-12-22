@@ -2,16 +2,29 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { errorResponse, resolveDeckContext } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
-import { collectTodos, loadSettings, reconcileChannel } from '@/lib/channel-orders/reconcile-run'
+import {
+  ackKeyOf,
+  ackSkipKeys,
+  collectTodos,
+  loadAcks,
+  loadSettings,
+  reconcileChannel,
+} from '@/lib/channel-orders/reconcile-run'
 
-const ACK_GROUPS = ['B', 'E', 'OLD'] as const
+const ACK_GROUPS = ['B', 'X', 'R', 'E', 'OLD'] as const
 
 const BodySchema = z
   .object({
     channelId: z.string().min(1).max(64),
-    orderKey: z.string().min(1).max(120),
-    reason: z.enum(['FACTORY_DIRECT', 'TEST', 'OTHER']),
+    orderKey: z.string().min(1).max(120), // 접두 없는 주문 키 — 접두는 서버가 붙인다
+    /** 처리 완료할 묶음 — 같은 주문이 여러 묶음에 있을 수 있어 요청이 직접 지정한다 */
+    group: z.enum(ACK_GROUPS),
+    reason: z.enum(['FACTORY_DIRECT', 'TEST', 'CLAIM_CHECKED', 'OTHER']),
     memo: z.string().trim().max(200).optional(),
+  })
+  .refine((v) => v.reason !== 'CLAIM_CHECKED' || v.group === 'X' || v.group === 'R', {
+    message: '교환·반품 처리 확인은 교환·반품 묶음에서만 쓸 수 있습니다',
+    path: ['reason'],
   })
   .refine((v) => v.reason !== 'OTHER' || !!v.memo, {
     message: '기타 사유는 메모가 필요합니다',
@@ -29,7 +42,7 @@ export async function POST(req: NextRequest) {
   const parsed = BodySchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success)
     return errorResponse(parsed.error.issues[0]?.message ?? '잘못된 요청입니다', 400)
-  const { channelId, orderKey, reason, memo } = parsed.data
+  const { channelId, orderKey, group, reason, memo } = parsed.data
 
   // 설정은 이 Space 것만 읽는다 — 다른 Space 채널은 여기서 걸린다.
   const setting = (await loadSettings(ctx.space.id)).find((s) => s.channelId === channelId)
@@ -39,23 +52,26 @@ export async function POST(req: NextRequest) {
   if (outcome.mode !== 'judge')
     return errorResponse('수집 상태 확인 중이라 지금은 처리할 수 없습니다', 409)
 
-  const { groups } = collectTodos([outcome], {})
+  // 실제 처리 완료 집합으로 돌린다 — 다른 묶음의 처리 완료가 이 주문을 대신 고르거나 덮지 않게,
+  // 요청한 묶음 안에 지금도 그 항목이 있는지로만 판정한다.
+  const skipKeys = ackSkipKeys(await loadAcks(ctx.space.id, new Date()))
+  const { groups } = collectTodos([outcome], { skipKeys })
   const fullKey = `${channelId}|${orderKey}`
-  for (const g of groups) {
-    if (!(ACK_GROUPS as readonly string[]).includes(g.id)) continue
-    const item = g.items.find((i) => i.fullKey === fullKey)
-    if (!item) continue
+  const item = groups.find((g) => g.id === group)?.items.find((i) => i.fullKey === fullKey)
+  if (item) {
+    // X·R 은 묶음 접두 키(`X#…`/`R#…`)로 저장 — B/E/OLD 처리 완료와 다른 행이 된다
+    const storedKey = ackKeyOf(group, orderKey)
     const data = {
       orderRef: item.f.ref,
       productName: item.f.productName ?? null,
-      group: g.id,
+      group,
       reason,
       memo: memo || null,
       userId: ctx.user.id,
     }
     const ack = await prisma.channelOrderAck.upsert({
-      where: { channelId_orderKey: { channelId, orderKey } },
-      create: { spaceId: ctx.space.id, channelId, orderKey, ...data },
+      where: { channelId_orderKey: { channelId, orderKey: storedKey } },
+      create: { spaceId: ctx.space.id, channelId, orderKey: storedKey, ...data },
       update: data,
       select: { id: true },
     })
