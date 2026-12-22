@@ -24,6 +24,7 @@ for (const [width, height] of [...screens, [640, 900], [1280, 844]] as const) {
         '/api/sh/shipping/batches': { data: [{ id: 'draft', orderCount: orders.length }] },
         '/api/sh/shipping/shipping-methods': { methods: [method] },
         '/api/del/channels': { channels: [{ id: 'store', name: '판매점' }] },
+        '/api/sh/inventory/locations': { locations: [] },
         '/api/sh/shipping/batches/draft/orders': { data: orders },
       })
       await expect(page.getByText(orders.length + '건', { exact: true })).toBeVisible()
@@ -78,13 +79,15 @@ for (const [width, height] of screens) {
       '/api/sh/shipping/batches': { data: [{ id: 'draft', orderCount: 0 }] },
       '/api/sh/shipping/shipping-methods': { methods: [{ id: 'm', name: '택배' }] },
       '/api/del/channels': { channels: [{ id: 'channel', name: '테스트몰' }] },
+      '/api/sh/inventory/locations': { locations: [] },
       '/api/sh/shipping/batches/draft/orders': { data: [] },
     })
     await expect(page.getByRole('button', { name: '파일 업로드' })).toBeEnabled()
     await page.getByRole('button', { name: '행 추가' }).tap()
     const sheet = page.getByRole('dialog')
     await expect(sheet).toBeVisible()
-    await expectTouchTargets(sheet.getByRole('combobox'), 2)
+    // 배송방식·판매채널·주문 유형(교환 3단계 추가)
+    await expectTouchTargets(sheet.getByRole('combobox'), 3)
     const recipient = sheet.getByRole('textbox', { name: /받는분/ })
     await expectTouchTargets(recipient, 1)
     await recipient.fill('김예시')
@@ -137,6 +140,7 @@ test('360에서 여러 주문을 선택한 상태로 마지막 주문과 행 추
     '/api/sh/shipping/batches': { data: [{ id: 'draft', orderCount: orders.length }] },
     '/api/sh/shipping/shipping-methods': { methods: [{ id: 'm', name: '택배' }] },
     '/api/del/channels': { channels: [{ id: 'channel', name: '테스트몰' }] },
+    '/api/sh/inventory/locations': { locations: [] },
     '/api/sh/shipping/batches/draft/orders': { data: orders },
   })
   await page.getByRole('checkbox', { name: '전체 선택' }).tap()
