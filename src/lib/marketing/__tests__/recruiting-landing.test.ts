@@ -16,6 +16,14 @@ describe('recruiting 랜딩 데이터', () => {
     expect(JSON.stringify(rest)).not.toMatch(/결과 안내|결과 확인 링크/)
   })
 
+  // 오프닝워크 사용자 할인(2026-12-22 결정): 이전 신청 마감 문구 대신 할인 안내, KST 1/19 0시에 자동 숨김
+  it('오프닝 블록은 할인 안내이고 1월 18일까지만 보인다', () => {
+    const migration = recruitingLanding.migration!
+    expect(migration.until).toBe('2027-01-19T00:00:00+09:00')
+    expect(JSON.stringify(migration)).not.toMatch(/이전 신청|notion\.site|옮겨 오세요/)
+    expect(migration.ctas.map((c) => c.href)).toEqual(['#apply'])
+  })
+
   it('기능 행마다 실제 화면 이미지가 있고 파일이 존재한다', () => {
     for (const feature of recruitingLanding.features) {
       expect(feature.image).toBeDefined()
