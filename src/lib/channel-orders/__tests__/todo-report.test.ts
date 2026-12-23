@@ -50,7 +50,7 @@ describe('buildTodoReport', () => {
     expect(t.match(/ · 1001 · /g)).toHaveLength(1)
     expect(t).toContain('⚠ 출고 기한 1일 지남')
     expect(t).toContain('2일 전 결제')
-    expect(t).toContain('*등록했지만 채널에 송장이 안 들어간 주문* 1건')
+    expect(t).toContain('*출고 기한이 지났는데 송장이 없는 주문* 1건')
     expect(t).toContain('기한 5시간 지남')
     expect(r?.shownKeys.sort()).toEqual(['ch1|1001', 'ch1|2002'])
   })
@@ -77,7 +77,7 @@ describe('buildTodoReport', () => {
     )
     const order = [
       '배송 등록 안 된',
-      '송장이 안 들어간',
+      '출고 기한이 지났는데',
       '채널과 다른',
       '취소됐는데',
       '오래된 미처리',

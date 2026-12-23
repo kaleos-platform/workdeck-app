@@ -279,7 +279,7 @@ export const GROUPS = [
   { id: 'B', title: '배송 등록 안 된 주문' },
   { id: 'X', title: '교환 재발송 필요' },
   { id: 'R', title: '반품 — 3PL 환불 등록 확인' },
-  { id: 'E', title: '등록했지만 채널에 송장이 안 들어간 주문' },
+  { id: 'E', title: '출고 기한이 지났는데 송장이 없는 주문' },
   { id: 'A', title: '등록 수량·주문이 채널과 다른 주문' },
   { id: 'D', title: '채널에서 취소됐는데 배송 묶음에 남은 주문' },
   { id: 'OLD', title: '오래된 미처리 — 채널에서 직접 확인' },
@@ -397,7 +397,7 @@ export function collectTodos(
           f,
           overdue: due.get(k),
         }
-        // ponytail: 처리 완료 뒤 등록→송장 미입력(E)도 숨김, 되돌리기로 복구
+        // ponytail: 처리 완료 뒤 출고 기한 지남(E)도 숨김, 되돌리기로 복구
         const ackKey = `${o.channelId}|${ackKeyOf(g.id, f.key ?? normalizeOrderNumber(f.ref))}`
         if (ACKABLE_GROUPS.includes(g.id) && opts.skipKeys?.has(ackKey)) {
           if (!suppressedSeen.has(ackKey)) {
