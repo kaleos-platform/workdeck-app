@@ -9,7 +9,6 @@ jest.mock('next/navigation', () => ({
 }))
 jest.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ signOut: jest.fn() }) }))
 jest.mock('@/lib/inquiry/app-launcher', () => ({ openWorkdeckInquiry: jest.fn() }))
-jest.mock('@/components/feedback/feedback-dialog', () => ({ FeedbackDialog: () => null }))
 
 it('모바일 메뉴의 문의하기는 메뉴를 닫고 문의 패널을 연다', () => {
   process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED = '1'
