@@ -9,7 +9,6 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn() }),
 }))
 jest.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ signOut: jest.fn() }) }))
-jest.mock('@/components/feedback/feedback-dialog', () => ({ FeedbackDialog: () => null }))
 
 // jsdom은 페이지 이동을 지원하지 않는다. 실제 목적지와 이동은 모바일 E2E가 확인한다.
 function preventLinkNavigation(event: MouseEvent) {
