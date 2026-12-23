@@ -17,6 +17,7 @@ import {
   REFRESH_MAX_ORDERS,
   REFRESH_MIN_AGE_DAYS,
   REFRESH_RECENT_DAYS,
+  REFRESH_VANISH_COOLDOWN_MS,
   SCAN_DAYS,
   kstMidnight,
   toErrorCode,
@@ -395,6 +396,47 @@ const unresolvedWhere = {
   ],
 } satisfies Prisma.ChannelOrderLineWhereInput
 
+export type RefreshLine = { externalOrderId: string; paidAt: Date; lastSeenAt: Date }
+/** 마지막 성공 OBSERVE 가 읽은 기간(from~to)과 시작 시각(since). 이 기간 안 줄이 since 이후 안 보였으면 "사라진" 줄. */
+export type VanishCheck = { from: Date; to: Date; since: Date }
+
+/**
+ * REFRESH 대상 주문 선별(미종결 줄만 넘어온다고 가정). 포함: 결제 3~90일, 또는 결제 3일 미만이지만 관측 창 안인데
+ * 마지막 성공 OBSERVE 시작 이후 못 보고 최근 4시간 안에 재조회도 안 한 줄(vanish). 정렬: 사라진 줄 → 30일 이내 → 30~90일,
+ * 같은 구간은 lastSeenAt 오래된 순. 상한 REFRESH_MAX_ORDERS.
+ */
+export function pickRefreshOrders(
+  lines: RefreshLine[],
+  now: Date,
+  vanish: VanishCheck | null
+): { orderId: string; paidAt: Date; vanished: boolean }[] {
+  const t = now.getTime()
+  const aged = (l: RefreshLine) =>
+    l.paidAt.getTime() < t - REFRESH_MIN_AGE_DAYS * DAY &&
+    l.paidAt.getTime() >= t - REFRESH_DAYS * DAY
+  const vanished = (l: RefreshLine) =>
+    vanish !== null &&
+    l.paidAt.getTime() >= t - REFRESH_MIN_AGE_DAYS * DAY &&
+    l.paidAt >= vanish.from &&
+    l.paidAt <= vanish.to &&
+    l.lastSeenAt < vanish.since &&
+    l.lastSeenAt.getTime() < t - REFRESH_VANISH_COOLDOWN_MS
+  const byOrder = new Map<string, { paidAt: Date; vanished: boolean }>()
+  for (const l of [...lines].sort((a, b) => a.lastSeenAt.getTime() - b.lastSeenAt.getTime())) {
+    const v = vanished(l)
+    if (!v && !aged(l)) continue
+    const cur = byOrder.get(l.externalOrderId)
+    if (!cur) byOrder.set(l.externalOrderId, { paidAt: l.paidAt, vanished: v })
+    else if (v) cur.vanished = true
+  }
+  const rank = (o: { paidAt: Date; vanished: boolean }) =>
+    o.vanished ? 0 : o.paidAt.getTime() >= t - REFRESH_RECENT_DAYS * DAY ? 1 : 2
+  return [...byOrder.entries()]
+    .map(([orderId, o]) => ({ orderId, ...o }))
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, REFRESH_MAX_ORDERS)
+}
+
 export type StartedRefresh = {
   operationId: string
   spaceId: string
@@ -413,33 +455,34 @@ export type StartedRefresh = {
 export async function startRefresh(channelId: string, now: Date): Promise<StartedRefresh> {
   const { setting, operationId } = await takeLease(channelId, now)
   try {
+    // 쿠팡만: 마지막 성공 OBSERVE 가 읽었어야 할 창에서 안 보인 줄(결제 3일 안)도 대상 — 상태가 바뀌어 목록에서 빠진 주문.
+    const lastObserve =
+      setting.adapter === 'coupang'
+        ? await prisma.pipelineOperation.findFirst({
+            where: { channelId, kind: 'OBSERVE', status: 'SUCCEEDED' },
+            orderBy: { startedAt: 'desc' },
+            select: { startedAt: true, plannedFrom: true, plannedThrough: true },
+          })
+        : null
+    const vanish: VanishCheck | null =
+      lastObserve?.plannedFrom && lastObserve.plannedThrough
+        ? {
+            from: lastObserve.plannedFrom,
+            to: lastObserve.plannedThrough,
+            since: lastObserve.startedAt,
+          }
+        : null
     const lines = await prisma.channelOrderLine.findMany({
       where: {
         channelId,
-        paidAt: {
-          gte: new Date(now.getTime() - REFRESH_DAYS * DAY),
-          lt: new Date(now.getTime() - REFRESH_MIN_AGE_DAYS * DAY),
-        },
+        paidAt: { gte: new Date(now.getTime() - REFRESH_DAYS * DAY) },
         ...unresolvedWhere,
       },
-      select: { externalOrderId: true, paidAt: true },
-      // 재조회·관측이 본 줄은 lastSeenAt 이 갱신돼 뒤로 밀린다 — 상한을 넘어도 굶지 않게.
-      orderBy: { lastSeenAt: 'asc' },
+      select: { externalOrderId: true, paidAt: true, lastSeenAt: true },
     })
-    const paid = new Map<string, Date>()
-    for (const l of lines) if (!paid.has(l.externalOrderId)) paid.set(l.externalOrderId, l.paidAt)
-    // 결제 30일 이내 먼저(조치 가능성이 큼), 그 뒤 30~90일. 각 구간 안은 lastSeenAt 오래된 순 유지(stable sort).
-    const recentFrom = now.getTime() - REFRESH_RECENT_DAYS * DAY
-    const orders = [...paid.keys()]
-      .sort(
-        (a, b) =>
-          Number((paid.get(a) as Date).getTime() < recentFrom) -
-          Number((paid.get(b) as Date).getTime() < recentFrom)
-      )
-      .slice(0, REFRESH_MAX_ORDERS)
-    const days = [...new Set(orders.map((o) => kstMidnight(paid.get(o) as Date)))].sort(
-      (a, b) => a - b
-    )
+    const picked = pickRefreshOrders(lines, now, vanish)
+    const orders = picked.map((o) => o.orderId)
+    const days = [...new Set(picked.map((o) => kstMidnight(o.paidAt)))].sort((a, b) => a - b)
     const windows = days.map((t) => ({ from: new Date(t), to: new Date(t + DAY - 1) }))
     await prisma.pipelineOperation.create({
       data: {
@@ -448,7 +491,11 @@ export async function startRefresh(channelId: string, now: Date): Promise<Starte
         channelId,
         kind: 'REFRESH',
         startedAt: now,
-        counts: { orders, totalOrders: paid.size },
+        counts: {
+          orders,
+          totalOrders: lines.length,
+          vanishedOrders: picked.filter((o) => o.vanished).length,
+        },
       },
     })
     return {
