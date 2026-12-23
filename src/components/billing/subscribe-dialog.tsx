@@ -43,6 +43,8 @@ type SubscribeDialogProps = {
   cardSummary: string | null
   /** 카드 등록 후 돌아올 경로 (쿼리 포함). 내부 절대 경로여야 한다 */
   returnTo: string
+  /** 카드 등록 왕복 후 돌아온 화면의 ?error= — 실패 사유를 카드 등록 단계에 보여준다 */
+  returnError?: string | null
   busy?: boolean
   onCancel: () => void
   onConfirm: () => void | Promise<void>
@@ -58,6 +60,7 @@ export function SubscribeDialog({
   target,
   cardSummary,
   returnTo,
+  returnError = null,
   busy = false,
   onCancel,
   onConfirm,
@@ -183,7 +186,9 @@ export function SubscribeDialog({
               {cardSummary} 으로 결제됩니다
             </p>
           )}
-          {cardError && <p className="text-xs text-destructive">{cardError}</p>}
+          {(cardError ?? returnError) && (
+            <p className="text-xs text-destructive">{cardError ?? returnError}</p>
+          )}
         </div>
 
         <DialogFooter>

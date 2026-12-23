@@ -166,6 +166,7 @@ export function MyDeckClient({
   const reserved = useMemo(() => new Set(reservedDeckIds), [reservedDeckIds])
   const billingById = useMemo(() => new Map(billing.map((b) => [b.id, b])), [billing])
   const [pending, setPending] = useState<SubscribeTarget | null>(null)
+  const [returnError, setReturnError] = useState<string | null>(null)
   const [subscribeBusy, setSubscribeBusy] = useState(false)
   const searchParams = useSearchParams()
 
@@ -346,19 +347,28 @@ export function MyDeckClient({
 
   // 마케팅 랜딩 딥링크(?subscribe=<slug>) 또는 카드 등록 왕복 후 해당 업무 모달을 연다.
   const subscribeParam = searchParams.get('subscribe')
+  const returnErrorParam = searchParams.get('error')
   useEffect(() => {
     if (!subscribeParam) return
+    // 카드 등록 실패로 돌아왔으면 사유를 구독 창에 보여준다 (아래 replaceState 로 쿼리가 지워지기 전에 잡는다)
+    setReturnError(returnErrorParam)
     window.history.replaceState(null, '', window.location.pathname)
+    // 구독 창이 다시 열리지 않는 경우엔 실패 사유를 토스트로 보인다
+    const showReturnError = () => {
+      if (returnErrorParam) toast.error(returnErrorParam)
+    }
     // 카드 등록 후 돌아온 사용 중 업무(체험 중 구독)는 구독 확인 단계를 바로 연다
     const active = activeDecks.find((d) => d.id === subscribeParam)
     if (active) {
-      if (!isOwner || checkoutPaused) return
+      if (!isOwner || checkoutPaused) return showReturnError()
       if (canSubscribe(active.id)) openSubscribe(active)
-      else if (isLocked(active.id)) openDeck(active) // 체험이 끝나 잠긴 업무: 구독 확인을 다시 연다
+      else if (isLocked(active.id))
+        openDeck(active) // 체험이 끝나 잠긴 업무: 구독 확인을 다시 연다
+      else showReturnError()
       return
     }
     const deck = availableDecks.find((d) => d.id === subscribeParam)
-    if (!deck) return
+    if (!deck) return showReturnError()
     if (deck.comingSoon) {
       toast.info(`${deck.name}은(는) 준비중인 업무입니다. 출시되면 안내드릴게요.`)
       return
@@ -366,6 +376,7 @@ export function MyDeckClient({
     openDeck(deck)
   }, [
     subscribeParam,
+    returnErrorParam,
     activeDecks,
     availableDecks,
     openDeck,
@@ -688,8 +699,12 @@ export function MyDeckClient({
         target={pending}
         cardSummary={cardSummary}
         returnTo={`/my-deck?subscribe=${pending?.decks[0]?.id ?? ''}`}
+        returnError={returnError}
         busy={subscribeBusy}
-        onCancel={() => setPending(null)}
+        onCancel={() => {
+          setPending(null)
+          setReturnError(null)
+        }}
         onConfirm={confirmSubscribe}
       />
     </div>

@@ -189,7 +189,8 @@ export async function startCardRegistration(returnTo: string): Promise<void> {
     .requestBillingAuth({
       method: 'CARD',
       successUrl: `${origin}/api/billing/toss/callback?returnTo=${encodeURIComponent(returnTo)}`,
-      failUrl: `${origin}${returnTo}`,
+      // 실패도 서버를 거쳐 사유를 기록하고 안내 문구(?error=)를 붙여 returnTo 로 돌려보낸다.
+      failUrl: `${origin}/api/billing/toss/fail?returnTo=${encodeURIComponent(returnTo)}`,
     })
 }
 
