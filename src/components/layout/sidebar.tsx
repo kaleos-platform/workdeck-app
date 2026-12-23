@@ -39,7 +39,6 @@ import {
   ShieldCheck,
   type LucideIcon,
   ListX,
-  MessageSquarePlus,
   MessageCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -119,7 +118,6 @@ import {
 } from '@/lib/deck-routes'
 import { RANK_TRACKING_ENABLED } from '@/components/sh/products/keywords/rank-format'
 import { openWorkdeckInquiry } from '@/lib/inquiry/app-launcher'
-import { FeedbackDialog } from '@/components/feedback/feedback-dialog'
 import { SpaceSwitcher, type SpaceItem } from './space-switcher'
 import { SidebarSection, type SidebarItem } from './sidebar-section'
 import { DECK_META, getDeckHref, type DeckVariant } from '@/lib/deck-meta'
@@ -359,12 +357,9 @@ export function Sidebar({
   const { collapsed: desktopCollapsed, toggle, expand, mounted } = useSidebarCollapsed()
   const collapsed = mobile ? false : desktopCollapsed
   const [collapsedAdTypes, setCollapsedAdTypes] = useState<Set<string>>(new Set())
-  const [feedbackOpen, setFeedbackOpen] = useState(false)
+  // 문의 스위치가 꺼진 환경에서는 「문의하기」 자체를 숨긴다(예전 의견 창은 철거됨).
   const inquiryEnabled =
     process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED === '1' && !!process.env.NEXT_PUBLIC_INQUIRY_FORM_ID
-  const inquiryLabel = inquiryEnabled ? '문의하기' : '의견 남기기'
-  const InquiryIcon = inquiryEnabled ? MessageCircle : MessageSquarePlus
-  const openInquiry = inquiryEnabled ? openWorkdeckInquiry : () => setFeedbackOpen(true)
   const [pendingApprovalCount, setPendingApprovalCount] = useState(0)
   const isWorkdeckSidebar = variant === 'workdeck'
   const isCoupangSidebar = variant === 'coupang-ads'
@@ -951,21 +946,23 @@ export function Sidebar({
       >
         {collapsed ? (
           <>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="w-full text-zinc-400 hover:bg-white/10 hover:text-white"
-                  onClick={openInquiry}
-                  data-close-nav={inquiryEnabled || undefined}
-                  aria-label={inquiryLabel}
-                >
-                  <InquiryIcon className="h-5 w-5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">{inquiryLabel}</TooltipContent>
-            </Tooltip>
+            {inquiryEnabled && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="w-full text-zinc-400 hover:bg-white/10 hover:text-white"
+                    onClick={openWorkdeckInquiry}
+                    data-close-nav
+                    aria-label="문의하기"
+                  >
+                    <MessageCircle className="h-5 w-5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="right">문의하기</TooltipContent>
+              </Tooltip>
+            )}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -983,15 +980,17 @@ export function Sidebar({
           </>
         ) : (
           <>
-            <Button
-              variant="ghost"
-              className="w-full justify-start text-zinc-400 hover:bg-white/10 hover:text-white"
-              onClick={openInquiry}
-              data-close-nav={inquiryEnabled || undefined}
-            >
-              <InquiryIcon className="mr-3 h-5 w-5" />
-              {inquiryLabel}
-            </Button>
+            {inquiryEnabled && (
+              <Button
+                variant="ghost"
+                className="w-full justify-start text-zinc-400 hover:bg-white/10 hover:text-white"
+                onClick={openWorkdeckInquiry}
+                data-close-nav
+              >
+                <MessageCircle className="mr-3 h-5 w-5" />
+                문의하기
+              </Button>
+            )}
             <Button
               variant="ghost"
               className="w-full justify-start text-zinc-400 hover:bg-white/10 hover:text-white"
@@ -1002,7 +1001,6 @@ export function Sidebar({
             </Button>
           </>
         )}
-        {!inquiryEnabled && <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />}
       </div>
     </div>
   )
