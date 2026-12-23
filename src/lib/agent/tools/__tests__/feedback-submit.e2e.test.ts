@@ -1,9 +1,32 @@
 /**
- * feedback_submit — 실 DB(로컬 Supabase/dev). 동시성·공유 한도·출처 CHECK·SpaceAgent 삭제.
- * 알림·after 만 가짜. DATABASE_URL 이 없으면 건너뛴다.
+ * feedback_submit — 실 DB(로컬 Supabase/dev). 동시성·공유 한도(문의 대화 기준).
+ * after·triage 와 문의 접수 코어(submitTrustedInquiry)는 대화 행만 만드는 스텁으로 대체. DATABASE_URL 이 없으면 건너뛴다.
  */
 jest.mock('next/server', () => ({ after: jest.fn() }))
-jest.mock('@/lib/feedback/notify', () => ({ notifyFeedbackSlack: jest.fn() }))
+jest.mock('@/lib/inquiry/ai-triage', () => ({ runTriageAfterSubmit: jest.fn() }))
+jest.mock('@/lib/inquiry/submit', () => ({
+  submitTrustedInquiry: jest.fn(
+    async (
+      tx: import('@/generated/prisma/client').Prisma.TransactionClient,
+      args: { requesterSpaceId: string; expectedSpaceId: string }
+    ) => {
+      const form = await tx.inquiryForm.findFirstOrThrow({
+        where: { spaceId: args.expectedSpaceId },
+      })
+      const row = await tx.inquiryConversation.create({
+        data: {
+          spaceId: form.spaceId,
+          formId: form.id,
+          source: 'agent',
+          requesterSpaceId: args.requesterSpaceId,
+          ipHash: 'unknown',
+          consentAt: new Date(),
+        },
+      })
+      return { ok: true, conversationId: row.id, status: row.status }
+    }
+  ),
+}))
 import { prisma } from '@/lib/prisma'
 import { feedbackSubmitTool } from '../feedback-tools'
 import { runTool } from '../run-tool'
@@ -16,6 +39,8 @@ const AG1 = 'e2e00000-0000-4000-8000-0000000000a1'
 const AG2 = 'e2e00000-0000-4000-8000-0000000000a2'
 const AG3 = 'e2e00000-0000-4000-8000-0000000000a3'
 const USER = 'e2e00000-0000-4000-8000-0000000000b1'
+const TARGET = 'e2e00000-0000-4000-8000-0000000000f3'
+const FORM_UUID = 'e2e00000-0000-4000-8000-0000000000c1'
 
 const ctx = (spaceId: string, agentId: string): McpToolContext => ({
   spaceId,
@@ -30,11 +55,11 @@ const input = { type: 'BUG', feature: 'f', steps: 's', expected: 'e', actual: 'a
 const submit = (spaceId: string, agentId: string) =>
   runTool(feedbackSubmitTool, ctx(spaceId, agentId), input)
 const count = (spaceId: string) =>
-  prisma.userFeedback.count({ where: { spaceId, agentLabel: { not: null } } })
+  prisma.inquiryConversation.count({ where: { source: 'agent', requesterSpaceId: spaceId } })
 
 d('feedback_submit (실 DB)', () => {
   beforeAll(async () => {
-    for (const id of [SPACE, OTHER]) {
+    for (const id of [SPACE, OTHER, TARGET]) {
       await prisma.space.upsert({
         where: { id },
         update: {},
@@ -57,13 +82,26 @@ d('feedback_submit (실 DB)', () => {
       update: {},
       create: { id: USER, email: 'e2e-feedback@example.invalid' },
     })
+    for (const spaceId of [SPACE, OTHER]) {
+      const exists = await prisma.spaceMember.findFirst({ where: { spaceId, userId: USER } })
+      if (!exists)
+        await prisma.spaceMember.create({ data: { spaceId, userId: USER, role: 'OWNER' } })
+    }
+    await prisma.inquiryForm.upsert({
+      where: { uuid: FORM_UUID },
+      update: {},
+      create: { uuid: FORM_UUID, spaceId: TARGET, name: 'E2E', fields: {} },
+    })
+    process.env.WORKDECK_INQUIRY_SPACE_ID = TARGET
+    process.env.NEXT_PUBLIC_INQUIRY_FORM_ID = FORM_UUID
   })
   afterAll(async () => {
-    await prisma.userFeedback.deleteMany({ where: { spaceId: { in: [SPACE, OTHER] } } })
+    await prisma.inquiryConversation.deleteMany({ where: { spaceId: TARGET } })
+    await prisma.inquiryForm.deleteMany({ where: { spaceId: TARGET } })
     await prisma.toolAuditLog.deleteMany({ where: { spaceId: { in: [SPACE, OTHER] } } })
     await prisma.spaceAgent.deleteMany({ where: { id: { in: [AG1, AG2, AG3] } } })
     await prisma.user.deleteMany({ where: { id: USER } })
-    await prisma.space.deleteMany({ where: { id: { in: [SPACE, OTHER] } } })
+    await prisma.space.deleteMany({ where: { id: { in: [SPACE, OTHER, TARGET] } } })
     await prisma.$disconnect()
   })
 
@@ -78,30 +116,5 @@ d('feedback_submit (실 DB)', () => {
     await expect(submit(SPACE, AG1)).rejects.toThrow()
     expect(await count(SPACE)).toBe(10)
     await expect(submit(OTHER, AG3)).resolves.toMatchObject({ status: 'NEW' })
-  })
-
-  it('저장 행에 사용자·요청자가 없고 에이전트 출처만 있다', async () => {
-    const row = await prisma.userFeedback.findFirstOrThrow({ where: { spaceId: OTHER } })
-    expect(row.userId).toBeNull()
-    expect(row.agentId).toBe(AG3)
-    expect(row.agentLabel).toBe('에이전트3')
-  })
-
-  it('CHECK: 사용자+에이전트 혼합 행은 거부된다', async () => {
-    await expect(
-      prisma.userFeedback.create({
-        data: { userId: USER, agentLabel: 'x', spaceId: SPACE, type: 'BUG', body: 'b' },
-      })
-    ).rejects.toThrow()
-    await expect(
-      prisma.userFeedback.create({ data: { spaceId: SPACE, type: 'BUG', body: 'b' } })
-    ).rejects.toThrow()
-  })
-
-  it('SpaceAgent 삭제 → agentId SetNull, agentLabel 유지', async () => {
-    await prisma.spaceAgent.delete({ where: { id: AG3 } })
-    const row = await prisma.userFeedback.findFirstOrThrow({ where: { spaceId: OTHER } })
-    expect(row.agentId).toBeNull()
-    expect(row.agentLabel).toBe('에이전트3')
   })
 })
