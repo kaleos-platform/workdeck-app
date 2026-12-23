@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma'
 import { registerBillingMethod, BillingError } from '@/lib/billing/subscription-service'
 import { sanitizeRedirectPath } from '@/lib/auth-redirect'
 import { SETTINGS_PAYMENTS_PATH } from '@/lib/deck-routes'
+import { TossBillingError } from '@/lib/billing/providers/toss'
+import { cardFailMessage, logCardFail } from '@/lib/billing/card-fail-message'
 
 export const maxDuration = 60
 
@@ -48,7 +50,16 @@ export async function GET(request: NextRequest) {
     await registerBillingMethod(resolved.space.id, authKey)
     billingUrl.searchParams.set('cardRegistered', '1')
   } catch (e) {
-    const message = e instanceof BillingError ? e.message : '카드 등록에 실패했습니다'
+    let message = '카드 등록에 실패했습니다'
+    if (e instanceof BillingError) {
+      message = e.message
+    } else if (e instanceof TossBillingError) {
+      // 카드사 본인 확인 실패 등은 발급 API 단계에서 온다 — 사유를 안내하고 기록한다.
+      logCardFail('issue', resolved.space.id, e.code, e.tossMessage)
+      message = cardFailMessage(e.code, e.tossMessage)
+    } else {
+      logCardFail('issue', resolved.space.id, null, e instanceof Error ? e.message : String(e))
+    }
     billingUrl.searchParams.set('error', message)
   }
   return NextResponse.redirect(billingUrl)

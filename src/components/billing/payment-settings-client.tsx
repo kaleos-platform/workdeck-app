@@ -46,7 +46,7 @@ import {
   CHARGE_STATUS_LABEL,
   formatDate,
   formatWon,
-  loadTossSdk,
+  startCardRegistration,
   useBillingOverview,
 } from './billing-shared'
 
@@ -84,25 +84,7 @@ export function PaymentSettingsClient({
     setCardBusy(true)
     setBanner(null)
     try {
-      const res = await fetch('/api/billing/setup', { method: 'POST' })
-      const json = await res.json()
-      if (!res.ok) {
-        setBanner({
-          type: 'error',
-          message: json?.message ?? json?.error ?? '카드 등록 준비에 실패했습니다',
-        })
-        return
-      }
-      const { customerKey, clientKey } = json as { customerKey: string; clientKey: string }
-      await loadTossSdk()
-      if (!window.TossPayments) throw new Error('결제 SDK 로드에 실패했습니다')
-      const toss = window.TossPayments(clientKey)
-      const origin = window.location.origin
-      await toss.payment({ customerKey }).requestBillingAuth({
-        method: 'CARD',
-        successUrl: `${origin}/api/billing/toss/callback`,
-        failUrl: `${origin}${SETTINGS_PAYMENTS_PATH}?error=${encodeURIComponent('카드등록취소')}`,
-      })
+      await startCardRegistration(SETTINGS_PAYMENTS_PATH)
     } catch (e) {
       setBanner({
         type: 'error',
