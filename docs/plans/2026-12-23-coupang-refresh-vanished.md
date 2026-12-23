@@ -24,21 +24,20 @@
 
 ## 변경 파일
 
-1. `src/lib/channel-orders/types.ts` — 상수 `REFRESH_VANISH_MARGIN_MS = 1일`(관측 창 경계 여유) 추가, 주석 갱신.
+1. `src/lib/channel-orders/types.ts` — 상수 `REFRESH_VANISH_COOLDOWN_MS = 4시간` 추가, 주석 갱신.
 2. `src/lib/channel-orders/operations.ts`
    - 순수 함수 `pickRefreshOrders(lines, now, vanish)` 추출·export(선별·정렬·상한). 테스트 가능.
-   - `startRefresh`: 마지막 성공 OBSERVE 1건 조회 → `vanish = {from: plannedFrom+여유, to: plannedThrough, since: startedAt}`; 대상 쿼리 `paidAt` 조건을 `(기존 3~90일) OR (paidAt ∈ [from,to] AND lastSeenAt < since)` 로 확장. 성공 OBSERVE 가 없으면 사라진 줄 조건은 끈다(= 기존 동작).
+   - `startRefresh`: 마지막 성공 OBSERVE 1건 조회 → `vanish = {from: plannedFrom, to: plannedThrough, since: startedAt}`; DB 는 미종결·결제 90일 이내 줄만 읽고, 3~90일 또는 사라진 줄(`paidAt ∈ [from,to]`, `lastSeenAt < since` 그리고 쿨다운 밖) 판정은 `pickRefreshOrders`(JS)에서 한다. 성공 OBSERVE 가 없으면 사라진 줄 조건은 끈다(= 기존 동작).
    - 정렬: 사라진 줄 주문 → 결제 30일 이내 → 30~90일, 각 구간 `lastSeenAt` 오래된 순(안정 정렬). 상한 200 유지.
    - `counts` 에 `vanishedOrders` 수 기록(운영 관측용, JSON 이라 스키마 변경 없음).
 3. `src/lib/channel-orders/__tests__/pick-refresh.test.ts`(신규, DB 불필요 단위 테스트) + `operations.e2e.test.ts` REFRESH describe 에 사라진 줄 케이스(dev DB 있을 때만 실행).
 4. `worker/src/index.ts` — REFRESH cron 을 하루 2회로: `10 8 * * *` 유지 + `10 17 * * *` 추가(17:30 일일 수집·18:00 대사 전, 14분 예산이라 17:24 이전 종료). 주석 갱신.
-5. `worker/src/channel-orders/runner.ts` — 주석만(REFRESH 설명).
 
 ## 관측 창 밖 오판 방지
 
 - 사라진 줄 판정은 마지막 성공 OBSERVE 가 실제로 읽은 기간(`plannedFrom`+1일 ~ `plannedThrough`)에 결제일이 든 줄에만 적용. 창 밖(오래된) 줄은 안 보이는 게 정상이므로 기존 3~90일 규칙만 따른다.
 - 마지막 성공 OBSERVE 가 오래전이면(실패 연속) 그 이후 못 본 줄이 많아질 수 있으나 상한 200·정렬로 제한되고, 재조회가 맞는 동작이다.
-- 쿠팡 창은 생성일 기준이라 결제일과 어긋날 수 있어 시작 경계에 1일 여유를 둔다(오탐은 API 1회 비용뿐, 미탐은 낡은 값).
+- 시작 경계 여유는 두지 않는다(구현은 `plannedFrom` 그대로). 생성일·결제일 차이로 생기는 오탐은 API 1회 비용뿐.
 
 ## 취소 신고·쿠팡 호출량
 
@@ -68,3 +67,8 @@
 3. **[high] 호출량·429.** 확인: `client.ts` 는 전역 1.3초 간격·429 재시도 3회. 200건 ≈ 4.3분(+재시도)이라 14분 예산 안 — 17:10 실행은 17:24 전 종료, 17:30 일일 수집과 `coupangOrdersBusy` 로 직렬. 50건 배치 중 중단 시 미적재분 유실은 기존 동작(변경 아님, 다음 실행이 같은 주문을 다시 읽음). 단계 활성화: cron 추가는 별도 줄이라 문제 시 그 줄만 제거. 증가량은 사라진 줄 수(하루 한 자릿수 예상)만큼.
 4. **[high] 취소 표식 범위.** 표식은 기존 메커니즘(400 「취소 또는 반품」=전량 취소, 계획 목록 소속 검증) 그대로. 대상 확대로 결제 3일 미만 주문에도 적용됨을 PR 에 명시. 복구: `claimStatus='REFRESH_CANCEL_400' AND rawHash=''` 줄이 표식 줄(다음 실데이터 적재가 덮음) — 잘못 표식된 줄은 그 값으로 찾아 `claimStatus=NULL`. 롤백(revert)은 이미 단 표식을 되돌리지 않으므로 이 쿼리를 롤백 절차에 포함.
 5. **[high] Prisma OR 결합·cafe24.** 반영: 날짜 조건 `OR` 는 `AND:[{OR:[...]}]` 로 감싸 `unresolvedWhere` 의 최상위 OR 과 충돌 안 하게. cafe24 는 기존 선택 규칙 유지(사라진 줄 조건은 `adapter==='coupang'` 일 때만). 로컬엔 `.env.local` 없지만 메인 체크아웃의 dev DB(운영 아님)로 e2e 실행해 Prisma 필터·채널 분리·취소 신고 허용 목록을 검증한다.
+
+## 남는 위험
+
+- 404·구조 이상으로 건너뛴 주문은 결제 3일 동안 하루 2회 다시 선정되고, 그때마다 REFRESH 가 `api_error`(FAILED)로 마감될 수 있다.
+- 상점(storeKey) 변경 직후엔 옛 상점의 줄이 사라진 줄로 잡혀 재조회될 수 있다(조회는 읽기 전용이라 오류로 건너뛸 뿐).

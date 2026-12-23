@@ -900,40 +900,50 @@ d('채널 주문 관측 lease·커서(dev DB)', () => {
       await expect(startObserve(CH, now)).rejects.toMatchObject({ code: 'busy' })
     })
 
-    it('쿠팡: 결제 3일 안이라도 마지막 성공 OBSERVE 에서 못 본 줄은 대상(cafe24·창 밖·본 줄 제외)', async () => {
+    /** 1시간 전 시작한 성공 OBSERVE(8일 창) + 공통 줄: V1 사라짐, V2 관측이 봄, V3 종결, V5 since 이전이지만 쿨다운(4h) 안, V4 3일 이상 */
+    const seedVanishCase = async (adapter: 'coupang' | 'cafe24') => {
       await prisma.channelFulfillmentSetting.update({
         where: { channelId: CH },
-        data: { adapter: 'coupang', storeKey: null },
+        data: { adapter, storeKey: adapter === 'cafe24' ? 'myshop24' : null },
       })
-      const t0 = ago(0.25) // 6시간 전 성공 OBSERVE — 8일 창
-      const op = await prisma.pipelineOperation.create({
+      const t0 = ago(1 / 24)
+      await prisma.pipelineOperation.create({
         data: {
           spaceId: SP,
           channelId: CH,
           kind: 'OBSERVE',
           status: 'SUCCEEDED',
           startedAt: t0,
-          plannedFrom: ago(8.25),
+          plannedFrom: ago(8 + 1 / 24),
           plannedThrough: t0,
         },
       })
-      expect(op.id).toBeTruthy()
-      await seed('V1', { paidAt: ago(1), lastSeenAt: ago(0.4) }) // 사라진 줄
-      await seed('V2', { paidAt: ago(1), lastSeenAt: ago(0.1) }) // 마지막 관측이 봄
+      await seed('V1', { paidAt: ago(1), lastSeenAt: ago(0.4) }) // 사라진 줄(9.6시간 전 마지막)
+      await seed('V2', { paidAt: ago(1), lastSeenAt: ago(0.01) }) // 마지막 관측이 봄
       await seed('V3', { paidAt: ago(1), lastSeenAt: ago(0.4), trackingNumber: 'T1' }) // 종결
+      await seed('V5', { paidAt: ago(1), lastSeenAt: ago(0.125) }) // since 이전·3시간 전 = 쿨다운 안
       await seed('V4', { paidAt: ago(9), lastSeenAt: ago(0.4) }) // 3일 이상 — 기존 규칙으로 포함
+    }
+
+    it('쿠팡: 결제 3일 안이라도 마지막 성공 OBSERVE 에서 못 본 줄은 대상(본 줄·종결·쿨다운 안 줄 제외)', async () => {
+      await seedVanishCase('coupang')
       const r = await startRefresh(CH, now)
       expect(r.orders).toEqual(['OID-V1', 'OID-V4'])
       const done = await prisma.pipelineOperation.findUniqueOrThrow({
         where: { id: r.operationId },
       })
-      expect(done.counts).toMatchObject({ vanishedOrders: 1 })
+      expect(done.counts).toMatchObject({ vanishedOrders: 1, totalOrders: 4 })
       await finishRefresh({ operationId: r.operationId, success: true }, now)
-      // 재조회 직후(쿨다운 안)엔 다시 뽑히지 않는다
+      // 쿨다운 실검증: 재조회가 V1 을 3시간 전에 본 것으로 치면 since 이전이어도 제외된다
       await prisma.channelOrderLine.update({
         where: { channelId_externalLineKey: { channelId: CH, externalLineKey: 'V1' } },
-        data: { lastSeenAt: now },
+        data: { lastSeenAt: ago(0.125) },
       })
+      expect((await startRefresh(CH, now)).orders).toEqual(['OID-V4'])
+    })
+
+    it('cafe24: 사라진 줄 규칙은 적용하지 않는다(3일 이상만)', async () => {
+      await seedVanishCase('cafe24')
       expect((await startRefresh(CH, now)).orders).toEqual(['OID-V4'])
     })
 

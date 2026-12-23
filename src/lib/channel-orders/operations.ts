@@ -493,7 +493,7 @@ export async function startRefresh(channelId: string, now: Date): Promise<Starte
         startedAt: now,
         counts: {
           orders,
-          totalOrders: lines.length,
+          totalOrders: new Set(lines.map((l) => l.externalOrderId)).size,
           vanishedOrders: picked.filter((o) => o.vanished).length,
         },
       },
