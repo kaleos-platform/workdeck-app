@@ -27,6 +27,16 @@ interface TossErrorBody {
   message?: string
 }
 
+/** 빌링키 발급 실패 — 호출부가 토스 코드별로 안내·로그를 고를 수 있게 code 를 싣는다 */
+export class TossBillingError extends Error {
+  constructor(
+    readonly code: string | null,
+    readonly tossMessage: string | null
+  ) {
+    super(`토스 빌링키 발급 실패: ${code ?? ''} ${tossMessage ?? ''}`.trim())
+  }
+}
+
 async function tossFetch(
   path: string,
   body?: Record<string, unknown>,
@@ -63,7 +73,7 @@ export const tossProvider: BillingProvider = {
     const res = await tossFetch('/v1/billing/authorizations/issue', { authKey, customerKey })
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as TossErrorBody
-      throw new Error(`토스 빌링키 발급 실패: ${err.code ?? res.status} ${err.message ?? ''}`)
+      throw new TossBillingError(err.code ?? String(res.status), err.message ?? null)
     }
     const data = (await res.json()) as TossBillingResponse
     const company = data.card?.cardCompany ?? data.cardCompany ?? null

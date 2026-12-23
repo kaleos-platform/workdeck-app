@@ -40,6 +40,7 @@ export function SubscriptionSettingsClient({ currentSpaceId }: { currentSpaceId?
   const [startBusy, setStartBusy] = useState(false)
   const [deckBusyId, setDeckBusyId] = useState<string | null>(null)
   const [pending, setPending] = useState<SubscribeTarget | null>(null)
+  const [returnError, setReturnError] = useState<string | null>(null)
   const [cancelTarget, setCancelTarget] = useState<{
     id: string
     name: string
@@ -215,15 +216,23 @@ export function SubscriptionSettingsClient({ currentSpaceId }: { currentSpaceId?
 
   // 카드 등록 왕복(?subscribe=) 후 돌아왔을 때 확인 단계를 이어서 연다.
   const subscribeParam = searchParams.get('subscribe')
+  const returnErrorParam = searchParams.get('error')
   useEffect(() => {
     if (!subscribeParam || !data) return
+    // 카드 등록 실패로 돌아왔으면 사유를 구독 창에 보여준다
+    setReturnError(returnErrorParam)
     // 확인 모달은 업무 1건 단위(체험 여부별 안내가 달라 여러 건을 한 모달에 섞지 않는다)
     const ids = subscribeParam.split(',').filter(Boolean).slice(0, 1)
     const already = new Set(
       (data.subscription?.items ?? []).filter((i) => i.status === 'ACTIVE').map((i) => i.deckAppId)
     )
     const target = ids.filter((id) => !already.has(id))
-    if (target.length === 0) return
+    // 구독 창이 다시 열리지 않는 경우엔 실패 사유를 배너로 보인다
+    const showReturnError = () => {
+      if (returnErrorParam) setBanner({ type: 'error', message: returnErrorParam })
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+    if (target.length === 0) return showReturnError()
     const isAddition =
       data.subscription?.status === 'ACTIVE' || data.subscription?.status === 'PAST_DUE'
     const decks = data.products
@@ -241,7 +250,7 @@ export function SubscriptionSettingsClient({ currentSpaceId }: { currentSpaceId?
         monthlyPrice: p.effectivePrice,
         listPrice: p.monthlyPrice,
       }))
-    if (decks.length === 0) return
+    if (decks.length === 0) return showReturnError()
     const access = decks.length === 1 ? data.entitlement.decks[decks[0].id] : undefined
     const reservedOnly = isReservationOnly(data.subscription?.items ?? [])
     const inTrial = access?.reason === 'TRIAL'
@@ -253,7 +262,7 @@ export function SubscriptionSettingsClient({ currentSpaceId }: { currentSpaceId?
     })
     // 한 번만 열리도록 파라미터 제거
     window.history.replaceState(null, '', window.location.pathname)
-  }, [subscribeParam, data])
+  }, [subscribeParam, returnErrorParam, data, setBanner])
 
   const subscribableProducts = useMemo(
     () =>
@@ -560,8 +569,12 @@ export function SubscriptionSettingsClient({ currentSpaceId }: { currentSpaceId?
         target={pending}
         cardSummary={method?.cardSummary ?? null}
         returnTo={`${SETTINGS_BILLING_PATH}?subscribe=${(pending?.decks ?? []).map((d) => d.id).join(',')}${currentSpaceId ? `&space=${currentSpaceId}` : ''}`}
+        returnError={returnError}
         busy={startBusy || deckBusyId !== null}
-        onCancel={() => setPending(null)}
+        onCancel={() => {
+          setPending(null)
+          setReturnError(null)
+        }}
         onConfirm={confirmPending}
       />
 
