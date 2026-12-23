@@ -113,7 +113,7 @@ cron.schedule(
 )
 
 // 채널 주문 관측(네이버·쿠팡, 읽기 전용) — 증분 :05·:35, 대사(09·18시) 전 일일 증분+전수 08:30·17:30,
-// 쿠팡 미종결 재조회 08:10(8일 증분 창 밖 미종결 주문, 전체 14분 예산).
+// 쿠팡 미종결 재조회 08:10·17:10(8일 증분 창 밖 미종결 주문 + 관측에서 사라진 최근 미종결 주문, 전체 14분 예산 — 17:10 은 18시 대사 전).
 let coupangOrdersBusy = false
 async function runOrdersGuarded(mode: 'OBSERVE' | 'DAILY' | 'REFRESH') {
   const label = mode === 'DAILY' ? '일일' : mode === 'REFRESH' ? '미종결 재조회' : '증분'
@@ -162,6 +162,6 @@ async function runOrdersGuarded(mode: 'OBSERVE' | 'DAILY' | 'REFRESH') {
 }
 cron.schedule('5,35 * * * *', () => runOrdersGuarded('OBSERVE'), { timezone: 'Asia/Seoul' })
 cron.schedule('30 8,17 * * *', () => runOrdersGuarded('DAILY'), { timezone: 'Asia/Seoul' })
-cron.schedule('10 8 * * *', () => runOrdersGuarded('REFRESH'), { timezone: 'Asia/Seoul' })
+cron.schedule('10 8,17 * * *', () => runOrdersGuarded('REFRESH'), { timezone: 'Asia/Seoul' })
 
 console.log('크론 스케줄러 + 수동 수집 폴링 대기 중...\n')
