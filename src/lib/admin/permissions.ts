@@ -14,7 +14,6 @@ export const ADMIN_PERMISSIONS: readonly {
   { key: 'BILLING', label: '결제', href: '/admin/billing' },
   { key: 'DECKS', label: '업무 관리', href: '/admin/decks' },
   { key: 'LEADS', label: '도입 신청', href: '/admin/leads' },
-  { key: 'FEEDBACK', label: '의견', href: '/admin/feedback' },
   { key: 'TEMPLATES', label: '템플릿', href: '/admin/templates' },
   { key: 'OPENING_MIGRATIONS', label: '오프닝 이전', href: '/admin/opening-migrations' },
   { key: 'INTEGRATIONS', label: '플랫폼 연동', href: '/admin/integrations' },

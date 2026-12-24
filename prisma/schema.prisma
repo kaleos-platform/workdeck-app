@@ -82,6 +82,7 @@ enum AdminPermission {
   BILLING
   DECKS
   LEADS
+  // 철거된 의견 메뉴 — 사용 안 함(값 삭제는 타입 재생성 필요)
   FEEDBACK
   TEMPLATES
   OPENING_MIGRATIONS
