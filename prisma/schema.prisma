@@ -226,10 +226,6 @@ model User {
   // 발주 계획 (작성자)
   reorderPlans ReorderPlan[]
 
-  // 의견 남기기 (탈퇴 시 함께 삭제)
-  feedbacks           UserFeedback[]
-  feedbackRepliesSent UserFeedbackReply[] @relation("FeedbackReplySender")
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -248,15 +244,15 @@ model Workspace {
   space   Space?  @relation(fields: [spaceId], references: [id], onDelete: SetNull)
 
   // 연관 데이터
-  reportUploads   ReportUpload[]
-  adRecords       AdRecord[]
-  dailyMemos      DailyMemo[]
-  campaignMetas   CampaignMeta[]
-  keywordStatuses KeywordStatus[]
+  reportUploads        ReportUpload[]
+  adRecords            AdRecord[]
+  dailyMemos           DailyMemo[]
+  campaignMetas        CampaignMeta[]
+  keywordStatuses      KeywordStatus[]
   negativeKeywordTerms NegativeKeywordTerm[]
   campaignBreakevens   CampaignBreakeven[]
-  campaignTargets CampaignTarget[]
-  productStatuses ProductStatus[]
+  campaignTargets      CampaignTarget[]
+  productStatuses      ProductStatus[]
 
   // AI 분석 리포트
   analysisReports AnalysisReport[]
@@ -504,7 +500,6 @@ model Space {
   invitations        SpaceInvitation[]
   deckInstances      DeckInstance[]
   pipelineOperations PipelineOperation[]
-  feedbacks          UserFeedback[]
   trialNoticeLogs    TrialNoticeLog[]
 
   // 문의 관리 (inquiry)
@@ -862,9 +857,8 @@ model SpaceAgent {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  space     Space          @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  tokens    AgentToken[]
-  feedbacks UserFeedback[]
+  space  Space        @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  tokens AgentToken[]
 
   // 메신저 게이트웨이: 실행기·페르소나·호출어·대화 허용 구성원
   executor        String   @default("workdeck") // "workdeck" | 외부 실행기 이름
@@ -1831,7 +1825,7 @@ model InvProductOption {
   productionRunItems   ProductionRunItem[]
   pricingScenarioItems PricingScenarioItem[]
   delOrderItems        DelOrderItem[]
-  delOrderReturns      DelOrder[]                @relation("DelOrderReturnOption")
+  delOrderReturns      DelOrder[]                       @relation("DelOrderReturnOption")
   channelAliases       ChannelProductAlias[]
   aliasFulfillments    ChannelProductAliasFulfillment[]
   shippingLabels       DelShippingMethodLabel[]
@@ -1877,7 +1871,7 @@ model InvStorageLocation {
   reorderPlans           ReorderPlan[] // 연동위치 세트 발주 계획의 대상 위치
   reorderPlansOwnStockIn ReorderPlan[]           @relation("ReorderPlanOwnLocation")
   shippingMethods        DelShippingMethod[] // 이 위치를 출고 위치로 쓰는 배송 방식
-  delOrderReturns        DelOrder[]          @relation("DelOrderReturnLocation")
+  delOrderReturns        DelOrder[]              @relation("DelOrderReturnLocation")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -5624,105 +5618,6 @@ model CompanyProfile {
   createdAt      DateTime @default(now())
 
   @@map("HiringCompanyProfile")
-}
-
-// ─── 의견 남기기 (사용자 피드백) ─────────────────────────────────────────────
-// 설계: docs/superpowers/specs/2026-11-27-user-feedback-design.md
-enum UserFeedbackType {
-  FEATURE
-  BUG
-  QUESTION
-  REVIEW
-  OTHER
-}
-
-enum UserFeedbackStatus {
-  NEW
-  IN_PROGRESS
-  DONE
-  ON_HOLD
-}
-
-model UserFeedback {
-  id          String                   @id @default(cuid())
-  userId      String? // 사용자 접수 제출자 (탈퇴 시 Cascade). 에이전트 접수는 null
-  user        User?                    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  agentId     String? // 에이전트 접수 시 SpaceAgent (삭제되면 SetNull, agentLabel 은 남는다)
-  agent       SpaceAgent?              @relation(fields: [agentId], references: [id], onDelete: SetNull)
-  agentLabel  String? // 에이전트 접수 시점의 에이전트 이름 스냅샷. 출처 배타 CHECK 는 SQL 마이그레이션에 있다
-  spaceId     String? // 제출 당시 작업 공간(없을 수 있음)
-  space       Space?                   @relation(fields: [spaceId], references: [id], onDelete: SetNull)
-  type        UserFeedbackType
-  body        String // 1~5000자
-  pagePath    String? // 보던 화면 pathname만 (query 미저장, 최대 500자)
-  userAgent   String? // 최대 500자
-  status      UserFeedbackStatus       @default(NEW)
-  memo        String? // 운영자 내부 메모
-  closedAt    DateTime? // DONE/ON_HOLD 진입 시각, 그 외 상태면 null
-  attachments UserFeedbackAttachment[]
-  replies     UserFeedbackReply[]
-  createdAt   DateTime                 @default(now())
-  updatedAt   DateTime                 @updatedAt
-
-  @@index([createdAt])
-  @@index([status, closedAt])
-  @@index([userId])
-  @@index([spaceId])
-  @@index([spaceId, agentLabel, createdAt])
-}
-
-enum UserFeedbackReplyStatus {
-  SENDING // 발송 요청 직전 claim. 오래 남으면 결과 불명으로 본다
-  SENT
-  FAILED // 확실히 안 보내짐(Resend 4xx·키 없음)
-  UNKNOWN // 타임아웃·5xx·네트워크 — 보내졌을 수도 있음
-}
-
-// 의견 답변 메일. 계획: docs/superpowers/plans/2026-12-03-feedback-reply-email.md
-model UserFeedbackReply {
-  id         String                  @id @default(cuid())
-  feedbackId String
-  feedback   UserFeedback            @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
-  clientKey  String                  @unique // 화면에서 만든 요청 키 — 더블클릭·재전송 중복 방지
-  body       String // 답변 본문 1~5000자
-  senderId   String? // 보낸 운영자(탈퇴 시 SetNull)
-  sender     User?                   @relation("FeedbackReplySender", fields: [senderId], references: [id], onDelete: SetNull)
-  toEmail    String // 발송 수신 주소 스냅샷. 재시도는 이 값만 쓴다
-  replyTo    String // Reply-To 스냅샷
-  markDone   Boolean // 「보낸 뒤 완료로 바꾸기」 — SENT 확정 시 적용
-  status     UserFeedbackReplyStatus @default(SENDING)
-  attempt    Int                     @default(1) // 결과 기록·수동 확정은 이 값 일치 조건
-  errorCode  String? // 'resend_422' 등 짧은 코드만
-  attemptAt  DateTime                @default(now())
-  sentAt     DateTime?
-  createdAt  DateTime                @default(now())
-
-  @@index([feedbackId, createdAt])
-}
-
-model UserFeedbackAttachment {
-  id         String       @id @default(cuid())
-  feedbackId String
-  feedback   UserFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
-  path       String       @unique // Storage 객체 경로
-  mimeType   String
-  sizeBytes  Int
-  deletedAt  DateTime? // 파일 삭제됨(행은 이력으로 보존)
-  createdAt  DateTime     @default(now())
-
-  @@index([feedbackId])
-}
-
-// Storage 파일 삭제 원장 — FK·PII 없음. 업로드 전 경로 예약(성공 시 삭제) + 탈퇴·실패 후 삭제 대기.
-model FeedbackFileDeletion {
-  id        String   @id @default(cuid())
-  paths     Json
-  bytes     Int      @default(0)
-  attempts  Int      @default(0)
-  lastError String?
-  createdAt DateTime @default(now())
-
-  @@index([createdAt])
 }
 
 // ─── 문의 관리 (inquiry) ──────────────────────────────────────────────────────

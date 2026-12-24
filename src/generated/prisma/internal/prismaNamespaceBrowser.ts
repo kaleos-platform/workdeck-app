@@ -240,10 +240,6 @@ export const ModelName = {
   PipelineOperation: 'PipelineOperation',
   HiringFileDeletion: 'HiringFileDeletion',
   CompanyProfile: 'CompanyProfile',
-  UserFeedback: 'UserFeedback',
-  UserFeedbackReply: 'UserFeedbackReply',
-  UserFeedbackAttachment: 'UserFeedbackAttachment',
-  FeedbackFileDeletion: 'FeedbackFileDeletion',
   InquiryForm: 'InquiryForm',
   InquirySettings: 'InquirySettings',
   InquiryBrandSetting: 'InquiryBrandSetting',
@@ -3581,71 +3577,6 @@ export const CompanyProfileScalarFieldEnum = {
 } as const
 
 export type CompanyProfileScalarFieldEnum = (typeof CompanyProfileScalarFieldEnum)[keyof typeof CompanyProfileScalarFieldEnum]
-
-
-export const UserFeedbackScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  agentId: 'agentId',
-  agentLabel: 'agentLabel',
-  spaceId: 'spaceId',
-  type: 'type',
-  body: 'body',
-  pagePath: 'pagePath',
-  userAgent: 'userAgent',
-  status: 'status',
-  memo: 'memo',
-  closedAt: 'closedAt',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type UserFeedbackScalarFieldEnum = (typeof UserFeedbackScalarFieldEnum)[keyof typeof UserFeedbackScalarFieldEnum]
-
-
-export const UserFeedbackReplyScalarFieldEnum = {
-  id: 'id',
-  feedbackId: 'feedbackId',
-  clientKey: 'clientKey',
-  body: 'body',
-  senderId: 'senderId',
-  toEmail: 'toEmail',
-  replyTo: 'replyTo',
-  markDone: 'markDone',
-  status: 'status',
-  attempt: 'attempt',
-  errorCode: 'errorCode',
-  attemptAt: 'attemptAt',
-  sentAt: 'sentAt',
-  createdAt: 'createdAt'
-} as const
-
-export type UserFeedbackReplyScalarFieldEnum = (typeof UserFeedbackReplyScalarFieldEnum)[keyof typeof UserFeedbackReplyScalarFieldEnum]
-
-
-export const UserFeedbackAttachmentScalarFieldEnum = {
-  id: 'id',
-  feedbackId: 'feedbackId',
-  path: 'path',
-  mimeType: 'mimeType',
-  sizeBytes: 'sizeBytes',
-  deletedAt: 'deletedAt',
-  createdAt: 'createdAt'
-} as const
-
-export type UserFeedbackAttachmentScalarFieldEnum = (typeof UserFeedbackAttachmentScalarFieldEnum)[keyof typeof UserFeedbackAttachmentScalarFieldEnum]
-
-
-export const FeedbackFileDeletionScalarFieldEnum = {
-  id: 'id',
-  paths: 'paths',
-  bytes: 'bytes',
-  attempts: 'attempts',
-  lastError: 'lastError',
-  createdAt: 'createdAt'
-} as const
-
-export type FeedbackFileDeletionScalarFieldEnum = (typeof FeedbackFileDeletionScalarFieldEnum)[keyof typeof FeedbackFileDeletionScalarFieldEnum]
 
 
 export const InquiryFormScalarFieldEnum = {

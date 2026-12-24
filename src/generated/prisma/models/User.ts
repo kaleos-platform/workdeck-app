@@ -252,8 +252,6 @@ export type UserWhereInput = {
   spaceMemberships?: Prisma.SpaceMemberListRelationFilter
   openingMigrationJobs?: Prisma.OpeningMigrationJobListRelationFilter
   reorderPlans?: Prisma.ReorderPlanListRelationFilter
-  feedbacks?: Prisma.UserFeedbackListRelationFilter
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -277,8 +275,6 @@ export type UserOrderByWithRelationInput = {
   spaceMemberships?: Prisma.SpaceMemberOrderByRelationAggregateInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobOrderByRelationAggregateInput
   reorderPlans?: Prisma.ReorderPlanOrderByRelationAggregateInput
-  feedbacks?: Prisma.UserFeedbackOrderByRelationAggregateInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -305,8 +301,6 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   spaceMemberships?: Prisma.SpaceMemberListRelationFilter
   openingMigrationJobs?: Prisma.OpeningMigrationJobListRelationFilter
   reorderPlans?: Prisma.ReorderPlanListRelationFilter
-  feedbacks?: Prisma.UserFeedbackListRelationFilter
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -370,8 +364,6 @@ export type UserCreateInput = {
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -395,8 +387,6 @@ export type UserUncheckedCreateInput = {
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserUpdateInput = {
@@ -420,8 +410,6 @@ export type UserUpdateInput = {
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -445,8 +433,6 @@ export type UserUncheckedUpdateInput = {
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -660,38 +646,6 @@ export type UserUpdateOneWithoutOpeningMigrationJobsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOpeningMigrationJobsInput, Prisma.UserUpdateWithoutOpeningMigrationJobsInput>, Prisma.UserUncheckedUpdateWithoutOpeningMigrationJobsInput>
 }
 
-export type UserCreateNestedOneWithoutFeedbacksInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbacksInput
-  connect?: Prisma.UserWhereUniqueInput
-}
-
-export type UserUpdateOneWithoutFeedbacksNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbacksInput
-  upsert?: Prisma.UserUpsertWithoutFeedbacksInput
-  disconnect?: Prisma.UserWhereInput | boolean
-  delete?: Prisma.UserWhereInput | boolean
-  connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFeedbacksInput, Prisma.UserUpdateWithoutFeedbacksInput>, Prisma.UserUncheckedUpdateWithoutFeedbacksInput>
-}
-
-export type UserCreateNestedOneWithoutFeedbackRepliesSentInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbackRepliesSentInput, Prisma.UserUncheckedCreateWithoutFeedbackRepliesSentInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbackRepliesSentInput
-  connect?: Prisma.UserWhereUniqueInput
-}
-
-export type UserUpdateOneWithoutFeedbackRepliesSentNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutFeedbackRepliesSentInput, Prisma.UserUncheckedCreateWithoutFeedbackRepliesSentInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFeedbackRepliesSentInput
-  upsert?: Prisma.UserUpsertWithoutFeedbackRepliesSentInput
-  disconnect?: Prisma.UserWhereInput | boolean
-  delete?: Prisma.UserWhereInput | boolean
-  connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFeedbackRepliesSentInput, Prisma.UserUpdateWithoutFeedbackRepliesSentInput>, Prisma.UserUncheckedUpdateWithoutFeedbackRepliesSentInput>
-}
-
 export type UserCreateNestedOneWithoutServiceNoticesCreatedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutServiceNoticesCreatedInput, Prisma.UserUncheckedCreateWithoutServiceNoticesCreatedInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutServiceNoticesCreatedInput
@@ -744,8 +698,6 @@ export type UserCreateWithoutWorkspaceInput = {
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutWorkspaceInput = {
@@ -768,8 +720,6 @@ export type UserUncheckedCreateWithoutWorkspaceInput = {
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutWorkspaceInput = {
@@ -808,8 +758,6 @@ export type UserUpdateWithoutWorkspaceInput = {
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkspaceInput = {
@@ -832,8 +780,6 @@ export type UserUncheckedUpdateWithoutWorkspaceInput = {
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutSpaceMembershipsInput = {
@@ -856,8 +802,6 @@ export type UserCreateWithoutSpaceMembershipsInput = {
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutSpaceMembershipsInput = {
@@ -880,8 +824,6 @@ export type UserUncheckedCreateWithoutSpaceMembershipsInput = {
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutSpaceMembershipsInput = {
@@ -920,8 +862,6 @@ export type UserUpdateWithoutSpaceMembershipsInput = {
   workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSpaceMembershipsInput = {
@@ -944,8 +884,6 @@ export type UserUncheckedUpdateWithoutSpaceMembershipsInput = {
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutReorderPlansInput = {
@@ -968,8 +906,6 @@ export type UserCreateWithoutReorderPlansInput = {
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
-  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutReorderPlansInput = {
@@ -992,8 +928,6 @@ export type UserUncheckedCreateWithoutReorderPlansInput = {
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
-  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutReorderPlansInput = {
@@ -1032,8 +966,6 @@ export type UserUpdateWithoutReorderPlansInput = {
   workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
-  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReorderPlansInput = {
@@ -1056,8 +988,6 @@ export type UserUncheckedUpdateWithoutReorderPlansInput = {
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
-  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserCreateWithoutOpeningMigrationJobsInput = {
@@ -1080,8 +1010,6 @@ export type UserCreateWithoutOpeningMigrationJobsInput = {
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutOpeningMigrationJobsInput = {
@@ -1104,8 +1032,6 @@ export type UserUncheckedCreateWithoutOpeningMigrationJobsInput = {
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutOpeningMigrationJobsInput = {
@@ -1144,8 +1070,6 @@ export type UserUpdateWithoutOpeningMigrationJobsInput = {
   workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpeningMigrationJobsInput = {
@@ -1168,232 +1092,6 @@ export type UserUncheckedUpdateWithoutOpeningMigrationJobsInput = {
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedUpdateManyWithoutSenderNestedInput
-}
-
-export type UserCreateWithoutFeedbacksInput = {
-  id: string
-  email: string
-  name?: string | null
-  avatarUrl?: string | null
-  platformRole?: $Enums.PlatformRole | null
-  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
-  withdrawalStatus?: $Enums.WithdrawalStatus | null
-  withdrawnAt?: Date | string | null
-  withdrawalReason?: string | null
-  authBanSynced?: boolean
-  mfaRequired?: boolean
-  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  serviceNoticesCreated?: Prisma.ServiceNoticeCreateNestedManyWithoutCreatedByInput
-  serviceNoticesUpdated?: Prisma.ServiceNoticeCreateNestedManyWithoutUpdatedByInput
-  workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
-  spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
-  openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
-  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyCreateNestedManyWithoutSenderInput
-}
-
-export type UserUncheckedCreateWithoutFeedbacksInput = {
-  id: string
-  email: string
-  name?: string | null
-  avatarUrl?: string | null
-  platformRole?: $Enums.PlatformRole | null
-  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
-  withdrawalStatus?: $Enums.WithdrawalStatus | null
-  withdrawnAt?: Date | string | null
-  withdrawalReason?: string | null
-  authBanSynced?: boolean
-  mfaRequired?: boolean
-  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutCreatedByInput
-  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutUpdatedByInput
-  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
-  spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
-  openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
-  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedCreateNestedManyWithoutSenderInput
-}
-
-export type UserCreateOrConnectWithoutFeedbacksInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
-}
-
-export type UserUpsertWithoutFeedbacksInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutFeedbacksInput, Prisma.UserUncheckedUpdateWithoutFeedbacksInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutFeedbacksInput, Prisma.UserUncheckedCreateWithoutFeedbacksInput>
-  where?: Prisma.UserWhereInput
-}
-
-export type UserUpdateToOneWithWhereWithoutFeedbacksInput = {
-  where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutFeedbacksInput, Prisma.UserUncheckedUpdateWithoutFeedbacksInput>
-}
-
-export type UserUpdateWithoutFeedbacksInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
-  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
-  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
-  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  serviceNoticesCreated?: Prisma.ServiceNoticeUpdateManyWithoutCreatedByNestedInput
-  serviceNoticesUpdated?: Prisma.ServiceNoticeUpdateManyWithoutUpdatedByNestedInput
-  workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
-  spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
-  openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
-  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUpdateManyWithoutSenderNestedInput
-}
-
-export type UserUncheckedUpdateWithoutFeedbacksInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
-  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
-  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
-  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutCreatedByNestedInput
-  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutUpdatedByNestedInput
-  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
-  spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
-  openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
-  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedUpdateManyWithoutSenderNestedInput
-}
-
-export type UserCreateWithoutFeedbackRepliesSentInput = {
-  id: string
-  email: string
-  name?: string | null
-  avatarUrl?: string | null
-  platformRole?: $Enums.PlatformRole | null
-  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
-  withdrawalStatus?: $Enums.WithdrawalStatus | null
-  withdrawnAt?: Date | string | null
-  withdrawalReason?: string | null
-  authBanSynced?: boolean
-  mfaRequired?: boolean
-  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  serviceNoticesCreated?: Prisma.ServiceNoticeCreateNestedManyWithoutCreatedByInput
-  serviceNoticesUpdated?: Prisma.ServiceNoticeCreateNestedManyWithoutUpdatedByInput
-  workspace?: Prisma.WorkspaceCreateNestedOneWithoutOwnerInput
-  spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
-  openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
-  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutUserInput
-}
-
-export type UserUncheckedCreateWithoutFeedbackRepliesSentInput = {
-  id: string
-  email: string
-  name?: string | null
-  avatarUrl?: string | null
-  platformRole?: $Enums.PlatformRole | null
-  adminPermissions?: Prisma.UserCreateadminPermissionsInput | $Enums.AdminPermission[]
-  withdrawalStatus?: $Enums.WithdrawalStatus | null
-  withdrawnAt?: Date | string | null
-  withdrawalReason?: string | null
-  authBanSynced?: boolean
-  mfaRequired?: boolean
-  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutCreatedByInput
-  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedCreateNestedManyWithoutUpdatedByInput
-  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutOwnerInput
-  spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
-  openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
-  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutUserInput
-}
-
-export type UserCreateOrConnectWithoutFeedbackRepliesSentInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutFeedbackRepliesSentInput, Prisma.UserUncheckedCreateWithoutFeedbackRepliesSentInput>
-}
-
-export type UserUpsertWithoutFeedbackRepliesSentInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutFeedbackRepliesSentInput, Prisma.UserUncheckedUpdateWithoutFeedbackRepliesSentInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutFeedbackRepliesSentInput, Prisma.UserUncheckedCreateWithoutFeedbackRepliesSentInput>
-  where?: Prisma.UserWhereInput
-}
-
-export type UserUpdateToOneWithWhereWithoutFeedbackRepliesSentInput = {
-  where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutFeedbackRepliesSentInput, Prisma.UserUncheckedUpdateWithoutFeedbackRepliesSentInput>
-}
-
-export type UserUpdateWithoutFeedbackRepliesSentInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
-  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
-  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
-  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  serviceNoticesCreated?: Prisma.ServiceNoticeUpdateManyWithoutCreatedByNestedInput
-  serviceNoticesUpdated?: Prisma.ServiceNoticeUpdateManyWithoutUpdatedByNestedInput
-  workspace?: Prisma.WorkspaceUpdateOneWithoutOwnerNestedInput
-  spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
-  openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
-  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutUserNestedInput
-}
-
-export type UserUncheckedUpdateWithoutFeedbackRepliesSentInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  platformRole?: Prisma.NullableEnumPlatformRoleFieldUpdateOperationsInput | $Enums.PlatformRole | null
-  adminPermissions?: Prisma.UserUpdateadminPermissionsInput | $Enums.AdminPermission[]
-  withdrawalStatus?: Prisma.NullableEnumWithdrawalStatusFieldUpdateOperationsInput | $Enums.WithdrawalStatus | null
-  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  withdrawalReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  authBanSynced?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  mfaRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  signupSource?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  serviceNoticesCreated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutCreatedByNestedInput
-  serviceNoticesUpdated?: Prisma.ServiceNoticeUncheckedUpdateManyWithoutUpdatedByNestedInput
-  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutOwnerNestedInput
-  spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
-  openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
-  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutServiceNoticesCreatedInput = {
@@ -1416,8 +1114,6 @@ export type UserCreateWithoutServiceNoticesCreatedInput = {
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutServiceNoticesCreatedInput = {
@@ -1440,8 +1136,6 @@ export type UserUncheckedCreateWithoutServiceNoticesCreatedInput = {
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutServiceNoticesCreatedInput = {
@@ -1469,8 +1163,6 @@ export type UserCreateWithoutServiceNoticesUpdatedInput = {
   spaceMemberships?: Prisma.SpaceMemberCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutServiceNoticesUpdatedInput = {
@@ -1493,8 +1185,6 @@ export type UserUncheckedCreateWithoutServiceNoticesUpdatedInput = {
   spaceMemberships?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutUserInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedCreateNestedManyWithoutUserInput
   reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutCreatedByInput
-  feedbacks?: Prisma.UserFeedbackUncheckedCreateNestedManyWithoutUserInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutServiceNoticesUpdatedInput = {
@@ -1533,8 +1223,6 @@ export type UserUpdateWithoutServiceNoticesCreatedInput = {
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutServiceNoticesCreatedInput = {
@@ -1557,8 +1245,6 @@ export type UserUncheckedUpdateWithoutServiceNoticesCreatedInput = {
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUpsertWithoutServiceNoticesUpdatedInput = {
@@ -1592,8 +1278,6 @@ export type UserUpdateWithoutServiceNoticesUpdatedInput = {
   spaceMemberships?: Prisma.SpaceMemberUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutServiceNoticesUpdatedInput = {
@@ -1616,8 +1300,6 @@ export type UserUncheckedUpdateWithoutServiceNoticesUpdatedInput = {
   spaceMemberships?: Prisma.SpaceMemberUncheckedUpdateManyWithoutUserNestedInput
   openingMigrationJobs?: Prisma.OpeningMigrationJobUncheckedUpdateManyWithoutUserNestedInput
   reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutCreatedByNestedInput
-  feedbacks?: Prisma.UserFeedbackUncheckedUpdateManyWithoutUserNestedInput
-  feedbackRepliesSent?: Prisma.UserFeedbackReplyUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 
@@ -1631,8 +1313,6 @@ export type UserCountOutputType = {
   spaceMemberships: number
   openingMigrationJobs: number
   reorderPlans: number
-  feedbacks: number
-  feedbackRepliesSent: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1641,8 +1321,6 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   spaceMemberships?: boolean | UserCountOutputTypeCountSpaceMembershipsArgs
   openingMigrationJobs?: boolean | UserCountOutputTypeCountOpeningMigrationJobsArgs
   reorderPlans?: boolean | UserCountOutputTypeCountReorderPlansArgs
-  feedbacks?: boolean | UserCountOutputTypeCountFeedbacksArgs
-  feedbackRepliesSent?: boolean | UserCountOutputTypeCountFeedbackRepliesSentArgs
 }
 
 /**
@@ -1690,20 +1368,6 @@ export type UserCountOutputTypeCountReorderPlansArgs<ExtArgs extends runtime.Typ
   where?: Prisma.ReorderPlanWhereInput
 }
 
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountFeedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.UserFeedbackWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountFeedbackRepliesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.UserFeedbackReplyWhereInput
-}
-
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1726,8 +1390,6 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   spaceMemberships?: boolean | Prisma.User$spaceMembershipsArgs<ExtArgs>
   openingMigrationJobs?: boolean | Prisma.User$openingMigrationJobsArgs<ExtArgs>
   reorderPlans?: boolean | Prisma.User$reorderPlansArgs<ExtArgs>
-  feedbacks?: boolean | Prisma.User$feedbacksArgs<ExtArgs>
-  feedbackRepliesSent?: boolean | Prisma.User$feedbackRepliesSentArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1790,8 +1452,6 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   spaceMemberships?: boolean | Prisma.User$spaceMembershipsArgs<ExtArgs>
   openingMigrationJobs?: boolean | Prisma.User$openingMigrationJobsArgs<ExtArgs>
   reorderPlans?: boolean | Prisma.User$reorderPlansArgs<ExtArgs>
-  feedbacks?: boolean | Prisma.User$feedbacksArgs<ExtArgs>
-  feedbackRepliesSent?: boolean | Prisma.User$feedbackRepliesSentArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1806,8 +1466,6 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     spaceMemberships: Prisma.$SpaceMemberPayload<ExtArgs>[]
     openingMigrationJobs: Prisma.$OpeningMigrationJobPayload<ExtArgs>[]
     reorderPlans: Prisma.$ReorderPlanPayload<ExtArgs>[]
-    feedbacks: Prisma.$UserFeedbackPayload<ExtArgs>[]
-    feedbackRepliesSent: Prisma.$UserFeedbackReplyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2224,8 +1882,6 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   spaceMemberships<T extends Prisma.User$spaceMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$spaceMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SpaceMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   openingMigrationJobs<T extends Prisma.User$openingMigrationJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$openingMigrationJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OpeningMigrationJobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reorderPlans<T extends Prisma.User$reorderPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reorderPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReorderPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  feedbacks<T extends Prisma.User$feedbacksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$feedbacksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserFeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  feedbackRepliesSent<T extends Prisma.User$feedbackRepliesSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$feedbackRepliesSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserFeedbackReplyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2793,54 +2449,6 @@ export type User$reorderPlansArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.ReorderPlanScalarFieldEnum | Prisma.ReorderPlanScalarFieldEnum[]
-}
-
-/**
- * User.feedbacks
- */
-export type User$feedbacksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the UserFeedback
-   */
-  select?: Prisma.UserFeedbackSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the UserFeedback
-   */
-  omit?: Prisma.UserFeedbackOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.UserFeedbackInclude<ExtArgs> | null
-  where?: Prisma.UserFeedbackWhereInput
-  orderBy?: Prisma.UserFeedbackOrderByWithRelationInput | Prisma.UserFeedbackOrderByWithRelationInput[]
-  cursor?: Prisma.UserFeedbackWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.UserFeedbackScalarFieldEnum | Prisma.UserFeedbackScalarFieldEnum[]
-}
-
-/**
- * User.feedbackRepliesSent
- */
-export type User$feedbackRepliesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the UserFeedbackReply
-   */
-  select?: Prisma.UserFeedbackReplySelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the UserFeedbackReply
-   */
-  omit?: Prisma.UserFeedbackReplyOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.UserFeedbackReplyInclude<ExtArgs> | null
-  where?: Prisma.UserFeedbackReplyWhereInput
-  orderBy?: Prisma.UserFeedbackReplyOrderByWithRelationInput | Prisma.UserFeedbackReplyOrderByWithRelationInput[]
-  cursor?: Prisma.UserFeedbackReplyWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.UserFeedbackReplyScalarFieldEnum | Prisma.UserFeedbackReplyScalarFieldEnum[]
 }
 
 /**
