@@ -14,7 +14,7 @@ describe('visibleMetricGroups', () => {
   })
 
   it('관련 없는 권한만 있으면 아무것도 안 보인다', () => {
-    expect(visibleMetricGroups(['ERRORS', 'OPERATORS', 'FEEDBACK'])).toEqual({
+    expect(visibleMetricGroups(['ERRORS', 'OPERATORS', 'TEMPLATES'])).toEqual({
       users: false,
       revenue: false,
     })
