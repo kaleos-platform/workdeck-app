@@ -1,7 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { Prisma } from '@/generated/prisma/client'
 import { isPurgeRunning } from '@/lib/billing/purge-lock'
-import { removeFeedbackFiles } from '@/lib/feedback/storage'
 import { sweepSpaceFiles } from '@/lib/hiring/purge'
 import { listCleanupFiles } from '@/lib/hiring/cleanup-storage'
 import { HIRING_ASSETS_BUCKET, HIRING_FILES_BUCKET } from '@/lib/hiring/storage'
@@ -200,7 +199,6 @@ export async function executeUserDeletion(jobId: string): Promise<ExecuteResult>
       const db = await deleteRows(job, lease)
       soloSpaceIds = db.soloSpaceIds
       stage = 'DB_DONE'
-      if (db.feedbackLedger) await cleanupFeedbackFiles(db.feedbackLedger)
     } catch (e) {
       const block: DeletionBlock | null =
         e instanceof Blocked
@@ -262,9 +260,7 @@ async function deleteRows(
   const userId = job.userId
   return prisma.$transaction(
     async (tx) => {
-      // 의견 제출(createMany+원장 삭제)과 경합해 첨부 경로를 놓치지 않도록 User·UserFeedback 을 먼저 잠근다.
       await tx.$executeRaw`SELECT 1 FROM "User" WHERE id = ${userId} FOR UPDATE`
-      await tx.$executeRaw`SELECT 1 FROM "UserFeedback" WHERE "userId" = ${userId} FOR UPDATE`
 
       const pre = await checkUserDeletable(userId, tx)
       if (!pre.ok) throw new Blocked(pre)
@@ -277,20 +273,6 @@ async function deleteRows(
       const ids = check.soloSpaces.map((s) => s.id)
       if (ids.join() !== pre.soloSpaces.map((s) => s.id).join())
         throw new Blocked({ reason: 'MEMBERSHIP_CHANGED' })
-
-      // 의견 첨부 파일은 user.delete(Cascade)로 행이 사라지므로 경로를 삭제 원장에 먼저 남긴다.
-      let feedbackLedger: { id: string; paths: string[] } | null = null
-      const files = await tx.userFeedbackAttachment.findMany({
-        where: { feedback: { userId }, deletedAt: null },
-        select: { path: true, sizeBytes: true },
-      })
-      if (files.length > 0) {
-        const paths = files.map((f) => f.path)
-        const row = await tx.feedbackFileDeletion.create({
-          data: { paths, bytes: files.reduce((n, f) => n + f.sizeBytes, 0) },
-        })
-        feedbackLedger = { id: row.id, paths }
-      }
 
       const owner = await tx.user.findUnique({ where: { id: userId }, select: { email: true } })
       if (ids.length > 0) {
@@ -327,20 +309,10 @@ async function deleteRows(
         { email: owner?.email ?? null, deletedSpaceIds: ids, jobId: job.id, reason: job.reason },
         tx
       )
-      return { soloSpaceIds: ids, feedbackLedger }
+      return { soloSpaceIds: ids }
     },
     { timeout: 30_000 }
   )
-}
-
-// commit 후 즉시 시도 — 실패하면 원장이 남아 의견 첨부 정리 cron 이 재시도한다.
-async function cleanupFeedbackFiles(ledger: { id: string; paths: string[] }) {
-  try {
-    const { failed } = await removeFeedbackFiles(ledger.paths)
-    if (failed.length === 0) await prisma.feedbackFileDeletion.delete({ where: { id: ledger.id } })
-  } catch {
-    console.error('[account] feedback file cleanup failed') // 경로는 로그에 남기지 않는다
-  }
 }
 
 /** cron: DB 단계 이후 남은 작업(Auth·파일)과 실행 중 죽은 작업을 이어 처리한다. */

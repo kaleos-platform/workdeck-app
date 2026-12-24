@@ -17,8 +17,6 @@ const PERMISSION_BY_PREFIX: [string, string][] = [
   ['app/admin/decks', 'DECKS'],
   ['app/admin/leads', 'LEADS'],
   ['app/api/admin/leads', 'LEADS'],
-  ['app/admin/feedback', 'FEEDBACK'],
-  ['app/api/admin/feedback', 'FEEDBACK'],
   ['app/admin/templates', 'TEMPLATES'],
   ['app/admin/hiring-upload-sweep', 'TEMPLATES'],
   ['app/api/admin/hiring-templates', 'TEMPLATES'],
@@ -47,6 +45,7 @@ const OPERATOR_ONLY = new Set([
   'app/admin/page.tsx',
   'app/admin/account/page.tsx',
   'app/api/admin/account/audit/route.ts',
+  'app/api/admin/account/password/route.ts',
 ])
 
 function walk(dir: string, out: string[] = []): string[] {
