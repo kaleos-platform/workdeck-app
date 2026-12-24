@@ -965,26 +965,6 @@ export type HiringFileDeletion = Prisma.HiringFileDeletionModel
  */
 export type CompanyProfile = Prisma.CompanyProfileModel
 /**
- * Model UserFeedback
- * 
- */
-export type UserFeedback = Prisma.UserFeedbackModel
-/**
- * Model UserFeedbackReply
- * 
- */
-export type UserFeedbackReply = Prisma.UserFeedbackReplyModel
-/**
- * Model UserFeedbackAttachment
- * 
- */
-export type UserFeedbackAttachment = Prisma.UserFeedbackAttachmentModel
-/**
- * Model FeedbackFileDeletion
- * 
- */
-export type FeedbackFileDeletion = Prisma.FeedbackFileDeletionModel
-/**
  * Model InquiryForm
  * 
  */
