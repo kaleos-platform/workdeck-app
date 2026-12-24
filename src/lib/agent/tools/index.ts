@@ -22,7 +22,7 @@ export type { ToolMode, McpToolContext, ToolDefinition } from './types'
  * export하고 여기에 spread로 합친다. writeTools는 mode:"write"(승인 큐 경유).
  * slackTools(slack_post)는 승인 큐를 거치지 않는 예외 — 등록 채널·대량 멘션 차단으로 제한한다.
  * sc_request_post 도 예외 — 발행 「요청」만 만들고, 게시물은 sc_propose_post 승인을 거쳐야 나간다.
- * feedback_submit 도 예외 — Workdeck 안(UserFeedback)에서 끝나는 쓰기라 승인 큐를 거치지 않는다(Space당 하루 10건 제한).
+ * feedback_submit 도 예외 — Workdeck 안(문의 접수)에서 끝나는 쓰기라 승인 큐를 거치지 않는다(Space당 하루 10건 제한).
  */
 export const toolDefinitions: ToolDefinition[] = [
   whoamiTool,
