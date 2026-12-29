@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getInquiryConversationPath, safeInquiryReturnPath } from '@/lib/deck-routes'
 import { InquiryCustomerBadge, type InquiryCustomerVia } from './inquiry-customer-badge'
+import { InquiryAttachments } from './inquiry-attachments'
 import { InquiryDeleteButton } from './inquiry-delete-button'
 import { InquiryInternalMemo } from './inquiry-internal-memo'
 import { InquiryDraftPanel, type DraftConversation } from './inquiry-draft-panel'
@@ -164,6 +165,9 @@ export function InquiryDetail({ id, from }: { id: string; from?: string }) {
             <h2 className="mb-1.5 text-sm font-semibold">문의 내용</h2>
             <div className="rounded-md border bg-card p-4 text-sm whitespace-pre-wrap">
               {inbound?.bodyText ?? '(보관 기간이 지나 삭제되었습니다)'}
+            </div>
+            <div className="mt-2">
+              <InquiryAttachments conversationId={id} />
             </div>
           </div>
           {faqTurns.length > 0 && (

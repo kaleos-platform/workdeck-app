@@ -2,9 +2,10 @@
 const getBucket = jest.fn()
 const remove = jest.fn()
 const createSignedUrl = jest.fn()
+const from = jest.fn()
 jest.mock('@/lib/supabase/admin', () => ({
   getSupabaseAdminClient: () => ({
-    storage: { getBucket, from: () => ({ remove, createSignedUrl }) },
+    storage: { getBucket, from: (b: string) => (from(b), { remove, createSignedUrl }) },
   }),
 }))
 
@@ -45,7 +46,10 @@ describe('signInquiryFile', () => {
     createSignedUrl.mockResolvedValueOnce({ data: { signedUrl: 'u' }, error: null })
     expect(await signInquiryFile('p')).toBe('u')
     expect(createSignedUrl).toHaveBeenCalledWith('p', 600)
+    expect(from).toHaveBeenCalledWith('inquiry-files')
     createSignedUrl.mockResolvedValueOnce({ data: null, error: { message: 'x' } })
+    expect(await signInquiryFile('p')).toBeNull()
+    createSignedUrl.mockRejectedValueOnce(new Error('net'))
     expect(await signInquiryFile('p')).toBeNull()
   })
 })

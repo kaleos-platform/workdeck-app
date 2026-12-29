@@ -36,8 +36,12 @@ export async function removeInquiryFiles(paths: string[]): Promise<{ failed: str
 }
 
 export async function signInquiryFile(path: string, ttlSec = 600): Promise<string | null> {
-  const { data, error } = await getSupabaseAdminClient()
-    .storage.from(INQUIRY_FILES_BUCKET)
-    .createSignedUrl(path, ttlSec)
-  return error || !data ? null : data.signedUrl
+  try {
+    const { data, error } = await getSupabaseAdminClient()
+      .storage.from(INQUIRY_FILES_BUCKET)
+      .createSignedUrl(path, ttlSec)
+    return error || !data ? null : data.signedUrl
+  } catch {
+    return null
+  }
 }
