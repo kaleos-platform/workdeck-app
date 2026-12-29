@@ -167,7 +167,7 @@ export function InquiryDetail({ id, from }: { id: string; from?: string }) {
               {inbound?.bodyText ?? '(보관 기간이 지나 삭제되었습니다)'}
             </div>
             <div className="mt-2">
-              <InquiryAttachments conversationId={id} />
+              <InquiryAttachments key={id} conversationId={id} />
             </div>
           </div>
           {faqTurns.length > 0 && (
