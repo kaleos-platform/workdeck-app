@@ -43,12 +43,14 @@
 ### Task 1: 스키마 + closedAt
 
 **Files:**
+
 - Modify: `prisma/schema.prisma` (InquiryConversation, Space 관계, 새 모델 2개)
 - Create: `prisma/migrations/20261229090000_inquiry_attachments/migration.sql`
 - Modify: `src/lib/inquiry/conversation-ops.ts` (resolveWithoutReply·recoverUnknownSend·reopenConversation), `src/lib/inquiry/reply-sent.ts`
 - Test: `src/lib/inquiry/__tests__/conversation-ops.test.ts`, `reply-sent.test.ts`(있으면 그 파일, 없으면 새로)
 
 **Interfaces — Produces:**
+
 - `InquiryConversation.closedAt DateTime?`, `attachGrantHash String? @unique`, `attachGrantExpiresAt DateTime?`
 - `model InquiryAttachment { id String @id @default(cuid()); spaceId String; conversationId String; path String @unique; mimeType String; sizeBytes Int; deletedAt DateTime?; createdAt DateTime @default(now()); space Space @relation(..., onDelete: Restrict); conversation InquiryConversation @relation(..., onDelete: Restrict); @@index([spaceId]); @@index([conversationId]) }`
 - `model InquiryFileDeletion { id String @id @default(cuid()); spaceId String; paths Json; bytes Int; claimableAt DateTime @default(now()); attempts Int @default(0); lastError String?; createdAt DateTime @default(now()); @@index([spaceId]); @@index([claimableAt]) }` (FK 없음)
@@ -62,10 +64,12 @@
 ### Task 2: 정책·저장 라이브러리
 
 **Files:**
+
 - Create: `src/lib/inquiry/attachments/policy.ts`, `src/lib/inquiry/attachments/storage.ts`
 - Test: `src/lib/inquiry/attachments/__tests__/policy.test.ts`, `storage.test.ts`
 
 **Interfaces — Produces:**
+
 - `policy.ts`: `INQUIRY_ATTACH_MAX_FILES = 3`, `INQUIRY_ATTACH_MAX_BYTES = 1_048_576`, `INQUIRY_ATTACH_MAX_REQUEST_BYTES = 4_000_000`, `INQUIRY_ATTACH_GRANT_TTL_MS = 600_000`, `INQUIRY_ATTACH_RETENTION_DAYS = 30`, `inquiryAttachmentsEnabledForSpace(spaceId: string, env = process.env): boolean`, `inquiryStorageCapBytes(spaceId: string, env = process.env): number`, `attachmentsClientConfig(spaceId: string): { maxFiles: number; maxBytes: number } | null`(허용·상한>0일 때만), `inquiryStorageUsedBytes(db, spaceId): Promise<number>`.
 - `storage.ts`: `INQUIRY_FILES_BUCKET = 'inquiry-files'`, `assertInquiryBucket(): Promise<void>`(getBucket: 없음·public·file_size_limit≠1MiB → throw), `uploadInquiryFile(path, bytes, mime)`, `removeInquiryFiles(paths: string[]): Promise<{ failed: string[] }>`, `signInquiryFile(path, ttlSec = 600): Promise<string | null>`. 클라이언트는 `getSupabaseAdminClient()`.
 
@@ -76,11 +80,13 @@
 ### Task 3: 삭제 원장 연결 (고아 파일 방지)
 
 **Files:**
+
 - Create: `src/lib/inquiry/attachments/ledger.ts`
 - Modify: `src/lib/inquiry/retention.ts` (`purgeConversation` 트랜잭션 안), `src/lib/account/delete-user.ts` (solo Space `deleteMany` 직전)
 - Test: `src/lib/inquiry/attachments/__tests__/ledger.test.ts`, 기존 `retention`·`delete-user` 테스트 보강
 
 **Interfaces — Produces:**
+
 - `ledgerLiveAttachments(tx, where: { conversationId: string } | { spaceIds: string[] }, mode: 'delete' | 'mark'): Promise<{ ledgerIds: string[]; paths: string[] }>` — 살아 있는(`deletedAt null`) 첨부를 Space별로 묶어 원장 행 생성. `'delete'`는 원장엔 살아 있는 것만 넣고 **mark된 것 포함 그 대화·Space의 첨부 행 전부** 삭제(대화·Space 삭제 직전), `'mark'`는 `deletedAt=now`(expire: 대화 행 유지).
 - `drainLedger(ledgerIds: string[], now: Date): Promise<{ done: number; failed: number }>` — 원장마다 lease로 잡고(Global Constraints) `removeInquiryFiles`, 성공 원장 삭제, 실패 시 `attempts+1`·`lastError`(경로 금지)·`claimableAt = now`(다음 cron이 재시도).
 
@@ -92,11 +98,13 @@
 ### Task 4: 허가 발급 + 대화창 설정
 
 **Files:**
+
 - Modify: `src/lib/inquiry/submit.ts` (`submitInquiry` 성공 결과에 허가), `app/api/inquiry-public/forms/[formUuid]/submissions/route.ts` (응답 `{ ok: true, attachUpload? }`), `src/lib/inquiry/public-form.ts` (`PublicInquiryForm.attachments`)
 - Create: `src/lib/inquiry/attachments/grant.ts`
 - Test: `src/lib/inquiry/attachments/__tests__/grant.test.ts`, submissions 라우트 테스트 보강
 
 **Interfaces — Produces:**
+
 - `grant.ts`: `issueAttachGrant(tx, conversationId: string, now: Date): Promise<{ token: string; expiresAt: string }>`(해시·만료 저장), `consumeAttachGrant(db, formUuid: string, token: string, now: Date): Promise<{ conversationId: string; spaceId: string } | null>`(updateMany where hash·expiresAt>now·form.uuid → null로; count 0이면 null).
 - `SubmitResult` ok 분기에 `attachUpload?: { token: string; expiresAt: string }`. 발급 조건: `attachmentsClientConfig(spaceId) !== null && identityVerifiedAt`. 같은 트랜잭션에서 발급.
 - `PublicInquiryForm.attachments: { maxFiles: number; maxBytes: number } | null`.
@@ -107,10 +115,12 @@
 ### Task 5: 업로드 라우트
 
 **Files:**
+
 - Create: `app/api/inquiry-public/forms/[formUuid]/submissions/attachments/route.ts`, `src/lib/inquiry/attachments/upload.ts`
 - Test: `app/api/inquiry-public/forms/[formUuid]/submissions/attachments/__tests__/route.test.ts`, `upload.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 2 policy·storage, Task 4 `consumeAttachGrant`.
 - Produces: `uploadInquiryAttachments({ formUuid, token, files: File[], now }): Promise<{ ok: true; count: number } | { ok: false; status: 400 | 403 | 410 | 413 | 503 }>`(본문 읽기·411·429는 라우트가 처리). 헤더 `x-inquiry-attach-token`.
 
@@ -122,6 +132,7 @@
 ### Task 6: 정리 cron
 
 **Files:**
+
 - Create: `app/api/cron/inquiry-attachment-cleanup/route.ts`, `src/lib/inquiry/attachments/cleanup.ts`
 - Modify: `vercel.json` (cron `"0 19 * * *"`, functions maxDuration 60)
 - Test: `src/lib/inquiry/attachments/__tests__/cleanup.test.ts`
@@ -134,6 +145,7 @@
 ### Task 7: 직원 열람
 
 **Files:**
+
 - Create: `app/api/d/inquiry/conversations/[id]/attachments/route.ts`, `src/components/inquiry/inquiry-attachments.tsx`
 - Modify: `src/components/inquiry/inquiry-detail.tsx` (고객 첫 메시지 아래 ③)
 - Test: 라우트 테스트, `src/components/inquiry/__tests__/inquiry-attachments.test.tsx`
@@ -146,6 +158,7 @@
 ### Task 8: 대화창 ①②
 
 **Files:**
+
 - Modify: `src/components/inquiry/public-inquiry-chat.tsx`, `src/components/inquiry/chat/chat-machine.ts`(필요 시 `attachFailed` 상태)
 - Create: `src/components/inquiry/chat/attachment-picker.tsx`
 - Test: `src/components/inquiry/__tests__/public-inquiry-chat-attach.test.tsx`
@@ -158,6 +171,7 @@
 ### Task 9: 처리방침·운영 준비
 
 **Files:** Modify `app/(marketing)/privacy/page.tsx`
+
 - 1장 「문의하기 이용 시」 항목 끝에 「, 첨부한 사진(서비스 안 문의하기에서 올린 경우)」 추가. 3장 문의하기 항목에 「첨부 사진은 문의 처리 완료 후 30일이 지나면 파기합니다.」 추가, 시행일 갱신. **문구는 에디 확인 후 머지.**
 - 운영 준비(에디): Supabase dev·운영에 `inquiry-files` 버킷 생성(Private, 파일 크기 제한 1 MB = 1048576). 버킷이 없으면 코드는 첨부만 끄고(업로드 503, 허가는 발급) 문의 접수는 영향 없음.
 
@@ -170,7 +184,7 @@
 
 ## 롤백
 
-1단계(즉시, 코드 그대로): Vercel env `INQUIRY_STORAGE_CAP_MB=0` → 허가 발급·업로드 중단, 정리 cron·원장 연결은 계속 동작해 남은 파일이 30일 규칙대로 지워진다.
+1단계(코드 그대로): Vercel env `INQUIRY_STORAGE_CAP_MB=0` 설정 후 운영 재배포(Redeploy — env는 재배포해야 적용) → 허가 발급·업로드 중단, 정리 cron·원장 연결은 계속 동작해 남은 파일이 30일 규칙대로 지워진다.
 2단계(코드 결함일 때): 업로드 라우트·대화창 ①만 되돌리는 커밋. `ledger.ts`·retention·delete-user 연결·cron은 유지 — Restrict FK가 있는 한 이것 없이 대화·Space 삭제가 실패하기 때문.
 3단계(기능 완전 철거): 첨부·원장 0건 확인 → FK·테이블 DROP 마이그레이션 → 그 뒤 코드 철거. (#2026~#2033 의견 철거와 같은 순서)
 원장이 계속 실패(Sentry 알림): `lastError` 확인 → 버킷·키 문제 해결 후 다음 cron이 자동 재시도. 수동 처리 필요 시 dev에서 `drainLedger`를 원장 id로 실행하는 일회성 스크립트(운영 SQL 금지).
