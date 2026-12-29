@@ -13,6 +13,7 @@ import { loadKeywordReview } from '@/lib/sh/keyword-review-query'
 import { runReorderPlanRequest } from '@/lib/inv/reorder-engine/run-plan-request'
 import { summarizeReorderPreview } from '@/lib/inv/reorder-engine/reorder-preview-summary'
 import { buildAppUrl } from '@/lib/domain'
+import { prisma } from '@/lib/prisma'
 import { ToolUserError } from './errors'
 import type { ToolDefinition } from './types'
 
@@ -257,6 +258,20 @@ const sellerHubGetReorderPreviewTool: ToolDefinition = {
   async execute(ctx, params) {
     await requireDeck(ctx.spaceId, DECK)
     const productId = params.productId as string
+    // 발주 예측 제외 상품은 오류 대신 결과로 돌려준다 — 오류가 이어지면 에이전트 런타임이
+    // MCP 서버 전체를 연결 불가로 차단해 주간 분석이 멈춘다(2026-12-28).
+    const config = await prisma.invReorderConfig.findFirst({
+      where: { productId, product: { spaceId: ctx.spaceId } },
+      select: { excludeFromForecast: true },
+    })
+    if (config?.excludeFromForecast) {
+      return {
+        productId,
+        excludedFromForecast: true,
+        totalOrderQty: 0,
+        message: '발주 예측에서 제외된 상품입니다 — 발주 수량 0. 다른 상품 조회를 계속하세요.',
+      }
+    }
     const res = await runReorderPlanRequest(
       { spaceId: ctx.spaceId, userId: null },
       { productId, dryRun: true, excludeRocketLayer: false, linkedLocationIds: [] }
