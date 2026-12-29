@@ -27,6 +27,7 @@ const form: PublicInquiryForm = {
     fallbackContact: null,
   },
   requiredInfo: [],
+  attachments: null,
   consentItems: ['이름', '이메일', '문의 내용(대화 포함)'],
 }
 

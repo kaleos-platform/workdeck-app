@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { loadRequiredInfo } from '@/lib/inquiry/brand-setting'
+import { attachmentsClientConfig } from '@/lib/inquiry/attachments/policy'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import { inquiryFormFieldsSchema, type InquiryFormFields } from '@/lib/validations/inquiry'
 
@@ -20,6 +21,8 @@ export type PublicInquiryForm = {
     fallbackContact: string | null
   }
   requiredInfo: { id: string; publicQuestion: string }[]
+  /** 사진 첨부 가능 Space 설정 — 서명된 고객일 때만 위젯이 선택기를 보인다. null 이면 기능 꺼짐 */
+  attachments: { maxFiles: number; maxBytes: number } | null
   /** 동의 문구에 나열할 수집 항목 */
   consentItems: string[]
 }
@@ -93,6 +96,7 @@ export const loadPublicInquiryForm = cache(
         fallbackContact: chat?.fallbackContact || null,
       },
       requiredInfo: requiredInfo.map((r) => ({ id: r.id, publicQuestion: r.publicQuestion })),
+      attachments: attachmentsClientConfig(form.spaceId),
       consentItems,
     }
   }
