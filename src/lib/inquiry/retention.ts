@@ -217,7 +217,7 @@ export async function purgeConversation(
     }
     if (mode === 'expire') {
       // 행은 남기고 첨부만 파기 표시(deletedAt) + 원장
-      ledgerIds = (await ledgerLiveAttachments(tx, { conversationId }, 'mark')).ledgerIds
+      ledgerIds = (await ledgerLiveAttachments(tx, { conversationId }, 'mark', now)).ledgerIds
       await tx.inquiryMessage.deleteMany({ where: { conversationId } })
       await tx.inquiryConversation.update({
         where: { id: conversationId },
@@ -248,14 +248,15 @@ export async function purgeConversation(
       })
     } else {
       // 첨부 행은 Restrict FK 라 먼저 원장으로 옮기고 지운다
-      ledgerIds = (await ledgerLiveAttachments(tx, { conversationId }, 'delete')).ledgerIds
+      ledgerIds = (await ledgerLiveAttachments(tx, { conversationId }, 'delete', now)).ledgerIds
       // 메시지는 FK cascade 로 함께 삭제된다
       await tx.inquiryConversation.delete({ where: { id: conversationId } })
     }
     return { ok: true as const, coords: fresh.coords }
   })
   // 커밋 뒤 파일 삭제(best-effort) — 실패하면 원장이 남아 cron 이 재시도
-  if (result.ok && ledgerIds.length > 0) await drainLedger(ledgerIds, now).catch(() => undefined)
+  if (result.ok && ledgerIds.length > 0)
+    await drainLedger(ledgerIds, new Date()).catch(() => undefined)
   return result
 }
 

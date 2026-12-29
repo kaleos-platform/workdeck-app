@@ -39,10 +39,12 @@ describe('ledgerLiveAttachments', () => {
     tx.inquiryFileDeletion.create
       .mockResolvedValueOnce({ id: 'L1' })
       .mockResolvedValueOnce({ id: 'L2' })
-    const r = await ledgerLiveAttachments(tx as never, { spaceIds: ['s1', 's2'] }, 'delete')
+    const r = await ledgerLiveAttachments(tx as never, { spaceIds: ['s1', 's2'] }, 'delete', NOW)
     expect(r).toEqual({ ledgerIds: ['L1', 'L2'], paths: ['a', 'b', 'c'] })
     expect(tx.inquiryFileDeletion.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: { spaceId: 's1', paths: ['a', 'b'], bytes: 15 } })
+      expect.objectContaining({
+        data: { spaceId: 's1', paths: ['a', 'b'], bytes: 15, claimableAt: NOW },
+      })
     )
     expect(tx.inquiryAttachment.findMany.mock.calls[0][0].where).toEqual({
       spaceId: { in: ['s1', 's2'] },
@@ -56,7 +58,7 @@ describe('ledgerLiveAttachments', () => {
 
   it('mark 된 첨부만 있으면 원장 0, delete 는 행 삭제', async () => {
     tx.inquiryAttachment.findMany.mockResolvedValue([])
-    const r = await ledgerLiveAttachments(tx as never, { conversationId: 'c1' }, 'delete')
+    const r = await ledgerLiveAttachments(tx as never, { conversationId: 'c1' }, 'delete', NOW)
     expect(r.ledgerIds).toEqual([])
     expect(tx.inquiryFileDeletion.create).not.toHaveBeenCalled()
     expect(tx.inquiryAttachment.deleteMany).toHaveBeenCalledWith({
@@ -67,14 +69,15 @@ describe('ledgerLiveAttachments', () => {
   it('mark 는 행 삭제 없이 deletedAt 설정, 첨부 0건이면 아무것도 안 함', async () => {
     tx.inquiryAttachment.findMany.mockResolvedValue([{ spaceId: 's1', path: 'a', sizeBytes: 1 }])
     tx.inquiryFileDeletion.create.mockResolvedValue({ id: 'L1' })
-    await ledgerLiveAttachments(tx as never, { conversationId: 'c1' }, 'mark')
+    await ledgerLiveAttachments(tx as never, { conversationId: 'c1' }, 'mark', NOW)
     expect(tx.inquiryAttachment.deleteMany).not.toHaveBeenCalled()
-    expect(tx.inquiryAttachment.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { conversationId: 'c1', deletedAt: null } })
-    )
+    expect(tx.inquiryAttachment.updateMany).toHaveBeenCalledWith({
+      where: { conversationId: 'c1', deletedAt: null },
+      data: { deletedAt: NOW },
+    })
     jest.clearAllMocks()
     tx.inquiryAttachment.findMany.mockResolvedValue([])
-    await ledgerLiveAttachments(tx as never, { conversationId: 'c1' }, 'mark')
+    await ledgerLiveAttachments(tx as never, { conversationId: 'c1' }, 'mark', NOW)
     expect(tx.inquiryAttachment.updateMany).not.toHaveBeenCalled()
   })
 })

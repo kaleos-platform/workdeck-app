@@ -117,11 +117,27 @@ describe('executeUserDeletion', () => {
     drain.mockRejectedValue(new Error('boom'))
     const r = await executeUserDeletion('j1')
     expect(r).toEqual({ status: 'DONE', soloSpaceIds: ['s1-space-id'] })
-    expect(ledgerLive).toHaveBeenCalledWith(db, { spaceIds: ['s1-space-id'] }, 'delete')
+    expect(ledgerLive).toHaveBeenCalledWith(
+      db,
+      { spaceIds: ['s1-space-id'] },
+      'delete',
+      expect.any(Date)
+    )
     expect(ledgerLive.mock.invocationCallOrder[0]).toBeLessThan(
       db.space.deleteMany.mock.invocationCallOrder[0]
     )
     expect(drain).toHaveBeenCalledWith(['L1'], expect.any(Date))
+    expect(db.user.delete.mock.invocationCallOrder[0]).toBeLessThan(
+      drain.mock.invocationCallOrder[0]
+    )
+  })
+
+  it('DB 트랜잭션이 실패하면 drain 하지 않는다', async () => {
+    solo()
+    ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
+    db.user.delete.mockRejectedValue(new Error('boom'))
+    await executeUserDeletion('j1')
+    expect(drain).not.toHaveBeenCalled()
   })
 
   it('끝까지 진행: DB 삭제(+감사 로그) → Auth 삭제 → 파일 sweep, 결제 기록 스냅샷은 Space 삭제 전', async () => {

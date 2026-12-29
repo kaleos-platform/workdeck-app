@@ -14,7 +14,8 @@ type Where = { conversationId: string } | { spaceIds: string[] }
 export async function ledgerLiveAttachments(
   tx: Prisma.TransactionClient,
   where: Where,
-  mode: 'delete' | 'mark'
+  mode: 'delete' | 'mark',
+  now: Date
 ): Promise<{ ledgerIds: string[]; paths: string[] }> {
   const scope: Prisma.InquiryAttachmentWhereInput =
     'conversationId' in where
@@ -34,7 +35,7 @@ export async function ledgerLiveAttachments(
   const ledgerIds: string[] = []
   for (const [spaceId, g] of bySpace) {
     const row = await tx.inquiryFileDeletion.create({
-      data: { spaceId, paths: g.paths, bytes: g.bytes },
+      data: { spaceId, paths: g.paths, bytes: g.bytes, claimableAt: now },
       select: { id: true },
     })
     ledgerIds.push(row.id)
@@ -43,7 +44,7 @@ export async function ledgerLiveAttachments(
   else if (live.length > 0)
     await tx.inquiryAttachment.updateMany({
       where: { ...scope, deletedAt: null },
-      data: { deletedAt: new Date() },
+      data: { deletedAt: now },
     })
   return { ledgerIds, paths: live.map((a) => a.path) }
 }

@@ -297,7 +297,8 @@ async function deleteRows(
         await tx.hiringPostingPosition.deleteMany({ where: { spaceId: { in: ids } } })
         await tx.hiringMigrationRecord.deleteMany({ where: { spaceId: { in: ids } } })
         // 문의 첨부는 Space 를 Restrict 로 참조 — 파일 경로를 원장에 옮기고 행을 지운다
-        ledgerIds = (await ledgerLiveAttachments(tx, { spaceIds: ids }, 'delete')).ledgerIds
+        ledgerIds = (await ledgerLiveAttachments(tx, { spaceIds: ids }, 'delete', new Date()))
+          .ledgerIds
         await tx.space.deleteMany({ where: { id: { in: ids } } })
       }
       await tx.user.delete({ where: { id: userId } })

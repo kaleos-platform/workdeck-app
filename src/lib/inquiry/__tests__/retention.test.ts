@@ -246,20 +246,30 @@ describe('purgeConversation — 조건부 파기', () => {
       p.inquiryConversation.findUnique.mockResolvedValue(old)
       ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
       await purgeConversation('c1', mode, { now: NOW })
-      expect(ledgerLive).toHaveBeenCalledWith(p, { conversationId: 'c1' }, 'delete')
+      expect(ledgerLive).toHaveBeenCalledWith(p, { conversationId: 'c1' }, 'delete', NOW)
       expect(ledgerLive.mock.invocationCallOrder[0]).toBeLessThan(
         p.inquiryConversation.delete.mock.invocationCallOrder[0]
       )
-      expect(drain).toHaveBeenCalledWith(['L1'], NOW)
+      expect(drain).toHaveBeenCalledWith(['L1'], expect.any(Date))
+      expect(p.inquiryConversation.delete.mock.invocationCallOrder[0]).toBeLessThan(
+        drain.mock.invocationCallOrder[0]
+      )
     }
   )
 
   test('expire: mark 모드(행 유지)', async () => {
     ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
     await purgeConversation('c1', 'expire', { now: NOW })
-    expect(ledgerLive).toHaveBeenCalledWith(p, { conversationId: 'c1' }, 'mark')
+    expect(ledgerLive).toHaveBeenCalledWith(p, { conversationId: 'c1' }, 'mark', NOW)
     expect(p.inquiryConversation.delete).not.toHaveBeenCalled()
-    expect(drain).toHaveBeenCalledWith(['L1'], NOW)
+    expect(drain).toHaveBeenCalledWith(['L1'], expect.any(Date))
+  })
+
+  test('트랜잭션이 실패하면 drain 하지 않는다', async () => {
+    ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
+    p.inquiryConversation.delete.mockRejectedValue(new Error('fk'))
+    await expect(purgeConversation('c1', 'manual', { now: NOW })).rejects.toThrow()
+    expect(drain).not.toHaveBeenCalled()
   })
 
   test('drain 이 던져도 파기는 성공, 원장이 없으면 drain 안 함', async () => {
