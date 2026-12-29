@@ -22,7 +22,6 @@ const mk = (init: { headers?: Record<string, string>; body?: BodyInit | null }) 
     method: 'POST',
     headers: init.headers,
     body: init.body,
-    // @ts-expect-error node fetch 옵션
     duplex: 'half',
   })
 const multipart = () => {
