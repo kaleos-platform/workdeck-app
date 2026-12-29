@@ -61,13 +61,18 @@ async function submit() {
 }
 const uploads = () =>
   fetchMock.mock.calls.filter(([u]) => String(u).endsWith('/submissions/attachments'))
-function mockApi(uploadStatus = 201) {
+function mockApi(uploadStatus = 201, withToken = true) {
   fetchMock.mockImplementation(async (url: string) => {
     const u = String(url)
     if (u.endsWith('/answer')) return res(200, { kind: 'intake' })
     if (u.endsWith('/submissions/attachments')) return res(uploadStatus, { ok: uploadStatus < 300 })
     if (u.endsWith('/submissions'))
-      return res(201, { ok: true, attachUpload: { token: 'T'.repeat(43), expiresAt: 'x' } })
+      return res(
+        201,
+        withToken
+          ? { ok: true, attachUpload: { token: 'T'.repeat(43), expiresAt: 'x' } }
+          : { ok: true }
+      )
     return res(204, {})
   })
 }
@@ -114,6 +119,14 @@ it('업로드 실패 → ② 문구, 접수 완료 유지', async () => {
     )
   ).toBeInTheDocument()
   expect(screen.getByRole('button', { name: '다른 문의하기' })).toBeInTheDocument()
+})
+it('사진을 골랐는데 응답에 attachUpload 없음 → ② 문구', async () => {
+  mockApi(201, false)
+  await toSummary(form)
+  pick([file('a.png')])
+  await submit()
+  expect(await screen.findByText(/사진은 올리지 못했어요/)).toBeInTheDocument()
+  expect(uploads()).toHaveLength(0)
 })
 it('1MiB 초과 → 안내, 미추가', async () => {
   await toSummary(form)

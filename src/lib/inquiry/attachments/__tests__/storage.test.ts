@@ -17,6 +17,7 @@ describe('assertInquiryBucket', () => {
   it('정상 버킷은 통과', async () => {
     getBucket.mockResolvedValue(ok)
     await expect(assertInquiryBucket()).resolves.toBeUndefined()
+    expect(getBucket).toHaveBeenCalledWith('inquiry-files')
   })
   it.each([
     ['public', { data: { public: true, file_size_limit: 1_048_576 }, error: null }],
@@ -38,6 +39,14 @@ describe('removeInquiryFiles', () => {
     expect(await removeInquiryFiles(['a', 'b'])).toEqual({ failed: ['a', 'b'] })
     remove.mockRejectedValueOnce(new Error('net'))
     expect(await removeInquiryFiles(['a'])).toEqual({ failed: ['a'] })
+  })
+  it('1000개씩 나눠 호출하고 실패 경로를 합산', async () => {
+    remove.mockClear()
+    const paths = Array.from({ length: 1001 }, (_, i) => `p${i}`)
+    remove.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { message: 'x' } })
+    expect(await removeInquiryFiles(paths)).toEqual({ failed: ['p1000'] })
+    expect(remove).toHaveBeenCalledTimes(2)
+    expect(remove.mock.calls[0][0]).toHaveLength(1000)
   })
 })
 

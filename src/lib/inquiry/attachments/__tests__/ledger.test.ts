@@ -32,9 +32,10 @@ beforeEach(() => {
 describe('ledgerLiveAttachments', () => {
   it('Space별로 묶어 원장 생성, delete 는 첨부 행 전부 삭제', async () => {
     tx.inquiryAttachment.findMany.mockResolvedValue([
-      { spaceId: 's1', path: 'a', sizeBytes: 10 },
-      { spaceId: 's1', path: 'b', sizeBytes: 5 },
-      { spaceId: 's2', path: 'c', sizeBytes: 1 },
+      { id: 'i1', spaceId: 's1', path: 'a', sizeBytes: 10, deletedAt: null },
+      { id: 'i2', spaceId: 's1', path: 'b', sizeBytes: 5, deletedAt: null },
+      { id: 'i3', spaceId: 's2', path: 'c', sizeBytes: 1, deletedAt: null },
+      { id: 'i4', spaceId: 's2', path: 'old', sizeBytes: 1, deletedAt: NOW },
     ])
     tx.inquiryFileDeletion.create
       .mockResolvedValueOnce({ id: 'L1' })
@@ -48,26 +49,29 @@ describe('ledgerLiveAttachments', () => {
     )
     expect(tx.inquiryAttachment.findMany.mock.calls[0][0].where).toEqual({
       spaceId: { in: ['s1', 's2'] },
-      deletedAt: null,
     })
-    // mark 된 것 포함 전부 삭제(deletedAt 조건 없음)
+    // mark 된 것 포함, 읽은 id 로만 삭제
     expect(tx.inquiryAttachment.deleteMany).toHaveBeenCalledWith({
-      where: { spaceId: { in: ['s1', 's2'] } },
+      where: { id: { in: ['i1', 'i2', 'i3', 'i4'] } },
     })
   })
 
   it('mark 된 첨부만 있으면 원장 0, delete 는 행 삭제', async () => {
-    tx.inquiryAttachment.findMany.mockResolvedValue([])
+    tx.inquiryAttachment.findMany.mockResolvedValue([
+      { id: 'i9', spaceId: 's1', path: 'x', sizeBytes: 1, deletedAt: NOW },
+    ])
     const r = await ledgerLiveAttachments(tx as never, { conversationId: 'c1' }, 'delete', NOW)
     expect(r.ledgerIds).toEqual([])
     expect(tx.inquiryFileDeletion.create).not.toHaveBeenCalled()
     expect(tx.inquiryAttachment.deleteMany).toHaveBeenCalledWith({
-      where: { conversationId: 'c1' },
+      where: { id: { in: ['i9'] } },
     })
   })
 
   it('mark 는 행 삭제 없이 deletedAt 설정, 첨부 0건이면 아무것도 안 함', async () => {
-    tx.inquiryAttachment.findMany.mockResolvedValue([{ spaceId: 's1', path: 'a', sizeBytes: 1 }])
+    tx.inquiryAttachment.findMany.mockResolvedValue([
+      { id: 'i1', spaceId: 's1', path: 'a', sizeBytes: 1, deletedAt: null },
+    ])
     tx.inquiryFileDeletion.create.mockResolvedValue({ id: 'L1' })
     await ledgerLiveAttachments(tx as never, { conversationId: 'c1' }, 'mark', NOW)
     expect(tx.inquiryAttachment.deleteMany).not.toHaveBeenCalled()
@@ -106,7 +110,7 @@ describe('drainLedger', () => {
     p.inquiryFileDeletion.findUnique.mockResolvedValue({ paths: ['a', 'b'] })
     removeInquiryFiles.mockResolvedValue({ failed: ['b'] })
     expect(await drainLedger(['L1'], NOW)).toEqual({ done: 0, failed: 1 })
-    const data = p.inquiryFileDeletion.update.mock.calls[0][0].data
+    const data = p.inquiryFileDeletion.updateMany.mock.calls[1][0].data
     expect(data).toEqual({
       paths: ['b'],
       attempts: { increment: 1 },
@@ -114,5 +118,29 @@ describe('drainLedger', () => {
       claimableAt: NOW,
     })
     expect(p.inquiryFileDeletion.deleteMany).not.toHaveBeenCalled()
+  })
+
+  it('실패 기록 중 원장 행이 사라져도 throw 없이 다음 원장 계속', async () => {
+    p.inquiryFileDeletion.updateMany
+      .mockResolvedValueOnce({ count: 1 }) // L1 claim
+      .mockResolvedValueOnce({ count: 0 }) // L1 failure write: row vanished
+      .mockResolvedValueOnce({ count: 1 }) // L2 claim
+    p.inquiryFileDeletion.findUnique
+      .mockResolvedValueOnce({ paths: ['a'] })
+      .mockResolvedValueOnce({ paths: ['b'] })
+    removeInquiryFiles
+      .mockResolvedValueOnce({ failed: ['a'] })
+      .mockResolvedValueOnce({ failed: [] })
+    expect(await drainLedger(['L1', 'L2'], NOW)).toEqual({ done: 1, failed: 1 })
+  })
+
+  it('한 원장의 DB 오류가 배치를 중단시키지 않는다', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    p.inquiryFileDeletion.updateMany
+      .mockRejectedValueOnce(new Error('db'))
+      .mockResolvedValueOnce({ count: 1 })
+    p.inquiryFileDeletion.findUnique.mockResolvedValueOnce({ paths: ['b'] })
+    removeInquiryFiles.mockResolvedValueOnce({ failed: [] })
+    expect(await drainLedger(['L1', 'L2'], NOW)).toEqual({ done: 1, failed: 1 })
   })
 })

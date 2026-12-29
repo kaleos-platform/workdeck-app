@@ -25,14 +25,19 @@ export async function uploadInquiryFile(
 /** 실패 경로를 돌려준다(throw 안 함). 호출자가 원장에 남겨 재시도한다. */
 export async function removeInquiryFiles(paths: string[]): Promise<{ failed: string[] }> {
   if (paths.length === 0) return { failed: [] }
-  try {
-    const { error } = await getSupabaseAdminClient()
-      .storage.from(INQUIRY_FILES_BUCKET)
-      .remove(paths)
-    return { failed: error ? paths : [] }
-  } catch {
-    return { failed: paths }
+  const failed: string[] = []
+  for (let i = 0; i < paths.length; i += 1000) {
+    const chunk = paths.slice(i, i + 1000)
+    try {
+      const { error } = await getSupabaseAdminClient()
+        .storage.from(INQUIRY_FILES_BUCKET)
+        .remove(chunk)
+      if (error) failed.push(...chunk)
+    } catch {
+      failed.push(...chunk)
+    }
   }
+  return { failed }
 }
 
 export async function signInquiryFile(path: string, ttlSec = 600): Promise<string | null> {

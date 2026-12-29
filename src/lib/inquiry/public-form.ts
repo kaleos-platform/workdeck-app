@@ -67,6 +67,7 @@ export const loadPublicInquiryForm = cache(
     const f = fields.data
     const chat = f.chat
     const activeKeys = new Set(settings.categories.filter((c) => c.active).map((c) => c.key))
+    const attachments = attachmentsClientConfig(form.spaceId)
     const consentItems = [
       '이름',
       '이메일',
@@ -74,6 +75,7 @@ export const loadPublicInquiryForm = cache(
       ...(f.company.enabled ? ['소속(학교·기관·회사)'] : []),
       '문의 내용(대화 포함)',
       ...(f.questions.length > 0 ? ['추가 질문 답'] : []),
+      ...(attachments ? ['첨부한 사진(선택)'] : []),
     ]
     return {
       uuid: form.uuid,
@@ -96,7 +98,7 @@ export const loadPublicInquiryForm = cache(
         fallbackContact: chat?.fallbackContact || null,
       },
       requiredInfo: requiredInfo.map((r) => ({ id: r.id, publicQuestion: r.publicQuestion })),
-      attachments: attachmentsClientConfig(form.spaceId),
+      attachments,
       consentItems,
     }
   }

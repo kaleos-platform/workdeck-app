@@ -21,10 +21,12 @@ export async function ledgerLiveAttachments(
     'conversationId' in where
       ? { conversationId: where.conversationId }
       : { spaceId: { in: where.spaceIds } }
-  const live = await tx.inquiryAttachment.findMany({
-    where: { ...scope, deletedAt: null },
-    select: { spaceId: true, path: true, sizeBytes: true },
+  // 'delete' 는 mark 된 행까지 읽어 id 로 지운다: 읽은 뒤 동시에 커밋된 행은 남아 Restrict FK 가 트랜잭션을 실패시킨다(안전한 실패).
+  const all = await tx.inquiryAttachment.findMany({
+    where: mode === 'delete' ? scope : { ...scope, deletedAt: null },
+    select: { id: true, spaceId: true, path: true, sizeBytes: true, deletedAt: true },
   })
+  const live = all.filter((a) => a.deletedAt == null)
   const bySpace = new Map<string, { paths: string[]; bytes: number }>()
   for (const a of live) {
     const g = bySpace.get(a.spaceId) ?? { paths: [], bytes: 0 }
@@ -40,8 +42,10 @@ export async function ledgerLiveAttachments(
     })
     ledgerIds.push(row.id)
   }
-  if (mode === 'delete') await tx.inquiryAttachment.deleteMany({ where: scope })
-  else if (live.length > 0)
+  if (mode === 'delete') {
+    if (all.length > 0)
+      await tx.inquiryAttachment.deleteMany({ where: { id: { in: all.map((a) => a.id) } } })
+  } else if (live.length > 0)
     await tx.inquiryAttachment.updateMany({
       where: { ...scope, deletedAt: null },
       data: { deletedAt: now },
@@ -57,30 +61,35 @@ export async function drainLedger(
   let done = 0
   let failed = 0
   for (const id of ledgerIds) {
-    const claimed = await prisma.inquiryFileDeletion.updateMany({
-      where: { id, claimableAt: { lte: now } },
-      data: { claimableAt: new Date(now.getTime() + LEASE_MS) },
-    })
-    if (claimed.count === 0) continue
-    const row = await prisma.inquiryFileDeletion.findUnique({
-      where: { id },
-      select: { paths: true },
-    })
-    if (!row) continue
-    const res = await removeInquiryFiles(row.paths as string[])
-    if (res.failed.length === 0) {
-      await prisma.inquiryFileDeletion.deleteMany({ where: { id } })
-      done++
-    } else {
-      await prisma.inquiryFileDeletion.update({
-        where: { id },
-        data: {
-          paths: res.failed,
-          attempts: { increment: 1 },
-          lastError: 'storage remove failed',
-          claimableAt: now,
-        },
+    try {
+      const claimed = await prisma.inquiryFileDeletion.updateMany({
+        where: { id, claimableAt: { lte: now } },
+        data: { claimableAt: new Date(now.getTime() + LEASE_MS) },
       })
+      if (claimed.count === 0) continue
+      const row = await prisma.inquiryFileDeletion.findUnique({
+        where: { id },
+        select: { paths: true },
+      })
+      if (!row) continue
+      const res = await removeInquiryFiles(row.paths as string[])
+      if (res.failed.length === 0) {
+        await prisma.inquiryFileDeletion.deleteMany({ where: { id } })
+        done++
+      } else {
+        await prisma.inquiryFileDeletion.updateMany({
+          where: { id },
+          data: {
+            paths: res.failed,
+            attempts: { increment: 1 },
+            lastError: 'storage remove failed',
+            claimableAt: now,
+          },
+        })
+        failed++
+      }
+    } catch {
+      console.error('inquiry ledger drain failed')
       failed++
     }
   }

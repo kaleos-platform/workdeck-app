@@ -382,8 +382,10 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
             attachUpload?: { token: string }
           }
           const files = pickedRef.current
-          if (ok?.attachUpload && files.length > 0) {
-            const up = await uploadAttachments(base, ok.attachUpload.token, files)
+          if (files.length > 0) {
+            const up = ok?.attachUpload
+              ? await uploadAttachments(base, ok.attachUpload.token, files)
+              : false
             if (!mounted.current) return
             setAttachFailed(!up)
           }

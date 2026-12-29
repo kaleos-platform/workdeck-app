@@ -5842,10 +5842,10 @@ model InquiryConversation {
   sendLockActionId String?
   sendAttemptAt    DateTime?
 
-  createdAt DateTime  @default(now())
-  repliedAt DateTime?
+  createdAt            DateTime  @default(now())
+  repliedAt            DateTime?
   // 종결(REPLIED·RESOLVED_NO_REPLY) 시각 — 첨부 30일 정리 기준, reopen 시 null
-  closedAt  DateTime?
+  closedAt             DateTime?
   // 사진 업로드 허가(일회용, sha256 해시 + 만료)
   attachGrantHash      String?   @unique
   attachGrantExpiresAt DateTime?
