@@ -135,7 +135,7 @@ describe('executeUserDeletion', () => {
   it('DB 트랜잭션이 실패하면 drain 하지 않는다', async () => {
     solo()
     ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
-    db.user.delete.mockRejectedValue(new Error('boom'))
+    db.user.delete.mockRejectedValueOnce(new Error('boom'))
     await executeUserDeletion('j1')
     expect(drain).not.toHaveBeenCalled()
   })
