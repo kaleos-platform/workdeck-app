@@ -198,6 +198,7 @@ describe('다시 열기·완료', () => {
         sendState: 'IDLE',
         sendLockActionId: null,
         status: 'NEEDS_REPLY',
+        closedAt: null,
         lastHandledAt: expect.any(Date), // 다시 연 시점이 새 보관 기준일
       },
     })
@@ -241,6 +242,7 @@ describe('다시 열기·완료', () => {
     expect(data.status).toBe('RESOLVED_NO_REPLY')
     expect(data.resolvedNote).toBe('전화로 처리')
     expect(data.lastHandledAt).toBeInstanceOf(Date)
+    expect(data.closedAt).toBeInstanceOf(Date)
   })
 })
 

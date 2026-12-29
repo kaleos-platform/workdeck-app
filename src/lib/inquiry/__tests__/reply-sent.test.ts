@@ -31,6 +31,7 @@ it('발송 성공 기록 — 대화 갱신 data 에 보류 필드를 비운다',
   expect(p.inquiryConversation.updateMany.mock.calls[0]![0].data).toMatchObject({
     sendState: 'SENT',
     status: 'REPLIED',
+    closedAt: expect.any(Date),
     holdReason: null,
     heldAt: null,
   })

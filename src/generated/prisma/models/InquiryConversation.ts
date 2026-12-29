@@ -84,6 +84,9 @@ export type InquiryConversationMinAggregateOutputType = {
   sendAttemptAt: Date | null
   createdAt: Date | null
   repliedAt: Date | null
+  closedAt: Date | null
+  attachGrantHash: string | null
+  attachGrantExpiresAt: Date | null
 }
 
 export type InquiryConversationMaxAggregateOutputType = {
@@ -132,6 +135,9 @@ export type InquiryConversationMaxAggregateOutputType = {
   sendAttemptAt: Date | null
   createdAt: Date | null
   repliedAt: Date | null
+  closedAt: Date | null
+  attachGrantHash: string | null
+  attachGrantExpiresAt: Date | null
 }
 
 export type InquiryConversationCountAggregateOutputType = {
@@ -181,6 +187,9 @@ export type InquiryConversationCountAggregateOutputType = {
   sendAttemptAt: number
   createdAt: number
   repliedAt: number
+  closedAt: number
+  attachGrantHash: number
+  attachGrantExpiresAt: number
   _all: number
 }
 
@@ -243,6 +252,9 @@ export type InquiryConversationMinAggregateInputType = {
   sendAttemptAt?: true
   createdAt?: true
   repliedAt?: true
+  closedAt?: true
+  attachGrantHash?: true
+  attachGrantExpiresAt?: true
 }
 
 export type InquiryConversationMaxAggregateInputType = {
@@ -291,6 +303,9 @@ export type InquiryConversationMaxAggregateInputType = {
   sendAttemptAt?: true
   createdAt?: true
   repliedAt?: true
+  closedAt?: true
+  attachGrantHash?: true
+  attachGrantExpiresAt?: true
 }
 
 export type InquiryConversationCountAggregateInputType = {
@@ -340,6 +355,9 @@ export type InquiryConversationCountAggregateInputType = {
   sendAttemptAt?: true
   createdAt?: true
   repliedAt?: true
+  closedAt?: true
+  attachGrantHash?: true
+  attachGrantExpiresAt?: true
   _all?: true
 }
 
@@ -476,6 +494,9 @@ export type InquiryConversationGroupByOutputType = {
   sendAttemptAt: Date | null
   createdAt: Date
   repliedAt: Date | null
+  closedAt: Date | null
+  attachGrantHash: string | null
+  attachGrantExpiresAt: Date | null
   _count: InquiryConversationCountAggregateOutputType | null
   _avg: InquiryConversationAvgAggregateOutputType | null
   _sum: InquiryConversationSumAggregateOutputType | null
@@ -548,11 +569,15 @@ export type InquiryConversationWhereInput = {
   sendAttemptAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryConversation"> | Date | string
   repliedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  attachGrantHash?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  attachGrantExpiresAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   form?: Prisma.XOR<Prisma.InquiryFormScalarRelationFilter, Prisma.InquiryFormWhereInput>
   brand?: Prisma.XOR<Prisma.BrandNullableScalarRelationFilter, Prisma.BrandWhereInput> | null
   messages?: Prisma.InquiryMessageListRelationFilter
   knowledgeItems?: Prisma.InquiryKnowledgeItemListRelationFilter
+  attachments?: Prisma.InquiryAttachmentListRelationFilter
 }
 
 export type InquiryConversationOrderByWithRelationInput = {
@@ -602,15 +627,20 @@ export type InquiryConversationOrderByWithRelationInput = {
   sendAttemptAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   repliedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachGrantHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachGrantExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   space?: Prisma.SpaceOrderByWithRelationInput
   form?: Prisma.InquiryFormOrderByWithRelationInput
   brand?: Prisma.BrandOrderByWithRelationInput
   messages?: Prisma.InquiryMessageOrderByRelationAggregateInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemOrderByRelationAggregateInput
+  attachments?: Prisma.InquiryAttachmentOrderByRelationAggregateInput
 }
 
 export type InquiryConversationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  attachGrantHash?: string
   AND?: Prisma.InquiryConversationWhereInput | Prisma.InquiryConversationWhereInput[]
   OR?: Prisma.InquiryConversationWhereInput[]
   NOT?: Prisma.InquiryConversationWhereInput | Prisma.InquiryConversationWhereInput[]
@@ -659,12 +689,15 @@ export type InquiryConversationWhereUniqueInput = Prisma.AtLeast<{
   sendAttemptAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryConversation"> | Date | string
   repliedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  attachGrantExpiresAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   form?: Prisma.XOR<Prisma.InquiryFormScalarRelationFilter, Prisma.InquiryFormWhereInput>
   brand?: Prisma.XOR<Prisma.BrandNullableScalarRelationFilter, Prisma.BrandWhereInput> | null
   messages?: Prisma.InquiryMessageListRelationFilter
   knowledgeItems?: Prisma.InquiryKnowledgeItemListRelationFilter
-}, "id">
+  attachments?: Prisma.InquiryAttachmentListRelationFilter
+}, "id" | "attachGrantHash">
 
 export type InquiryConversationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -713,6 +746,9 @@ export type InquiryConversationOrderByWithAggregationInput = {
   sendAttemptAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   repliedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachGrantHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  attachGrantExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.InquiryConversationCountOrderByAggregateInput
   _avg?: Prisma.InquiryConversationAvgOrderByAggregateInput
   _max?: Prisma.InquiryConversationMaxOrderByAggregateInput
@@ -770,6 +806,9 @@ export type InquiryConversationScalarWhereWithAggregatesInput = {
   sendAttemptAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InquiryConversation"> | Date | string
   repliedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
+  attachGrantHash?: Prisma.StringNullableWithAggregatesFilter<"InquiryConversation"> | string | null
+  attachGrantExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InquiryConversation"> | Date | string | null
 }
 
 export type InquiryConversationCreateInput = {
@@ -816,11 +855,15 @@ export type InquiryConversationCreateInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   space: Prisma.SpaceCreateNestedOneWithoutInquiryConversationsInput
   form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
   messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
+  attachments?: Prisma.InquiryAttachmentCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationUncheckedCreateInput = {
@@ -870,8 +913,12 @@ export type InquiryConversationUncheckedCreateInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
+  attachments?: Prisma.InquiryAttachmentUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationUpdateInput = {
@@ -918,11 +965,15 @@ export type InquiryConversationUpdateInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryConversationsNestedInput
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
   messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateInput = {
@@ -972,8 +1023,12 @@ export type InquiryConversationUncheckedUpdateInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationCreateManyInput = {
@@ -1023,6 +1078,9 @@ export type InquiryConversationCreateManyInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
 }
 
 export type InquiryConversationUpdateManyMutationInput = {
@@ -1069,6 +1127,9 @@ export type InquiryConversationUpdateManyMutationInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type InquiryConversationUncheckedUpdateManyInput = {
@@ -1118,6 +1179,9 @@ export type InquiryConversationUncheckedUpdateManyInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type InquiryConversationListRelationFilter = {
@@ -1177,6 +1241,9 @@ export type InquiryConversationCountOrderByAggregateInput = {
   sendAttemptAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   repliedAt?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  attachGrantHash?: Prisma.SortOrder
+  attachGrantExpiresAt?: Prisma.SortOrder
 }
 
 export type InquiryConversationAvgOrderByAggregateInput = {
@@ -1231,6 +1298,9 @@ export type InquiryConversationMaxOrderByAggregateInput = {
   sendAttemptAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   repliedAt?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  attachGrantHash?: Prisma.SortOrder
+  attachGrantExpiresAt?: Prisma.SortOrder
 }
 
 export type InquiryConversationMinOrderByAggregateInput = {
@@ -1279,6 +1349,9 @@ export type InquiryConversationMinOrderByAggregateInput = {
   sendAttemptAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   repliedAt?: Prisma.SortOrder
+  closedAt?: Prisma.SortOrder
+  attachGrantHash?: Prisma.SortOrder
+  attachGrantExpiresAt?: Prisma.SortOrder
 }
 
 export type InquiryConversationSumOrderByAggregateInput = {
@@ -1465,6 +1538,20 @@ export type InquiryConversationUpdateOneRequiredWithoutMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryConversationUpdateToOneWithWhereWithoutMessagesInput, Prisma.InquiryConversationUpdateWithoutMessagesInput>, Prisma.InquiryConversationUncheckedUpdateWithoutMessagesInput>
 }
 
+export type InquiryConversationCreateNestedOneWithoutAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.InquiryConversationCreateWithoutAttachmentsInput, Prisma.InquiryConversationUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.InquiryConversationCreateOrConnectWithoutAttachmentsInput
+  connect?: Prisma.InquiryConversationWhereUniqueInput
+}
+
+export type InquiryConversationUpdateOneRequiredWithoutAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.InquiryConversationCreateWithoutAttachmentsInput, Prisma.InquiryConversationUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.InquiryConversationCreateOrConnectWithoutAttachmentsInput
+  upsert?: Prisma.InquiryConversationUpsertWithoutAttachmentsInput
+  connect?: Prisma.InquiryConversationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryConversationUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.InquiryConversationUpdateWithoutAttachmentsInput>, Prisma.InquiryConversationUncheckedUpdateWithoutAttachmentsInput>
+}
+
 export type InquiryConversationCreateWithoutSpaceInput = {
   id?: string
   source?: string | null
@@ -1509,10 +1596,14 @@ export type InquiryConversationCreateWithoutSpaceInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
   messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
+  attachments?: Prisma.InquiryAttachmentCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationUncheckedCreateWithoutSpaceInput = {
@@ -1561,8 +1652,12 @@ export type InquiryConversationUncheckedCreateWithoutSpaceInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
+  attachments?: Prisma.InquiryAttachmentUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationCreateOrConnectWithoutSpaceInput = {
@@ -1641,6 +1736,9 @@ export type InquiryConversationScalarWhereInput = {
   sendAttemptAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"InquiryConversation"> | Date | string
   repliedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  closedAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
+  attachGrantHash?: Prisma.StringNullableFilter<"InquiryConversation"> | string | null
+  attachGrantExpiresAt?: Prisma.DateTimeNullableFilter<"InquiryConversation"> | Date | string | null
 }
 
 export type InquiryConversationCreateWithoutBrandInput = {
@@ -1687,10 +1785,14 @@ export type InquiryConversationCreateWithoutBrandInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   space: Prisma.SpaceCreateNestedOneWithoutInquiryConversationsInput
   form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
   messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
+  attachments?: Prisma.InquiryAttachmentCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationUncheckedCreateWithoutBrandInput = {
@@ -1739,8 +1841,12 @@ export type InquiryConversationUncheckedCreateWithoutBrandInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
+  attachments?: Prisma.InquiryAttachmentUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationCreateOrConnectWithoutBrandInput = {
@@ -1813,10 +1919,14 @@ export type InquiryConversationCreateWithoutFormInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   space: Prisma.SpaceCreateNestedOneWithoutInquiryConversationsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
   messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
+  attachments?: Prisma.InquiryAttachmentCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationUncheckedCreateWithoutFormInput = {
@@ -1865,8 +1975,12 @@ export type InquiryConversationUncheckedCreateWithoutFormInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
+  attachments?: Prisma.InquiryAttachmentUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationCreateOrConnectWithoutFormInput = {
@@ -1939,10 +2053,14 @@ export type InquiryConversationCreateWithoutKnowledgeItemsInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   space: Prisma.SpaceCreateNestedOneWithoutInquiryConversationsInput
   form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
   messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
+  attachments?: Prisma.InquiryAttachmentCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationUncheckedCreateWithoutKnowledgeItemsInput = {
@@ -1992,7 +2110,11 @@ export type InquiryConversationUncheckedCreateWithoutKnowledgeItemsInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
+  attachments?: Prisma.InquiryAttachmentUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationCreateOrConnectWithoutKnowledgeItemsInput = {
@@ -2055,10 +2177,14 @@ export type InquiryConversationUpdateWithoutKnowledgeItemsInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryConversationsNestedInput
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
   messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateWithoutKnowledgeItemsInput = {
@@ -2108,7 +2234,11 @@ export type InquiryConversationUncheckedUpdateWithoutKnowledgeItemsInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationCreateWithoutMessagesInput = {
@@ -2155,10 +2285,14 @@ export type InquiryConversationCreateWithoutMessagesInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   space: Prisma.SpaceCreateNestedOneWithoutInquiryConversationsInput
   form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
+  attachments?: Prisma.InquiryAttachmentCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationUncheckedCreateWithoutMessagesInput = {
@@ -2208,7 +2342,11 @@ export type InquiryConversationUncheckedCreateWithoutMessagesInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
   knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
+  attachments?: Prisma.InquiryAttachmentUncheckedCreateNestedManyWithoutConversationInput
 }
 
 export type InquiryConversationCreateOrConnectWithoutMessagesInput = {
@@ -2271,10 +2409,14 @@ export type InquiryConversationUpdateWithoutMessagesInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryConversationsNestedInput
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateWithoutMessagesInput = {
@@ -2324,6 +2466,242 @@ export type InquiryConversationUncheckedUpdateWithoutMessagesInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUncheckedUpdateManyWithoutConversationNestedInput
+}
+
+export type InquiryConversationCreateWithoutAttachmentsInput = {
+  id?: string
+  source?: string | null
+  status?: $Enums.InquiryConversationStatus
+  resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
+  category?: string | null
+  summary?: string | null
+  contactNameEnc?: string | null
+  contactNameIv?: string | null
+  contactEmailEnc?: string | null
+  contactEmailIv?: string | null
+  contactPhoneEnc?: string | null
+  contactPhoneIv?: string | null
+  contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
+  ipHash: string
+  userAgent?: string | null
+  spamReason?: string | null
+  consentAt: Date | string
+  lastHandledAt?: Date | string | null
+  rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
+  insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  slackChannelId?: string | null
+  slackMessageTs?: string | null
+  notifyAttempts?: number
+  notifiedAt?: Date | string | null
+  triageState?: $Enums.InquiryTriageState
+  triageAttempts?: number
+  triageClaimedAt?: Date | string | null
+  replyCycle?: number
+  sendState?: $Enums.InquirySendState
+  sendLockActionId?: string | null
+  sendAttemptAt?: Date | string | null
+  createdAt?: Date | string
+  repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
+  space: Prisma.SpaceCreateNestedOneWithoutInquiryConversationsInput
+  form: Prisma.InquiryFormCreateNestedOneWithoutConversationsInput
+  brand?: Prisma.BrandCreateNestedOneWithoutInquiryConversationsInput
+  messages?: Prisma.InquiryMessageCreateNestedManyWithoutConversationInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput
+}
+
+export type InquiryConversationUncheckedCreateWithoutAttachmentsInput = {
+  id?: string
+  spaceId: string
+  formId: string
+  brandId?: string | null
+  source?: string | null
+  status?: $Enums.InquiryConversationStatus
+  resolvedNote?: string | null
+  holdReason?: string | null
+  heldAt?: Date | string | null
+  internalMemo?: string | null
+  category?: string | null
+  summary?: string | null
+  contactNameEnc?: string | null
+  contactNameIv?: string | null
+  contactEmailEnc?: string | null
+  contactEmailIv?: string | null
+  contactPhoneEnc?: string | null
+  contactPhoneIv?: string | null
+  contactEmailHash?: string | null
+  identityVerifiedAt?: Date | string | null
+  customerContextEnc?: string | null
+  customerContextIv?: string | null
+  requesterSpaceId?: string | null
+  customerKeyHash?: string | null
+  ipHash: string
+  userAgent?: string | null
+  spamReason?: string | null
+  consentAt: Date | string
+  lastHandledAt?: Date | string | null
+  rawPurgedAt?: Date | string | null
+  knowledgeGapAt?: Date | string | null
+  knowledgeGapHandledAt?: Date | string | null
+  insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  slackChannelId?: string | null
+  slackMessageTs?: string | null
+  notifyAttempts?: number
+  notifiedAt?: Date | string | null
+  triageState?: $Enums.InquiryTriageState
+  triageAttempts?: number
+  triageClaimedAt?: Date | string | null
+  replyCycle?: number
+  sendState?: $Enums.InquirySendState
+  sendLockActionId?: string | null
+  sendAttemptAt?: Date | string | null
+  createdAt?: Date | string
+  repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
+  messages?: Prisma.InquiryMessageUncheckedCreateNestedManyWithoutConversationInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversationInput
+}
+
+export type InquiryConversationCreateOrConnectWithoutAttachmentsInput = {
+  where: Prisma.InquiryConversationWhereUniqueInput
+  create: Prisma.XOR<Prisma.InquiryConversationCreateWithoutAttachmentsInput, Prisma.InquiryConversationUncheckedCreateWithoutAttachmentsInput>
+}
+
+export type InquiryConversationUpsertWithoutAttachmentsInput = {
+  update: Prisma.XOR<Prisma.InquiryConversationUpdateWithoutAttachmentsInput, Prisma.InquiryConversationUncheckedUpdateWithoutAttachmentsInput>
+  create: Prisma.XOR<Prisma.InquiryConversationCreateWithoutAttachmentsInput, Prisma.InquiryConversationUncheckedCreateWithoutAttachmentsInput>
+  where?: Prisma.InquiryConversationWhereInput
+}
+
+export type InquiryConversationUpdateToOneWithWhereWithoutAttachmentsInput = {
+  where?: Prisma.InquiryConversationWhereInput
+  data: Prisma.XOR<Prisma.InquiryConversationUpdateWithoutAttachmentsInput, Prisma.InquiryConversationUncheckedUpdateWithoutAttachmentsInput>
+}
+
+export type InquiryConversationUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
+  resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactNameIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
+  triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
+  sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
+  sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryConversationsNestedInput
+  form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
+  brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
+  messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
+  knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
+}
+
+export type InquiryConversationUncheckedUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  formId?: Prisma.StringFieldUpdateOperationsInput | string
+  brandId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumInquiryConversationStatusFieldUpdateOperationsInput | $Enums.InquiryConversationStatus
+  resolvedNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  holdReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  internalMemo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactNameEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactNameIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhoneEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhoneIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmailHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  identityVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerContextEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerContextIv?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requesterSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerKeyHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipHash?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spamReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consentAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rawPurgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  knowledgeGapHandledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  insights?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  slackChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slackMessageTs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notifyAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  notifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  triageState?: Prisma.EnumInquiryTriageStateFieldUpdateOperationsInput | $Enums.InquiryTriageState
+  triageAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  triageClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  replyCycle?: Prisma.IntFieldUpdateOperationsInput | number
+  sendState?: Prisma.EnumInquirySendStateFieldUpdateOperationsInput | $Enums.InquirySendState
+  sendLockActionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
 }
 
@@ -2373,6 +2751,9 @@ export type InquiryConversationCreateManySpaceInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
 }
 
 export type InquiryConversationUpdateWithoutSpaceInput = {
@@ -2419,10 +2800,14 @@ export type InquiryConversationUpdateWithoutSpaceInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
   messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateWithoutSpaceInput = {
@@ -2471,8 +2856,12 @@ export type InquiryConversationUncheckedUpdateWithoutSpaceInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateManyWithoutSpaceInput = {
@@ -2521,6 +2910,9 @@ export type InquiryConversationUncheckedUpdateManyWithoutSpaceInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type InquiryConversationCreateManyBrandInput = {
@@ -2569,6 +2961,9 @@ export type InquiryConversationCreateManyBrandInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
 }
 
 export type InquiryConversationUpdateWithoutBrandInput = {
@@ -2615,10 +3010,14 @@ export type InquiryConversationUpdateWithoutBrandInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryConversationsNestedInput
   form?: Prisma.InquiryFormUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateWithoutBrandInput = {
@@ -2667,8 +3066,12 @@ export type InquiryConversationUncheckedUpdateWithoutBrandInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateManyWithoutBrandInput = {
@@ -2717,6 +3120,9 @@ export type InquiryConversationUncheckedUpdateManyWithoutBrandInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type InquiryConversationCreateManyFormInput = {
@@ -2765,6 +3171,9 @@ export type InquiryConversationCreateManyFormInput = {
   sendAttemptAt?: Date | string | null
   createdAt?: Date | string
   repliedAt?: Date | string | null
+  closedAt?: Date | string | null
+  attachGrantHash?: string | null
+  attachGrantExpiresAt?: Date | string | null
 }
 
 export type InquiryConversationUpdateWithoutFormInput = {
@@ -2811,10 +3220,14 @@ export type InquiryConversationUpdateWithoutFormInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryConversationsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryConversationsNestedInput
   messages?: Prisma.InquiryMessageUpdateManyWithoutConversationNestedInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateWithoutFormInput = {
@@ -2863,8 +3276,12 @@ export type InquiryConversationUncheckedUpdateWithoutFormInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   messages?: Prisma.InquiryMessageUncheckedUpdateManyWithoutConversationNestedInput
   knowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationNestedInput
+  attachments?: Prisma.InquiryAttachmentUncheckedUpdateManyWithoutConversationNestedInput
 }
 
 export type InquiryConversationUncheckedUpdateManyWithoutFormInput = {
@@ -2913,6 +3330,9 @@ export type InquiryConversationUncheckedUpdateManyWithoutFormInput = {
   sendAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attachGrantHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachGrantExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -2923,11 +3343,13 @@ export type InquiryConversationUncheckedUpdateManyWithoutFormInput = {
 export type InquiryConversationCountOutputType = {
   messages: number
   knowledgeItems: number
+  attachments: number
 }
 
 export type InquiryConversationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   messages?: boolean | InquiryConversationCountOutputTypeCountMessagesArgs
   knowledgeItems?: boolean | InquiryConversationCountOutputTypeCountKnowledgeItemsArgs
+  attachments?: boolean | InquiryConversationCountOutputTypeCountAttachmentsArgs
 }
 
 /**
@@ -2952,6 +3374,13 @@ export type InquiryConversationCountOutputTypeCountMessagesArgs<ExtArgs extends 
  */
 export type InquiryConversationCountOutputTypeCountKnowledgeItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.InquiryKnowledgeItemWhereInput
+}
+
+/**
+ * InquiryConversationCountOutputType without action
+ */
+export type InquiryConversationCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InquiryAttachmentWhereInput
 }
 
 
@@ -3002,11 +3431,15 @@ export type InquiryConversationSelect<ExtArgs extends runtime.Types.Extensions.I
   sendAttemptAt?: boolean
   createdAt?: boolean
   repliedAt?: boolean
+  closedAt?: boolean
+  attachGrantHash?: boolean
+  attachGrantExpiresAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
   brand?: boolean | Prisma.InquiryConversation$brandArgs<ExtArgs>
   messages?: boolean | Prisma.InquiryConversation$messagesArgs<ExtArgs>
   knowledgeItems?: boolean | Prisma.InquiryConversation$knowledgeItemsArgs<ExtArgs>
+  attachments?: boolean | Prisma.InquiryConversation$attachmentsArgs<ExtArgs>
   _count?: boolean | Prisma.InquiryConversationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inquiryConversation"]>
 
@@ -3057,6 +3490,9 @@ export type InquiryConversationSelectCreateManyAndReturn<ExtArgs extends runtime
   sendAttemptAt?: boolean
   createdAt?: boolean
   repliedAt?: boolean
+  closedAt?: boolean
+  attachGrantHash?: boolean
+  attachGrantExpiresAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
   brand?: boolean | Prisma.InquiryConversation$brandArgs<ExtArgs>
@@ -3109,6 +3545,9 @@ export type InquiryConversationSelectUpdateManyAndReturn<ExtArgs extends runtime
   sendAttemptAt?: boolean
   createdAt?: boolean
   repliedAt?: boolean
+  closedAt?: boolean
+  attachGrantHash?: boolean
+  attachGrantExpiresAt?: boolean
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
   brand?: boolean | Prisma.InquiryConversation$brandArgs<ExtArgs>
@@ -3161,15 +3600,19 @@ export type InquiryConversationSelectScalar = {
   sendAttemptAt?: boolean
   createdAt?: boolean
   repliedAt?: boolean
+  closedAt?: boolean
+  attachGrantHash?: boolean
+  attachGrantExpiresAt?: boolean
 }
 
-export type InquiryConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "brandId" | "source" | "status" | "resolvedNote" | "holdReason" | "heldAt" | "internalMemo" | "category" | "summary" | "contactNameEnc" | "contactNameIv" | "contactEmailEnc" | "contactEmailIv" | "contactPhoneEnc" | "contactPhoneIv" | "contactEmailHash" | "identityVerifiedAt" | "customerContextEnc" | "customerContextIv" | "requesterSpaceId" | "customerKeyHash" | "ipHash" | "userAgent" | "spamReason" | "consentAt" | "lastHandledAt" | "rawPurgedAt" | "knowledgeGapAt" | "knowledgeGapHandledAt" | "insights" | "slackChannelId" | "slackMessageTs" | "notifyAttempts" | "notifiedAt" | "triageState" | "triageAttempts" | "triageClaimedAt" | "replyCycle" | "sendState" | "sendLockActionId" | "sendAttemptAt" | "createdAt" | "repliedAt", ExtArgs["result"]["inquiryConversation"]>
+export type InquiryConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "spaceId" | "formId" | "brandId" | "source" | "status" | "resolvedNote" | "holdReason" | "heldAt" | "internalMemo" | "category" | "summary" | "contactNameEnc" | "contactNameIv" | "contactEmailEnc" | "contactEmailIv" | "contactPhoneEnc" | "contactPhoneIv" | "contactEmailHash" | "identityVerifiedAt" | "customerContextEnc" | "customerContextIv" | "requesterSpaceId" | "customerKeyHash" | "ipHash" | "userAgent" | "spamReason" | "consentAt" | "lastHandledAt" | "rawPurgedAt" | "knowledgeGapAt" | "knowledgeGapHandledAt" | "insights" | "slackChannelId" | "slackMessageTs" | "notifyAttempts" | "notifiedAt" | "triageState" | "triageAttempts" | "triageClaimedAt" | "replyCycle" | "sendState" | "sendLockActionId" | "sendAttemptAt" | "createdAt" | "repliedAt" | "closedAt" | "attachGrantHash" | "attachGrantExpiresAt", ExtArgs["result"]["inquiryConversation"]>
 export type InquiryConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   form?: boolean | Prisma.InquiryFormDefaultArgs<ExtArgs>
   brand?: boolean | Prisma.InquiryConversation$brandArgs<ExtArgs>
   messages?: boolean | Prisma.InquiryConversation$messagesArgs<ExtArgs>
   knowledgeItems?: boolean | Prisma.InquiryConversation$knowledgeItemsArgs<ExtArgs>
+  attachments?: boolean | Prisma.InquiryConversation$attachmentsArgs<ExtArgs>
   _count?: boolean | Prisma.InquiryConversationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InquiryConversationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3191,6 +3634,7 @@ export type $InquiryConversationPayload<ExtArgs extends runtime.Types.Extensions
     brand: Prisma.$BrandPayload<ExtArgs> | null
     messages: Prisma.$InquiryMessagePayload<ExtArgs>[]
     knowledgeItems: Prisma.$InquiryKnowledgeItemPayload<ExtArgs>[]
+    attachments: Prisma.$InquiryAttachmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3239,6 +3683,9 @@ export type $InquiryConversationPayload<ExtArgs extends runtime.Types.Extensions
     sendAttemptAt: Date | null
     createdAt: Date
     repliedAt: Date | null
+    closedAt: Date | null
+    attachGrantHash: string | null
+    attachGrantExpiresAt: Date | null
   }, ExtArgs["result"]["inquiryConversation"]>
   composites: {}
 }
@@ -3638,6 +4085,7 @@ export interface Prisma__InquiryConversationClient<T, Null = never, ExtArgs exte
   brand<T extends Prisma.InquiryConversation$brandArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryConversation$brandArgs<ExtArgs>>): Prisma.Prisma__BrandClient<runtime.Types.Result.GetResult<Prisma.$BrandPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.InquiryConversation$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryConversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   knowledgeItems<T extends Prisma.InquiryConversation$knowledgeItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryConversation$knowledgeItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryKnowledgeItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  attachments<T extends Prisma.InquiryConversation$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryConversation$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3713,6 +4161,9 @@ export interface InquiryConversationFieldRefs {
   readonly sendAttemptAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
   readonly repliedAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
+  readonly closedAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
+  readonly attachGrantHash: Prisma.FieldRef<"InquiryConversation", 'String'>
+  readonly attachGrantExpiresAt: Prisma.FieldRef<"InquiryConversation", 'DateTime'>
 }
     
 
@@ -4173,6 +4624,30 @@ export type InquiryConversation$knowledgeItemsArgs<ExtArgs extends runtime.Types
   take?: number
   skip?: number
   distinct?: Prisma.InquiryKnowledgeItemScalarFieldEnum | Prisma.InquiryKnowledgeItemScalarFieldEnum[]
+}
+
+/**
+ * InquiryConversation.attachments
+ */
+export type InquiryConversation$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryAttachment
+   */
+  select?: Prisma.InquiryAttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryAttachment
+   */
+  omit?: Prisma.InquiryAttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryAttachmentInclude<ExtArgs> | null
+  where?: Prisma.InquiryAttachmentWhereInput
+  orderBy?: Prisma.InquiryAttachmentOrderByWithRelationInput | Prisma.InquiryAttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.InquiryAttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InquiryAttachmentScalarFieldEnum | Prisma.InquiryAttachmentScalarFieldEnum[]
 }
 
 /**
