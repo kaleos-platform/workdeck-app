@@ -38,9 +38,8 @@ async function validate(file: File): Promise<Validated | null> {
     const img = sharp(bytes, { limitInputPixels: 25_000_000, animated: true, failOn: 'error' })
     const { format } = await img.metadata()
     if (format !== SHARP_FORMAT[mime]) return null
-    await sharp(bytes, { limitInputPixels: 25_000_000, animated: true, failOn: 'error' })
-      .raw()
-      .toBuffer()
+    // stats()는 전체를 디코딩하지만 출력 버퍼를 쌓지 않는다
+    await sharp(bytes, { limitInputPixels: 25_000_000, animated: true, failOn: 'error' }).stats()
   } catch {
     return null
   }
@@ -72,16 +71,16 @@ export async function uploadInquiryAttachments(args: {
     valid.push(v)
   }
 
-  const grant = await consumeAttachGrant(prisma, args.formUuid, args.token, now)
-  if (!grant) return { ok: false, status: 403 }
-  const { conversationId, spaceId } = grant
-
   try {
     await assertInquiryBucket()
   } catch {
     console.error('[inquiry-attach] bucket check failed')
     return { ok: false, status: 503 }
   }
+
+  const grant = await consumeAttachGrant(prisma, args.formUuid, args.token, now)
+  if (!grant) return { ok: false, status: 403 }
+  const { conversationId, spaceId } = grant
 
   const items = valid.map((v) => ({
     ...v,
@@ -136,7 +135,9 @@ export async function uploadInquiryAttachments(args: {
           sizeBytes: i.bytes.length,
         })),
       })
-      await tx.inquiryFileDeletion.deleteMany({ where: { id: reservationId! } })
+      // 예약이 15분 넘어 cron 에 lease 로 잡혔으면 0 — 롤백해 행 없이 파일만 정리되게 한다
+      const del = await tx.inquiryFileDeletion.deleteMany({ where: { id: reservationId! } })
+      if (del.count !== 1) throw new Error('reservation lost')
       return true
     })
     if (!alive) {

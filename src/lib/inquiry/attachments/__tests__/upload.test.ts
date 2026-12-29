@@ -26,7 +26,9 @@ const tx: any = {
       return { id: r.id }
     }),
     deleteMany: jest.fn(async ({ where }: any) => {
+      const before = reservations.length
       reservations = reservations.filter((r) => r.id !== where.id)
+      return { count: before - reservations.length }
     }),
   },
   inquiryAttachment: {
@@ -178,6 +180,16 @@ describe('uploadInquiryAttachments', () => {
     assertBucket.mockRejectedValue(new Error('bad'))
     expect(await run([file(await png())])).toEqual({ ok: false, status: 503 })
     expect(upload).not.toHaveBeenCalled()
+    expect(consume).not.toHaveBeenCalled()
+  })
+
+  it('확정 시 예약 원장이 이미 없음(cron lease) → 롤백·행 0·503', async () => {
+    tx.inquiryFileDeletion.deleteMany.mockResolvedValueOnce({ count: 0 })
+    const snapshot = attachments.length
+    const res = await run([file(await png())])
+    expect(res).toEqual({ ok: false, status: 503 })
+    expect(attachments.length).toBe(snapshot + 1) // 목 tx 는 롤백을 흉내내지 않음 — throw 로 정리 경로 진입을 확인
+    expect(drain).toHaveBeenCalled()
   })
 
   it('확정 시 rawPurgedAt 설정 → 410·행 0·원장 정리 요청', async () => {
@@ -186,6 +198,8 @@ describe('uploadInquiryAttachments', () => {
     expect(attachments).toHaveLength(0)
     expect(reservations).toHaveLength(1)
     expect(drain).toHaveBeenCalled()
+    const upd = p.inquiryFileDeletion.update.mock.calls[0][0]
+    expect(upd.data.claimableAt.getTime()).toBeLessThanOrEqual(Date.now())
   })
 
   it('대화 행이 사라짐 → 410', async () => {
