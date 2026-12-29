@@ -164,6 +164,16 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
   const pickedRef = useRef<PickedFile[]>([])
   pickedRef.current = picked
   const [attachFailed, setAttachFailed] = useState(false)
+  // 계정이 바뀌거나 사라지면 이전 계정에서 고른 사진을 버린다(다른 계정 문의로 업로드 방지).
+  const idKey = s.identity
+    ? `${s.identity.claims.uid}|${s.identity.claims.email}|${s.identity.claims.accountId}`
+    : ''
+  useEffect(() => {
+    return () => {
+      pickedRef.current.forEach((p) => URL.revokeObjectURL(p.url))
+      setPicked([])
+    }
+  }, [idKey])
   const endRef = useRef<HTMLDivElement>(null)
   const faqSent = useRef('')
   const followupSent = useRef('')
@@ -368,9 +378,11 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
         const r = await postJson(`${base}/submissions`, submission, 15000)
         if (!mounted.current) return
         if (r.ok) {
-          const ok = (await r.json().catch(() => ({}))) as { attachUpload?: { token: string } }
+          const ok = (await r.json().catch(() => null)) as null | {
+            attachUpload?: { token: string }
+          }
           const files = pickedRef.current
-          if (ok.attachUpload && files.length > 0) {
+          if (ok?.attachUpload && files.length > 0) {
             const up = await uploadAttachments(base, ok.attachUpload.token, files)
             if (!mounted.current) return
             setAttachFailed(!up)
@@ -477,10 +489,10 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
           : undefined
 
   function reset() {
+    if (submissionInFlight.current) return
     picked.forEach((p) => URL.revokeObjectURL(p.url))
     setPicked([])
     setAttachFailed(false)
-    if (submissionInFlight.current) return
     setDraft('')
     setBodyDraft(null)
     const identity = deferredIdentity.current
@@ -805,13 +817,14 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
                   <p className="text-muted-foreground">
                     답장은 {maskEmail(s.submittedEmail)} 로 보내드려요.
                   </p>
+                  {attachFailed && (
+                    <p className="text-sm text-muted-foreground">
+                      문의는 접수됐어요. 사진은 올리지 못했어요. 회신 메일에 사진을 첨부해 보내
+                      주세요.
+                    </p>
+                  )}
                 </div>
               </div>
-            )}
-            {attachFailed && (
-              <p role="alert" className="text-sm text-muted-foreground">
-                문의는 접수됐어요. 사진은 올리지 못했어요. 회신 메일에 사진을 첨부해 보내 주세요.
-              </p>
             )}
             <Button type="button" variant="outline" size="sm" onClick={reset}>
               {s.resolved ? '다른 질문하기' : '다른 문의하기'}

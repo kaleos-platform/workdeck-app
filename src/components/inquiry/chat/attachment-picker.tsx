@@ -20,6 +20,7 @@ export function AttachmentPicker({
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
+  const addBtn = useRef<HTMLButtonElement>(null)
 
   function add(list: FileList | null) {
     const next = [...files]
@@ -40,13 +41,13 @@ export function AttachmentPicker({
   function remove(i: number) {
     URL.revokeObjectURL(files[i]!.url)
     onChange(files.filter((_, j) => j !== i))
+    addBtn.current?.focus()
   }
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">PNG·JPG·GIF·WEBP, 장당 1MB, 최대 3장</p>
       {files.length > 0 && (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap gap-3">
           {files.map((p, i) => (
             <li key={p.url} className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -71,6 +72,7 @@ export function AttachmentPicker({
       )}
       {files.length < maxFiles && (
         <Button
+          ref={addBtn}
           type="button"
           variant="outline"
           className="min-h-11"
@@ -86,9 +88,11 @@ export function AttachmentPicker({
         accept="image/png,image/jpeg,image/gif,image/webp"
         multiple
         tabIndex={-1}
+        aria-hidden="true"
         className="sr-only"
         onChange={(e) => add(e.target.files)}
       />
+      <p className="text-xs text-muted-foreground">PNG·JPG·GIF·WEBP, 장당 1MB, 최대 3장</p>
       {error && (
         <p role="alert" className="text-xs text-destructive">
           {error}

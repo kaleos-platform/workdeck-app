@@ -24,16 +24,16 @@ const form: PublicInquiryForm = {
   attachments: { maxFiles: 3, maxBytes: 1048576 },
   consentItems: ['이름'],
 }
-const token = () => {
+const token = (uid = 'u1') => {
   const now = Math.floor(Date.now() / 1000)
-  return `${Buffer.from(JSON.stringify({ v: 1, uid: 'u1', name: 'A', email: 'a@example.com', iat: now, exp: now + 600 })).toString('base64url')}.sig`
+  return `${Buffer.from(JSON.stringify({ v: 1, uid, name: 'A', email: 'a@example.com', iat: now, exp: now + 600 })).toString('base64url')}.sig`
 }
-const identify = () =>
+const identify = (uid = 'u1') =>
   fireEvent(
     window,
     new MessageEvent('message', {
       source: window.parent,
-      data: { type: 'workdeck-inquiry:identify', token: token() },
+      data: { type: 'workdeck-inquiry:identify', token: token(uid) },
     })
   )
 async function toSummary(f: PublicInquiryForm, withIdentity = true) {
@@ -123,6 +123,17 @@ it('1MiB 초과 → 안내, 미추가', async () => {
 })
 it('사진 없으면 업로드 안 함', async () => {
   await toSummary(form)
+  await submit()
+  await screen.findByRole('button', { name: '다른 문의하기' })
+  expect(uploads()).toHaveLength(0)
+})
+
+it('계정이 바뀌면 고른 사진을 버리고 업로드하지 않는다', async () => {
+  await toSummary(form)
+  pick([file('a.png')])
+  expect(screen.getByRole('button', { name: '사진 1 삭제' })).toBeInTheDocument()
+  identify('u2')
+  await waitFor(() => expect(screen.queryByRole('button', { name: '사진 1 삭제' })).toBeNull())
   await submit()
   await screen.findByRole('button', { name: '다른 문의하기' })
   expect(uploads()).toHaveLength(0)
