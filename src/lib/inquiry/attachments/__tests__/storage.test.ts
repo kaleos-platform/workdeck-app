@@ -1,0 +1,51 @@
+/** @jest-environment node */
+const getBucket = jest.fn()
+const remove = jest.fn()
+const createSignedUrl = jest.fn()
+jest.mock('@/lib/supabase/admin', () => ({
+  getSupabaseAdminClient: () => ({
+    storage: { getBucket, from: () => ({ remove, createSignedUrl }) },
+  }),
+}))
+
+import { assertInquiryBucket, removeInquiryFiles, signInquiryFile } from '../storage'
+
+const ok = { data: { public: false, file_size_limit: 1_048_576 }, error: null }
+
+describe('assertInquiryBucket', () => {
+  it('정상 버킷은 통과', async () => {
+    getBucket.mockResolvedValue(ok)
+    await expect(assertInquiryBucket()).resolves.toBeUndefined()
+  })
+  it.each([
+    ['public', { data: { public: true, file_size_limit: 1_048_576 }, error: null }],
+    ['limit 불일치', { data: { public: false, file_size_limit: 5_000_000 }, error: null }],
+    ['error', { data: null, error: { message: 'x' } }],
+    ['없음', { data: null, error: null }],
+  ])('%s → throw', async (_n, res) => {
+    getBucket.mockResolvedValue(res)
+    await expect(assertInquiryBucket()).rejects.toThrow()
+  })
+})
+
+describe('removeInquiryFiles', () => {
+  it('빈 배열은 호출 없이 성공, 실패·예외 시 전체 경로를 failed로', async () => {
+    expect(await removeInquiryFiles([])).toEqual({ failed: [] })
+    remove.mockResolvedValueOnce({ error: null })
+    expect(await removeInquiryFiles(['a'])).toEqual({ failed: [] })
+    remove.mockResolvedValueOnce({ error: { message: 'x' } })
+    expect(await removeInquiryFiles(['a', 'b'])).toEqual({ failed: ['a', 'b'] })
+    remove.mockRejectedValueOnce(new Error('net'))
+    expect(await removeInquiryFiles(['a'])).toEqual({ failed: ['a'] })
+  })
+})
+
+describe('signInquiryFile', () => {
+  it('성공 시 URL, 실패 시 null', async () => {
+    createSignedUrl.mockResolvedValueOnce({ data: { signedUrl: 'u' }, error: null })
+    expect(await signInquiryFile('p')).toBe('u')
+    expect(createSignedUrl).toHaveBeenCalledWith('p', 600)
+    createSignedUrl.mockResolvedValueOnce({ data: null, error: { message: 'x' } })
+    expect(await signInquiryFile('p')).toBeNull()
+  })
+})
