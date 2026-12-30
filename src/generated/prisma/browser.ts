@@ -1059,3 +1059,13 @@ export type AccountDeletionJob = Prisma.AccountDeletionJobModel
  * 
  */
 export type WithdrawnCustomer = Prisma.WithdrawnCustomerModel
+/**
+ * Model InquiryAttachment
+ * 
+ */
+export type InquiryAttachment = Prisma.InquiryAttachmentModel
+/**
+ * Model InquiryFileDeletion
+ * 
+ */
+export type InquiryFileDeletion = Prisma.InquiryFileDeletionModel

@@ -109,6 +109,7 @@ describe('MARK_SENT', () => {
     await expect(recover('MARK_SENT')).resolves.toEqual({ ok: true })
     expect(st.conv).toMatchObject({ sendState: 'SENT', status: 'REPLIED', sendLockActionId: 'a1' })
     expect(st.conv).toHaveProperty('repliedAt')
+    expect(st.conv).toHaveProperty('closedAt')
     expect(st.msg).toMatchObject({ direction: 'OUTBOUND_SENT', sentMessageId: null })
     expect(st.msg.aiMeta).toMatchObject({
       missingInfo: [],

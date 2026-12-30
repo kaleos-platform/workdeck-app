@@ -29,6 +29,7 @@ function makeForm(over: Partial<PublicInquiryForm> = {}): PublicInquiryForm {
       fallbackContact: '메일: a@b.com',
     },
     requiredInfo: [],
+    attachments: null,
     consentItems: ['이름', '이메일'],
     ...over,
   }

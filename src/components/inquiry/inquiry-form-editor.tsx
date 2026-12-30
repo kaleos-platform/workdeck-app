@@ -974,6 +974,7 @@ function PreviewPane({
       fallbackContact,
     },
     requiredInfo: [],
+    attachments: null,
     consentItems: [],
   }
   return (

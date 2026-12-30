@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import crypto from 'node:crypto'
 import {
   identityColumns,
   inquiryIpHash,
@@ -89,6 +90,10 @@ jest.mock('@/lib/prisma', () => {
         mockState.messages.push({ conversationId: created.id, ...messages.create })
         return { id: created.id, status: created.status }
       },
+      update: async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+        Object.assign(mockState.rows.find((r) => r.id === where.id)!, data)
+        return {}
+      },
     },
   }
   return {
@@ -167,6 +172,56 @@ beforeEach(() => {
   }
 })
 
+describe('사진 업로드 허가 발급', () => {
+  const SECRET = 'form-identity-test-secret'
+  const signed = () =>
+    signInquiryIdentity(
+      { v: 1, uid: 'member-1', iat: NOW.getTime() / 1000 - 10, exp: NOW.getTime() / 1000 + 600 },
+      SECRET
+    )
+  const saved = { ...process.env }
+  beforeEach(() => {
+    const enc = encryptField('space-secret', SECRET)
+    Object.assign(mockState.form!, { identitySecretEnc: enc.encrypted, identitySecretIv: enc.iv })
+    process.env.WORKDECK_INQUIRY_SPACE_ID = 'space-1'
+    delete process.env.INQUIRY_STORAGE_CAP_MB
+  })
+  afterAll(() => {
+    process.env = saved
+  })
+
+  it('서명 + 허용 Space → attachUpload, DB엔 해시만, conversationId와 무관한 모양', async () => {
+    const r = await submit({ identity: signed() })
+    expect(r).toMatchObject({ ok: true, attachUpload: { token: expect.any(String) } })
+    const { token, expiresAt } = (r as { attachUpload: { token: string; expiresAt: string } })
+      .attachUpload
+    const row = mockState.rows[0]!
+    expect(row.attachGrantHash).toBe(crypto.createHash('sha256').update(token).digest('hex'))
+    expect(row.attachGrantExpiresAt).toEqual(new Date(NOW.getTime() + 600_000))
+    expect(expiresAt).toBe(new Date(NOW.getTime() + 600_000).toISOString())
+    expect(JSON.stringify(row)).not.toContain(token)
+  })
+
+  it('SPAM 판정 건도 동일하게 발급', async () => {
+    const r = await submit({ identity: signed(), website: 'spam' })
+    expect(mockState.rows[0]!.status).toBe('SPAM_SUSPECTED')
+    expect(r).toMatchObject({ ok: true, attachUpload: { token: expect.any(String) } })
+  })
+
+  it.each([
+    ['서명 없음', () => submit({}), undefined, undefined],
+    ['다른 Space', () => submit({ identity: signed() }), 'other-space', undefined],
+    ['상한 0', () => submit({ identity: signed() }), 'space-1', '0'],
+  ])('%s → 발급 없음', async (_n, run, spaceEnv, cap) => {
+    if (spaceEnv) process.env.WORKDECK_INQUIRY_SPACE_ID = spaceEnv
+    if (cap) process.env.INQUIRY_STORAGE_CAP_MB = cap
+    const r = await run()
+    expect(r).toMatchObject({ ok: true })
+    expect(r).not.toHaveProperty('attachUpload')
+    expect(mockState.rows[0]!.attachGrantHash ?? null).toBeNull()
+  })
+})
+
 describe('로그인 고객 확인', () => {
   const SECRET = 'form-identity-test-secret'
   const claims = (over: Partial<IdentityClaims> = {}): IdentityClaims => ({
@@ -229,16 +284,19 @@ describe('로그인 고객 확인', () => {
     expect(JSON.stringify(row)).not.toContain('evil@example.com')
   })
 
-  it.each(['', '  '])('서명 이름이 %p이면 입력 이름을 유지하고 고객 확인은 기록한다', async (name) => {
-    enable()
-    expect(await submit({ identity: signed({ name }), name: '직접 입력 고객' })).toMatchObject({
-      ok: true,
-    })
-    const row = mockState.rows[0]!
-    expect(decryptInquiryContact(row as never).name).toBe('직접 입력 고객')
-    expect(row.identityVerifiedAt).toEqual(NOW)
-    expect(row.customerKeyHash).toBe(inquiryHmac('space-1:signed:member-1'))
-  })
+  it.each(['', '  '])(
+    '서명 이름이 %p이면 입력 이름을 유지하고 고객 확인은 기록한다',
+    async (name) => {
+      enable()
+      expect(await submit({ identity: signed({ name }), name: '직접 입력 고객' })).toMatchObject({
+        ok: true,
+      })
+      const row = mockState.rows[0]!
+      expect(decryptInquiryContact(row as never).name).toBe('직접 입력 고객')
+      expect(row.identityVerifiedAt).toEqual(NOW)
+      expect(row.customerKeyHash).toBe(inquiryHmac('space-1:signed:member-1'))
+    }
+  )
 
   it('claims에 이름·이메일이 없으면 입력 연락처를 사용하고 선택 문맥은 null이다', async () => {
     enable()

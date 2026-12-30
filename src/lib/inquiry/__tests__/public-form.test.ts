@@ -25,6 +25,11 @@ jest.mock('@/lib/prisma', () => ({
   },
 }))
 
+const mockAttach = jest.fn()
+jest.mock('@/lib/inquiry/attachments/policy', () => ({
+  attachmentsClientConfig: (id: string) => mockAttach(id),
+}))
+
 const base = {
   phone: { enabled: false, required: false },
   company: { enabled: false, required: false },
@@ -57,6 +62,8 @@ beforeEach(() => {
   }
   state.form = makeForm(base)
   state.faqCount = 0
+  mockAttach.mockReset()
+  mockAttach.mockReturnValue(null)
 })
 
 it('chat 없는 폼 → enabled false', async () => {
@@ -122,4 +129,13 @@ it('hasPublicFaq: 공개 응대 지식 개수로 정해진다', async () => {
   expect((await loadPublicInquiryForm('u1'))?.hasPublicFaq).toBe(false)
   state.faqCount = 2
   expect((await loadPublicInquiryForm('u1'))?.hasPublicFaq).toBe(true)
+})
+
+it('첨부 허용 Space 면 consentItems 에 사진 항목, 아니면 없음', async () => {
+  mockAttach.mockReturnValue({ maxFiles: 3, maxBytes: 1048576 })
+  const on = await loadPublicInquiryForm('u1')
+  expect(on?.consentItems).toContain('첨부한 사진(선택)')
+  expect(on?.attachments).not.toBeNull()
+  mockAttach.mockReturnValue(null)
+  expect((await loadPublicInquiryForm('u1'))?.consentItems).not.toContain('첨부한 사진(선택)')
 })

@@ -30,6 +30,7 @@ export async function recordReplySent(input: {
         sendState: 'SENT',
         status: 'REPLIED',
         repliedAt: done,
+        closedAt: done,
         lastHandledAt: done,
         holdReason: null,
         heldAt: null,
