@@ -106,6 +106,7 @@ export async function resolveWithoutReply(
       status: 'RESOLVED_NO_REPLY',
       resolvedNote: note,
       lastHandledAt: new Date(),
+      closedAt: new Date(),
       holdReason: null,
       heldAt: null,
     },
@@ -193,6 +194,7 @@ export async function reopenConversation(
       sendState: 'IDLE',
       sendLockActionId: null,
       status: 'NEEDS_REPLY',
+      closedAt: null,
       lastHandledAt: new Date(), // 다시 연 시점이 새 보관 기준일
     },
   })
@@ -392,6 +394,7 @@ export async function recoverUnknownSend(
               sendState: 'SENT',
               status: 'REPLIED',
               repliedAt: now,
+              closedAt: now,
               lastHandledAt: now,
               holdReason: null,
               heldAt: null,

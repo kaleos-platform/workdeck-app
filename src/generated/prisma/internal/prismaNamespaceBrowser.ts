@@ -258,7 +258,9 @@ export const ModelName = {
   AgentModelPrice: 'AgentModelPrice',
   ServiceNotice: 'ServiceNotice',
   AccountDeletionJob: 'AccountDeletionJob',
-  WithdrawnCustomer: 'WithdrawnCustomer'
+  WithdrawnCustomer: 'WithdrawnCustomer',
+  InquiryAttachment: 'InquiryAttachment',
+  InquiryFileDeletion: 'InquiryFileDeletion'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3725,7 +3727,10 @@ export const InquiryConversationScalarFieldEnum = {
   sendLockActionId: 'sendLockActionId',
   sendAttemptAt: 'sendAttemptAt',
   createdAt: 'createdAt',
-  repliedAt: 'repliedAt'
+  repliedAt: 'repliedAt',
+  closedAt: 'closedAt',
+  attachGrantHash: 'attachGrantHash',
+  attachGrantExpiresAt: 'attachGrantExpiresAt'
 } as const
 
 export type InquiryConversationScalarFieldEnum = (typeof InquiryConversationScalarFieldEnum)[keyof typeof InquiryConversationScalarFieldEnum]
@@ -3919,6 +3924,34 @@ export const WithdrawnCustomerScalarFieldEnum = {
 } as const
 
 export type WithdrawnCustomerScalarFieldEnum = (typeof WithdrawnCustomerScalarFieldEnum)[keyof typeof WithdrawnCustomerScalarFieldEnum]
+
+
+export const InquiryAttachmentScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  conversationId: 'conversationId',
+  path: 'path',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type InquiryAttachmentScalarFieldEnum = (typeof InquiryAttachmentScalarFieldEnum)[keyof typeof InquiryAttachmentScalarFieldEnum]
+
+
+export const InquiryFileDeletionScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  paths: 'paths',
+  bytes: 'bytes',
+  claimableAt: 'claimableAt',
+  attempts: 'attempts',
+  lastError: 'lastError',
+  createdAt: 'createdAt'
+} as const
+
+export type InquiryFileDeletionScalarFieldEnum = (typeof InquiryFileDeletionScalarFieldEnum)[keyof typeof InquiryFileDeletionScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { InquiryBrandHeader } from '@/components/inquiry/inquiry-brand-header'
+import { AttachmentPicker, type PickedFile } from '@/components/inquiry/chat/attachment-picker'
 import { LinkMarkdown } from '@/components/inquiry/link-markdown'
 import {
   bodyText,
@@ -62,6 +63,26 @@ async function postJson(url: string, body: unknown, timeoutMs: number) {
       body: JSON.stringify(body),
       signal: ctrl.signal,
     })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function uploadAttachments(base: string, token: string, files: PickedFile[]) {
+  const body = new FormData()
+  files.forEach((p) => body.append('files', p.file))
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 30000)
+  try {
+    const r = await fetch(`${base}/submissions/attachments`, {
+      method: 'POST',
+      headers: { 'x-inquiry-attach-token': token },
+      body,
+      signal: ctrl.signal,
+    })
+    return r.ok
+  } catch {
+    return false
   } finally {
     clearTimeout(timer)
   }
@@ -139,6 +160,20 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
   const draftEdited = useRef(false)
   const [website, setWebsite] = useState('')
   const [bodyDraft, setBodyDraft] = useState<string | null>(null)
+  const [picked, setPicked] = useState<PickedFile[]>([])
+  const pickedRef = useRef<PickedFile[]>([])
+  pickedRef.current = picked
+  const [attachFailed, setAttachFailed] = useState(false)
+  // 계정이 바뀌거나 사라지면 이전 계정에서 고른 사진을 버린다(다른 계정 문의로 업로드 방지).
+  const idKey = s.identity
+    ? `${s.identity.claims.uid}|${s.identity.claims.email}|${s.identity.claims.accountId}`
+    : ''
+  useEffect(() => {
+    return () => {
+      pickedRef.current.forEach((p) => URL.revokeObjectURL(p.url))
+      setPicked([])
+    }
+  }, [idKey])
   const endRef = useRef<HTMLDivElement>(null)
   const faqSent = useRef('')
   const followupSent = useRef('')
@@ -189,6 +224,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
     window.parent.postMessage({ type: 'workdeck-inquiry:ready' }, '*')
     return () => {
       mounted.current = false
+      pickedRef.current.forEach((p) => URL.revokeObjectURL(p.url))
       deferredIdentity.current = null
       window.removeEventListener('message', receive)
       const waiter = refreshWaiter.current
@@ -341,7 +377,20 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
         const submission = buildSubmission(submissionState, website)
         const r = await postJson(`${base}/submissions`, submission, 15000)
         if (!mounted.current) return
-        if (r.ok) return dispatch({ type: 'submitOk', email: submission.email })
+        if (r.ok) {
+          const ok = (await r.json().catch(() => null)) as null | {
+            attachUpload?: { token: string }
+          }
+          const files = pickedRef.current
+          if (files.length > 0) {
+            const up = ok?.attachUpload
+              ? await uploadAttachments(base, ok.attachUpload.token, files)
+              : false
+            if (!mounted.current) return
+            setAttachFailed(!up)
+          }
+          return dispatch({ type: 'submitOk', email: submission.email })
+        }
         const data = await r.json().catch(() => ({}))
         if ((r.status === 401 || r.status === 409) && submissionState.identity)
           rejectedTokens.current.add(submissionState.identity.token)
@@ -443,6 +492,9 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
 
   function reset() {
     if (submissionInFlight.current) return
+    picked.forEach((p) => URL.revokeObjectURL(p.url))
+    setPicked([])
+    setAttachFailed(false)
     setDraft('')
     setBodyDraft(null)
     const identity = deferredIdentity.current
@@ -659,6 +711,14 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
                 </SummaryRow>
               ))}
             </dl>
+            {form.attachments && s.identity && (
+              <AttachmentPicker
+                files={picked}
+                onChange={setPicked}
+                maxFiles={form.attachments.maxFiles}
+                maxBytes={form.attachments.maxBytes}
+              />
+            )}
             {s.submitError && (
               <p role="alert" className="text-xs text-destructive">
                 {s.submitError}
@@ -759,6 +819,12 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
                   <p className="text-muted-foreground">
                     답장은 {maskEmail(s.submittedEmail)} 로 보내드려요.
                   </p>
+                  {attachFailed && (
+                    <p className="text-sm text-muted-foreground">
+                      문의는 접수됐어요. 사진은 올리지 못했어요. 회신 메일에 사진을 첨부해 보내
+                      주세요.
+                    </p>
+                  )}
                 </div>
               </div>
             )}

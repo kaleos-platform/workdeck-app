@@ -70,3 +70,23 @@ describe('POST submissions — 고객 확인', () => {
     }
   )
 })
+
+describe('POST submissions — 업로드 허가', () => {
+  it('attachUpload 가 있으면 응답에 넣고 conversationId 는 넣지 않는다', async () => {
+    const attachUpload = { token: 't'.repeat(43), expiresAt: '2026-12-29T00:10:00.000Z' }
+    submitInquiry.mockResolvedValue({
+      ok: true,
+      conversationId: 'c1',
+      status: 'NEEDS_REPLY',
+      attachUpload,
+    })
+    const res = await call(undefined)
+    expect(res.status).toBe(201)
+    expect(await res.json()).toEqual({ ok: true, attachUpload })
+  })
+
+  it('없으면 { ok: true } 만', async () => {
+    submitInquiry.mockResolvedValue({ ok: true, conversationId: 'c1', status: 'SPAM_SUSPECTED' })
+    expect(await (await call(undefined)).json()).toEqual({ ok: true })
+  })
+})

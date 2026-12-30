@@ -52,7 +52,11 @@ export async function POST(req: NextRequest, { params }: Params) {
     // 응답 후 AI 분석·알림 — NEEDS_REPLY 만(스팸·상한 초과분은 triageState DONE 이라 어차피 건너뜀)
     if (result.status === 'NEEDS_REPLY') after(() => runTriageAfterSubmit(result.conversationId))
     // 스팸 의심도 같은 응답 — 판정 결과를 알려주지 않는다
-    return NextResponse.json({ ok: true }, { status: 201 })
+    // conversationId 는 응답에 넣지 않는다 — 업로드는 허가 토큰 해시로 대화를 찾는다
+    return NextResponse.json(
+      { ok: true, ...(result.attachUpload ? { attachUpload: result.attachUpload } : {}) },
+      { status: 201 }
+    )
   }
   if (result.reason === 'INVALID') return errorResponse(result.message, 400)
   if (result.reason === 'NOT_FOUND') return errorResponse('문의 폼을 찾을 수 없습니다', 404)

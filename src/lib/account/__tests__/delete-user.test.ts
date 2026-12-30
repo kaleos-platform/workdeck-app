@@ -8,6 +8,12 @@ import { checkUserDeletable, executeUserDeletion, processDeletionJobs } from '..
 const deleteUser = jest.fn()
 jest.mock('@/lib/hiring/purge', () => ({ sweepSpaceFiles: jest.fn() }))
 jest.mock('@/lib/hiring/cleanup-storage', () => ({ listCleanupFiles: jest.fn() }))
+const ledgerLive = jest.fn()
+const drain = jest.fn()
+jest.mock('@/lib/inquiry/attachments/ledger', () => ({
+  ledgerLiveAttachments: (...a: unknown[]) => ledgerLive(...a),
+  drainLedger: (...a: unknown[]) => drain(...a),
+}))
 jest.mock('@/lib/admin/auth', () => ({ writeAuditLog: jest.fn() }))
 jest.mock('@/lib/supabase/admin', () => ({
   getSupabaseAdminClient: () => ({ auth: { admin: { deleteUser } } }),
@@ -70,6 +76,8 @@ beforeEach(() => {
   db.accountDeletionJob.findUniqueOrThrow.mockResolvedValue(job())
   jest.mocked(sweepSpaceFiles).mockResolvedValue(0)
   deleteUser.mockResolvedValue({ error: null })
+  ledgerLive.mockResolvedValue({ ledgerIds: [], paths: [] })
+  drain.mockResolvedValue({ done: 0, failed: 0 })
 })
 
 describe('checkUserDeletable', () => {
@@ -103,6 +111,35 @@ describe('checkUserDeletable', () => {
 })
 
 describe('executeUserDeletion', () => {
+  it('Space 삭제 직전 첨부를 원장으로 옮기고 커밋 뒤 drain, drain 실패는 삭제를 막지 않음', async () => {
+    solo()
+    ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
+    drain.mockRejectedValue(new Error('boom'))
+    const r = await executeUserDeletion('j1')
+    expect(r).toEqual({ status: 'DONE', soloSpaceIds: ['s1-space-id'] })
+    expect(ledgerLive).toHaveBeenCalledWith(
+      db,
+      { spaceIds: ['s1-space-id'] },
+      'delete',
+      expect.any(Date)
+    )
+    expect(ledgerLive.mock.invocationCallOrder[0]).toBeLessThan(
+      db.space.deleteMany.mock.invocationCallOrder[0]
+    )
+    expect(drain).toHaveBeenCalledWith(['L1'], expect.any(Date))
+    expect(db.user.delete.mock.invocationCallOrder[0]).toBeLessThan(
+      drain.mock.invocationCallOrder[0]
+    )
+  })
+
+  it('DB 트랜잭션이 실패하면 drain 하지 않는다', async () => {
+    solo()
+    ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
+    db.user.delete.mockRejectedValueOnce(new Error('boom'))
+    await executeUserDeletion('j1')
+    expect(drain).not.toHaveBeenCalled()
+  })
+
   it('끝까지 진행: DB 삭제(+감사 로그) → Auth 삭제 → 파일 sweep, 결제 기록 스냅샷은 Space 삭제 전', async () => {
     solo()
     const r = await executeUserDeletion('j1')
