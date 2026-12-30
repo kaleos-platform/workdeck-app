@@ -23,6 +23,8 @@ import { assertDeckWritable } from '@/lib/billing/entitlement'
 import { hashIp } from '@/lib/sc/utm'
 import { buildInquiryContact, inquiryHmac } from '@/lib/inquiry/pii'
 import { encryptPii } from '@/lib/del/encryption'
+import { issueAttachGrant } from '@/lib/inquiry/attachments/grant'
+import { attachmentsClientConfig } from '@/lib/inquiry/attachments/policy'
 import { loadFormIdentitySecret, verifyInquiryIdentity } from '@/lib/inquiry/identity'
 import type { IdentityClaims } from '@/lib/inquiry/identity-claims'
 import { verifyFaqTurn } from '@/lib/inquiry/chat-sign'
@@ -53,7 +55,13 @@ const DAY_MS = 24 * HOUR_MS
 const FAQ_DUP_WINDOW_MS = 2 * HOUR_MS
 
 export type SubmitResult =
-  | { ok: true; conversationId: string; status: InquiryConversationStatus }
+  | {
+      ok: true
+      conversationId: string
+      status: InquiryConversationStatus
+      /** 사진 업로드 허가 — 서명 확인된 접수 + 허용 Space 에만. 스팸 판정 건도 동일 */
+      attachUpload?: { token: string; expiresAt: string }
+    }
   | {
       ok: false
       reason:
@@ -403,7 +411,16 @@ export async function submitInquiry(args: {
       },
       select: { id: true, status: true },
     })
-    return { ok: true, conversationId: created.id, status: created.status }
+    const attachUpload =
+      identity && attachmentsClientConfig(form.spaceId)
+        ? await issueAttachGrant(tx, created.id, now)
+        : undefined
+    return {
+      ok: true,
+      conversationId: created.id,
+      status: created.status,
+      ...(attachUpload ? { attachUpload } : {}),
+    }
   })
   // 커밋 뒤 집계 — 실패해도 접수 결과는 그대로
   if (result.ok && result.status !== 'SPAM_SUSPECTED') {

@@ -4,6 +4,7 @@ import { isPurgeRunning } from '@/lib/billing/purge-lock'
 import { sweepSpaceFiles } from '@/lib/hiring/purge'
 import { listCleanupFiles } from '@/lib/hiring/cleanup-storage'
 import { HIRING_ASSETS_BUCKET, HIRING_FILES_BUCKET } from '@/lib/hiring/storage'
+import { drainLedger, ledgerLiveAttachments } from '@/lib/inquiry/attachments/ledger'
 import { writeAuditLog } from '@/lib/admin/auth'
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
 
@@ -199,6 +200,9 @@ export async function executeUserDeletion(jobId: string): Promise<ExecuteResult>
       const db = await deleteRows(job, lease)
       soloSpaceIds = db.soloSpaceIds
       stage = 'DB_DONE'
+      // 커밋 뒤 문의 첨부 파일 삭제(best-effort) — 실패하면 원장이 남아 cron 이 재시도
+      if (db.ledgerIds.length > 0)
+        await drainLedger(db.ledgerIds, new Date()).catch(() => undefined)
     } catch (e) {
       const block: DeletionBlock | null =
         e instanceof Blocked
@@ -258,7 +262,8 @@ async function deleteRows(
   lease: Date
 ) {
   const userId = job.userId
-  return prisma.$transaction(
+  let ledgerIds: string[] = []
+  const result = await prisma.$transaction(
     async (tx) => {
       await tx.$executeRaw`SELECT 1 FROM "User" WHERE id = ${userId} FOR UPDATE`
 
@@ -291,6 +296,9 @@ async function deleteRows(
         // Space 를 Restrict 로 참조하는 채용 데이터는 지워질 Space 자신의 것이라 먼저 정리한다.
         await tx.hiringPostingPosition.deleteMany({ where: { spaceId: { in: ids } } })
         await tx.hiringMigrationRecord.deleteMany({ where: { spaceId: { in: ids } } })
+        // 문의 첨부는 Space 를 Restrict 로 참조 — 파일 경로를 원장에 옮기고 행을 지운다
+        ledgerIds = (await ledgerLiveAttachments(tx, { spaceIds: ids }, 'delete', new Date()))
+          .ledgerIds
         await tx.space.deleteMany({ where: { id: { in: ids } } })
       }
       await tx.user.delete({ where: { id: userId } })
@@ -313,6 +321,7 @@ async function deleteRows(
     },
     { timeout: 30_000 }
   )
+  return { ...result, ledgerIds }
 }
 
 /** cron: DB 단계 이후 남은 작업(Auth·파일)과 실행 중 죽은 작업을 이어 처리한다. */

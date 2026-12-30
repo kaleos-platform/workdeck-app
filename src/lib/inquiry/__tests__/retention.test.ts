@@ -40,6 +40,12 @@ jest.mock('@/lib/prisma', () => ({
     return p
   },
 }))
+const ledgerLive = jest.fn()
+const drain = jest.fn()
+jest.mock('@/lib/inquiry/attachments/ledger', () => ({
+  ledgerLiveAttachments: (...a: unknown[]) => ledgerLive(...a),
+  drainLedger: (...a: unknown[]) => drain(...a),
+}))
 const chatUpdate = jest.fn()
 jest.mock('@/lib/slack/client', () => ({ chatUpdate: (...a: unknown[]) => chatUpdate(...a) }))
 jest.mock('@/lib/slack/token-crypto', () => ({ decryptBotToken: () => 'tok' }))
@@ -75,6 +81,8 @@ const late = { value: [] as unknown[] }
 
 beforeEach(() => {
   jest.resetAllMocks()
+  ledgerLive.mockResolvedValue({ ledgerIds: [], paths: [] })
+  drain.mockResolvedValue({ done: 0, failed: 0 })
   p.$transaction.mockImplementation(async (arg: unknown) =>
     Array.isArray(arg) ? Promise.all(arg) : (arg as (tx: typeof p) => unknown)(p)
   )
@@ -228,6 +236,50 @@ describe('purgeConversation — 조건부 파기', () => {
     expect(p.inquiryConversation.delete).toHaveBeenCalledWith({ where: { id: 'c1' } })
     expect(p.inquiryConversation.update).not.toHaveBeenCalled()
     expect(p.agentPendingAction.updateMany).toHaveBeenCalled()
+  })
+
+  test.each(['spam', 'old', 'manual'] as const)(
+    '%s: 대화 삭제 전에 delete 모드로 원장을 만들고 커밋 뒤 drain',
+    async (mode) => {
+      const old = row({ status: 'SPAM_SUSPECTED', createdAt: monthsAgo(40) })
+      p.inquiryConversation.findFirst.mockResolvedValue(old)
+      p.inquiryConversation.findUnique.mockResolvedValue(old)
+      ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
+      await purgeConversation('c1', mode, { now: NOW })
+      expect(ledgerLive).toHaveBeenCalledWith(p, { conversationId: 'c1' }, 'delete', NOW)
+      expect(ledgerLive.mock.invocationCallOrder[0]).toBeLessThan(
+        p.inquiryConversation.delete.mock.invocationCallOrder[0]
+      )
+      expect(drain).toHaveBeenCalledWith(['L1'], expect.any(Date))
+      expect(p.inquiryConversation.delete.mock.invocationCallOrder[0]).toBeLessThan(
+        drain.mock.invocationCallOrder[0]
+      )
+    }
+  )
+
+  test('expire: mark 모드(행 유지)', async () => {
+    ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
+    await purgeConversation('c1', 'expire', { now: NOW })
+    expect(ledgerLive).toHaveBeenCalledWith(p, { conversationId: 'c1' }, 'mark', NOW)
+    expect(p.inquiryConversation.delete).not.toHaveBeenCalled()
+    expect(drain).toHaveBeenCalledWith(['L1'], expect.any(Date))
+  })
+
+  test('트랜잭션이 실패하면 drain 하지 않는다', async () => {
+    ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
+    p.inquiryConversation.delete.mockRejectedValue(new Error('fk'))
+    await expect(purgeConversation('c1', 'manual', { now: NOW })).rejects.toThrow()
+    expect(drain).not.toHaveBeenCalled()
+  })
+
+  test('drain 이 던져도 파기는 성공, 원장이 없으면 drain 안 함', async () => {
+    ledgerLive.mockResolvedValue({ ledgerIds: ['L1'], paths: ['x'] })
+    drain.mockRejectedValue(new Error('boom'))
+    expect((await purgeConversation('c1', 'manual', { now: NOW })).ok).toBe(true)
+    drain.mockClear()
+    ledgerLive.mockResolvedValue({ ledgerIds: [], paths: [] })
+    await purgeConversation('c1', 'manual', { now: NOW })
+    expect(drain).not.toHaveBeenCalled()
   })
 
   test('잠금 뒤 재오픈(status 변경) 경합 — 중단, 변경 없음', async () => {
