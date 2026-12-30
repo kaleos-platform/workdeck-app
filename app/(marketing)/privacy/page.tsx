@@ -96,7 +96,7 @@ export default function PrivacyPage() {
           <h1 className="text-3xl font-bold tracking-tight break-keep sm:text-4xl">
             개인정보처리방침
           </h1>
-          <p className="text-sm break-keep text-muted-foreground">시행일: 2026년 12월 29일</p>
+          <p className="text-sm break-keep text-muted-foreground">시행일: 2026년 12월 30일</p>
         </div>
 
         <div className="space-y-8">
