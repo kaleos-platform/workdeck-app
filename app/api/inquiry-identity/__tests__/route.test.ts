@@ -1,17 +1,22 @@
 /** @jest-environment node */
 import { NextResponse } from 'next/server'
 import { resolveSpaceContext } from '@/lib/api-helpers'
-import { signInquiryIdentity } from '@/lib/inquiry/identity'
+import { loadFormIdentitySecret, signInquiryIdentity } from '@/lib/inquiry/identity'
 import { prisma } from '@/lib/prisma'
 import { POST } from '../route'
 
-jest.mock('@/lib/prisma', () => ({ prisma: { user: { findUnique: jest.fn() } } }))
+jest.mock('@/lib/prisma', () => ({
+  prisma: { user: { findUnique: jest.fn() }, inquiryForm: { findUnique: jest.fn() } },
+}))
 jest.mock('@/lib/api-helpers', () => ({ resolveSpaceContext: jest.fn() }))
-jest.mock('@/lib/inquiry/identity', () => ({ signInquiryIdentity: jest.fn(() => 'signed') }))
-const request = (page: unknown = '/my-deck') =>
+jest.mock('@/lib/inquiry/identity', () => ({
+  signInquiryIdentity: jest.fn(() => 'signed'),
+  loadFormIdentitySecret: jest.fn(),
+}))
+const request = (page: unknown = '/my-deck', formUuid?: unknown) =>
   new Request('http://localhost/api/inquiry-identity', {
     method: 'POST',
-    body: JSON.stringify({ page }),
+    body: JSON.stringify({ page, formUuid }),
   })
 async function postIdentity(req: Request) {
   const response = await POST(req)
@@ -21,7 +26,13 @@ async function postIdentity(req: Request) {
 beforeEach(() => {
   jest.clearAllMocks()
   jest.mocked(prisma.user.findUnique).mockResolvedValue({ name: null } as never)
-  process.env.WORKDECK_INQUIRY_IDENTITY_SECRET = 'test-secret'
+  process.env.NEXT_PUBLIC_INQUIRY_FORM_ID = 'legacy-form'
+  process.env.NEXT_PUBLIC_APP_INQUIRY_FORM_ID = 'app-form'
+  jest
+    .mocked(prisma.inquiryForm.findUnique)
+    .mockImplementation((({ where }: { where: { uuid: string } }) =>
+      Promise.resolve({ id: `id:${where.uuid}` })) as never)
+  jest.mocked(loadFormIdentitySecret).mockImplementation(async (id) => `key:${id}`)
   jest.mocked(resolveSpaceContext).mockResolvedValue({
     user: { id: 'u1', email: 'user@example.com' },
     space: { id: 's1', name: 'Space' },
@@ -29,7 +40,8 @@ beforeEach(() => {
   } as never)
 })
 afterEach(() => {
-  delete process.env.WORKDECK_INQUIRY_IDENTITY_SECRET
+  delete process.env.NEXT_PUBLIC_INQUIRY_FORM_ID
+  delete process.env.NEXT_PUBLIC_APP_INQUIRY_FORM_ID
 })
 it('현재 로그인 사용자와 Space로 10분 서명하고 응답 캐시를 막는다', async () => {
   const response = await postIdentity(request())
@@ -46,7 +58,7 @@ it('현재 로그인 사용자와 Space로 10분 서명하고 응답 캐시를 �
     page: '/my-deck',
   })
   expect(claims.exp - claims.iat).toBe(600)
-  expect(secret).toBe('test-secret')
+  expect(secret).toBe('key:id:legacy-form')
 })
 it.each(['/d/inquiry?secret=x#hash', '/d/inquiry#hash?secret=x'])(
   '쿼리와 해시를 제거한다: %s',
@@ -77,14 +89,27 @@ it.each([null, 3, 'https://other.test/path', '//other.test/path', 'relative'])(
     expect(signInquiryIdentity).not.toHaveBeenCalled()
   }
 )
-it('secret 없으면 인증 뒤 token null', async () => {
-  delete process.env.WORKDECK_INQUIRY_IDENTITY_SECRET
+it.each(['app-form', 'legacy-form'])(
+  '허용 폼 %s 의 DB 키로 서명해 그 키로 검증된다',
+  async (uuid) => {
+    const actual =
+      jest.requireActual<typeof import('@/lib/inquiry/identity')>('@/lib/inquiry/identity')
+    jest.mocked(signInquiryIdentity).mockImplementationOnce(actual.signInquiryIdentity)
+    const { token } = await (await postIdentity(request('/my-deck', uuid))).json()
+    expect(actual.verifyInquiryIdentity(token, `key:id:${uuid}`, Date.now()).ok).toBe(true)
+  }
+)
+it.each(['other-form', 3, ''])('허용 밖 formUuid %j 는 400', async (uuid) => {
+  expect((await postIdentity(request('/my-deck', uuid))).status).toBe(400)
+  expect(signInquiryIdentity).not.toHaveBeenCalled()
+})
+it('secret 없으면(키 없음·복호화 실패) 인증 뒤 token null', async () => {
+  jest.mocked(loadFormIdentitySecret).mockResolvedValue(null)
   expect(await (await postIdentity(request())).json()).toEqual({ token: null })
   expect(resolveSpaceContext).toHaveBeenCalled()
   expect(signInquiryIdentity).not.toHaveBeenCalled()
 })
 it.each([401, 404, 409])('인증과 멤버십 오류 %s를 그대로 반환한다', async (status) => {
-  delete process.env.WORKDECK_INQUIRY_IDENTITY_SECRET
   jest.mocked(resolveSpaceContext).mockResolvedValue({ error: NextResponse.json({}, { status }) })
   expect((await postIdentity(request())).status).toBe(status)
 })
