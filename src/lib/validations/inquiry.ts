@@ -98,7 +98,8 @@ export const publicInquirySubmissionSchema = z.object({
   body: z.string().trim().min(1).max(INQUIRY_BODY_MAX),
   phone: z.string().trim().max(50).optional(),
   company: z.string().trim().max(100).optional(),
-  consent: z.literal(true),
+  // 생략은 서비스 안 전용 폼 + 검증된 회원만 — submitInquiry 가 판정한다
+  consent: z.literal(true).optional(),
   identity: z.string().max(2048).optional(),
   // 추가 질문 답: 질문 id → 값(검증은 폼 설정과 대조해 submit 에서)
   answers: z

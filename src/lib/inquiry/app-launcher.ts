@@ -1,6 +1,7 @@
 'use client'
 
 import { toast } from 'sonner'
+import { appInquiryFormId } from '@/lib/inquiry/app-form'
 
 type IdentityExpiredCallback = () => void | Promise<void>
 type InquiryCommand =
@@ -55,7 +56,7 @@ async function fetchIdentity(): Promise<string | null> {
   const response = await fetch('/api/inquiry-identity', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ page: window.location.pathname }),
+    body: JSON.stringify({ page: window.location.pathname, formUuid: appInquiryFormId() }),
     cache: 'no-store',
   })
   if (!response.ok) throw new Error('Inquiry identity request failed')
@@ -91,6 +92,6 @@ export async function openWorkdeckInquiry(): Promise<void> {
     if (token) api.identify(token)
     api.open()
   } catch {
-    toast.error('문의하기를 열지 못했습니다. 다시 시도해 주세요.')
+    toast.error('의견 남기기를 열지 못했습니다. 다시 시도해 주세요.')
   }
 }

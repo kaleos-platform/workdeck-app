@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { after } from 'next/server'
+import { appInquiryFormId } from '@/lib/inquiry/app-form'
 import { prisma } from '@/lib/prisma'
 import { submitTrustedInquiry } from '@/lib/inquiry/submit'
 import { runTriageAfterSubmit } from '@/lib/inquiry/ai-triage'
@@ -51,7 +52,7 @@ export const feedbackSubmitTool: ToolDefinition = {
     const body = `기능: ${params.feature}\n재현: ${params.steps}\n기대: ${params.expected}\n실제: ${params.actual}`
 
     const targetSpaceId = process.env.WORKDECK_INQUIRY_SPACE_ID
-    const formUuid = process.env.NEXT_PUBLIC_INQUIRY_FORM_ID
+    const formUuid = appInquiryFormId()
     if (!targetSpaceId || !formUuid) throw new ToolUserError('의견 접수가 설정되지 않았습니다')
 
     const agent = await prisma.spaceAgent.findUnique({
