@@ -336,7 +336,11 @@ function itemLine(group: string, it: Item, now: Date): string {
   if (group === 'X') parts.push('교환 재발송 등록 필요 · 위킵 출고면 원 주문 환불은 위킵에')
   else if (group === 'R')
     parts.push(
-      f.code === 'exchange_3pl' ? 'N배송 교환 — 위킵 처리 확인' : '반품 — 3PL 환불 등록 확인'
+      f.code === 'exchange_3pl'
+        ? 'N배송 교환 — 위킵 처리 확인'
+        : f.code === 'return_3pl'
+          ? 'N배송 반품 — 위킵에 반품 요청 필요'
+          : '반품 — 3PL 환불 등록 확인'
     )
   else if (group === 'E') parts.push(f.dueAt ? `기한 ${ago(f.dueAt, now)} 지남` : '출고 기한 지남')
   else if (f.code === 'excel_missing_in_obs') parts.push('등록했는데 채널 주문에 없음')
