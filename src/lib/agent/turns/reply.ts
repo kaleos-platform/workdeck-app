@@ -115,17 +115,32 @@ export const findPostedReply = (
     deadline
   )
 
+/** split 모드에서 신뢰하지 않는 턴은 도구 없는 실행기가 답한다 — 사용자가 차이를 알도록 끝에 붙인다. */
+export const UNTRUSTED_REPLY_NOTICE =
+  '\n\n_다른 사람의 글이나 첨부가 있는 대화라 기억·Notion·구글 없이 답했습니다._'
+
 export function buildPostBody(
-  turn: { id: string; channelId: string; threadTs: string; replyText: string | null },
-  agent: { name: string; iconUrl: string | null },
+  turn: {
+    id: string
+    channelId: string
+    threadTs: string
+    replyText: string | null
+    untrustedContext?: boolean
+  },
+  agent: { name: string; iconUrl: string | null; hermesLaneMode?: string },
   customize: boolean
 ) {
   const clean = stripMassMentions(turn.replyText ?? '')
-  const text = customize ? clean : `[${escapeMrkdwn(agent.name)}] ${clean}`
+  const body = customize ? clean : `[${escapeMrkdwn(agent.name)}] ${clean}`
+  const notice =
+    turn.untrustedContext && agent.hermesLaneMode === 'split' ? UNTRUSTED_REPLY_NOTICE : ''
   return {
     channel: turn.channelId,
     thread_ts: turn.threadTs,
-    text: Array.from(text).slice(0, MAX_TEXT).join(''),
+    text:
+      Array.from(body)
+        .slice(0, MAX_TEXT - Array.from(notice).length)
+        .join('') + notice,
     metadata: { event_type: EVENT_TYPE, event_payload: { turn_id: turn.id } },
     ...(customize
       ? { username: agent.name, ...(agent.iconUrl ? { icon_url: agent.iconUrl } : {}) }
@@ -152,7 +167,7 @@ async function post(token: string, body: Record<string, unknown>): Promise<PostO
 export async function deliverReply(turnId: string, deadline: Deadline): Promise<DeliverResult> {
   const turn = await prisma.agentTurn.findUnique({
     where: { id: turnId },
-    include: { agent: { select: { name: true, iconUrl: true } } },
+    include: { agent: { select: { name: true, iconUrl: true, hermesLaneMode: true } } },
   })
   if (!turn) return 'skipped'
   const prev = turn.replyStatus
