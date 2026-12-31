@@ -512,7 +512,7 @@ export function ProductMatchDialog({
               <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="match-search"
-                className={cn('pl-8', registration && 'h-11 sm:h-9')}
+                className={cn('pl-8', registration && 'h-11 scroll-my-2 sm:h-9')}
                 placeholder={
                   tab === 'listing' ? '판매채널 상품명 · 관리코드' : '관리 상품명 · SKU · 옵션'
                 }

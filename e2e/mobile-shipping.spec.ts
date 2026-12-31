@@ -486,14 +486,26 @@ for (const [width, height] of [
       await expectTouchTargets(dialog.getByRole('button', { name: '삭제', exact: true }), 3)
       await page.setViewportSize({ width, height: height - 320 })
       const search = dialog.getByRole('textbox').first()
+      // 강제 중앙 정렬 없이 포커스 이동만으로 입력과 3px 포커스 링이 보여야 한다.
       await search.focus()
-      await search.scrollIntoViewIfNeeded()
+      await expect(search).toBeFocused()
       await expect(search).toBeInViewport({ ratio: 0.999 })
+      await expect
+        .poll(() =>
+          search.evaluate((input) => {
+            const box = input.getBoundingClientRect()
+            const body = input.closest('.overflow-y-auto')!.getBoundingClientRect()
+            return Math.min(box.top - body.top, body.bottom - box.bottom)
+          })
+        )
+        .toBeGreaterThanOrEqual(3)
       await expectFrame(dialog)
       await save.scrollIntoViewIfNeeded()
       await expect(save).toBeInViewport({ ratio: 0.999 })
       await page.setViewportSize({ width, height: 320 })
-      await search.scrollIntoViewIfNeeded()
+      await search.evaluate((input) =>
+        input.scrollIntoView({ block: 'center', behavior: 'instant' })
+      )
       await expect(search).toBeInViewport({ ratio: 0.999 })
       await expectFrame(dialog)
       await dialog.getByRole('button', { name: '취소' }).click()
