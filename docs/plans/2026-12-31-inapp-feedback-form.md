@@ -28,9 +28,11 @@
 ## 변경
 
 ### A. 진입 이름
+
 - `sidebar.tsx`의 aria-label·툴팁·글자를 「의견 남기기」로 바꾼다. 관련 테스트 문구도 바꾼다.
 
 ### B. 서비스 안 폼 분리
+
 - 새 env `NEXT_PUBLIC_APP_INQUIRY_FORM_ID`, 공통 모듈 `src/lib/inquiry/app-form.ts`:
   - `APP_INQUIRY_FORM_ID = NEXT_PUBLIC_APP_INQUIRY_FORM_ID || NEXT_PUBLIC_INQUIRY_FORM_ID` — 덱 셸·사이드바·app-launcher·에이전트 피드백 도구가 쓴다.
   - `MEMBER_INQUIRY_FORM_ID = NEXT_PUBLIC_APP_INQUIRY_FORM_ID || null` — **폴백 없음**. 바로 접수(C)는 이 값이 설정된 폼에서만 켜진다.
@@ -40,6 +42,7 @@
 - 에이전트 피드백 도구는 `APP_INQUIRY_FORM_ID` 로 보낸다(동의 생략과 무관 — trusted 경로 그대로).
 
 ### C. 로그인 회원 바로 접수 — 서비스 안 전용 폼에서만 (Codex 1·3·4 반영)
+
 - 서버가 판정한다: `loadPublicInquiryForm` 결과에 `memberIntake: form.uuid === MEMBER_INQUIRY_FORM_ID` 를 넣어 클라이언트에 준다. env 미설정이면 어떤 폼도 false → **기존 폼 동작 완전 불변**.
 - chat-machine(`memberIntake && identity` 일 때만):
   - 이름·소속·이메일·연락처 질문을 뺀다. 맞춤 질문은 남긴다(새 폼은 맞춤 질문 없음, 연락처 꺼짐 → 서버 필수 검사와 충돌 없음).
@@ -50,6 +53,7 @@
 - 개인정보처리방침 한 줄 추가(「로그인한 회원이 서비스 안에서 남긴 의견·문의는 가입 정보(이름·이메일·작업 공간)로 처리」), 시행일 문구 에디 확인.
 
 ### D. 운영 데이터 (배포 뒤, 「워크덱」 공간, 에디 승인 후)
+
 1. 응대 설정에서 분류 「기능 개선」 「사용자 피드백」을 추가한다(기존 분류 추가 UI).
 2. 폼 관리에서 새 폼 「의견 남기기」를 만든다.
    - 대화창을 켜고 인사말은 「안녕하세요, 워크덱입니다. 쓰시면서 불편한 점이나 바라는 기능을 편하게 남겨 주세요.」로 한다.
@@ -58,9 +62,11 @@
 3. Vercel Production env `NEXT_PUBLIC_APP_INQUIRY_FORM_ID` = 새 폼 uuid를 넣고 다시 배포한다. env 추가는 에디가 하거나 승인을 받는다.
 
 ## 범위 밖
+
 - 홈페이지 폼 내용 변경, 문의 덱 상세 화면 변경, 비로그인 흐름 변경.
 
 ## 검증
+
 - jest
   - chat-machine: memberIntake+identity → 연락처 질문 없음, summary·consent 없이 submitting. startCollect·advance·followupLoaded(질문 있음·빈 결과) 세 경로. memberIntake=false+identity → 기존(이름·이메일만 생략, 요약·동의 있음). 비로그인 기존. 바로 접수 실패 시 요약으로 안 감.
   - buildSubmission: memberIntake+identity → consent 없음·company=account / 그 외 consent:true.
@@ -73,13 +79,20 @@
 - tsc·lint·build(`NODE_OPTIONS=--max-old-space-size=8192`).
 
 ## 위험·롤백
+
 - env 미설정이면 서버·클라이언트 모두 기존 동작(memberIntake false, 서명 키 = 기존 폼 DB 키 = 현재 env 값과 동일).
-- 전환: 새 폼 키 발급 → env `NEXT_PUBLIC_APP_INQUIRY_FORM_ID` 추가 → 재배포. 롤백: env 삭제 → 재배포(키 교체 없음). 재배포 전 열린 탭은 자기 폼 키로 서명받아 계속 접수된다.
+- 전환: 새 폼 키 발급 → env `NEXT_PUBLIC_APP_INQUIRY_FORM_ID` 추가 → 재배포. 롤백: env 삭제 → 재배포(키 교체 없음). env 삭제 후 재배포하면, 그 전에 열린 탭은 identity 요청이 400 을 받는다(폼이 허용 목록에서 빠짐) → 토큰 없음 → 일반 흐름. 새로고침하면 풀린다.
 - `WORKDECK_INQUIRY_IDENTITY_SECRET` 은 코드에서 안 쓰게 되지만 env 는 당장 지우지 않는다(되돌릴 때 필요할 수 있음, 안정화 뒤 정리).
 - 동의 생략은 서버의 전용 폼 판정+그 폼 키 검증에 묶여 다른 폼·위조 토큰·비로그인으로는 못 쓴다.
 - 커밋 revert 로 롤백, 스키마 변경 없음.
 
+## 구현 중 결정
+
+1. 로그인 회원도 바로 보내지 않는다. 요약·동의 대신 접수 카드(계정 표시, 사진 첨부, [접수하기])를 보인다. 위 C 의 `submitting: true` 자동 접수를 대신한다. 「문의 남기기」로 넘어온 경우 안내는 「아래 계정으로 접수할게요」.
+2. 동의를 생략한 접수(전용 폼+확인된 회원)는 연속 제출('consecutive') 스팸 판정만 뺀다. IP 상한과 다른 신호는 그대로.
+
 ## Codex 적대 검토 (12-31) — 지적 5건 전부 반영
+
 1. 모든 폼의 identity 로 동의 생략 → 전용 폼(env, 폴백 없음) 한정 + 다른 폼 거부 테스트.
 2. env 폴백 서명 비대칭 → env 서명 제거, 폼 DB 키로 발급·검증 대칭, 복호화 실패 fail closed.
 3. 전환 전 기존 폼 동작 변화 → memberIntake 서버 판정으로 기존 폼 불변 + 회귀 테스트.

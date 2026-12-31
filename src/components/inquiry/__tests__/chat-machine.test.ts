@@ -622,36 +622,58 @@ describe('로그인 회원 바로 접수(memberIntake)', () => {
       claims,
     })
   const info = [{ id: 'r1', publicQuestion: '수량은?' }]
-  const expectDirect = (s: ChatState) => {
-    expect(s).toMatchObject({ step: 'sending', submitting: true, asks: expect.any(Array) })
-    expect(s.asks.filter((a) => a.kind !== 'followup')).toEqual([])
-    expect(s.messages.at(-1)!.text).toBe(
-      '바로 답변드리기 어려운 내용이에요. 의식주의(m@x.com) 계정으로 접수할게요'
+  const expectCard = (card: ChatState) => {
+    expect(card).toMatchObject({ step: 'member', submitting: false })
+    expect(card.asks.filter((a) => a.kind !== 'followup')).toEqual([])
+    expect(card.messages.at(-1)!.text).toBe(
+      '바로 답변드리기 어려운 내용이에요. 아래 계정으로 접수할게요'
     )
+    const s = chatReducer(card, { type: 'memberSubmit' })
+    expect(s.submitting).toBe(true)
     const body = buildSubmission(s)
     expect(body).not.toHaveProperty('consent')
     expect(body).toMatchObject({ company: '의식주의', identity: 'signed', email: 'm@x.com' })
   }
 
-  it('startCollect: 아무것도 묻지 않고 바로 보낸다', () => expectDirect(intake(member())))
+  it('startCollect: 아무것도 묻지 않고 접수 카드', () => expectCard(intake(member())))
 
-  it('advance: 보충 질문에 답하면 바로 보낸다', () => {
+  it('「문의 남기기」는 중립 안내', () => {
+    const s = run(
+      member(),
+      { type: 'send', text: '질문' },
+      {
+        type: 'faqResult',
+        chatId: CID,
+        q: '질문',
+        result: { kind: 'answer', text: '답', sig: 's' },
+      },
+      { type: 'leave' }
+    )
+    expect(s.step).toBe('member')
+    expect(s.messages.at(-1)!.text).toBe('아래 계정으로 접수할게요')
+  })
+
+  it('advance: 보충 질문에 답하면 접수 카드', () => {
     let s = intake(member({ requiredInfo: info }))
     s = chatReducer(s, { type: 'followupLoaded', questions: [{ id: 'r1', question: '수량은?' }] })
     expect(s.step).toBe('collect')
-    expectDirect(chatReducer(s, { type: 'input', value: '10개' }))
+    expectCard(chatReducer(s, { type: 'input', value: '10개' }))
   })
 
-  it('followupLoaded: 질문이 없으면 바로 보낸다', () => {
+  it('followupLoaded: 질문이 없으면 접수 카드', () => {
     const s = intake(member({ requiredInfo: info }))
-    expectDirect(chatReducer(s, { type: 'followupLoaded', questions: [] }))
+    expectCard(chatReducer(s, { type: 'followupLoaded', questions: [] }))
   })
 
-  it('실패해도 요약으로 가지 않고 다시 보내기만 한다', () => {
-    let s = chatReducer(intake(member()), { type: 'submitFail', message: '실패', status: 400 })
-    expect(s).toMatchObject({ step: 'sending', submitting: false, submitError: '실패' })
-    s = chatReducer(s, { type: 'retry' })
-    expect(s).toMatchObject({ step: 'sending', submitting: true, submitError: null })
+  it('실패해도 요약으로 가지 않고 카드에서 다시 접수한다', () => {
+    let s = run(
+      intake(member()),
+      { type: 'memberSubmit' },
+      { type: 'submitFail', message: '실패', status: 400 }
+    )
+    expect(s).toMatchObject({ step: 'member', submitting: false, submitError: '실패' })
+    s = chatReducer(s, { type: 'memberSubmit' })
+    expect(s).toMatchObject({ step: 'member', submitting: true, submitError: null })
   })
 
   it('로그인 확인이 무효가 되면 일반 흐름(요약·동의)으로 돌아간다', () => {

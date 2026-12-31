@@ -426,6 +426,14 @@ describe('로그인 고객 확인', () => {
       })
     })
 
+    it('연달아 남겨도 consecutive 스팸이 아니다(동의한 접수는 그대로 판정)', async () => {
+      enable()
+      process.env[ENV] = FORM_UUID
+      await noConsent()
+      expect(await noConsent()).toMatchObject({ ok: true, status: 'NEEDS_REPLY' })
+      expect(await submit({ identity: signed() })).toMatchObject({ status: 'SPAM_SUSPECTED' })
+    })
+
     it('동의한 접수에는 consentBasis 를 남기지 않는다', async () => {
       await submit()
       expect(mockState.messages[0]!.aiMeta).not.toHaveProperty('consentBasis')

@@ -15,8 +15,8 @@ export type ChatStep =
   | 'collect'
   | 'summary'
   | 'consent'
-  /** 로그인 회원 바로 접수 — 요약·동의 없이 보내는 중(실패하면 다시 보내기) */
-  | 'sending'
+  /** 로그인 회원 접수 카드 — 계정·사진만 확인하고 요약·동의 없이 보낸다 */
+  | 'member'
   | 'done'
   | 'declined'
 
@@ -56,6 +56,8 @@ export type ChatState = {
   current: Ask | null
   followupPending: boolean
   editing: boolean
+  /** 고객이 「문의 남기기」를 눌러 접수로 넘어왔다(AI 답변 실패가 아니다) */
+  leftByChoice: boolean
   completedAskKeys: string[]
   inputError: string | null
   followupAnswers: Record<string, string>
@@ -92,7 +94,7 @@ export type ChatEvent =
   | { type: 'toConsent' }
   | { type: 'consent'; agree: boolean }
   | { type: 'reconsider' }
-  | { type: 'retry' }
+  | { type: 'memberSubmit' }
   | { type: 'submitOk'; email: string }
   | { type: 'submitFail'; message: string; status?: number }
   | { type: 'backToSummary' }
@@ -125,6 +127,7 @@ export function initialChatState(
     current: null,
     followupPending: false,
     editing: false,
+    leftByChoice: false,
     completedAskKeys: [],
     inputError: null,
     followupAnswers: {},
@@ -228,7 +231,7 @@ function startCollect(s: ChatState, notice: string, skipFollowup = false): ChatS
   // 동의 전 개인정보가 섞인 본문은 보충 질문 AI 로 보내지 않는다
   const pending = !skipFollowup && s.form.requiredInfo.length > 0
   const base: ChatState = {
-    // 바로 접수하는 회원에게는 접수 직전에 한 번만 안내한다(finishCollect)
+    // 회원에게는 접수 카드 직전에 한 번만 안내한다(finishCollect)
     ...(isMember(s) ? s : bot(s, `${notice} 답변을 보내 드리려면 몇 가지만 여쭐게요.`)),
     step: 'collect',
     asks: identityAsks(s),
@@ -249,21 +252,14 @@ function toSummary(s: ChatState): ChatState {
   )
 }
 
-/** 더 물을 것이 없을 때 — 회원은 바로 접수, 그 밖에는 요약 확인 */
+/** 더 물을 것이 없을 때 — 회원은 접수 카드, 그 밖에는 요약 확인 */
 function finishCollect(s: ChatState): ChatState {
   if (!isMember(s)) return toSummary(s)
-  const { account, email } = s.identity!.claims
-  const who = account?.trim() ? `${account}(${email})` : email
   return bot(
-    {
-      ...s,
-      step: 'sending',
-      current: null,
-      editing: false,
-      submitting: true,
-      submitError: null,
-    },
-    `바로 답변드리기 어려운 내용이에요. ${who} 계정으로 접수할게요`
+    { ...s, step: 'member', current: null, editing: false, submitError: null },
+    s.leftByChoice
+      ? '아래 계정으로 접수할게요'
+      : '바로 답변드리기 어려운 내용이에요. 아래 계정으로 접수할게요'
   )
 }
 
@@ -396,13 +392,13 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
         )
         return cursor < 0 ? finishCollect(next) : prompt({ ...next, cursor })
       }
-      if (changed && s.step === 'sending' && isMember(next))
+      if (changed && s.step === 'member' && isMember(next))
         return {
           ...next,
           submitting: false,
-          submitError: '계정이 변경되었어요. 계정을 확인한 뒤 다시 보내 주세요.',
+          submitError: '계정이 변경되었어요. 계정을 확인한 뒤 접수해 주세요.',
         }
-      if (changed && ['summary', 'consent', 'declined', 'sending'].includes(s.step)) {
+      if (changed && ['summary', 'consent', 'declined', 'member'].includes(s.step)) {
         next = {
           ...next,
           step: 'summary',
@@ -494,7 +490,7 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
       return bot({ ...s, step: 'done', resolved: true }, '도움이 되어 다행이에요')
     case 'leave':
       if (s.step !== 'answered' || s.customerMessages.length === 0) return s
-      return startCollect(s, '문의로 접수해 드릴게요.')
+      return startCollect({ ...s, leftByChoice: true }, '문의로 접수해 드릴게요.')
     case 'followupLoaded': {
       if (!s.followupPending) return s
       const fq: Ask[] = e.questions.slice(0, 3).map((q) => ({
@@ -536,8 +532,8 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
     }
     case 'reconsider':
       return s.step === 'declined' ? { ...s, step: 'consent' } : s
-    case 'retry':
-      return s.step === 'sending' && !s.submitting
+    case 'memberSubmit':
+      return s.step === 'member' && !s.submitting
         ? { ...s, submitting: true, submitError: null }
         : s
     case 'submitOk':
@@ -551,7 +547,7 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
         ...s,
         submitting: false,
         submitError: e.message,
-        ...(e.status === 400 && s.step !== 'sending' ? { step: 'summary' as const } : {}),
+        ...(e.status === 400 && s.step !== 'member' ? { step: 'summary' as const } : {}),
       }
     case 'backToSummary':
       return s.step === 'consent' && !s.submitting ? { ...s, step: 'summary' } : s
@@ -578,8 +574,8 @@ export function buildSubmission(
     .filter((a) => a.kind === 'followup' && s.followupAnswers[a.key])
     .map((a) => ({ id: a.key, answer: s.followupAnswers[a.key]! }))
   const { fields } = s.form
-  // 바로 접수는 동의를 받지 않았고, 소속은 작업 공간 이름이다
-  const direct = s.step === 'sending'
+  // 회원 접수 카드는 동의를 받지 않고, 소속은 작업 공간 이름이다
+  const direct = s.step === 'member'
   const company = direct ? s.identity?.claims.account : s.values.company
   return {
     name: s.identity?.claims.name?.trim() || s.values.name,

@@ -316,7 +316,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
 
   // 접수 시작 알림(익명 집계) + 필요한 정보 질문 — 실패는 모두 "질문 없음"
   useEffect(() => {
-    if ((s.step !== 'collect' && s.step !== 'sending') || intakeSent.current === s.chatId) return
+    if ((s.step !== 'collect' && s.step !== 'member') || intakeSent.current === s.chatId) return
     intakeSent.current = s.chatId
     event('intake_started', s.chatId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -418,7 +418,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
             ? '접수가 몰려 지금은 보낼 수 없어요. 잠시 후 다시 시도해 주세요.'
             : r.status === 404
               ? '이 문의 창은 더 이상 사용할 수 없어요.'
-              : r.status === 400 && submissionState.step !== 'sending'
+              : r.status === 400 && submissionState.step !== 'member'
                 ? '입력값을 확인해 주세요. 요약에서 고칠 수 있어요.'
                 : '문의를 보내지 못했어요. 잠시 후 다시 시도해 주세요.'
         dispatch({ type: 'submitFail', message: msg, status: r.status })
@@ -788,25 +788,35 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
           </div>
         )}
 
-        {s.step === 'sending' && (
-          <div className="space-y-2">
-            {s.submitting ? (
-              <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                접수하고 있어요…
-              </p>
-            ) : (
-              <>
-                {s.submitError && (
-                  <p role="alert" className="text-xs text-destructive">
-                    {s.submitError}
-                  </p>
-                )}
-                <Button type="button" size="sm" onClick={() => dispatch({ type: 'retry' })}>
-                  다시 보내기
-                </Button>
-              </>
+        {s.step === 'member' && s.identity && (
+          <div className="space-y-3 rounded-lg border bg-card p-4">
+            <p className="break-words">
+              {s.identity.claims.account
+                ? `${s.identity.claims.account}(${s.identity.claims.email})`
+                : s.identity.claims.email}{' '}
+              계정으로 접수돼요
+            </p>
+            {form.attachments && (
+              <AttachmentPicker
+                files={picked}
+                onChange={setPicked}
+                maxFiles={form.attachments.maxFiles}
+                maxBytes={form.attachments.maxBytes}
+              />
             )}
+            {s.submitError && (
+              <p role="alert" className="text-xs text-destructive">
+                {s.submitError}
+              </p>
+            )}
+            <Button
+              type="button"
+              className="w-full"
+              disabled={s.submitting}
+              onClick={() => dispatch({ type: 'memberSubmit' })}
+            >
+              {s.submitting ? '접수하고 있어요…' : '접수하기'}
+            </Button>
           </div>
         )}
 

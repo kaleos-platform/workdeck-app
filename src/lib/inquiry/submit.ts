@@ -323,8 +323,10 @@ export async function submitInquiry(args: {
     ).map((r) => r.createdAt)
     if (ipLimitExceeded(recent, nowMs)) return { ok: false, reason: 'RATE_LIMITED' }
 
+    // 동의 생략(확인된 회원)은 요약·동의 단계가 없어 연달아 남기는 것이 정상이다 — 연속 판정만 뺀다
     const spamReason: SpamReason | null =
-      signalReason ?? (isConsecutiveSubmit(recent, nowMs) ? 'consecutive' : null)
+      signalReason ??
+      (args.input.consent && isConsecutiveSubmit(recent, nowMs) ? 'consecutive' : null)
 
     // 정상 문의 상한은 스팸 행을 세지 않는다(스팸이 정상 접수를 막지 못하게). 스팸은 DB 보호용 별도 상한.
     const dayWhere = { formId: form.id, createdAt: { gte: new Date(nowMs - DAY_MS) } }
