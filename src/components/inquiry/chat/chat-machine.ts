@@ -9,7 +9,16 @@ import {
   type PublicInquirySubmission,
 } from '@/lib/validations/inquiry'
 
-export type ChatStep = 'ask' | 'answered' | 'collect' | 'summary' | 'consent' | 'done' | 'declined'
+export type ChatStep =
+  | 'ask'
+  | 'answered'
+  | 'collect'
+  | 'summary'
+  | 'consent'
+  /** 로그인 회원 바로 접수 — 요약·동의 없이 보내는 중(실패하면 다시 보내기) */
+  | 'sending'
+  | 'done'
+  | 'declined'
 
 export type ChatMessage = { role: 'bot' | 'user'; text: string; auto?: boolean }
 export type FaqTurn = { q: string; a: string; sig: string }
@@ -83,6 +92,7 @@ export type ChatEvent =
   | { type: 'toConsent' }
   | { type: 'consent'; agree: boolean }
   | { type: 'reconsider' }
+  | { type: 'retry' }
   | { type: 'submitOk'; email: string }
   | { type: 'submitFail'; message: string; status?: number }
   | { type: 'backToSummary' }
@@ -182,7 +192,18 @@ function baseAsks(form: PublicInquiryForm): Ask[] {
   return asks
 }
 
+/** 서비스 안 전용 폼 + 이름·이메일이 확인된 회원 */
+function isMember(s: ChatState): boolean {
+  const c = s.identity?.claims
+  return Boolean(s.form.memberIntake && c?.name?.trim() && c.email?.trim())
+}
+
 function identityAsks(s: ChatState): Ask[] {
+  // 연락처 필수 폼은 서버가 거절하므로 그것만은 묻는다
+  if (isMember(s))
+    return baseAsks(s.form).filter(
+      (a) => a.kind === 'question' || (a.kind === 'phone' && a.required)
+    )
   return baseAsks(s.form).filter(
     (a) => !((a.kind === 'name' || a.kind === 'email') && s.identity?.claims[a.kind]?.trim())
   )
@@ -207,7 +228,8 @@ function startCollect(s: ChatState, notice: string, skipFollowup = false): ChatS
   // 동의 전 개인정보가 섞인 본문은 보충 질문 AI 로 보내지 않는다
   const pending = !skipFollowup && s.form.requiredInfo.length > 0
   const base: ChatState = {
-    ...bot(s, `${notice} 답변을 보내 드리려면 몇 가지만 여쭐게요.`),
+    // 바로 접수하는 회원에게는 접수 직전에 한 번만 안내한다(finishCollect)
+    ...(isMember(s) ? s : bot(s, `${notice} 답변을 보내 드리려면 몇 가지만 여쭐게요.`)),
     step: 'collect',
     asks: identityAsks(s),
     cursor: 0,
@@ -217,13 +239,31 @@ function startCollect(s: ChatState, notice: string, skipFollowup = false): ChatS
     loading: false,
     awaitingQuestion: false,
   }
-  return pending ? base : base.asks.length ? prompt(base) : toSummary(base)
+  return pending ? base : base.asks.length ? prompt(base) : finishCollect(base)
 }
 
 function toSummary(s: ChatState): ChatState {
   return bot(
     { ...s, step: 'summary', current: null, editing: false },
     '입력하신 내용을 확인해 주세요'
+  )
+}
+
+/** 더 물을 것이 없을 때 — 회원은 바로 접수, 그 밖에는 요약 확인 */
+function finishCollect(s: ChatState): ChatState {
+  if (!isMember(s)) return toSummary(s)
+  const { account, email } = s.identity!.claims
+  const who = account?.trim() ? `${account}(${email})` : email
+  return bot(
+    {
+      ...s,
+      step: 'sending',
+      current: null,
+      editing: false,
+      submitting: true,
+      submitError: null,
+    },
+    `바로 답변드리기 어려운 내용이에요. ${who} 계정으로 접수할게요`
   )
 }
 
@@ -235,7 +275,7 @@ function advance(s: ChatState): ChatState {
     : s.completedAskKeys
   const next = { ...s, completedAskKeys }
   const cursor = s.asks.findIndex((ask) => !completedAskKeys.includes(askKey(ask)))
-  return cursor < 0 ? toSummary(next) : prompt({ ...next, cursor })
+  return cursor < 0 ? finishCollect(next) : prompt({ ...next, cursor })
 }
 
 type Parsed = { ok: true; display: string } | { ok: false; error: string }
@@ -354,9 +394,15 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
             !next.completedAskKeys.includes(askKey(ask)) ||
             (s.editing && s.current && askKey(ask) === askKey(s.current))
         )
-        return cursor < 0 ? toSummary(next) : prompt({ ...next, cursor })
+        return cursor < 0 ? finishCollect(next) : prompt({ ...next, cursor })
       }
-      if (changed && ['summary', 'consent', 'declined'].includes(s.step)) {
+      if (changed && s.step === 'sending' && isMember(next))
+        return {
+          ...next,
+          submitting: false,
+          submitError: '계정이 변경되었어요. 계정을 확인한 뒤 다시 보내 주세요.',
+        }
+      if (changed && ['summary', 'consent', 'declined', 'sending'].includes(s.step)) {
         next = {
           ...next,
           step: 'summary',
@@ -395,7 +441,11 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
         followupPending: false,
       }
       // 기존 추가 질문·답변은 보존하고 연락처 두 질문만 다시 연다.
-      next.asks = [...next.asks, ...s.asks.filter((a) => a.kind !== 'name' && a.kind !== 'email')]
+      // 바로 접수 폼은 소속·연락처를 뺐으므로 일반 흐름의 질문 목록을 되살린다.
+      const rest = s.form.memberIntake
+        ? [...s.asks.filter((a) => a.kind === 'followup'), ...baseAsks(s.form)]
+        : s.asks
+      next.asks = [...next.asks, ...rest.filter((a) => a.kind !== 'name' && a.kind !== 'email')]
       return prompt(next)
     }
     case 'chip': {
@@ -454,7 +504,7 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
         required: false,
       }))
       const next = { ...s, followupPending: false, asks: [...fq, ...s.asks], cursor: 0 }
-      return next.asks.length ? prompt(next) : toSummary(next)
+      return next.asks.length ? prompt(next) : finishCollect(next)
     }
     case 'input': {
       if (s.step !== 'collect' || !s.current) return s
@@ -486,6 +536,10 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
     }
     case 'reconsider':
       return s.step === 'declined' ? { ...s, step: 'consent' } : s
+    case 'retry':
+      return s.step === 'sending' && !s.submitting
+        ? { ...s, submitting: true, submitError: null }
+        : s
     case 'submitOk':
       return bot(
         { ...s, step: 'done', submitting: false, submittedEmail: e.email },
@@ -497,7 +551,7 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
         ...s,
         submitting: false,
         submitError: e.message,
-        ...(e.status === 400 ? { step: 'summary' as const } : {}),
+        ...(e.status === 400 && s.step !== 'sending' ? { step: 'summary' as const } : {}),
       }
     case 'backToSummary':
       return s.step === 'consent' && !s.submitting ? { ...s, step: 'summary' } : s
@@ -524,18 +578,21 @@ export function buildSubmission(
     .filter((a) => a.kind === 'followup' && s.followupAnswers[a.key])
     .map((a) => ({ id: a.key, answer: s.followupAnswers[a.key]! }))
   const { fields } = s.form
+  // 바로 접수는 동의를 받지 않았고, 소속은 작업 공간 이름이다
+  const direct = s.step === 'sending'
+  const company = direct ? s.identity?.claims.account : s.values.company
   return {
     name: s.identity?.claims.name?.trim() || s.values.name,
     email: s.identity?.claims.email?.trim() || s.values.email,
     ...(s.identity ? { identity: s.identity.token } : {}),
     body: bodyText(s),
     ...(fields.phone.enabled && s.values.phone ? { phone: s.values.phone } : {}),
-    ...(fields.company.enabled && s.values.company ? { company: s.values.company } : {}),
+    ...(fields.company.enabled && company ? { company } : {}),
     ...(Object.keys(s.values.answers).length > 0 ? { answers: s.values.answers } : {}),
     ...(followup.length > 0 ? { followup } : {}),
     ...(s.categoryKey ? { categoryKey: s.categoryKey } : {}),
     ...(s.source ? { source: s.source } : {}),
-    consent: true,
+    ...(direct ? {} : { consent: true as const }),
     chat: {
       chatId: s.chatId,
       faqTurns: s.faqTurns.slice(-3),

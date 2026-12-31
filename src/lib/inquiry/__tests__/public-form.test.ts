@@ -139,3 +139,13 @@ it('첨부 허용 Space 면 consentItems 에 사진 항목, 아니면 없음', a
   mockAttach.mockReturnValue(null)
   expect((await loadPublicInquiryForm('u1'))?.consentItems).not.toContain('첨부한 사진(선택)')
 })
+
+it('memberIntake 는 env 로 지정한 서비스 안 폼에서만 true', async () => {
+  const ENV = 'NEXT_PUBLIC_APP_INQUIRY_FORM_ID'
+  expect((await loadPublicInquiryForm('u1'))?.memberIntake).toBe(false)
+  process.env[ENV] = 'other'
+  expect((await loadPublicInquiryForm('u1'))?.memberIntake).toBe(false)
+  process.env[ENV] = 'u1'
+  expect((await loadPublicInquiryForm('u1'))?.memberIntake).toBe(true)
+  delete process.env[ENV]
+})

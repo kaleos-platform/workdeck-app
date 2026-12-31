@@ -25,6 +25,7 @@ import { buildInquiryContact, inquiryHmac } from '@/lib/inquiry/pii'
 import { encryptPii } from '@/lib/del/encryption'
 import { issueAttachGrant } from '@/lib/inquiry/attachments/grant'
 import { attachmentsClientConfig } from '@/lib/inquiry/attachments/policy'
+import { memberInquiryFormId } from '@/lib/inquiry/app-form'
 import { loadFormIdentitySecret, verifyInquiryIdentity } from '@/lib/inquiry/identity'
 import type { IdentityClaims } from '@/lib/inquiry/identity-claims'
 import { verifyFaqTurn } from '@/lib/inquiry/chat-sign'
@@ -248,6 +249,10 @@ export async function submitInquiry(args: {
     }
   }
   if (form.identityRequired && !identity) return { ok: false, reason: 'IDENTITY_REQUIRED' }
+  // 동의 생략은 서비스 안 전용 폼에서 그 폼 키로 확인된 회원만
+  if (!args.input.consent && !(identity && args.formUuid === memberInquiryFormId())) {
+    return { ok: false, reason: 'INVALID', message: '개인정보 수집·이용에 동의해 주세요' }
+  }
 
   if (await assertDeckWritable(form.spaceId, INQUIRY_DECK_ID)) {
     return { ok: false, reason: 'WRITE_BLOCKED' }
@@ -367,18 +372,21 @@ export async function submitInquiry(args: {
     }
     const gapReason = spamReason ? null : (chatMeta?.intakeReason ?? null)
     // 스팸 의심 건은 추가 답·회사명을 저장하지 않는다
-    const aiMeta: Prisma.InputJsonObject = spamReason
-      ? {}
-      : {
-          company: companyValue ?? null,
-          answers: checked.answers,
-          ...(followup.length ? { followup } : {}),
-          ...(customerCategory ? { customerCategory } : {}),
-          ...(chatMeta ? { chatId: chatMeta.chatId } : {}),
-          ...(faqTurns.length ? { faqTurns: faqTurns.map(({ q, a }) => ({ q, a })) } : {}),
-          ...(gapReason ? { intakeReason: gapReason } : {}),
-          ...(overHourlyCap ? { aiSkipped: 'form_hourly_cap' } : {}),
-        }
+    const aiMeta: Prisma.InputJsonObject = {
+      ...(args.input.consent ? {} : { consentBasis: 'member' }),
+      ...(spamReason
+        ? {}
+        : {
+            company: companyValue ?? null,
+            answers: checked.answers,
+            ...(followup.length ? { followup } : {}),
+            ...(customerCategory ? { customerCategory } : {}),
+            ...(chatMeta ? { chatId: chatMeta.chatId } : {}),
+            ...(faqTurns.length ? { faqTurns: faqTurns.map(({ q, a }) => ({ q, a })) } : {}),
+            ...(gapReason ? { intakeReason: gapReason } : {}),
+            ...(overHourlyCap ? { aiSkipped: 'form_hourly_cap' } : {}),
+          }),
+    }
 
     const created = await tx.inquiryConversation.create({
       data: {

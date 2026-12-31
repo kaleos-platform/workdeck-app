@@ -26,7 +26,7 @@ afterEach(() => {
   delete process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED
   delete process.env.NEXT_PUBLIC_INQUIRY_FORM_ID
 })
-it.each([true, false])('접힘=%s: switch와 form ID가 있어야 문의하기로 연결한다', (collapsed) => {
+it.each([true, false])('접힘=%s: switch와 form ID가 있어야 의견 남기기로 연결한다', (collapsed) => {
   mockCollapsed = collapsed
   process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED = '1'
   process.env.NEXT_PUBLIC_INQUIRY_FORM_ID = 'form'
@@ -35,7 +35,7 @@ it.each([true, false])('접힘=%s: switch와 form ID가 있어야 문의하기�
       <Sidebar />
     </TooltipProvider>
   )
-  const button = screen.getByRole('button', { name: '문의하기' })
+  const button = screen.getByRole('button', { name: '의견 남기기' })
   expect(button).toHaveAttribute('data-close-nav')
   fireEvent.click(button)
   expect(openWorkdeckInquiry).toHaveBeenCalledTimes(1)
@@ -46,7 +46,7 @@ it.each([
   [false, '1', ''],
   [true, '1', ''],
 ])(
-  '접힘=%s switch=%s form=%s: 문의 설정이 없으면 문의하기를 숨긴다',
+  '접힘=%s switch=%s form=%s: 문의 설정이 없으면 의견 남기기를 숨긴다',
   (collapsed, enabled, form) => {
     mockCollapsed = collapsed as boolean
     process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED = enabled as string
@@ -56,7 +56,7 @@ it.each([
         <Sidebar />
       </TooltipProvider>
     )
-    expect(screen.queryByRole('button', { name: '문의하기' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '의견 남기기' })).toBeNull()
     expect(screen.queryByRole('button', { name: '의견 남기기' })).toBeNull()
     expect(screen.getByRole('button', { name: '로그아웃' })).toBeInTheDocument()
   }

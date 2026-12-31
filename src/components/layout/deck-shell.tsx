@@ -1,4 +1,5 @@
 import Script from 'next/script'
+import { appInquiryFormId } from '@/lib/inquiry/app-form'
 import { getAppOrigin } from '@/lib/domain'
 import { Header } from '@/components/layout/header'
 import { cn } from '@/lib/utils'
@@ -45,7 +46,7 @@ export async function DeckShell({
   children,
 }: DeckShellProps) {
   const ctx = await resolveSpaceContext()
-  const inquiryFormId = process.env.NEXT_PUBLIC_INQUIRY_FORM_ID
+  const inquiryFormId = appInquiryFormId()
   const inquiryEnabled = process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED === '1' && !!inquiryFormId
   // 사이드바 작업 공간 카드 — 요청 단위 cache 라 해석기와 같은 조회를 공유한다.
   const spaces =

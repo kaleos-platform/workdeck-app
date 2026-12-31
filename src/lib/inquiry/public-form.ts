@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { prisma } from '@/lib/prisma'
 import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
+import { memberInquiryFormId } from '@/lib/inquiry/app-form'
 import { loadRequiredInfo } from '@/lib/inquiry/brand-setting'
 import { attachmentsClientConfig } from '@/lib/inquiry/attachments/policy'
 import { getInquirySettings } from '@/lib/inquiry/categories'
@@ -25,6 +26,8 @@ export type PublicInquiryForm = {
   attachments: { maxFiles: number; maxBytes: number } | null
   /** 동의 문구에 나열할 수집 항목 */
   consentItems: string[]
+  /** 서비스 안 전용 폼 — 로그인 회원은 묻지 않고 바로 접수한다 */
+  memberIntake?: boolean
 }
 
 /** 공개 폼 조회 — 폼이 꺼졌거나 덱이 꺼진 Space 면 null(404). submit.ts 의 접수 조건과 같다. */
@@ -100,6 +103,7 @@ export const loadPublicInquiryForm = cache(
       requiredInfo: requiredInfo.map((r) => ({ id: r.id, publicQuestion: r.publicQuestion })),
       attachments,
       consentItems,
+      memberIntake: form.uuid === memberInquiryFormId(),
     }
   }
 )

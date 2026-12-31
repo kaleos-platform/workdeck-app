@@ -599,3 +599,88 @@ it.each([undefined, '수정한 회사', ''])(
     expect(s.values.company).toBe(choice ?? '')
   }
 )
+
+describe('로그인 회원 바로 접수(memberIntake)', () => {
+  const claims = {
+    v: 1 as const,
+    uid: 'u1',
+    name: '회원',
+    email: 'm@x.com',
+    account: '의식주의',
+    iat: 0,
+    exp: 9_999_999_999,
+  }
+  const fields = {
+    phone: { enabled: true, required: false },
+    company: { enabled: true, required: false },
+    questions: [],
+  }
+  const member = (over: Partial<PublicInquiryForm> = {}) =>
+    chatReducer(init({ memberIntake: true, fields, ...over }), {
+      type: 'identify',
+      token: 'signed',
+      claims,
+    })
+  const info = [{ id: 'r1', publicQuestion: '수량은?' }]
+  const expectDirect = (s: ChatState) => {
+    expect(s).toMatchObject({ step: 'sending', submitting: true, asks: expect.any(Array) })
+    expect(s.asks.filter((a) => a.kind !== 'followup')).toEqual([])
+    expect(s.messages.at(-1)!.text).toBe(
+      '바로 답변드리기 어려운 내용이에요. 의식주의(m@x.com) 계정으로 접수할게요'
+    )
+    const body = buildSubmission(s)
+    expect(body).not.toHaveProperty('consent')
+    expect(body).toMatchObject({ company: '의식주의', identity: 'signed', email: 'm@x.com' })
+  }
+
+  it('startCollect: 아무것도 묻지 않고 바로 보낸다', () => expectDirect(intake(member())))
+
+  it('advance: 보충 질문에 답하면 바로 보낸다', () => {
+    let s = intake(member({ requiredInfo: info }))
+    s = chatReducer(s, { type: 'followupLoaded', questions: [{ id: 'r1', question: '수량은?' }] })
+    expect(s.step).toBe('collect')
+    expectDirect(chatReducer(s, { type: 'input', value: '10개' }))
+  })
+
+  it('followupLoaded: 질문이 없으면 바로 보낸다', () => {
+    const s = intake(member({ requiredInfo: info }))
+    expectDirect(chatReducer(s, { type: 'followupLoaded', questions: [] }))
+  })
+
+  it('실패해도 요약으로 가지 않고 다시 보내기만 한다', () => {
+    let s = chatReducer(intake(member()), { type: 'submitFail', message: '실패', status: 400 })
+    expect(s).toMatchObject({ step: 'sending', submitting: false, submitError: '실패' })
+    s = chatReducer(s, { type: 'retry' })
+    expect(s).toMatchObject({ step: 'sending', submitting: true, submitError: null })
+  })
+
+  it('로그인 확인이 무효가 되면 일반 흐름(요약·동의)으로 돌아간다', () => {
+    let s = chatReducer(intake(member()), { type: 'identityInvalid' })
+    expect(s.asks.map((a) => a.kind)).toEqual(['name', 'email', 'company', 'phone'])
+    s = run(
+      s,
+      { type: 'input', value: '홍길동' },
+      { type: 'input', value: 'hong@x.com' },
+      { type: 'skip' },
+      { type: 'skip' }
+    )
+    expect(s.step).toBe('summary')
+    s = run(s, { type: 'toConsent' }, { type: 'consent', agree: true })
+    expect(buildSubmission(s).consent).toBe(true)
+  })
+
+  it('memberIntake 가 꺼진 폼은 이름·이메일만 건너뛰고 요약·동의를 거친다', () => {
+    let s = intake(member({ memberIntake: false }))
+    expect(s.asks.map((a) => a.kind)).toEqual(['company', 'phone'])
+    s = run(s, { type: 'input', value: '팀' }, { type: 'skip' })
+    expect(s).toMatchObject({ step: 'summary', submitting: false })
+    s = run(s, { type: 'toConsent' }, { type: 'consent', agree: true })
+    expect(buildSubmission(s).consent).toBe(true)
+  })
+
+  it('비로그인은 전용 폼에서도 기존대로 묻는다', () => {
+    const s = intake(init({ memberIntake: true }))
+    expect(s).toMatchObject({ step: 'collect', submitting: false })
+    expect(s.asks.map((a) => a.kind)).toEqual(['name', 'email', 'phone'])
+  })
+})

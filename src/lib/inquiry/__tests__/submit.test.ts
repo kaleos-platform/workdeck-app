@@ -383,7 +383,56 @@ describe('로그인 고객 확인', () => {
     )
   })
 
-  it('공개 입력은 identity를 보존하고 2,048자 초과 및 동의 누락을 거부한다', () => {
+  describe('동의 생략', () => {
+    const ENV = 'NEXT_PUBLIC_APP_INQUIRY_FORM_ID'
+    const invalid = { ok: false, reason: 'INVALID' }
+    const noConsent = (over: Partial<PublicInquirySubmission> = {}) =>
+      submit({ consent: undefined, identity: signed(), ...over })
+    afterEach(() => {
+      delete process.env[ENV]
+    })
+
+    it('전용 폼 + 확인된 회원이면 접수하고 근거를 남긴다', async () => {
+      enable()
+      process.env[ENV] = FORM_UUID
+      expect(await noConsent()).toMatchObject({ ok: true })
+      expect(mockState.rows[0]!.consentAt).toEqual(NOW)
+      expect(mockState.messages[0]!.aiMeta).toMatchObject({ consentBasis: 'member' })
+    })
+
+    it('전용 폼이라도 identity 가 없으면 거부한다', async () => {
+      enable()
+      process.env[ENV] = FORM_UUID
+      expect(await noConsent({ identity: undefined })).toMatchObject(invalid)
+      expect(mockState.rows).toHaveLength(0)
+    })
+
+    it.each(['other-form', undefined])(
+      '전용 폼이 %s 이면 확인된 회원도 동의가 필요하다',
+      async (id) => {
+        enable()
+        if (id) process.env[ENV] = id
+        expect(await noConsent()).toMatchObject(invalid)
+        expect(mockState.rows).toHaveLength(0)
+      }
+    )
+
+    it('전용 폼의 검증 실패 토큰은 IDENTITY_INVALID', async () => {
+      enable()
+      process.env[ENV] = FORM_UUID
+      expect(await noConsent({ identity: 'bad.token' })).toEqual({
+        ok: false,
+        reason: 'IDENTITY_INVALID',
+      })
+    })
+
+    it('동의한 접수에는 consentBasis 를 남기지 않는다', async () => {
+      await submit()
+      expect(mockState.messages[0]!.aiMeta).not.toHaveProperty('consentBasis')
+    })
+  })
+
+  it('공개 입력은 identity를 보존하고 2,048자 초과 및 동의 거부를 거부한다', () => {
     const identity = signed()
     expect(publicInquirySubmissionSchema.parse(input({ identity })).identity).toBe(identity)
     expect(
@@ -391,10 +440,6 @@ describe('로그인 고객 확인', () => {
     ).toBe(false)
     expect(
       publicInquirySubmissionSchema.safeParse({ ...input({ identity }), consent: false }).success
-    ).toBe(false)
-    expect(
-      publicInquirySubmissionSchema.safeParse({ ...input({ identity }), consent: undefined })
-        .success
     ).toBe(false)
   })
 
