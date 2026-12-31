@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { OrderSearchResults } from '../order-search-results'
 
 const mockPush = jest.fn()
@@ -16,7 +16,7 @@ describe('OrderSearchResults', () => {
     jest.restoreAllMocks()
   })
 
-  test('검색 결과를 7개 그룹 컬럼으로 표시한다', async () => {
+  test('검색 결과를 7개 그룹 컬럼으로 표시하고 개인정보 버튼과 행 탭을 구분한다', async () => {
     global.fetch = jest.fn(async () => {
       return {
         ok: true,
@@ -76,5 +76,24 @@ describe('OrderSearchResults', () => {
     expect(cells[3]).toHaveAttribute('title', '테스트 상품 ×2')
     expect(cells[6]).toHaveTextContent('28,000원')
     expect(cells[6]).toHaveClass('text-right', 'whitespace-nowrap', 'tabular-nums')
+
+    jest.mocked(global.fetch).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        recipientName: '가상 이름',
+        phone: '010-0000-0000',
+        address: '가상 주소',
+      }),
+    } as Response)
+    fireEvent.click(within(row).getByRole('button', { name: '개인정보 보기' }))
+    await screen.findByText('가상 이름')
+    expect(global.fetch).toHaveBeenLastCalledWith('/api/sh/shipping/orders/order-1/decrypt', {
+      method: 'POST',
+    })
+    fireEvent.click(within(row).getByRole('button', { name: '개인정보 숨기기' }))
+    expect(cells[0]).toHaveTextContent('홍길동')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    fireEvent.click(cells[1])
+    expect(await screen.findByRole('dialog', { name: '배송 상세' })).toBeVisible()
   })
 })

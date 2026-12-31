@@ -227,14 +227,15 @@ export function OrderSearchResults({ query, shippingMethods, channels }: Props) 
                   className="cursor-pointer border-b last:border-0 hover:bg-muted/30"
                   onClick={() => setDetailOrder(o)}
                 >
-                  <td className="px-3 py-2">
+                  <td className="relative px-2 py-2 pr-12 sm:static sm:px-3">
                     <div className="flex min-w-0 items-start gap-1">
                       <span className="truncate" title={dec?.recipientName ?? o.recipientName}>
                         {dec?.recipientName ?? o.recipientName}
                       </span>
                       <button
                         type="button"
-                        className="mt-0.5 shrink-0 text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+                        aria-label={dec ? '개인정보 숨기기' : '개인정보 보기'}
+                        className="absolute top-1/2 right-1 flex size-11 shrink-0 -translate-y-1/2 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50 sm:static sm:mt-0.5 sm:size-auto sm:translate-y-0"
                         onClick={(e) => {
                           e.stopPropagation()
                           handleDecryptInline(o.id)

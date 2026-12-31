@@ -1,0 +1,289 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "text0",
+      "x": 20,
+      "y": 12,
+      "text": "③ C  주문 카드와 하단 Sheet   /   390px",
+      "fontSize": 26,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box1",
+      "x": 20,
+      "y": 70,
+      "width": 390,
+      "height": 536,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid"
+    },
+    {
+      "type": "text",
+      "id": "text2",
+      "x": 36,
+      "y": 90,
+      "text": "처음 화면",
+      "fontSize": 21,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box3",
+      "x": 36,
+      "y": 132,
+      "width": 358,
+      "height": 52,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#f4f4f4",
+      "fillStyle": "solid",
+      "label": {
+        "text": "주문 목록  6건     /     전체 채널     /     검색",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box4",
+      "x": 36,
+      "y": 202,
+      "width": 358,
+      "height": 108,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "한*늘     TEST-1231-0001    ›\n코튼 셔츠 아이보리 L  × 1\n39,000원     매칭 완료",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box5",
+      "x": 36,
+      "y": 325,
+      "width": 358,
+      "height": 108,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "서*진     TEST-1231-0002    ›\n데님 팬츠 블루 M  × 2\n84,000원     매칭 필요",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box6",
+      "x": 36,
+      "y": 448,
+      "width": 358,
+      "height": 108,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "정*우     TEST-1231-0003    ›\n린넨 자켓 차콜 S  × 1\n89,000원     매칭 완료",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box7",
+      "x": 458,
+      "y": 70,
+      "width": 390,
+      "height": 536,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid"
+    },
+    {
+      "type": "text",
+      "id": "text8",
+      "x": 474,
+      "y": 90,
+      "text": "카드 탭",
+      "fontSize": 21,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box9",
+      "x": 474,
+      "y": 132,
+      "width": 358,
+      "height": 52,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#f4f4f4",
+      "fillStyle": "solid",
+      "label": {
+        "text": "주문 목록  6건     /     전체 채널     /     검색",
+        "fontSize": 16,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box10",
+      "x": 474,
+      "y": 200,
+      "width": 358,
+      "height": 76,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#eeeeee",
+      "fillStyle": "solid",
+      "label": {
+        "text": "한*늘       TEST-1231-0001       39,000원",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box11",
+      "x": 458,
+      "y": 290,
+      "width": 390,
+      "height": 316,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#f4f4f4",
+      "fillStyle": "solid"
+    },
+    {
+      "type": "text",
+      "id": "text12",
+      "x": 478,
+      "y": 308,
+      "text": "주문 상세   ·   Sheet",
+      "fontSize": 19,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box13",
+      "x": 474,
+      "y": 350,
+      "width": 358,
+      "height": 82,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "한*늘   010-****-0000\n가상시 새봄로 12 예시동 302호",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box14",
+      "x": 474,
+      "y": 444,
+      "width": 358,
+      "height": 70,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "코튼 셔츠 아이보리 L  × 1\n매칭 완료    /    39,000원",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box15",
+      "x": 474,
+      "y": 532,
+      "width": 358,
+      "height": 48,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "개인정보 보기       수정       재등록",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "text16",
+      "x": 30,
+      "y": 633,
+      "text": "Card  ·  Sheet  ·  Button    /    상세 1탭    /    작업 2탭",
+      "fontSize": 19,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

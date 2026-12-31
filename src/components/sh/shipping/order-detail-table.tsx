@@ -3,8 +3,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Copy, Eye, EyeOff, Pencil } from 'lucide-react'
+import { Copy, Eye, EyeOff, MoreHorizontal, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { useBelowSm } from '@/hooks/use-below-sm'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -143,8 +152,8 @@ const COL_CHANNEL = 'w-[110px] 2xl:w-[124px]'
 const COL_ORDER = 'w-[124px] 2xl:w-[134px]'
 const COL_AMOUNT = 'w-[78px] 2xl:w-[84px]'
 const COL_MEMO = 'w-[64px] 2xl:w-[70px]'
-// 버튼 3개(28px) + gap = 88px. padding 16px 를 더해 106px 이상이어야 셀 밖으로 넘치지 않는다.
-const COL_ACTIONS = 'w-[106px]'
+// 모바일은 44px 버튼과 좌우 4px, sm 이상은 기존 인라인 버튼 폭을 유지한다.
+const COL_ACTIONS = 'w-[52px] px-1 sm:w-[106px] sm:px-2'
 // 가로 스크롤 중에도 행을 식별하고 액션을 쓸 수 있도록 양끝 컬럼을 고정한다.
 // 아래로 지나가는 컬럼이 비쳐 보이면 안 되므로 배경은 반드시 불투명해야 한다.
 const STICKY_RECIPIENT = 'sticky left-0 bg-background'
@@ -176,10 +185,94 @@ interface OrderDetailTableProps {
   shippingMethods: ShippingMethod[]
 }
 
+type RowAction = {
+  id: 'view' | 'edit' | 'clone'
+  label: string
+  icon: typeof Eye
+  disabled?: boolean
+  run: () => void
+}
+
+function OrderActionMenu({
+  name,
+  actions,
+  triggerRef,
+}: {
+  name: string
+  actions: RowAction[]
+  triggerRef: (button: HTMLButtonElement | null) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const openingDialog = useRef(false)
+
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          ref={triggerRef}
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-11"
+          aria-label={name + ' 작업'}
+        >
+          <MoreHorizontal className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      {/* 계정 행 메뉴처럼 바깥 탭을 받아 아래쪽 행에 전달되지 않게 한다. */}
+      {open && (
+        <DropdownMenuPortal>
+          <div
+            aria-hidden="true"
+            className="pointer-events-auto fixed inset-0 z-40"
+            onPointerDown={(event) => {
+              event.preventDefault()
+              setOpen(false)
+            }}
+          />
+        </DropdownMenuPortal>
+      )}
+      <DropdownMenuContent
+        align="end"
+        collisionPadding={8}
+        className="max-w-[calc(100vw-1rem)]"
+        onCloseAutoFocus={(event) => {
+          if (openingDialog.current) {
+            event.preventDefault()
+            openingDialog.current = false
+          }
+        }}
+      >
+        <DropdownMenuLabel className="truncate text-xs text-muted-foreground">
+          {name}
+        </DropdownMenuLabel>
+        {actions.map(({ id, label, icon: Icon, disabled, run }) => (
+          <DropdownMenuItem
+            key={id}
+            className="min-h-11 min-w-11"
+            disabled={disabled}
+            onSelect={() => {
+              openingDialog.current = id === 'edit'
+              run()
+            }}
+          >
+            <Icon className="size-4" />
+            {label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
 const PAGE_SIZE = 50
 
 export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableProps) {
   const router = useRouter()
+  const mobile = useBelowSm()
+  const menuTriggers = useRef(new Map<string, HTMLButtonElement>())
+  const returnToOrder = useRef<string | null>(null)
+  const requestId = useRef(0)
   const [orders, setOrders] = useState<Order[]>([])
   const [total, setTotal] = useState(0)
   const [batchSource, setBatchSource] = useState<string | null>(null)
@@ -213,6 +306,7 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
   const prevBatchId = useRef(batchId)
   useEffect(() => {
     if (prevBatchId.current !== batchId) {
+      returnToOrder.current = null
       setPage(1)
       setChannelFilter('all')
       setSearchQuery('')
@@ -233,6 +327,7 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
   }, [searchQuery, debouncedQuery])
 
   const fetchOrders = useCallback(async () => {
+    const request = ++requestId.current
     setLoading(true)
     try {
       const params = new URLSearchParams({
@@ -243,19 +338,34 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
       const res = await fetch(`/api/sh/shipping/batches/${batchId}/orders?${params}`)
       if (!res.ok) throw new Error('주문 목록 조회 실패')
       const json = await res.json()
+      if (request !== requestId.current) return
       setOrders(json.data)
       setTotal(json.total)
       setBatchSource(json.batchSource ?? null)
     } catch (err) {
+      if (request !== requestId.current) return
+      returnToOrder.current = null
       toast.error(err instanceof Error ? err.message : '주문 목록 조회 실패')
     } finally {
-      setLoading(false)
+      if (request === requestId.current) setLoading(false)
     }
   }, [batchId, page, debouncedQuery])
 
   useEffect(() => {
     fetchOrders()
   }, [fetchOrders])
+
+  // 저장 후 로딩 행이 사라지고 실제 트리거가 다시 마운트된 뒤 한 번만 복귀한다.
+  useEffect(() => {
+    if (!mobile) returnToOrder.current = null
+    const id = returnToOrder.current
+    if (!id || editOrder || loading) return
+    const timer = window.setTimeout(() => {
+      returnToOrder.current = null
+      menuTriggers.current.get(id)?.focus({ preventScroll: true })
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [mobile, editOrder, loading, orders])
 
   // 채널 목록 추출
   const channels = useMemo(() => {
@@ -322,13 +432,15 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
 
   // 수정 다이얼로그 열기
   const openEditDialog = (order: Order) => {
+    returnToOrder.current = mobile ? order.id : null
     setEditOrder(order)
   }
 
   // 재등록 — 완료 건을 DRAFT 묶음에 복제 후 등록 화면으로 이동
-  const [cloningId, setCloningId] = useState<string | null>(null)
+  const [cloningIds, setCloningIds] = useState(() => new Set<string>())
   const handleReregister = async (orderId: string) => {
-    setCloningId(orderId)
+    if (cloningIds.has(orderId)) return
+    setCloningIds((prev) => new Set(prev).add(orderId))
     try {
       const res = await fetch(`/api/sh/shipping/orders/${orderId}/clone`, { method: 'POST' })
       if (!res.ok) throw new Error('재등록 실패')
@@ -337,8 +449,68 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '재등록 실패')
     } finally {
-      setCloningId(null)
+      setCloningIds((prev) => {
+        const next = new Set(prev)
+        next.delete(orderId)
+        return next
+      })
     }
+  }
+
+  function renderActions(order: Order, index: number) {
+    const visible = !!decryptedRows[order.id]
+    const actions: RowAction[] = [
+      {
+        id: 'view',
+        label: visible ? '개인정보 숨기기' : '개인정보 보기',
+        icon: visible ? EyeOff : Eye,
+        disabled: decryptingId === order.id,
+        run: () => handleDecryptInline(order.id),
+      },
+    ]
+    if (batchSource !== 'NAVER_API') {
+      actions.push(
+        { id: 'edit', label: '수정', icon: Pencil, run: () => openEditDialog(order) },
+        {
+          id: 'clone',
+          label: '배송 등록에 재등록',
+          icon: Copy,
+          disabled: cloningIds.has(order.id),
+          run: () => handleReregister(order.id),
+        }
+      )
+    }
+
+    if (mobile)
+      return (
+        <OrderActionMenu
+          name={[(page - 1) * PAGE_SIZE + index + 1 + '행', order.orderNumber]
+            .filter(Boolean)
+            .join(' · ')}
+          actions={actions}
+          triggerRef={(button) => {
+            if (button) menuTriggers.current.set(order.id, button)
+            else menuTriggers.current.delete(order.id)
+          }}
+        />
+      )
+    return (
+      <div className="flex gap-0.5">
+        {actions.map(({ id, label, icon: Icon, disabled, run }) => (
+          <Button
+            key={id}
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0"
+            title={label}
+            disabled={disabled}
+            onClick={run}
+          >
+            <Icon className="h-3.5 w-3.5" />
+          </Button>
+        ))}
+      </div>
+    )
   }
 
   // 수정/삭제 후 — 복호화 캐시 무효화 + 재조회
@@ -444,7 +616,7 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
       {/* 테이블 */}
       <TooltipProvider>
         <OrderTableFrame sticky hasRows={!loading && filteredOrders.length > 0}>
-          <Table className="min-w-[1110px] table-fixed 2xl:min-w-[1180px]">
+          <Table className="min-w-[1052px] table-fixed sm:min-w-[1110px] 2xl:min-w-[1180px]">
             <TableHeader>
               <TableRow>
                 <TableHead className={cn(CELL_TEXT, COL_RECIPIENT, STICKY_RECIPIENT, 'z-30')}>
@@ -481,7 +653,7 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredOrders.map((order) => (
+                filteredOrders.map((order, index) => (
                   <TableRow key={order.id} className="align-top">
                     <TableCell className={`${COL_RECIPIENT} ${STICKY_RECIPIENT} z-20`}>
                       {renderRecipientCell(order)}
@@ -586,45 +758,7 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
                       />
                     </TableCell>
                     <TableCell className={cn(COL_ACTIONS, STICKY_ACTIONS, 'z-20')}>
-                      <div className="flex gap-0.5">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                          title={decryptedRows[order.id] ? '개인정보 숨기기' : '개인정보 보기'}
-                          disabled={decryptingId === order.id}
-                          onClick={() => handleDecryptInline(order.id)}
-                        >
-                          {decryptedRows[order.id] ? (
-                            <EyeOff className="h-3.5 w-3.5" />
-                          ) : (
-                            <Eye className="h-3.5 w-3.5" />
-                          )}
-                        </Button>
-                        {batchSource !== 'NAVER_API' && (
-                          <>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-7 w-7 p-0"
-                              title="수정"
-                              onClick={() => openEditDialog(order)}
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-7 w-7 p-0"
-                              title="배송 등록에 재등록"
-                              disabled={cloningId === order.id}
-                              onClick={() => handleReregister(order.id)}
-                            >
-                              <Copy className="h-3.5 w-3.5" />
-                            </Button>
-                          </>
-                        )}
-                      </div>
+                      {renderActions(order, index)}
                     </TableCell>
                   </TableRow>
                 ))
