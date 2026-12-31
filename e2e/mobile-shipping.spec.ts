@@ -503,11 +503,11 @@ for (const [width, height] of [
       await save.scrollIntoViewIfNeeded()
       await expect(save).toBeInViewport({ ratio: 0.999 })
       await page.setViewportSize({ width, height: 320 })
-      await search.evaluate((input) =>
-        input.scrollIntoView({ block: 'center', behavior: 'instant' })
-      )
-      await expect(search).toBeInViewport({ ratio: 0.999 })
+      // 전환 중인 이전 높이에서만 보이는 경우를 막고, 90dvh 안에서 스크롤 접근을 확인한다.
+      await expect.poll(async () => (await dialog.boundingBox())!.height).toBeLessThanOrEqual(288)
+      await search.scrollIntoViewIfNeeded()
       await expectFrame(dialog)
+      await expect(search).toBeInViewport({ ratio: 0.999 })
       await dialog.getByRole('button', { name: '취소' }).click()
       await expect(dialog).toBeHidden()
     }

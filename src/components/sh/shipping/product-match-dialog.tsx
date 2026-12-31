@@ -492,7 +492,8 @@ export function ProductMatchDialog({
       <DialogContent
         className={cn(
           'flex max-h-[90dvh] min-w-0 flex-col sm:max-w-2xl',
-          registration && 'p-4 sm:p-6'
+          // 키보드로 높이가 바뀔 때 dvh 계산이 포커스 스크롤보다 늦어지지 않도록 한다.
+          registration && 'p-4 transition-none sm:p-6'
         )}
       >
         <DialogHeader className="shrink-0 pr-6">
