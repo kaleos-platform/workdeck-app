@@ -3,6 +3,7 @@ import { OrderSearchResults } from '../order-search-results'
 
 const mockPush = jest.fn()
 
+jest.mock('@/hooks/use-below-sm', () => ({ useBelowSm: () => true }))
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: mockPush }) }))
 jest.mock('sonner', () => ({ toast: { error: jest.fn(), success: jest.fn() } }))
 jest.mock('../order-edit-dialog', () => ({ OrderEditDialog: () => null }))
@@ -60,6 +61,7 @@ describe('OrderSearchResults', () => {
       '판매채널',
       '결제금액',
     ])
+    expect(screen.getByText('옆으로 밀어 더 보기')).toBeInTheDocument()
     expect(table).toHaveClass('min-w-[1080px]')
     expect(table).not.toHaveClass('min-w-[1350px]')
 
