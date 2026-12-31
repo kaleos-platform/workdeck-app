@@ -76,8 +76,15 @@ describe('applyDraft', () => {
     expect(ids(draft({ editingId: 'c2', brandId: 'B' }), 'B')).toEqual(['c1', 'b1', 'c2', 'b3'])
   })
 
-  it('초안 브랜드가 범위 밖이면 그 항목은 빠진다', () => {
-    expect(ids(draft({ editingId: 'c1', brandId: 'A' }), 'B')).toEqual(['c2', 'b1', 'b3'])
+  it('브랜드 초안은 범위를 초안 브랜드에 맞춘다', () => {
+    expect(ids(draft({ editingId: 'c1', brandId: 'A' }), 'B')).toEqual(['c2', 'c1', 'a1'])
+    expect(ids(draft({ brandId: 'A' }), null)).toEqual(['c1', 'c2', 'a1', DRAFT_ITEM_ID])
+  })
+
+  it('createdAt 이 같으면 id 순', () => {
+    const tied = [item('y', null, 1), item('x', null, 1)]
+    const out = applyDraft(tied, draft({ editingId: null }), null)
+    expect(out?.map((i) => i.id)).toEqual(['x', 'y', DRAFT_ITEM_ID])
   })
 
   it('내부 → 공개 수정은 원래 createdAt 자리에 나타난다', () => {
