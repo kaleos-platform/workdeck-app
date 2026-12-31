@@ -66,12 +66,17 @@ const GROUP_DESC: Record<string, string> = {
   D: '채널에서 취소됐는데 배송 묶음에 남은 주문입니다.',
   OLD: '오래 처리되지 않은 주문입니다. 채널에서 직접 확인하세요.',
 }
-/** 반품 묶음에 N배송 교환 건이 있을 때만 두 번째 문장을 붙인다 */
+/** 반품 묶음에 N배송 교환·반품 건이 있을 때만 안내 문장을 붙인다 */
 function groupDesc(id: string, items: RowView[]): string | undefined {
   const base = GROUP_DESC[id]
-  return id === 'R' && items.some((r) => r.code === 'exchange_3pl')
-    ? `${base} N배송 교환 건은 위킵에서 처리하니 처리됐는지 확인하세요.`
-    : base
+  if (id !== 'R') return base
+  const extra = [
+    items.some((r) => r.code === 'exchange_3pl') &&
+      'N배송 교환 건은 위킵에서 처리하니 처리됐는지 확인하세요.',
+    items.some((r) => r.code === 'return_3pl') &&
+      'N배송 반품은 위킵에 자동으로 넘어가지 않으니 위킵에 반품 처리를 직접 요청하세요.',
+  ].filter(Boolean)
+  return [base, ...extra].join(' ')
 }
 const ACKABLE = new Set(['B', 'X', 'R', 'E', 'OLD'])
 const CLAIM_GROUPS = new Set(['X', 'R'])
@@ -136,6 +141,7 @@ function notes(row: RowView, groupId: string, now: string): string[] {
   const out: string[] = []
   if (groupId === 'E') out.push(row.dueAt ? overdueLabel(row.dueAt, now) : '출고 기한 지남')
   if (row.overdueAt) out.push(overdueLabel(row.overdueAt, now))
+  if (row.code === 'return_3pl') out.push('N배송 반품 · 위킵에 반품 요청 필요')
   if (row.code === 'excel_missing_in_obs' && row.registered != null)
     out.push(`채널에서 이 주문을 찾지 못함 · 워크덱 등록 ${row.registered}개`)
   if (row.code === 'exchange' && row.registered)

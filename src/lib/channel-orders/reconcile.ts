@@ -143,6 +143,7 @@ export type FindingCode =
   | 'exchange'
   | 'return'
   | 'exchange_3pl'
+  | 'return_3pl'
 /** ref·note 는 기록용. 나머지는 Slack 할 일 리포트 표시용(분류에 쓰지 않음). */
 export type Finding = {
   ref: string
@@ -438,12 +439,17 @@ function claimFindings(
 
   const rDone = new Set<string>()
   for (const l of live) {
-    const is3pl = isExchangeClaim(l.claimStatus) && l.deliveryKind === ARRIVAL_GUARANTEE
-    if (!is3pl && !isReturnClaim(l.claimStatus)) continue
+    const nb = l.deliveryKind === ARRIVAL_GUARANTEE
+    const is3pl = isExchangeClaim(l.claimStatus) && nb
+    const isReturn = isReturnClaim(l.claimStatus)
+    if (!is3pl && !isReturn) continue
     const k = keyFor(l)
     if (rDone.has(k)) continue
     rDone.add(k)
-    v.R.push(base(l, k, is3pl ? 'exchange_3pl' : 'return', is3pl ? 'N배송 교환' : '반품 클레임'))
+    // N배송 반품은 위킵에 자동으로 넘어가지 않는다 — 관리자가 위킵에 반품 처리를 직접 요청해야 한다.
+    if (is3pl) v.R.push(base(l, k, 'exchange_3pl', 'N배송 교환'))
+    else if (nb) v.R.push(base(l, k, 'return_3pl', 'N배송 반품'))
+    else v.R.push(base(l, k, 'return', '반품 클레임'))
   }
 }
 

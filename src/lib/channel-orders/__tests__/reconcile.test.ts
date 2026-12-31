@@ -513,6 +513,13 @@ describe('교환·반품 클레임 X·R', () => {
     expect(v.R[0].code).toBe('exchange_3pl')
   })
 
+  it('N배송 반품은 R(return_3pl)', () => {
+    const v = run([
+      ex({ key: 'P1', claimStatus: 'RETURN_DONE', deliveryKind: 'ARRIVAL_GUARANTEE' }),
+    ])
+    expect(v.R[0].code).toBe('return_3pl')
+  })
+
   it('규칙 null(rule 없음)이어도 X', () => {
     const v = run([ex({ key: 'P1' })], [], null)
     expect(v.X).toHaveLength(1)
