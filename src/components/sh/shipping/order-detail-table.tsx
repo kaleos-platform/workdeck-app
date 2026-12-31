@@ -29,6 +29,7 @@ import {
   type OrderProduct,
 } from '@/components/sh/shipping/order-product-fields'
 import { ProductMatchDialog } from '@/components/sh/shipping/product-match-dialog'
+import { OrderTableFrame } from './order-table-frame'
 import { OrderEditDialog } from '@/components/sh/shipping/order-edit-dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
@@ -442,7 +443,7 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
 
       {/* 테이블 */}
       <TooltipProvider>
-        <div className="rounded-md border">
+        <OrderTableFrame sticky hasRows={!loading && filteredOrders.length > 0}>
           <Table className="min-w-[1110px] table-fixed 2xl:min-w-[1180px]">
             <TableHeader>
               <TableRow>
@@ -630,7 +631,7 @@ export function OrderDetailTable({ batchId, shippingMethods }: OrderDetailTableP
               )}
             </TableBody>
           </Table>
-        </div>
+        </OrderTableFrame>
       </TooltipProvider>
 
       {/* 페이지네이션 */}
