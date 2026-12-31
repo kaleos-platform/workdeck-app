@@ -318,6 +318,55 @@ describe('스레드 호환(Job 허용 Space)', () => {
     )
     expect(createJobWithTurn).toHaveBeenCalledWith(expect.objectContaining({ agentId: 'ag1' }))
   })
+  // reply() 의 ts 는 '3.0' — 이력은 그보다 앞의 글만 실제와 같다.
+  const m = (ts: string, user: string, isBot = false) => ({ ...msgFrom(0, user), ts, isBot })
+  it('에이전트 답 뒤에 다른 사람 글이 있으면 호출어 없는 답글은 무시, 호출어가 있으면 처리', async () => {
+    ;(findThreadAgent as jest.Mock).mockResolvedValue(agent)
+    ;(prisma.agentTurn.findMany as jest.Mock).mockResolvedValue([{ replyTs: '1.5' }])
+    ;(fetchThreadHistory as jest.Mock).mockResolvedValue({
+      history: [m('1.0', 'U1'), m('1.5', 'UBOT', true), m('2.0', 'U2')],
+      historySource: 'thread',
+    })
+    expect(await handleInbound(reply(), dl)).toBe('ignored')
+    expect(createJobWithTurn).not.toHaveBeenCalled()
+    expect(await handleInbound(reply({ text: '에밀리 요약해줘' }), dl)).toBe('handled')
+    expect(createJobWithTurn).toHaveBeenCalledTimes(1)
+  })
+  it('다른 사람 글 뒤에 에이전트가 다시 답했으면 호출어 없이 이어 간다', async () => {
+    ;(findThreadAgent as jest.Mock).mockResolvedValue(agent)
+    ;(prisma.agentTurn.findMany as jest.Mock).mockResolvedValue([{ replyTs: '2.5' }])
+    ;(fetchThreadHistory as jest.Mock).mockResolvedValue({
+      history: [m('1.0', 'U1'), m('2.0', 'U2'), m('2.5', 'UBOT', true), m('2.7', 'U1')],
+      historySource: 'thread',
+    })
+    expect(await handleInbound(reply(), dl)).toBe('handled')
+  })
+  it('다른 앱 봇 글은 에이전트 답으로 치지 않는다', async () => {
+    ;(findThreadAgent as jest.Mock).mockResolvedValue(agent)
+    ;(prisma.agentTurn.findMany as jest.Mock).mockResolvedValue([{ replyTs: '1.5' }])
+    ;(fetchThreadHistory as jest.Mock).mockResolvedValue({
+      history: [m('1.0', 'U1'), m('1.5', 'UBOT', true), m('2.0', 'U2'), m('2.5', 'UOTHER', true)],
+      historySource: 'thread',
+    })
+    expect(await handleInbound(reply(), dl)).toBe('ignored')
+  })
+  it('지금 글보다 뒤에 올라온 글은 보지 않는다', async () => {
+    ;(findThreadAgent as jest.Mock).mockResolvedValue(agent)
+    ;(prisma.agentTurn.findMany as jest.Mock).mockResolvedValue([{ replyTs: '1.5' }])
+    ;(fetchThreadHistory as jest.Mock).mockResolvedValue({
+      history: [m('1.0', 'U1'), m('1.5', 'UBOT', true), m('4.0', 'U2')],
+      historySource: 'thread',
+    })
+    expect(await handleInbound(reply(), dl)).toBe('handled')
+  })
+  it('이어 쓴 답글인데 스레드 이력을 못 읽으면 무시', async () => {
+    ;(findThreadAgent as jest.Mock).mockResolvedValue(agent)
+    ;(fetchThreadHistory as jest.Mock).mockResolvedValue({
+      history: [],
+      historySource: 'unavailable',
+    })
+    expect(await handleInbound(reply(), dl)).toBe('ignored')
+  })
   it('스레드 에이전트가 없거나(비활성·턴 없음) 멘션이 아닌 최상위면 무시', async () => {
     ;(findThreadAgent as jest.Mock).mockResolvedValue(null)
     expect(await handleInbound(reply(), dl)).toBe('ignored')
