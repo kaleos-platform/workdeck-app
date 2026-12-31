@@ -40,10 +40,10 @@ export const REPORT_BUILD_TIMEOUT_MS = 60_000
 export const REPORT_POLL_MS = 3_000
 export const POLL_STOP_MS = 25_000 // 남은 시간이 이보다 적으면 폴링을 멈추고 작업 번호를 남긴다
 export const CALL_MIN_MS = 10_000 // 남은 시간이 이보다 적으면 새 네이버 호출을 하지 않는다
-export const ACCOUNT_FAIL_LIMIT = 2 // 한 실행에서 이만큼 실패한 계정은 그 실행에서 뺀다
+export const ACCOUNT_FAIL_LIMIT = 2 // 한 실행에서 이만큼 실패한 계정·보고서 종류는 그 실행에서 뺀다
 export const PREP_TOTAL_MS = 80_000 // 한 실행의 준비 단계(동기화·백필 등록) 전체 상한
 export const PREP_ACCOUNT_MS = 40_000 // 계정 1개의 준비 상한
-const TX_TIMEOUT_MS = 30_000 // 보고서 수천 행 적재가 기본 5초를 넘을 수 있다
+const TX_TIMEOUT_MS = 15_000 // 보고서 수천 행 적재가 기본 5초를 넘을 수 있다
 
 export type FetchResult =
   | { status: 'OK'; rows: string[][] }
@@ -166,7 +166,7 @@ export async function collectItem(
     if (result.status === 'NONE' && log && log.rowCount > 0) {
       keptWarning = '재수집 결과가 NONE — 이전 행 유지'
       await writeLog(
-        { status: 'OK', warning: keptWarning, reportJobId: null, fetchedAt: now },
+        { status: 'OK', warning: keptWarning, error: null, reportJobId: null, fetchedAt: now },
         'OK'
       )
       outcome = 'OK'
@@ -224,8 +224,8 @@ export async function collectItem(
 
   if (reportType !== 'SHOPPINGKEYWORD_CONVERSION_DETAIL') {
     // 대조는 상태를 바꾸지 않는다.
-    const warnings = await reconcile(spaceId, cred, item, deadlineMs).catch(() => [
-      '/stats 대조 실패',
+    const warnings = await reconcile(spaceId, cred, item, deadlineMs).catch((err) => [
+      `/stats 대조 실패: ${errorText(err)}`,
     ])
     if (warnings.length) {
       const warning = [...(keptWarning ? [keptWarning] : []), ...warnings].join('; ').slice(0, 500)
@@ -406,15 +406,15 @@ export async function runNaverAdsCollect(opts: { now?: Date; deadlineMs: number 
 
   for (const { spaceId, cred, item } of queue) {
     if (deadlineMs - Date.now() < ITEM_MIN_MS) break
-    const account = `${spaceId}|${item.customerId}`
-    const failed = failures.get(account) ?? 0
+    const key = `${spaceId}|${item.customerId}|${item.reportType}`
+    const failed = failures.get(key) ?? 0
     if (failed >= ACCOUNT_FAIL_LIMIT) continue
     processed++
     const outcome = await collectItem(spaceId, cred, item, { now, deadlineMs }).catch(
       (): IngestOutcome => 'FAILED'
     )
     count[outcome]++
-    if (outcome === 'FAILED') failures.set(account, failed + 1)
+    if (outcome === 'FAILED') failures.set(key, failed + 1)
   }
 
   return {

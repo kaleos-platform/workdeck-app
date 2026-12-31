@@ -221,6 +221,8 @@ describe('collectItem', () => {
     expect(statusWrite()).not.toHaveProperty('rowCount')
     // 대조가 경고를 덧붙여도 보존 경고는 남는다
     expect(lastLog().warning).toContain('NONE')
+    // 이전 실패 문구는 지운다
+    expect(statusWrite()).toMatchObject({ error: null })
   })
 
   it('데이터가 없던 날의 NONE 은 NONE 으로 남긴다', async () => {
@@ -390,6 +392,13 @@ describe('collectItem', () => {
     expect(lastLog()).toEqual({ warning: expect.stringContaining(warning) })
   })
 
+  it('/stats 대조 실패 경고에는 마스킹한 사유를 붙인다', async () => {
+    requestMock.mockRejectedValue(new Error('한도 초과 authtoken=abc123secret'))
+    await collect()
+    expect(lastLog().warning).toContain('/stats 대조 실패: 한도 초과')
+    expect(lastLog().warning).not.toContain('abc123secret')
+  })
+
   it('검색어 전환은 /stats 를 부르지 않는다', async () => {
     downloadMock.mockResolvedValue([])
     await collect(item('SHOPPINGKEYWORD_CONVERSION_DETAIL'))
@@ -415,9 +424,24 @@ describe('runNaverAdsCollect', () => {
       return BUILT
     })
     const r = await run()
-    expect(createdFor().filter((c) => c === 'c1')).toHaveLength(2)
+    // 보고서 종류 3개 × 2번
+    expect(createdFor().filter((c) => c === 'c1')).toHaveLength(6)
     expect(r.ok + r.none).toBe(21)
-    expect(r).toMatchObject({ failed: 2, remaining: 19 })
+    expect(r).toMatchObject({ failed: 6, remaining: 15 })
+  })
+
+  it('한 보고서 종류만 실패하면 같은 계정의 다른 종류는 계속 받는다', async () => {
+    createMock.mockImplementation(async (_s, _c, reportType) => {
+      if (reportType === 'SHOPPINGKEYWORD_DETAIL') throw apiError(500, true)
+      return BUILT
+    })
+    const r = await run()
+    const dates = (type: ReportType) =>
+      createMock.mock.calls.filter((c) => c[2] === type).map((c) => c[3])
+    expect(dates('SHOPPINGKEYWORD_DETAIL')).toHaveLength(2)
+    expect(dates('AD_CONVERSION')).toHaveLength(7)
+    expect(dates('SHOPPINGKEYWORD_CONVERSION_DETAIL')).toHaveLength(7)
+    expect(r).toMatchObject({ failed: 2, remaining: 5 })
   })
 
   it('계정을 번갈아 처리한다', async () => {
