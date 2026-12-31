@@ -226,13 +226,15 @@ const getStatReport: ToolDefinition = {
     const startedAt = Date.now()
     const remaining = () => REPORT_DEADLINE_MS - (Date.now() - startedAt)
     const timeoutMs = () => Math.max(1000, Math.min(REQUEST_TIMEOUT_MS, remaining()))
-    const getJob = (id: string | number) =>
-      getStatReportJob(cred.secret, customerId, id, timeoutMs())
-
     return withCredError(cred, async () => {
       let job: NaverReportJob
       if (p.report_job_id !== undefined) {
-        job = await getJob(p.report_job_id as string | number)
+        job = await getStatReportJob(
+          cred.secret,
+          customerId,
+          p.report_job_id as string | number,
+          timeoutMs()
+        )
       } else {
         if (!p.report_type || !p.stat_date) {
           throw new ToolUserError('report_job_id 가 없으면 report_type 과 stat_date 가 필요합니다')
@@ -253,7 +255,7 @@ const getStatReport: ToolDefinition = {
         i++
       ) {
         await new Promise((r) => setTimeout(r, REPORT_POLL_MS))
-        job = await getJob(job.reportJobId)
+        job = await getStatReportJob(cred.secret, customerId, job.reportJobId, timeoutMs())
       }
       const meta = {
         report_job_id: String(job.reportJobId),
