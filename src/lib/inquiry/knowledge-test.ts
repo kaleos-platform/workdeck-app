@@ -12,7 +12,7 @@ import {
   itemsContainingQuotes,
   type KnowledgeItemLite,
 } from '@/lib/inquiry/knowledge'
-import { knowledgeSnapshotHash } from '@/lib/inquiry/knowledge-draft'
+import { DRAFT_ITEM_ID, knowledgeSnapshotHash } from '@/lib/inquiry/knowledge-draft'
 import {
   MONEY_PATTERN,
   precheckQuestion,
@@ -110,10 +110,19 @@ export async function runKnowledgeTest(args: {
   })
   if (!called.ok) return { kind: 'error', code: called.error, snapshotHash }
 
-  const judged = judgeVerdict(called.verdict, faqMd, question, items)
+  let judged: Judgement
+  try {
+    judged = judgeVerdict(called.verdict, faqMd, question, items)
+  } catch (err) {
+    console.error('[inquiry-knowledge-test] 판정 실패', {
+      reason: err instanceof Error ? err.name : 'unknown',
+    })
+    return { kind: 'error', code: 'provider', snapshotHash }
+  }
   if (judged.kind === 'intake') {
     const { reason, detail, word, modelPromise, quotes } = judged
-    return handoff({ reason, detail, word, modelPromise }, itemsContainingQuotes(items, quotes))
+    const candidates = itemsContainingQuotes(items, quotes).filter((id) => id !== DRAFT_ITEM_ID)
+    return handoff({ reason, detail, word, modelPromise }, candidates)
   }
   // 여러 항목에 든 quote 는 이번 quote 를 가장 많이 담은 항목의 것으로 본다
   const hits = judged.quotes.map((q) => itemsContainingQuotes(items, [q]))

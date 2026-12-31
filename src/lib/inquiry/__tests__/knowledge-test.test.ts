@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { answerChatQuestion } from '../chat-answer'
 import { runKnowledgeTest } from '../knowledge-test'
+import { judgeVerdict } from '../chat-judge'
 import { reserveKnowledgeTest } from '../knowledge-test-rate'
 import { DRAFT_ITEM_ID, knowledgeSnapshotHash } from '../knowledge-draft'
 
@@ -89,6 +90,11 @@ jest.mock('@/lib/ai/resolve', () => ({
     return { provider: { name: state.provider } }
   },
 }))
+
+jest.mock('../chat-judge', () => {
+  const actual = jest.requireActual('../chat-judge')
+  return { ...actual, judgeVerdict: jest.fn(actual.judgeVerdict) }
+})
 
 const FAQ = '샘플은 신청하시면 보내드려요.'
 const item = (id: string, answer: string, question = '안내'): Item => ({
@@ -188,6 +194,24 @@ describe('runKnowledgeTest', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {})
     expect(await run('샘플?')).toMatchObject({ kind: 'error', code })
     expect(auditCreate).toHaveBeenCalledTimes(1)
+  })
+
+  test('판정 중 예외는 provider 오류 — 로그에는 이름만', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.mocked(judgeVerdict).mockImplementationOnce(() => {
+      throw new TypeError('비밀 원문')
+    })
+    expect(await run('샘플?')).toMatchObject({ kind: 'error', code: 'provider' })
+    expect(JSON.stringify(log.mock.calls)).toContain('TypeError')
+    expect(JSON.stringify(log.mock.calls)).not.toContain('비밀 원문')
+  })
+
+  test('후보 항목에 저장 안 된 초안 id 는 넣지 않는다', async () => {
+    state.items = [item('k1', FAQ), item(DRAFT_ITEM_ID, FAQ)]
+    model({ confidence: 0.1 })
+    expect(await run('샘플?', { hasDraft: true, draftItemId: DRAFT_ITEM_ID })).toMatchObject({
+      candidateItemIds: ['k1'],
+    })
   })
 
   test('시간 초과여도 started 행이 남는다', async () => {

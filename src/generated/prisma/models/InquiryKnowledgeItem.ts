@@ -275,6 +275,7 @@ export type InquiryKnowledgeItemWhereInput = {
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   brand?: Prisma.XOR<Prisma.BrandNullableScalarRelationFilter, Prisma.BrandWhereInput> | null
   sourceConversation?: Prisma.XOR<Prisma.InquiryConversationNullableScalarRelationFilter, Prisma.InquiryConversationWhereInput> | null
+  resolvedGaps?: Prisma.InquiryConversationListRelationFilter
 }
 
 export type InquiryKnowledgeItemOrderByWithRelationInput = {
@@ -293,6 +294,7 @@ export type InquiryKnowledgeItemOrderByWithRelationInput = {
   space?: Prisma.SpaceOrderByWithRelationInput
   brand?: Prisma.BrandOrderByWithRelationInput
   sourceConversation?: Prisma.InquiryConversationOrderByWithRelationInput
+  resolvedGaps?: Prisma.InquiryConversationOrderByRelationAggregateInput
 }
 
 export type InquiryKnowledgeItemWhereUniqueInput = Prisma.AtLeast<{
@@ -314,6 +316,7 @@ export type InquiryKnowledgeItemWhereUniqueInput = Prisma.AtLeast<{
   space?: Prisma.XOR<Prisma.SpaceScalarRelationFilter, Prisma.SpaceWhereInput>
   brand?: Prisma.XOR<Prisma.BrandNullableScalarRelationFilter, Prisma.BrandWhereInput> | null
   sourceConversation?: Prisma.XOR<Prisma.InquiryConversationNullableScalarRelationFilter, Prisma.InquiryConversationWhereInput> | null
+  resolvedGaps?: Prisma.InquiryConversationListRelationFilter
 }, "id">
 
 export type InquiryKnowledgeItemOrderByWithAggregationInput = {
@@ -367,6 +370,7 @@ export type InquiryKnowledgeItemCreateInput = {
   space: Prisma.SpaceCreateNestedOneWithoutInquiryKnowledgeItemsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryKnowledgeItemsInput
   sourceConversation?: Prisma.InquiryConversationCreateNestedOneWithoutKnowledgeItemsInput
+  resolvedGaps?: Prisma.InquiryConversationCreateNestedManyWithoutKnowledgeGapItemInput
 }
 
 export type InquiryKnowledgeItemUncheckedCreateInput = {
@@ -382,6 +386,7 @@ export type InquiryKnowledgeItemUncheckedCreateInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  resolvedGaps?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutKnowledgeGapItemInput
 }
 
 export type InquiryKnowledgeItemUpdateInput = {
@@ -397,6 +402,7 @@ export type InquiryKnowledgeItemUpdateInput = {
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryKnowledgeItemsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryKnowledgeItemsNestedInput
   sourceConversation?: Prisma.InquiryConversationUpdateOneWithoutKnowledgeItemsNestedInput
+  resolvedGaps?: Prisma.InquiryConversationUpdateManyWithoutKnowledgeGapItemNestedInput
 }
 
 export type InquiryKnowledgeItemUncheckedUpdateInput = {
@@ -412,6 +418,7 @@ export type InquiryKnowledgeItemUncheckedUpdateInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resolvedGaps?: Prisma.InquiryConversationUncheckedUpdateManyWithoutKnowledgeGapItemNestedInput
 }
 
 export type InquiryKnowledgeItemCreateManyInput = {
@@ -464,6 +471,11 @@ export type InquiryKnowledgeItemListRelationFilter = {
 
 export type InquiryKnowledgeItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type InquiryKnowledgeItemNullableScalarRelationFilter = {
+  is?: Prisma.InquiryKnowledgeItemWhereInput | null
+  isNot?: Prisma.InquiryKnowledgeItemWhereInput | null
 }
 
 export type InquiryKnowledgeItemCountOrderByAggregateInput = {
@@ -603,6 +615,12 @@ export type InquiryKnowledgeItemUncheckedUpdateManyWithoutBrandNestedInput = {
   deleteMany?: Prisma.InquiryKnowledgeItemScalarWhereInput | Prisma.InquiryKnowledgeItemScalarWhereInput[]
 }
 
+export type InquiryKnowledgeItemCreateNestedOneWithoutResolvedGapsInput = {
+  create?: Prisma.XOR<Prisma.InquiryKnowledgeItemCreateWithoutResolvedGapsInput, Prisma.InquiryKnowledgeItemUncheckedCreateWithoutResolvedGapsInput>
+  connectOrCreate?: Prisma.InquiryKnowledgeItemCreateOrConnectWithoutResolvedGapsInput
+  connect?: Prisma.InquiryKnowledgeItemWhereUniqueInput
+}
+
 export type InquiryKnowledgeItemCreateNestedManyWithoutSourceConversationInput = {
   create?: Prisma.XOR<Prisma.InquiryKnowledgeItemCreateWithoutSourceConversationInput, Prisma.InquiryKnowledgeItemUncheckedCreateWithoutSourceConversationInput> | Prisma.InquiryKnowledgeItemCreateWithoutSourceConversationInput[] | Prisma.InquiryKnowledgeItemUncheckedCreateWithoutSourceConversationInput[]
   connectOrCreate?: Prisma.InquiryKnowledgeItemCreateOrConnectWithoutSourceConversationInput | Prisma.InquiryKnowledgeItemCreateOrConnectWithoutSourceConversationInput[]
@@ -615,6 +633,16 @@ export type InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSourceConversati
   connectOrCreate?: Prisma.InquiryKnowledgeItemCreateOrConnectWithoutSourceConversationInput | Prisma.InquiryKnowledgeItemCreateOrConnectWithoutSourceConversationInput[]
   createMany?: Prisma.InquiryKnowledgeItemCreateManySourceConversationInputEnvelope
   connect?: Prisma.InquiryKnowledgeItemWhereUniqueInput | Prisma.InquiryKnowledgeItemWhereUniqueInput[]
+}
+
+export type InquiryKnowledgeItemUpdateOneWithoutResolvedGapsNestedInput = {
+  create?: Prisma.XOR<Prisma.InquiryKnowledgeItemCreateWithoutResolvedGapsInput, Prisma.InquiryKnowledgeItemUncheckedCreateWithoutResolvedGapsInput>
+  connectOrCreate?: Prisma.InquiryKnowledgeItemCreateOrConnectWithoutResolvedGapsInput
+  upsert?: Prisma.InquiryKnowledgeItemUpsertWithoutResolvedGapsInput
+  disconnect?: Prisma.InquiryKnowledgeItemWhereInput | boolean
+  delete?: Prisma.InquiryKnowledgeItemWhereInput | boolean
+  connect?: Prisma.InquiryKnowledgeItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryKnowledgeItemUpdateToOneWithWhereWithoutResolvedGapsInput, Prisma.InquiryKnowledgeItemUpdateWithoutResolvedGapsInput>, Prisma.InquiryKnowledgeItemUncheckedUpdateWithoutResolvedGapsInput>
 }
 
 export type InquiryKnowledgeItemUpdateManyWithoutSourceConversationNestedInput = {
@@ -661,6 +689,7 @@ export type InquiryKnowledgeItemCreateWithoutSpaceInput = {
   updatedAt?: Date | string
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryKnowledgeItemsInput
   sourceConversation?: Prisma.InquiryConversationCreateNestedOneWithoutKnowledgeItemsInput
+  resolvedGaps?: Prisma.InquiryConversationCreateNestedManyWithoutKnowledgeGapItemInput
 }
 
 export type InquiryKnowledgeItemUncheckedCreateWithoutSpaceInput = {
@@ -675,6 +704,7 @@ export type InquiryKnowledgeItemUncheckedCreateWithoutSpaceInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  resolvedGaps?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutKnowledgeGapItemInput
 }
 
 export type InquiryKnowledgeItemCreateOrConnectWithoutSpaceInput = {
@@ -733,6 +763,7 @@ export type InquiryKnowledgeItemCreateWithoutBrandInput = {
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryKnowledgeItemsInput
   sourceConversation?: Prisma.InquiryConversationCreateNestedOneWithoutKnowledgeItemsInput
+  resolvedGaps?: Prisma.InquiryConversationCreateNestedManyWithoutKnowledgeGapItemInput
 }
 
 export type InquiryKnowledgeItemUncheckedCreateWithoutBrandInput = {
@@ -747,6 +778,7 @@ export type InquiryKnowledgeItemUncheckedCreateWithoutBrandInput = {
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  resolvedGaps?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutKnowledgeGapItemInput
 }
 
 export type InquiryKnowledgeItemCreateOrConnectWithoutBrandInput = {
@@ -775,6 +807,41 @@ export type InquiryKnowledgeItemUpdateManyWithWhereWithoutBrandInput = {
   data: Prisma.XOR<Prisma.InquiryKnowledgeItemUpdateManyMutationInput, Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutBrandInput>
 }
 
+export type InquiryKnowledgeItemCreateWithoutResolvedGapsInput = {
+  id?: string
+  visibility: $Enums.InquiryKnowledgeVisibility
+  question: string
+  answer: string
+  useCount?: number
+  lastUsedAt?: Date | string | null
+  createdById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  space: Prisma.SpaceCreateNestedOneWithoutInquiryKnowledgeItemsInput
+  brand?: Prisma.BrandCreateNestedOneWithoutInquiryKnowledgeItemsInput
+  sourceConversation?: Prisma.InquiryConversationCreateNestedOneWithoutKnowledgeItemsInput
+}
+
+export type InquiryKnowledgeItemUncheckedCreateWithoutResolvedGapsInput = {
+  id?: string
+  spaceId: string
+  brandId?: string | null
+  visibility: $Enums.InquiryKnowledgeVisibility
+  question: string
+  answer: string
+  useCount?: number
+  lastUsedAt?: Date | string | null
+  sourceConversationId?: string | null
+  createdById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type InquiryKnowledgeItemCreateOrConnectWithoutResolvedGapsInput = {
+  where: Prisma.InquiryKnowledgeItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.InquiryKnowledgeItemCreateWithoutResolvedGapsInput, Prisma.InquiryKnowledgeItemUncheckedCreateWithoutResolvedGapsInput>
+}
+
 export type InquiryKnowledgeItemCreateWithoutSourceConversationInput = {
   id?: string
   visibility: $Enums.InquiryKnowledgeVisibility
@@ -787,6 +854,7 @@ export type InquiryKnowledgeItemCreateWithoutSourceConversationInput = {
   updatedAt?: Date | string
   space: Prisma.SpaceCreateNestedOneWithoutInquiryKnowledgeItemsInput
   brand?: Prisma.BrandCreateNestedOneWithoutInquiryKnowledgeItemsInput
+  resolvedGaps?: Prisma.InquiryConversationCreateNestedManyWithoutKnowledgeGapItemInput
 }
 
 export type InquiryKnowledgeItemUncheckedCreateWithoutSourceConversationInput = {
@@ -801,6 +869,7 @@ export type InquiryKnowledgeItemUncheckedCreateWithoutSourceConversationInput = 
   createdById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  resolvedGaps?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutKnowledgeGapItemInput
 }
 
 export type InquiryKnowledgeItemCreateOrConnectWithoutSourceConversationInput = {
@@ -811,6 +880,47 @@ export type InquiryKnowledgeItemCreateOrConnectWithoutSourceConversationInput = 
 export type InquiryKnowledgeItemCreateManySourceConversationInputEnvelope = {
   data: Prisma.InquiryKnowledgeItemCreateManySourceConversationInput | Prisma.InquiryKnowledgeItemCreateManySourceConversationInput[]
   skipDuplicates?: boolean
+}
+
+export type InquiryKnowledgeItemUpsertWithoutResolvedGapsInput = {
+  update: Prisma.XOR<Prisma.InquiryKnowledgeItemUpdateWithoutResolvedGapsInput, Prisma.InquiryKnowledgeItemUncheckedUpdateWithoutResolvedGapsInput>
+  create: Prisma.XOR<Prisma.InquiryKnowledgeItemCreateWithoutResolvedGapsInput, Prisma.InquiryKnowledgeItemUncheckedCreateWithoutResolvedGapsInput>
+  where?: Prisma.InquiryKnowledgeItemWhereInput
+}
+
+export type InquiryKnowledgeItemUpdateToOneWithWhereWithoutResolvedGapsInput = {
+  where?: Prisma.InquiryKnowledgeItemWhereInput
+  data: Prisma.XOR<Prisma.InquiryKnowledgeItemUpdateWithoutResolvedGapsInput, Prisma.InquiryKnowledgeItemUncheckedUpdateWithoutResolvedGapsInput>
+}
+
+export type InquiryKnowledgeItemUpdateWithoutResolvedGapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  visibility?: Prisma.EnumInquiryKnowledgeVisibilityFieldUpdateOperationsInput | $Enums.InquiryKnowledgeVisibility
+  question?: Prisma.StringFieldUpdateOperationsInput | string
+  answer?: Prisma.StringFieldUpdateOperationsInput | string
+  useCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryKnowledgeItemsNestedInput
+  brand?: Prisma.BrandUpdateOneWithoutInquiryKnowledgeItemsNestedInput
+  sourceConversation?: Prisma.InquiryConversationUpdateOneWithoutKnowledgeItemsNestedInput
+}
+
+export type InquiryKnowledgeItemUncheckedUpdateWithoutResolvedGapsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  spaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  brandId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibility?: Prisma.EnumInquiryKnowledgeVisibilityFieldUpdateOperationsInput | $Enums.InquiryKnowledgeVisibility
+  question?: Prisma.StringFieldUpdateOperationsInput | string
+  answer?: Prisma.StringFieldUpdateOperationsInput | string
+  useCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sourceConversationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InquiryKnowledgeItemUpsertWithWhereUniqueWithoutSourceConversationInput = {
@@ -855,6 +965,7 @@ export type InquiryKnowledgeItemUpdateWithoutSpaceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   brand?: Prisma.BrandUpdateOneWithoutInquiryKnowledgeItemsNestedInput
   sourceConversation?: Prisma.InquiryConversationUpdateOneWithoutKnowledgeItemsNestedInput
+  resolvedGaps?: Prisma.InquiryConversationUpdateManyWithoutKnowledgeGapItemNestedInput
 }
 
 export type InquiryKnowledgeItemUncheckedUpdateWithoutSpaceInput = {
@@ -869,6 +980,7 @@ export type InquiryKnowledgeItemUncheckedUpdateWithoutSpaceInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resolvedGaps?: Prisma.InquiryConversationUncheckedUpdateManyWithoutKnowledgeGapItemNestedInput
 }
 
 export type InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceInput = {
@@ -911,6 +1023,7 @@ export type InquiryKnowledgeItemUpdateWithoutBrandInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryKnowledgeItemsNestedInput
   sourceConversation?: Prisma.InquiryConversationUpdateOneWithoutKnowledgeItemsNestedInput
+  resolvedGaps?: Prisma.InquiryConversationUpdateManyWithoutKnowledgeGapItemNestedInput
 }
 
 export type InquiryKnowledgeItemUncheckedUpdateWithoutBrandInput = {
@@ -925,6 +1038,7 @@ export type InquiryKnowledgeItemUncheckedUpdateWithoutBrandInput = {
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resolvedGaps?: Prisma.InquiryConversationUncheckedUpdateManyWithoutKnowledgeGapItemNestedInput
 }
 
 export type InquiryKnowledgeItemUncheckedUpdateManyWithoutBrandInput = {
@@ -967,6 +1081,7 @@ export type InquiryKnowledgeItemUpdateWithoutSourceConversationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   space?: Prisma.SpaceUpdateOneRequiredWithoutInquiryKnowledgeItemsNestedInput
   brand?: Prisma.BrandUpdateOneWithoutInquiryKnowledgeItemsNestedInput
+  resolvedGaps?: Prisma.InquiryConversationUpdateManyWithoutKnowledgeGapItemNestedInput
 }
 
 export type InquiryKnowledgeItemUncheckedUpdateWithoutSourceConversationInput = {
@@ -981,6 +1096,7 @@ export type InquiryKnowledgeItemUncheckedUpdateWithoutSourceConversationInput = 
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resolvedGaps?: Prisma.InquiryConversationUncheckedUpdateManyWithoutKnowledgeGapItemNestedInput
 }
 
 export type InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationInput = {
@@ -997,6 +1113,35 @@ export type InquiryKnowledgeItemUncheckedUpdateManyWithoutSourceConversationInpu
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type InquiryKnowledgeItemCountOutputType
+ */
+
+export type InquiryKnowledgeItemCountOutputType = {
+  resolvedGaps: number
+}
+
+export type InquiryKnowledgeItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  resolvedGaps?: boolean | InquiryKnowledgeItemCountOutputTypeCountResolvedGapsArgs
+}
+
+/**
+ * InquiryKnowledgeItemCountOutputType without action
+ */
+export type InquiryKnowledgeItemCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryKnowledgeItemCountOutputType
+   */
+  select?: Prisma.InquiryKnowledgeItemCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * InquiryKnowledgeItemCountOutputType without action
+ */
+export type InquiryKnowledgeItemCountOutputTypeCountResolvedGapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InquiryConversationWhereInput
+}
 
 
 export type InquiryKnowledgeItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1015,6 +1160,8 @@ export type InquiryKnowledgeItemSelect<ExtArgs extends runtime.Types.Extensions.
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   brand?: boolean | Prisma.InquiryKnowledgeItem$brandArgs<ExtArgs>
   sourceConversation?: boolean | Prisma.InquiryKnowledgeItem$sourceConversationArgs<ExtArgs>
+  resolvedGaps?: boolean | Prisma.InquiryKnowledgeItem$resolvedGapsArgs<ExtArgs>
+  _count?: boolean | Prisma.InquiryKnowledgeItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inquiryKnowledgeItem"]>
 
 export type InquiryKnowledgeItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1073,6 +1220,8 @@ export type InquiryKnowledgeItemInclude<ExtArgs extends runtime.Types.Extensions
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
   brand?: boolean | Prisma.InquiryKnowledgeItem$brandArgs<ExtArgs>
   sourceConversation?: boolean | Prisma.InquiryKnowledgeItem$sourceConversationArgs<ExtArgs>
+  resolvedGaps?: boolean | Prisma.InquiryKnowledgeItem$resolvedGapsArgs<ExtArgs>
+  _count?: boolean | Prisma.InquiryKnowledgeItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InquiryKnowledgeItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   space?: boolean | Prisma.SpaceDefaultArgs<ExtArgs>
@@ -1091,6 +1240,7 @@ export type $InquiryKnowledgeItemPayload<ExtArgs extends runtime.Types.Extension
     space: Prisma.$SpacePayload<ExtArgs>
     brand: Prisma.$BrandPayload<ExtArgs> | null
     sourceConversation: Prisma.$InquiryConversationPayload<ExtArgs> | null
+    resolvedGaps: Prisma.$InquiryConversationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1502,6 +1652,7 @@ export interface Prisma__InquiryKnowledgeItemClient<T, Null = never, ExtArgs ext
   space<T extends Prisma.SpaceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpaceDefaultArgs<ExtArgs>>): Prisma.Prisma__SpaceClient<runtime.Types.Result.GetResult<Prisma.$SpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   brand<T extends Prisma.InquiryKnowledgeItem$brandArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryKnowledgeItem$brandArgs<ExtArgs>>): Prisma.Prisma__BrandClient<runtime.Types.Result.GetResult<Prisma.$BrandPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sourceConversation<T extends Prisma.InquiryKnowledgeItem$sourceConversationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryKnowledgeItem$sourceConversationArgs<ExtArgs>>): Prisma.Prisma__InquiryConversationClient<runtime.Types.Result.GetResult<Prisma.$InquiryConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  resolvedGaps<T extends Prisma.InquiryKnowledgeItem$resolvedGapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InquiryKnowledgeItem$resolvedGapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1974,6 +2125,30 @@ export type InquiryKnowledgeItem$sourceConversationArgs<ExtArgs extends runtime.
    */
   include?: Prisma.InquiryConversationInclude<ExtArgs> | null
   where?: Prisma.InquiryConversationWhereInput
+}
+
+/**
+ * InquiryKnowledgeItem.resolvedGaps
+ */
+export type InquiryKnowledgeItem$resolvedGapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryConversation
+   */
+  select?: Prisma.InquiryConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InquiryConversation
+   */
+  omit?: Prisma.InquiryConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InquiryConversationInclude<ExtArgs> | null
+  where?: Prisma.InquiryConversationWhereInput
+  orderBy?: Prisma.InquiryConversationOrderByWithRelationInput | Prisma.InquiryConversationOrderByWithRelationInput[]
+  cursor?: Prisma.InquiryConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InquiryConversationScalarFieldEnum | Prisma.InquiryConversationScalarFieldEnum[]
 }
 
 /**

@@ -19627,6 +19627,7 @@ export const InquiryConversationScalarFieldEnum = {
   rawPurgedAt: 'rawPurgedAt',
   knowledgeGapAt: 'knowledgeGapAt',
   knowledgeGapHandledAt: 'knowledgeGapHandledAt',
+  knowledgeGapItemId: 'knowledgeGapItemId',
   insights: 'insights',
   slackChannelId: 'slackChannelId',
   slackMessageTs: 'slackMessageTs',
