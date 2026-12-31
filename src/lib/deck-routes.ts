@@ -296,3 +296,7 @@ export const SETTINGS_AI_PATH = '/settings/ai'
 export const SETTINGS_ACCOUNT_PATH = '/settings/account'
 export const SETTINGS_PAYMENTS_PATH = '/settings/payments'
 export const SETTINGS_MEMBERS_PATH = '/settings/members'
+
+// ─── Naver Ads ─────────────────────────────────────────────────────────────────
+export const NAVER_ADS_DECK_ID = 'naver-ads'
+export const NAVER_ADS_BASE_PATH = '/d/naver-ads'

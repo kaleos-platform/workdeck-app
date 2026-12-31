@@ -11,6 +11,12 @@ import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import {
   assertDownloadUrl,
+  createStatReport,
+  downloadStatReport,
+  getStatReportJob,
+  isNaverNoData,
+  isNaverTransient,
+  NaverApiError,
   naverRequest,
   parseTsv,
   resolveCustomer,
@@ -248,5 +254,112 @@ describe('리뷰 보강', () => {
     await expect(
       verifyNaverCred(SECRET, { managerCustomerId: '1', customers: {} })
     ).rejects.toThrow()
+  })
+})
+
+describe('보고서 공용 함수', () => {
+  it('400 + code 10004 는 데이터 없음으로 판별된다', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ code: 10004, title: '지표가 확인되지 않습니다.' }), {
+        status: 400,
+      })
+    )
+    const err = await createStatReport(SECRET, '4409937', 'AD_CONVERSION', '2026-12-30').catch(
+      (e) => e
+    )
+    expect(err).toBeInstanceOf(NaverApiError)
+    expect(err.status).toBe(400)
+    expect(err.code).toBe(10004)
+    expect(isNaverNoData(err)).toBe(true)
+  })
+  it('다른 400 과 500 은 데이터 없음이 아니다', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ code: 11001 }), { status: 400 }))
+    expect(
+      isNaverNoData(await createStatReport(SECRET, '1', 'AD', '2026-12-30').catch((e) => e))
+    ).toBe(false)
+    expect(isNaverNoData(new Error('x'))).toBe(false)
+  })
+  it('createStatReport 는 statDt 를 YYYYMMDD 로 보낸다', async () => {
+    fetchMock.mockResolvedValue(ok({ reportJobId: 7, status: 'REGIST' }))
+    await createStatReport(SECRET, '4409937', 'SHOPPINGKEYWORD_DETAIL', '2026-11-15')
+    expect(JSON.parse(call().init.body as string)).toEqual({
+      reportTp: 'SHOPPINGKEYWORD_DETAIL',
+      statDt: '20261115',
+    })
+  })
+  it('200 응답의 본문을 읽다 끊기면 빈 응답이 아니라 오류다', async () => {
+    const broken = () =>
+      new Response(new ReadableStream({ start: (c) => c.error(new Error('reset')) }), {
+        status: 200,
+      })
+    fetchMock.mockImplementation(async () => broken())
+    const err = await downloadStatReport(
+      SECRET,
+      '1',
+      'https://api.searchad.naver.com/report-download?authtoken=t'
+    ).catch((e) => e)
+    expect(err).toBeInstanceOf(NaverApiError)
+    expect(isNaverTransient(err)).toBe(true)
+  })
+  it('다운로드: 빈 본문만 0행이고, TSV 가 아닌 응답(JSON)은 오류다', async () => {
+    fetchMock.mockResolvedValue(ok(''))
+    expect(
+      await downloadStatReport(SECRET, '1', 'https://api.searchad.naver.com/report-download')
+    ).toEqual([])
+    fetchMock.mockResolvedValue(ok({ unexpected: true }))
+    await expect(
+      downloadStatReport(SECRET, '1', 'https://api.searchad.naver.com/report-download')
+    ).rejects.toBeInstanceOf(NaverApiError)
+  })
+  // 실제 오류가 만들어지는 경로로 확인한다(직접 만든 NaverApiError 로 단언하지 않는다)
+  const jobErr = () => getStatReportJob(SECRET, '1', 77).catch((e) => e)
+  const dl = (url = 'https://api.searchad.naver.com/report-download') =>
+    downloadStatReport(SECRET, '1', url).catch((e) => e)
+  it('다시 하면 되는 오류: 429 소진·500·시간 초과·연결 실패·본문 끊김', async () => {
+    fetchMock.mockImplementation(async () => new Response('{}', { status: 429 }))
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate'] })
+    let exhausted: ReturnType<typeof jobErr>
+    try {
+      exhausted = jobErr()
+      await jest.advanceTimersByTimeAsync(3000)
+    } finally {
+      jest.useRealTimers()
+    }
+    expect(isNaverTransient(await exhausted)).toBe(true)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    fetchMock.mockImplementation(async () => new Response('{}', { status: 500 }))
+    expect(isNaverTransient(await jobErr())).toBe(true)
+    fetchMock.mockRejectedValue(Object.assign(new Error('t'), { name: 'TimeoutError' }))
+    expect(isNaverTransient(await jobErr())).toBe(true)
+    fetchMock.mockRejectedValue(new TypeError('fetch failed'))
+    expect(isNaverTransient(await jobErr())).toBe(true)
+  })
+  it('다시 해도 같은 오류: 10MB 초과·허용 안 된 주소·TSV 아님·404', async () => {
+    fetchMock.mockResolvedValue(
+      new Response('x', { status: 200, headers: { 'content-length': String(11 * 1024 * 1024) } })
+    )
+    expect(isNaverTransient(await dl())).toBe(false)
+    expect(isNaverTransient(await dl('https://evil.example/x'))).toBe(false)
+    fetchMock.mockResolvedValue(ok({ unexpected: true }))
+    expect(isNaverTransient(await dl())).toBe(false)
+    fetchMock.mockResolvedValue(new Response('{}', { status: 404 }))
+    expect(isNaverTransient(await jobErr())).toBe(false)
+    expect(isNaverTransient(new Error('x'))).toBe(false)
+  })
+  it('downloadStatReport 는 네이버가 아닌 주소를 거부하고 TSV 를 행으로 돌려준다', async () => {
+    await expect(downloadStatReport(SECRET, '1', 'https://evil.example/x')).rejects.toThrow(
+      '허용하지 않는'
+    )
+    fetchMock.mockResolvedValue(ok('a\tb\n\nc\td\n'))
+    expect(
+      await downloadStatReport(
+        SECRET,
+        '1',
+        'https://api.searchad.naver.com/report-download?authtoken=t'
+      )
+    ).toEqual([
+      ['a', 'b'],
+      ['c', 'd'],
+    ])
   })
 })

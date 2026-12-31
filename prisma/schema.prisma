@@ -515,6 +515,13 @@ model Space {
   inquirySlackTombstones InquirySlackTombstone[]
   inquiryReplyDeliveries InquiryReplyDelivery[]
 
+  // 네이버 광고 관리 (naver-ads)
+  naverAdSearchTermDaily NaverAdSearchTermDaily[]
+  naverAdConversionDaily NaverAdConversionDaily[]
+  naverAdCollectionLog   NaverAdCollectionLog[]
+  naverAdEntity          NaverAdEntity[]
+  naverAdAccountState    NaverAdAccountState[]
+
   // 연결된 레거시 쿠팡 Workspace (Workspace.spaceId 역방향)
   workspace Workspace?
 
@@ -6156,4 +6163,132 @@ model InquiryFileDeletion {
 
   @@index([spaceId])
   @@index([claimableAt])
+}
+
+// ─── 네이버 광고 관리 (naver-ads) ─────────────────────────────────────────────
+enum NaverAdReportType {
+  SHOPPINGKEYWORD_DETAIL
+  SHOPPINGKEYWORD_CONVERSION_DETAIL
+  AD_CONVERSION
+}
+
+enum NaverAdCollectStatus {
+  PENDING // 아직 안 받음(백필 대기 · 보고서 만드는 중)
+  OK
+  NONE // 네이버에 그 날 보고서 없음 — 실적 0 과 다르다
+  FAILED
+}
+
+enum NaverAdEntityType {
+  CAMPAIGN
+  ADGROUP
+  AD
+}
+
+// 검색어 일별 성과 — SHOPPINGKEYWORD_DETAIL 을 시간·지역·매체 구분 없이 합친 행
+model NaverAdSearchTermDaily {
+  id          String   @id @default(cuid())
+  spaceId     String
+  customerId  String
+  date        DateTime @db.Date // KST
+  campaignId  String
+  adgroupId   String
+  adId        String
+  searchTerm  String
+  device      String // "M" | "P"
+  impressions Int
+  clicks      Int
+  cost        Int // 원, VAT 포함
+  rankSum     Int // 노출순위 합 — 평균순위 = rankSum / impressions
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, customerId, date, campaignId, adgroupId, adId, searchTerm, device])
+  @@index([spaceId, date])
+}
+
+// 전환 일별 — reportType 으로 단위가 갈린다. 두 단위를 합산하면 이중 집계다.
+//  SHOPPINGKEYWORD_CONVERSION_DETAIL = 검색어 단위(45일 보관), AD_CONVERSION = 소재 단위(searchTerm "", 365일 보관)
+model NaverAdConversionDaily {
+  id         String            @id @default(cuid())
+  spaceId    String
+  customerId String
+  reportType NaverAdReportType
+  date       DateTime          @db.Date // KST, 전환일
+  campaignId String
+  adgroupId  String
+  adId       String
+  searchTerm String
+  device     String
+  convMethod Int // 1 직접 · 2 간접
+  convType   String // purchase · add_to_cart …
+  convCount  Int
+  convAmount Int // 원
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, customerId, reportType, date, campaignId, adgroupId, adId, searchTerm, device, convMethod, convType])
+  @@index([spaceId, date])
+}
+
+// 수집 일지 — 계정 × 날짜 × 보고서. 화면은 이것으로 「없음」과 「0」을 구분한다.
+model NaverAdCollectionLog {
+  id          String               @id @default(cuid())
+  spaceId     String
+  customerId  String
+  date        DateTime             @db.Date
+  reportType  NaverAdReportType
+  status      NaverAdCollectStatus
+  rowCount    Int                  @default(0) // 받은 보고서 원본 행 수
+  error       String? // FAILED 사유(마스킹, 500자)
+  warning     String? // /stats 대조 차이 등
+  fetchedAt   DateTime? // 마지막 시도
+  lastOkAt    DateTime? // 마지막으로 OK·NONE 이 된 시각
+  // 60초 안에 안 만들어진 보고서 작업 번호 — 다음 실행이 같은 작업을 이어받는다. 끝나면(OK·NONE·FAILED) 비운다.
+  // downloadUrl 은 authtoken 이 들어 있어 저장하지 않는다.
+  reportJobId String?
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, customerId, date, reportType])
+  @@index([spaceId, status])
+}
+
+// 캠페인·광고그룹·소재 메타데이터(매일 갱신). 브랜드는 계정이 아니라 광고그룹 채널로 판정한다.
+model NaverAdEntity {
+  id           String            @id @default(cuid())
+  spaceId      String
+  customerId   String
+  type         NaverAdEntityType
+  entityId     String // cmp-… · grp-… · nad-…
+  parentId     String?
+  name         String
+  campaignType String? // CAMPAIGN 만: SHOPPING · WEB_SITE …
+  status       String?
+  bidAmt       Int?
+  channelKey   String? // ADGROUP 만: pcChannelKey 원문. 예 "에이엠엘 aml (https://smartstore.naver.com/ameaning)"
+  brandKey     String? // channelKey 안 URL 의 마지막 경로 조각(소문자). 예 ameaning
+  productRef   String? // AD 만: 스마트스토어 상품번호(필드 미확정 — raw 참조)
+  raw          Json
+  syncedAt     DateTime
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, entityId])
+  @@index([spaceId, customerId, type])
+}
+
+// 계정별 진행 상태 — 「끝까지 성공했을 때만」 시각을 적는다(부분 성공을 완료로 보지 않는다).
+model NaverAdAccountState {
+  id                    String    @id @default(cuid())
+  spaceId               String
+  customerId            String
+  entitySyncedAt        DateTime? // 캠페인·광고그룹·소재 동기화가 전부 성공한 마지막 시각
+  backfillStartedAt     DateTime? // 첫 백필 시도 시각(한 번 적고 바꾸지 않는다) — 「이틀째 안 끝남」 알림 기준
+  backfillCampaignsDone String[]  @default([]) // 활동일 등록을 마친 캠페인 id — 다음 실행은 나머지만 한다
+  backfillDoneAt        DateTime? // 캠페인 목록 전부가 위 배열에 들어간 시각. null 이면 수집 실행마다 이어서 한다
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, customerId])
 }

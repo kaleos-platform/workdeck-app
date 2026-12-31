@@ -30,6 +30,7 @@ async function main() {
     { id: 'hiring-applicants', name: '지원자 관리', isActive: false },
     { id: 'recruiting', name: '모집 관리', isActive: true },
     { id: 'inquiry', name: '문의 관리', isActive: true },
+    { id: 'naver-ads', name: '네이버 광고 관리', isActive: true },
   ]
 
   for (const app of deckApps) {

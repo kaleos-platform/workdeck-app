@@ -1,11 +1,14 @@
 import { z } from 'zod'
 import {
-  assertDownloadUrl,
+  createStatReport,
+  downloadStatReport,
+  getStatReportJob,
   loadNaverCred,
   naverRequest,
-  parseTsv,
+  REPORT_PENDING,
   resolveCustomer,
   withCredError,
+  type NaverReportJob,
 } from '@/lib/agent/integrations/naver-searchad'
 import { ToolUserError } from './errors'
 import type { ToolDefinition } from './types'
@@ -66,7 +69,6 @@ const REPORT_TYPES = [
   'SHOPPINGBRANDPRODUCT',
   'SHOPPINGBRANDPRODUCT_CONVERSION',
 ] as const
-const REPORT_PENDING = new Set(['REGIST', 'RUNNING', 'WAITING', 'AGGREGATING'])
 const REPORT_POLL_MS = 3000
 const REPORT_POLL_TRIES = 5
 // MCP maxDuration(60초) 안에 report_job_id 를 돌려주도록 보고서 도구 전체에 마감시간을 둔다.
@@ -221,37 +223,28 @@ const getStatReport: ToolDefinition = {
   async execute(ctx, p) {
     const cred = await loadNaverCred(ctx.spaceId, ctx.decryptedCredentialIds)
     const customerId = resolveCustomer(cred.config, p.brand as string | undefined)
-    type Job = { reportJobId: number; status: string; downloadUrl?: string; reportTp?: string }
     const startedAt = Date.now()
     const remaining = () => REPORT_DEADLINE_MS - (Date.now() - startedAt)
     const timeoutMs = () => Math.max(1000, Math.min(REQUEST_TIMEOUT_MS, remaining()))
-    const asJob = (v: unknown): Job => {
-      const j = v as Partial<Job> | null
-      if (!j || typeof j !== 'object' || !j.reportJobId || typeof j.status !== 'string') {
-        throw new ToolUserError('네이버 보고서 응답 형식이 올바르지 않습니다')
-      }
-      return j as Job
-    }
-    const getJob = async (id: string | number) =>
-      asJob(
-        await naverRequest(cred.secret, customerId, 'GET', `/stat-reports/${String(id)}`, {
-          timeoutMs: timeoutMs(),
-        })
-      )
-
     return withCredError(cred, async () => {
-      let job: Job
+      let job: NaverReportJob
       if (p.report_job_id !== undefined) {
-        job = await getJob(p.report_job_id as string | number)
+        job = await getStatReportJob(
+          cred.secret,
+          customerId,
+          p.report_job_id as string | number,
+          timeoutMs()
+        )
       } else {
         if (!p.report_type || !p.stat_date) {
           throw new ToolUserError('report_job_id 가 없으면 report_type 과 stat_date 가 필요합니다')
         }
-        job = asJob(
-          await naverRequest(cred.secret, customerId, 'POST', '/stat-reports', {
-            body: { reportTp: p.report_type, statDt: (p.stat_date as string).replaceAll('-', '') },
-            timeoutMs: timeoutMs(),
-          })
+        job = await createStatReport(
+          cred.secret,
+          customerId,
+          p.report_type as string,
+          p.stat_date as string,
+          timeoutMs()
         )
       }
       for (
@@ -262,7 +255,7 @@ const getStatReport: ToolDefinition = {
         i++
       ) {
         await new Promise((r) => setTimeout(r, REPORT_POLL_MS))
-        job = await getJob(job.reportJobId)
+        job = await getStatReportJob(cred.secret, customerId, job.reportJobId, timeoutMs())
       }
       const meta = {
         report_job_id: String(job.reportJobId),
@@ -272,11 +265,7 @@ const getStatReport: ToolDefinition = {
       // 다운로드할 시간이 없으면 받지 않고 report_job_id 로 다시 부르게 한다.
       if (job.status !== 'BUILT' || !job.downloadUrl || remaining() < 5000) return meta
 
-      const text = await naverRequest(cred.secret, customerId, 'GET', '/report-download', {
-        url: assertDownloadUrl(job.downloadUrl),
-        timeoutMs: timeoutMs(),
-      })
-      const rows = parseTsv(typeof text === 'string' ? text : '')
+      const rows = await downloadStatReport(cred.secret, customerId, job.downloadUrl, timeoutMs())
       const limit = (p.limit as number | undefined) ?? 1000
       return {
         ...meta,

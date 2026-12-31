@@ -2291,6 +2291,57 @@ export type EnumAccountDeletionStageWithAggregatesFilter<$PrismaModel = never> =
   _max?: Prisma.NestedEnumAccountDeletionStageFilter<$PrismaModel>
 }
 
+export type EnumNaverAdReportTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdReportType | Prisma.EnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdReportType[] | Prisma.ListEnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdReportType[] | Prisma.ListEnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdReportTypeFilter<$PrismaModel> | $Enums.NaverAdReportType
+}
+
+export type EnumNaverAdReportTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdReportType | Prisma.EnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdReportType[] | Prisma.ListEnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdReportType[] | Prisma.ListEnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdReportTypeWithAggregatesFilter<$PrismaModel> | $Enums.NaverAdReportType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNaverAdReportTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNaverAdReportTypeFilter<$PrismaModel>
+}
+
+export type EnumNaverAdCollectStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdCollectStatus | Prisma.EnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdCollectStatus[] | Prisma.ListEnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdCollectStatus[] | Prisma.ListEnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdCollectStatusFilter<$PrismaModel> | $Enums.NaverAdCollectStatus
+}
+
+export type EnumNaverAdCollectStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdCollectStatus | Prisma.EnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdCollectStatus[] | Prisma.ListEnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdCollectStatus[] | Prisma.ListEnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdCollectStatusWithAggregatesFilter<$PrismaModel> | $Enums.NaverAdCollectStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNaverAdCollectStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNaverAdCollectStatusFilter<$PrismaModel>
+}
+
+export type EnumNaverAdEntityTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdEntityType | Prisma.EnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdEntityType[] | Prisma.ListEnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdEntityType[] | Prisma.ListEnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdEntityTypeFilter<$PrismaModel> | $Enums.NaverAdEntityType
+}
+
+export type EnumNaverAdEntityTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdEntityType | Prisma.EnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdEntityType[] | Prisma.ListEnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdEntityType[] | Prisma.ListEnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdEntityTypeWithAggregatesFilter<$PrismaModel> | $Enums.NaverAdEntityType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNaverAdEntityTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNaverAdEntityTypeFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -4501,6 +4552,57 @@ export type NestedEnumAccountDeletionStageWithAggregatesFilter<$PrismaModel = ne
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAccountDeletionStageFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAccountDeletionStageFilter<$PrismaModel>
+}
+
+export type NestedEnumNaverAdReportTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdReportType | Prisma.EnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdReportType[] | Prisma.ListEnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdReportType[] | Prisma.ListEnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdReportTypeFilter<$PrismaModel> | $Enums.NaverAdReportType
+}
+
+export type NestedEnumNaverAdReportTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdReportType | Prisma.EnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdReportType[] | Prisma.ListEnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdReportType[] | Prisma.ListEnumNaverAdReportTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdReportTypeWithAggregatesFilter<$PrismaModel> | $Enums.NaverAdReportType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNaverAdReportTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNaverAdReportTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumNaverAdCollectStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdCollectStatus | Prisma.EnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdCollectStatus[] | Prisma.ListEnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdCollectStatus[] | Prisma.ListEnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdCollectStatusFilter<$PrismaModel> | $Enums.NaverAdCollectStatus
+}
+
+export type NestedEnumNaverAdCollectStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdCollectStatus | Prisma.EnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdCollectStatus[] | Prisma.ListEnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdCollectStatus[] | Prisma.ListEnumNaverAdCollectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdCollectStatusWithAggregatesFilter<$PrismaModel> | $Enums.NaverAdCollectStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNaverAdCollectStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNaverAdCollectStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumNaverAdEntityTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdEntityType | Prisma.EnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdEntityType[] | Prisma.ListEnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdEntityType[] | Prisma.ListEnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdEntityTypeFilter<$PrismaModel> | $Enums.NaverAdEntityType
+}
+
+export type NestedEnumNaverAdEntityTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NaverAdEntityType | Prisma.EnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.NaverAdEntityType[] | Prisma.ListEnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NaverAdEntityType[] | Prisma.ListEnumNaverAdEntityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNaverAdEntityTypeWithAggregatesFilter<$PrismaModel> | $Enums.NaverAdEntityType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNaverAdEntityTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNaverAdEntityTypeFilter<$PrismaModel>
 }
 
 
