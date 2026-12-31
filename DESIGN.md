@@ -120,3 +120,4 @@ shadcn new-york, base color `neutral`. 전부 무채색이고 라이트/다크�
 - 2026-12-03 — 운영 어드민 모바일(`app/admin/**`·`/auth/mfa`) — md 미만 헤더 56px 한 줄(≡ 메뉴 + 현재 화면 + 테마) + 왼쪽 `Sheet` 메뉴(권한 있는 메뉴만, 이메일·계정 설정·로그아웃은 Sheet 아래), main `p-4 sm:p-8`, 자주 쓰는 목록(사용자·도입 신청·오류, 의견은 기존)은 sm 미만 행 목록 + 상세 `Sheet` 전체 폭, 나머지 넓은 표는 sm 미만에서만 식별 열 sticky, 상세의 위험 구역은 제목→설명→조작 세로 배치 / 버린 안: 모든 표 가로 스크롤 유지(B안, 자주 쓰는 목록에서 식별 열 하나만 보여 상태·동작을 못 봄). 시안 `docs/design/plans/admin-mobile/`, 계획 `docs/superpowers/plans/2026-12-03-admin-mobile-usability.md`
 - 2026-12-31 — 배송 등록 붙여넣기 — A 주문 카드와 상세 펼침을 선택했다. B 식별 열 고정과 탭은 한 주문의 정보를 확인하려면 탭을 오가야 한다. 시안 `docs/design/plans/shipping-registration-tables/`
 - 2026-12-31 — 배송 등록 파일 업로드 — A 칸 연결 → 샘플 검토로 나눠 필수 항목 누락을 먼저 해결한다. B 한 화면과 더보기는 숨긴 작업을 찾기 어렵다. 시안 `docs/design/plans/shipping-registration-tables/`
+- 2026-12-31 — 배송 등록 파일 미리보기 — A 배송방식별 요약과 행 카드를 선택했다. B 식별 열 고정은 나머지 출력 열을 확인할 때 가로 이동이 길다. 시안 `docs/design/plans/shipping-registration-tables/`

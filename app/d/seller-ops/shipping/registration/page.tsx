@@ -1060,6 +1060,7 @@ export default function ShippingRegistrationPage() {
         <h1 className="text-2xl font-bold tracking-tight">배송 등록</h1>
         <div className="flex items-center gap-2 max-sm:[&_button]:min-h-11">
           <DeliveryFileDialog
+            registration
             batchId={activeBatchId}
             disabled={actionsDisabled}
             onGenerated={handleComplete}
