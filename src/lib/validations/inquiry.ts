@@ -211,6 +211,17 @@ export const knowledgeItemInputSchema = z.object({
 export const knowledgeItemUpdateSchema = knowledgeItemInputSchema.omit({
   sourceConversationId: true,
 })
+// 저장 전 답변 테스트 — 초안 필드는 저장과 같은 규칙(trim·길이). question·conversationId 는 하나만.
+export const knowledgeTestSchema = z
+  .object({
+    question: publicChatAnswerSchema.shape.question.optional(),
+    conversationId: z.string().min(1).max(64).optional(),
+    draft: knowledgeItemInputSchema
+      .pick({ visibility: true, brandId: true, question: true, answer: true })
+      .extend({ editingId: z.string().min(1).max(64).nullable().optional() }),
+    scopeBrandId: z.string().min(1).max(64).nullable().optional(),
+  })
+  .refine((v) => (v.question === undefined) !== (v.conversationId === undefined))
 export const knowledgeGapHandledSchema = z.object({ handled: z.boolean() })
 
 // ─── 대화 조작 ────────────────────────────────────────────────────────────────

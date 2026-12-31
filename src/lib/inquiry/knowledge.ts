@@ -48,7 +48,7 @@ export async function loadPublicKnowledgeItems(
       visibility: 'PUBLIC',
       ...(brandId ? { OR: [{ brandId }, { brandId: null }] } : { brandId: null }),
     },
-    orderBy: [{ brandId: { sort: 'asc', nulls: 'first' } }, { createdAt: 'asc' }],
+    orderBy: [{ brandId: { sort: 'asc', nulls: 'first' } }, { createdAt: 'asc' }, { id: 'asc' }],
     select: { id: true, brandId: true, question: true, answer: true },
   })
   return rows.map((r) => ({ ...r, visibility: 'PUBLIC' as const }))
