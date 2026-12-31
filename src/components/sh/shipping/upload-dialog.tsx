@@ -49,6 +49,12 @@ import { cn } from '@/lib/utils'
 
 // ---------- 상수 ----------
 
+// Portal마다 적용해 모바일 조작 크기를 보장하고 데스크톱 밀도는 유지한다.
+const mobileControlsClass =
+  'max-sm:[&_button:not([data-slot=dialog-close])]:min-h-11 max-sm:[&_button:not([data-slot=dialog-close])]:min-w-11 max-sm:[&_input]:min-h-11 max-sm:[&_input]:text-base max-sm:[&_[data-slot=select-value]]:block max-sm:[&_[data-slot=select-value]]:min-w-0 max-sm:[&_[data-slot=select-value]]:truncate'
+const mobileSelectClass =
+  'max-w-[calc(100vw-2rem)] max-sm:[&_[data-slot=select-item]]:min-h-11 [&_[data-slot=select-item]]:break-words [&_[data-slot=select-item]>span:last-child]:min-w-0 [&_[data-slot=select-item]>span:last-child]:whitespace-normal'
+
 type FieldDef = { value: string; label: string; required?: boolean }
 
 const FIELDS: FieldDef[] = [
@@ -781,11 +787,14 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           showCloseButton={false}
-          className="!top-0 !left-0 flex h-screen max-h-screen w-screen max-w-none !translate-x-0 !translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 p-0 sm:max-w-none"
+          className={cn(
+            '!top-0 !left-0 flex h-dvh max-h-dvh w-screen max-w-none min-w-0 !translate-x-0 !translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 p-0 sm:max-w-none',
+            mobileControlsClass
+          )}
         >
           <DialogHeader className="shrink-0 border-b bg-background px-4 py-2.5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 sm:gap-3">
+              <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -796,17 +805,20 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
                   배송 등록
                 </Button>
                 <div className="h-5 w-px bg-border" />
-                <DialogTitle className="truncate text-base font-semibold">
+                <DialogTitle className="shrink-0 text-base font-semibold">
                   채널 파일 업로드
                 </DialogTitle>
                 {preview && (
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span
+                    className="min-w-0 basis-full truncate text-left text-xs text-muted-foreground sm:basis-auto"
+                    title={file?.name ?? '(재업로드 필요)'}
+                  >
                     · 파일: {file?.name ?? '(재업로드 필요)'} · 총 {preview.totalRows}건
                   </span>
                 )}
               </div>
               {hasDraft && (
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -828,7 +840,7 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
             </DialogDescription>
           </DialogHeader>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             {!preview ? (
               <UploadView onFile={handleFileUpload} fileRef={fileRef} />
             ) : (
@@ -862,19 +874,25 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
           </div>
 
           {preview && (
-            <footer className="flex shrink-0 items-center justify-between border-t bg-background px-6 py-3">
+            <footer className="flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-background px-4 py-3 sm:px-6">
               <span className="text-xs text-muted-foreground">
                 매핑 완료 {mappedFieldCount} / {FIELDS.length}
               </span>
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 basis-full flex-wrap items-center justify-end gap-2 sm:basis-auto sm:gap-3">
                 {missingRequired && (
-                  <span className="text-xs text-destructive">받는분·전화·주소를 매핑해 주세요</span>
+                  <span className="w-full text-xs text-destructive sm:w-auto">
+                    받는분·전화·주소를 매핑해 주세요
+                  </span>
                 )}
                 {!selectedChannelId && (
-                  <span className="text-xs text-destructive">판매채널을 지정해 주세요</span>
+                  <span className="w-full text-xs text-destructive sm:w-auto">
+                    판매채널을 지정해 주세요
+                  </span>
                 )}
                 {fileMissing && (
-                  <span className="text-xs text-destructive">파일을 다시 선택해 주세요</span>
+                  <span className="w-full text-xs text-destructive sm:w-auto">
+                    파일을 다시 선택해 주세요
+                  </span>
                 )}
                 <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
                   취소
@@ -921,8 +939,10 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
           }
         }}
       >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
+        <DialogContent
+          className={cn('flex max-h-[90dvh] min-w-0 flex-col sm:max-w-md', mobileControlsClass)}
+        >
+          <DialogHeader className="min-h-0 overflow-y-auto pr-4">
             <DialogTitle>비밀번호로 보호된 파일</DialogTitle>
             <DialogDescription>
               선택한 파일이 비밀번호로 보호되어 있습니다. 파일 열기 비밀번호를 입력해 주세요.
@@ -941,11 +961,12 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
               void handleFileUpload(target, passwordInput)
               setPasswordInput('')
             }}
-            className="space-y-3"
+            className="min-h-0 space-y-3 overflow-y-auto"
           >
             <div className="space-y-1.5">
               <Label htmlFor="xlsx-password">비밀번호</Label>
               <PasswordInput
+                className="max-sm:pr-12 max-sm:[&+button]:w-11 max-sm:[&+button]:after:inset-0"
                 id="xlsx-password"
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
@@ -956,7 +977,7 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
                 <p className="text-xs text-destructive">{passwordPrompt.error}</p>
               )}
             </div>
-            <DialogFooter>
+            <DialogFooter className="shrink-0">
               <Button
                 type="button"
                 variant="outline"
@@ -988,9 +1009,9 @@ function UploadView({
   fileRef: React.RefObject<HTMLInputElement | null>
 }) {
   return (
-    <div className="flex h-full items-center justify-center p-8">
+    <div className="flex min-h-full items-center justify-center p-4 sm:p-8">
       <div
-        className="w-full max-w-2xl rounded-lg border-2 border-dashed p-12 text-center transition-colors hover:border-primary/50"
+        className="w-full max-w-2xl rounded-lg border-2 border-dashed p-6 text-center transition-colors hover:border-primary/50 sm:p-12"
         onDragOver={(e) => {
           e.preventDefault()
           e.stopPropagation()
@@ -1097,11 +1118,11 @@ function MappingView(p: MappingViewProps) {
   const selectedChannelName = channels.find((c) => c.id === selectedChannelId)?.name ?? null
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-6 px-6 py-5">
+    <div className="mx-auto max-w-[1600px] min-w-0 space-y-6 px-4 py-5 sm:px-6">
       {fileMissing && (
-        <div className="flex items-center justify-between rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm">
-          <div className="flex items-center gap-2">
-            <Info className="h-4 w-4 text-destructive" />
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-3 text-xs sm:px-4 sm:text-sm">
+          <div className="flex min-w-0 basis-full items-start gap-2 sm:flex-1 sm:basis-auto">
+            <Info className="h-4 w-4 shrink-0 text-destructive" />
             <span>
               매핑 상태는 복원되었습니다. 가져오기를 완료하려면 원본 파일을 다시 선택해 주세요.
             </span>
@@ -1113,10 +1134,10 @@ function MappingView(p: MappingViewProps) {
       )}
 
       {presetMismatch && (
-        <div className="flex items-start justify-between rounded-md border border-amber-400/40 bg-amber-50 px-4 py-3 text-sm dark:bg-amber-950/20">
-          <div className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <div>
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-3 text-xs text-amber-700 sm:px-4 sm:text-sm dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+          <div className="flex min-w-0 basis-full items-start gap-2 sm:flex-1 sm:basis-auto">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="min-w-0 break-words">
               <p>
                 프리셋 &quot;{presetMismatch.presetName}&quot;이 부분 적용되었습니다 (
                 {presetMismatch.matched}/{presetMismatch.total}개 컬럼 일치).
@@ -1126,7 +1147,13 @@ function MappingView(p: MappingViewProps) {
               </p>
             </div>
           </div>
-          <Button variant="ghost" size="sm" className="ml-2 shrink-0" onClick={onDismissMismatch}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="ml-auto shrink-0"
+            aria-label="프리셋 불일치 경고 닫기"
+            onClick={onDismissMismatch}
+          >
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -1142,10 +1169,10 @@ function MappingView(p: MappingViewProps) {
               if (preset) onApplyPreset(preset)
             }}
           >
-            <SelectTrigger className="h-8 w-auto min-w-[12rem] text-xs">
+            <SelectTrigger className="h-8 w-auto max-w-full min-w-0 text-xs sm:min-w-[12rem]">
               <SelectValue placeholder="저장된 프리셋 적용..." />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className={mobileSelectClass}>
               {presets.map((pr) => (
                 <SelectItem key={pr.id} value={pr.id}>
                   <span>{pr.name}</span>
@@ -1162,11 +1189,22 @@ function MappingView(p: MappingViewProps) {
         {presets.length > 0 && (
           <Popover open={manageOpen} onOpenChange={setManageOpen}>
             <PopoverTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 px-2 text-xs text-muted-foreground">
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label="프리셋 관리"
+                className="h-8 px-2 text-xs text-muted-foreground"
+              >
                 <Settings2 className="h-3.5 w-3.5" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-64 p-2" align="start">
+            <PopoverContent
+              className={cn(
+                'max-h-[min(60dvh,var(--radix-popover-content-available-height))] w-64 max-w-[calc(100vw-2rem)] overflow-y-auto p-2',
+                mobileControlsClass
+              )}
+              align="start"
+            >
               <p className="mb-2 px-1 text-xs font-medium text-muted-foreground">프리셋 관리</p>
               <div className="space-y-0.5">
                 {presets.map((pr) => (
@@ -1175,9 +1213,16 @@ function MappingView(p: MappingViewProps) {
                     className="flex items-center justify-between rounded px-2 py-1.5 hover:bg-muted/50"
                   >
                     <div className="min-w-0 flex-1">
-                      <span className="block truncate text-xs">{pr.name}</span>
+                      <span className="block truncate text-xs" title={pr.name}>
+                        {pr.name}
+                      </span>
                       {pr.channel?.name && (
-                        <span className="text-[10px] text-muted-foreground">{pr.channel.name}</span>
+                        <span
+                          className="block truncate text-[10px] text-muted-foreground"
+                          title={pr.channel.name}
+                        >
+                          {pr.channel.name}
+                        </span>
                       )}
                     </div>
                     <button
@@ -1214,18 +1259,18 @@ function MappingView(p: MappingViewProps) {
         </Button>
 
         {/* 판매채널 — 필수(*) 표기 */}
-        <div className="ml-1 flex items-center gap-1.5">
-          <Label className="text-xs text-muted-foreground">
+        <div className="flex min-w-0 basis-full flex-wrap items-center gap-1.5 sm:ml-1 sm:basis-auto">
+          <Label className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">
             판매채널 <span className="text-destructive">*</span>
           </Label>
           <Select
             value={selectedChannelId ?? NO_CHANNEL}
             onValueChange={(v) => onChangeChannel(v === NO_CHANNEL ? null : v)}
           >
-            <SelectTrigger className="h-8 w-auto min-w-[11rem] text-xs">
+            <SelectTrigger className="h-8 w-0 min-w-0 flex-1 basis-[11rem] text-xs sm:w-auto sm:min-w-[11rem] sm:flex-none sm:basis-auto">
               <SelectValue placeholder="지정 안 함" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className={mobileSelectClass}>
               <SelectItem value={NO_CHANNEL}>지정 안 함</SelectItem>
               {channels.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
@@ -1235,7 +1280,7 @@ function MappingView(p: MappingViewProps) {
             </SelectContent>
           </Select>
           {selectedChannelName && (
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="max-w-full text-[10px]">
               가져오기 후 자동 입력
             </Badge>
           )}
@@ -1244,14 +1289,16 @@ function MappingView(p: MappingViewProps) {
 
       {/* 프리셋 저장 Dialog */}
       <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
+        <DialogContent
+          className={cn('flex max-h-[90dvh] min-w-0 flex-col sm:max-w-sm', mobileControlsClass)}
+        >
+          <DialogHeader className="shrink-0 pr-4">
             <DialogTitle>컬럼 매핑 프리셋 저장</DialogTitle>
             <DialogDescription>
               현재 매핑을 이름을 지정하여 저장합니다. 같은 이름이 있으면 덮어씁니다.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3">
+          <div className="min-h-0 space-y-3 overflow-y-auto">
             <div className="space-y-2">
               <Label htmlFor="preset-name">프리셋 이름</Label>
               <Input
@@ -1272,10 +1319,10 @@ function MappingView(p: MappingViewProps) {
                 value={dialogChannelId ?? NO_CHANNEL}
                 onValueChange={(v) => setDialogChannelId(v === NO_CHANNEL ? null : v)}
               >
-                <SelectTrigger id="preset-channel">
+                <SelectTrigger id="preset-channel" className="w-full min-w-0">
                   <SelectValue placeholder="판매채널 선택" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className={mobileSelectClass}>
                   <SelectItem value={NO_CHANNEL}>지정 안 함</SelectItem>
                   {channels.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
@@ -1289,7 +1336,7 @@ function MappingView(p: MappingViewProps) {
               </p>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="shrink-0">
             <Button variant="outline" onClick={() => setSaveDialogOpen(false)}>
               취소
             </Button>
@@ -1302,8 +1349,8 @@ function MappingView(p: MappingViewProps) {
       </Dialog>
 
       {/* 컬럼 매핑 */}
-      <section className="space-y-3">
-        <div className="flex items-baseline justify-between">
+      <section className="min-w-0 space-y-3">
+        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
           <div className="flex items-baseline gap-2">
             <Label className="text-sm">컬럼 매핑</Label>
             <span className="text-xs text-muted-foreground">
@@ -1362,8 +1409,8 @@ function MappingView(p: MappingViewProps) {
       </section>
 
       {/* 샘플 데이터 */}
-      <section className="space-y-3">
-        <div className="flex items-baseline justify-between">
+      <section className="min-w-0 space-y-3">
+        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
           <Label className="text-sm">샘플 데이터</Label>
           <span className="text-xs text-muted-foreground">
             총 {preview.totalRows}건 · {preview.sampleRows.length}개 행 미리보기
@@ -1381,7 +1428,7 @@ function MappingView(p: MappingViewProps) {
                 key={idx}
                 variant="outline"
                 className={cn(
-                  'text-[11px] font-normal text-muted-foreground transition-colors',
+                  'max-w-full text-[11px] font-normal break-all whitespace-normal text-muted-foreground transition-colors',
                   hoveredColumnIdx === idx && 'bg-primary/10 text-foreground'
                 )}
                 onMouseEnter={() => setHoveredColumnIdx(idx)}
@@ -1393,8 +1440,8 @@ function MappingView(p: MappingViewProps) {
           )}
         </div>
 
-        <div className="overflow-auto rounded-md border">
-          <Table>
+        <div className="max-w-full min-w-0 rounded-md border">
+          <Table className="w-max min-w-full">
             <TableHeader className="sticky top-0 z-10 bg-background shadow-sm">
               <TableRow>
                 {preview.headers.map((h, i) => {
@@ -1405,14 +1452,24 @@ function MappingView(p: MappingViewProps) {
                       key={i}
                       className={cn(
                         'text-xs whitespace-nowrap transition-colors',
-                        dimmed && 'text-muted-foreground opacity-60',
-                        empty && 'italic opacity-40',
-                        hoveredColumnIdx === i && 'bg-primary/15 text-foreground opacity-100'
+                        i === 0 && 'sticky left-0 z-20 bg-background',
+                        dimmed && 'text-muted-foreground',
+                        empty && 'text-muted-foreground italic',
+                        hoveredColumnIdx === i &&
+                          (i === 0 ? 'bg-accent text-foreground' : 'bg-primary/15 text-foreground')
                       )}
                       onMouseEnter={() => setHoveredColumnIdx(i)}
                       onMouseLeave={() => setHoveredColumnIdx(null)}
                     >
-                      {h || `컬럼${i + 1}`}
+                      <span
+                        title={h}
+                        className={cn(
+                          i === 0 && 'max-sm:block max-sm:max-w-24 max-sm:truncate',
+                          hoveredColumnIdx !== i && (empty ? 'opacity-40' : dimmed && 'opacity-60')
+                        )}
+                      >
+                        {h || `컬럼${i + 1}`}
+                      </span>
                     </TableHead>
                   )
                 })}
@@ -1430,14 +1487,27 @@ function MappingView(p: MappingViewProps) {
                         title={cell}
                         className={cn(
                           'text-xs transition-colors',
-                          dimmed && 'text-muted-foreground opacity-60',
-                          empty && 'italic opacity-40',
-                          hoveredColumnIdx === ci && 'bg-primary/10 text-foreground opacity-100'
+                          ci === 0 && 'sticky left-0 z-10 bg-background',
+                          dimmed && 'text-muted-foreground',
+                          empty && 'text-muted-foreground italic',
+                          hoveredColumnIdx === ci &&
+                            (ci === 0
+                              ? 'bg-accent text-foreground'
+                              : 'bg-primary/10 text-foreground')
                         )}
                         onMouseEnter={() => setHoveredColumnIdx(ci)}
                         onMouseLeave={() => setHoveredColumnIdx(null)}
                       >
-                        <div className="max-w-[240px] truncate">{cell}</div>
+                        <div
+                          className={cn(
+                            'max-w-[240px] truncate',
+                            ci === 0 && 'max-sm:max-w-24',
+                            hoveredColumnIdx !== ci &&
+                              (empty ? 'opacity-40' : dimmed && 'opacity-60')
+                          )}
+                        >
+                          {cell}
+                        </div>
                       </TableCell>
                     )
                   })}
@@ -1489,13 +1559,13 @@ function OrderDateRow({
   }
 
   return (
-    <div className="flex items-start gap-3 px-3 py-2">
-      <div className="w-28 shrink-0 pt-1.5 text-sm">
+    <div className="flex min-w-0 items-start gap-3 px-3 py-2">
+      <div className="w-20 shrink-0 pt-1.5 text-sm sm:w-28">
         <span>주문일자</span>
       </div>
-      <div className="flex flex-1 flex-col gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         {/* 모드 토글 */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => handleModeChange('column')}
@@ -1529,7 +1599,7 @@ function OrderDateRow({
             type="date"
             value={orderDateFixed ?? ''}
             onChange={(e) => onOrderDateFixedChange(e.target.value || null)}
-            className="h-7 w-40 text-xs"
+            className="h-7 w-40 max-w-full min-w-0 text-xs"
           />
         ) : (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -1538,17 +1608,19 @@ function OrderDateRow({
                 key={colIdx}
                 variant="secondary"
                 className={cn(
-                  'gap-1 py-0.5 pr-1 pl-2 text-xs font-normal transition-colors',
+                  'max-w-full min-w-0 gap-1 py-0.5 pr-1 pl-2 text-xs font-normal whitespace-normal transition-colors',
                   hoveredColumnIdx === colIdx && 'bg-primary/20 ring-1 ring-primary/40'
                 )}
                 onMouseEnter={() => setHoveredColumnIdx(colIdx)}
                 onMouseLeave={() => setHoveredColumnIdx(null)}
               >
-                <span>{preview.headers[colIdx] || `컬럼 ${colIdx + 1}`}</span>
+                <span className="min-w-0 break-all">
+                  {preview.headers[colIdx] || `컬럼 ${colIdx + 1}`}
+                </span>
                 <button
                   type="button"
                   onClick={() => onRemove(colIdx)}
-                  className="rounded-full p-0.5 hover:bg-muted-foreground/20"
+                  className="flex shrink-0 items-center justify-center rounded-full p-0.5 hover:bg-muted-foreground/20"
                   aria-label={`${preview.headers[colIdx]} 매핑 제거`}
                 >
                   <X className="h-3 w-3" />
@@ -1561,12 +1633,12 @@ function OrderDateRow({
                 if (v) onAdd(Number(v))
               }}
             >
-              <SelectTrigger className="h-7 w-auto min-w-[9rem] border-dashed text-xs">
+              <SelectTrigger className="h-7 w-auto max-w-full min-w-0 border-dashed text-xs sm:min-w-[9rem]">
                 <SelectValue
                   placeholder={columns.length === 0 ? '+ 파일 컬럼 선택' : '+ 컬럼 추가'}
                 />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={mobileSelectClass}>
                 {preview.headers
                   .map((header, idx) => ({ header, idx }))
                   .filter(({ idx }) => !emptyColumnSet.has(idx))
@@ -1634,30 +1706,32 @@ function FieldRow({
 }: FieldRowProps) {
   const isMissingRequired = field.required && columns.length === 0
   return (
-    <div className="flex items-start gap-3 px-3 py-2">
-      <div className="w-28 shrink-0 pt-1.5 text-sm">
+    <div className="flex min-w-0 items-start gap-3 px-3 py-2">
+      <div className="w-20 shrink-0 pt-1.5 text-sm sm:w-28">
         <span className={cn(isMissingRequired && 'font-medium text-destructive')}>
           {field.label}
         </span>
         {field.required && <span className="ml-0.5 text-destructive">*</span>}
       </div>
-      <div className="flex flex-1 flex-wrap items-center gap-1.5">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
         {columns.map((colIdx) => (
           <Badge
             key={colIdx}
             variant="secondary"
             className={cn(
-              'gap-1 py-0.5 pr-1 pl-2 text-xs font-normal transition-colors',
+              'max-w-full min-w-0 gap-1 py-0.5 pr-1 pl-2 text-xs font-normal whitespace-normal transition-colors',
               hoveredColumnIdx === colIdx && 'bg-primary/20 ring-1 ring-primary/40'
             )}
             onMouseEnter={() => setHoveredColumnIdx(colIdx)}
             onMouseLeave={() => setHoveredColumnIdx(null)}
           >
-            <span>{preview.headers[colIdx] || `컬럼 ${colIdx + 1}`}</span>
+            <span className="min-w-0 break-all">
+              {preview.headers[colIdx] || `컬럼 ${colIdx + 1}`}
+            </span>
             <button
               type="button"
               onClick={() => onRemove(colIdx)}
-              className="rounded-full p-0.5 hover:bg-muted-foreground/20"
+              className="flex shrink-0 items-center justify-center rounded-full p-0.5 hover:bg-muted-foreground/20"
               aria-label={`${preview.headers[colIdx]} 매핑 제거`}
             >
               <X className="h-3 w-3" />
@@ -1672,13 +1746,13 @@ function FieldRow({
         >
           <SelectTrigger
             className={cn(
-              'h-7 w-auto min-w-[9rem] border-dashed text-xs',
+              'h-7 w-auto max-w-full min-w-0 border-dashed text-xs sm:min-w-[9rem]',
               isMissingRequired && 'border-destructive/50'
             )}
           >
             <SelectValue placeholder={columns.length === 0 ? '+ 파일 컬럼 선택' : '+ 컬럼 추가'} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className={mobileSelectClass}>
             {preview.headers
               .map((header, idx) => ({ header, idx }))
               .filter(({ idx }) => !emptyColumnSet.has(idx))
@@ -1709,7 +1783,7 @@ function FieldRow({
           </span>
         )}
         {field.value === 'paymentAmount' && onPaymentIsOrderTotalChange && columns.length > 0 && (
-          <label className="mt-1 flex w-full cursor-pointer items-start gap-2 text-[11px] text-muted-foreground">
+          <label className="mt-1 flex w-full cursor-pointer items-start gap-2 text-[11px] text-muted-foreground max-sm:min-h-11">
             <Checkbox
               checked={!!paymentIsOrderTotal}
               onCheckedChange={(v) => onPaymentIsOrderTotalChange(v === true)}
@@ -1738,8 +1812,10 @@ function ImportErrorDialog({ state, onClose, onReset }: ErrorDialogProps) {
   const { open, created, errorCount, errors } = state
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
+      <DialogContent
+        className={cn('flex max-h-[90dvh] min-w-0 flex-col sm:max-w-2xl', mobileControlsClass)}
+      >
+        <DialogHeader className="shrink-0 pr-4">
           <DialogTitle>{created === 0 ? '가져오기 실패' : '가져오기 결과'}</DialogTitle>
           <DialogDescription>
             {created === 0
@@ -1749,8 +1825,8 @@ function ImportErrorDialog({ state, onClose, onReset }: ErrorDialogProps) {
         </DialogHeader>
 
         {errors.length > 0 && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
+          <div className="flex min-h-0 min-w-0 flex-col gap-2">
+            <div className="flex shrink-0 items-center justify-between">
               <p className="text-xs font-medium text-muted-foreground">오류 상세</p>
               <Button
                 variant="outline"
@@ -1770,7 +1846,7 @@ function ImportErrorDialog({ state, onClose, onReset }: ErrorDialogProps) {
                 복사
               </Button>
             </div>
-            <div className="max-h-[50vh] space-y-1 overflow-y-auto rounded-md border bg-muted/30 p-2">
+            <div className="min-h-0 space-y-1 overflow-y-auto rounded-md border bg-muted/30 p-2 break-words">
               {errors.map((e, idx) => (
                 <div key={idx} className="font-mono text-xs">
                   <span className="text-muted-foreground">행 {e.row}</span>
@@ -1789,7 +1865,7 @@ function ImportErrorDialog({ state, onClose, onReset }: ErrorDialogProps) {
           </div>
         )}
 
-        <DialogFooter>
+        <DialogFooter className="shrink-0">
           <Button variant="outline" onClick={onReset}>
             새 파일 업로드
           </Button>

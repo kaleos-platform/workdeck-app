@@ -999,7 +999,9 @@ export default function ShippingRegistrationPage() {
       a.click()
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
-      toast.success(`선택 ${dbIds.length}건 배송 파일이 다운로드되었습니다`)
+      toast.success(`선택 ${dbIds.length}건 배송 파일이 다운로드되었습니다`, {
+        position: 'top-center',
+      })
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '배송 파일 생성 실패')
     }
@@ -1083,7 +1085,7 @@ export default function ShippingRegistrationPage() {
             <p>
               주문 등록은 가능하지만 아래 항목 등록 전에는 배송 파일 생성과 처리 완료가 제한됩니다.
             </p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2 max-sm:[&_a]:min-h-11">
               {needsShippingMethodSetup && (
                 <Button asChild size="sm" variant="outline">
                   <Link href="/d/seller-ops/shipping/methods">
@@ -1159,7 +1161,7 @@ export default function ShippingRegistrationPage() {
               <SelectTrigger className={`${floatingActionSelectTriggerClass} w-40 text-xs`}>
                 <SelectValue placeholder="배송방식 변경" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="max-sm:[&_[role=option]]:min-h-11">
                 {shippingMethods.map((m) => (
                   <SelectItem key={m.id} value={m.id}>
                     {m.name}
@@ -1171,7 +1173,7 @@ export default function ShippingRegistrationPage() {
               <SelectTrigger className={`${floatingActionSelectTriggerClass} w-40 text-xs`}>
                 <SelectValue placeholder="판매채널 변경" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="max-sm:[&_[role=option]]:min-h-11">
                 {channels.map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.name}
@@ -1336,6 +1338,7 @@ export default function ShippingRegistrationPage() {
 
       {matchTarget && (
         <ProductMatchDialog
+          registration
           open={!!matchTarget}
           onOpenChange={(v) => {
             if (!v) setMatchTarget(null)
@@ -1417,7 +1420,7 @@ export default function ShippingRegistrationPage() {
               채널 파일에서 {importedCount}건을 가져왔습니다
             </p>
           </div>
-          <DialogFooter>
+          <DialogFooter className="max-sm:[&_button]:min-h-11">
             <Button onClick={() => setImportedCount(null)}>확인</Button>
           </DialogFooter>
         </DialogContent>
@@ -1434,7 +1437,7 @@ export default function ShippingRegistrationPage() {
             <DialogTitle>{confirmDialog?.title}</DialogTitle>
             <DialogDescription className="pt-2">{confirmDialog?.description}</DialogDescription>
           </DialogHeader>
-          <DialogFooter>
+          <DialogFooter className="max-sm:[&_button]:min-h-11">
             <Button variant="outline" disabled={confirming} onClick={() => setConfirmDialog(null)}>
               취소
             </Button>

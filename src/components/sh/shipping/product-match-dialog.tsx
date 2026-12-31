@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   CheckCircle2,
@@ -106,6 +106,8 @@ type Props = {
   channelId?: string | null
   channelName?: string | null
   channelSet: boolean
+  // 등록 화면의 모바일 배치·터치 크기만 적용한다.
+  registration?: boolean
   // N배송 자동 수집 주문 — alias 저장이 유일한 영속 경로라 항상 저장
   forceAlias?: boolean
   // N배송 항목의 바코드 — 있으면 바코드별 옵션 매칭 탭을 기본으로 연다
@@ -124,6 +126,7 @@ export function ProductMatchDialog({
   channelName,
   channelSet,
   forceAlias = false,
+  registration = false,
   barcodes = [],
   onMatched,
 }: Props) {
@@ -135,6 +138,30 @@ export function ProductMatchDialog({
   const [aliasChecked, setSaveAlias] = useState(true)
   const saveAlias = forceAlias || aliasChecked
   const [submitting, setSubmitting] = useState(false)
+
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  // WebKit은 입력 커서만 노출하고 테두리를 잘라낼 수 있어 본문 안에서만 위치를 보정한다.
+  const revealSearch = useCallback(() => {
+    if (!registration || window.innerWidth >= 640) return
+    requestAnimationFrame(() => {
+      const body = bodyRef.current
+      const input = searchRef.current
+      if (!body || !input || document.activeElement !== input) return
+      const frame = body.getBoundingClientRect()
+      const box = input.getBoundingClientRect()
+      if (box.top < frame.top + 4 || box.bottom > frame.bottom - 4) {
+        body.scrollTop += box.top - frame.top - (frame.height - box.height) / 2
+      }
+    })
+  }, [registration])
+
+  useEffect(() => {
+    if (!open || !registration) return
+    window.addEventListener('resize', revealSearch)
+    return () => window.removeEventListener('resize', revealSearch)
+  }, [open, registration, revealSearch])
 
   // 다이얼로그 오픈 시 input을 비우면서도 debouncedSearch는 rawName으로 시드한다.
   // useEffect[search]가 첫 실행 때 search=''로 debouncedSearch를 덮어쓰지 않도록 1회 스킵.
@@ -424,11 +451,12 @@ export function ProductMatchDialog({
           onClick={() => onPick(e)}
           className={cn(
             'flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted disabled:opacity-50',
+            registration && 'min-h-11 sm:min-h-0',
             added && 'bg-primary/5'
           )}
         >
           <div className="min-w-0">
-            <p className="truncate font-medium">
+            <p className="truncate font-medium" title={`${e.productName} — ${e.optionName}`}>
               {e.productName} <span className="text-muted-foreground">— {e.optionName}</span>
             </p>
             <p className="truncate text-xs text-muted-foreground">
@@ -485,25 +513,33 @@ export function ProductMatchDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
+      <DialogContent
+        className={cn(
+          'flex max-h-[90dvh] min-w-0 flex-col sm:max-w-2xl',
+          // 키보드로 높이가 바뀔 때 dvh 계산이 포커스 스크롤보다 늦어지지 않도록 한다.
+          registration && 'p-4 transition-none sm:p-6'
+        )}
+      >
+        <DialogHeader className="shrink-0 pr-6">
           <DialogTitle>상품 매칭</DialogTitle>
-          <DialogDescription>
+        </DialogHeader>
+
+        <div ref={bodyRef} className="min-h-0 min-w-0 space-y-3 overflow-y-auto">
+          <DialogDescription className="[overflow-wrap:anywhere]">
             <span className="block">
               원본 상품명: <span className="font-medium text-foreground">{rawName}</span>
             </span>
             {channelName ? <span className="mt-0.5 block text-xs">채널: {channelName}</span> : null}
           </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor="match-search">검색</Label>
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="match-search"
-                className="pl-8"
+                ref={searchRef}
+                onFocus={revealSearch}
+                className={cn('pl-8', registration && 'h-11 scroll-my-2 sm:h-9')}
                 placeholder={
                   tab === 'listing' ? '판매채널 상품명 · 관리코드' : '관리 상품명 · SKU · 옵션'
                 }
@@ -515,7 +551,14 @@ export function ProductMatchDialog({
           </div>
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
-            <TabsList className={cn('grid w-full', hasBarcodes ? 'grid-cols-3' : 'grid-cols-2')}>
+            <TabsList
+              className={cn(
+                'grid w-full min-w-0',
+                registration &&
+                  'max-sm:min-h-[50px] [&_[data-slot=tabs-trigger]]:min-w-0 max-sm:[&_[data-slot=tabs-trigger]]:min-h-11 max-sm:[&_[data-slot=tabs-trigger]]:px-1',
+                hasBarcodes ? 'grid-cols-3' : 'grid-cols-2'
+              )}
+            >
               {hasBarcodes && (
                 <TabsTrigger value="barcode">
                   <ScanBarcode className="mr-1 h-4 w-4" />
@@ -540,23 +583,26 @@ export function ProductMatchDialog({
               ) : selectedGroup ? (
                 // 2단계: 채널상품 안의 옵션 구성(listings) 목록
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="h-7 px-2 text-xs"
+                      className={cn('h-7 shrink-0 px-2 text-xs', registration && 'h-11 sm:h-7')}
                       onClick={() => setSelectedChannelProductId(null)}
                       disabled={submitting}
                     >
                       <ArrowLeft className="mr-1 h-3.5 w-3.5" />
                       채널상품 목록으로
                     </Button>
-                    <p className="truncate text-xs text-muted-foreground">
+                    <p
+                      className="min-w-0 truncate text-xs text-muted-foreground"
+                      title={selectedGroup.productName}
+                    >
                       {selectedGroup.productName}
                     </p>
                   </div>
-                  <div className="max-h-[45vh] space-y-1 overflow-y-auto rounded-md border p-1">
+                  <div className="max-h-[45dvh] min-w-0 space-y-1 overflow-y-auto rounded-md border p-1">
                     {selectedGroup.listings.length === 0 ? (
                       <p className="py-6 text-center text-sm text-muted-foreground">
                         옵션 구성이 없습니다
@@ -571,14 +617,20 @@ export function ProductMatchDialog({
                             type="button"
                             disabled={submitting}
                             onClick={() => pickListing(e)}
-                            className="flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted disabled:opacity-50"
+                            className={cn(
+                              'flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted disabled:opacity-50',
+                              registration && 'min-h-11 sm:min-h-0'
+                            )}
                           >
                             <div className="min-w-0">
-                              <p className="truncate font-medium">
+                              <p className="truncate font-medium" title={e.composition}>
                                 {e.composition || `구성 ${e.itemCount}개`}
                               </p>
                               {showSubName && (
-                                <p className="truncate text-xs text-muted-foreground">
+                                <p
+                                  className="truncate text-xs text-muted-foreground"
+                                  title={e.searchName}
+                                >
                                   {e.searchName}
                                 </p>
                               )}
@@ -592,7 +644,7 @@ export function ProductMatchDialog({
                 </div>
               ) : (
                 // 1단계: 채널상품(ChannelProduct) 그룹 목록
-                <div className="max-h-[45vh] space-y-1 overflow-y-auto rounded-md border p-1">
+                <div className="max-h-[45dvh] min-w-0 space-y-1 overflow-y-auto rounded-md border p-1">
                   {listingLoading ? (
                     <p className="py-6 text-center text-sm text-muted-foreground">검색 중...</p>
                   ) : channelProductGroups.length === 0 ? (
@@ -606,10 +658,15 @@ export function ProductMatchDialog({
                         type="button"
                         disabled={submitting}
                         onClick={() => setSelectedChannelProductId(g.channelProductId)}
-                        className="flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted disabled:opacity-50"
+                        className={cn(
+                          'flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted disabled:opacity-50',
+                          registration && 'min-h-11 sm:min-h-0'
+                        )}
                       >
                         <div className="min-w-0">
-                          <p className="truncate font-medium">{g.productName}</p>
+                          <p className="truncate font-medium" title={g.productName}>
+                            {g.productName}
+                          </p>
                           <p className="truncate text-xs text-muted-foreground">
                             옵션 구성 {g.listingCount}개
                           </p>
@@ -667,7 +724,7 @@ export function ProductMatchDialog({
                 </div>
                 <div>
                   <p className="mb-1.5 text-xs font-medium text-muted-foreground">옵션 검색</p>
-                  <div className="max-h-[25vh] space-y-1 overflow-y-auto rounded-md border p-1">
+                  <div className="max-h-[25dvh] min-w-0 space-y-1 overflow-y-auto rounded-md border p-1">
                     {renderOptionResults(
                       pickBarcodeOption,
                       (e) => !!activeBarcode && barcodePicks[activeBarcode]?.optionId === e.optionId
@@ -692,7 +749,7 @@ export function ProductMatchDialog({
             <TabsContent value="manual" className="mt-3 space-y-3">
               <div>
                 <p className="mb-1.5 text-xs font-medium text-muted-foreground">옵션 검색</p>
-                <div className="max-h-[25vh] space-y-1 overflow-y-auto rounded-md border p-1">
+                <div className="max-h-[25dvh] min-w-0 space-y-1 overflow-y-auto rounded-md border p-1">
                   {renderOptionResults(addManualOption, (e) =>
                     manualItems.some((m) => m.optionId === e.optionId)
                   )}
@@ -723,19 +780,53 @@ export function ProductMatchDialog({
                     {manualItems.map((m) => (
                       <li
                         key={m.optionId}
-                        className="flex items-center gap-2 rounded-sm border border-primary/20 bg-primary/10 px-2 py-1.5"
+                        className={cn(
+                          'flex items-center gap-2 rounded-sm border border-primary/20 bg-primary/10 px-2 py-1.5',
+                          registration && 'grid grid-cols-[minmax(0,1fr)_auto] sm:flex'
+                        )}
                       >
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">{m.productName}</p>
-                          <p className="truncate text-xs text-muted-foreground">{m.optionName}</p>
+                        <div
+                          className={cn(
+                            'min-w-0 flex-1',
+                            registration && 'col-span-2 sm:col-span-1'
+                          )}
+                        >
+                          <p
+                            className={cn(
+                              'truncate text-sm font-medium',
+                              registration &&
+                                'max-sm:[overflow-wrap:anywhere] max-sm:whitespace-normal'
+                            )}
+                            title={m.productName}
+                          >
+                            {m.productName}
+                          </p>
+                          <p
+                            className={cn(
+                              'truncate text-xs text-muted-foreground',
+                              registration &&
+                                'max-sm:[overflow-wrap:anywhere] max-sm:whitespace-normal'
+                            )}
+                            title={m.optionName}
+                          >
+                            {m.optionName}
+                          </p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                          <div className="flex items-center rounded-md border bg-background">
+                        <div
+                          className={cn(
+                            'flex shrink-0 items-center gap-1 text-xs text-muted-foreground',
+                            registration && 'min-w-0 shrink sm:shrink-0'
+                          )}
+                        >
+                          <div className="flex shrink-0 items-center rounded-md border bg-background">
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-7 rounded-r-none"
+                              className={cn(
+                                'h-8 w-7 rounded-r-none',
+                                registration && 'h-11 w-11 sm:h-8 sm:w-7'
+                              )}
                               onClick={() => updateManualQty(m.optionId, m.quantity - 1)}
                               disabled={submitting || m.quantity <= 1}
                               title="수량 감소"
@@ -750,7 +841,10 @@ export function ProductMatchDialog({
                               onChange={(e) =>
                                 updateManualQty(m.optionId, Number(e.target.value) || 1)
                               }
-                              className="h-8 w-10 [appearance:textfield] rounded-none border-0 text-center text-xs shadow-none focus-visible:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                              className={cn(
+                                'h-8 w-10 [appearance:textfield] rounded-none border-0 text-center text-xs shadow-none focus-visible:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+                                registration && 'h-11 w-11 sm:h-8 sm:w-10'
+                              )}
                               title="1 주문당 수량"
                               aria-label="1 주문당 수량"
                             />
@@ -758,7 +852,10 @@ export function ProductMatchDialog({
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-7 rounded-l-none"
+                              className={cn(
+                                'h-8 w-7 rounded-l-none',
+                                registration && 'h-11 w-11 sm:h-8 sm:w-7'
+                              )}
                               onClick={() => updateManualQty(m.optionId, m.quantity + 1)}
                               disabled={submitting}
                               title="수량 증가"
@@ -767,19 +864,31 @@ export function ProductMatchDialog({
                               <Plus className="h-3.5 w-3.5" />
                             </Button>
                           </div>
-                          <span>장 × {orderQty}개 =</span>
-                          <span className="font-medium text-foreground">
-                            {m.quantity * orderQty}개
-                          </span>
+                          <div
+                            className={cn(
+                              'contents',
+                              registration &&
+                                'max-sm:flex max-sm:min-w-0 max-sm:flex-wrap max-sm:items-center max-sm:gap-x-1'
+                            )}
+                          >
+                            <span>장 × {orderQty}개 =</span>
+                            <span className="font-medium text-foreground">
+                              {m.quantity * orderQty}개
+                            </span>
+                          </div>
                         </div>
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 shrink-0"
+                          className={cn(
+                            'h-8 w-8 shrink-0',
+                            registration && 'h-11 w-11 sm:h-8 sm:w-8'
+                          )}
                           onClick={() => removeManualOption(m.optionId)}
                           disabled={submitting}
                           title="삭제"
+                          aria-label="삭제"
                         >
                           <X className="h-4 w-4" />
                         </Button>
@@ -788,20 +897,16 @@ export function ProductMatchDialog({
                   </ul>
                 )}
               </div>
-
-              <Button
-                type="button"
-                onClick={saveManual}
-                disabled={submitting || manualItems.length === 0}
-                className="w-full"
-              >
-                {submitting ? '저장 중...' : '수동 매칭 저장'}
-              </Button>
             </TabsContent>
           </Tabs>
 
           {!forceAlias && (
-            <label className="flex items-center gap-2 text-sm">
+            <label
+              className={cn(
+                'flex items-center gap-2 text-sm',
+                registration && 'min-h-11 sm:min-h-0'
+              )}
+            >
               <Checkbox
                 checked={saveAlias}
                 onCheckedChange={(v) => setSaveAlias(v === true)}
@@ -824,8 +929,23 @@ export function ProductMatchDialog({
           )}
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
+        <DialogFooter className="min-w-0 shrink-0">
+          {tab === 'manual' && (
+            <Button
+              type="button"
+              onClick={saveManual}
+              disabled={submitting || manualItems.length === 0}
+              className={cn(registration && 'h-11 sm:h-9')}
+            >
+              {submitting ? '저장 중...' : '수동 매칭 저장'}
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={submitting}
+            className={cn(registration && 'h-11 sm:h-9')}
+          >
             취소
           </Button>
         </DialogFooter>

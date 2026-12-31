@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { productDisplayName } from '@/lib/sh/product-display'
+import { cn } from '@/lib/utils'
 import { useTokenSearch } from './use-token-search'
 
 const PAGE_SIZE = 50
@@ -63,6 +64,7 @@ type ProductWithOptions = {
 }
 
 type Props = {
+  className?: string
   showForecastExclusion?: boolean
   open: boolean
   onOpenChange: (v: boolean) => void
@@ -112,6 +114,7 @@ export function OptionPickerDialog({
   initialTokenCount = 2,
   tokenized = false,
   showForecastExclusion = false,
+  className,
 }: Props) {
   const {
     keywordTokens,
@@ -300,13 +303,13 @@ export function OptionPickerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col">
+      <DialogContent className={cn('flex max-h-[85vh] max-w-2xl flex-col', className)}>
         <DialogHeader>
           <DialogTitle>{titleText}</DialogTitle>
           <DialogDescription>{descText}</DialogDescription>
         </DialogHeader>
         {/* 키워드·안내가 길어져도 목록만 줄어들고 하단 버튼은 팝업 안에 남게 */}
-        <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <div data-slot="option-picker-body" className="flex min-h-0 flex-1 flex-col gap-3">
           {(contextValue || secondaryContextValue) && (
             <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm">
               {contextValue && (
@@ -413,7 +416,10 @@ export function OptionPickerDialog({
             </div>
           )}
 
-          <div className="min-h-[160px] flex-1 overflow-y-auto rounded-md border">
+          <div
+            data-slot="option-picker-list"
+            className="min-h-[160px] flex-1 overflow-y-auto rounded-md border"
+          >
             {loading && page === 1 ? (
               <div className="p-8 text-center text-sm text-muted-foreground">검색 중...</div>
             ) : showProductStep ? (
