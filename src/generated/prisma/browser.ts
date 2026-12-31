@@ -1069,3 +1069,28 @@ export type InquiryAttachment = Prisma.InquiryAttachmentModel
  * 
  */
 export type InquiryFileDeletion = Prisma.InquiryFileDeletionModel
+/**
+ * Model NaverAdSearchTermDaily
+ * 
+ */
+export type NaverAdSearchTermDaily = Prisma.NaverAdSearchTermDailyModel
+/**
+ * Model NaverAdConversionDaily
+ * 
+ */
+export type NaverAdConversionDaily = Prisma.NaverAdConversionDailyModel
+/**
+ * Model NaverAdCollectionLog
+ * 
+ */
+export type NaverAdCollectionLog = Prisma.NaverAdCollectionLogModel
+/**
+ * Model NaverAdEntity
+ * 
+ */
+export type NaverAdEntity = Prisma.NaverAdEntityModel
+/**
+ * Model NaverAdAccountState
+ * 
+ */
+export type NaverAdAccountState = Prisma.NaverAdAccountStateModel

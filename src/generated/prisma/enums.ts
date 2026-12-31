@@ -1047,3 +1047,31 @@ export const WithdrawalStatus = {
 } as const
 
 export type WithdrawalStatus = (typeof WithdrawalStatus)[keyof typeof WithdrawalStatus]
+
+
+export const NaverAdReportType = {
+  SHOPPINGKEYWORD_DETAIL: 'SHOPPINGKEYWORD_DETAIL',
+  SHOPPINGKEYWORD_CONVERSION_DETAIL: 'SHOPPINGKEYWORD_CONVERSION_DETAIL',
+  AD_CONVERSION: 'AD_CONVERSION'
+} as const
+
+export type NaverAdReportType = (typeof NaverAdReportType)[keyof typeof NaverAdReportType]
+
+
+export const NaverAdCollectStatus = {
+  PENDING: 'PENDING',
+  OK: 'OK',
+  NONE: 'NONE',
+  FAILED: 'FAILED'
+} as const
+
+export type NaverAdCollectStatus = (typeof NaverAdCollectStatus)[keyof typeof NaverAdCollectStatus]
+
+
+export const NaverAdEntityType = {
+  CAMPAIGN: 'CAMPAIGN',
+  ADGROUP: 'ADGROUP',
+  AD: 'AD'
+} as const
+
+export type NaverAdEntityType = (typeof NaverAdEntityType)[keyof typeof NaverAdEntityType]
