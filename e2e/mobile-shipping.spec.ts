@@ -447,9 +447,14 @@ for (const [width, height] of [
     await dialog
       .locator('input[type=file]')
       .setInputFiles({ name: 'test.csv', mimeType: 'text/csv', buffer: Buffer.from(row.join(',')) })
-    await expect(dialog.getByText('샘플 데이터')).toBeVisible()
+    await expect(dialog.getByText('컬럼 매핑', { exact: true })).toBeVisible()
     await expectFrame(dialog)
-    await expectPreview(dialog.locator('[data-slot=table-container]'))
+    if (width < 640) {
+      await expect(dialog.getByRole('table')).toHaveCount(0)
+      await expect(dialog.getByRole('button', { name: '샘플 검토' })).toBeDisabled()
+      await expectTouchTargets(dialog.getByRole('button', { name: /매핑 제거/ }), 3)
+      await dialog.getByRole('button', { name: /선택 항목/ }).click()
+    } else await expectPreview(dialog.locator('[data-slot=table-container]'))
     const back = dialog.getByRole('button', { name: '배송 등록' })
     const remove = dialog.getByRole('button', { name: '임시저장 삭제' })
     await expect
@@ -467,7 +472,19 @@ for (const [width, height] of [
         label.evaluate((e) => e.clientHeight / parseFloat(getComputedStyle(e).lineHeight))
       )
       .toBeLessThanOrEqual(1.1)
-    if (width < 640) await expectTouchTargets(dialog.getByRole('button', { name: /매핑 제거/ }), 11)
+    if (width < 640) {
+      await expectTouchTargets(dialog.getByRole('button', { name: /매핑 제거/ }), 11)
+      await dialog.getByRole('button', { name: '샘플 검토', exact: true }).click()
+      await expect(dialog.getByRole('article')).toContainText(row[8])
+      await expect(dialog.getByRole('button', { name: '다음 주문' })).toBeDisabled()
+      await expect(dialog.getByRole('button', { name: '이전 주문' })).toBeDisabled()
+      await dialog.getByRole('button', { name: '상세 보기' }).click()
+      await expect(dialog.getByRole('article')).toContainText(row[10])
+      await expectFrame(dialog)
+      await dialog.getByRole('button', { name: '매핑으로 돌아가기' }).click()
+      await expect(dialog.getByText('필수 3 / 3')).toBeVisible()
+      await expect(dialog.getByRole('button', { name: /매핑 제거/ })).toHaveCount(11)
+    }
   })
   test('긴 상품명과 채널·옵션 3종·키보드 축소 ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height })
@@ -564,4 +581,55 @@ test('붙여넣기 639↔640은 동일한 10행 미리보기에서 전체 11건�
   await dialog.getByRole('button', { name: '11건 추가' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('checkbox', { name: '행 선택' })).toHaveCount(12)
+})
+
+test('파일 업로드 639↔640에서 원본 샘플 5행만 이동하고 가져오기 10건은 확정 전 전송하지 않는다', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 639, height: 800 })
+  await startRegistration(page)
+  let previews = 0
+  let imports = 0
+  await page.route(shipping + '/import/preview', (route) => {
+    expect(route.request().method()).toBe('POST')
+    previews++
+    return route.fulfill({
+      json: {
+        headers,
+        sampleRows: Array.from({ length: 5 }, (_, i) => ['가상' + (i + 1), ...row.slice(1)]),
+        totalRows: 10,
+        emptyColumns: [],
+      },
+    })
+  })
+  await page.route(shipping + '/import', (route) => {
+    imports++
+    return route.abort()
+  })
+  await page.getByRole('button', { name: '파일 업로드' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'orders.csv', mimeType: 'text/csv', buffer: Buffer.from(row.join(',')) })
+  await dialog.getByRole('combobox').filter({ hasText: '지정 안 함' }).first().click()
+  await page.getByRole('option', { name: '예시몰' }).click()
+  await dialog.getByRole('button', { name: '샘플 검토', exact: true }).click()
+  await expect(dialog.getByText('샘플 1 / 5')).toBeVisible()
+  const next = dialog.getByRole('button', { name: '다음 주문' })
+  await next.click()
+  await expect(dialog.getByRole('article')).toContainText('가상2')
+  await page.setViewportSize({ width: 640, height: 800 })
+  await expectPreview(dialog.locator('[data-slot=table-container]'))
+  await page.setViewportSize({ width: 639, height: 480 })
+  await expect(dialog.getByText('샘플 2 / 5')).toBeVisible()
+  await expectFrame(dialog)
+  for (let i = 0; i < 3; i++) await next.click()
+  await expect(next).toBeDisabled()
+  await dialog.getByRole('button', { name: '이전 주문' }).click()
+  await expect(dialog.getByRole('article')).toContainText('가상4')
+  await expect(dialog.getByRole('button', { name: '10건 가져오기' })).toBeEnabled()
+  await dialog.getByRole('button', { name: '매핑으로 돌아가기' }).click()
+  await expect(dialog.getByRole('combobox').filter({ hasText: '예시몰' })).toBeVisible()
+  expect(previews).toBe(1)
+  expect(imports).toBe(0)
 })

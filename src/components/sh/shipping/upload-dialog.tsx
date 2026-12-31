@@ -46,6 +46,8 @@ import {
 } from '@/components/ui/table'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
+import { useBelowSm } from '@/hooks/use-below-sm'
+import { PreviewOrderCard } from './preview-order-card'
 
 // ---------- 상수 ----------
 
@@ -309,6 +311,10 @@ type Props = {
 }
 
 export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props) {
+  const mobile = useBelowSm()
+  const [sampleIndex, setSampleIndex] = useState<number | null>(null)
+  const [showOptional, setShowOptional] = useState(false)
+  const dateRow = useRef<HTMLDivElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
   const [mapping, setMapping] = useState<Record<string, number[]>>({})
@@ -452,6 +458,8 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
   useEffect(() => {
     setFilePassword('')
     setPasswordPrompt(null)
+    setSampleIndex(null)
+    setShowOptional(false)
     setPasswordInput('')
     setRetry(undefined)
     setFileBase64(undefined)
@@ -706,6 +714,8 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
   }
 
   function clearAll() {
+    setSampleIndex(null)
+    setShowOptional(false)
     setRetry(undefined)
     setFileBase64(undefined)
     setEncrypted(undefined)
@@ -735,6 +745,8 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
   }
 
   function requestOriginalFile() {
+    setSampleIndex(null)
+    setShowOptional(false)
     setFileMissing(true)
     setFile(null)
     setFileBase64(undefined)
@@ -754,11 +766,11 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
       toast.error('파일을 다시 선택해 주세요')
       return
     }
-    if (REQUIRED_FIELDS.some((f) => (mapping[f]?.length ?? 0) === 0)) {
+    if (missingRequired) {
       toast.error('받는분, 전화, 주소는 필수 매핑입니다')
       return
     }
-    if ((mapping.orderDate?.length ?? 0) === 0 && !orderDateFixed) {
+    if (missingDate) {
       toast.error('주문일자 컬럼을 매핑하거나 고정 날짜를 지정해 주세요')
       return
     }
@@ -871,7 +883,26 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
   // ---------- 파생 ----------
 
   const mappedFieldCount = FIELDS.filter((f) => (mapping[f.value]?.length ?? 0) > 0).length
-  const missingRequired = REQUIRED_FIELDS.some((f) => (mapping[f]?.length ?? 0) === 0)
+  const requiredCount = REQUIRED_FIELDS.filter((key) => mapping[key]?.length).length
+  const missingRequired = requiredCount < REQUIRED_FIELDS.length
+  const missingDate = !mapping.orderDate?.length && !orderDateFixed
+  const reviewing =
+    mobile &&
+    sampleIndex !== null &&
+    !missingDate &&
+    !missingRequired &&
+    !!selectedChannelId &&
+    !fileMissing
+
+  function reviewSample() {
+    if (missingDate) {
+      setShowOptional(true)
+      requestAnimationFrame(() => dateRow.current?.scrollIntoView({ block: 'center' }))
+      return
+    }
+    setSampleIndex(0)
+  }
+
   const usedColumnSet = new Set<number>(Object.values(mapping).flat())
   const emptyColumnSet = new Set<number>(preview?.emptyColumns ?? [])
   const unusedColumns = preview
@@ -919,11 +950,12 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
                     className="min-w-0 basis-full truncate text-left text-xs text-muted-foreground sm:basis-auto"
                     title={file?.name ?? '(재업로드 필요)'}
                   >
-                    · 파일: {file?.name ?? '(재업로드 필요)'} · 총 {preview.totalRows}건
+                    {mobile && (reviewing ? '2/2 샘플 검토 ' : '1/2 칸 연결 ')}· 파일:{' '}
+                    {file?.name ?? '(재업로드 필요)'} · 총 {preview.totalRows}건
                   </span>
                 )}
               </div>
-              {hasDraft && (
+              {hasDraft && !reviewing && (
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <Button
                     variant="ghost"
@@ -947,11 +979,28 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
             </DialogDescription>
           </DialogHeader>
 
-          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <div
+            key={reviewing ? 'sample' : 'mapping'}
+            className="min-h-0 min-w-0 flex-1 overflow-y-auto"
+          >
             {!preview ? (
               <UploadView onFile={handleFileUpload} fileRef={fileRef} />
+            ) : reviewing ? (
+              <UploadSample
+                preview={preview}
+                mapping={mapping}
+                orderDateFixed={orderDateFixed}
+                paymentIsOrderTotal={paymentIsOrderTotal}
+                index={sampleIndex}
+                onMove={setSampleIndex}
+              />
             ) : (
               <MappingView
+                mobile={mobile}
+                showOptional={showOptional}
+                onToggleOptional={() => setShowOptional(!showOptional)}
+                dateRow={dateRow}
+                missingDate={missingDate}
                 preview={preview}
                 mapping={mapping}
                 addColumn={addColumn}
@@ -988,9 +1037,18 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
                   {!retry.rows.length || !retry.fileId ? ' · 재시도 범위를 확인할 수 없습니다' : ''}
                 </span>
               )}
-              <span className="text-xs text-muted-foreground">
-                매핑 완료 {mappedFieldCount} / {FIELDS.length}
-              </span>
+              {!reviewing && (
+                <span className="text-xs text-muted-foreground">
+                  {mobile && (
+                    <span className="mr-3 font-medium text-foreground">
+                      필수 {requiredCount} / {REQUIRED_FIELDS.length}
+                    </span>
+                  )}
+                  <span>
+                    매핑 완료 {mappedFieldCount} / {FIELDS.length}
+                  </span>
+                </span>
+              )}
               <div className="flex min-w-0 basis-full flex-wrap items-center justify-end gap-2 sm:basis-auto sm:gap-3">
                 {missingRequired && (
                   <span className="w-full text-xs text-destructive sm:w-auto">
@@ -1011,25 +1069,28 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
                   variant="ghost"
                   size="sm"
                   disabled={importing}
-                  onClick={() => onOpenChange(false)}
+                  onClick={() => (reviewing ? setSampleIndex(null) : onOpenChange(false))}
                 >
-                  취소
+                  {reviewing ? '매핑으로 돌아가기' : '취소'}
                 </Button>
                 <Button
-                  onClick={() => void handleImport()}
+                  onClick={() => (mobile && !reviewing ? reviewSample() : void handleImport())}
                   disabled={
                     importing ||
+                    (reviewing && !preview.sampleRows.length) ||
                     missingRequired ||
                     fileMissing ||
                     !selectedChannelId ||
                     !!(retry && (!retry.rows.length || !retry.fileId))
                   }
                 >
-                  {importing
-                    ? '가져오는 중...'
-                    : retry
-                      ? `실패한 ${retry.rows.length}행 다시 가져오기`
-                      : `${preview.totalRows}건 가져오기`}
+                  {mobile && !reviewing
+                    ? '샘플 검토'
+                    : importing
+                      ? '가져오는 중...'
+                      : retry
+                        ? `실패한 ${retry.rows.length}행 다시 가져오기`
+                        : `${preview.totalRows}건 가져오기`}
                 </Button>
               </div>
             </footer>
@@ -1051,7 +1112,10 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
 
       <ImportErrorDialog
         state={errorDialog}
-        onClose={() => setErrorDialog((prev) => ({ ...prev, open: false }))}
+        onClose={() => {
+          setSampleIndex(null)
+          setErrorDialog((prev) => ({ ...prev, open: false }))
+        }}
         onReset={() => {
           setErrorDialog((prev) => ({ ...prev, open: false }))
           clearAll()
@@ -1155,7 +1219,79 @@ function UploadView({
 
 // ---------- 매핑 단계 ----------
 
+function UploadSample({
+  preview,
+  mapping,
+  orderDateFixed,
+  paymentIsOrderTotal,
+  index,
+  onMove,
+}: Pick<MappingViewProps, 'preview' | 'mapping' | 'orderDateFixed' | 'paymentIsOrderTotal'> & {
+  index: number
+  onMove: (index: number) => void
+}) {
+  const row = preview.sampleRows[index]
+  if (!row) return <p className="p-4 text-sm text-muted-foreground">검토할 샘플이 없습니다</p>
+  // 서버 파싱 전의 원본 값이다. 여러 열은 매핑 순서대로 구분하고 합산하지 않는다.
+  const read = (field: string) => (mapping[field] ?? []).map((i) => row[i] || '—').join(' / ')
+  const details: [string, string][] = FIELDS.filter(
+    (f) =>
+      !['recipientName', 'phone', 'address', 'productName', 'productQuantity'].includes(f.value)
+  ).map(({ value, label }) => [
+    value === 'paymentAmount' && paymentIsOrderTotal ? '결제금액 (주문 총액)' : label,
+    value === 'orderDate' && orderDateFixed ? orderDateFixed : read(value),
+  ])
+  const used = new Set(Object.values(mapping).flat())
+  preview.headers.forEach((header, i) => {
+    const state = preview.emptyColumns.includes(i) ? ' (빈 열)' : used.has(i) ? '' : ' (미사용)'
+    details.push(['원본 ' + (i + 1) + ' · ' + (header || '컬럼' + (i + 1)) + state, row[i] ?? ''])
+  })
+  return (
+    <section className="space-y-3 p-4">
+      <div className="flex items-center justify-between gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={index === 0}
+          onClick={() => onMove(index - 1)}
+        >
+          이전 주문
+        </Button>
+        <span aria-live="polite" className="text-sm font-medium tabular-nums">
+          샘플 {index + 1} / {preview.sampleRows.length}
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={index + 1 >= preview.sampleRows.length}
+          onClick={() => onMove(index + 1)}
+        >
+          다음 주문
+        </Button>
+      </div>
+      <PreviewOrderCard
+        key={index}
+        index={index}
+        recipient={read('recipientName')}
+        phone={read('phone')}
+        address={read('address')}
+        product={read('productName')}
+        quantity={read('productQuantity')}
+        details={details}
+      />
+      <p className="text-xs text-muted-foreground">
+        연결한 열의 원본 값입니다. 가져올 때 주문을 묶고 금액을 처리합니다.
+      </p>
+    </section>
+  )
+}
+
 type MappingViewProps = {
+  mobile: boolean
+  showOptional: boolean
+  onToggleOptional: () => void
+  dateRow: React.RefObject<HTMLDivElement | null>
+  missingDate: boolean
   preview: Preview
   mapping: Record<string, number[]>
   addColumn: (field: string, idx: number) => void
@@ -1483,10 +1619,16 @@ function MappingView(p: MappingViewProps) {
         </div>
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-md border bg-border md:grid-cols-2">
           {FIELDS.map((field) => {
+            if (p.mobile && !field.required && !p.showOptional) return null
             // 주문일자는 고정 날짜 모드 UI를 별도 렌더링
             if (field.value === 'orderDate') {
               return (
-                <div key={field.value} className="bg-background">
+                <div key={field.value} ref={p.dateRow} className="bg-background">
+                  {p.mobile && p.missingDate && (
+                    <p role="alert" className="px-3 pt-2 text-xs text-destructive">
+                      주문일자 열을 연결하거나 고정 날짜를 지정해 주세요
+                    </p>
+                  )}
                   <OrderDateRow
                     preview={preview}
                     columns={mapping['orderDate'] ?? []}
@@ -1521,6 +1663,17 @@ function MappingView(p: MappingViewProps) {
                     field.value === 'paymentAmount' ? onPaymentIsOrderTotalChange : undefined
                   }
                 />
+                {p.mobile && field.value === 'address' && (
+                  <Button
+                    className="w-full rounded-none border-t"
+                    variant="ghost"
+                    aria-expanded={p.showOptional}
+                    onClick={p.onToggleOptional}
+                  >
+                    선택 항목 {FIELDS.length - REQUIRED_FIELDS.length}개{' '}
+                    {p.showOptional ? '접기' : '펼치기'}
+                  </Button>
+                )}
               </div>
             )
           })}
@@ -1528,114 +1681,121 @@ function MappingView(p: MappingViewProps) {
       </section>
 
       {/* 샘플 데이터 */}
-      <section className="min-w-0 space-y-3">
-        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
-          <Label className="text-sm">샘플 데이터</Label>
-          <span className="text-xs text-muted-foreground">
-            총 {preview.totalRows}건 · {preview.sampleRows.length}개 행 미리보기
-          </span>
-        </div>
+      {!p.mobile && (
+        <section className="min-w-0 space-y-3">
+          <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
+            <Label className="text-sm">샘플 데이터</Label>
+            <span className="text-xs text-muted-foreground">
+              총 {preview.totalRows}건 · {preview.sampleRows.length}개 행 미리보기
+            </span>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 px-3 py-2 text-xs">
-          <Info className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-muted-foreground">사용하지 않은 컬럼 ({unusedColumns.length})</span>
-          {unusedColumns.length === 0 ? (
-            <span className="text-[11px] text-muted-foreground">— 모든 컬럼을 매핑했습니다</span>
-          ) : (
-            unusedColumns.map(({ header, idx }) => (
-              <Badge
-                key={idx}
-                variant="outline"
-                className={cn(
-                  'max-w-full text-[11px] font-normal break-all whitespace-normal text-muted-foreground transition-colors',
-                  hoveredColumnIdx === idx && 'bg-primary/10 text-foreground'
-                )}
-                onMouseEnter={() => setHoveredColumnIdx(idx)}
-                onMouseLeave={() => setHoveredColumnIdx(null)}
-              >
-                {header}
-              </Badge>
-            ))
-          )}
-        </div>
+          <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 px-3 py-2 text-xs">
+            <Info className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-muted-foreground">
+              사용하지 않은 컬럼 ({unusedColumns.length})
+            </span>
+            {unusedColumns.length === 0 ? (
+              <span className="text-[11px] text-muted-foreground">— 모든 컬럼을 매핑했습니다</span>
+            ) : (
+              unusedColumns.map(({ header, idx }) => (
+                <Badge
+                  key={idx}
+                  variant="outline"
+                  className={cn(
+                    'max-w-full text-[11px] font-normal break-all whitespace-normal text-muted-foreground transition-colors',
+                    hoveredColumnIdx === idx && 'bg-primary/10 text-foreground'
+                  )}
+                  onMouseEnter={() => setHoveredColumnIdx(idx)}
+                  onMouseLeave={() => setHoveredColumnIdx(null)}
+                >
+                  {header}
+                </Badge>
+              ))
+            )}
+          </div>
 
-        <div className="max-w-full min-w-0 rounded-md border">
-          <Table className="w-max min-w-full">
-            <TableHeader className="sticky top-0 z-10 bg-background shadow-sm">
-              <TableRow>
-                {preview.headers.map((h, i) => {
-                  const dimmed = !usedColumnSet.has(i)
-                  const empty = emptyColumnSet.has(i)
-                  return (
-                    <TableHead
-                      key={i}
-                      className={cn(
-                        'text-xs whitespace-nowrap transition-colors',
-                        i === 0 && 'sticky left-0 z-20 bg-background',
-                        dimmed && 'text-muted-foreground',
-                        empty && 'text-muted-foreground italic',
-                        hoveredColumnIdx === i &&
-                          (i === 0 ? 'bg-accent text-foreground' : 'bg-primary/15 text-foreground')
-                      )}
-                      onMouseEnter={() => setHoveredColumnIdx(i)}
-                      onMouseLeave={() => setHoveredColumnIdx(null)}
-                    >
-                      <span
-                        title={h}
-                        className={cn(
-                          i === 0 && 'max-sm:block max-sm:max-w-24 max-sm:truncate',
-                          hoveredColumnIdx !== i && (empty ? 'opacity-40' : dimmed && 'opacity-60')
-                        )}
-                      >
-                        {h || `컬럼${i + 1}`}
-                      </span>
-                    </TableHead>
-                  )
-                })}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {preview.sampleRows.map((row, ri) => (
-                <TableRow key={ri}>
-                  {row.map((cell, ci) => {
-                    const dimmed = !usedColumnSet.has(ci)
-                    const empty = emptyColumnSet.has(ci)
+          <div className="max-w-full min-w-0 rounded-md border">
+            <Table className="w-max min-w-full">
+              <TableHeader className="sticky top-0 z-10 bg-background shadow-sm">
+                <TableRow>
+                  {preview.headers.map((h, i) => {
+                    const dimmed = !usedColumnSet.has(i)
+                    const empty = emptyColumnSet.has(i)
                     return (
-                      <TableCell
-                        key={ci}
-                        title={cell}
+                      <TableHead
+                        key={i}
                         className={cn(
-                          'text-xs transition-colors',
-                          ci === 0 && 'sticky left-0 z-10 bg-background',
+                          'text-xs whitespace-nowrap transition-colors',
+                          i === 0 && 'sticky left-0 z-20 bg-background',
                           dimmed && 'text-muted-foreground',
                           empty && 'text-muted-foreground italic',
-                          hoveredColumnIdx === ci &&
-                            (ci === 0
+                          hoveredColumnIdx === i &&
+                            (i === 0
                               ? 'bg-accent text-foreground'
-                              : 'bg-primary/10 text-foreground')
+                              : 'bg-primary/15 text-foreground')
                         )}
-                        onMouseEnter={() => setHoveredColumnIdx(ci)}
+                        onMouseEnter={() => setHoveredColumnIdx(i)}
                         onMouseLeave={() => setHoveredColumnIdx(null)}
                       >
-                        <div
+                        <span
+                          title={h}
                           className={cn(
-                            'max-w-[240px] truncate',
-                            ci === 0 && 'max-sm:max-w-24',
-                            hoveredColumnIdx !== ci &&
+                            i === 0 && 'max-sm:block max-sm:max-w-24 max-sm:truncate',
+                            hoveredColumnIdx !== i &&
                               (empty ? 'opacity-40' : dimmed && 'opacity-60')
                           )}
                         >
-                          {cell}
-                        </div>
-                      </TableCell>
+                          {h || `컬럼${i + 1}`}
+                        </span>
+                      </TableHead>
                     )
                   })}
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </section>
+              </TableHeader>
+              <TableBody>
+                {preview.sampleRows.map((row, ri) => (
+                  <TableRow key={ri}>
+                    {row.map((cell, ci) => {
+                      const dimmed = !usedColumnSet.has(ci)
+                      const empty = emptyColumnSet.has(ci)
+                      return (
+                        <TableCell
+                          key={ci}
+                          title={cell}
+                          className={cn(
+                            'text-xs transition-colors',
+                            ci === 0 && 'sticky left-0 z-10 bg-background',
+                            dimmed && 'text-muted-foreground',
+                            empty && 'text-muted-foreground italic',
+                            hoveredColumnIdx === ci &&
+                              (ci === 0
+                                ? 'bg-accent text-foreground'
+                                : 'bg-primary/10 text-foreground')
+                          )}
+                          onMouseEnter={() => setHoveredColumnIdx(ci)}
+                          onMouseLeave={() => setHoveredColumnIdx(null)}
+                        >
+                          <div
+                            className={cn(
+                              'max-w-[240px] truncate',
+                              ci === 0 && 'max-sm:max-w-24',
+                              hoveredColumnIdx !== ci &&
+                                (empty ? 'opacity-40' : dimmed && 'opacity-60')
+                            )}
+                          >
+                            {cell}
+                          </div>
+                        </TableCell>
+                      )
+                    })}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </section>
+      )}
     </div>
   )
 }
