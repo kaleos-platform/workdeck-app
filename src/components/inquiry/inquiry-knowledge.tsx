@@ -18,6 +18,7 @@ export type KnowledgeItem = {
   lastUsedAt: string | null
   updatedAt: string
   sourceConversationId: string | null
+  resolvedGapCount?: number
 }
 export type KnowledgeGap = {
   conversationId: string
@@ -111,7 +112,16 @@ export function InquiryKnowledge() {
           <InquiryKnowledgeGaps
             brands={brands}
             version={gapsVersion}
+            items={data.items}
             onAnswer={(gap) => setEditor({ gap })}
+            onReinforce={(gap, itemId, onSaved) =>
+              setEditor({
+                item: data.items.find((i) => i.id === itemId),
+                gap,
+                reinforce: true,
+                onSaved,
+              })
+            }
             onChanged={() => void load()}
           />
         </TabsContent>

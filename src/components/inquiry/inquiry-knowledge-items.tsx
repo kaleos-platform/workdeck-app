@@ -139,7 +139,7 @@ export function InquiryKnowledgeItems({
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="질문·답변 검색"
+            placeholder="주제·안내 내용 검색"
             aria-label="응대 지식 검색"
             className="pl-8"
           />
@@ -184,7 +184,7 @@ export function InquiryKnowledgeItems({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>질문</TableHead>
+              <TableHead>주제</TableHead>
               <TableHead className="w-28">구분</TableHead>
               <TableHead className="w-32">브랜드</TableHead>
               <TableHead className="w-16 text-right">사용</TableHead>

@@ -99,8 +99,8 @@ describe('답 못한 질문 → 답변 추가', () => {
     fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('환불 기간을 묻는 고객')).toBeInTheDocument()
-    expect((within(dialog).getByLabelText('질문') as HTMLInputElement).value).toBe('')
-    expect((within(dialog).getByLabelText('답변') as HTMLTextAreaElement).value).toBe('')
+    expect((within(dialog).getByLabelText('주제') as HTMLInputElement).value).toBe('')
+    expect((within(dialog).getByLabelText('안내 내용') as HTMLTextAreaElement).value).toBe('')
     expect(within(dialog).getByRole('radio', { name: '공개 FAQ' })).toBeChecked()
   })
 
@@ -128,8 +128,10 @@ describe('답 못한 질문 → 답변 추가', () => {
     render(<InquiryKnowledge />)
     fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
     const dialog = await screen.findByRole('dialog')
-    fireEvent.change(within(dialog).getByLabelText('질문'), { target: { value: '문의처는?' } })
-    fireEvent.change(within(dialog).getByLabelText('답변'), { target: { value: '메일 a@x.kr' } })
+    fireEvent.change(within(dialog).getByLabelText('주제'), { target: { value: '문의처는?' } })
+    fireEvent.change(within(dialog).getByLabelText('안내 내용'), {
+      target: { value: '메일 a@x.kr' },
+    })
     fireEvent.click(within(dialog).getByRole('button', { name: '저장' }))
     const check = await within(dialog).findByRole('checkbox')
     expect(
@@ -153,7 +155,7 @@ describe('답 못한 질문 → 답변 추가', () => {
     render(<InquiryKnowledge />)
     fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
     const dialog = await screen.findByRole('dialog')
-    fireEvent.change(within(dialog).getByLabelText('질문'), { target: { value: '뭐' } })
+    fireEvent.change(within(dialog).getByLabelText('주제'), { target: { value: '뭐' } })
     fireEvent.click(within(dialog).getByRole('button', { name: '취소' }))
     expect(await screen.findByText('저장하지 않고 닫을까요?')).toBeInTheDocument()
   })
@@ -242,11 +244,11 @@ it('422 확인 후 답변을 고치면 확인이 풀려 confirmContacts 없이 �
   render(<InquiryKnowledge />)
   fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
   const dialog = await screen.findByRole('dialog')
-  fireEvent.change(within(dialog).getByLabelText('질문'), { target: { value: '문의처는?' } })
-  fireEvent.change(within(dialog).getByLabelText('답변'), { target: { value: '메일 a@x.kr' } })
+  fireEvent.change(within(dialog).getByLabelText('주제'), { target: { value: '문의처는?' } })
+  fireEvent.change(within(dialog).getByLabelText('안내 내용'), { target: { value: '메일 a@x.kr' } })
   fireEvent.click(within(dialog).getByRole('button', { name: '저장' }))
   fireEvent.click(await within(dialog).findByRole('checkbox'))
-  fireEvent.change(within(dialog).getByLabelText('답변'), {
+  fireEvent.change(within(dialog).getByLabelText('안내 내용'), {
     target: { value: '메일 a@x.kr 또는 b@x.kr' },
   })
   expect(within(dialog).queryByRole('checkbox')).toBeNull()
