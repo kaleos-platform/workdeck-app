@@ -6,6 +6,7 @@ import {
   findPostedReply,
   hasCustomizeScope,
   buildPostBody,
+  UNTRUSTED_REPLY_NOTICE,
 } from '../reply'
 
 jest.mock('@/lib/slack/client', () => ({
@@ -114,6 +115,36 @@ describe('buildPostBody', () => {
     expect(b.text.length).toBeLessThanOrEqual(39000)
     expect(b).not.toHaveProperty('username')
     expect(b.metadata).toBeDefined()
+  })
+})
+
+describe('buildPostBody 신뢰하지 않는 턴 안내', () => {
+  const t = { id: 'T1', channelId: 'C', threadTs: '1.0', replyText: '답' }
+  it('split 모드 + untrustedContext 면 끝에 안내를 붙인다', () => {
+    const b = buildPostBody(
+      { ...t, untrustedContext: true },
+      { name: '에밀리', iconUrl: null, hermesLaneMode: 'split' },
+      true
+    )
+    expect(b.text).toBe('답' + UNTRUSTED_REPLY_NOTICE)
+  })
+  it('all 모드거나 신뢰하는 턴이면 붙이지 않는다', () => {
+    const a = { name: '에밀리', iconUrl: null }
+    expect(
+      buildPostBody({ ...t, untrustedContext: true }, { ...a, hermesLaneMode: 'all' }, true).text
+    ).toBe('답')
+    expect(
+      buildPostBody({ ...t, untrustedContext: false }, { ...a, hermesLaneMode: 'split' }, true).text
+    ).toBe('답')
+  })
+  it('잘라도 안내는 남고 39,000자를 넘지 않는다', () => {
+    const b = buildPostBody(
+      { ...t, replyText: 'a'.repeat(50000), untrustedContext: true },
+      { name: '에밀리', iconUrl: null, hermesLaneMode: 'split' },
+      true
+    )
+    expect(b.text.endsWith(UNTRUSTED_REPLY_NOTICE)).toBe(true)
+    expect(Array.from(b.text)).toHaveLength(39000)
   })
 })
 
