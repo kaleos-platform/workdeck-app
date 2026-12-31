@@ -1,0 +1,48 @@
+/* 불투명한 고정 셀의 패딩 안에서만 그려 글자와 작업 버튼을 비켜 간다. */
+.detail[data-scroll-left='true'] :is(th, td):first-child:not([colspan])::after,
+.detail[data-scroll-right='true'] :is(th, td):last-child:not([colspan])::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset-block: 0;
+  width: 5px;
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--foreground) 24%, transparent),
+    transparent
+  );
+}
+
+.detail :is(th, td):first-child::after {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.detail :is(th, td):last-child::before {
+  left: 0;
+}
+
+/* 검색 표의 흐림은 스크롤 콘텐츠와 함께 움직이지 않는다. */
+.search {
+  position: relative;
+  isolation: isolate;
+}
+
+.search[data-scroll-left='true']::before,
+.search[data-scroll-right='true']::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset-block: 1px;
+  width: 14px;
+  background: linear-gradient(to right, var(--background), transparent);
+}
+
+.search::before {
+  left: 1px;
+}
+
+.search::after {
+  right: 1px;
+  transform: scaleX(-1);
+}
