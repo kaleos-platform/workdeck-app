@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   if (denied) return denied
   const spaceId = resolved.space.id
 
-  const tooLarge = () => errorResponse('요청이 너무 큽니다', 413)
+  const tooLarge = () => errorResponse('요청이 너무 커요', 413)
   if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return tooLarge()
   const raw = await req.text()
   if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return tooLarge()
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   try {
     body = JSON.parse(raw)
   } catch {
-    return errorResponse('잘못된 요청 형식입니다', 400)
+    return errorResponse('요청 형식이 잘못됐어요', 400)
   }
   const parsed = knowledgeTestSchema.safeParse(body)
   if (!parsed.success) {
@@ -46,10 +46,10 @@ export async function POST(req: NextRequest) {
     return errorResponse('틀의 <…> 자리를 채운 뒤 테스트해 주세요', 400)
   }
   const issue = publicPiiIssue(`${draft.question}\n${draft.answer}`)
-  if (issue?.kind === 'RRN') return errorResponse('주민등록번호는 공개 항목에 쓸 수 없습니다', 400)
+  if (issue?.kind === 'RRN') return errorResponse('주민등록번호는 공개 항목에 쓸 수 없어요', 400)
   for (const brandId of [draft.brandId, parsed.data.scopeBrandId]) {
     if (brandId && !(await isSpaceBrand(spaceId, brandId))) {
-      return errorResponse('브랜드를 찾을 수 없습니다', 404)
+      return errorResponse('브랜드를 찾을 수 없어요', 404)
     }
   }
 
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
       where: { id: conversationId, spaceId },
       select: { summary: true, brandId: true },
     })
-    if (!conversation) return errorResponse('문의를 찾을 수 없습니다', 404)
+    if (!conversation) return errorResponse('문의를 찾을 수 없어요', 404)
     if (!conversation.summary) return errorResponse('요약이 없어 테스트할 수 없어요', 400)
     if (draft.brandId && draft.brandId !== conversation.brandId) {
       return errorResponse('이 문의의 고객은 이 브랜드 항목을 보지 않아요', 400)
@@ -82,12 +82,12 @@ export async function POST(req: NextRequest) {
     },
   })
   if (draft.editingId && !all.some((i) => i.id === draft.editingId)) {
-    return errorResponse('항목을 찾을 수 없습니다', 404)
+    return errorResponse('항목을 찾을 수 없어요', 404)
   }
   const scope = draft.brandId ?? scopeBrandId
   const items = applyDraft(all, draft, scope)!
   if (assembleKnowledge(items).length > KNOWLEDGE_LIMITS.publicTotal) {
-    return errorResponse('합계 글자 수 상한을 넘습니다', 400, { code: 'KNOWLEDGE_TOTAL' })
+    return errorResponse('공개 항목 글자 수 합계가 한도를 넘어요', 400, { code: 'KNOWLEDGE_TOTAL' })
   }
 
   const result = await runKnowledgeTest({

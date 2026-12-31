@@ -18,7 +18,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
   const { conversationId } = await params
 
   const conversation = await prisma.inquiryConversation.findFirst({
-    where: { id: conversationId, spaceId, rawPurgedAt: null },
+    where: { id: conversationId, spaceId, rawPurgedAt: null, status: { not: 'SPAM_SUSPECTED' } },
     select: {
       summary: true,
       brandId: true,
@@ -26,7 +26,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
       messages: { where: { direction: 'INBOUND' }, select: { aiMeta: true } },
     },
   })
-  if (!conversation) return errorResponse('문의를 찾을 수 없습니다', 404)
+  if (!conversation) return errorResponse('문의를 찾을 수 없어요', 404)
   const { summary, brandId, knowledgeGapAt } = conversation
   if (!knowledgeGapAt || !isFaqIntake(conversation.messages)) {
     return errorResponse('대화창에서 답하지 못한 질문만 테스트할 수 있어요', 400)

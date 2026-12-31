@@ -29,7 +29,7 @@ function resolveWithItem(
         where: { id: conversationId, spaceId },
         select: { summary: true, brandId: true },
       })
-      if (!conversation) return errorResponse('문의를 찾을 수 없습니다', 404)
+      if (!conversation) return errorResponse('문의를 찾을 수 없어요', 404)
       const { summary, brandId } = conversation
       const items = await loadPublicKnowledgeItems(spaceId, brandId, tx)
       if (!summary || knowledgeSnapshotHash(summary, brandId, items) !== snapshotHash)
@@ -41,7 +41,7 @@ function resolveWithItem(
         })
         return other.length
           ? errorResponse('이 문의의 고객이 보는 공개 항목이 아니에요', 400)
-          : errorResponse('항목을 찾을 수 없습니다', 404)
+          : errorResponse('항목을 찾을 수 없어요', 404)
       }
       const res = await tx.inquiryConversation.updateMany({
         // 요약·브랜드는 잠금 밖에서 바뀔 수 있어 같은 값일 때만 처리한다
@@ -67,7 +67,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   try {
     body = await req.json()
   } catch {
-    return errorResponse('잘못된 요청 형식입니다', 400)
+    return errorResponse('요청 형식이 잘못됐어요', 400)
   }
   const parsed = knowledgeGapHandledSchema.safeParse(body)
   if (!parsed.success) return errorResponse('invalid input', 400)
@@ -81,6 +81,6 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     where: { id: conversationId, spaceId },
     data: { knowledgeGapHandledAt: handled ? new Date() : null, knowledgeGapItemId: null },
   })
-  if (res.count === 0) return errorResponse('문의를 찾을 수 없습니다', 404)
+  if (res.count === 0) return errorResponse('문의를 찾을 수 없어요', 404)
   return NextResponse.json({ ok: true })
 }
