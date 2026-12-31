@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { listKnowledgeGaps } from '../knowledge-gaps'
+import { countResolvedGaps, listKnowledgeGaps } from '../knowledge-gaps'
 
 const sqls: string[] = []
 const params: unknown[][] = []
@@ -99,4 +99,13 @@ test('사유·필요 정보 매핑과 응답 키(원문·연락처 없음)', asy
       'summary',
     ].sort()
   )
+})
+
+test('항목별 해결 건수 — 처리 시각이 gap 이후인 것만 센다', async () => {
+  raw.mockResolvedValueOnce([{ id: 'k1', n: 2 }])
+  expect(await countResolvedGaps('s1')).toEqual(new Map([['k1', 2]]))
+  expect(sqls[0]).toContain('"knowledgeGapHandledAt" IS NOT NULL')
+  expect(sqls[0]).toContain('"knowledgeGapHandledAt" >= "knowledgeGapAt"')
+  expect(sqls[0]).toContain('GROUP BY "knowledgeGapItemId"')
+  expect(params[0]).toEqual(['s1'])
 })

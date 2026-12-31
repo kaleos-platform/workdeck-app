@@ -1,0 +1,243 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "text",
+   "id": "t1",
+   "x": 0,
+   "y": -30,
+   "text": "항목 수정 — 모바일 390 (한 열, 테스트 구역은 입력 아래)",
+   "fontSize": 16,
+   "fontFamily": 2,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "r2",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 1000,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "text",
+   "id": "t3",
+   "x": 16,
+   "y": 12,
+   "text": "항목 수정",
+   "fontSize": 18,
+   "fontFamily": 2,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "r4",
+   "x": 16,
+   "y": 44,
+   "width": 358,
+   "height": 40,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "구분 (●) 공개 FAQ  ( ) 내부 지식",
+    "fontSize": 10,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r5",
+   "x": 16,
+   "y": 90,
+   "width": 358,
+   "height": 36,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "브랜드 Select [공통 (모든 브랜드)]",
+    "fontSize": 10,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r6",
+   "x": 16,
+   "y": 134,
+   "width": 358,
+   "height": 50,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "① 주제 — Input\n배송 기간",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r7",
+   "x": 16,
+   "y": 192,
+   "width": 358,
+   "height": 30,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "② ▸ 자동 답변이 잘 되게 쓰는 법",
+    "fontSize": 10,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r8",
+   "x": 16,
+   "y": 230,
+   "width": 358,
+   "height": 190,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "③ 안내 내용 — Textarea   [틀 넣기]\n\n- 결제 후 1~2일 안에 출고해요.\n- 제주·도서 지역: 출고 후 3~5일.\n- 안 되는 것: 도착 날짜 지정.",
+    "fontSize": 10,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "text",
+   "id": "t9",
+   "x": 300,
+   "y": 402,
+   "text": "312/2000",
+   "fontSize": 9,
+   "fontFamily": 2,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "text",
+   "id": "t10",
+   "x": 20,
+   "y": 432,
+   "text": "공통 공개 FAQ 4,210 / 10,000자",
+   "fontSize": 9,
+   "fontFamily": 2,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "r11",
+   "x": 16,
+   "y": 464,
+   "width": 358,
+   "height": 420,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280"
+  },
+  {
+   "type": "text",
+   "id": "t12",
+   "x": 28,
+   "y": 474,
+   "text": "④ 답변 테스트",
+   "fontSize": 14,
+   "fontFamily": 2,
+   "strokeColor": "#1f2937"
+  },
+  {
+   "type": "rectangle",
+   "id": "r13",
+   "x": 28,
+   "y": 500,
+   "width": 334,
+   "height": 50,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "테스트 질문 — Input\n제주도는 배송 얼마나 걸려요?",
+    "fontSize": 10,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r14",
+   "x": 28,
+   "y": 556,
+   "width": 334,
+   "height": 30,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "범위 Select [브랜드 없는 폼] ⑤",
+    "fontSize": 10,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r15",
+   "x": 28,
+   "y": 592,
+   "width": 334,
+   "height": 40,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "테스트하기 — Button (전체 폭, 44px)",
+    "fontSize": 10,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r16",
+   "x": 28,
+   "y": 640,
+   "width": 334,
+   "height": 230,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "⑥ 결과 (자동 답변 예)\n자동으로 답해요\n「제주·도서 지역은 출고 후 3~5일 걸려요.」\n근거: 「제주·도서 지역: 출고 후 3~5일 걸려요.」\n— 이 초안",
+    "fontSize": 10,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "r17",
+   "x": 0,
+   "y": 920,
+   "width": 390,
+   "height": 80,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "strokeColor": "#6b7280",
+   "label": {
+    "text": "하단 sticky DialogFooter\n삭제        취소   저장",
+    "fontSize": 11,
+    "fontFamily": 2
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

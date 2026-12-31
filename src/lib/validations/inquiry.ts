@@ -207,11 +207,33 @@ export const knowledgeItemInputSchema = z.object({
   answer: z.string().trim().min(1).max(2000),
   sourceConversationId: z.string().min(1).max(64).optional(),
   confirmContacts: z.boolean().optional(),
+  // 보강 흐름 저장 — 출처만 남기고 답 못한 질문은 재테스트 뒤 PATCH 로만 처리한다
+  deferGapResolve: z.boolean().optional(),
 })
 export const knowledgeItemUpdateSchema = knowledgeItemInputSchema.omit({
   sourceConversationId: true,
+  deferGapResolve: true,
 })
-export const knowledgeGapHandledSchema = z.object({ handled: z.boolean() })
+// 저장 전 답변 테스트 — 초안 필드는 저장과 같은 규칙(trim·길이). question·conversationId 는 하나만.
+export const knowledgeTestSchema = z
+  .object({
+    question: publicChatAnswerSchema.shape.question.optional(),
+    conversationId: z.string().min(1).max(64).optional(),
+    draft: knowledgeItemInputSchema
+      .pick({ visibility: true, brandId: true, question: true, answer: true })
+      .extend({ editingId: z.string().min(1).max(64).nullable().optional() }),
+    scopeBrandId: z.string().min(1).max(64).nullable().optional(),
+  })
+  .refine((v) => (v.question === undefined) !== (v.conversationId === undefined))
+// itemId 가 있으면 「기존 항목으로 해결됨」 — 테스트 결과의 gapAt·snapshotHash 가 함께 있어야 한다
+export const knowledgeGapHandledSchema = z
+  .object({
+    handled: z.boolean(),
+    itemId: z.string().min(1).max(64).optional(),
+    gapAt: z.string().datetime().optional(),
+    snapshotHash: z.string().min(1).max(64).optional(),
+  })
+  .refine((v) => !v.itemId || (v.gapAt !== undefined && v.snapshotHash !== undefined))
 
 // ─── 대화 조작 ────────────────────────────────────────────────────────────────
 

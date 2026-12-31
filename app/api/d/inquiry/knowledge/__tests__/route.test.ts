@@ -58,7 +58,10 @@ const p = {
       sourceConversationId: null,
     })),
   },
-  inquiryConversation: { updateMany: jest.fn(async () => ({ count: 1 })) },
+  inquiryConversation: {
+    updateMany: jest.fn(async () => ({ count: 1 })),
+    findFirst: jest.fn(async (): Promise<{ id: string } | null> => ({ id: 'c1' })),
+  },
   inquiryBrandSetting: {
     findFirst: jest.fn(async () => null),
     create: jest.fn(async ({ data }: { data: unknown }) => ({
@@ -252,8 +255,41 @@ describe('sourceConversationId', () => {
     expect(res!.status).toBe(201)
     expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
       where: { id: 'c1', spaceId: 's1' },
-      data: { knowledgeGapHandledAt: expect.any(Date) },
+      data: { knowledgeGapHandledAt: expect.any(Date), knowledgeGapItemId: null },
     })
+  })
+  test('공개 항목이면 해결 근거로 새 항목을 기록한다', async () => {
+    await POST(req('POST', input({ sourceConversationId: 'c1' })))
+    expect(p.inquiryConversation.updateMany).toHaveBeenLastCalledWith({
+      where: { id: 'c1', spaceId: 's1' },
+      data: { knowledgeGapItemId: 'new1' },
+    })
+  })
+  test('내부 항목은 처리만 하고 옛 근거를 비운다', async () => {
+    await POST(req('POST', input({ visibility: 'INTERNAL', sourceConversationId: 'c1' })))
+    expect(p.inquiryConversation.updateMany).toHaveBeenCalledTimes(1)
+    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'c1', spaceId: 's1' },
+      data: { knowledgeGapHandledAt: expect.any(Date), knowledgeGapItemId: null },
+    })
+  })
+  test('deferGapResolve 는 출처만 저장하고 gap 을 열어 둔다', async () => {
+    const res = await POST(
+      req('POST', input({ sourceConversationId: 'c1', deferGapResolve: true }))
+    )
+    expect(res!.status).toBe(201)
+    expect(p.inquiryConversation.updateMany).not.toHaveBeenCalled()
+    const { data } = p.inquiryKnowledgeItem.create.mock.calls[0]![0]
+    expect(data).toMatchObject({ sourceConversationId: 'c1' })
+    expect(data).not.toHaveProperty('deferGapResolve')
+  })
+  test('deferGapResolve 여도 다른 Space 문의는 404', async () => {
+    p.inquiryConversation.findFirst.mockResolvedValueOnce(null)
+    const res = await POST(
+      req('POST', input({ sourceConversationId: 'foreign', deferGapResolve: true }))
+    )
+    expect(res!.status).toBe(404)
+    expect(p.inquiryKnowledgeItem.create).not.toHaveBeenCalled()
   })
   test('다른 Space 문의 → 404, 항목 생성 없음', async () => {
     p.inquiryConversation.updateMany.mockResolvedValueOnce({ count: 0 })
@@ -266,11 +302,12 @@ describe('sourceConversationId', () => {
 describe('GET', () => {
   test('항목·gapCount·nearLimit(공개 합계 ≥8,000자 조합)', async () => {
     state.items = [row('c', null, 'PUBLIC', 5000), row('x', 'bX', 'PUBLIC', 3500)]
-    p.$queryRaw.mockResolvedValueOnce([{ n: 4 }])
+    p.$queryRaw.mockResolvedValueOnce([{ n: 4 }]).mockResolvedValueOnce([{ id: 'c', n: 2 }])
     const res = await GET()
     const body = await res!.json()
     expect(body.gapCount).toBe(4)
     expect(body.items).toHaveLength(2)
+    expect(body.items.map((i: { resolvedGapCount: number }) => i.resolvedGapCount)).toEqual([2, 0])
     expect(body.nearLimit).toEqual([{ brandId: 'bX', length: expect.any(Number) }])
   })
 })
@@ -281,12 +318,12 @@ describe('gaps PATCH', () => {
     await GAP_PATCH(req('PATCH', { handled: false }), gap('c1'))
     expect(p.inquiryConversation.updateMany).toHaveBeenLastCalledWith({
       where: { id: 'c1', spaceId: 's1' },
-      data: { knowledgeGapHandledAt: null },
+      data: { knowledgeGapHandledAt: null, knowledgeGapItemId: null },
     })
     await GAP_PATCH(req('PATCH', { handled: true }), gap('c1'))
     expect(p.inquiryConversation.updateMany).toHaveBeenLastCalledWith({
       where: { id: 'c1', spaceId: 's1' },
-      data: { knowledgeGapHandledAt: expect.any(Date) },
+      data: { knowledgeGapHandledAt: expect.any(Date), knowledgeGapItemId: null },
     })
   })
   test('다른 Space 문의 → 404', async () => {
