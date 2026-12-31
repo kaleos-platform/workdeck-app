@@ -103,7 +103,9 @@ describe('ChannelOrderTodo', () => {
       ],
     })
     expect(screen.getAllByText('채널 주문 없음').length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/워크덱에는 1개 등록됨/).length).toBeGreaterThan(0)
+    expect(
+      screen.getAllByText(/채널에서 이 주문을 찾지 못함 · 워크덱 등록 1개/).length
+    ).toBeGreaterThan(0)
   })
 
   it('처리 완료: 기본 사유를 서버에 보내고 refresh', async () => {

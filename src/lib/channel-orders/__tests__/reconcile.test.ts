@@ -84,6 +84,21 @@ describe('judge', () => {
     expect(v.A).toHaveLength(1)
   })
 
+  it('마지막 채널 수집 뒤에 등록한 주문은 관측에 없어도 A 보류', () => {
+    const run = (createdAt: Date) =>
+      judge({
+        now: NOW,
+        window: WIN,
+        obs: [],
+        scan: [],
+        excel: [excel('O9', 1, { createdAt })],
+        rule: RULE,
+        lastObservedAt: hAgo(1),
+      })
+    expect(run(hAgo(0.5)).A).toHaveLength(0)
+    expect(run(hAgo(2)).A).toHaveLength(1)
+  })
+
   it('관측 수량 < 엑셀 수량 = A, 관측 > 엑셀 = C', () => {
     const lo = judge({
       now: NOW,
