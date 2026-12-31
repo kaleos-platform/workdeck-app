@@ -484,6 +484,8 @@ for (const [width, height] of [
       await expectTouchTargets(quantities, 3)
       await expectTouchTargets(dialog.getByRole('button', { name: '수량 증가' }), 3)
       await expectTouchTargets(dialog.getByRole('button', { name: '삭제', exact: true }), 3)
+      // 버튼 탭 시 포커스가 이동하지 않는 엔진에서도 검색으로 돌아오는 동작을 재현한다.
+      await save.focus()
       await page.setViewportSize({ width, height: height - 320 })
       const search = dialog.getByRole('textbox').first()
       // 강제 중앙 정렬 없이 포커스 이동만으로 입력과 3px 포커스 링이 보여야 한다.
@@ -500,12 +502,11 @@ for (const [width, height] of [
         )
         .toBeGreaterThanOrEqual(3)
       await expectFrame(dialog)
-      await save.scrollIntoViewIfNeeded()
       await expect(save).toBeInViewport({ ratio: 0.999 })
       await page.setViewportSize({ width, height: 320 })
-      // 전환 중인 이전 높이에서만 보이는 경우를 막고, 90dvh 안에서 스크롤 접근을 확인한다.
+      // 최종 90dvh 높이에서도 직접 스크롤하지 않고 검색과 하단 조작부가 보이는지 확인한다.
       await expect.poll(async () => (await dialog.boundingBox())!.height).toBeLessThanOrEqual(288)
-      await search.scrollIntoViewIfNeeded()
+      await expect(search).toBeFocused()
       await expectFrame(dialog)
       await expect(search).toBeInViewport({ ratio: 0.999 })
       await dialog.getByRole('button', { name: '취소' }).click()

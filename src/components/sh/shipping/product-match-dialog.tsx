@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   CheckCircle2,
@@ -138,6 +138,30 @@ export function ProductMatchDialog({
   const [aliasChecked, setSaveAlias] = useState(true)
   const saveAlias = forceAlias || aliasChecked
   const [submitting, setSubmitting] = useState(false)
+
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  // WebKit은 입력 커서만 노출하고 테두리를 잘라낼 수 있어 본문 안에서만 위치를 보정한다.
+  const revealSearch = useCallback(() => {
+    if (!registration || window.innerWidth >= 640) return
+    requestAnimationFrame(() => {
+      const body = bodyRef.current
+      const input = searchRef.current
+      if (!body || !input || document.activeElement !== input) return
+      const frame = body.getBoundingClientRect()
+      const box = input.getBoundingClientRect()
+      if (box.top < frame.top + 4 || box.bottom > frame.bottom - 4) {
+        body.scrollTop += box.top - frame.top - (frame.height - box.height) / 2
+      }
+    })
+  }, [registration])
+
+  useEffect(() => {
+    if (!open || !registration) return
+    window.addEventListener('resize', revealSearch)
+    return () => window.removeEventListener('resize', revealSearch)
+  }, [open, registration, revealSearch])
 
   // 다이얼로그 오픈 시 input을 비우면서도 debouncedSearch는 rawName으로 시드한다.
   // useEffect[search]가 첫 실행 때 search=''로 debouncedSearch를 덮어쓰지 않도록 1회 스킵.
@@ -500,7 +524,7 @@ export function ProductMatchDialog({
           <DialogTitle>상품 매칭</DialogTitle>
         </DialogHeader>
 
-        <div className="min-h-0 min-w-0 space-y-3 overflow-y-auto">
+        <div ref={bodyRef} className="min-h-0 min-w-0 space-y-3 overflow-y-auto">
           <DialogDescription className="[overflow-wrap:anywhere]">
             <span className="block">
               원본 상품명: <span className="font-medium text-foreground">{rawName}</span>
@@ -513,6 +537,8 @@ export function ProductMatchDialog({
               <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="match-search"
+                ref={searchRef}
+                onFocus={revealSearch}
                 className={cn('pl-8', registration && 'h-11 scroll-my-2 sm:h-9')}
                 placeholder={
                   tab === 'listing' ? '판매채널 상품명 · 관리코드' : '관리 상품명 · SKU · 옵션'
