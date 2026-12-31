@@ -140,6 +140,7 @@
     { "path": "/api/cron/sentry-autofix-digest", "schedule": "30 22 * * *" },
     { "path": "/api/cron/agent-gateway-tick", "schedule": "*/5 * * * *" },
     { "path": "/api/cron/agent-jobs-tick", "schedule": "*/5 * * * *" },
-    { "path": "/api/cron/naver-ads-collect", "schedule": "*/15 19-21 * * *" }
+    { "path": "/api/cron/naver-ads-collect", "schedule": "*/15 19-21 * * *" },
+    { "path": "/api/cron/naver-ads-health", "schedule": "30 0 * * *" }
   ]
 }
