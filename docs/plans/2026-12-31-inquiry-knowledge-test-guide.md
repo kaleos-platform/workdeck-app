@@ -264,3 +264,5 @@ model InquiryKnowledgeItem {
 - 해결 검사 해시는 `contentHash`가 아니라 `snapshotHash`(2회차 반영). 해결 갱신 where 에 `summary`·`brandId`도 넣어 잠금 밖 요약 변경도 409.
 - `price_no_item`은 금액 항목을 만들면 풀리므로 [항목 보강](새 항목 창)을 보인다(G의 「사전 검사 사유는 숨김」에서 제외). `ai_off`·`deck_locked`·`provider_not_allowed`는 지식으로 못 고쳐 [항목 보강]을 숨긴다.
 - 위젯 공개 항목 정렬에 `id asc`를 마지막 기준으로 추가(같은 createdAt 동점만 영향, 해시·초안 순서 일치용).
+- 최종 리뷰 Minor 보류 3건: (1) 해결 PATCH 가 테스트 결과(answer 여부)를 서버에서 다시 확인하지 않음 — ADMIN 은 무시 처리도 할 수 있어 통계 왜곡에 그침, 필요해지면 해시에 kind·resolveItemIds 포함. (4) 「해결한 질문 N건」이 항목의 현재 공개·브랜드 상태를 보지 않음 — 표시만 어긋남. (5) 횟수 제한 계수 쿼리 전용 인덱스 없음 — 하루 200건 규모에선 불필요.
+- dev 실동작 검증(12-31): 로컬은 CLI 공급자라 `provider_not_allowed`가 실제 결과. 답변 화면은 서버 응답의 판정만 answer 로 바꾸고(snapshotHash·gapAt 은 서버 값) 해결 PATCH·409·되돌리기·항목 삭제 SetNull 은 실제 dev DB 로 확인.
