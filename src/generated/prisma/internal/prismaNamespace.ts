@@ -593,7 +593,12 @@ export const ModelName = {
   AccountDeletionJob: 'AccountDeletionJob',
   WithdrawnCustomer: 'WithdrawnCustomer',
   InquiryAttachment: 'InquiryAttachment',
-  InquiryFileDeletion: 'InquiryFileDeletion'
+  InquiryFileDeletion: 'InquiryFileDeletion',
+  NaverAdSearchTermDaily: 'NaverAdSearchTermDaily',
+  NaverAdConversionDaily: 'NaverAdConversionDaily',
+  NaverAdCollectionLog: 'NaverAdCollectionLog',
+  NaverAdEntity: 'NaverAdEntity',
+  NaverAdAccountState: 'NaverAdAccountState'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -609,7 +614,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "workspace" | "reportUpload" | "adRecord" | "campaignMeta" | "keywordStatus" | "negativeKeywordTerm" | "campaignBreakeven" | "campaignTarget" | "productStatus" | "dailyMemo" | "space" | "spaceMember" | "spaceInvitation" | "agentPendingAction" | "agentPolicyRule" | "browserWriteJob" | "spaceAgentSetting" | "spaceAgent" | "toolAuditLog" | "usageEvent" | "platformCredential" | "spaceCredential" | "spaceSecret" | "agentToken" | "agentLlmUsage" | "agentConversation" | "slackInstallation" | "spaceSlackChannel" | "deckApp" | "deckInstance" | "coupangCredential" | "coupangApiCredential" | "coupangSourceSetting" | "coupangProductItem" | "coupangWriteJob" | "collectionSchedule" | "coupangBackfillJob" | "collectionRun" | "analysisReport" | "executionTask" | "safetyLimits" | "analysisRule" | "analysisSchedule" | "businessAgent" | "agentLog" | "workerHeartbeat" | "cronRun" | "inventoryUpload" | "inventoryRecord" | "inventoryExcludedProduct" | "inventoryAnalysis" | "invProductGroup" | "invProduct" | "adCampaignProductMap" | "productExtractionJob" | "productExtractionSource" | "invProductOption" | "invStorageLocation" | "invMovement" | "invStockLevel" | "invReorderConfig" | "invImportHistory" | "invReconciliation" | "invLocationProductMap" | "invReconExcludedCode" | "invLocationProductMapItem" | "invSettings" | "delShippingMethod" | "delShippingMethodLabel" | "delBatch" | "delOrder" | "delOrderItem" | "channelProductAlias" | "channelProductAliasFulfillment" | "delColumnMappingPreset" | "delIntegrationHistory" | "brand" | "channelTypeDef" | "channel" | "channelFeeRate" | "productionRun" | "productionRunItem" | "productionRunSet" | "productionRunCost" | "pricingScenario" | "pricingScenarioChannel" | "pricingScenarioItem" | "productPricingSettings" | "spaceOptionCodeAlias" | "spaceAtomicWord" | "productListing" | "productListingItem" | "channelStockMovement" | "delOrderItemFulfillment" | "channelProduct" | "keywordMaster" | "keywordMasterLink" | "channelKeywordRule" | "keywordChangeLog" | "product" | "productPersona" | "persona" | "brandProfile" | "salesContentOnboarding" | "scOnboardingResource" | "spaceAiSetting" | "workspaceAiCredit" | "imageGenerationLog" | "textGenerationLog" | "template" | "salesContentChannel" | "content" | "contentDeployment" | "contentClickEvent" | "channelCredential" | "deploymentMetric" | "salesContentJob" | "contentVersion" | "contentAsset" | "ideation" | "ideationProduct" | "improvementRule" | "reorderPlan" | "reorderPlanSet" | "reorderPlanItem" | "reorderPlanAccuracy" | "finAccount" | "finLiability" | "finCategory" | "finClassRule" | "finMappingPreset" | "finImport" | "finStagedRow" | "finTransaction" | "finBalanceSnapshot" | "finLiabilitySnapshot" | "hiringStore" | "hiringPosition" | "hiringPosting" | "hiringPostingMailSetting" | "hiringDailyDigestLog" | "hiringPostingPosition" | "hiringPostingStore" | "hiringPostingManager" | "hiringContent" | "hiringDetailTemplate" | "hiringApplication" | "hiringApplicationStore" | "hiringUploadSession" | "hiringUploadCleanup" | "hiringCleanupCursor" | "hiringMigrationRecord" | "hiringApplicationFile" | "hiringComment" | "hiringApplicationNotification" | "hiringBlacklist" | "hiringMessageTemplate" | "hiringMessageSeed" | "billingDeckProduct" | "spaceDeckAccess" | "spaceSubscription" | "subscriptionItem" | "billingMethod" | "billingCharge" | "adminAuditLog" | "workerToken" | "agentExecutorLane" | "agentTurn" | "agentJob" | "agentTurnCredential" | "slackEventInbox" | "keywordRankSnapshot" | "marketingLead" | "scNotionConnection" | "scDriveConnection" | "scSource" | "scSourceVersion" | "scMedia" | "scPublishRequest" | "scMediaCopy" | "openingMigrationJob" | "channelFulfillmentSetting" | "channelOrderLine" | "channelOrderAck" | "channelOrderScanLine" | "pipelineOperation" | "hiringFileDeletion" | "companyProfile" | "inquiryForm" | "inquirySettings" | "inquiryBrandSetting" | "inquiryFollowupLog" | "inquiryChatDailyStat" | "inquiryMailbox" | "inquiryConversation" | "inquiryKnowledgeItem" | "inquiryMessage" | "inquirySlackTombstone" | "trialNoticeLog" | "deckDataPurge" | "inquiryReplyDelivery" | "resendWebhookEvent" | "agentCreditEntry" | "agentModelPrice" | "serviceNotice" | "accountDeletionJob" | "withdrawnCustomer" | "inquiryAttachment" | "inquiryFileDeletion"
+    modelProps: "user" | "workspace" | "reportUpload" | "adRecord" | "campaignMeta" | "keywordStatus" | "negativeKeywordTerm" | "campaignBreakeven" | "campaignTarget" | "productStatus" | "dailyMemo" | "space" | "spaceMember" | "spaceInvitation" | "agentPendingAction" | "agentPolicyRule" | "browserWriteJob" | "spaceAgentSetting" | "spaceAgent" | "toolAuditLog" | "usageEvent" | "platformCredential" | "spaceCredential" | "spaceSecret" | "agentToken" | "agentLlmUsage" | "agentConversation" | "slackInstallation" | "spaceSlackChannel" | "deckApp" | "deckInstance" | "coupangCredential" | "coupangApiCredential" | "coupangSourceSetting" | "coupangProductItem" | "coupangWriteJob" | "collectionSchedule" | "coupangBackfillJob" | "collectionRun" | "analysisReport" | "executionTask" | "safetyLimits" | "analysisRule" | "analysisSchedule" | "businessAgent" | "agentLog" | "workerHeartbeat" | "cronRun" | "inventoryUpload" | "inventoryRecord" | "inventoryExcludedProduct" | "inventoryAnalysis" | "invProductGroup" | "invProduct" | "adCampaignProductMap" | "productExtractionJob" | "productExtractionSource" | "invProductOption" | "invStorageLocation" | "invMovement" | "invStockLevel" | "invReorderConfig" | "invImportHistory" | "invReconciliation" | "invLocationProductMap" | "invReconExcludedCode" | "invLocationProductMapItem" | "invSettings" | "delShippingMethod" | "delShippingMethodLabel" | "delBatch" | "delOrder" | "delOrderItem" | "channelProductAlias" | "channelProductAliasFulfillment" | "delColumnMappingPreset" | "delIntegrationHistory" | "brand" | "channelTypeDef" | "channel" | "channelFeeRate" | "productionRun" | "productionRunItem" | "productionRunSet" | "productionRunCost" | "pricingScenario" | "pricingScenarioChannel" | "pricingScenarioItem" | "productPricingSettings" | "spaceOptionCodeAlias" | "spaceAtomicWord" | "productListing" | "productListingItem" | "channelStockMovement" | "delOrderItemFulfillment" | "channelProduct" | "keywordMaster" | "keywordMasterLink" | "channelKeywordRule" | "keywordChangeLog" | "product" | "productPersona" | "persona" | "brandProfile" | "salesContentOnboarding" | "scOnboardingResource" | "spaceAiSetting" | "workspaceAiCredit" | "imageGenerationLog" | "textGenerationLog" | "template" | "salesContentChannel" | "content" | "contentDeployment" | "contentClickEvent" | "channelCredential" | "deploymentMetric" | "salesContentJob" | "contentVersion" | "contentAsset" | "ideation" | "ideationProduct" | "improvementRule" | "reorderPlan" | "reorderPlanSet" | "reorderPlanItem" | "reorderPlanAccuracy" | "finAccount" | "finLiability" | "finCategory" | "finClassRule" | "finMappingPreset" | "finImport" | "finStagedRow" | "finTransaction" | "finBalanceSnapshot" | "finLiabilitySnapshot" | "hiringStore" | "hiringPosition" | "hiringPosting" | "hiringPostingMailSetting" | "hiringDailyDigestLog" | "hiringPostingPosition" | "hiringPostingStore" | "hiringPostingManager" | "hiringContent" | "hiringDetailTemplate" | "hiringApplication" | "hiringApplicationStore" | "hiringUploadSession" | "hiringUploadCleanup" | "hiringCleanupCursor" | "hiringMigrationRecord" | "hiringApplicationFile" | "hiringComment" | "hiringApplicationNotification" | "hiringBlacklist" | "hiringMessageTemplate" | "hiringMessageSeed" | "billingDeckProduct" | "spaceDeckAccess" | "spaceSubscription" | "subscriptionItem" | "billingMethod" | "billingCharge" | "adminAuditLog" | "workerToken" | "agentExecutorLane" | "agentTurn" | "agentJob" | "agentTurnCredential" | "slackEventInbox" | "keywordRankSnapshot" | "marketingLead" | "scNotionConnection" | "scDriveConnection" | "scSource" | "scSourceVersion" | "scMedia" | "scPublishRequest" | "scMediaCopy" | "openingMigrationJob" | "channelFulfillmentSetting" | "channelOrderLine" | "channelOrderAck" | "channelOrderScanLine" | "pipelineOperation" | "hiringFileDeletion" | "companyProfile" | "inquiryForm" | "inquirySettings" | "inquiryBrandSetting" | "inquiryFollowupLog" | "inquiryChatDailyStat" | "inquiryMailbox" | "inquiryConversation" | "inquiryKnowledgeItem" | "inquiryMessage" | "inquirySlackTombstone" | "trialNoticeLog" | "deckDataPurge" | "inquiryReplyDelivery" | "resendWebhookEvent" | "agentCreditEntry" | "agentModelPrice" | "serviceNotice" | "accountDeletionJob" | "withdrawnCustomer" | "inquiryAttachment" | "inquiryFileDeletion" | "naverAdSearchTermDaily" | "naverAdConversionDaily" | "naverAdCollectionLog" | "naverAdEntity" | "naverAdAccountState"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -16153,6 +16158,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    NaverAdSearchTermDaily: {
+      payload: Prisma.$NaverAdSearchTermDailyPayload<ExtArgs>
+      fields: Prisma.NaverAdSearchTermDailyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NaverAdSearchTermDailyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NaverAdSearchTermDailyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload>
+        }
+        findFirst: {
+          args: Prisma.NaverAdSearchTermDailyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NaverAdSearchTermDailyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload>
+        }
+        findMany: {
+          args: Prisma.NaverAdSearchTermDailyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload>[]
+        }
+        create: {
+          args: Prisma.NaverAdSearchTermDailyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload>
+        }
+        createMany: {
+          args: Prisma.NaverAdSearchTermDailyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NaverAdSearchTermDailyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload>[]
+        }
+        delete: {
+          args: Prisma.NaverAdSearchTermDailyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload>
+        }
+        update: {
+          args: Prisma.NaverAdSearchTermDailyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload>
+        }
+        deleteMany: {
+          args: Prisma.NaverAdSearchTermDailyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NaverAdSearchTermDailyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NaverAdSearchTermDailyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload>[]
+        }
+        upsert: {
+          args: Prisma.NaverAdSearchTermDailyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdSearchTermDailyPayload>
+        }
+        aggregate: {
+          args: Prisma.NaverAdSearchTermDailyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNaverAdSearchTermDaily>
+        }
+        groupBy: {
+          args: Prisma.NaverAdSearchTermDailyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NaverAdSearchTermDailyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NaverAdSearchTermDailyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NaverAdSearchTermDailyCountAggregateOutputType> | number
+        }
+      }
+    }
+    NaverAdConversionDaily: {
+      payload: Prisma.$NaverAdConversionDailyPayload<ExtArgs>
+      fields: Prisma.NaverAdConversionDailyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NaverAdConversionDailyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NaverAdConversionDailyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload>
+        }
+        findFirst: {
+          args: Prisma.NaverAdConversionDailyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NaverAdConversionDailyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload>
+        }
+        findMany: {
+          args: Prisma.NaverAdConversionDailyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload>[]
+        }
+        create: {
+          args: Prisma.NaverAdConversionDailyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload>
+        }
+        createMany: {
+          args: Prisma.NaverAdConversionDailyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NaverAdConversionDailyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload>[]
+        }
+        delete: {
+          args: Prisma.NaverAdConversionDailyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload>
+        }
+        update: {
+          args: Prisma.NaverAdConversionDailyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload>
+        }
+        deleteMany: {
+          args: Prisma.NaverAdConversionDailyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NaverAdConversionDailyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NaverAdConversionDailyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload>[]
+        }
+        upsert: {
+          args: Prisma.NaverAdConversionDailyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdConversionDailyPayload>
+        }
+        aggregate: {
+          args: Prisma.NaverAdConversionDailyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNaverAdConversionDaily>
+        }
+        groupBy: {
+          args: Prisma.NaverAdConversionDailyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NaverAdConversionDailyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NaverAdConversionDailyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NaverAdConversionDailyCountAggregateOutputType> | number
+        }
+      }
+    }
+    NaverAdCollectionLog: {
+      payload: Prisma.$NaverAdCollectionLogPayload<ExtArgs>
+      fields: Prisma.NaverAdCollectionLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NaverAdCollectionLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NaverAdCollectionLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload>
+        }
+        findFirst: {
+          args: Prisma.NaverAdCollectionLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NaverAdCollectionLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload>
+        }
+        findMany: {
+          args: Prisma.NaverAdCollectionLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload>[]
+        }
+        create: {
+          args: Prisma.NaverAdCollectionLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload>
+        }
+        createMany: {
+          args: Prisma.NaverAdCollectionLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NaverAdCollectionLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload>[]
+        }
+        delete: {
+          args: Prisma.NaverAdCollectionLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload>
+        }
+        update: {
+          args: Prisma.NaverAdCollectionLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.NaverAdCollectionLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NaverAdCollectionLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NaverAdCollectionLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.NaverAdCollectionLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdCollectionLogPayload>
+        }
+        aggregate: {
+          args: Prisma.NaverAdCollectionLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNaverAdCollectionLog>
+        }
+        groupBy: {
+          args: Prisma.NaverAdCollectionLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NaverAdCollectionLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NaverAdCollectionLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NaverAdCollectionLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    NaverAdEntity: {
+      payload: Prisma.$NaverAdEntityPayload<ExtArgs>
+      fields: Prisma.NaverAdEntityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NaverAdEntityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NaverAdEntityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload>
+        }
+        findFirst: {
+          args: Prisma.NaverAdEntityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NaverAdEntityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload>
+        }
+        findMany: {
+          args: Prisma.NaverAdEntityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload>[]
+        }
+        create: {
+          args: Prisma.NaverAdEntityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload>
+        }
+        createMany: {
+          args: Prisma.NaverAdEntityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NaverAdEntityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload>[]
+        }
+        delete: {
+          args: Prisma.NaverAdEntityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload>
+        }
+        update: {
+          args: Prisma.NaverAdEntityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload>
+        }
+        deleteMany: {
+          args: Prisma.NaverAdEntityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NaverAdEntityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NaverAdEntityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload>[]
+        }
+        upsert: {
+          args: Prisma.NaverAdEntityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdEntityPayload>
+        }
+        aggregate: {
+          args: Prisma.NaverAdEntityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNaverAdEntity>
+        }
+        groupBy: {
+          args: Prisma.NaverAdEntityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NaverAdEntityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NaverAdEntityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NaverAdEntityCountAggregateOutputType> | number
+        }
+      }
+    }
+    NaverAdAccountState: {
+      payload: Prisma.$NaverAdAccountStatePayload<ExtArgs>
+      fields: Prisma.NaverAdAccountStateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NaverAdAccountStateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NaverAdAccountStateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload>
+        }
+        findFirst: {
+          args: Prisma.NaverAdAccountStateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NaverAdAccountStateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload>
+        }
+        findMany: {
+          args: Prisma.NaverAdAccountStateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload>[]
+        }
+        create: {
+          args: Prisma.NaverAdAccountStateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload>
+        }
+        createMany: {
+          args: Prisma.NaverAdAccountStateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NaverAdAccountStateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload>[]
+        }
+        delete: {
+          args: Prisma.NaverAdAccountStateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload>
+        }
+        update: {
+          args: Prisma.NaverAdAccountStateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload>
+        }
+        deleteMany: {
+          args: Prisma.NaverAdAccountStateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NaverAdAccountStateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NaverAdAccountStateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload>[]
+        }
+        upsert: {
+          args: Prisma.NaverAdAccountStateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NaverAdAccountStatePayload>
+        }
+        aggregate: {
+          args: Prisma.NaverAdAccountStateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNaverAdAccountState>
+        }
+        groupBy: {
+          args: Prisma.NaverAdAccountStateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NaverAdAccountStateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NaverAdAccountStateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NaverAdAccountStateCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -19868,6 +20243,97 @@ export const InquiryFileDeletionScalarFieldEnum = {
 export type InquiryFileDeletionScalarFieldEnum = (typeof InquiryFileDeletionScalarFieldEnum)[keyof typeof InquiryFileDeletionScalarFieldEnum]
 
 
+export const NaverAdSearchTermDailyScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  customerId: 'customerId',
+  date: 'date',
+  campaignId: 'campaignId',
+  adgroupId: 'adgroupId',
+  adId: 'adId',
+  searchTerm: 'searchTerm',
+  device: 'device',
+  impressions: 'impressions',
+  clicks: 'clicks',
+  cost: 'cost',
+  rankSum: 'rankSum'
+} as const
+
+export type NaverAdSearchTermDailyScalarFieldEnum = (typeof NaverAdSearchTermDailyScalarFieldEnum)[keyof typeof NaverAdSearchTermDailyScalarFieldEnum]
+
+
+export const NaverAdConversionDailyScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  customerId: 'customerId',
+  reportType: 'reportType',
+  date: 'date',
+  campaignId: 'campaignId',
+  adgroupId: 'adgroupId',
+  adId: 'adId',
+  searchTerm: 'searchTerm',
+  device: 'device',
+  convMethod: 'convMethod',
+  convType: 'convType',
+  convCount: 'convCount',
+  convAmount: 'convAmount'
+} as const
+
+export type NaverAdConversionDailyScalarFieldEnum = (typeof NaverAdConversionDailyScalarFieldEnum)[keyof typeof NaverAdConversionDailyScalarFieldEnum]
+
+
+export const NaverAdCollectionLogScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  customerId: 'customerId',
+  date: 'date',
+  reportType: 'reportType',
+  status: 'status',
+  rowCount: 'rowCount',
+  error: 'error',
+  warning: 'warning',
+  fetchedAt: 'fetchedAt',
+  lastOkAt: 'lastOkAt',
+  reportJobId: 'reportJobId'
+} as const
+
+export type NaverAdCollectionLogScalarFieldEnum = (typeof NaverAdCollectionLogScalarFieldEnum)[keyof typeof NaverAdCollectionLogScalarFieldEnum]
+
+
+export const NaverAdEntityScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  customerId: 'customerId',
+  type: 'type',
+  entityId: 'entityId',
+  parentId: 'parentId',
+  name: 'name',
+  campaignType: 'campaignType',
+  status: 'status',
+  bidAmt: 'bidAmt',
+  channelKey: 'channelKey',
+  brandKey: 'brandKey',
+  productRef: 'productRef',
+  raw: 'raw',
+  syncedAt: 'syncedAt'
+} as const
+
+export type NaverAdEntityScalarFieldEnum = (typeof NaverAdEntityScalarFieldEnum)[keyof typeof NaverAdEntityScalarFieldEnum]
+
+
+export const NaverAdAccountStateScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  customerId: 'customerId',
+  entitySyncedAt: 'entitySyncedAt',
+  backfillStartedAt: 'backfillStartedAt',
+  backfillCampaignsDone: 'backfillCampaignsDone',
+  backfillDoneAt: 'backfillDoneAt'
+} as const
+
+export type NaverAdAccountStateScalarFieldEnum = (typeof NaverAdAccountStateScalarFieldEnum)[keyof typeof NaverAdAccountStateScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -21496,6 +21962,48 @@ export type EnumAccountDeletionStageFieldRefInput<$PrismaModel> = FieldRefInputT
 export type ListEnumAccountDeletionStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountDeletionStage[]'>
     
 
+
+/**
+ * Reference to a field of type 'NaverAdReportType'
+ */
+export type EnumNaverAdReportTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NaverAdReportType'>
+    
+
+
+/**
+ * Reference to a field of type 'NaverAdReportType[]'
+ */
+export type ListEnumNaverAdReportTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NaverAdReportType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NaverAdCollectStatus'
+ */
+export type EnumNaverAdCollectStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NaverAdCollectStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'NaverAdCollectStatus[]'
+ */
+export type ListEnumNaverAdCollectStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NaverAdCollectStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NaverAdEntityType'
+ */
+export type EnumNaverAdEntityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NaverAdEntityType'>
+    
+
+
+/**
+ * Reference to a field of type 'NaverAdEntityType[]'
+ */
+export type ListEnumNaverAdEntityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NaverAdEntityType[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -21801,6 +22309,11 @@ export type GlobalOmitConfig = {
   withdrawnCustomer?: Prisma.WithdrawnCustomerOmit
   inquiryAttachment?: Prisma.InquiryAttachmentOmit
   inquiryFileDeletion?: Prisma.InquiryFileDeletionOmit
+  naverAdSearchTermDaily?: Prisma.NaverAdSearchTermDailyOmit
+  naverAdConversionDaily?: Prisma.NaverAdConversionDailyOmit
+  naverAdCollectionLog?: Prisma.NaverAdCollectionLogOmit
+  naverAdEntity?: Prisma.NaverAdEntityOmit
+  naverAdAccountState?: Prisma.NaverAdAccountStateOmit
 }
 
 /* Types for Logging */

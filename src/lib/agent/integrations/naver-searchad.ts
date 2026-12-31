@@ -36,10 +36,26 @@ export interface NaverCred {
 type Query = Record<string, string | number | undefined>
 
 export class NaverApiError extends ToolUserError {
-  constructor(message: string) {
+  status?: number
+  code?: number
+  /** 다시 하면 될 수 있는 오류에만 true 를 명시한다. */
+  retryable: boolean
+  constructor(message: string, info: { status?: number; code?: number; retryable?: boolean } = {}) {
     super(message)
     this.name = 'NaverApiError'
+    this.status = info.status
+    this.code = info.code
+    this.retryable = info.retryable ?? false
   }
+}
+
+/** 데이터 없는 날 — 400 이면서 code 10004 */
+export function isNaverNoData(err: unknown): boolean {
+  return err instanceof NaverApiError && err.status === 400 && err.code === 10004
+}
+
+export function isNaverTransient(err: unknown): boolean {
+  return err instanceof NaverApiError && err.retryable === true
 }
 
 export async function loadNaverCred(spaceId: string, audit: string[]): Promise<NaverCred> {
@@ -116,7 +132,8 @@ export async function naverRequest(
       throw new NaverApiError(
         err instanceof Error && err.name === 'TimeoutError'
           ? '네이버 검색광고 API 응답이 없습니다(시간 초과)'
-          : '네이버 검색광고 API에 연결하지 못했습니다'
+          : '네이버 검색광고 API에 연결하지 못했습니다',
+        { retryable: true }
       )
     }
     if (res.status === 429 && attempt < MAX_429_RETRIES) {
@@ -126,20 +143,35 @@ export async function naverRequest(
     if (Number(res.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
       throw new NaverApiError('네이버 검색광고 응답이 너무 큽니다(10MB 초과)')
     }
-    const text = await res.text().catch(() => '')
+    // 성공 응답의 본문이 끊기면 빈 응답(0행)으로 보이지 않게 오류로 올린다.
+    const text = await res.text().catch(() => {
+      if (!res.ok) return ''
+      throw new NaverApiError('네이버 검색광고 응답 본문을 읽지 못했습니다', { retryable: true })
+    })
     if (text.length > MAX_BODY_BYTES) {
       throw new NaverApiError('네이버 검색광고 응답이 너무 큽니다(10MB 초과)')
     }
     if (!res.ok) {
       let msg = `네이버 검색광고 API 요청 실패 (${res.status})`
+      let code: number | undefined
       try {
-        const j = JSON.parse(text) as { title?: string; detail?: string; message?: string }
+        const j = JSON.parse(text) as {
+          code?: unknown
+          title?: string
+          detail?: string
+          message?: string
+        }
+        if (typeof j.code === 'number') code = j.code
         const detail = j.detail || j.title || j.message
         if (detail) msg = `${msg}: ${detail}`
       } catch {
         // 본문이 JSON 이 아니면 상태 코드만 쓴다.
       }
-      throw new NaverApiError(maskSecrets(msg).slice(0, 500))
+      throw new NaverApiError(maskSecrets(msg).slice(0, 500), {
+        status: res.status,
+        code,
+        retryable: res.status === 429 || res.status >= 500,
+      })
     }
     if (!text) return null
     try {
@@ -186,6 +218,71 @@ export function parseTsv(text: string): string[][] {
     .split(/\r?\n/)
     .filter((l) => l.length > 0)
     .map((l) => l.split('\t'))
+}
+
+export type NaverReportJob = {
+  reportJobId: number
+  status: string
+  downloadUrl?: string
+  reportTp?: string
+}
+export const REPORT_PENDING: ReadonlySet<string> = new Set([
+  'REGIST',
+  'RUNNING',
+  'WAITING',
+  'AGGREGATING',
+])
+
+function asJob(v: unknown): NaverReportJob {
+  const j = v as Partial<NaverReportJob> | null
+  if (!j || typeof j !== 'object' || !j.reportJobId || typeof j.status !== 'string') {
+    throw new ToolUserError('네이버 보고서 응답 형식이 올바르지 않습니다')
+  }
+  return j as NaverReportJob
+}
+
+/** statDate 는 YYYY-MM-DD */
+export async function createStatReport(
+  secret: NaverSecret,
+  customerId: string,
+  reportTp: string,
+  statDate: string,
+  timeoutMs?: number
+): Promise<NaverReportJob> {
+  return asJob(
+    await naverRequest(secret, customerId, 'POST', '/stat-reports', {
+      body: { reportTp, statDt: statDate.replaceAll('-', '') },
+      timeoutMs,
+    })
+  )
+}
+
+export async function getStatReportJob(
+  secret: NaverSecret,
+  customerId: string,
+  reportJobId: string | number,
+  timeoutMs?: number
+): Promise<NaverReportJob> {
+  return asJob(
+    await naverRequest(secret, customerId, 'GET', `/stat-reports/${String(reportJobId)}`, {
+      timeoutMs,
+    })
+  )
+}
+
+export async function downloadStatReport(
+  secret: NaverSecret,
+  customerId: string,
+  downloadUrl: string,
+  timeoutMs?: number
+): Promise<string[][]> {
+  const text = await naverRequest(secret, customerId, 'GET', '/report-download', {
+    url: assertDownloadUrl(downloadUrl),
+    timeoutMs,
+  })
+  if (text === null) return []
+  if (typeof text !== 'string') throw new NaverApiError('보고서 다운로드 응답이 TSV 가 아닙니다')
+  return parseTsv(text)
 }
 
 /**
