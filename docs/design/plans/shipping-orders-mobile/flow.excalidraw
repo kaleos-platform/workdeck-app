@@ -1,0 +1,288 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "text0",
+      "x": 24,
+      "y": 12,
+      "text": "배송 데이터  /  주문 목록 모바일",
+      "fontSize": 27,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box1",
+      "x": 24,
+      "y": 80,
+      "width": 1234,
+      "height": 66,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#f2f2f2",
+      "fillStyle": "solid",
+      "label": {
+        "text": "완료된 배송 묶음 선택   →   주문 목록    ·    390px 기준",
+        "fontSize": 21,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box2",
+      "x": 24,
+      "y": 184,
+      "width": 390,
+      "height": 300,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid"
+    },
+    {
+      "type": "text",
+      "id": "text3",
+      "x": 43,
+      "y": 206,
+      "text": "① A   작업 열 고정 해제",
+      "fontSize": 21,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box4",
+      "x": 40,
+      "y": 252,
+      "width": 358,
+      "height": 46,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "받는분 고정  ·  가운데 260px",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box5",
+      "x": 40,
+      "y": 312,
+      "width": 358,
+      "height": 102,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "표 끝까지 가로 이동\n↓\n보기   /   수정   /   재등록",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "text6",
+      "x": 46,
+      "y": 437,
+      "text": "작업 1탭  ·  비교 쉬움",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box7",
+      "x": 446,
+      "y": 184,
+      "width": 390,
+      "height": 300,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#f5f5f5",
+      "fillStyle": "solid"
+    },
+    {
+      "type": "text",
+      "id": "text8",
+      "x": 465,
+      "y": 206,
+      "text": "② B   작업 메뉴 고정   추천",
+      "fontSize": 21,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box9",
+      "x": 462,
+      "y": 252,
+      "width": 358,
+      "height": 46,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "받는분과 ⋯ 고정  ·  가운데 208px",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box10",
+      "x": 462,
+      "y": 312,
+      "width": 358,
+      "height": 102,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⋯ 메뉴 열기\n↓\n보기   /   수정   /   재등록",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "text11",
+      "x": 468,
+      "y": 437,
+      "text": "작업 2탭  ·  어느 열에서나 접근",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box12",
+      "x": 868,
+      "y": 184,
+      "width": 390,
+      "height": 300,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid"
+    },
+    {
+      "type": "text",
+      "id": "text13",
+      "x": 887,
+      "y": 206,
+      "text": "③ C   카드와 하단 Sheet",
+      "fontSize": 21,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box14",
+      "x": 884,
+      "y": 252,
+      "width": 358,
+      "height": 46,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "주문 요약 카드  ·  너비 358px",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "box15",
+      "x": 884,
+      "y": 312,
+      "width": 358,
+      "height": 102,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "카드 탭  →  주문 상세 Sheet\n↓\n보기   /   수정   /   재등록",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "text16",
+      "x": 890,
+      "y": 437,
+      "text": "작업 2탭  ·  상세 확인에 유리",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "box17",
+      "x": 24,
+      "y": 526,
+      "width": 1234,
+      "height": 76,
+      "strokeWidth": 1,
+      "roughness": 0,
+      "strokeColor": "#737373",
+      "backgroundColor": "#f4f4f4",
+      "fillStyle": "solid",
+      "label": {
+        "text": "④ 전체 검색   →   검색 결과 Table   →   44px 보기 버튼은 개인정보 전환   /   나머지 행은 배송 상세 열기",
+        "fontSize": 19,
+        "fontFamily": 2,
+        "strokeColor": "#212121",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
