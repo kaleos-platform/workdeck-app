@@ -247,7 +247,7 @@ export function InquiryKnowledgeTestPanel({
         onClick={() => void run()}
       >
         {running && <Loader2 className="animate-spin" aria-hidden />}
-        테스트하기
+        {result ? '다시 테스트' : '테스트하기'}
       </Button>
       {blocked && <p className="text-xs text-muted-foreground">{blocked}</p>}
 

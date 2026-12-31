@@ -273,7 +273,7 @@ function EditorDialog({
   return (
     <>
       <Dialog open onOpenChange={(o) => !o && tryClose()}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl lg:max-w-4xl">
+        <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden sm:max-w-xl lg:max-w-4xl">
           <DialogHeader>
             <DialogTitle>{item ? '항목 수정' : '항목 추가'}</DialogTitle>
             <DialogDescription>
@@ -282,202 +282,209 @@ function EditorDialog({
             </DialogDescription>
           </DialogHeader>
 
-          {gap && (
-            <div className="space-y-1 rounded-md border bg-muted/40 p-3 text-sm" aria-label="출처">
-              <p className="text-xs font-medium text-muted-foreground">출처 문의</p>
-              <p>{gap.summary ?? '요약 없음'}</p>
-              {gap.missingInfo.length > 0 && (
-                <ul className="list-disc pl-5 text-xs text-muted-foreground">
-                  {gap.missingInfo.map((m, i) => (
-                    <li key={i}>{m}</li>
-                  ))}
-                </ul>
-              )}
-              <Link
-                href={getInquiryConversationPath(gap.conversationId)}
-                className="text-xs underline underline-offset-2"
+          <div className="-mx-1 min-h-0 flex-1 space-y-4 overflow-y-auto px-1 py-1">
+            {gap && (
+              <div
+                className="space-y-1 rounded-md border bg-muted/40 p-3 text-sm"
+                aria-label="출처"
               >
-                문의 보기
-              </Link>
-            </div>
-          )}
-
-          <div className="grid gap-6 text-sm lg:grid-cols-2">
-            <div className="min-w-0 space-y-4">
-              <fieldset className="space-y-1.5">
-                <legend className="text-sm font-medium">구분</legend>
-                <div role="radiogroup" aria-label="구분" className="flex flex-wrap gap-4">
-                  {(['PUBLIC', 'INTERNAL'] as const).map((v) => (
-                    <label key={v} className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="knowledge-visibility"
-                        className="size-4 accent-primary"
-                        checked={visibility === v}
-                        onChange={() => {
-                          setVisibility(v)
-                          resetConfirm()
-                        }}
-                      />
-                      {v === 'PUBLIC' ? '공개 FAQ' : '내부 지식'}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="kb-brand">브랜드</Label>
-                <Select value={brandId} onValueChange={setBrandId}>
-                  <SelectTrigger id="kb-brand" className="w-full sm:w-64">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={COMMON}>공통 (모든 브랜드)</SelectItem>
-                    {brands.map((b) => (
-                      <SelectItem key={b.id} value={b.id}>
-                        {b.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="kb-question">주제</Label>
-                <Input
-                  id="kb-question"
-                  aria-describedby="kb-question-hint"
-                  value={question}
-                  maxLength={MAX_Q}
-                  onChange={(e) => {
-                    setQuestion(e.target.value)
-                    resetConfirm()
-                  }}
-                />
-                <p id="kb-question-hint" className="text-xs text-muted-foreground">
-                  고객이 묻는 주제 하나. 예: 배송 기간
-                </p>
-              </div>
-
-              <Collapsible>
-                <CollapsibleTrigger asChild>
-                  <Button type="button" variant="ghost" size="sm" className={cn('-ml-2', TOUCH)}>
-                    <ChevronRight
-                      className="transition-transform in-data-[state=open]:rotate-90"
-                      aria-hidden
-                    />
-                    작성 도움말
-                  </Button>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
-                    {WRITING_RULES.map((rule, i) => (
-                      <li key={i}>{rule}</li>
+                <p className="text-xs font-medium text-muted-foreground">출처 문의</p>
+                <p>{gap.summary ?? '요약 없음'}</p>
+                {gap.missingInfo.length > 0 && (
+                  <ul className="list-disc pl-5 text-xs text-muted-foreground">
+                    {gap.missingInfo.map((m, i) => (
+                      <li key={i}>{m}</li>
                     ))}
                   </ul>
-                </CollapsibleContent>
-              </Collapsible>
+                )}
+                <Link
+                  href={getInquiryConversationPath(gap.conversationId)}
+                  className="text-xs underline underline-offset-2"
+                >
+                  문의 보기
+                </Link>
+              </div>
+            )}
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="kb-answer">안내 내용</Label>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className={TOUCH}
-                    onClick={insertTemplate}
-                  >
-                    틀 넣기
-                  </Button>
+            <div className="grid gap-6 text-sm lg:grid-cols-2">
+              <div className="min-w-0 space-y-4">
+                <fieldset className="space-y-1.5">
+                  <legend className="text-sm font-medium">구분</legend>
+                  <div role="radiogroup" aria-label="구분" className="flex flex-wrap gap-4">
+                    {(['PUBLIC', 'INTERNAL'] as const).map((v) => (
+                      <label key={v} className={cn('flex items-center gap-2', TOUCH)}>
+                        <input
+                          type="radio"
+                          name="knowledge-visibility"
+                          className="size-4 accent-primary"
+                          checked={visibility === v}
+                          onChange={() => {
+                            setVisibility(v)
+                            resetConfirm()
+                          }}
+                        />
+                        {v === 'PUBLIC' ? '공개 FAQ' : '내부 지식'}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="kb-brand">브랜드</Label>
+                  <Select value={brandId} onValueChange={setBrandId}>
+                    <SelectTrigger id="kb-brand" className="w-full sm:w-64">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={COMMON}>공통 (모든 브랜드)</SelectItem>
+                      {brands.map((b) => (
+                        <SelectItem key={b.id} value={b.id}>
+                          {b.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-                <Textarea
-                  id="kb-answer"
-                  ref={answerRef}
-                  rows={8}
-                  value={answer}
-                  aria-invalid={tooLong}
-                  onChange={(e) => {
-                    setAnswer(e.target.value)
-                    resetConfirm()
-                  }}
-                />
-                {hasTemplatePlaceholder(answer) && (
-                  <p className="text-xs text-destructive">
-                    틀의 &lt;…&gt; 자리를 채워 주세요. 채우기 전에는 저장할 수 없어요
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="kb-question">주제</Label>
+                  <Input
+                    id="kb-question"
+                    aria-describedby="kb-question-hint"
+                    value={question}
+                    maxLength={MAX_Q}
+                    onChange={(e) => {
+                      setQuestion(e.target.value)
+                      resetConfirm()
+                    }}
+                  />
+                  <p id="kb-question-hint" className="text-xs text-muted-foreground">
+                    고객이 묻는 주제 하나. 예: 배송 기간
+                  </p>
+                </div>
+
+                <Collapsible>
+                  <CollapsibleTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className={cn('-ml-2 [&[data-state=open]>svg]:rotate-90', TOUCH)}
+                    >
+                      <ChevronRight className="transition-transform" aria-hidden />
+                      작성 도움말
+                    </Button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+                      {WRITING_RULES.map((rule, i) => (
+                        <li key={i}>{rule}</li>
+                      ))}
+                    </ul>
+                  </CollapsibleContent>
+                </Collapsible>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="kb-answer">안내 내용</Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className={TOUCH}
+                      onClick={insertTemplate}
+                    >
+                      틀 넣기
+                    </Button>
+                  </div>
+                  <Textarea
+                    id="kb-answer"
+                    ref={answerRef}
+                    rows={8}
+                    value={answer}
+                    aria-invalid={tooLong}
+                    onChange={(e) => {
+                      setAnswer(e.target.value)
+                      resetConfirm()
+                    }}
+                  />
+                  {hasTemplatePlaceholder(answer) && (
+                    <p className="text-xs text-destructive">
+                      틀의 &lt;…&gt; 자리를 채워 주세요. 채우기 전에는 저장할 수 없어요
+                    </p>
+                  )}
+                  <p
+                    className={cn(
+                      'flex justify-between gap-2 text-xs',
+                      tooLong ? 'text-destructive' : 'text-muted-foreground'
+                    )}
+                  >
+                    <span>
+                      {tooLong ? '2,000자를 넘었습니다. 여러 항목으로 나눠 저장해 주세요' : ''}
+                    </span>
+                    <span className="tabular-nums">
+                      {answer.length}/{MAX_A}
+                    </span>
+                  </p>
+                </div>
+
+                {publicTotal !== null && (
+                  <p
+                    className={cn(
+                      'text-xs tabular-nums',
+                      publicTotal > 10000 ? 'text-destructive' : 'text-muted-foreground'
+                    )}
+                  >
+                    {realBrand === null
+                      ? '모든 브랜드 공통 공개 FAQ'
+                      : `${brandName(realBrand)} 고객이 보는 공개 FAQ`}{' '}
+                    {publicTotal.toLocaleString()} / 10,000자
                   </p>
                 )}
-                <p
-                  className={cn(
-                    'flex justify-between gap-2 text-xs',
-                    tooLong ? 'text-destructive' : 'text-muted-foreground'
-                  )}
-                >
-                  <span>
-                    {tooLong ? '2,000자를 넘었습니다. 여러 항목으로 나눠 저장해 주세요' : ''}
-                  </span>
-                  <span className="tabular-nums">
-                    {answer.length}/{MAX_A}
-                  </span>
-                </p>
-              </div>
 
-              {publicTotal !== null && (
-                <p
-                  className={cn(
-                    'text-xs tabular-nums',
-                    publicTotal > 10000 ? 'text-destructive' : 'text-muted-foreground'
-                  )}
-                >
-                  {realBrand === null
-                    ? '모든 브랜드 공통 공개 FAQ'
-                    : `${brandName(realBrand)} 고객이 보는 공개 FAQ`}{' '}
-                  {publicTotal.toLocaleString()} / 10,000자
-                </p>
-              )}
+                {contacts && (
+                  <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900">
+                    <p className="text-xs break-all">
+                      이메일·전화번호가 들어 있습니다: {contacts.join(', ')}
+                    </p>
+                    <label className="flex items-start gap-2">
+                      <Checkbox
+                        checked={confirmed}
+                        onCheckedChange={(c) => setConfirmed(c === true)}
+                        className="mt-0.5"
+                      />
+                      <span>고객 연락처가 아니라 회사 대표 연락처입니다</span>
+                    </label>
+                  </div>
+                )}
 
-              {contacts && (
-                <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900">
-                  <p className="text-xs break-all">
-                    이메일·전화번호가 들어 있습니다: {contacts.join(', ')}
+                {error && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {error}
                   </p>
-                  <label className="flex items-start gap-2">
-                    <Checkbox
-                      checked={confirmed}
-                      onCheckedChange={(c) => setConfirmed(c === true)}
-                      className="mt-0.5"
-                    />
-                    <span>고객 연락처가 아니라 회사 대표 연락처입니다</span>
-                  </label>
-                </div>
-              )}
-
-              {error && (
-                <p role="alert" className="text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-            </div>
-            <div className="min-w-0 border-t pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
-              <InquiryKnowledgeTestPanel
-                draft={{
-                  editingId: item?.id,
-                  visibility,
-                  brandId: realBrand,
-                  question,
-                  answer,
-                }}
-                brands={brands}
-                source={gap}
-              />
+                )}
+              </div>
+              <div className="min-w-0 border-t pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+                <InquiryKnowledgeTestPanel
+                  draft={{
+                    editingId: item?.id,
+                    visibility,
+                    brandId: realBrand,
+                    question,
+                    answer,
+                  }}
+                  brands={brands}
+                  source={gap}
+                />
+              </div>
             </div>
           </div>
 
-          <DialogFooter className="sticky -bottom-6 -mx-6 -mb-6 gap-2 border-t bg-background px-6 py-3 sm:justify-between">
+          <DialogFooter className="gap-2 sm:justify-between">
             {item ? (
               <Button
                 variant="ghost"
-                className="text-destructive hover:text-destructive"
+                className={cn('text-destructive hover:text-destructive', TOUCH)}
                 disabled={saving}
                 onClick={() => setConfirmDelete(true)}
               >
@@ -487,10 +494,10 @@ function EditorDialog({
               <span />
             )}
             <div className="flex gap-2">
-              <Button variant="outline" onClick={tryClose}>
+              <Button variant="outline" className={TOUCH} onClick={tryClose}>
                 취소
               </Button>
-              <Button disabled={!canSave} onClick={() => void save()}>
+              <Button className={TOUCH} disabled={!canSave} onClick={() => void save()}>
                 {saving && <Loader2 className="animate-spin" aria-hidden />}
                 저장
               </Button>

@@ -94,7 +94,7 @@ async function openNew() {
 const type = (dialog: HTMLElement, label: string, value: string) =>
   fireEvent.change(within(dialog).getByLabelText(label), { target: { value } })
 const testButton = (dialog: HTMLElement) =>
-  within(dialog).getByRole('button', { name: '테스트하기' })
+  within(dialog).getByRole('button', { name: /^(테스트하기|다시 테스트)$/ })
 function fill(dialog: HTMLElement) {
   type(dialog, '주제', '배송 기간')
   type(dialog, '안내 내용', '출고 후 2~3일 걸려요.')
@@ -173,6 +173,7 @@ describe('편집 창', () => {
     expect(within(dialog).queryByText(stale)).toBeNull()
     type(dialog, '안내 내용', '다른 안내예요.')
     expect(within(dialog).getByText(stale)).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: '다시 테스트' })).toBeEnabled()
   })
 
   it('담당자 연결은 사유·고칠 방법, 429 는 요청 제한 문구', async () => {
@@ -189,6 +190,7 @@ describe('편집 창', () => {
     expect(
       await within(dialog).findByText('테스트를 너무 자주 했어요. 1분 뒤 다시 해 주세요')
     ).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: '다시 테스트' })).toBeEnabled()
   })
 
   it('해결한 질문 건수를 머리에 보인다', async () => {
