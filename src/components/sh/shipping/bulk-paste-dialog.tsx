@@ -104,7 +104,7 @@ export function BulkPasteDialog({ onParsed }: BulkPasteDialogProps) {
           붙여넣기 대량 입력
         </Button>
       </DialogTrigger>
-      <DialogContent className="flex max-h-[80vh] max-w-5xl flex-col overflow-hidden">
+      <DialogContent className="flex max-h-[90dvh] max-w-5xl min-w-0 flex-col max-sm:p-4 max-sm:[&_button:not([data-slot=dialog-close])]:min-h-11">
         <DialogHeader>
           <DialogTitle>붙여넣기로 대량 입력</DialogTitle>
           <DialogDescription>
@@ -113,7 +113,7 @@ export function BulkPasteDialog({ onParsed }: BulkPasteDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+        <div className="min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto">
           <div className="space-y-2">
             <Label>컬럼 순서</Label>
             <p className="text-xs text-muted-foreground">{EXPECTED_COLUMNS.join(' → ')}</p>
@@ -123,7 +123,7 @@ export function BulkPasteDialog({ onParsed }: BulkPasteDialogProps) {
             <Label htmlFor="paste-area">데이터</Label>
             <Textarea
               id="paste-area"
-              className="h-40 font-mono text-xs"
+              className="h-[min(10rem,22dvh)] font-mono text-xs"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="엑셀에서 복사한 데이터를 여기에 붙여넣으세요..."
@@ -137,8 +137,8 @@ export function BulkPasteDialog({ onParsed }: BulkPasteDialogProps) {
           {preview.length > 0 && (
             <div className="space-y-2">
               <Label>미리보기 (최대 10행)</Label>
-              <div className="overflow-x-auto rounded-md border">
-                <Table>
+              <div className="min-w-0 rounded-md border">
+                <Table className="[&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:bg-background [&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:bg-background">
                   <TableHeader>
                     <TableRow>
                       {EXPECTED_COLUMNS.map((col) => (
@@ -153,7 +153,14 @@ export function BulkPasteDialog({ onParsed }: BulkPasteDialogProps) {
                       <TableRow key={i}>
                         {EXPECTED_COLUMNS.map((_, j) => (
                           <TableCell key={j} className="text-xs">
-                            <div className="max-w-[200px] truncate" title={row[j] ?? ''}>
+                            <div
+                              className={
+                                j === 0
+                                  ? 'max-w-24 truncate sm:max-w-[200px]'
+                                  : 'max-w-[200px] truncate'
+                              }
+                              title={row[j] ?? ''}
+                            >
                               {row[j] ?? ''}
                             </div>
                           </TableCell>
