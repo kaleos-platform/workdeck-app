@@ -39,10 +39,17 @@
 }
 
 .search::before {
+  z-index: 1;
   left: 1px;
 }
 
 .search::after {
   right: 1px;
   transform: scaleX(-1);
+}
+
+@media (width < 40rem) {
+  .detail[data-scroll-right='true'] :is(th, td):last-child:not([colspan])::before {
+    width: 4px;
+  }
 }
