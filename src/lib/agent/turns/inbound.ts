@@ -19,6 +19,7 @@ import {
   extractFiles,
   fetchThreadHistory,
   isUntrusted,
+  othersSinceAgentReply,
   type SlackFileRef,
 } from './context'
 import { deliverJobCard } from '@/lib/agent/jobs/card'
@@ -105,6 +106,7 @@ export async function handleInbound(
   const jobsOn = jobsEnabledFor(spaceId)
   const compat = jobsOn && threadCompatOn()
   let sel = selectAgent({ text: ev.text, isMention, defaultAgentId, agents })
+  let continued = false
   if (sel.kind === 'ignore' && !isMention && ev.threadTs && compat) {
     // 호출어 없는 스레드 답글: 요청자가 연 스레드의 에이전트로 이어 간다(Job 허용 Space 만).
     const threadAgent = await findThreadAgent({
@@ -116,7 +118,10 @@ export async function handleInbound(
       defaultAgentId,
       agents,
     })
-    if (threadAgent) sel = { kind: 'agent', agent: threadAgent }
+    if (threadAgent) {
+      sel = { kind: 'agent', agent: threadAgent }
+      continued = true
+    }
   }
   if (sel.kind === 'ignore') return 'ignored'
 
@@ -182,6 +187,22 @@ export async function handleInbound(
     },
     compat
   )
+  // 호출어 없이 이어 쓴 글은 에이전트의 마지막 답 뒤에 다른 사람 글이 없을 때만 받는다 —
+  // 다른 사람이 끼어든 뒤의 글은 그 사람에게 하는 말일 수 있어 끼어들지 않는다(다시 부르면 답한다).
+  if (continued) {
+    const replies = await prisma.agentTurn.findMany({
+      where: {
+        spaceId,
+        channelId: ev.channel,
+        threadTs,
+        agentId: agent.id,
+        replyTs: { not: null },
+      },
+      select: { replyTs: true },
+    })
+    const agentReplyTs = new Set(replies.flatMap((r) => (r.replyTs ? [r.replyTs] : [])))
+    if (othersSinceAgentReply(thread, ev.user, agentReplyTs, ev.ts)) return 'ignored'
+  }
   let history = thread.history
   let historySource: TurnInput['historySource'] = thread.historySource
   if (historySource === 'unavailable') {
