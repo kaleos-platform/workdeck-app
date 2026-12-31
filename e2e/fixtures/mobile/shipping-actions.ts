@@ -74,6 +74,8 @@ async function openActions(page: Page, withPreset = false, width = 390) {
     '/api/sh/products/listings/channel-products': { groups: [] },
   })
   await expect(page.getByRole('checkbox', { name: '행 선택' })).toHaveCount(1)
+  // 개발 전용 오버레이가 하단의 매핑 복귀 버튼을 가리지 않게 한다.
+  await page.addStyleTag({ content: '[data-react-grab]{display:none!important}' })
   return { orders, presets }
 }
 
@@ -140,6 +142,62 @@ async function readForm(request: Request) {
 
 export function registerShippingActionTests() {
   for (const width of [390, 1280]) {
+    test(`${width} 복원한 다중 열·고정 날짜·주문 총액은 최종 확정 때만 그대로 보낸다`, async ({
+      page,
+    }) => {
+      await openActions(page, false, width)
+      const columns = { recipientName: [0], phone: [1], address: [2], paymentAmount: [4, 3] }
+      const orderDateFixed = '2026-12-31'
+      const imported: Record<string, string>[] = []
+      await page.route(
+        (url) => url.pathname === api + '/import',
+        async (route) => {
+          const request = route.request()
+          if (request.method() !== 'POST') return route.fallback()
+          expect(request.postDataBuffer()?.includes('multi.csv')).toBe(true)
+          imported.push(await readForm(request))
+          await route.fulfill({ json: { created: 1, errorCount: 0, errors: [] } })
+        }
+      )
+      const headers = [...preview.headers, '금액 A', '금액 B']
+      const sample = [...preview.sampleRows[0], '10', '20']
+      await page.evaluate(({ key, draft }) => sessionStorage.setItem(key, JSON.stringify(draft)), {
+        key: draftKey,
+        draft: {
+          fileName: 'multi.csv',
+          fileBase64:
+            'data:text/csv;base64,' + Buffer.from([headers, sample].join('\n')).toString('base64'),
+          encrypted: false,
+          preview: { ...preview, headers, sampleRows: [sample] },
+          mapping: columns,
+          orderDateFixed,
+          paymentIsOrderTotal: true,
+        },
+      })
+      await page.getByRole('button', { name: '파일 업로드', exact: true }).click()
+      const upload = page.getByRole('dialog', { name: '채널 파일 업로드' })
+      await selectChannel(page, upload)
+      if (width < 640) {
+        const review = upload.getByRole('button', { name: '샘플 검토', exact: true })
+        await review.click()
+        await upload.getByRole('button', { name: '상세 보기' }).click()
+        await expect(upload.getByText('20 / 10', { exact: true })).toBeVisible()
+        await upload.getByRole('button', { name: '매핑으로 돌아가기' }).click()
+        await review.click()
+      }
+      expect(imported).toHaveLength(0)
+      await upload.getByRole('button', { name: '1건 가져오기', exact: true }).click()
+      await expect(upload).toBeHidden()
+      expect(imported).toHaveLength(1)
+      expect(imported[0]).toMatchObject({ batchId: 'draft', channelId: channel.id })
+      expect(JSON.parse(imported[0].columnMapping)).toEqual({
+        ...columns,
+        orderDate: { fixed: orderDateFixed },
+        paymentIsOrderTotal: true,
+      })
+      expect(await page.evaluate((key) => sessionStorage.getItem(key), draftKey)).toBeNull()
+    })
+
     test(`${width} 부분 성공 후 실패한 원본 행만 수정하여 재시도`, async ({ page }) => {
       await openActions(page, false, width)
       const forms: Record<string, string>[] = []
@@ -164,13 +222,23 @@ export function registerShippingActionTests() {
         }
       )
       const upload = await openUpload(page, 3)
+      if (width < 640) {
+        await selectChannel(page, upload)
+        await upload.getByRole('button', { name: '샘플 검토', exact: true }).click()
+        await expect(
+          upload.getByText('주문일자 열을 연결하거나 고정 날짜를 지정해 주세요')
+        ).toBeInViewport()
+        expect(forms).toHaveLength(0)
+      }
       await upload.getByRole('button', { name: '고정 날짜', exact: true }).click()
       await upload.locator('input[type=date]').fill('2026-12-30')
-      await selectChannel(page, upload)
+      if (width >= 640) await selectChannel(page, upload)
+      if (width < 640) await upload.getByRole('button', { name: '샘플 검토', exact: true }).click()
       await upload.getByRole('button', { name: '3건 가져오기', exact: true }).click()
       await page.getByRole('button', { name: '매핑 수정', exact: true }).click()
       await expect(upload.getByText('1건은 이미 등록됨', { exact: true })).toBeVisible()
       await upload.locator('input[type=date]').fill('2026-12-31')
+      if (width < 640) await upload.getByRole('button', { name: '샘플 검토', exact: true }).click()
       await upload.getByRole('button', { name: '실패한 2행 다시 가져오기', exact: true }).click()
       await expect(upload).toBeHidden()
       await expect(page.getByText('3건 가져오기 완료', { exact: true })).toBeVisible()
@@ -231,6 +299,7 @@ export function registerShippingActionTests() {
       await prompt.getByLabel('비밀번호', { exact: true }).fill(password)
       await prompt.getByRole('button', { name: '확인', exact: true }).click()
       await expect(upload.getByRole('button', { name: '현재 매핑 저장' })).toBeVisible()
+      if (width < 640) await upload.getByRole('button', { name: /선택 항목/ }).click()
       await upload.getByRole('button', { name: '고정 날짜', exact: true }).click()
       await upload.locator('input[type=date]').fill('2026-12-25')
       await expect
@@ -246,8 +315,10 @@ export function registerShippingActionTests() {
       expect(draft).not.toContain(password)
       await page.reload()
       await page.getByRole('button', { name: '파일 업로드', exact: true }).click()
+      if (width < 640) await upload.getByRole('button', { name: /선택 항목/ }).click()
       await expect(upload.locator('input[type=date]')).toHaveValue('2026-12-25')
       await selectChannel(page, upload)
+      if (width < 640) await upload.getByRole('button', { name: '샘플 검토', exact: true }).click()
       await upload.getByRole('button', { name: '1건 가져오기', exact: true }).click()
       await expect(prompt).toBeVisible()
       expect(importForms).toHaveLength(0)
@@ -298,6 +369,7 @@ export function registerShippingActionTests() {
       await page.getByRole('button', { name: '파일 업로드', exact: true }).click()
       const upload = page.getByRole('dialog', { name: '채널 파일 업로드', exact: true })
       await selectChannel(page, upload)
+      if (width < 640) await upload.getByRole('button', { name: '샘플 검토', exact: true }).click()
       await upload.getByRole('button', { name: '1건 가져오기', exact: true }).click()
       const prompt = page.getByRole('dialog', { name: '비밀번호로 보호된 파일', exact: true })
       await prompt.getByRole('button', { name: '취소', exact: true }).click()
@@ -305,7 +377,13 @@ export function registerShippingActionTests() {
       await expect(
         upload.getByRole('button', { name: '파일 다시 선택', exact: true })
       ).toBeVisible()
-      await expect(upload.getByRole('button', { name: '1건 가져오기', exact: true })).toBeDisabled()
+      await expect(
+        upload.getByRole('button', {
+          name: width < 640 ? '샘플 검토' : '1건 가져오기',
+          exact: true,
+        })
+      ).toBeDisabled()
+      if (width < 640) await upload.getByRole('button', { name: /선택 항목/ }).click()
       await expect(upload.locator('input[type=date]')).toHaveValue('2026-12-25')
     })
   }
