@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   BookmarkPlus,
+  Check,
   Copy,
   Info,
   Save,
@@ -123,6 +124,7 @@ type Preview = {
 }
 
 type ImportResult = {
+  skippedCount?: number
   created: number
   errorCount: number
   errors: { row: number; recipientName?: string; message: string }[]
@@ -760,6 +762,40 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
     setFilePassword('')
   }
 
+  // 매핑·파일·채널·재시도 범위가 바뀌면 이전 미리보기와 허용 선택을 무효화한다.
+  const buildForm = useCallback(
+    (password: string) => {
+      if (!file || !selectedChannelId) throw new Error('파일과 판매채널을 확인해 주세요')
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('batchId', batchId)
+      formData.append('channelId', selectedChannelId)
+      if (password) formData.append('password', password)
+      if (retry) {
+        formData.append('retryRows', JSON.stringify(retry.rows))
+        formData.append('retryFileId', retry.fileId)
+      }
+
+      // 고정 날짜 모드면 orderDate를 { fixed: "YYYY-MM-DD" } 로 변환
+      // 결제금액이 주문 총액이면 paymentIsOrderTotal 플래그를 함께 전달(행 합산 끄기)
+      const finalMapping: Record<string, number[] | { fixed: string } | boolean> = {
+        ...mapping,
+        ...(orderDateFixed ? { orderDate: { fixed: orderDateFixed } } : {}),
+        ...(paymentIsOrderTotal ? { paymentIsOrderTotal: true } : {}),
+      }
+      formData.append('columnMapping', JSON.stringify(finalMapping))
+
+      return formData
+    },
+    [file, selectedChannelId, batchId, retry, mapping, orderDateFixed, paymentIsOrderTotal]
+  )
+  const [checked, setChecked] = useState<{
+    request: typeof buildForm
+    numbers: string[] | null
+    allow: boolean
+  } | null>(null)
+  const currentCheck = checked?.request === buildForm ? checked : null
+
   async function handleImport(password = filePassword) {
     if (importing) return
     if (!file || !preview) {
@@ -787,9 +823,7 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
     try {
       // 암호화 표시가 없는 구형 임시저장도 쓰기 전에 확인한다. 매핑 자동 적용은 건너뛴다.
       if (encrypted === undefined || password !== filePassword) {
-        const check = new FormData()
-        check.append('file', file)
-        if (password) check.append('password', password)
+        const check = buildForm(password)
         const res = await fetch('/api/sh/shipping/import/preview', { method: 'POST', body: check })
         if (!res.ok) {
           const data = await res.json()
@@ -806,30 +840,23 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
             })
             return
           }
-          throw new Error(data.error ?? '원본 파일 확인 실패')
+          if (data.code === 'RETRY_FILE_MISMATCH') requestOriginalFile()
+          throw new Error(data.message ?? data.error ?? '원본 파일 확인 실패')
         }
+        const { duplicateOrderNumbers } = await res.json()
+        if (mapping.orderNumber?.length && !Array.isArray(duplicateOrderNumbers))
+          throw new Error('중복 확인 실패')
         setEncrypted(!!password)
         setFilePassword(password)
+        if (duplicateOrderNumbers?.length) {
+          setChecked({ request: buildForm, numbers: duplicateOrderNumbers, allow: false })
+          return
+        }
       }
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('batchId', batchId)
-      formData.append('channelId', selectedChannelId)
-      if (password) formData.append('password', password)
-      if (retry) {
-        formData.append('retryRows', JSON.stringify(retry.rows))
-        formData.append('retryFileId', retry.fileId)
-      }
-
-      // 고정 날짜 모드면 orderDate를 { fixed: "YYYY-MM-DD" } 로 변환
-      // 결제금액이 주문 총액이면 paymentIsOrderTotal 플래그를 함께 전달(행 합산 끄기)
-      const finalMapping: Record<string, number[] | { fixed: string } | boolean> = {
-        ...mapping,
-        ...(orderDateFixed ? { orderDate: { fixed: orderDateFixed } } : {}),
-        ...(paymentIsOrderTotal ? { paymentIsOrderTotal: true } : {}),
-      }
-      formData.append('columnMapping', JSON.stringify(finalMapping))
-
+      const formData = buildForm(password)
+      const confirmed = currentCheck?.allow ? currentCheck.numbers : null
+      formData.set('duplicatePolicy', confirmed?.length ? 'allow' : 'skip')
+      for (const number of confirmed ?? []) formData.append('confirmedOrderNumber', number)
       const res = await fetch('/api/sh/shipping/import', { method: 'POST', body: formData })
       const data = await res.json()
       if (!res.ok) {
@@ -845,13 +872,16 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
         } catch {
           // 무시
         }
-        toast.success(`${created}건 가져오기 완료`)
+        toast.success(
+          `${created}건 가져오기 완료` +
+            (data.skippedCount ? ` · 이미 등록된 ${data.skippedCount}건 건너뜀` : '')
+        )
         onImported(created)
         onOpenChange(false)
         return
       }
 
-      if (created > 0) {
+      if (created > 0 || data.skippedCount > 0) {
         const next = { created, rows: data.retryRows ?? [], fileId: data.retryFileId ?? '' }
         setRetry(next)
         // 즉시 닫거나 새로고침해도 이미 커밋된 행이 재전송되지 않도록 동기 저장한다.
@@ -870,10 +900,13 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
       setErrorDialog({
         open: true,
         created,
+        skippedCount: data.skippedCount,
         errorCount: data.errorCount,
         errors: data.errors ?? [],
       })
     } catch (err) {
+      // 응답이 유실됐을 수 있으므로 새로 확인하고 허용 선택은 재사용하지 않는다.
+      setChecked(null)
       toast.error(err instanceof Error ? err.message : '가져오기 실패')
     } finally {
       setImporting(false)
@@ -893,6 +926,52 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
     !missingRequired &&
     !!selectedChannelId &&
     !fileMissing
+
+  const checkRequired = Boolean(
+    open &&
+    file &&
+    selectedChannelId &&
+    !missingRequired &&
+    !missingDate &&
+    mapping.orderNumber?.length &&
+    (!mobile || reviewing) &&
+    !errorDialog.open &&
+    (encrypted === false || filePassword) &&
+    (!retry || (retry.rows.length && retry.fileId))
+  )
+  useEffect(() => {
+    if (!checkRequired) {
+      setChecked(null)
+      return
+    }
+    if (currentCheck || importing) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch('/api/sh/shipping/import/preview', {
+          method: 'POST',
+          body: buildForm(filePassword),
+          signal: controller.signal,
+        })
+        const data = await res.json()
+        if (controller.signal.aborted) return
+        if (data.code === 'RETRY_FILE_MISMATCH') {
+          requestOriginalFile()
+          toast.error('처음 업로드한 파일을 다시 선택해 주세요')
+          return
+        }
+        if (!res.ok || !Array.isArray(data.duplicateOrderNumbers)) throw new Error('중복 확인 실패')
+        setChecked({ request: buildForm, numbers: data.duplicateOrderNumbers, allow: false })
+      } catch {
+        if (!controller.signal.aborted)
+          setChecked({ request: buildForm, numbers: null, allow: false })
+      }
+    }, 200)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [checkRequired, buildForm, filePassword, currentCheck, importing])
 
   function reviewSample() {
     if (missingDate) {
@@ -1031,7 +1110,48 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
 
           {preview && (
             <footer className="flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-background px-4 py-3 sm:px-6">
-              {retry && (
+              {checkRequired && currentCheck?.numbers?.length !== 0 && (
+                <div
+                  className="flex w-full flex-wrap items-center justify-between gap-2 text-sm"
+                  aria-live="polite"
+                >
+                  {!currentCheck ? (
+                    '중복 주문 확인 중…'
+                  ) : currentCheck.numbers === null ? (
+                    <>
+                      중복 확인 실패
+                      <Button size="sm" variant="outline" onClick={() => setChecked(null)}>
+                        다시 확인
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-medium">
+                        이미 등록된 주문번호 {currentCheck.numbers.length}건
+                      </span>
+                      <div className="flex gap-2" role="group" aria-label="중복 주문 처리">
+                        {[false, true].map((allow) => (
+                          <Button
+                            key={String(allow)}
+                            variant={currentCheck.allow === allow ? 'secondary' : 'outline'}
+                            size="sm"
+                            className="gap-1 px-2 has-[>svg]:px-2"
+                            aria-pressed={currentCheck.allow === allow}
+                            disabled={importing}
+                            onClick={() => setChecked({ ...currentCheck, allow })}
+                          >
+                            {currentCheck.allow === allow && (
+                              <Check className="size-3.5" aria-hidden />
+                            )}
+                            {allow ? '그래도 등록' : '건너뛰기'}
+                          </Button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+              {retry && retry.created > 0 && (
                 <span className="text-xs font-medium">
                   {retry.created}건은 이미 등록됨
                   {!retry.rows.length || !retry.fileId ? ' · 재시도 범위를 확인할 수 없습니다' : ''}
@@ -1077,6 +1197,7 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
                   onClick={() => (mobile && !reviewing ? reviewSample() : void handleImport())}
                   disabled={
                     importing ||
+                    (checkRequired && currentCheck?.numbers == null) ||
                     (reviewing && !preview.sampleRows.length) ||
                     missingRequired ||
                     fileMissing ||
@@ -1117,6 +1238,10 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
           setErrorDialog((prev) => ({ ...prev, open: false }))
         }}
         onReset={() => {
+          if (errorDialog.created > 0)
+            toast.info(
+              `${errorDialog.created}건은 이미 등록됨 — 같은 주문은 기본적으로 건너뜁니다.`
+            )
           setErrorDialog((prev) => ({ ...prev, open: false }))
           clearAll()
         }}
@@ -2100,6 +2225,7 @@ function ImportErrorDialog({ state, onClose, onReset }: ErrorDialogProps) {
             {created === 0
               ? `${errorCount}건 오류로 가져오기에 실패했습니다. 오류 내역을 확인하고 매핑을 수정하거나 다른 파일을 업로드해 주세요.`
               : `${created}건 등록, ${errorCount}건 오류가 발생했습니다.`}
+            {!!state.skippedCount && ` 이미 등록된 ${state.skippedCount}건은 건너뛰었습니다.`}
           </DialogDescription>
         </DialogHeader>
 

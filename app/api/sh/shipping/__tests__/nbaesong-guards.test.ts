@@ -24,6 +24,7 @@ jest.mock('@/lib/prisma', () => ({
     productListing: { findFirst: jest.fn() },
     spaceCredential: { findUnique: jest.fn(), update: jest.fn() },
     $transaction: jest.fn(),
+    $executeRaw: jest.fn(),
   },
 }))
 jest.mock('@/lib/sh/batch-delete', () => ({ deleteBatchWithMovements: jest.fn() }))
@@ -492,6 +493,7 @@ describe('엑셀 import 중복 제외', () => {
     ])
     db.delOrder.create = jest.fn().mockResolvedValue({ id: 'new' })
     db.delOrderItem.create = jest.fn().mockResolvedValue({ id: 'it' })
+    db.delOrder.findFirst = jest.fn().mockResolvedValue(null)
     const res = await importPost({ formData: async () => form } as never)
     const body = await res.json()
     expect(db.delOrder.findMany.mock.calls[0][0].where).toEqual({
@@ -501,6 +503,13 @@ describe('엑셀 import 중복 제외', () => {
       channel: { representativeChannelId: 'ch-rep' },
     })
     expect(body.created).toBe(1)
-    expect(body.errors).toEqual([{ row: 2, message: 'N배송 자동 수집 주문 — 건너뜀' }])
+    expect(body.errors).toEqual([])
+    expect(body.skippedCount).toBe(1)
+    expect(body.skipped).toEqual([
+      { rows: [2], orderNumber: 'ON-1', reason: 'N배송 자동 수집 주문' },
+    ])
+    expect(body).not.toHaveProperty('retryRows')
+    expect(db.delOrder.create).toHaveBeenCalledTimes(1)
+    expect(db.delOrder.create.mock.calls[0][0].data.orderNumber).toBe('ON-2')
   })
 })

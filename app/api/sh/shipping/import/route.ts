@@ -1,11 +1,9 @@
-import { createHash } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
-import { parseWithMapping, type ColumnMapping } from '@/lib/del/channel-import-parser'
+import { readMappedFile } from './mapped-file'
 import { encryptOrderPii } from '@/lib/del/encryption'
 import { loadItemResolver } from '@/lib/del/resolve-order-items'
-import { decryptXlsxBuffer, isEncryptedXlsx, WrongPasswordError } from '@/lib/sh/xlsx-encryption'
 
 /**
  * 에러 메시지를 사용자 친화적인 한글로 변환
@@ -34,120 +32,16 @@ export async function POST(req: NextRequest) {
   const formData = await req.formData().catch(() => null)
   if (!formData) return errorResponse('FormData가 필요합니다', 400)
 
-  const file = formData.get('file') as File | null
-  const batchId = formData.get('batchId') as string | null
+  const policy = formData.get('duplicatePolicy') ?? 'skip'
+  if (policy !== 'skip' && policy !== 'allow')
+    return errorResponse('중복 처리 방식을 확인해 주세요', 400)
+  // 화면이 확인한 번호만 허용해 미리보기 후 다른 탭에서 등록한 번호는 보호한다.
+  const confirmed = new Set(policy === 'allow' ? formData.getAll('confirmedOrderNumber') : [])
+  const input = await readMappedFile(formData, resolved.space.id)
+  if (!('scope' in input)) return input
+  const { scope, rows, parseErrors, mapping, autoCollected, fileId } = input
+  const { batchId, channelId } = scope
   const shippingMethodId = formData.get('shippingMethodId') as string | null
-  const channelId = formData.get('channelId') as string | null
-  const mappingJson = formData.get('columnMapping') as string | null
-  const retryRowsJson = formData.get('retryRows')
-  const retryFileId = formData.get('retryFileId')
-
-  if (!file) return errorResponse('파일이 필요합니다', 400)
-  if (!batchId) return errorResponse('batchId가 필요합니다', 400)
-  if (!channelId || channelId.trim() === '') return errorResponse('판매채널을 지정해 주세요', 400)
-  if (!mappingJson) return errorResponse('columnMapping이 필요합니다', 400)
-
-  let retryRows: Set<number> | undefined
-  if (retryRowsJson != null || retryFileId != null) {
-    if (
-      typeof retryRowsJson !== 'string' ||
-      typeof retryFileId !== 'string' ||
-      !/^[0-9a-f]{64}$/.test(retryFileId)
-    ) {
-      return errorResponse('retryRows와 유효한 retryFileId를 함께 지정해 주세요', 400)
-    }
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(retryRowsJson)
-    } catch {
-      return errorResponse('retryRows JSON이 유효하지 않습니다', 400)
-    }
-    if (
-      !Array.isArray(parsed) ||
-      parsed.length === 0 ||
-      parsed.some((row) => !Number.isSafeInteger(row) || row < 1) ||
-      new Set(parsed).size !== parsed.length
-    ) {
-      return errorResponse('retryRows는 중복 없는 원본 행 번호 배열이어야 합니다', 400)
-    }
-    retryRows = new Set(parsed)
-  }
-
-  // 배송 묶음 확인
-  const batch = await prisma.delBatch.findUnique({
-    where: { id: batchId },
-    select: { spaceId: true, status: true },
-  })
-  if (!batch || batch.spaceId !== resolved.space.id) {
-    return errorResponse('배송 묶음을 찾을 수 없습니다', 404)
-  }
-  if (batch.status !== 'DRAFT') {
-    return errorResponse('완료된 배송 묶음에는 추가할 수 없습니다', 400)
-  }
-
-  let mapping: ColumnMapping
-  try {
-    mapping = JSON.parse(mappingJson)
-  } catch {
-    return errorResponse('columnMapping JSON이 유효하지 않습니다', 400)
-  }
-
-  let buffer = await file.arrayBuffer()
-  // 복호화 전 원본 바이트를 비교해 다른 파일의 동일 행 번호가 등록되는 것을 막는다.
-  const fileId = createHash('sha256').update(new Uint8Array(buffer)).digest('hex')
-  if (retryRows && retryFileId !== fileId) {
-    return NextResponse.json(
-      { message: '처음 업로드한 파일을 다시 선택해 주세요', code: 'RETRY_FILE_MISMATCH' },
-      { status: 400 }
-    )
-  }
-  const password = (formData.get('password') as string | null) ?? ''
-
-  if (isEncryptedXlsx(buffer)) {
-    if (!password) {
-      return NextResponse.json(
-        { error: '비밀번호로 보호된 파일입니다', code: 'ENCRYPTED_FILE_PASSWORD_REQUIRED' },
-        { status: 422 }
-      )
-    }
-    try {
-      buffer = await decryptXlsxBuffer(buffer, password)
-    } catch (err) {
-      if (err instanceof WrongPasswordError) {
-        return NextResponse.json(
-          { error: '비밀번호가 올바르지 않습니다', code: 'WRONG_PASSWORD' },
-          { status: 422 }
-        )
-      }
-      return errorResponse('암호화된 파일을 복호화하지 못했습니다', 400)
-    }
-  }
-
-  let rows: import('@/lib/del/channel-import-parser').ParsedOrderRow[]
-  let parseErrors: { row: number; message: string }[]
-  try {
-    const result = parseWithMapping(buffer, mapping)
-    rows = result.rows
-    parseErrors = result.errors
-  } catch {
-    return errorResponse(
-      '파일 파싱 중 오류가 발생했습니다. 올바른 Excel/CSV 파일인지 확인해 주세요',
-      400
-    )
-  }
-
-  if (retryRows) {
-    const sourceRows = new Set([
-      ...rows.map((row) => row.sourceRowNumber),
-      ...parseErrors.map((error) => error.row),
-    ])
-    if ([...retryRows].some((row) => !sourceRows.has(row))) {
-      return errorResponse('retryRows에 파일에 없는 원본 행 번호가 포함되어 있습니다', 400)
-    }
-    // 매핑 변경으로 그룹이 달라져도 이미 성공한 행은 그룹화 전에 제외한다.
-    rows = rows.filter((row) => retryRows.has(row.sourceRowNumber))
-    parseErrors = parseErrors.filter((error) => retryRows.has(error.row))
-  }
 
   // 동일 주문(받는분·전화·주소·주문일자·주문번호) 행을 묶어 하나의 배송으로 등록
   // 묶인 행들의 상품은 items에 누적, 결제금액은 합산한다.
@@ -172,25 +66,6 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // N배송 자동 수집으로 이미 들어온 주문(대표 채널 = 이 채널)은 엑셀로 다시 넣지 않는다 — 재고 이중 차감 방지.
-  const orderNumbers = [...new Set(rows.map((r) => r.orderNumber).filter((n): n is string => !!n))]
-  const autoCollected =
-    channelId && orderNumbers.length > 0
-      ? new Set(
-          (
-            await prisma.delOrder.findMany({
-              where: {
-                spaceId: resolved.space.id,
-                orderNumber: { in: orderNumbers },
-                batch: { source: 'NAVER_API' },
-                channel: { representativeChannelId: channelId },
-              },
-              select: { orderNumber: true },
-            })
-          ).map((o) => o.orderNumber)
-        )
-      : new Set<string | null>()
-
   // 채널별 상품 별칭으로 자동 매칭 (별칭은 채널 스코프, 우선순위 fulfillments > listing > option)
   const resolveItem = await loadItemResolver(
     resolved.space.id,
@@ -201,16 +76,30 @@ export async function POST(req: NextRequest) {
   // 주문 생성
   let created = 0
   let matchedItemCount = 0
-  const createErrors: { row: number; recipientName?: string; message: string }[] = [...parseErrors]
-  const failedRows = new Set(parseErrors.map((error) => error.row))
+  const createErrors: { row: number; recipientName?: string; message: string }[] = []
+  const naverRows = new Map<string, number[]>()
+  for (const { row, orderNumber, message } of parseErrors) {
+    if (orderNumber && autoCollected.has(orderNumber)) {
+      const list = naverRows.get(orderNumber) ?? []
+      list.push(row)
+      naverRows.set(orderNumber, list)
+    } else createErrors.push({ row, message })
+  }
+  const failedRows = new Set(createErrors.map((error) => error.row))
 
+  // 이번 요청에서 처음 등록한 번호는 배송지가 다른 나머지 그룹도 기존대로 등록한다.
+  const createdHere = new Set<string>()
+  const skipped: { rows: number[]; orderNumber: string; reason: string }[] = []
   for (const group of groups.values()) {
     const first = group.rows[0]
     const rowNum = group.firstRowNum
 
-    if (first.orderNumber && autoCollected.has(first.orderNumber)) {
-      createErrors.push({ row: rowNum, message: 'N배송 자동 수집 주문 — 건너뜀' })
-      for (const row of group.rows) failedRows.add(row.sourceRowNumber)
+    const orderNumber = first.orderNumber
+    const sourceRows = group.rows.map((row) => row.sourceRowNumber)
+    if (orderNumber && autoCollected.has(orderNumber)) {
+      const list = naverRows.get(orderNumber) ?? []
+      list.push(...sourceRows)
+      naverRows.set(orderNumber, list)
       continue
     }
 
@@ -224,9 +113,6 @@ export async function POST(req: NextRequest) {
       const items = group.rows
         .filter((r) => r.productName)
         .map((r) => resolveItem(r.productName as string, r.productQuantity ?? 1))
-      matchedItemCount += items.filter(
-        (it) => it.optionId || it.listingId || it.fulfillments.length > 0
-      ).length
 
       const hasPayment = group.rows.some((r) => r.paymentAmount != null)
       // paymentIsOrderTotal: 각 행에 동일한 "주문 총액"이 반복되는 채널 → 1회만 사용(max는 일부 행 공백에 강건).
@@ -235,7 +121,21 @@ export async function POST(req: NextRequest) {
         ? Math.max(...group.rows.map((r) => r.paymentAmount ?? 0))
         : group.rows.reduce((sum, r) => sum + (r.paymentAmount ?? 0), 0)
 
-      await prisma.$transaction(async (tx) => {
+      const inserted = await prisma.$transaction(async (tx) => {
+        if (orderNumber) {
+          // 별도 탭의 요청이 미리보기를 동시에 통과해도 앞선 커밋을 확인한 뒤 생성한다.
+          const key = JSON.stringify(['shipping-import', batchId, channelId, orderNumber])
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`
+          if (
+            (policy === 'skip' || (confirmed.size > 0 && !confirmed.has(orderNumber))) &&
+            !createdHere.has(orderNumber) &&
+            (await tx.delOrder.findFirst({
+              where: { ...scope, orderNumber },
+              select: { id: true },
+            }))
+          )
+            return false
+        }
         const order = await tx.delOrder.create({
           data: {
             spaceId: resolved.space.id,
@@ -271,7 +171,16 @@ export async function POST(req: NextRequest) {
             })
           }
         }
+        return true
       })
+      if (!inserted && orderNumber) {
+        skipped.push({ rows: sourceRows, orderNumber, reason: '이미 등록됨' })
+        continue
+      }
+      if (orderNumber) createdHere.add(orderNumber)
+      matchedItemCount += items.filter(
+        (it) => it.optionId || it.listingId || it.fulfillments.length > 0
+      ).length
       created++
     } catch (err) {
       // 수취인명(PII)은 서버 로그에서 제외 — 행 번호로 위치 식별 가능
@@ -285,10 +194,19 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  for (const [orderNumber, numbers] of naverRows) {
+    skipped.push({
+      orderNumber,
+      rows: numbers.sort((a, b) => a - b),
+      reason: 'N배송 자동 수집 주문',
+    })
+  }
   return NextResponse.json({
     totalRows: rows.length + parseErrors.length,
     created,
     matchedItemCount,
+    skippedCount: skipped.length,
+    skipped,
     errorCount: createErrors.length,
     errors: createErrors.slice(0, 50),
     ...(failedRows.size > 0 && {
