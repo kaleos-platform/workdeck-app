@@ -687,6 +687,13 @@ export function RegistrationTable({
   const returnPickRow = rows.find((r) => r.tempId === returnPickId)
   const picker = (
     <OptionPickerDialog
+      className={cn(
+        'max-h-[90dvh] min-w-0 [overflow-wrap:anywhere] max-sm:p-4',
+        'max-sm:[&_[data-slot=button]]:min-h-11 max-sm:[&_[data-slot=input]]:h-11',
+        '[&_[data-slot=dialog-footer]]:shrink-0 [&_[data-slot=dialog-header]]:shrink-0 [&_[data-slot=dialog-header]]:pr-6',
+        '[&_[data-slot=option-picker-body]]:min-w-0 [&_[data-slot=option-picker-body]]:overflow-y-auto',
+        '[&_[data-slot=option-picker-list]]:min-h-0 [&_[data-slot=option-picker-list]]:flex-none [&_[data-slot=option-picker-list]]:overflow-visible'
+      )}
       open={!!returnPickRow}
       onOpenChange={(o) => !o && setReturnPickId(null)}
       onPick={(opt) => {

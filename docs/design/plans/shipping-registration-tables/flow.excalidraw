@@ -1,0 +1,243 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "text": "배송 등록    /    모바일 검토 흐름",
+      "fontSize": 25,
+      "fontFamily": 2,
+      "strokeColor": "#262626",
+      "roughness": 0,
+      "id": "flow-1"
+    },
+    {
+      "type": "text",
+      "x": 0,
+      "y": 54,
+      "text": "360px    ·    추천안 A 기준                                            1280px는 기존 배치 유지",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#262626",
+      "roughness": 0,
+      "id": "flow-2"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 115,
+      "width": 405,
+      "height": 70,
+      "backgroundColor": "#f4f4f4",
+      "strokeColor": "#747474",
+      "fillStyle": "solid",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "id": "flow-3"
+    },
+    {
+      "type": "text",
+      "x": 18,
+      "y": 139.0,
+      "text": "붙여넣기 대량 입력    ·    Dialog",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#202020",
+      "roughness": 0,
+      "id": "flow-4"
+    },
+    {
+      "type": "rectangle",
+      "x": 475,
+      "y": 115,
+      "width": 405,
+      "height": 70,
+      "backgroundColor": "#f4f4f4",
+      "strokeColor": "#747474",
+      "fillStyle": "solid",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "id": "flow-5"
+    },
+    {
+      "type": "text",
+      "x": 493,
+      "y": 139.0,
+      "text": "파일 업로드    ·    Dialog",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#202020",
+      "roughness": 0,
+      "id": "flow-6"
+    },
+    {
+      "type": "text",
+      "x": 190,
+      "y": 194,
+      "text": "↓",
+      "fontSize": 24,
+      "fontFamily": 2,
+      "strokeColor": "#262626",
+      "roughness": 0,
+      "id": "flow-7"
+    },
+    {
+      "type": "text",
+      "x": 665,
+      "y": 194,
+      "text": "↓",
+      "fontSize": 24,
+      "fontFamily": 2,
+      "strokeColor": "#262626",
+      "roughness": 0,
+      "id": "flow-8"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 238,
+      "width": 405,
+      "height": 140,
+      "backgroundColor": "#f4f4f4",
+      "strokeColor": "#747474",
+      "fillStyle": "solid",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "id": "flow-9"
+    },
+    {
+      "type": "text",
+      "x": 18,
+      "y": 276.0,
+      "text": "①   주문 카드로 검토    ·    Card\n\n입력으로 돌아가기  /  10건 추가",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#202020",
+      "roughness": 0,
+      "id": "flow-10"
+    },
+    {
+      "type": "rectangle",
+      "x": 475,
+      "y": 238,
+      "width": 405,
+      "height": 140,
+      "backgroundColor": "#f4f4f4",
+      "strokeColor": "#747474",
+      "fillStyle": "solid",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "id": "flow-11"
+    },
+    {
+      "type": "text",
+      "x": 493,
+      "y": 276.0,
+      "text": "②   컬럼 매핑 → 샘플 검토    ·    Card\n\n매핑으로 돌아가기  /  10건 가져오기",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#202020",
+      "roughness": 0,
+      "id": "flow-12"
+    },
+    {
+      "type": "text",
+      "x": 190,
+      "y": 386,
+      "text": "↓",
+      "fontSize": 24,
+      "fontFamily": 2,
+      "strokeColor": "#262626",
+      "roughness": 0,
+      "id": "flow-13"
+    },
+    {
+      "type": "text",
+      "x": 665,
+      "y": 386,
+      "text": "↓",
+      "fontSize": 24,
+      "fontFamily": 2,
+      "strokeColor": "#262626",
+      "roughness": 0,
+      "id": "flow-14"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 430,
+      "width": 880,
+      "height": 78,
+      "backgroundColor": "#292929",
+      "strokeColor": "#747474",
+      "fillStyle": "solid",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "id": "flow-15"
+    },
+    {
+      "type": "text",
+      "x": 18,
+      "y": 458.0,
+      "text": "배송 등록    ·    주문 카드와 편집 Sheet     /     필수 정보와 상품 매칭 확인",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#ffffff",
+      "roughness": 0,
+      "id": "flow-16"
+    },
+    {
+      "type": "text",
+      "x": 425,
+      "y": 514,
+      "text": "↓",
+      "fontSize": 24,
+      "fontFamily": 2,
+      "strokeColor": "#262626",
+      "roughness": 0,
+      "id": "flow-17"
+    },
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 557,
+      "width": 880,
+      "height": 96,
+      "backgroundColor": "#f4f4f4",
+      "strokeColor": "#747474",
+      "fillStyle": "solid",
+      "roughness": 0,
+      "strokeWidth": 1,
+      "id": "flow-18"
+    },
+    {
+      "type": "text",
+      "x": 18,
+      "y": 583.5,
+      "text": "③   배송 파일 생성    ·    Dialog  +  Accordion\n배송방식별 검토 → 전체 다운로드 (.xlsx / .zip) → 처리 완료 확인",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#202020",
+      "roughness": 0,
+      "id": "flow-19"
+    },
+    {
+      "type": "text",
+      "x": 0,
+      "y": 687,
+      "text": "처리 완료만 선택하면 바로 확인 창을 엽니다. 선택 배송파일은 기존처럼 바로 다운로드합니다.",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#262626",
+      "roughness": 0,
+      "id": "flow-20"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

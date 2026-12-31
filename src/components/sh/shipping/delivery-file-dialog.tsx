@@ -143,8 +143,8 @@ export function DeliveryFileDialog({ batchId, disabled, onGenerated }: DeliveryF
           배송 파일 생성
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-[90vw]">
-        <DialogHeader>
+      <DialogContent className="max-h-[90dvh] max-w-[90vw] min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] max-sm:p-4">
+        <DialogHeader className="min-w-0 max-sm:px-5">
           <DialogTitle>배송 파일 미리보기</DialogTitle>
           <DialogDescription>
             배치 안 주문의 배송 방식별로 파일이 자동 분할됩니다. 단일 방식이면 .xlsx, 2개 이상이면
@@ -152,37 +152,38 @@ export function DeliveryFileDialog({ batchId, disabled, onGenerated }: DeliveryF
           </DialogDescription>
         </DialogHeader>
 
-        {previewing && !preview && (
-          <div className="py-8 text-center text-sm text-muted-foreground">
-            미리보기를 불러오는 중...
-          </div>
-        )}
-
-        {preview && (
-          <div className="space-y-4 py-2">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              <span>
-                총 주문 <strong className="text-foreground">{preview.totalOrders}건</strong>
-              </span>
-              <span>·</span>
-              <span>
-                배송 방식 <strong className="text-foreground">{preview.methodCount}개</strong>
-              </span>
-              <span>·</span>
-              <span>
-                생성 행 합계 <strong className="text-foreground">{totalRows}행</strong>
-              </span>
+        <div className="min-h-0 min-w-0 overflow-y-auto">
+          {previewing && !preview && (
+            <div className="py-8 text-center text-sm text-muted-foreground">
+              미리보기를 불러오는 중...
             </div>
+          )}
 
-            <div className="max-h-[65vh] space-y-4 overflow-auto pr-1">
-              {preview.methods.map((m) => (
-                <MethodPreviewCard key={m.shippingMethodId} method={m} />
-              ))}
+          {preview && (
+            <div className="min-w-0 space-y-4 py-2">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                <span>
+                  총 주문 <strong className="text-foreground">{preview.totalOrders}건</strong>
+                </span>
+                <span>·</span>
+                <span>
+                  배송 방식 <strong className="text-foreground">{preview.methodCount}개</strong>
+                </span>
+                <span>·</span>
+                <span>
+                  생성 행 합계 <strong className="text-foreground">{totalRows}행</strong>
+                </span>
+              </div>
+
+              <div className="min-w-0 space-y-4 pr-1">
+                {preview.methods.map((m) => (
+                  <MethodPreviewCard key={m.shippingMethodId} method={m} />
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-
-        <DialogFooter>
+          )}
+        </div>
+        <DialogFooter className="min-w-0 max-sm:[&_button]:min-h-11 max-sm:[&_button]:whitespace-normal">
           <Button variant="outline" onClick={() => setOpen(false)} disabled={generating}>
             <ChevronLeft className="mr-1 h-4 w-4" />
             취소
@@ -203,10 +204,10 @@ export function DeliveryFileDialog({ batchId, disabled, onGenerated }: DeliveryF
 
 function MethodPreviewCard({ method }: { method: MethodPreview }) {
   return (
-    <div className="rounded-md border">
+    <div className="min-w-0 rounded-md border">
       <div className="flex flex-wrap items-center gap-2 border-b bg-muted/40 px-3 py-2 text-xs">
         <Package className="h-3.5 w-3.5 text-muted-foreground" />
-        <strong className="text-sm">{method.methodName}</strong>
+        <strong className="min-w-0 text-sm break-all">{method.methodName}</strong>
         <span className="text-muted-foreground">·</span>
         <span>
           {method.totalOrders}주문 → {method.totalRows}행
@@ -214,11 +215,11 @@ function MethodPreviewCard({ method }: { method: MethodPreview }) {
         <span className="text-muted-foreground">·</span>
         <span>{method.splitMode === 'option' ? '옵션당 1행' : '주문당 1행'}</span>
       </div>
-      <div className="overflow-x-auto">
+      <div className="min-w-0">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-10 text-xs">#</TableHead>
+              <TableHead className="sticky left-0 z-10 w-10 bg-background text-xs">#</TableHead>
               {method.headers.map((h, i) => (
                 <TableHead key={i} className="text-xs whitespace-nowrap">
                   {h || `컬럼${i + 1}`}
@@ -229,7 +230,9 @@ function MethodPreviewCard({ method }: { method: MethodPreview }) {
           <TableBody>
             {method.sampleRows.slice(0, SAMPLE_LIMIT).map((row, ri) => (
               <TableRow key={ri}>
-                <TableCell className="text-xs text-muted-foreground">{ri + 1}</TableCell>
+                <TableCell className="sticky left-0 bg-background text-xs text-muted-foreground">
+                  {ri + 1}
+                </TableCell>
                 {method.columnFields.map((col, ci) => (
                   <TableCell key={ci} className="text-xs">
                     <div className="max-w-[240px] truncate" title={String(row[col.column] ?? '')}>
