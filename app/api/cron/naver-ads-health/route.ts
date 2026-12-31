@@ -57,10 +57,11 @@ export const GET = withCronRun('/api/cron/naver-ads-health', async () => {
     let customerIds: string[] = []
     try {
       const config = await loadSpaceCredentialConfig<NaverConfig>(spaceId, PROVIDER)
-      customerIds = [...new Set(Object.values(config.customers))]
+      customerIds = [...new Set(Object.values(config.customers))].filter(Boolean)
     } catch {
-      found.push({ spaceId, kind: 'NO_CREDENTIAL' })
+      // 아래에서 계정 없음으로 알린다.
     }
+    if (!customerIds.length) found.push({ spaceId, kind: 'NO_CREDENTIAL' })
 
     if (customerIds.length) {
       const logs = await prisma.naverAdCollectionLog.findMany({
@@ -69,7 +70,11 @@ export const GET = withCronRun('/api/cron/naver-ads-health', async () => {
           OR: [
             // 어제(D)와 그제(D-1)
             { date: { gte: ymdToDate(addDays(kstToday(now), -2)) } },
-            { status: { in: ['PENDING', 'FAILED'] } },
+            {
+              status: { in: ['PENDING', 'FAILED'] },
+              // 가장 긴 보관 기간보다 오래된 일지는 판정에 쓰이지 않는다.
+              date: { gte: ymdToDate(addDays(kstToday(now), -365)) },
+            },
           ],
         },
         select: { customerId: true, date: true, reportType: true, status: true, fetchedAt: true },

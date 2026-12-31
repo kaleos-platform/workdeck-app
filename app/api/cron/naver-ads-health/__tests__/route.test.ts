@@ -28,8 +28,8 @@ const findStates = prisma.naverAdAccountState.findMany as unknown as jest.Mock
 const loadConfig = loadSpaceCredentialConfig as unknown as jest.Mock
 const notify = sendSystemNotification as unknown as jest.Mock
 
-const today = kstToday(new Date())
-const yesterday = addDays(today, -1)
+let today: string
+let yesterday: string
 const DAY_MS = 24 * 3600_000
 const ago = (days: number) => new Date(Date.now() - days * DAY_MS)
 
@@ -64,6 +64,8 @@ const sentText = () => notify.mock.calls[0][0].text as string
 
 beforeEach(() => {
   jest.clearAllMocks()
+  today = kstToday(new Date())
+  yesterday = addDays(today, -1)
   instances.mockResolvedValue([{ spaceId: 'sp1', space: { name: '에이엠엘' } }])
   loadConfig.mockResolvedValue({ customers: { a: '111', b: '222' } })
   givenLogs([...healthy('111'), ...healthy('222')])
@@ -72,6 +74,7 @@ beforeEach(() => {
 })
 
 it('어제 일지가 다 있으면 알리지 않는다', async () => {
+  givenLogs(['111', '222'].flatMap((id) => REPORT_TYPES.map((t) => log(id, t))))
   findStates.mockResolvedValue([
     { customerId: '111', backfillDoneAt: ago(1), backfillStartedAt: ago(10) },
     { customerId: '222', backfillDoneAt: ago(1), backfillStartedAt: ago(10) },
@@ -129,6 +132,7 @@ it('보관 종료가 가까운 미수집 백필 항목을 알린다', async () =
   expect(sentText()).toContain('1건이 7일 안에 네이버 보관 기간을 넘깁니다')
   expect(findLogs.mock.calls[0][0].where.OR).toContainEqual({
     status: { in: ['PENDING', 'FAILED'] },
+    date: { gte: ymdToDate(addDays(today, -365)) },
   })
 })
 
@@ -162,6 +166,13 @@ it('자격증명이 없는 Space 는 NO_CREDENTIAL 로 알린다', async () => {
   expect(detail.alerts).toEqual([{ spaceId: 'sp1', kind: 'NO_CREDENTIAL' }])
   expect(notify).toHaveBeenCalledTimes(1)
   expect(sentText()).toContain('에이엠엘')
+})
+
+it.each([[{}], [{ a: '' }]])('계정 목록이 비면(%j) NO_CREDENTIAL 로 알린다', async (customers) => {
+  loadConfig.mockResolvedValue({ customers })
+  const detail = await run()
+  expect(detail.alerts).toEqual([{ spaceId: 'sp1', kind: 'NO_CREDENTIAL' }])
+  expect(findLogs).not.toHaveBeenCalled()
 })
 
 it('판정은 Space 별이다 — 같은 계정 id 라도 다른 Space 일지를 섞지 않는다', async () => {
