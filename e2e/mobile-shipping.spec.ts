@@ -347,7 +347,22 @@ for (const [width, height] of [
         totalOrders: 5,
         totalRows: 5,
         headers,
-        columnFields: headers.map((column) => ({ column })),
+        columnFields: headers.map((column, i) => ({
+          column,
+          field: [
+            'recipientName',
+            'phone',
+            'fullAddress',
+            'postalCode',
+            'deliveryMessage',
+            'orderDate',
+            'orderNumber',
+            null,
+            'productName',
+            'productQuantity',
+            null,
+          ][i],
+        })),
         sampleRows: Array(5).fill(Object.fromEntries(headers.map((key, j) => [key, row[j]]))),
       }))
       await page.route(
@@ -361,13 +376,46 @@ for (const [width, height] of [
       )
       await page.getByRole('button', { name: '배송 파일 생성' }).click()
       const tables = dialog.locator('[data-slot=table-container]')
-      await expect(tables).toHaveCount(count)
+      if (width < 640) {
+        await expect(tables).toHaveCount(0)
+        const triggers = dialog.getByRole('button', { name: /가상 택배/ })
+        await expect(triggers).toHaveCount(count)
+        await expect(triggers.first()).toHaveAttribute('aria-expanded', 'true')
+        await expectTouchTargets(triggers, count)
+        const cards = dialog.getByRole('article')
+        await expect(cards).toHaveCount(5)
+        for (const value of [row[0], row[1], row[2], row[8], '× 2'])
+          await expect(cards.first()).toContainText(value)
+        const details = cards.first().getByRole('button', { name: '출력 열 전체 보기' })
+        await expectTouchTargets(details, 1)
+        await details.click()
+        await expect(cards.first().locator('dd')).toHaveText(row)
+        await expectFrame(dialog)
+        if (count === 3) {
+          await triggers.nth(1).click()
+          await expect(triggers.first()).toHaveAttribute('aria-expanded', 'false')
+          await expect(triggers.nth(1)).toHaveAttribute('aria-expanded', 'true')
+          await expect(cards).toHaveCount(5)
+          await expect(triggers.nth(1)).toBeInViewport({ ratio: 0.999 })
+          await expect(cards.first()).toBeInViewport({ ratio: 0.999 })
+        }
+        if (width === 390 && count === 1) {
+          await page.setViewportSize({ width: 639, height: 480 })
+          await expectFrame(dialog)
+          await page.setViewportSize({ width: 640, height })
+          await expectPreview(tables.first(), true)
+          await page.setViewportSize({ width, height })
+          await expect(cards).toHaveCount(5)
+        }
+      } else {
+        await expect(tables).toHaveCount(count)
+        for (const table of await tables.all()) await expectPreview(table, true)
+      }
       await expectFrame(dialog)
-      for (const table of await tables.all()) await expectPreview(table, true)
       const download = dialog.getByRole('button', { name: count === 1 ? /xlsx/ : /zip/ })
       await expect(download).toBeEnabled()
       if (width < 640) await expectTouchTargets(download, 1)
-      if (count === 3) {
+      if (count === 3 || width === 390) {
         await page.route(
           shipping + '/generate-file/bundle',
           (route) => {
@@ -375,12 +423,18 @@ for (const [width, height] of [
             expect(route.request().postDataJSON()).toEqual({ batchId: 'draft' })
             return route.fulfill({
               body: 'fixture',
-              headers: { 'Content-Disposition': 'attachment; filename="orders.zip"' },
+              headers: {
+                'Content-Disposition':
+                  count === 3
+                    ? 'attachment; filename="orders.zip"'
+                    : 'attachment; filename="orders.xlsx"',
+              },
             })
           },
           { times: 1 }
         )
-        await download.click()
+        const [file] = await Promise.all([page.waitForEvent('download'), download.click()])
+        expect(file.suggestedFilename()).toBe(count === 3 ? 'orders.zip' : 'orders.xlsx')
         await expect(page.getByRole('dialog', { name: '처리 완료' })).toBeVisible()
       }
       await dialog.getByRole('button', { name: '취소' }).click()
