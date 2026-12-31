@@ -694,3 +694,55 @@ it.each([500, 429])(
     expect(JSON.parse(submissions()[1][1].body)).toMatchObject({ identity: refreshed })
   }
 )
+
+it('전용 폼 로그인 회원: 접수 카드(사진 첨부)에서 접수, 실패하면 같은 버튼으로 다시', async () => {
+  let attempts = 0
+  fetchMock.mockImplementation(async (url: string) => {
+    if (url.endsWith('/answer')) return res(200, { kind: 'intake', reason: 'promise' })
+    if (url.endsWith('/submissions')) return res(++attempts === 1 ? 500 : 201, {})
+    return res(204, {})
+  })
+  render(
+    <PublicInquiryChat
+      form={{ ...form, memberIntake: true, attachments: { maxFiles: 3, maxBytes: 1024 } }}
+      token="tok"
+      embed={false}
+    />
+  )
+  const payload = Buffer.from(
+    JSON.stringify({
+      v: 1,
+      uid: 'u1',
+      name: '회원',
+      email: 'm@example.com',
+      account: '의식주의',
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 600,
+    })
+  ).toString('base64url')
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: window.parent,
+        data: { type: 'workdeck-inquiry:identify', token: `${payload}.sig` },
+      })
+    )
+  })
+  type('메시지 입력', '단가 알려주세요')
+  expect(await screen.findByText('회원(m@example.com) 계정으로 접수돼요')).toBeInTheDocument()
+  expect(document.querySelector('input[type="file"]')).not.toBeNull()
+  expect(screen.queryByRole('button', { name: '이대로 접수하기' })).toBeNull()
+  expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith('/submissions'))).toBe(false)
+  fireEvent.click(screen.getByRole('button', { name: '접수하기' }))
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '접수하기' }))
+  expect(await screen.findByText(/m\*\*\*@example\.com 로 보내드려요/)).toBeInTheDocument()
+  expect(screen.getByText('접수되었어요. 확인 후 계정 이메일로 답변드릴게요.')).toBeInTheDocument()
+  const sent = JSON.parse(
+    fetchMock.mock.calls.filter(([u]) => String(u).endsWith('/submissions')).at(-1)![1].body
+  )
+  expect(attempts).toBe(2)
+  expect(sent).not.toHaveProperty('consent')
+  expect(sent.identity).toBe(`${payload}.sig`)
+  expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith('/chat-event'))).toBe(true)
+})

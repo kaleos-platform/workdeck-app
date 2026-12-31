@@ -33,6 +33,7 @@ const sameIdentity = (a: IdentityClaims, b: IdentityClaims) =>
   (['uid', 'name', 'email', 'account', 'accountId'] as const).every((key) => a[key] === b[key]) &&
   Boolean(a.page) === Boolean(b.page)
 const DEFAULT_COMPLETION = '문의가 접수되었어요. 확인 후 입력하신 이메일로 답변드릴게요.'
+const MEMBER_COMPLETION = '접수되었어요. 확인 후 계정 이메일로 답변드릴게요.'
 
 /** 이메일 일부만 보인다: hong@example.com → h***@example.com */
 export function maskEmail(email: string): string {
@@ -316,7 +317,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
 
   // 접수 시작 알림(익명 집계) + 필요한 정보 질문 — 실패는 모두 "질문 없음"
   useEffect(() => {
-    if (s.step !== 'collect' || intakeSent.current === s.chatId) return
+    if ((s.step !== 'collect' && s.step !== 'member') || intakeSent.current === s.chatId) return
     intakeSent.current = s.chatId
     event('intake_started', s.chatId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -788,6 +789,36 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
           </div>
         )}
 
+        {s.step === 'member' && s.identity && (
+          <div className="space-y-3 rounded-lg border bg-card p-4">
+            <p className="break-words">
+              {s.identity.claims.name?.trim() || '고객'}
+              {s.identity.claims.email ? `(${s.identity.claims.email})` : ''} 계정으로 접수돼요
+            </p>
+            {form.attachments && (
+              <AttachmentPicker
+                files={picked}
+                onChange={setPicked}
+                maxFiles={form.attachments.maxFiles}
+                maxBytes={form.attachments.maxBytes}
+              />
+            )}
+            {s.submitError && (
+              <p role="alert" className="text-xs text-destructive">
+                {s.submitError}
+              </p>
+            )}
+            <Button
+              type="button"
+              className="w-full"
+              disabled={s.submitting}
+              onClick={() => dispatch({ type: 'memberSubmit' })}
+            >
+              {s.submitting ? '접수하고 있어요…' : '접수하기'}
+            </Button>
+          </div>
+        )}
+
         {s.step === 'declined' && (
           <div className="space-y-3">
             {form.chat.fallbackContact && (
@@ -813,7 +844,10 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
                 <div className="space-y-1">
                   <LinkMarkdown
-                    text={form.fields.completion?.trim() || DEFAULT_COMPLETION}
+                    text={
+                      form.fields.completion?.trim() ||
+                      (form.memberIntake && s.identity ? MEMBER_COMPLETION : DEFAULT_COMPLETION)
+                    }
                     className="space-y-1"
                   />
                   <p className="text-muted-foreground">

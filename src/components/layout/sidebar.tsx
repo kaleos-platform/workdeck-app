@@ -117,6 +117,7 @@ import {
   SETTINGS_MEMBERS_PATH,
 } from '@/lib/deck-routes'
 import { RANK_TRACKING_ENABLED } from '@/components/sh/products/keywords/rank-format'
+import { appInquiryFormId } from '@/lib/inquiry/app-form'
 import { openWorkdeckInquiry } from '@/lib/inquiry/app-launcher'
 import { SpaceSwitcher, type SpaceItem } from './space-switcher'
 import { SidebarSection, type SidebarItem } from './sidebar-section'
@@ -357,9 +358,8 @@ export function Sidebar({
   const { collapsed: desktopCollapsed, toggle, expand, mounted } = useSidebarCollapsed()
   const collapsed = mobile ? false : desktopCollapsed
   const [collapsedAdTypes, setCollapsedAdTypes] = useState<Set<string>>(new Set())
-  // 문의 스위치가 꺼진 환경에서는 「문의하기」 자체를 숨긴다(예전 의견 창은 철거됨).
-  const inquiryEnabled =
-    process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED === '1' && !!process.env.NEXT_PUBLIC_INQUIRY_FORM_ID
+  // 문의 스위치가 꺼진 환경에서는 「의견 남기기」 자체를 숨긴다(예전 의견 창은 철거됨).
+  const inquiryEnabled = process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED === '1' && !!appInquiryFormId()
   const [pendingApprovalCount, setPendingApprovalCount] = useState(0)
   const isWorkdeckSidebar = variant === 'workdeck'
   const isCoupangSidebar = variant === 'coupang-ads'
@@ -955,12 +955,12 @@ export function Sidebar({
                     className="w-full text-zinc-400 hover:bg-white/10 hover:text-white"
                     onClick={openWorkdeckInquiry}
                     data-close-nav
-                    aria-label="문의하기"
+                    aria-label="의견 남기기"
                   >
                     <MessageCircle className="h-5 w-5" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent side="right">문의하기</TooltipContent>
+                <TooltipContent side="right">의견 남기기</TooltipContent>
               </Tooltip>
             )}
             <Tooltip>
@@ -988,7 +988,7 @@ export function Sidebar({
                 data-close-nav
               >
                 <MessageCircle className="mr-3 h-5 w-5" />
-                문의하기
+                의견 남기기
               </Button>
             )}
             <Button
