@@ -62,12 +62,14 @@ const handoff = (detail: string, o: Record<string, unknown> = {}) => ({
 
 let items: unknown[] = []
 let gaps: unknown[] = []
+let brands: unknown[] = []
 let testResponse: () => ReturnType<typeof json>
 const fetchMock = jest.fn()
 beforeEach(() => {
   mockTab = 'items'
   items = [item()]
   gaps = [gap()]
+  brands = []
   testResponse = () => json(pass())
   toastFn.mockReset()
   toastError.mockReset()
@@ -77,7 +79,7 @@ beforeEach(() => {
     if (url.endsWith('/test')) return testResponse()
     if (url === '/api/d/inquiry/knowledge' && !init?.method)
       return json({ items, gapCount: gaps.length, nearLimit: [] })
-    if (url === '/api/d/inquiry/brands') return json({ brands: [] })
+    if (url === '/api/d/inquiry/brands') return json({ brands })
     if (url.startsWith('/api/d/inquiry/knowledge/gaps?')) return json({ gaps, total: gaps.length })
     return json({ ok: true })
   })
@@ -115,7 +117,7 @@ describe('편집 창', () => {
     const dialog = await openNew()
     expect(within(dialog).queryByText(/한 문장에 사실 하나/)).toBeNull()
     fireEvent.click(within(dialog).getByRole('button', { name: '작성 도움말' }))
-    expect(within(dialog).getByText(/한 문장에 사실 하나, 목록 권장/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/한 문장에 사실 하나만 담고/)).toBeInTheDocument()
   })
 
   it('틀 넣기: 빈 칸이면 틀, 첫 자리표시자를 선택하고 저장·테스트를 막는다', async () => {
@@ -174,6 +176,22 @@ describe('편집 창', () => {
     type(dialog, '안내 내용', '다른 안내예요.')
     expect(within(dialog).getByText(stale)).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: '다시 테스트' })).toBeEnabled()
+  })
+
+  it('테스트 범위·구분을 바꿔도 결과가 오래됨', async () => {
+    brands = [{ id: 'b1', name: '미닝랩' }]
+    const dialog = await openNew()
+    fill(dialog)
+    fireEvent.click(testButton(dialog))
+    await within(dialog).findByText('자동으로 답해요')
+    const stale = '내용이 바뀌었어요. 다시 테스트해 주세요'
+    fireEvent.click(within(dialog).getByRole('combobox', { name: '테스트 범위' }))
+    fireEvent.click(await screen.findByRole('option', { name: '미닝랩' }))
+    expect(within(dialog).getByText(stale)).toBeInTheDocument()
+    fireEvent.click(testButton(dialog))
+    await waitFor(() => expect(within(dialog).queryByText(stale)).toBeNull())
+    fireEvent.click(within(dialog).getByRole('radio', { name: '내부 지식' }))
+    expect(within(dialog).getByText(stale)).toBeInTheDocument()
   })
 
   it('담당자 연결은 사유·고칠 방법, 429 는 요청 제한 문구', async () => {
@@ -258,6 +276,24 @@ describe('답 못한 질문 — 테스트·해결', () => {
     expect(screen.queryByRole('button', { name: '해결됨으로 처리' })).toBeNull()
     expect(screen.queryByRole('button', { name: '답변 추가' })).toBeNull()
     expect(screen.getByRole('button', { name: '무시' })).toBeInTheDocument()
+  })
+
+  it.each(['ai_off', 'deck_locked', 'provider_not_allowed'])(
+    '%s 는 항목 보강만 숨기고 답변 추가는 남긴다',
+    async (detail) => {
+      testResponse = () => json(handoff(detail))
+      await run()
+      expect(await screen.findByText('아직 담당자에게 넘어가요')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: '항목 보강' })).toBeNull()
+      expect(screen.getByRole('button', { name: '답변 추가' })).toBeInTheDocument()
+    }
+  )
+
+  it.each(['no_public_items', 'price_no_item'])('%s 는 항목 보강 → 새 항목 창', async (detail) => {
+    testResponse = () => json(handoff(detail))
+    await run()
+    fireEvent.click(await screen.findByRole('button', { name: '항목 보강' }))
+    expect(within(await screen.findByRole('dialog')).getByText('항목 추가')).toBeInTheDocument()
   })
 
   it('사전 검사 사유면 항목 보강이 없다', async () => {

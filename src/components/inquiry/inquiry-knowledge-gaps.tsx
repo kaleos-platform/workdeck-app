@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { getInquiryConversationPath } from '@/lib/deck-routes'
-import { isUnfixable } from '@/lib/inquiry/knowledge-test-copy'
+import { isSettingsBlocked, isUnfixable } from '@/lib/inquiry/knowledge-test-copy'
 import { cn } from '@/lib/utils'
 import { Loader2 } from 'lucide-react'
 import { formatInquiryDateTime } from './inquiry-status'
@@ -109,7 +109,7 @@ export function InquiryKnowledgeGaps({
         return status
       }
     } catch {}
-    toast.error('처리하지 못했습니다. 잠시 후 다시 시도해 주세요.')
+    toast.error('처리하지 못했어요. 잠시 후 다시 시도해 주세요.')
     return status
   }
 
@@ -243,21 +243,23 @@ export function InquiryKnowledgeGaps({
                           해결됨으로 처리
                         </Button>
                       )}
-                      {outcome.kind === 'handoff' && !unfixable && (
-                        <Button
-                          size="sm"
-                          className={TOUCH}
-                          onClick={() =>
-                            onReinforce(
-                              g,
-                              outcome.candidateItemIds[0],
-                              () => void test(g.conversationId)
-                            )
-                          }
-                        >
-                          항목 보강
-                        </Button>
-                      )}
+                      {outcome.kind === 'handoff' &&
+                        !unfixable &&
+                        !isSettingsBlocked(outcome.detail) && (
+                          <Button
+                            size="sm"
+                            className={TOUCH}
+                            onClick={() =>
+                              onReinforce(
+                                g,
+                                outcome.candidateItemIds[0],
+                                () => void test(g.conversationId)
+                              )
+                            }
+                          >
+                            항목 보강
+                          </Button>
+                        )}
                     </div>
                   )}
                 </div>
@@ -268,6 +270,7 @@ export function InquiryKnowledgeGaps({
                       className={TOUCH}
                       variant={outcome?.kind === 'answer' ? 'outline' : 'default'}
                       disabled={!g.summary || row?.running}
+                      aria-busy={row?.running}
                       onClick={() => void test(g.conversationId)}
                     >
                       {row?.running && <Loader2 className="animate-spin" aria-hidden />}
@@ -289,7 +292,7 @@ export function InquiryKnowledgeGaps({
                     variant="ghost"
                     className={TOUCH}
                     disabled={pendingId !== null}
-                    onClick={() => void close(g, { handled: true }, '목록에서 뺐습니다')}
+                    onClick={() => void close(g, { handled: true }, '목록에서 뺐어요')}
                   >
                     무시
                   </Button>

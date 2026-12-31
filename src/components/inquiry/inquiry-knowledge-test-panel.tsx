@@ -244,6 +244,7 @@ export function InquiryKnowledgeTestPanel({
         variant="secondary"
         className={cn('w-full lg:w-auto', TOUCH)}
         disabled={!ready}
+        aria-busy={running}
         onClick={() => void run()}
       >
         {running && <Loader2 className="animate-spin" aria-hidden />}

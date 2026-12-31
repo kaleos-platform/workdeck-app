@@ -61,17 +61,17 @@ const MAX_A = 2000
 
 const WRITING_RULES = [
   <>
-    주제 하나 = 항목 하나. <strong>단, 금액이 있는 항목은 짧게 따로.</strong> 금액이 든 답은 그 항목
-    안내 내용 전체가 그대로 나가고 600자를 넘으면 담당자에게 넘어간다.
+    주제 하나 = 항목 하나예요. <strong>단, 금액이 있는 항목은 짧게 따로 써 주세요.</strong> 금액이
+    든 답은 그 항목 안내 내용 전체가 그대로 나가고 600자를 넘으면 담당자에게 넘어가요.
   </>,
-  '고객에게 할 말을 완성된 문장으로. 근거 문장이 10자보다 짧으면 자동 답변이 안 된다.',
-  '한 문장에 사실 하나, 목록 권장.',
-  '숫자·금액·링크는 정확한 값으로.',
-  '경우가 나뉘면 경우별로.',
-  '못 해 주는 것도 적기.',
-  '직원만 알아야 할 판단은 내부 항목에.',
+  '고객에게 할 말을 완성된 문장으로 써 주세요. 근거 문장이 10자보다 짧으면 자동 답변이 안 돼요.',
+  '한 문장에 사실 하나만 담고, 목록으로 쓰는 걸 권해요.',
+  '숫자·금액·링크는 정확한 값으로 써 주세요.',
+  '경우가 나뉘면 경우별로 써 주세요.',
+  '못 해 주는 것도 적어 주세요.',
+  '직원만 알아야 할 판단은 내부 항목에 써 주세요.',
   <strong key="promise">
-    견적·할인·납기·배송일·출고일·재고·계약·보장·환불 가능이 답에 들어가면 늘 담당자에게 넘어간다.
+    견적·할인·납기·배송일·출고일·재고·계약·보장·환불 가능이 답에 들어가면 늘 담당자에게 넘어가요.
   </strong>,
 ]
 
@@ -310,7 +310,7 @@ function EditorDialog({
               <div className="min-w-0 space-y-4">
                 <fieldset className="space-y-1.5">
                   <legend className="text-sm font-medium">구분</legend>
-                  <div role="radiogroup" aria-label="구분" className="flex flex-wrap gap-4">
+                  <div className="flex flex-wrap gap-4">
                     {(['PUBLIC', 'INTERNAL'] as const).map((v) => (
                       <label key={v} className={cn('flex items-center gap-2', TOUCH)}>
                         <input
@@ -332,7 +332,7 @@ function EditorDialog({
                 <div className="space-y-1.5">
                   <Label htmlFor="kb-brand">브랜드</Label>
                   <Select value={brandId} onValueChange={setBrandId}>
-                    <SelectTrigger id="kb-brand" className="w-full sm:w-64">
+                    <SelectTrigger id="kb-brand" className={cn('w-full sm:w-64', TOUCH)}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

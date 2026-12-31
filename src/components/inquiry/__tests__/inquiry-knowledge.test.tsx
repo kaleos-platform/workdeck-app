@@ -174,7 +174,7 @@ describe('답 못한 질문 → 답변 추가', () => {
     expect(patch[0]).toBe('/api/d/inquiry/knowledge/gaps/c1')
     expect(JSON.parse(patch[1].body)).toEqual({ handled: true })
     const [msg, opts] = toastFn.mock.calls[0]
-    expect(msg).toBe('목록에서 뺐습니다')
+    expect(msg).toBe('목록에서 뺐어요')
     await opts.action.onClick()
     const patches = fetchMock.mock.calls.filter(([, i]) => i?.method === 'PATCH')
     expect(JSON.parse(patches[1][1].body)).toEqual({ handled: false })
