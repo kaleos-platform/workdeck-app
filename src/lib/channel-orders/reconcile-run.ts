@@ -62,6 +62,7 @@ export function delOrderWhere(spaceId: string, channelId: string, now: Date) {
 type DelOrderRow = {
   orderNumber: string | null
   orderDate: Date
+  createdAt?: Date
   channelId: string | null
   shippingMethodId?: string | null
   orderType: 'NORMAL' | 'EXCHANGE'
@@ -89,6 +90,7 @@ export function splitDelOrders(rows: DelOrderRow[], channelId: string) {
     excel.push({
       orderNumber: o.orderNumber,
       orderDate: o.orderDate,
+      createdAt: o.createdAt,
       quantity,
       completed: o.batch.status === 'COMPLETED',
       targets: o.items.map((i) =>
@@ -126,6 +128,7 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
       select: {
         orderNumber: true,
         orderDate: true,
+        createdAt: true,
         channelId: true,
         shippingMethodId: true,
         orderType: true,
@@ -136,7 +139,7 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
     }),
     prisma.pipelineOperation.findMany({
       where: { channelId, kind: 'OBSERVE', startedAt: { gte: new Date(now.getTime() - DAY) } },
-      select: { status: true },
+      select: { status: true, startedAt: true },
     }),
   ])
   const aliasMap = new Map(
@@ -188,6 +191,11 @@ const SAFE_URL = /^https:\/\/[^\s|<>]+$/
 export const adminUrlFor = (adapter: string, adminUrl: string | null | undefined) =>
   adminUrl && SAFE_URL.test(adminUrl) ? adminUrl : (ADMIN_HOME[adapter] ?? null)
 
+const lastSucceeded = (ops: Array<{ status: string; startedAt: Date }>) =>
+  ops
+    .filter((o) => o.status === 'SUCCEEDED')
+    .reduce<Date | null>((m, o) => (!m || o.startedAt > m ? o.startedAt : m), null)
+
 export async function reconcileChannel(s: SettingRow, now: Date): Promise<ChannelOutcome> {
   const ch = {
     channel: `${s.channel.name}(${s.adapter})`,
@@ -221,6 +229,7 @@ export async function reconcileChannel(s: SettingRow, now: Date): Promise<Channe
       scan: inp.scanLines,
       excel: inp.excel,
       rule,
+      lastObservedAt: lastSucceeded(inp.recentObserve),
       exchanges: inp.exchanges,
     }),
   }

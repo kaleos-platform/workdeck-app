@@ -137,7 +137,7 @@ function notes(row: RowView, groupId: string, now: string): string[] {
   if (groupId === 'E') out.push(row.dueAt ? overdueLabel(row.dueAt, now) : '출고 기한 지남')
   if (row.overdueAt) out.push(overdueLabel(row.overdueAt, now))
   if (row.code === 'excel_missing_in_obs' && row.registered != null)
-    out.push(`워크덱에는 ${row.registered}개 등록됨`)
+    out.push(`채널에서 이 주문을 찾지 못함 · 워크덱 등록 ${row.registered}개`)
   if (row.code === 'exchange' && row.registered)
     out.push(`교환 ${row.channelQty}개 중 ${row.registered}개만 등록됨`)
   if (row.code === 'qty_lt_excel') out.push(`등록 ${row.registered}개 · 채널 ${row.channelQty}개`)
