@@ -171,6 +171,27 @@ export function isUntrusted(
 }
 
 /**
+ * 지금 글(beforeTs) 앞에서, 이 에이전트의 마지막 답글(agentReplyTs) 뒤에 요청자 아닌 글이 있는지.
+ * 다른 앱·다른 에이전트 봇 글도 "다른 사람"으로 본다. 답글이 없으면 스레드 전체를 본다.
+ * 이력을 못 읽었으면 true(호출어 필요 쪽으로 닫는다).
+ */
+export function othersSinceAgentReply(
+  t: { history: TurnHistoryMessage[]; historySource: TurnInput['historySource'] },
+  requesterSlackUserId: string,
+  agentReplyTs: ReadonlySet<string>,
+  beforeTs: string
+): boolean {
+  if (t.historySource !== 'thread') return true
+  const before = t.history.filter((m) => Number(m.ts) < Number(beforeTs))
+  for (let i = before.length - 1; i >= 0; i--) {
+    const m = before[i]
+    if (m.isBot && agentReplyTs.has(m.ts)) return false
+    if (m.isBot || m.slackUserId !== requesterSlackUserId) return true
+  }
+  return false
+}
+
+/**
  * requester 를 주면 맨 앞에 요청자 블록을 넣는다(Hermes 실행기용 — 페르소나 기본 호칭 대신 실제 요청자를 부르게).
  * 이름은 사용자가 정한 값이라 줄바꿈·꺾쇠를 지우고 40자로 자른다.
  */

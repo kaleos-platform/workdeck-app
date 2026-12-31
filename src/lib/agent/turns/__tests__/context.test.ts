@@ -6,6 +6,7 @@ import {
   fetchThreadHistory,
   formatTurnPrompt,
   isUntrusted,
+  othersSinceAgentReply,
 } from '../context'
 import type { TurnHistoryMessage } from '../types'
 
@@ -362,5 +363,47 @@ describe('fetchThreadHistory bot_id', () => {
     const r = await fetchThreadHistory('t', 'UB', ev)
     expect(r.history.map((m) => m.botId)).toEqual(['B1', null])
     expect(r.history[0].isBot).toBe(true)
+  })
+})
+
+describe('othersSinceAgentReply', () => {
+  const m = (ts: string, u: string | null, isBot = false) => ({
+    slackUserId: u,
+    author: null,
+    text: 'x',
+    ts,
+    isBot,
+    edited: false,
+  })
+  const t = (
+    history: ReturnType<typeof m>[],
+    historySource: 'thread' | 'unavailable' = 'thread'
+  ) => ({
+    history,
+    historySource,
+  })
+  const R = new Set(['2'])
+  it('에이전트 답 뒤 다른 사람 글이 있으면 true', () => {
+    expect(
+      othersSinceAgentReply(t([m('1', 'U1'), m('2', 'B', true), m('3', 'U2')]), 'U1', R, '9')
+    ).toBe(true)
+  })
+  it('에이전트 답 뒤 요청자 글뿐이면 false', () => {
+    expect(
+      othersSinceAgentReply(t([m('1', 'U2'), m('2', 'B', true), m('3', 'U1')]), 'U1', R, '9')
+    ).toBe(false)
+  })
+  it('다른 봇 글·이름 없는 글은 다른 사람으로 본다', () => {
+    expect(othersSinceAgentReply(t([m('2', 'B', true), m('3', 'X', true)]), 'U1', R, '9')).toBe(
+      true
+    )
+    expect(othersSinceAgentReply(t([m('2', 'B', true), m('3', null)]), 'U1', R, '9')).toBe(true)
+  })
+  it('답글이 없으면 스레드 전체, 지금 글 뒤는 무시', () => {
+    expect(othersSinceAgentReply(t([m('1', 'U1'), m('3', 'U2')]), 'U1', new Set(), '9')).toBe(true)
+    expect(othersSinceAgentReply(t([m('1', 'U1'), m('3', 'U2')]), 'U1', new Set(), '2')).toBe(false)
+  })
+  it('이력을 못 읽었으면 true', () => {
+    expect(othersSinceAgentReply(t([], 'unavailable'), 'U1', R, '9')).toBe(true)
   })
 })
