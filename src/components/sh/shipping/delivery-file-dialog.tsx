@@ -4,6 +4,14 @@ import { useEffect, useState } from 'react'
 import { ChevronLeft, FileDown, Package } from 'lucide-react'
 import { toast } from 'sonner'
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
+import { useBelowSm } from '@/hooks/use-below-sm'
+import { PreviewOrderCard } from './preview-order-card'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -45,13 +53,20 @@ type BundlePreview = {
 type DeliveryFileDialogProps = {
   batchId: string
   disabled?: boolean
+  registration?: boolean
   /** 파일 생성·다운로드 성공 후 호출 (다이얼로그가 닫힌 뒤 실행) */
   onGenerated?: () => void
 }
 
 const SAMPLE_LIMIT = 5
 
-export function DeliveryFileDialog({ batchId, disabled, onGenerated }: DeliveryFileDialogProps) {
+export function DeliveryFileDialog({
+  batchId,
+  disabled,
+  onGenerated,
+  registration,
+}: DeliveryFileDialogProps) {
+  const mobile = useBelowSm()
   const [open, setOpen] = useState(false)
   const [previewing, setPreviewing] = useState(false)
   const [generating, setGenerating] = useState(false)
@@ -175,11 +190,15 @@ export function DeliveryFileDialog({ batchId, disabled, onGenerated }: DeliveryF
                 </span>
               </div>
 
-              <div className="min-w-0 space-y-4 pr-1">
-                {preview.methods.map((m) => (
-                  <MethodPreviewCard key={m.shippingMethodId} method={m} />
-                ))}
-              </div>
+              {registration && mobile ? (
+                <MethodSamples methods={preview.methods} />
+              ) : (
+                <div className="min-w-0 space-y-4 pr-1">
+                  {preview.methods.map((m) => (
+                    <MethodPreviewCard key={m.shippingMethodId} method={m} />
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -261,5 +280,67 @@ function MethodPreviewCard({ method }: { method: MethodPreview }) {
         </div>
       )}
     </div>
+  )
+}
+
+function MethodSamples({ methods }: { methods: MethodPreview[] }) {
+  return (
+    <Accordion type="single" collapsible defaultValue={methods[0]?.shippingMethodId}>
+      {methods.map((method) => (
+        <AccordionItem key={method.shippingMethodId} value={method.shippingMethodId}>
+          <AccordionTrigger
+            className="min-h-11 min-w-0 items-center gap-2 py-3"
+            onClick={({ currentTarget }) => {
+              // 앞 방식이 접힌 뒤에도 새 방식의 첫 행부터 볼 수 있게 한다.
+              if (currentTarget.getAttribute('aria-expanded') === 'false') {
+                requestAnimationFrame(() => currentTarget.scrollIntoView?.({ block: 'start' }))
+              }
+            }}
+          >
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <strong className="block font-semibold">{method.methodName}</strong>
+              <span className="text-xs font-normal text-muted-foreground">
+                {method.totalOrders}주문 → {method.totalRows}행 ·{' '}
+                {method.splitMode === 'option' ? '옵션당 1행' : '주문당 1행'}
+              </span>
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="space-y-2 data-[state=closed]:animate-none data-[state=open]:animate-none">
+            {!method.sampleRows.length && (
+              <p className="text-xs text-muted-foreground">생성될 행이 없습니다</p>
+            )}
+            {method.sampleRows.slice(0, SAMPLE_LIMIT).map((row, index) => {
+              // 양식의 열 이름은 바뀔 수 있어 표시할 필드는 서버가 준 식별자로 찾는다.
+              const read = (field: string) => {
+                const col = method.columnFields.find((c) => c.field === field)
+                return col ? String(row[col.column] ?? '') : undefined
+              }
+              return (
+                <PreviewOrderCard
+                  key={index}
+                  index={index}
+                  recipient={read('recipientName')}
+                  phone={read('phone')}
+                  address={read('fullAddress')}
+                  product={read('productName')}
+                  quantity={read('productQuantity')}
+                  detailLabel="출력 열 전체 보기"
+                  details={method.columnFields.map(({ column }, i) => [
+                    method.headers[i] || '컬럼' + (i + 1),
+                    String(row[column] ?? ''),
+                  ])}
+                />
+              )
+            })}
+            {method.totalRows > Math.min(SAMPLE_LIMIT, method.sampleRows.length) && (
+              <p className="text-xs text-muted-foreground">
+                미리보기 {Math.min(SAMPLE_LIMIT, method.sampleRows.length)}행 / 전체{' '}
+                {method.totalRows}행
+              </p>
+            )}
+          </AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
   )
 }

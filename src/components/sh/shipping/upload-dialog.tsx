@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   BookmarkPlus,
+  Check,
   Copy,
   Info,
   Save,
@@ -46,6 +47,8 @@ import {
 } from '@/components/ui/table'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
+import { useBelowSm } from '@/hooks/use-below-sm'
+import { PreviewOrderCard } from './preview-order-card'
 
 // ---------- 상수 ----------
 
@@ -121,12 +124,17 @@ type Preview = {
 }
 
 type ImportResult = {
+  skippedCount?: number
   created: number
   errorCount: number
   errors: { row: number; recipientName?: string; message: string }[]
 }
 
+type Retry = { created: number; rows: number[]; fileId: string }
+
 type Draft = {
+  retry?: Retry
+  encrypted?: boolean
   fileName: string
   fileBase64?: string
   preview: Preview
@@ -272,52 +280,24 @@ function yesterdayLocal(): string {
   return `${yyyy}-${mm}-${dd}`
 }
 
-async function saveDraft(
-  batchId: string,
-  state: {
-    file: File | null
-    preview: Preview
-    mapping: Record<string, number[]>
-    orderDateFixed: string | null
-    paymentIsOrderTotal: boolean
-  }
-) {
+// 파일은 선택 시 한 번만 인코딩한다. 늦게 끝난 FileReader가 재시도 범위를 덮어쓰지 않게 한다.
+function saveDraft(batchId: string, { fileBase64, ...draft }: Draft) {
   if (!batchId) return
   const key = draftKey(batchId)
   try {
-    const base: Omit<Draft, 'fileBase64'> = {
-      fileName: state.file?.name ?? '',
-      preview: state.preview,
-      mapping: state.mapping,
-      orderDateFixed: state.orderDateFixed,
-      paymentIsOrderTotal: state.paymentIsOrderTotal,
-    }
-    if (state.file) {
-      const fileBase64 = await fileToDataUrl(state.file)
-      sessionStorage.setItem(key, JSON.stringify({ ...base, fileBase64 }))
-    } else {
-      sessionStorage.setItem(key, JSON.stringify(base))
-    }
-  } catch (err) {
-    // 용량 초과 등 — 파일 제외하고 mapping/preview 만 저장 시도
+    sessionStorage.setItem(key, JSON.stringify({ ...draft, fileBase64 }))
+  } catch {
     try {
-      sessionStorage.setItem(
-        key,
-        JSON.stringify({
-          fileName: state.file?.name ?? '',
-          preview: state.preview,
-          mapping: state.mapping,
-          orderDateFixed: state.orderDateFixed,
-          paymentIsOrderTotal: state.paymentIsOrderTotal,
-        })
-      )
-      if (err instanceof DOMException && err.name === 'QuotaExceededError') {
-        toast.message(
-          '파일이 너무 커 매핑만 저장됩니다. 다이얼로그를 닫았다 다시 열면 파일 재업로드가 필요합니다.'
-        )
-      }
+      sessionStorage.setItem(key, JSON.stringify(draft))
+      toast.message('파일이 너무 커 매핑만 저장됩니다. 다시 열면 파일 재선택이 필요합니다.')
     } catch {
-      // 아예 저장 불가 — 무시
+      // 부분 성공 이전의 전체 파일을 복원하지 않는다.
+      try {
+        sessionStorage.removeItem(key)
+      } catch {
+        /* 저장소에 접근할 수 없음 */
+      }
+      toast.error('임시저장할 수 없습니다. 창을 닫기 전에 등록 결과를 확인해 주세요.')
     }
   }
 }
@@ -333,6 +313,10 @@ type Props = {
 }
 
 export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props) {
+  const mobile = useBelowSm()
+  const [sampleIndex, setSampleIndex] = useState<number | null>(null)
+  const [showOptional, setShowOptional] = useState(false)
+  const dateRow = useRef<HTMLDivElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
   const [mapping, setMapping] = useState<Record<string, number[]>>({})
@@ -366,9 +350,13 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
   const [selectedChannelId, setSelectedChannelId] = useState<string | null>(null)
   // 암호 보호된 xlsx 처리 — 비밀번호는 다이얼로그가 열려 있는 동안만 메모리에 보관.
   // preview / import 두 단계 모두 같은 password를 사용해야 하므로 state로 유지.
+  const [retry, setRetry] = useState<Retry>()
+  const [encrypted, setEncrypted] = useState<boolean>()
+  const [fileBase64, setFileBase64] = useState<string>()
   const [filePassword, setFilePassword] = useState('')
   const [passwordPrompt, setPasswordPrompt] = useState<{
     file: File
+    forImport?: boolean
     error?: string
   } | null>(null)
   const [passwordInput, setPasswordInput] = useState('')
@@ -470,6 +458,14 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
 
   // 다이얼로그 열릴 때 초기 데이터 로드 + draft 복원
   useEffect(() => {
+    setFilePassword('')
+    setPasswordPrompt(null)
+    setSampleIndex(null)
+    setShowOptional(false)
+    setPasswordInput('')
+    setRetry(undefined)
+    setFileBase64(undefined)
+    setEncrypted(undefined)
     if (!open || !batchId) return
 
     let cancelled = false
@@ -501,6 +497,10 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
       if (raw) {
         const draft: Draft = JSON.parse(raw)
         setPreview(draft.preview)
+        setFileBase64(draft.fileBase64)
+        setEncrypted(draft.encrypted)
+        setRetry(draft.retry)
+        autoPresetTriedRef.current = true
         setMapping(draft.mapping ?? {})
         setOrderDateFixed(draft.orderDateFixed ?? null)
         setPaymentIsOrderTotal(draft.paymentIsOrderTotal ?? false)
@@ -569,17 +569,35 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
 
   // mapping / orderDateFixed / paymentIsOrderTotal 변경 시 draft 갱신 (debounce)
   useEffect(() => {
-    if (!open || !batchId || !preview || !draftLoadedRef.current) return
+    if (!open || !batchId || !preview || importing || !draftLoadedRef.current) return
     const t = setTimeout(() => {
-      void saveDraft(batchId, { file, preview, mapping, orderDateFixed, paymentIsOrderTotal })
+      saveDraft(batchId, {
+        fileName: file?.name ?? '',
+        fileBase64,
+        encrypted,
+        retry,
+        preview,
+        mapping,
+        orderDateFixed,
+        paymentIsOrderTotal,
+      })
     }, 300)
     return () => clearTimeout(t)
-  }, [open, batchId, file, preview, mapping, orderDateFixed, paymentIsOrderTotal])
+  }, [
+    open,
+    batchId,
+    file,
+    fileBase64,
+    encrypted,
+    retry,
+    importing,
+    preview,
+    mapping,
+    orderDateFixed,
+    paymentIsOrderTotal,
+  ])
 
   async function handleFileUpload(selectedFile: File, password = '') {
-    setFile(selectedFile)
-    setFileMissing(false)
-    autoPresetTriedRef.current = false
     const formData = new FormData()
     formData.append('file', selectedFile)
     if (password) formData.append('password', password)
@@ -608,6 +626,25 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
       }
       if (!res.ok) throw new Error('파일 미리보기 실패')
       const data: Preview = await res.json()
+      if (
+        fileMissing &&
+        preview &&
+        JSON.stringify(data.headers) !== JSON.stringify(preview.headers)
+      ) {
+        toast.error('열 구성이 다릅니다. 임시저장한 원본 파일을 다시 선택해 주세요.')
+        return
+      }
+      const encoded = await fileToDataUrl(selectedFile).catch(() => undefined)
+      setFileBase64(encoded)
+      setFile(selectedFile)
+      setFileMissing(false)
+      setEncrypted(!!password)
+      if (fileMissing && preview) {
+        // 복원 후 원본 재선택은 매핑과 재시도 범위를 덮어쓰지 않는다.
+        setFilePassword(password)
+        return
+      }
+      autoPresetTriedRef.current = false
       setPreview(data)
       // 복호화 성공 — 이후 import 요청에도 같은 비밀번호 사용
       setFilePassword(password)
@@ -646,8 +683,10 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
       setMapping(newMapping)
 
       // 즉시 저장 (mapping effect debounce 안 탈 수 있으므로)
-      await saveDraft(batchId, {
-        file: selectedFile,
+      saveDraft(batchId, {
+        fileName: selectedFile.name,
+        fileBase64: encoded,
+        encrypted: !!password,
         preview: data,
         mapping: newMapping,
         orderDateFixed,
@@ -677,6 +716,11 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
   }
 
   function clearAll() {
+    setSampleIndex(null)
+    setShowOptional(false)
+    setRetry(undefined)
+    setFileBase64(undefined)
+    setEncrypted(undefined)
     setFile(null)
     setPreview(null)
     setMapping({})
@@ -702,31 +746,35 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
     onOpenChange(false)
   }
 
-  async function handleImport() {
-    if (!file || !preview) {
-      toast.error('파일을 다시 선택해 주세요')
-      return
-    }
-    if (REQUIRED_FIELDS.some((f) => (mapping[f]?.length ?? 0) === 0)) {
-      toast.error('받는분, 전화, 주소는 필수 매핑입니다')
-      return
-    }
-    if ((mapping.orderDate?.length ?? 0) === 0 && !orderDateFixed) {
-      toast.error('주문일자 컬럼을 매핑하거나 고정 날짜를 지정해 주세요')
-      return
-    }
-    if (!selectedChannelId) {
-      toast.error('판매채널을 지정해 주세요')
-      return
-    }
+  function requestOriginalFile() {
+    setSampleIndex(null)
+    setShowOptional(false)
+    setFileMissing(true)
+    setFile(null)
+    setFileBase64(undefined)
+    setFilePassword('')
+  }
 
-    setImporting(true)
-    try {
+  function cancelPassword() {
+    if (passwordPrompt?.forImport) requestOriginalFile()
+    setPasswordPrompt(null)
+    setPasswordInput('')
+    setFilePassword('')
+  }
+
+  // 매핑·파일·채널·재시도 범위가 바뀌면 이전 미리보기와 허용 선택을 무효화한다.
+  const buildForm = useCallback(
+    (password: string) => {
+      if (!file || !selectedChannelId) throw new Error('파일과 판매채널을 확인해 주세요')
       const formData = new FormData()
       formData.append('file', file)
       formData.append('batchId', batchId)
       formData.append('channelId', selectedChannelId)
-      if (filePassword) formData.append('password', filePassword)
+      if (password) formData.append('password', password)
+      if (retry) {
+        formData.append('retryRows', JSON.stringify(retry.rows))
+        formData.append('retryFileId', retry.fileId)
+      }
 
       // 고정 날짜 모드면 orderDate를 { fixed: "YYYY-MM-DD" } 로 변환
       // 결제금액이 주문 총액이면 paymentIsOrderTotal 플래그를 함께 전달(행 합산 끄기)
@@ -737,9 +785,85 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
       }
       formData.append('columnMapping', JSON.stringify(finalMapping))
 
+      return formData
+    },
+    [file, selectedChannelId, batchId, retry, mapping, orderDateFixed, paymentIsOrderTotal]
+  )
+  const [checked, setChecked] = useState<{
+    request: typeof buildForm
+    numbers: string[] | null
+    allow: boolean
+  } | null>(null)
+  const currentCheck = checked?.request === buildForm ? checked : null
+
+  async function handleImport(password = filePassword) {
+    if (importing) return
+    if (!file || !preview) {
+      toast.error('파일을 다시 선택해 주세요')
+      return
+    }
+    if (missingRequired) {
+      toast.error('받는분, 전화, 주소는 필수 매핑입니다')
+      return
+    }
+    if (missingDate) {
+      toast.error('주문일자 컬럼을 매핑하거나 고정 날짜를 지정해 주세요')
+      return
+    }
+    if (!selectedChannelId) {
+      toast.error('판매채널을 지정해 주세요')
+      return
+    }
+
+    if (encrypted && !password) {
+      setPasswordPrompt({ file, forImport: true })
+      return
+    }
+    setImporting(true)
+    try {
+      // 암호화 표시가 없는 구형 임시저장도 쓰기 전에 확인한다. 매핑 자동 적용은 건너뛴다.
+      if (encrypted === undefined || password !== filePassword) {
+        const check = buildForm(password)
+        const res = await fetch('/api/sh/shipping/import/preview', { method: 'POST', body: check })
+        if (!res.ok) {
+          const data = await res.json()
+          if (
+            res.status === 422 &&
+            ['ENCRYPTED_FILE_PASSWORD_REQUIRED', 'WRONG_PASSWORD'].includes(data.code)
+          ) {
+            setEncrypted(true)
+            setFilePassword('')
+            setPasswordPrompt({
+              file,
+              forImport: true,
+              error: data.code === 'WRONG_PASSWORD' ? '비밀번호가 올바르지 않습니다' : undefined,
+            })
+            return
+          }
+          if (data.code === 'RETRY_FILE_MISMATCH') requestOriginalFile()
+          throw new Error(data.message ?? data.error ?? '원본 파일 확인 실패')
+        }
+        const { duplicateOrderNumbers } = await res.json()
+        if (mapping.orderNumber?.length && !Array.isArray(duplicateOrderNumbers))
+          throw new Error('중복 확인 실패')
+        setEncrypted(!!password)
+        setFilePassword(password)
+        if (duplicateOrderNumbers?.length) {
+          setChecked({ request: buildForm, numbers: duplicateOrderNumbers, allow: false })
+          return
+        }
+      }
+      const formData = buildForm(password)
+      const confirmed = currentCheck?.allow ? currentCheck.numbers : null
+      formData.set('duplicatePolicy', confirmed?.length ? 'allow' : 'skip')
+      for (const number of confirmed ?? []) formData.append('confirmedOrderNumber', number)
       const res = await fetch('/api/sh/shipping/import', { method: 'POST', body: formData })
       const data = await res.json()
-      if (!res.ok) throw new Error(data?.message ?? '가져오기 실패')
+      if (!res.ok) {
+        if (data.code === 'RETRY_FILE_MISMATCH') requestOriginalFile()
+        throw new Error(data?.message ?? data?.error ?? '가져오기 실패')
+      }
+      const created = (retry?.created ?? 0) + data.created
 
       if (data.errorCount === 0) {
         // 완전 성공 → 임시저장 삭제 후 부모에 알림 + 닫기
@@ -748,20 +872,41 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
         } catch {
           // 무시
         }
-        toast.success(`${data.created}건 가져오기 완료`)
-        onImported(data.created)
+        toast.success(
+          `${created}건 가져오기 완료` +
+            (data.skippedCount ? ` · 이미 등록된 ${data.skippedCount}건 건너뜀` : '')
+        )
+        onImported(created)
         onOpenChange(false)
         return
       }
 
+      if (created > 0 || data.skippedCount > 0) {
+        const next = { created, rows: data.retryRows ?? [], fileId: data.retryFileId ?? '' }
+        setRetry(next)
+        // 즉시 닫거나 새로고침해도 이미 커밋된 행이 재전송되지 않도록 동기 저장한다.
+        saveDraft(batchId, {
+          fileName: file.name,
+          fileBase64,
+          encrypted: !!password,
+          retry: next,
+          preview,
+          mapping,
+          orderDateFixed,
+          paymentIsOrderTotal,
+        })
+      }
       // 실패 또는 부분 성공 → 오류 Dialog 표시
       setErrorDialog({
         open: true,
-        created: data.created,
+        created,
+        skippedCount: data.skippedCount,
         errorCount: data.errorCount,
         errors: data.errors ?? [],
       })
     } catch (err) {
+      // 응답이 유실됐을 수 있으므로 새로 확인하고 허용 선택은 재사용하지 않는다.
+      setChecked(null)
       toast.error(err instanceof Error ? err.message : '가져오기 실패')
     } finally {
       setImporting(false)
@@ -771,7 +916,72 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
   // ---------- 파생 ----------
 
   const mappedFieldCount = FIELDS.filter((f) => (mapping[f.value]?.length ?? 0) > 0).length
-  const missingRequired = REQUIRED_FIELDS.some((f) => (mapping[f]?.length ?? 0) === 0)
+  const requiredCount = REQUIRED_FIELDS.filter((key) => mapping[key]?.length).length
+  const missingRequired = requiredCount < REQUIRED_FIELDS.length
+  const missingDate = !mapping.orderDate?.length && !orderDateFixed
+  const reviewing =
+    mobile &&
+    sampleIndex !== null &&
+    !missingDate &&
+    !missingRequired &&
+    !!selectedChannelId &&
+    !fileMissing
+
+  const checkRequired = Boolean(
+    open &&
+    file &&
+    selectedChannelId &&
+    !missingRequired &&
+    !missingDate &&
+    mapping.orderNumber?.length &&
+    (!mobile || reviewing) &&
+    !errorDialog.open &&
+    (encrypted === false || filePassword) &&
+    (!retry || (retry.rows.length && retry.fileId))
+  )
+  useEffect(() => {
+    if (!checkRequired) {
+      setChecked(null)
+      return
+    }
+    if (currentCheck || importing) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch('/api/sh/shipping/import/preview', {
+          method: 'POST',
+          body: buildForm(filePassword),
+          signal: controller.signal,
+        })
+        const data = await res.json()
+        if (controller.signal.aborted) return
+        if (data.code === 'RETRY_FILE_MISMATCH') {
+          requestOriginalFile()
+          toast.error('처음 업로드한 파일을 다시 선택해 주세요')
+          return
+        }
+        if (!res.ok || !Array.isArray(data.duplicateOrderNumbers)) throw new Error('중복 확인 실패')
+        setChecked({ request: buildForm, numbers: data.duplicateOrderNumbers, allow: false })
+      } catch {
+        if (!controller.signal.aborted)
+          setChecked({ request: buildForm, numbers: null, allow: false })
+      }
+    }, 200)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [checkRequired, buildForm, filePassword, currentCheck, importing])
+
+  function reviewSample() {
+    if (missingDate) {
+      setShowOptional(true)
+      requestAnimationFrame(() => dateRow.current?.scrollIntoView({ block: 'center' }))
+      return
+    }
+    setSampleIndex(0)
+  }
+
   const usedColumnSet = new Set<number>(Object.values(mapping).flat())
   const emptyColumnSet = new Set<number>(preview?.emptyColumns ?? [])
   const unusedColumns = preview
@@ -784,7 +994,12 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog
+        open={open}
+        onOpenChange={(value) => {
+          if (!importing) onOpenChange(value)
+        }}
+      >
         <DialogContent
           showCloseButton={false}
           className={cn(
@@ -799,6 +1014,7 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
                   variant="ghost"
                   size="sm"
                   className="-ml-1 h-8 shrink-0"
+                  disabled={importing}
                   onClick={() => onOpenChange(false)}
                 >
                   <ArrowLeft className="mr-1 h-4 w-4" />
@@ -813,22 +1029,24 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
                     className="min-w-0 basis-full truncate text-left text-xs text-muted-foreground sm:basis-auto"
                     title={file?.name ?? '(재업로드 필요)'}
                   >
-                    · 파일: {file?.name ?? '(재업로드 필요)'} · 총 {preview.totalRows}건
+                    {mobile && (reviewing ? '2/2 샘플 검토 ' : '1/2 칸 연결 ')}· 파일:{' '}
+                    {file?.name ?? '(재업로드 필요)'} · 총 {preview.totalRows}건
                   </span>
                 )}
               </div>
-              {hasDraft && (
+              {hasDraft && !reviewing && (
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <Button
                     variant="ghost"
                     size="sm"
+                    disabled={importing}
                     onClick={handleDeleteDraft}
                     className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 className="mr-1 h-4 w-4" />
                     임시저장 삭제
                   </Button>
-                  <Button variant="outline" size="sm" onClick={clearAll}>
+                  <Button variant="outline" size="sm" disabled={importing} onClick={clearAll}>
                     <Upload className="mr-1 h-4 w-4" />
                     다른 파일 업로드
                   </Button>
@@ -840,11 +1058,28 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
             </DialogDescription>
           </DialogHeader>
 
-          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <div
+            key={reviewing ? 'sample' : 'mapping'}
+            className="min-h-0 min-w-0 flex-1 overflow-y-auto"
+          >
             {!preview ? (
               <UploadView onFile={handleFileUpload} fileRef={fileRef} />
+            ) : reviewing ? (
+              <UploadSample
+                preview={preview}
+                mapping={mapping}
+                orderDateFixed={orderDateFixed}
+                paymentIsOrderTotal={paymentIsOrderTotal}
+                index={sampleIndex}
+                onMove={setSampleIndex}
+              />
             ) : (
               <MappingView
+                mobile={mobile}
+                showOptional={showOptional}
+                onToggleOptional={() => setShowOptional(!showOptional)}
+                dateRow={dateRow}
+                missingDate={missingDate}
                 preview={preview}
                 mapping={mapping}
                 addColumn={addColumn}
@@ -875,9 +1110,65 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
 
           {preview && (
             <footer className="flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-background px-4 py-3 sm:px-6">
-              <span className="text-xs text-muted-foreground">
-                매핑 완료 {mappedFieldCount} / {FIELDS.length}
-              </span>
+              {checkRequired && currentCheck?.numbers?.length !== 0 && (
+                <div
+                  className="flex w-full flex-wrap items-center justify-between gap-2 text-sm"
+                  aria-live="polite"
+                >
+                  {!currentCheck ? (
+                    '중복 주문 확인 중…'
+                  ) : currentCheck.numbers === null ? (
+                    <>
+                      중복 확인 실패
+                      <Button size="sm" variant="outline" onClick={() => setChecked(null)}>
+                        다시 확인
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-medium">
+                        이미 등록된 주문번호 {currentCheck.numbers.length}건
+                      </span>
+                      <div className="flex gap-2" role="group" aria-label="중복 주문 처리">
+                        {[false, true].map((allow) => (
+                          <Button
+                            key={String(allow)}
+                            variant={currentCheck.allow === allow ? 'secondary' : 'outline'}
+                            size="sm"
+                            className="gap-1 px-2 has-[>svg]:px-2"
+                            aria-pressed={currentCheck.allow === allow}
+                            disabled={importing}
+                            onClick={() => setChecked({ ...currentCheck, allow })}
+                          >
+                            {currentCheck.allow === allow && (
+                              <Check className="size-3.5" aria-hidden />
+                            )}
+                            {allow ? '그래도 등록' : '건너뛰기'}
+                          </Button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+              {retry && retry.created > 0 && (
+                <span className="text-xs font-medium">
+                  {retry.created}건은 이미 등록됨
+                  {!retry.rows.length || !retry.fileId ? ' · 재시도 범위를 확인할 수 없습니다' : ''}
+                </span>
+              )}
+              {!reviewing && (
+                <span className="text-xs text-muted-foreground">
+                  {mobile && (
+                    <span className="mr-3 font-medium text-foreground">
+                      필수 {requiredCount} / {REQUIRED_FIELDS.length}
+                    </span>
+                  )}
+                  <span>
+                    매핑 완료 {mappedFieldCount} / {FIELDS.length}
+                  </span>
+                </span>
+              )}
               <div className="flex min-w-0 basis-full flex-wrap items-center justify-end gap-2 sm:basis-auto sm:gap-3">
                 {missingRequired && (
                   <span className="w-full text-xs text-destructive sm:w-auto">
@@ -894,14 +1185,33 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
                     파일을 다시 선택해 주세요
                   </span>
                 )}
-                <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
-                  취소
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={importing}
+                  onClick={() => (reviewing ? setSampleIndex(null) : onOpenChange(false))}
+                >
+                  {reviewing ? '매핑으로 돌아가기' : '취소'}
                 </Button>
                 <Button
-                  onClick={handleImport}
-                  disabled={importing || missingRequired || fileMissing || !selectedChannelId}
+                  onClick={() => (mobile && !reviewing ? reviewSample() : void handleImport())}
+                  disabled={
+                    importing ||
+                    (checkRequired && currentCheck?.numbers == null) ||
+                    (reviewing && !preview.sampleRows.length) ||
+                    missingRequired ||
+                    fileMissing ||
+                    !selectedChannelId ||
+                    !!(retry && (!retry.rows.length || !retry.fileId))
+                  }
                 >
-                  {importing ? '가져오는 중...' : `${preview.totalRows}건 가져오기`}
+                  {mobile && !reviewing
+                    ? '샘플 검토'
+                    : importing
+                      ? '가져오는 중...'
+                      : retry
+                        ? `실패한 ${retry.rows.length}행 다시 가져오기`
+                        : `${preview.totalRows}건 가져오기`}
                 </Button>
               </div>
             </footer>
@@ -923,8 +1233,15 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
 
       <ImportErrorDialog
         state={errorDialog}
-        onClose={() => setErrorDialog((prev) => ({ ...prev, open: false }))}
+        onClose={() => {
+          setSampleIndex(null)
+          setErrorDialog((prev) => ({ ...prev, open: false }))
+        }}
         onReset={() => {
+          if (errorDialog.created > 0)
+            toast.info(
+              `${errorDialog.created}건은 이미 등록됨 — 같은 주문은 기본적으로 건너뜁니다.`
+            )
           setErrorDialog((prev) => ({ ...prev, open: false }))
           clearAll()
         }}
@@ -933,10 +1250,7 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
       <Dialog
         open={passwordPrompt !== null}
         onOpenChange={(v) => {
-          if (!v) {
-            setPasswordPrompt(null)
-            setPasswordInput('')
-          }
+          if (!v) cancelPassword()
         }}
       >
         <DialogContent
@@ -958,7 +1272,8 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
               if (!passwordPrompt || !passwordInput) return
               const target = passwordPrompt.file
               setPasswordPrompt(null)
-              void handleFileUpload(target, passwordInput)
+              if (passwordPrompt.forImport) void handleImport(passwordInput)
+              else void handleFileUpload(target, passwordInput)
               setPasswordInput('')
             }}
             className="min-h-0 space-y-3 overflow-y-auto"
@@ -978,14 +1293,7 @@ export function UploadDialog({ open, onOpenChange, batchId, onImported }: Props)
               )}
             </div>
             <DialogFooter className="shrink-0">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setPasswordPrompt(null)
-                  setPasswordInput('')
-                }}
-              >
+              <Button type="button" variant="outline" onClick={cancelPassword}>
                 취소
               </Button>
               <Button type="submit" disabled={!passwordInput}>
@@ -1036,7 +1344,79 @@ function UploadView({
 
 // ---------- 매핑 단계 ----------
 
+function UploadSample({
+  preview,
+  mapping,
+  orderDateFixed,
+  paymentIsOrderTotal,
+  index,
+  onMove,
+}: Pick<MappingViewProps, 'preview' | 'mapping' | 'orderDateFixed' | 'paymentIsOrderTotal'> & {
+  index: number
+  onMove: (index: number) => void
+}) {
+  const row = preview.sampleRows[index]
+  if (!row) return <p className="p-4 text-sm text-muted-foreground">검토할 샘플이 없습니다</p>
+  // 서버 파싱 전의 원본 값이다. 여러 열은 매핑 순서대로 구분하고 합산하지 않는다.
+  const read = (field: string) => (mapping[field] ?? []).map((i) => row[i] || '—').join(' / ')
+  const details: [string, string][] = FIELDS.filter(
+    (f) =>
+      !['recipientName', 'phone', 'address', 'productName', 'productQuantity'].includes(f.value)
+  ).map(({ value, label }) => [
+    value === 'paymentAmount' && paymentIsOrderTotal ? '결제금액 (주문 총액)' : label,
+    value === 'orderDate' && orderDateFixed ? orderDateFixed : read(value),
+  ])
+  const used = new Set(Object.values(mapping).flat())
+  preview.headers.forEach((header, i) => {
+    const state = preview.emptyColumns.includes(i) ? ' (빈 열)' : used.has(i) ? '' : ' (미사용)'
+    details.push(['원본 ' + (i + 1) + ' · ' + (header || '컬럼' + (i + 1)) + state, row[i] ?? ''])
+  })
+  return (
+    <section className="space-y-3 p-4">
+      <div className="flex items-center justify-between gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={index === 0}
+          onClick={() => onMove(index - 1)}
+        >
+          이전 주문
+        </Button>
+        <span aria-live="polite" className="text-sm font-medium tabular-nums">
+          샘플 {index + 1} / {preview.sampleRows.length}
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={index + 1 >= preview.sampleRows.length}
+          onClick={() => onMove(index + 1)}
+        >
+          다음 주문
+        </Button>
+      </div>
+      <PreviewOrderCard
+        key={index}
+        index={index}
+        recipient={read('recipientName')}
+        phone={read('phone')}
+        address={read('address')}
+        product={read('productName')}
+        quantity={read('productQuantity')}
+        details={details}
+      />
+      <p className="text-xs text-muted-foreground">
+        연결한 열의 원본 값입니다. 가져올 때 주문을 묶고 금액을 처리합니다.
+      </p>
+    </section>
+  )
+}
+
 type MappingViewProps = {
+  mobile: boolean
+  showOptional: boolean
+  onToggleOptional: () => void
+  dateRow: React.RefObject<HTMLDivElement | null>
+  missingDate: boolean
   preview: Preview
   mapping: Record<string, number[]>
   addColumn: (field: string, idx: number) => void
@@ -1364,10 +1744,16 @@ function MappingView(p: MappingViewProps) {
         </div>
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-md border bg-border md:grid-cols-2">
           {FIELDS.map((field) => {
+            if (p.mobile && !field.required && !p.showOptional) return null
             // 주문일자는 고정 날짜 모드 UI를 별도 렌더링
             if (field.value === 'orderDate') {
               return (
-                <div key={field.value} className="bg-background">
+                <div key={field.value} ref={p.dateRow} className="bg-background">
+                  {p.mobile && p.missingDate && (
+                    <p role="alert" className="px-3 pt-2 text-xs text-destructive">
+                      주문일자 열을 연결하거나 고정 날짜를 지정해 주세요
+                    </p>
+                  )}
                   <OrderDateRow
                     preview={preview}
                     columns={mapping['orderDate'] ?? []}
@@ -1402,6 +1788,17 @@ function MappingView(p: MappingViewProps) {
                     field.value === 'paymentAmount' ? onPaymentIsOrderTotalChange : undefined
                   }
                 />
+                {p.mobile && field.value === 'address' && (
+                  <Button
+                    className="w-full rounded-none border-t"
+                    variant="ghost"
+                    aria-expanded={p.showOptional}
+                    onClick={p.onToggleOptional}
+                  >
+                    선택 항목 {FIELDS.length - REQUIRED_FIELDS.length}개{' '}
+                    {p.showOptional ? '접기' : '펼치기'}
+                  </Button>
+                )}
               </div>
             )
           })}
@@ -1409,114 +1806,121 @@ function MappingView(p: MappingViewProps) {
       </section>
 
       {/* 샘플 데이터 */}
-      <section className="min-w-0 space-y-3">
-        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
-          <Label className="text-sm">샘플 데이터</Label>
-          <span className="text-xs text-muted-foreground">
-            총 {preview.totalRows}건 · {preview.sampleRows.length}개 행 미리보기
-          </span>
-        </div>
+      {!p.mobile && (
+        <section className="min-w-0 space-y-3">
+          <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
+            <Label className="text-sm">샘플 데이터</Label>
+            <span className="text-xs text-muted-foreground">
+              총 {preview.totalRows}건 · {preview.sampleRows.length}개 행 미리보기
+            </span>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 px-3 py-2 text-xs">
-          <Info className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-muted-foreground">사용하지 않은 컬럼 ({unusedColumns.length})</span>
-          {unusedColumns.length === 0 ? (
-            <span className="text-[11px] text-muted-foreground">— 모든 컬럼을 매핑했습니다</span>
-          ) : (
-            unusedColumns.map(({ header, idx }) => (
-              <Badge
-                key={idx}
-                variant="outline"
-                className={cn(
-                  'max-w-full text-[11px] font-normal break-all whitespace-normal text-muted-foreground transition-colors',
-                  hoveredColumnIdx === idx && 'bg-primary/10 text-foreground'
-                )}
-                onMouseEnter={() => setHoveredColumnIdx(idx)}
-                onMouseLeave={() => setHoveredColumnIdx(null)}
-              >
-                {header}
-              </Badge>
-            ))
-          )}
-        </div>
+          <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 px-3 py-2 text-xs">
+            <Info className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="text-muted-foreground">
+              사용하지 않은 컬럼 ({unusedColumns.length})
+            </span>
+            {unusedColumns.length === 0 ? (
+              <span className="text-[11px] text-muted-foreground">— 모든 컬럼을 매핑했습니다</span>
+            ) : (
+              unusedColumns.map(({ header, idx }) => (
+                <Badge
+                  key={idx}
+                  variant="outline"
+                  className={cn(
+                    'max-w-full text-[11px] font-normal break-all whitespace-normal text-muted-foreground transition-colors',
+                    hoveredColumnIdx === idx && 'bg-primary/10 text-foreground'
+                  )}
+                  onMouseEnter={() => setHoveredColumnIdx(idx)}
+                  onMouseLeave={() => setHoveredColumnIdx(null)}
+                >
+                  {header}
+                </Badge>
+              ))
+            )}
+          </div>
 
-        <div className="max-w-full min-w-0 rounded-md border">
-          <Table className="w-max min-w-full">
-            <TableHeader className="sticky top-0 z-10 bg-background shadow-sm">
-              <TableRow>
-                {preview.headers.map((h, i) => {
-                  const dimmed = !usedColumnSet.has(i)
-                  const empty = emptyColumnSet.has(i)
-                  return (
-                    <TableHead
-                      key={i}
-                      className={cn(
-                        'text-xs whitespace-nowrap transition-colors',
-                        i === 0 && 'sticky left-0 z-20 bg-background',
-                        dimmed && 'text-muted-foreground',
-                        empty && 'text-muted-foreground italic',
-                        hoveredColumnIdx === i &&
-                          (i === 0 ? 'bg-accent text-foreground' : 'bg-primary/15 text-foreground')
-                      )}
-                      onMouseEnter={() => setHoveredColumnIdx(i)}
-                      onMouseLeave={() => setHoveredColumnIdx(null)}
-                    >
-                      <span
-                        title={h}
-                        className={cn(
-                          i === 0 && 'max-sm:block max-sm:max-w-24 max-sm:truncate',
-                          hoveredColumnIdx !== i && (empty ? 'opacity-40' : dimmed && 'opacity-60')
-                        )}
-                      >
-                        {h || `컬럼${i + 1}`}
-                      </span>
-                    </TableHead>
-                  )
-                })}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {preview.sampleRows.map((row, ri) => (
-                <TableRow key={ri}>
-                  {row.map((cell, ci) => {
-                    const dimmed = !usedColumnSet.has(ci)
-                    const empty = emptyColumnSet.has(ci)
+          <div className="max-w-full min-w-0 rounded-md border">
+            <Table className="w-max min-w-full">
+              <TableHeader className="sticky top-0 z-10 bg-background shadow-sm">
+                <TableRow>
+                  {preview.headers.map((h, i) => {
+                    const dimmed = !usedColumnSet.has(i)
+                    const empty = emptyColumnSet.has(i)
                     return (
-                      <TableCell
-                        key={ci}
-                        title={cell}
+                      <TableHead
+                        key={i}
                         className={cn(
-                          'text-xs transition-colors',
-                          ci === 0 && 'sticky left-0 z-10 bg-background',
+                          'text-xs whitespace-nowrap transition-colors',
+                          i === 0 && 'sticky left-0 z-20 bg-background',
                           dimmed && 'text-muted-foreground',
                           empty && 'text-muted-foreground italic',
-                          hoveredColumnIdx === ci &&
-                            (ci === 0
+                          hoveredColumnIdx === i &&
+                            (i === 0
                               ? 'bg-accent text-foreground'
-                              : 'bg-primary/10 text-foreground')
+                              : 'bg-primary/15 text-foreground')
                         )}
-                        onMouseEnter={() => setHoveredColumnIdx(ci)}
+                        onMouseEnter={() => setHoveredColumnIdx(i)}
                         onMouseLeave={() => setHoveredColumnIdx(null)}
                       >
-                        <div
+                        <span
+                          title={h}
                           className={cn(
-                            'max-w-[240px] truncate',
-                            ci === 0 && 'max-sm:max-w-24',
-                            hoveredColumnIdx !== ci &&
+                            i === 0 && 'max-sm:block max-sm:max-w-24 max-sm:truncate',
+                            hoveredColumnIdx !== i &&
                               (empty ? 'opacity-40' : dimmed && 'opacity-60')
                           )}
                         >
-                          {cell}
-                        </div>
-                      </TableCell>
+                          {h || `컬럼${i + 1}`}
+                        </span>
+                      </TableHead>
                     )
                   })}
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </section>
+              </TableHeader>
+              <TableBody>
+                {preview.sampleRows.map((row, ri) => (
+                  <TableRow key={ri}>
+                    {row.map((cell, ci) => {
+                      const dimmed = !usedColumnSet.has(ci)
+                      const empty = emptyColumnSet.has(ci)
+                      return (
+                        <TableCell
+                          key={ci}
+                          title={cell}
+                          className={cn(
+                            'text-xs transition-colors',
+                            ci === 0 && 'sticky left-0 z-10 bg-background',
+                            dimmed && 'text-muted-foreground',
+                            empty && 'text-muted-foreground italic',
+                            hoveredColumnIdx === ci &&
+                              (ci === 0
+                                ? 'bg-accent text-foreground'
+                                : 'bg-primary/10 text-foreground')
+                          )}
+                          onMouseEnter={() => setHoveredColumnIdx(ci)}
+                          onMouseLeave={() => setHoveredColumnIdx(null)}
+                        >
+                          <div
+                            className={cn(
+                              'max-w-[240px] truncate',
+                              ci === 0 && 'max-sm:max-w-24',
+                              hoveredColumnIdx !== ci &&
+                                (empty ? 'opacity-40' : dimmed && 'opacity-60')
+                            )}
+                          >
+                            {cell}
+                          </div>
+                        </TableCell>
+                      )
+                    })}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </section>
+      )}
     </div>
   )
 }
@@ -1821,6 +2225,7 @@ function ImportErrorDialog({ state, onClose, onReset }: ErrorDialogProps) {
             {created === 0
               ? `${errorCount}건 오류로 가져오기에 실패했습니다. 오류 내역을 확인하고 매핑을 수정하거나 다른 파일을 업로드해 주세요.`
               : `${created}건 등록, ${errorCount}건 오류가 발생했습니다.`}
+            {!!state.skippedCount && ` 이미 등록된 ${state.skippedCount}건은 건너뛰었습니다.`}
           </DialogDescription>
         </DialogHeader>
 

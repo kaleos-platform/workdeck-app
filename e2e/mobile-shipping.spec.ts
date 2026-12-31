@@ -347,7 +347,22 @@ for (const [width, height] of [
         totalOrders: 5,
         totalRows: 5,
         headers,
-        columnFields: headers.map((column) => ({ column })),
+        columnFields: headers.map((column, i) => ({
+          column,
+          field: [
+            'recipientName',
+            'phone',
+            'fullAddress',
+            'postalCode',
+            'deliveryMessage',
+            'orderDate',
+            'orderNumber',
+            null,
+            'productName',
+            'productQuantity',
+            null,
+          ][i],
+        })),
         sampleRows: Array(5).fill(Object.fromEntries(headers.map((key, j) => [key, row[j]]))),
       }))
       await page.route(
@@ -361,13 +376,46 @@ for (const [width, height] of [
       )
       await page.getByRole('button', { name: '배송 파일 생성' }).click()
       const tables = dialog.locator('[data-slot=table-container]')
-      await expect(tables).toHaveCount(count)
+      if (width < 640) {
+        await expect(tables).toHaveCount(0)
+        const triggers = dialog.getByRole('button', { name: /가상 택배/ })
+        await expect(triggers).toHaveCount(count)
+        await expect(triggers.first()).toHaveAttribute('aria-expanded', 'true')
+        await expectTouchTargets(triggers, count)
+        const cards = dialog.getByRole('article')
+        await expect(cards).toHaveCount(5)
+        for (const value of [row[0], row[1], row[2], row[8], '× 2'])
+          await expect(cards.first()).toContainText(value)
+        const details = cards.first().getByRole('button', { name: '출력 열 전체 보기' })
+        await expectTouchTargets(details, 1)
+        await details.click()
+        await expect(cards.first().locator('dd')).toHaveText(row)
+        await expectFrame(dialog)
+        if (count === 3) {
+          await triggers.nth(1).click()
+          await expect(triggers.first()).toHaveAttribute('aria-expanded', 'false')
+          await expect(triggers.nth(1)).toHaveAttribute('aria-expanded', 'true')
+          await expect(cards).toHaveCount(5)
+          await expect(triggers.nth(1)).toBeInViewport({ ratio: 0.999 })
+          await expect(cards.first()).toBeInViewport({ ratio: 0.999 })
+        }
+        if (width === 390 && count === 1) {
+          await page.setViewportSize({ width: 639, height: 480 })
+          await expectFrame(dialog)
+          await page.setViewportSize({ width: 640, height })
+          await expectPreview(tables.first(), true)
+          await page.setViewportSize({ width, height })
+          await expect(cards).toHaveCount(5)
+        }
+      } else {
+        await expect(tables).toHaveCount(count)
+        for (const table of await tables.all()) await expectPreview(table, true)
+      }
       await expectFrame(dialog)
-      for (const table of await tables.all()) await expectPreview(table, true)
       const download = dialog.getByRole('button', { name: count === 1 ? /xlsx/ : /zip/ })
       await expect(download).toBeEnabled()
       if (width < 640) await expectTouchTargets(download, 1)
-      if (count === 3) {
+      if (count === 3 || width === 390) {
         await page.route(
           shipping + '/generate-file/bundle',
           (route) => {
@@ -375,12 +423,18 @@ for (const [width, height] of [
             expect(route.request().postDataJSON()).toEqual({ batchId: 'draft' })
             return route.fulfill({
               body: 'fixture',
-              headers: { 'Content-Disposition': 'attachment; filename="orders.zip"' },
+              headers: {
+                'Content-Disposition':
+                  count === 3
+                    ? 'attachment; filename="orders.zip"'
+                    : 'attachment; filename="orders.xlsx"',
+              },
             })
           },
           { times: 1 }
         )
-        await download.click()
+        const [file] = await Promise.all([page.waitForEvent('download'), download.click()])
+        expect(file.suggestedFilename()).toBe(count === 3 ? 'orders.zip' : 'orders.xlsx')
         await expect(page.getByRole('dialog', { name: '처리 완료' })).toBeVisible()
       }
       await dialog.getByRole('button', { name: '취소' }).click()
@@ -402,14 +456,32 @@ for (const [width, height] of [
     }
     await dialog.getByRole('button', { name: '미리보기' }).click()
     await expectFrame(dialog)
-    await expectPreview(dialog.locator('[data-slot=table-container]'))
-    if (width < 640)
-      await expectTouchTargets(dialog.locator('button:not([data-slot=dialog-close])'), 3)
+    if (width < 640) {
+      await expect(dialog.getByRole('table')).toHaveCount(0)
+      const card = dialog.getByRole('article', { name: '미리보기 1행' })
+      for (const value of [row[0], row[1], row[2], row[8]]) await expect(card).toContainText(value)
+      await expectTouchTargets(dialog.locator('button:not([data-slot=dialog-close])'), 4)
+      await card.getByRole('button', { name: '상세 보기' }).click()
+      await expect(card.getByText(row[6])).toBeVisible()
+      await expectFrame(dialog)
+      await dialog.getByRole('button', { name: '붙여넣은 데이터 수정' }).click()
+      await expect(dialog.locator('textarea')).toHaveValue(row.join('\t'))
+      await expect(dialog.getByRole('button', { name: '1건 추가' })).toBeDisabled()
+    } else await expectPreview(dialog.locator('[data-slot=table-container]'))
     await dialog.getByRole('button', { name: '취소' }).click()
     await page.route(shipping + '/import/preview', (route) => {
       expect(route.request().method()).toBe('POST')
       expect(route.request().postDataBuffer()?.includes('test.csv')).toBe(true)
-      return route.fulfill({ json: { headers, sampleRows: [row], totalRows: 1, emptyColumns: [] } })
+      return route.fulfill({
+        json: {
+          headers,
+          sampleRows: [row],
+          totalRows: 1,
+          emptyColumns: [],
+          duplicateCount: 1,
+          duplicateOrderNumbers: [row[6]],
+        },
+      })
     })
     await page.evaluate(
       ({ headers, row }) =>
@@ -438,9 +510,14 @@ for (const [width, height] of [
     await dialog
       .locator('input[type=file]')
       .setInputFiles({ name: 'test.csv', mimeType: 'text/csv', buffer: Buffer.from(row.join(',')) })
-    await expect(dialog.getByText('샘플 데이터')).toBeVisible()
+    await expect(dialog.getByText('컬럼 매핑', { exact: true })).toBeVisible()
     await expectFrame(dialog)
-    await expectPreview(dialog.locator('[data-slot=table-container]'))
+    if (width < 640) {
+      await expect(dialog.getByRole('table')).toHaveCount(0)
+      await expect(dialog.getByRole('button', { name: '샘플 검토' })).toBeDisabled()
+      await expectTouchTargets(dialog.getByRole('button', { name: /매핑 제거/ }), 3)
+      await dialog.getByRole('button', { name: /선택 항목/ }).click()
+    } else await expectPreview(dialog.locator('[data-slot=table-container]'))
     const back = dialog.getByRole('button', { name: '배송 등록' })
     const remove = dialog.getByRole('button', { name: '임시저장 삭제' })
     await expect
@@ -458,7 +535,58 @@ for (const [width, height] of [
         label.evaluate((e) => e.clientHeight / parseFloat(getComputedStyle(e).lineHeight))
       )
       .toBeLessThanOrEqual(1.1)
-    if (width < 640) await expectTouchTargets(dialog.getByRole('button', { name: /매핑 제거/ }), 11)
+    if (width < 640) {
+      await expectTouchTargets(dialog.getByRole('button', { name: /매핑 제거/ }), 11)
+      await dialog.getByRole('button', { name: '샘플 검토', exact: true }).click()
+    }
+    await expect(dialog.getByText('이미 등록된 주문번호 1건')).toBeVisible()
+    const policy = dialog.getByRole('group', { name: '중복 주문 처리' })
+    await expect(policy.getByRole('button', { name: '건너뛰기' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await expectFrame(dialog)
+    if (width < 640) await expectTouchTargets(policy.getByRole('button'), 2)
+    await policy.getByRole('button', { name: '그래도 등록' }).click()
+    await expect(policy.getByRole('button', { name: '그래도 등록' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    if (width < 640) {
+      await expect(dialog.getByRole('article')).toContainText(row[8])
+      await expect(dialog.getByRole('button', { name: '다음 주문' })).toBeDisabled()
+      await expect(dialog.getByRole('button', { name: '이전 주문' })).toBeDisabled()
+      await dialog.getByRole('button', { name: '상세 보기' }).click()
+      await expect(dialog.getByRole('article')).toContainText(row[10])
+      await expectFrame(dialog)
+      await dialog.getByRole('button', { name: '매핑으로 돌아가기' }).click()
+      await expect(dialog.getByText('필수 3 / 3')).toBeVisible()
+      await expect(dialog.getByRole('button', { name: /매핑 제거/ })).toHaveCount(11)
+      await dialog.getByRole('button', { name: '샘플 검토', exact: true }).click()
+      await expect(policy.getByRole('button', { name: '건너뛰기' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      )
+    }
+    await page.route(
+      shipping + '/import',
+      (route) => {
+        expect(route.request().method()).toBe('POST')
+        const body = route.request().postDataBuffer()?.toString() ?? ''
+        expect(body).toContain('name="duplicatePolicy"\r\n\r\n' + (width < 640 ? 'skip' : 'allow'))
+        return route.fulfill({
+          json: {
+            created: width < 640 ? 0 : 1,
+            skippedCount: width < 640 ? 1 : 0,
+            errorCount: 0,
+            errors: [],
+          },
+        })
+      },
+      { times: 1 }
+    )
+    await dialog.getByRole('button', { name: '1건 가져오기' }).click()
+    await expect(page.getByRole('dialog', { name: '가져오기 완료' })).toBeVisible()
   })
   test('긴 상품명과 채널·옵션 3종·키보드 축소 ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height })
@@ -537,3 +665,76 @@ test('선택 배송파일 알림은 작업 바 위에 표시한다', async ({ pa
 })
 
 registerShippingActionTests()
+
+test('붙여넣기 639↔640은 동일한 10행 미리보기에서 전체 11건을 한 번 추가한다', async ({ page }) => {
+  await page.setViewportSize({ width: 639, height: 850 })
+  await startRegistration(page)
+  await page.getByRole('button', { name: /붙여넣기/ }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.locator('textarea').fill(Array(11).fill(row.join('\t')).join('\n'))
+  await dialog.getByRole('button', { name: '미리보기' }).click()
+  await expect(dialog.getByRole('article')).toHaveCount(10)
+  await page.setViewportSize({ width: 640, height: 850 })
+  await expect(dialog.getByRole('article')).toHaveCount(0)
+  await expect(dialog.locator('tbody tr')).toHaveCount(10)
+  await expectPreview(dialog.locator('[data-slot=table-container]'))
+  await page.setViewportSize({ width: 639, height: 850 })
+  await expect(dialog.getByRole('article')).toHaveCount(10)
+  await dialog.getByRole('button', { name: '11건 추가' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('checkbox', { name: '행 선택' })).toHaveCount(12)
+})
+
+test('파일 업로드 639↔640에서 원본 샘플 5행만 이동하고 가져오기 10건은 확정 전 전송하지 않는다', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 639, height: 800 })
+  await startRegistration(page)
+  let previews = 0
+  let imports = 0
+  await page.route(shipping + '/import/preview', (route) => {
+    expect(route.request().method()).toBe('POST')
+    previews++
+    if (previews > 1) expect(route.request().postDataBuffer()?.includes('columnMapping')).toBe(true)
+    return route.fulfill({
+      json: {
+        headers,
+        sampleRows: Array.from({ length: 5 }, (_, i) => ['가상' + (i + 1), ...row.slice(1)]),
+        totalRows: 10,
+        duplicateCount: 0,
+        duplicateOrderNumbers: [],
+        emptyColumns: [],
+      },
+    })
+  })
+  await page.route(shipping + '/import', (route) => {
+    imports++
+    return route.abort()
+  })
+  await page.getByRole('button', { name: '파일 업로드' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'orders.csv', mimeType: 'text/csv', buffer: Buffer.from(row.join(',')) })
+  await dialog.getByRole('combobox').filter({ hasText: '지정 안 함' }).first().click()
+  await page.getByRole('option', { name: '예시몰' }).click()
+  await dialog.getByRole('button', { name: '샘플 검토', exact: true }).click()
+  await expect(dialog.getByText('샘플 1 / 5')).toBeVisible()
+  const next = dialog.getByRole('button', { name: '다음 주문' })
+  await next.click()
+  await expect(dialog.getByRole('article')).toContainText('가상2')
+  await page.setViewportSize({ width: 640, height: 800 })
+  await expectPreview(dialog.locator('[data-slot=table-container]'))
+  await page.setViewportSize({ width: 639, height: 480 })
+  await expect(dialog.getByText('샘플 2 / 5')).toBeVisible()
+  await expectFrame(dialog)
+  for (let i = 0; i < 3; i++) await next.click()
+  await expect(next).toBeDisabled()
+  await dialog.getByRole('button', { name: '이전 주문' }).click()
+  await expect(dialog.getByRole('article')).toContainText('가상4')
+  await expect(dialog.getByRole('button', { name: '10건 가져오기' })).toBeEnabled()
+  await dialog.getByRole('button', { name: '매핑으로 돌아가기' }).click()
+  await expect(dialog.getByRole('combobox').filter({ hasText: '예시몰' })).toBeVisible()
+  expect(previews).toBe(2)
+  expect(imports).toBe(0)
+})
