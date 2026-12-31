@@ -41,6 +41,8 @@ export type ExcelOrder = {
   /** 이 채널로 연결된 주문인지(channelId) */
   channelLinked: boolean
   orderDate: Date
+  /** 워크덱에 등록한 시각 — 마지막 채널 수집 뒤 등록이면 「채널 주문 없음」 판정을 다음 수집까지 미룬다 */
+  createdAt?: Date
   /** 미리 채우기용 — 같은 주문 키 NORMAL 엑셀 주문의 배송 방식 */
   shippingMethodId?: string | null
 }
@@ -184,6 +186,8 @@ export function judge(input: {
   scan: ScanLine[]
   excel: ExcelOrder[]
   rule: MatchRule
+  /** 마지막으로 성공한 채널 수집(OBSERVE) 시작 시각 */
+  lastObservedAt?: Date | null
   /** 이 채널의 교환 DelOrder — 정규화한 원 주문번호별 수량 */
   exchanges?: Array<{ ref: string; qty: number }>
 }): Verdict {
@@ -260,12 +264,13 @@ export function judge(input: {
   // 엑셀 주문 단위 그룹(분할·일대다 등록은 수량 합계)
   const groups = new Map<
     string,
-    { qty: number; completed: boolean; targets: Array<string | null> }
+    { qty: number; completed: boolean; targets: Array<string | null>; createdAt: number }
   >()
   for (const e of excel.filter((x) => x.channelLinked)) {
     const k = normalizeOrderNumber(e.orderNumber)
-    const g = groups.get(k) ?? { qty: 0, completed: true, targets: [] }
+    const g = groups.get(k) ?? { qty: 0, completed: true, targets: [], createdAt: 0 }
     g.qty += e.quantity
+    g.createdAt = Math.max(g.createdAt, e.createdAt?.getTime() ?? 0)
     g.completed &&= e.completed
     g.targets.push(...e.targets)
     groups.set(k, g)
@@ -286,6 +291,8 @@ export function judge(input: {
   for (const [k, g] of groups) {
     const lines = allObsGroups.get(k)
     if (!lines) {
+      // 마지막 채널 수집 뒤에 등록한 주문은 채널이 아직 안 읽었을 수 있다 — 다음 수집까지 판정 보류.
+      if (input.lastObservedAt && g.createdAt >= input.lastObservedAt.getTime()) continue
       v.A.push({
         ref: k,
         note: '엑셀에는 있으나 관측에 없음',
