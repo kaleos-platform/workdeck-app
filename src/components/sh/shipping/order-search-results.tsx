@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { OrderTableFrame } from './order-table-frame'
 import { OrderEditDialog } from '@/components/sh/shipping/order-edit-dialog'
 
 type Channel = { id: string; name: string }
@@ -203,7 +204,7 @@ export function OrderSearchResults({ query, shippingMethods, channels }: Props) 
         <span>총 {result?.total ?? orders.length}건</span>
         {result?.hasMore && <span>최대 {orders.length}건만 표시 — 검색어를 좁혀주세요</span>}
       </div>
-      <div className="overflow-x-auto rounded-lg border">
+      <OrderTableFrame hasRows={orders.length > 0}>
         <table className="w-full min-w-[1080px] table-fixed text-sm">
           <thead className="border-b bg-muted/40">
             <tr className="text-left text-xs text-muted-foreground">
@@ -279,7 +280,7 @@ export function OrderSearchResults({ query, shippingMethods, channels }: Props) 
             })}
           </tbody>
         </table>
-      </div>
+      </OrderTableFrame>
 
       {/* 상세 패널 */}
       <Dialog open={!!detailOrder} onOpenChange={(open) => !open && setDetailOrder(null)}>
