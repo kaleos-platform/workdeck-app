@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { resolveDeckContext, errorResponse } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
@@ -38,11 +39,39 @@ export async function POST(req: NextRequest) {
   const shippingMethodId = formData.get('shippingMethodId') as string | null
   const channelId = formData.get('channelId') as string | null
   const mappingJson = formData.get('columnMapping') as string | null
+  const retryRowsJson = formData.get('retryRows')
+  const retryFileId = formData.get('retryFileId')
 
   if (!file) return errorResponse('파일이 필요합니다', 400)
   if (!batchId) return errorResponse('batchId가 필요합니다', 400)
   if (!channelId || channelId.trim() === '') return errorResponse('판매채널을 지정해 주세요', 400)
   if (!mappingJson) return errorResponse('columnMapping이 필요합니다', 400)
+
+  let retryRows: Set<number> | undefined
+  if (retryRowsJson != null || retryFileId != null) {
+    if (
+      typeof retryRowsJson !== 'string' ||
+      typeof retryFileId !== 'string' ||
+      !/^[0-9a-f]{64}$/.test(retryFileId)
+    ) {
+      return errorResponse('retryRows와 유효한 retryFileId를 함께 지정해 주세요', 400)
+    }
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(retryRowsJson)
+    } catch {
+      return errorResponse('retryRows JSON이 유효하지 않습니다', 400)
+    }
+    if (
+      !Array.isArray(parsed) ||
+      parsed.length === 0 ||
+      parsed.some((row) => !Number.isSafeInteger(row) || row < 1) ||
+      new Set(parsed).size !== parsed.length
+    ) {
+      return errorResponse('retryRows는 중복 없는 원본 행 번호 배열이어야 합니다', 400)
+    }
+    retryRows = new Set(parsed)
+  }
 
   // 배송 묶음 확인
   const batch = await prisma.delBatch.findUnique({
@@ -64,6 +93,14 @@ export async function POST(req: NextRequest) {
   }
 
   let buffer = await file.arrayBuffer()
+  // 복호화 전 원본 바이트를 비교해 다른 파일의 동일 행 번호가 등록되는 것을 막는다.
+  const fileId = createHash('sha256').update(new Uint8Array(buffer)).digest('hex')
+  if (retryRows && retryFileId !== fileId) {
+    return NextResponse.json(
+      { message: '처음 업로드한 파일을 다시 선택해 주세요', code: 'RETRY_FILE_MISMATCH' },
+      { status: 400 }
+    )
+  }
   const password = (formData.get('password') as string | null) ?? ''
 
   if (isEncryptedXlsx(buffer)) {
@@ -97,6 +134,19 @@ export async function POST(req: NextRequest) {
       '파일 파싱 중 오류가 발생했습니다. 올바른 Excel/CSV 파일인지 확인해 주세요',
       400
     )
+  }
+
+  if (retryRows) {
+    const sourceRows = new Set([
+      ...rows.map((row) => row.sourceRowNumber),
+      ...parseErrors.map((error) => error.row),
+    ])
+    if ([...retryRows].some((row) => !sourceRows.has(row))) {
+      return errorResponse('retryRows에 파일에 없는 원본 행 번호가 포함되어 있습니다', 400)
+    }
+    // 매핑 변경으로 그룹이 달라져도 이미 성공한 행은 그룹화 전에 제외한다.
+    rows = rows.filter((row) => retryRows.has(row.sourceRowNumber))
+    parseErrors = parseErrors.filter((error) => retryRows.has(error.row))
   }
 
   // 동일 주문(받는분·전화·주소·주문일자·주문번호) 행을 묶어 하나의 배송으로 등록
@@ -152,6 +202,7 @@ export async function POST(req: NextRequest) {
   let created = 0
   let matchedItemCount = 0
   const createErrors: { row: number; recipientName?: string; message: string }[] = [...parseErrors]
+  const failedRows = new Set(parseErrors.map((error) => error.row))
 
   for (const group of groups.values()) {
     const first = group.rows[0]
@@ -159,6 +210,7 @@ export async function POST(req: NextRequest) {
 
     if (first.orderNumber && autoCollected.has(first.orderNumber)) {
       createErrors.push({ row: rowNum, message: 'N배송 자동 수집 주문 — 건너뜀' })
+      for (const row of group.rows) failedRows.add(row.sourceRowNumber)
       continue
     }
 
@@ -229,6 +281,7 @@ export async function POST(req: NextRequest) {
         recipientName: first.recipientName,
         message: normalizeError(err),
       })
+      for (const row of group.rows) failedRows.add(row.sourceRowNumber)
     }
   }
 
@@ -238,5 +291,9 @@ export async function POST(req: NextRequest) {
     matchedItemCount,
     errorCount: createErrors.length,
     errors: createErrors.slice(0, 50),
+    ...(failedRows.size > 0 && {
+      retryRows: [...failedRows].sort((a, b) => a - b),
+      retryFileId: fileId,
+    }),
   })
 }
