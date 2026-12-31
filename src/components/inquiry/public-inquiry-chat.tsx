@@ -33,6 +33,7 @@ const sameIdentity = (a: IdentityClaims, b: IdentityClaims) =>
   (['uid', 'name', 'email', 'account', 'accountId'] as const).every((key) => a[key] === b[key]) &&
   Boolean(a.page) === Boolean(b.page)
 const DEFAULT_COMPLETION = '문의가 접수되었어요. 확인 후 입력하신 이메일로 답변드릴게요.'
+const MEMBER_COMPLETION = '접수되었어요. 확인 후 계정 이메일로 답변드릴게요.'
 
 /** 이메일 일부만 보인다: hong@example.com → h***@example.com */
 export function maskEmail(email: string): string {
@@ -791,10 +792,8 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
         {s.step === 'member' && s.identity && (
           <div className="space-y-3 rounded-lg border bg-card p-4">
             <p className="break-words">
-              {s.identity.claims.account
-                ? `${s.identity.claims.account}(${s.identity.claims.email})`
-                : s.identity.claims.email}{' '}
-              계정으로 접수돼요
+              {s.identity.claims.name?.trim() || '고객'}
+              {s.identity.claims.email ? `(${s.identity.claims.email})` : ''} 계정으로 접수돼요
             </p>
             {form.attachments && (
               <AttachmentPicker
@@ -845,7 +844,10 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
                 <div className="space-y-1">
                   <LinkMarkdown
-                    text={form.fields.completion?.trim() || DEFAULT_COMPLETION}
+                    text={
+                      form.fields.completion?.trim() ||
+                      (form.memberIntake && s.identity ? MEMBER_COMPLETION : DEFAULT_COMPLETION)
+                    }
                     className="space-y-1"
                   />
                   <p className="text-muted-foreground">

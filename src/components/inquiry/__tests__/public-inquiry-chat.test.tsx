@@ -729,7 +729,7 @@ it('전용 폼 로그인 회원: 접수 카드(사진 첨부)에서 접수, 실�
     )
   })
   type('메시지 입력', '단가 알려주세요')
-  expect(await screen.findByText('의식주의(m@example.com) 계정으로 접수돼요')).toBeInTheDocument()
+  expect(await screen.findByText('회원(m@example.com) 계정으로 접수돼요')).toBeInTheDocument()
   expect(document.querySelector('input[type="file"]')).not.toBeNull()
   expect(screen.queryByRole('button', { name: '이대로 접수하기' })).toBeNull()
   expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith('/submissions'))).toBe(false)
@@ -737,6 +737,7 @@ it('전용 폼 로그인 회원: 접수 카드(사진 첨부)에서 접수, 실�
   expect(await screen.findByRole('alert')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '접수하기' }))
   expect(await screen.findByText(/m\*\*\*@example\.com 로 보내드려요/)).toBeInTheDocument()
+  expect(screen.getByText('접수되었어요. 확인 후 계정 이메일로 답변드릴게요.')).toBeInTheDocument()
   const sent = JSON.parse(
     fetchMock.mock.calls.filter(([u]) => String(u).endsWith('/submissions')).at(-1)![1].body
   )
