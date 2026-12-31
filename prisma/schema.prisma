@@ -5825,6 +5825,9 @@ model InquiryConversation {
   // 답 못한 질문 — AI 가 답하지 못해 접수된 시각 / 운영자가 처리·무시한 시각
   knowledgeGapAt        DateTime?
   knowledgeGapHandledAt DateTime?
+  // 「기존 항목으로 해결됨」의 근거 항목(공개)
+  knowledgeGapItemId    String?
+  knowledgeGapItem      InquiryKnowledgeItem? @relation("KnowledgeGapResolvedBy", fields: [knowledgeGapItemId], references: [id], onDelete: SetNull)
   insights              Json? // 허용 목록 값만(상품 ID·수량 구간·납기 월·기관 유형·시도)
 
   slackChannelId String?
@@ -5854,9 +5857,10 @@ model InquiryConversation {
   form           InquiryForm            @relation(fields: [formId], references: [id], onDelete: Cascade)
   brand          Brand?                 @relation(fields: [brandId], references: [id], onDelete: SetNull)
   messages       InquiryMessage[]
-  knowledgeItems InquiryKnowledgeItem[]
+  knowledgeItems InquiryKnowledgeItem[] @relation("KnowledgeItemSource")
   attachments    InquiryAttachment[]
 
+  @@index([knowledgeGapItemId])
   @@index([spaceId, knowledgeGapAt])
   @@index([formId, ipHash, createdAt])
   @@index([spaceId, status, createdAt])
@@ -5883,7 +5887,9 @@ model InquiryKnowledgeItem {
 
   space              Space                @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   brand              Brand?               @relation(fields: [brandId], references: [id], onDelete: Cascade)
-  sourceConversation InquiryConversation? @relation(fields: [sourceConversationId], references: [id], onDelete: SetNull)
+  sourceConversation InquiryConversation? @relation("KnowledgeItemSource", fields: [sourceConversationId], references: [id], onDelete: SetNull)
+
+  resolvedGaps InquiryConversation[] @relation("KnowledgeGapResolvedBy")
 
   @@index([spaceId, visibility, brandId])
 }

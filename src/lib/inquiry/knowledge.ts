@@ -5,6 +5,7 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { asGapReason } from '@/lib/inquiry/intake-gap'
+import { KNOWLEDGE_ITEM_ORDER_BY } from '@/lib/inquiry/knowledge-draft'
 import { assembleKnowledge } from '@/lib/inquiry/knowledge-text'
 
 export type KnowledgeItemLite = {
@@ -40,15 +41,16 @@ export async function loadKnowledgeItems(
 // 공개 대화창용 — 공개 항목만, 필요한 칼럼만 읽는다
 export async function loadPublicKnowledgeItems(
   spaceId: string,
-  brandId: string | null
+  brandId: string | null,
+  client: Pick<Prisma.TransactionClient, 'inquiryKnowledgeItem'> = prisma
 ): Promise<KnowledgeItemLite[]> {
-  const rows = await prisma.inquiryKnowledgeItem.findMany({
+  const rows = await client.inquiryKnowledgeItem.findMany({
     where: {
       spaceId,
       visibility: 'PUBLIC',
       ...(brandId ? { OR: [{ brandId }, { brandId: null }] } : { brandId: null }),
     },
-    orderBy: [{ brandId: { sort: 'asc', nulls: 'first' } }, { createdAt: 'asc' }],
+    orderBy: KNOWLEDGE_ITEM_ORDER_BY,
     select: { id: true, brandId: true, question: true, answer: true },
   })
   return rows.map((r) => ({ ...r, visibility: 'PUBLIC' as const }))

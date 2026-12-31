@@ -5,7 +5,7 @@ import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { isSpaceBrand } from '@/lib/sc/brand-profile'
 import { knowledgeItemInputSchema } from '@/lib/validations/inquiry'
 import { knowledgeScopeLength } from '@/lib/inquiry/knowledge'
-import { countKnowledgeGaps } from '@/lib/inquiry/knowledge-gaps'
+import { countKnowledgeGaps, countResolvedGaps } from '@/lib/inquiry/knowledge-gaps'
 import {
   KNOWLEDGE_ITEM_SELECT,
   publicPiiIssue,
@@ -23,19 +23,24 @@ export async function GET() {
   if (denied) return denied
   const spaceId = resolved.space.id
 
-  const [rows, gapCount] = await Promise.all([
+  const [rows, gapCount, resolvedCounts] = await Promise.all([
     prisma.inquiryKnowledgeItem.findMany({
       where: { spaceId },
       orderBy: { createdAt: 'asc' },
       select: KNOWLEDGE_ITEM_SELECT,
     }),
     countKnowledgeGaps(spaceId),
+    countResolvedGaps(spaceId),
   ])
   const brandIds = [...new Set([null, ...rows.map((r) => r.brandId)])]
   const nearLimit = brandIds
     .map((brandId) => ({ brandId, length: knowledgeScopeLength(rows, brandId, 'PUBLIC') }))
     .filter((c) => c.length >= NEAR_LIMIT)
-  return NextResponse.json({ items: rows.map(serializeKnowledgeItem), gapCount, nearLimit })
+  const items = rows.map((r) => ({
+    ...serializeKnowledgeItem(r),
+    resolvedGapCount: resolvedCounts.get(r.id) ?? 0,
+  }))
+  return NextResponse.json({ items, gapCount, nearLimit })
 }
 
 export async function POST(req: NextRequest) {
@@ -55,7 +60,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return errorResponse('invalid input', 400, { errors: parsed.error.flatten() })
   }
-  const { confirmContacts, sourceConversationId, ...input } = parsed.data
+  const { confirmContacts, sourceConversationId, deferGapResolve, ...input } = parsed.data
   if (input.brandId && !(await isSpaceBrand(spaceId, input.brandId))) {
     return errorResponse('브랜드를 찾을 수 없습니다', 404)
   }
@@ -75,17 +80,27 @@ export async function POST(req: NextRequest) {
     spaceId,
     () => ({ before: null, after: { id: '', ...input } }),
     async (tx) => {
+      // 'not_found' 반환은 롤백하지 않는다 — 소유 확인은 어떤 쓰기보다 먼저
+      const where = { id: sourceConversationId, spaceId }
       if (sourceConversationId) {
-        const own = await tx.inquiryConversation.updateMany({
-          where: { id: sourceConversationId, spaceId },
-          data: { knowledgeGapHandledAt: new Date() },
-        })
-        if (own.count === 0) return 'not_found' as const
+        const own = deferGapResolve
+          ? await tx.inquiryConversation.findFirst({ where, select: { id: true } })
+          : (
+              await tx.inquiryConversation.updateMany({
+                where,
+                data: { knowledgeGapHandledAt: new Date(), knowledgeGapItemId: null },
+              })
+            ).count
+        if (!own) return 'not_found' as const
       }
-      return tx.inquiryKnowledgeItem.create({
+      const item = await tx.inquiryKnowledgeItem.create({
         data: { spaceId, ...input, sourceConversationId, createdById: resolved.user.id },
         select: KNOWLEDGE_ITEM_SELECT,
       })
+      if (sourceConversationId && !deferGapResolve && input.visibility === 'PUBLIC') {
+        await tx.inquiryConversation.updateMany({ where, data: { knowledgeGapItemId: item.id } })
+      }
+      return item
     }
   )
   if (result.kind === 'not_found') return errorResponse('문의를 찾을 수 없습니다', 404)
