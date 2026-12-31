@@ -17,6 +17,7 @@
 | `finance`       | 재무 관리        |
 | `recruiting`    | 모집 관리        |
 | `inquiry`       | 문의 관리        |
+| `naver-ads`     | 네이버 광고 관리 |
 
 ## 하위 폴더 컨벤션
 
