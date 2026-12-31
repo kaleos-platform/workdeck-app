@@ -260,7 +260,12 @@ export const ModelName = {
   AccountDeletionJob: 'AccountDeletionJob',
   WithdrawnCustomer: 'WithdrawnCustomer',
   InquiryAttachment: 'InquiryAttachment',
-  InquiryFileDeletion: 'InquiryFileDeletion'
+  InquiryFileDeletion: 'InquiryFileDeletion',
+  NaverAdSearchTermDaily: 'NaverAdSearchTermDaily',
+  NaverAdConversionDaily: 'NaverAdConversionDaily',
+  NaverAdCollectionLog: 'NaverAdCollectionLog',
+  NaverAdEntity: 'NaverAdEntity',
+  NaverAdAccountState: 'NaverAdAccountState'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3953,6 +3958,97 @@ export const InquiryFileDeletionScalarFieldEnum = {
 } as const
 
 export type InquiryFileDeletionScalarFieldEnum = (typeof InquiryFileDeletionScalarFieldEnum)[keyof typeof InquiryFileDeletionScalarFieldEnum]
+
+
+export const NaverAdSearchTermDailyScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  customerId: 'customerId',
+  date: 'date',
+  campaignId: 'campaignId',
+  adgroupId: 'adgroupId',
+  adId: 'adId',
+  searchTerm: 'searchTerm',
+  device: 'device',
+  impressions: 'impressions',
+  clicks: 'clicks',
+  cost: 'cost',
+  rankSum: 'rankSum'
+} as const
+
+export type NaverAdSearchTermDailyScalarFieldEnum = (typeof NaverAdSearchTermDailyScalarFieldEnum)[keyof typeof NaverAdSearchTermDailyScalarFieldEnum]
+
+
+export const NaverAdConversionDailyScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  customerId: 'customerId',
+  reportType: 'reportType',
+  date: 'date',
+  campaignId: 'campaignId',
+  adgroupId: 'adgroupId',
+  adId: 'adId',
+  searchTerm: 'searchTerm',
+  device: 'device',
+  convMethod: 'convMethod',
+  convType: 'convType',
+  convCount: 'convCount',
+  convAmount: 'convAmount'
+} as const
+
+export type NaverAdConversionDailyScalarFieldEnum = (typeof NaverAdConversionDailyScalarFieldEnum)[keyof typeof NaverAdConversionDailyScalarFieldEnum]
+
+
+export const NaverAdCollectionLogScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  customerId: 'customerId',
+  date: 'date',
+  reportType: 'reportType',
+  status: 'status',
+  rowCount: 'rowCount',
+  error: 'error',
+  warning: 'warning',
+  fetchedAt: 'fetchedAt',
+  lastOkAt: 'lastOkAt',
+  reportJobId: 'reportJobId'
+} as const
+
+export type NaverAdCollectionLogScalarFieldEnum = (typeof NaverAdCollectionLogScalarFieldEnum)[keyof typeof NaverAdCollectionLogScalarFieldEnum]
+
+
+export const NaverAdEntityScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  customerId: 'customerId',
+  type: 'type',
+  entityId: 'entityId',
+  parentId: 'parentId',
+  name: 'name',
+  campaignType: 'campaignType',
+  status: 'status',
+  bidAmt: 'bidAmt',
+  channelKey: 'channelKey',
+  brandKey: 'brandKey',
+  productRef: 'productRef',
+  raw: 'raw',
+  syncedAt: 'syncedAt'
+} as const
+
+export type NaverAdEntityScalarFieldEnum = (typeof NaverAdEntityScalarFieldEnum)[keyof typeof NaverAdEntityScalarFieldEnum]
+
+
+export const NaverAdAccountStateScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  customerId: 'customerId',
+  entitySyncedAt: 'entitySyncedAt',
+  backfillStartedAt: 'backfillStartedAt',
+  backfillCampaignsDone: 'backfillCampaignsDone',
+  backfillDoneAt: 'backfillDoneAt'
+} as const
+
+export type NaverAdAccountStateScalarFieldEnum = (typeof NaverAdAccountStateScalarFieldEnum)[keyof typeof NaverAdAccountStateScalarFieldEnum]
 
 
 export const SortOrder = {
