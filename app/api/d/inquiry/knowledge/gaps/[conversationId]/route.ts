@@ -44,7 +44,8 @@ function resolveWithItem(
           : errorResponse('항목을 찾을 수 없습니다', 404)
       }
       const res = await tx.inquiryConversation.updateMany({
-        where: { id: conversationId, spaceId, knowledgeGapAt: new Date(gapAt) },
+        // 요약·브랜드는 잠금 밖에서 바뀔 수 있어 같은 값일 때만 처리한다
+        where: { id: conversationId, spaceId, knowledgeGapAt: new Date(gapAt), summary, brandId },
         data: { knowledgeGapHandledAt: new Date(), knowledgeGapItemId: itemId },
       })
       if (res.count === 0) return stale()

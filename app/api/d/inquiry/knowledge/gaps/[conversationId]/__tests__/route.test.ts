@@ -234,7 +234,13 @@ describe('해결 처리(C-3)', () => {
     expect(ops[0]).toContain('pg_advisory_xact_lock')
     expect(ops[0]).toContain('|inquiry-knowledge:s1')
     expect(update).toHaveBeenCalledWith({
-      where: { id: 'c1', spaceId: 's1', knowledgeGapAt: GAP },
+      where: {
+        id: 'c1',
+        spaceId: 's1',
+        knowledgeGapAt: GAP,
+        summary: '샘플을 받을 수 있는지 문의',
+        brandId: null,
+      },
       data: { knowledgeGapHandledAt: expect.any(Date), knowledgeGapItemId: 'k1' },
     })
   })
