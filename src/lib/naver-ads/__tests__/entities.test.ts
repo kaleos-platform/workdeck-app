@@ -152,6 +152,27 @@ it('오늘 이미 전부 동기화했으면 네이버를 부르지 않는다', a
   expect(naverRequestMock).not.toHaveBeenCalled()
 })
 
+it('저장 중에 마감이 가까워지면 멈추고 완료로 적지 않는다', async () => {
+  let now = Date.now()
+  const spy = jest.spyOn(Date, 'now').mockImplementation(() => now)
+  try {
+    naverRequestMock.mockImplementation(async (s, c, m, path: string) => {
+      if (path === '/ncc/ads') now = opts.deadlineMs - 5_000
+      return respond(s, c, m, path)
+    })
+    expect(await run()).toMatchObject({ complete: false, ads: 0, error: '시간 부족' })
+    expect(entityUpsertMock).toHaveBeenCalledTimes(3)
+    expect(stateUpsertMock).not.toHaveBeenCalled()
+  } finally {
+    spy.mockRestore()
+  }
+})
+
+it('소수 입찰가는 정수로 반올림한다', () => {
+  expect(mapEntity('ADGROUP', { nccAdgroupId: 'grp-1', bidAmt: 50.5 })?.bidAmt).toBe(51)
+  expect(mapEntity('AD', { nccAdId: 'nad-1', adAttr: { bidAmt: 70.4 } })?.bidAmt).toBe(70)
+})
+
 it('남은 시간이 15초 미만이면 부르지 않는다', async () => {
   opts.deadlineMs = Date.now() + 14_000
   expect(await run()).toMatchObject({ skipped: false, complete: false, error: '시간 부족' })

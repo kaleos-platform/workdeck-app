@@ -318,9 +318,13 @@ describe('보고서 공용 함수', () => {
   it('다시 하면 되는 오류: 429 소진·500·시간 초과·연결 실패·본문 끊김', async () => {
     fetchMock.mockImplementation(async () => new Response('{}', { status: 429 }))
     jest.useFakeTimers({ doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate'] })
-    const exhausted = jobErr()
-    await jest.advanceTimersByTimeAsync(3000)
-    jest.useRealTimers()
+    let exhausted: ReturnType<typeof jobErr>
+    try {
+      exhausted = jobErr()
+      await jest.advanceTimersByTimeAsync(3000)
+    } finally {
+      jest.useRealTimers()
+    }
     expect(isNaverTransient(await exhausted)).toBe(true)
     expect(fetchMock).toHaveBeenCalledTimes(3)
     fetchMock.mockImplementation(async () => new Response('{}', { status: 500 }))

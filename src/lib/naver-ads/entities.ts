@@ -45,6 +45,7 @@ export function mapEntity(type: EntityRow['type'], raw: Raw): EntityRow | null {
   const entityId = str(raw[idKey])
   if (!entityId) return null
 
+  const bidAmt = num(type === 'AD' ? obj(raw.adAttr).bidAmt : raw.bidAmt)
   const channelKey = type === 'ADGROUP' ? str(raw.pcChannelKey) : null
   const name = type === 'AD' ? obj(raw.referenceData).productName : raw.name
   return {
@@ -55,7 +56,7 @@ export function mapEntity(type: EntityRow['type'], raw: Raw): EntityRow | null {
     name: str(name) ?? entityId,
     campaignType: type === 'CAMPAIGN' ? str(raw.campaignTp) : null,
     status: str(raw.status),
-    bidAmt: num(type === 'AD' ? obj(raw.adAttr).bidAmt : raw.bidAmt),
+    bidAmt: bidAmt === null ? null : Math.round(bidAmt), // Int 칸
     channelKey,
     brandKey: brandKeyFromChannel(channelKey),
     productRef: type === 'AD' ? str(raw.referenceKey) : null,
@@ -107,6 +108,8 @@ export async function syncNaverAdEntities(
   const save = async (type: EntityRow['type'], raw: Raw): Promise<EntityRow | null> => {
     const row = mapEntity(type, raw)
     if (!row) return null
+    // 건수가 많으면 저장만으로도 마감을 넘긴다.
+    if (deadlineMs - Date.now() < CALL_MIN_MS) throw new Error('시간 부족')
     const data = { ...row, customerId, raw: raw as Prisma.InputJsonValue, syncedAt: now }
     await prisma.naverAdEntity.upsert({
       where: { spaceId_entityId: { spaceId, entityId: row.entityId } },

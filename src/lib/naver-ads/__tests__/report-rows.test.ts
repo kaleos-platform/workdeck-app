@@ -65,10 +65,10 @@ describe('aggregatePerfRows', () => {
   it('2026-03-30 이전 비용은 합친 뒤 ×1.1, 당일부터는 그대로', () => {
     expect(
       aggregatePerfRows([
-        perf({ 0: '20260329', 13: '500' }),
+        perf({ 0: '20260329', 13: '505' }),
         perf({ 0: '20260329', 7: '01', 13: '505' }),
       ])[0].cost
-    ).toBe(1106) // round(1005*1.1)
+    ).toBe(1111) // round(1010*1.1). 행마다 반올림하면 1112
     expect(aggregatePerfRows([perf({ 0: '20260330', 13: '1000' })])[0].cost).toBe(1000)
     expect(adjustCostForVat(1000, '2026-03-29')).toBe(1100)
   })
