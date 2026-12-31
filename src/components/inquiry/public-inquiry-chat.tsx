@@ -418,7 +418,7 @@ function LiveChat({ form, token, launcher = false, source }: ChatProps) {
             ? '접수가 몰려 지금은 보낼 수 없어요. 잠시 후 다시 시도해 주세요.'
             : r.status === 404
               ? '이 문의 창은 더 이상 사용할 수 없어요.'
-              : r.status === 400 && submissionState.step !== 'member'
+              : r.status === 400
                 ? '입력값을 확인해 주세요. 요약에서 고칠 수 있어요.'
                 : '문의를 보내지 못했어요. 잠시 후 다시 시도해 주세요.'
         dispatch({ type: 'submitFail', message: msg, status: r.status })

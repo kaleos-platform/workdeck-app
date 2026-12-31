@@ -542,12 +542,24 @@ export function chatReducer(s: ChatState, e: ChatEvent): ChatState {
         '문의가 접수됐어요'
       )
     case 'submitFail':
+      // 회원 카드에서 400 = 서버가 바로 접수를 받지 않는다(설정 롤백·폼 변경) → 일반 흐름(요약·동의)
+      if (e.status === 400 && s.step === 'member') {
+        const next: ChatState = {
+          ...s,
+          form: { ...s.form, memberIntake: false },
+          step: 'summary',
+          submitting: false,
+          submitError: e.message,
+        }
+        next.asks = [...s.asks.filter((a) => a.kind === 'followup'), ...identityAsks(next)]
+        return next
+      }
       // 400 은 입력을 고쳐야 하므로 요약으로 돌려보낸다(입력값 유지)
       return {
         ...s,
         submitting: false,
         submitError: e.message,
-        ...(e.status === 400 && s.step !== 'member' ? { step: 'summary' as const } : {}),
+        ...(e.status === 400 ? { step: 'summary' as const } : {}),
       }
     case 'backToSummary':
       return s.step === 'consent' && !s.submitting ? { ...s, step: 'summary' } : s

@@ -699,7 +699,7 @@ it('전용 폼 로그인 회원: 접수 카드(사진 첨부)에서 접수, 실�
   let attempts = 0
   fetchMock.mockImplementation(async (url: string) => {
     if (url.endsWith('/answer')) return res(200, { kind: 'intake', reason: 'promise' })
-    if (url.endsWith('/submissions')) return res(++attempts === 1 ? 400 : 201, {})
+    if (url.endsWith('/submissions')) return res(++attempts === 1 ? 500 : 201, {})
     return res(204, {})
   })
   render(
@@ -738,8 +738,9 @@ it('전용 폼 로그인 회원: 접수 카드(사진 첨부)에서 접수, 실�
   fireEvent.click(screen.getByRole('button', { name: '접수하기' }))
   expect(await screen.findByText(/m\*\*\*@example\.com 로 보내드려요/)).toBeInTheDocument()
   const sent = JSON.parse(
-    fetchMock.mock.calls.find(([u]) => String(u).endsWith('/submissions'))![1].body
+    fetchMock.mock.calls.filter(([u]) => String(u).endsWith('/submissions')).at(-1)![1].body
   )
+  expect(attempts).toBe(2)
   expect(sent).not.toHaveProperty('consent')
   expect(sent.identity).toBe(`${payload}.sig`)
   expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith('/chat-event'))).toBe(true)

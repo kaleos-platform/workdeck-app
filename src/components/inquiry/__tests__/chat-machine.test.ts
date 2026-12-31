@@ -669,11 +669,49 @@ describe('로그인 회원 바로 접수(memberIntake)', () => {
     let s = run(
       intake(member()),
       { type: 'memberSubmit' },
-      { type: 'submitFail', message: '실패', status: 400 }
+      { type: 'submitFail', message: '실패', status: 500 }
     )
     expect(s).toMatchObject({ step: 'member', submitting: false, submitError: '실패' })
     s = chatReducer(s, { type: 'memberSubmit' })
     expect(s).toMatchObject({ step: 'member', submitting: true, submitError: null })
+  })
+
+  it('400 이면 전체 질문을 되살려 요약·동의로 간다', () => {
+    let s = run(
+      intake(member()),
+      { type: 'memberSubmit' },
+      { type: 'submitFail', message: '확인해 주세요', status: 400 }
+    )
+    expect(s).toMatchObject({ step: 'summary', submitting: false, submitError: '확인해 주세요' })
+    expect(s.asks.map((a) => a.kind)).toEqual(['company', 'phone'])
+    s = run(s, { type: 'toConsent' }, { type: 'consent', agree: true })
+    expect(buildSubmission(s)).toMatchObject({ consent: true, company: '의식주의' })
+  })
+
+  it('카드에서 계정이 바뀌면 카드에 남아 다시 확인받는다', () => {
+    const s = chatReducer(intake(member()), {
+      type: 'identify',
+      token: 'other',
+      claims: { ...claims, uid: 'u2' },
+    })
+    expect(s).toMatchObject({ step: 'member', submitting: false })
+    expect(s.submitError).toContain('계정이 변경되었어요')
+  })
+
+  it('카드에서 이름 없는 계정으로 바뀌면 이름을 묻고 요약', () => {
+    const s = chatReducer(intake(member()), {
+      type: 'identify',
+      token: 'other',
+      claims: { ...claims, uid: 'u2', name: undefined },
+    })
+    // 이름은 서버 필수라 먼저 묻고, 그다음 요약
+    expect(s).toMatchObject({ step: 'collect', submitting: false, current: { kind: 'name' } })
+    expect(chatReducer(s, { type: 'input', value: '홍길동' }).step).toBe('summary')
+  })
+
+  it('접수 중 다시 누르면 그대로', () => {
+    const s = chatReducer(intake(member()), { type: 'memberSubmit' })
+    expect(chatReducer(s, { type: 'memberSubmit' })).toBe(s)
   })
 
   it('로그인 확인이 무효가 되면 일반 흐름(요약·동의)으로 돌아간다', () => {
