@@ -9,6 +9,7 @@ import { resolveDeckContext } from '@/lib/api-helpers'
 import { type ColumnMapping } from '@/lib/del/channel-import-parser'
 import { decryptXlsxBuffer, isEncryptedXlsx, WrongPasswordError } from '@/lib/sh/xlsx-encryption'
 import { POST } from '../route'
+import { POST as preview } from '../preview/route'
 
 jest.mock('@/lib/api-helpers', () => ({
   resolveDeckContext: jest.fn(),
@@ -101,7 +102,8 @@ function fileId(buffer: ArrayBuffer) {
 async function importFile(
   buffer: ArrayBuffer,
   columnMapping = mapping,
-  fields: Record<string, string | Blob> = {}
+  fields: Record<string, string | Blob> = {},
+  handler = POST
 ) {
   const formData = new FormData()
   formData.set('file', new Blob([buffer]), 'orders.xlsx')
@@ -110,18 +112,31 @@ async function importFile(
   formData.set('shippingMethodId', 'shipping-1')
   formData.set('columnMapping', JSON.stringify(columnMapping))
   for (const [key, value] of Object.entries(fields)) formData.set(key, value)
-  const response = (await POST(
+  const response = (await handler(
     new NextRequest('http://localhost/api/sh/shipping/import', { method: 'POST', body: formData })
   ))!
   return { status: response.status, body: await response.json() }
 }
 
 type OrderData = {
+  batchId: string
+  spaceId: string
+  channelId: string
+  orderType?: 'NORMAL' | 'EXCHANGE'
   recipientName: string
   orderNumber: string | null
   paymentAmount: number | null
 }
 type ItemData = { name: string; quantity: number; orderId: string }
+function sameScope(o: OrderData, scope: OrderData) {
+  return (
+    o.batchId === scope.batchId &&
+    o.spaceId === scope.spaceId &&
+    o.channelId === scope.channelId &&
+    (o.orderType ?? 'NORMAL') === scope.orderType
+  )
+}
+const lock = jest.fn()
 let committedOrders: OrderData[]
 let committedItems: ItemData[]
 let failingProduct: string | undefined
@@ -130,7 +145,13 @@ beforeEach(() => {
   jest.clearAllMocks()
   jest.mocked(resolveDeckContext).mockResolvedValue({ space: { id: 'space-1' } } as never)
   db.delBatch.findUnique.mockResolvedValue({ spaceId: 'space-1', status: 'DRAFT' })
-  db.delOrder.findMany.mockResolvedValue([])
+  db.delOrder.findMany.mockImplementation(({ where }) =>
+    where.batch
+      ? []
+      : committedOrders.filter(
+          (o) => sameScope(o, where) && where.orderNumber.in.includes(o.orderNumber)
+        )
+  )
   jest.mocked(isEncryptedXlsx).mockReturnValue(false)
   jest.mocked(decryptXlsxBuffer).mockReset()
   committedOrders = []
@@ -141,7 +162,11 @@ beforeEach(() => {
     const orders: OrderData[] = []
     const items: ItemData[] = []
     const tx = {
+      $executeRaw: lock,
       delOrder: {
+        findFirst: async ({ where }: { where: OrderData }) =>
+          committedOrders.find((o) => sameScope(o, where) && o.orderNumber === where.orderNumber) ??
+          null,
         create: async ({ data }: { data: OrderData }) => {
           orders.push(data)
           return { id: `order-${committedOrders.length + orders.length}` }
@@ -223,49 +248,112 @@ test('여러 행의 실패 그룹을 새 매핑으로 재시도해도 성공한 
   ])
 })
 
-test('파싱 실패와 N배송 건너뛴 그룹의 모든 행을 남기고 다음 요청의 제외 행 오류는 무시한다', async () => {
+const numbered = { ...mapping, orderNumber: 7 }
+const repeatFile = () =>
+  workbook([
+    orderRow('가상', '상품1', { 7: 'A' }),
+    orderRow('가상', '상품2', { 7: 'A' }),
+    orderRow('수취인', '상품3', { 7: 'B' }),
+  ])
+
+test('재업로드는 저장 직전 검사로 기본 건너뛰고 명시적 허용만 분할 등록한다', async () => {
+  const buffer = repeatFile()
+  expect((await importFile(buffer, numbered)).body.created).toBe(2)
+  expect((await importFile(buffer, numbered, {}, preview)).body.duplicateCount).toBe(2)
+  expect(committedOrders).toHaveLength(2)
+  const policies: Record<string, string>[] = [{}, { duplicatePolicy: 'skip' }]
+  for (const fields of policies) {
+    const { body } = await importFile(buffer, numbered, fields)
+    expect(body).toMatchObject({
+      created: 0,
+      matchedItemCount: 0,
+      errorCount: 0,
+      skippedCount: 2,
+      skipped: [
+        { rows: [4, 5], orderNumber: 'A', reason: '이미 등록됨' },
+        { rows: [6], orderNumber: 'B', reason: '이미 등록됨' },
+      ],
+    })
+    expect(body).not.toHaveProperty('retryRows')
+  }
+  expect(lock).toHaveBeenCalledTimes(6)
+  expect(committedItems).toHaveLength(3)
+  expect((await importFile(buffer, numbered, { duplicatePolicy: 'allow' })).body).toMatchObject({
+    created: 2,
+    skippedCount: 0,
+  })
+  expect(committedOrders).toHaveLength(4)
+  expect(committedItems).toHaveLength(6)
+})
+
+test('판매채널·묶음·교환이 다르면 같은 번호도 새로 등록한다', async () => {
+  const buffer = repeatFile()
+  await importFile(buffer, numbered)
+  const contexts: Record<string, string>[] = [{ channelId: 'another' }, { batchId: 'another' }]
+  for (const fields of contexts) {
+    expect((await importFile(buffer, numbered, fields, preview)).body.duplicateCount).toBe(0)
+    expect((await importFile(buffer, numbered, fields)).body.created).toBe(2)
+  }
+  for (const o of committedOrders) o.orderType = 'EXCHANGE'
+  expect((await importFile(buffer, numbered, {}, preview)).body.duplicateCount).toBe(0)
+  expect((await importFile(buffer, numbered)).body.created).toBe(2)
+})
+
+test('주문번호가 비면 중복 검사 없이 등록하며 잘못된 정책은 쓰기 전에 거부한다', async () => {
+  const buffer = workbook([orderRow('가상', '상품', { 7: '  ' })])
+  expect((await importFile(buffer, numbered, { duplicatePolicy: 'yes' })).status).toBe(400)
+  expect(committedOrders).toHaveLength(0)
+  await importFile(buffer, numbered)
+  expect((await importFile(buffer, numbered)).body.created).toBe(1)
+  expect(lock).not.toHaveBeenCalled()
+})
+
+test('미리보기는 첫 다섯 행 밖의 번호와 실패 행 범위를 반영하고 다른 Space를 거부한다', async () => {
+  await importFile(repeatFile(), numbered)
   const buffer = workbook([
-    orderRow('성공', '성공', { 8: '' }),
+    ...Array.from({ length: 5 }, (_, i) => orderRow('별도', '상품', { 7: 'N' + i })),
+    orderRow('가상', '상품', { 7: 'A' }),
+    orderRow('다른 이름', '다른 상품', { 7: 'A' }),
+  ])
+  const { body } = await importFile(buffer, numbered, {}, preview)
+  expect(body.sampleRows).toHaveLength(5)
+  expect(body.duplicateCount).toBe(1)
+  expect(
+    (await importFile(buffer, numbered, { retryRows: '[4]', retryFileId: fileId(buffer) }, preview))
+      .body.duplicateCount
+  ).toBe(0)
+  db.delBatch.findUnique.mockResolvedValue({ spaceId: 'other', status: 'DRAFT' })
+  expect((await importFile(buffer, numbered, {}, preview)).status).toBe(404)
+})
+
+test('N배송은 allow에도 건너뛰며 실제 파싱 실패 행만 재시도한다', async () => {
+  const buffer = workbook([
+    orderRow('성공', '성공'),
     orderRow('', '복구', { 8: '수정 수취인' }),
-    orderRow('N배송', 'N배송-1', { 7: 'AUTO' }),
-    orderRow('N배송', 'N배송-2', { 7: 'AUTO' }),
+    orderRow('N배송', '상품1', { 7: 'AUTO' }),
+    orderRow('N배송', '상품2', { 7: 'AUTO' }),
   ])
   db.delOrder.findMany.mockResolvedValue([{ orderNumber: 'AUTO' }])
-  const first = await importFile(buffer, { ...mapping, orderNumber: 7 })
+  expect((await importFile(buffer, numbered, {}, preview)).body.duplicateCount).toBe(0)
+  const first = await importFile(buffer, numbered, { duplicatePolicy: 'allow' })
   expect(first.body).toMatchObject({
-    totalRows: 4,
     created: 1,
-    errorCount: 2,
-    errors: [
-      { row: 5, message: '필수 필드 누락: 받는분' },
-      { row: 6, message: 'N배송 자동 수집 주문 — 건너뜀' },
-    ],
-    retryRows: [5, 6, 7],
-    retryFileId: fileId(buffer),
+    errorCount: 1,
+    skippedCount: 1,
+    skipped: [{ orderNumber: 'AUTO', rows: [6, 7], reason: 'N배송 자동 수집 주문' }],
+    retryRows: [5],
   })
   const second = await importFile(
     buffer,
-    { ...mapping, recipientName: 8, orderNumber: 7 },
-    { retryRows: JSON.stringify(first.body.retryRows), retryFileId: first.body.retryFileId }
+    { ...numbered, recipientName: 8 },
+    { retryRows: '[5]', retryFileId: fileId(buffer) }
   )
-  expect(second.body).toMatchObject({
-    totalRows: 3,
-    created: 1,
-    errorCount: 1,
-    errors: [{ row: 6, message: 'N배송 자동 수집 주문 — 건너뜀' }],
-    retryRows: [6, 7],
-    retryFileId: first.body.retryFileId,
-  })
+  expect(second.body).toMatchObject({ totalRows: 1, created: 1, errorCount: 0 })
+  expect(second.body).not.toHaveProperty('retryRows')
+  const only = await importFile(workbook([orderRow('N배송', '상품1', { 7: 'AUTO' })]), numbered)
+  expect(only.body).toMatchObject({ created: 0, errorCount: 0, skippedCount: 1 })
+  expect(only.body).not.toHaveProperty('retryRows')
   expect(committedItems.map((item) => item.name)).toEqual(['성공', '복구'])
-  expect(db.delOrder.findMany).toHaveBeenLastCalledWith({
-    where: {
-      spaceId: 'space-1',
-      orderNumber: { in: ['AUTO'] },
-      batch: { source: 'NAVER_API' },
-      channel: { representativeChannelId: 'channel-1' },
-    },
-    select: { orderNumber: true },
-  })
 })
 
 test('표시 오류가 50개를 넘더라도 재시도에는 파싱 실패와 실패 그룹의 모든 원본 행을 포함한다', async () => {
@@ -376,6 +464,8 @@ test('재시도 필드 없는 일반 업로드는 주문 총액 그룹과 기존
   expect(response.body).toEqual({
     totalRows: 2,
     created: 1,
+    skipped: [],
+    skippedCount: 0,
     matchedItemCount: 2,
     errorCount: 0,
     errors: [],
@@ -397,4 +487,75 @@ test('암호 파일 비밀번호 오류는 기존 422 응답을 유지한다', a
     body: { code: 'WRONG_PASSWORD' },
   })
   expect(db.$transaction).not.toHaveBeenCalled()
+})
+
+test('한 파일의 신규 분할 배송은 모두 등록하고 재업로드 때만 두 그룹을 건너뛴다', async () => {
+  const buffer = workbook([
+    orderRow('수령인', '상품1', { 7: 'SPLIT' }),
+    orderRow('수령인', '상품2', { 7: 'SPLIT', 2: '다른 배송지' }),
+  ])
+  expect((await importFile(buffer, numbered, {}, preview)).body.duplicateCount).toBe(0)
+  expect((await importFile(buffer, numbered)).body).toMatchObject({ created: 2, skippedCount: 0 })
+  expect((await importFile(buffer, numbered)).body).toMatchObject({ created: 0, skippedCount: 2 })
+  expect((await importFile(buffer, numbered, { duplicatePolicy: 'allow' })).body).toMatchObject({
+    created: 2,
+    skippedCount: 0,
+  })
+})
+
+test('다른 탭에서 미리보기 후 등록한 번호도 최종 트랜잭션에서 건너뛴다', async () => {
+  const buffer = workbook([orderRow('가상', '상품', { 7: 'TAB' })])
+  expect((await importFile(buffer, numbered, {}, preview)).body.duplicateCount).toBe(0)
+  lock.mockImplementationOnce(async () => {
+    committedOrders.push({
+      batchId: 'batch-1',
+      spaceId: 'space-1',
+      channelId: 'channel-1',
+      orderNumber: 'TAB',
+      recipientName: '가상',
+      paymentAmount: 100,
+    })
+  })
+  expect((await importFile(buffer, numbered)).body).toMatchObject({
+    created: 0,
+    skippedCount: 1,
+    errorCount: 0,
+  })
+  expect(committedOrders).toHaveLength(1)
+})
+
+test('미리보기에서 사용자가 허용한 A 외에 다른 탭에서 추가한 B는 건너뛴다', async () => {
+  const buffer = repeatFile()
+  await importFile(workbook([orderRow('가상', '상품', { 7: 'A' })]), numbered)
+  const seen = await importFile(buffer, numbered, {}, preview)
+  expect(seen.body.duplicateOrderNumbers).toEqual(['A'])
+  await importFile(workbook([orderRow('가상', '상품', { 7: 'B' })]), numbered)
+  const result = await importFile(buffer, numbered, {
+    duplicatePolicy: 'allow',
+    confirmedOrderNumber: 'A',
+  })
+  expect(result.body).toMatchObject({
+    created: 1,
+    skippedCount: 1,
+    skipped: [{ orderNumber: 'B', reason: '이미 등록됨' }],
+  })
+})
+
+test('필수값·날짜가 누락된 N배송도 오류나 재시도에 남지 않는다', async () => {
+  db.delOrder.findMany.mockResolvedValue([{ orderNumber: 'AUTO' }])
+  const result = await importFile(
+    workbook([
+      orderRow('', '상품', { 7: 'AUTO' }),
+      orderRow('가상', '상품2', { 7: 'AUTO', 3: '' }),
+    ]),
+    numbered
+  )
+  expect(result.body).toMatchObject({
+    created: 0,
+    skippedCount: 1,
+    skipped: [{ orderNumber: 'AUTO', rows: [4, 5] }],
+    errorCount: 0,
+    errors: [],
+  })
+  expect(result.body).not.toHaveProperty('retryRows')
 })

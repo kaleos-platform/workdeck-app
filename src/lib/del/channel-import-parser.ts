@@ -347,7 +347,7 @@ export function previewFile(buffer: ArrayBuffer, sheetName?: string): FilePrevie
 export function parseWithMapping(
   buffer: ArrayBuffer,
   mapping: ColumnMapping
-): { rows: ParsedOrderRow[]; errors: { row: number; message: string }[] } {
+): { rows: ParsedOrderRow[]; errors: { row: number; message: string; orderNumber?: string }[] } {
   const wb = readWorkbook(buffer)
   const ws = wb.Sheets[wb.SheetNames[0]]
   const jsonRows = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1 })
@@ -355,7 +355,7 @@ export function parseWithMapping(
   const headerRowIndex = detectHeaderRowIndex(jsonRows)
   const dataRows = getDataRows(jsonRows, headerRowIndex)
   const rows: ParsedOrderRow[] = []
-  const errors: { row: number; message: string }[] = []
+  const errors: { row: number; message: string; orderNumber?: string }[] = []
 
   for (let i = 0; i < dataRows.length; i++) {
     const { row: rawRow, rowNumber } = dataRows[i]
@@ -376,12 +376,14 @@ export function parseWithMapping(
     const phone = normalizePhone(get(mapping.phone))
     const address = get(mapping.address)
 
+    // 필수값이 빠진 행도 이미 수집된 N배송인지 판별할 수 있도록 번호를 먼저 읽는다.
+    const orderNumber = get(mapping.orderNumber) || undefined
     const missing: string[] = []
     if (!recipientName) missing.push('받는분')
     if (!phone) missing.push('전화')
     if (!address) missing.push('주소')
     if (missing.length > 0) {
-      errors.push({ row: rowNumber, message: `필수 필드 누락: ${missing.join(', ')}` })
+      errors.push({ row: rowNumber, orderNumber, message: `필수 필드 누락: ${missing.join(', ')}` })
       continue
     }
 
@@ -404,8 +406,8 @@ export function parseWithMapping(
       if (!orderDateRaw) {
         errors.push({
           row: rowNumber,
-          message:
-            '주문일자가 없습니다 — 주문일자 컬럼을 매핑하거나 고정 날짜를 지정해 주세요',
+          orderNumber,
+          message: '주문일자가 없습니다 — 주문일자 컬럼을 매핑하거나 고정 날짜를 지정해 주세요',
         })
         continue
       } else if (/^\d{4,6}$/.test(orderDateRaw)) {
@@ -432,7 +434,7 @@ export function parseWithMapping(
       postalCode: postalCode || undefined,
       deliveryMessage: get(mapping.deliveryMessage) || undefined,
       orderDate,
-      orderNumber: get(mapping.orderNumber) || undefined,
+      orderNumber,
       paymentAmount,
       productName: get(mapping.productName) || undefined,
       productQuantity:
