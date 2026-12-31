@@ -19,6 +19,22 @@ export type KnowledgeGap = {
   missingInfo: string[]
 }
 
+/** 대화창 FAQ 에서 답하지 못해 접수된 문의인가(INBOUND 메시지의 접수 사유) */
+export const isFaqIntake = (inbound: { aiMeta: unknown }[]) =>
+  inbound.some((m) => asGapReason((m.aiMeta as { intakeReason?: unknown } | null)?.intakeReason))
+
+// 항목별 「해결한 질문」 수 — 처리 뒤 다시 생긴 gap·되돌린 건은 빼야 해서 두 컬럼 비교 raw SQL
+export async function countResolvedGaps(spaceId: string): Promise<Map<string, number>> {
+  const rows = await prisma.$queryRaw<{ id: string; n: number }[]>`
+    SELECT "knowledgeGapItemId" AS id, count(*)::int AS n FROM "InquiryConversation"
+    WHERE "spaceId" = ${spaceId}
+      AND "knowledgeGapItemId" IS NOT NULL
+      AND "knowledgeGapHandledAt" IS NOT NULL
+      AND "knowledgeGapHandledAt" >= "knowledgeGapAt"
+    GROUP BY "knowledgeGapItemId"`
+  return new Map(rows.map((r) => [r.id, r.n]))
+}
+
 // 처리(무시)한 뒤 다시 생긴 답 못한 질문(knowledgeGapAt 이 더 늦음)은 다시 보인다 — 두 컬럼 비교라 raw SQL
 export async function countKnowledgeGaps(
   spaceId: string,
@@ -78,11 +94,7 @@ export async function listKnowledgeGaps(
   const gaps = ids.flatMap((id): KnowledgeGap[] => {
     const c = byId.get(id)
     if (!c) return []
-    const intake = c.messages.some(
-      (m) =>
-        m.direction === 'INBOUND' &&
-        asGapReason((m.aiMeta as { intakeReason?: unknown } | null)?.intakeReason)
-    )
+    const intake = isFaqIntake(c.messages.filter((m) => m.direction === 'INBOUND'))
     // 사람이 웹에서 쓴 초안(source 'web')은 제외 — AI 초안의 필요 정보만 본다
     const draft = c.messages.find(
       (m) =>
