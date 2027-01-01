@@ -5,6 +5,14 @@ const mailbox = { current: null as { emailAddress: string } | null }
 jest.mock('@/lib/prisma', () => ({
   prisma: {
     inquiryMessage: { findFirst: jest.fn(async () => row.current) },
+    inquiryConversation: {
+      findUnique: jest.fn(async () => ({
+        spaceId: 'sp1',
+        rawPurgedAt: null,
+        slackChannelId: 'C1',
+        slackMessageTs: '9.9',
+      })),
+    },
     inquirySettings: { findUnique: jest.fn(async () => null) },
     inquiryMailbox: { findFirst: jest.fn(async () => mailbox.current) },
   },
@@ -18,7 +26,7 @@ jest.mock('@/lib/inquiry/gmail-send', () => ({
 }))
 
 import { getActionDefinition } from '../registry'
-import { slackDetailBlocksOf } from '../decision-policy'
+import { slackDetailBlocksOf, slackThreadOf } from '../decision-policy'
 
 const params = {
   conversationId: 'c1',
@@ -49,6 +57,10 @@ const textsOf = (blocks: unknown[]) =>
   (blocks as { text?: { text: string }; fields?: { text: string }[] }[]).flatMap((b) =>
     b.text ? [b.text.text] : (b.fields ?? []).map((f) => f.text)
   )
+
+it('승인 카드는 그 대화의 「새 문의」 스레드로 달린다', async () => {
+  expect(await slackThreadOf(action())).toEqual({ channelId: 'C1', ts: '9.9' })
+})
 
 it('분류·요약·마스킹된 수신자·초안 전문·이전 문의 건수를 담고 전체 이메일은 담지 않는다', async () => {
   row.current = message('안녕하세요. 견적 드립니다. <b>', {

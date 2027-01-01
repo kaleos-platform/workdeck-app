@@ -36,9 +36,9 @@ const generate = jest.fn()
 jest.mock('@/lib/ai/resolve', () => ({ generateTextForSpace: (...a: unknown[]) => generate(...a) }))
 const propose = jest.fn()
 jest.mock('../reply', () => ({ proposeInquiryReply: (...a: unknown[]) => propose(...a) }))
-const noDraft = jest.fn()
+const postNew = jest.fn()
 jest.mock('../notify', () => ({
-  postInquiryNoDraft: (...a: unknown[]) => noDraft(...a),
+  postInquiryNew: (...a: unknown[]) => postNew(...a),
   NOTIFY_MAX_ATTEMPTS: 3,
 }))
 const rejectReplies = jest.fn()
@@ -150,7 +150,7 @@ function setup(
   p.inquiryMessage.create.mockResolvedValue({ id: 'm1' })
   p.agentPendingAction.findUnique.mockResolvedValue({ slackChannelId: 'C1', slackMessageTs: '1.2' })
   propose.mockResolvedValue({ actionId: 'a1' })
-  noDraft.mockResolvedValue({ ok: true })
+  postNew.mockResolvedValue({ ok: true })
   generate.mockResolvedValue({
     result: {
       content: JSON.stringify({
@@ -369,7 +369,9 @@ describe('triageConversation', () => {
     expect(p.inquiryConversation.updateMany.mock.calls[1][0].data.category).toBe('other')
     expect(propose.mock.calls[0][0]).toMatchObject({ source: 'SYSTEM', actor: { type: 'system' } })
     expect(state).toBe('DONE')
-    expect(noDraft).not.toHaveBeenCalled()
+    // 루트 → 승인 요청 순
+    expect(postNew.mock.calls).toEqual([['c1', { final: false }]])
+    expect(postNew.mock.invocationCallOrder[0]).toBeLessThan(propose.mock.invocationCallOrder[0]!)
     // INBOUND 메시지는 수정하지 않는다(update 호출 없음, create 만)
     expect(p.inquiryMessage.create).toHaveBeenCalledTimes(1)
   })
@@ -454,7 +456,7 @@ describe('triageConversation', () => {
     setup({ aiEnabled: false })
     await triageConversation('c1')
     expect(generate).not.toHaveBeenCalled()
-    expect(noDraft).toHaveBeenCalledWith('c1')
+    expect(postNew).toHaveBeenCalledWith('c1', { final: true })
     expect(state).toBe('DONE')
   })
 
@@ -463,7 +465,7 @@ describe('triageConversation', () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
     generate.mockRejectedValue(new Error(`provider said: ${BODY} kim@gmail.com`))
     await triageConversation('c1')
-    expect(noDraft).toHaveBeenCalledWith('c1')
+    expect(postNew).toHaveBeenCalledWith('c1', { final: true })
     expect(state).toBe('DONE')
     const logged = JSON.stringify(spy.mock.calls)
     expect(logged).not.toContain('secret-body')
@@ -492,7 +494,7 @@ describe('triageConversation', () => {
     attempts = 2
     await triageConversation('c1')
     expect(state).toBe('FAILED')
-    expect(noDraft).toHaveBeenCalledWith('c1')
+    expect(postNew).toHaveBeenCalledWith('c1', { final: true })
     spy.mockRestore()
   })
 })
@@ -504,7 +506,19 @@ describe('보류와 분석·초안', () => {
     await triageConversation('c1')
     expect(p.inquiryMessage.create).toHaveBeenCalledTimes(1)
     expect(propose).not.toHaveBeenCalled()
+    expect(postNew.mock.calls).toEqual([['c1', { final: true }]])
     expect(state).toBe('DONE')
+  })
+  it('루트 게시가 실패해도 승인 요청은 만든다', async () => {
+    setup()
+    postNew.mockRejectedValue(new Error('slack'))
+    await triageConversation('c1')
+    expect(propose).toHaveBeenCalledTimes(1)
+    // 루트가 없어도 카드가 나갔으면 마지막 알림으로 기록한다
+    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'c1', notifiedAt: null },
+      data: { notifiedAt: expect.any(Date) },
+    })
   })
   it('초안 저장 뒤 보류돼 제안이 거절돼도 분석 상태를 FAILED 로 만들지 않는다', async () => {
     setup()
@@ -516,7 +530,7 @@ describe('보류와 분석·초안', () => {
     attempts = 2 // 마지막 시도 — 오류가 새면 FAILED 전환
     await triageConversation('c1')
     expect(state).toBe('DONE')
-    expect(noDraft).not.toHaveBeenCalled()
+    expect(postNew.mock.calls).toEqual([['c1', { final: false }]])
   })
   it('보류 중이어도 ToolUserError 가 아닌 오류는 삼키지 않는다', async () => {
     setup()
@@ -596,6 +610,8 @@ describe('regenerateDraft', () => {
       source: 'WEB',
       actor: { type: 'user', id: 'u1' },
     })
+    // 사람이 웹에서 다시 만든 초안 — 늦은 「새 문의」 루트를 올리지 않는다
+    expect(postNew).not.toHaveBeenCalled()
   })
   it('AI 꺼짐이면 오류', async () => {
     setup({ aiEnabled: false })
