@@ -364,3 +364,56 @@ describe('합계', () => {
     expect(page.status.lastCollectedDate).toBe('2027-01-01')
   })
 })
+
+describe('수집 상태 범위와 대상 계정', () => {
+  it('7일 창 안팎의 일지 범위가 맞다', async () => {
+    account('A', '2026-12-01')
+    for (let d = '2026-12-01'; d <= '2027-01-01'; d = addDays(d, 1))
+      if (d !== '2026-12-25' && d !== '2026-12-26') logs('A', d)
+    db.log.find(
+      (l) => l.reportType === SKD && (l.date as Date).getTime() === +ymdToDate('2026-12-10')
+    )!.status = 'FAILED'
+    const { status } = await loadOverview('s1', PERIOD, NOW)
+    expect(status).toMatchObject({
+      missingRecent: ['2026-12-26'],
+      gaps: 1,
+      retrying: 1,
+      lost: 0,
+      backfill: { done: 71, total: 72 },
+    })
+  })
+
+  it('백필이 끝난 계정이 없으면 일지 키를 조회하지 않는다', async () => {
+    add('state', { spaceId: 's1', customerId: 'A', backfillStartedAt: NOW, backfillDoneAt: null })
+    await loadOverview('s1', PERIOD, NOW)
+    const keyQueries = calls.filter(
+      (c) => c.model === 'log' && c.method === 'findMany' && !c.args.select.status
+    )
+    expect(keyQueries).toHaveLength(0)
+  })
+
+  it('brand 필터면 그 브랜드 계정만 판정한다', async () => {
+    seed()
+    account('B')
+    entity('cmp-b', { customerId: 'B' })
+    adgroup('grp-b', { customerId: 'B', brandKey: 'other', parentId: 'cmp-b' })
+    for (const d of DAYS) logs('B', d, REPORT_TYPES, d === '2026-12-28' ? 'FAILED' : 'OK')
+    const search = await loadSearchTerms('s1', terms({ brand: 'ameaning' }), NOW)
+    expect(main('perf')[0].args.where.OR.map((o: Row) => o.customerId)).toEqual(['A'])
+    expect(search.view.basis.unknownDates).toEqual([])
+    const overview = await loadOverview(
+      's1',
+      parseViewParams({ days: '7', brand: 'ameaning' }),
+      NOW
+    )
+    expect(main('perf')[1].args.where.customerId).toEqual({ in: ['A'] })
+    expect(overview.view.unknownDates).toEqual([])
+  })
+
+  it('없는 brand 는 조회 없이 NO_MATCH', async () => {
+    seed()
+    const { view } = await loadOverview('s1', parseViewParams({ brand: 'nope' }), NOW)
+    expect(groupBys('perf')).toHaveLength(0)
+    expect(view.empty).toBe('NO_MATCH')
+  })
+})
