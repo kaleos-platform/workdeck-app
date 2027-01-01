@@ -1,3 +1,4 @@
+import { ApprovalIndicatorProvider } from './approval-indicator-provider'
 import Script from 'next/script'
 import { appInquiryFormId } from '@/lib/inquiry/app-form'
 import { getAppOrigin } from '@/lib/domain'
@@ -72,43 +73,49 @@ export async function DeckShell({
   const sidebarProps = { variant, mode, activeDecks: decks, isOwner, role, spaces, currentSpaceId }
   // h-dvh — iOS 사파리 100vh 는 하단 주소창 뒤까지 포함해 하단 고정 요소가 가려진다
   return (
-    <div className="flex h-dvh" data-deck={dataDeck}>
-      {inquiryEnabled && (
-        <Script
-          id="workdeck-app-inquiry"
-          src={`${getAppOrigin()}/inquiry/embed.js`}
-          data-form={inquiryFormId}
-          data-mode="api"
-          data-source="app"
-          strategy="afterInteractive"
-        />
-      )}
-      <SpaceFetchGuard spaceId={currentSpaceId} watchSwitch={spaces.length > 1} />
-      {/* 좁은 화면은 사이드바를 숨기고 헤더 왼쪽 메뉴 버튼(시트)으로 연다 */}
-      <div className="hidden h-full md:block">
-        <Sidebar {...sidebarProps} />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <ServiceNoticeBanner initial={notice} />
-        <div className="flex items-center border-b md:block md:border-0">
-          <MobileNavigation {...sidebarProps} />
-          <div className="min-w-0 flex-1">
-            <Header variant={variant} />
-          </div>
+    <ApprovalIndicatorProvider
+      key={'error' in ctx ? 'anonymous' : [ctx.user.id, ctx.space.id, ctx.role].join(':')}
+      enabled={!!currentSpaceId}
+      hub={variant === 'workdeck'}
+    >
+      <div className="flex h-dvh" data-deck={dataDeck}>
+        {inquiryEnabled && (
+          <Script
+            id="workdeck-app-inquiry"
+            src={`${getAppOrigin()}/inquiry/embed.js`}
+            data-form={inquiryFormId}
+            data-mode="api"
+            data-source="app"
+            strategy="afterInteractive"
+          />
+        )}
+        <SpaceFetchGuard spaceId={currentSpaceId} watchSwitch={spaces.length > 1} />
+        {/* 좁은 화면은 사이드바를 숨기고 헤더 왼쪽 메뉴 버튼(시트)으로 연다 */}
+        <div className="hidden h-full md:block">
+          <Sidebar {...sidebarProps} />
         </div>
-        <main className="flex-1 overflow-y-auto">
-          {/* my-deck 셸은 법정 표기 푸터를 짧은 화면에서도 스크롤 영역 바닥에 붙인다 */}
-          <div className={cn('p-4 md:p-8', mode === 'my-deck' && 'flex min-h-full flex-col')}>
-            {readOnlyNotice && (
-              <p className="mb-6 rounded-md border bg-muted/40 px-4 py-2 text-sm text-muted-foreground">
-                {readOnlyNotice}
-              </p>
-            )}
-            {mode === 'my-deck' ? <div className="flex-1">{children}</div> : children}
-            {mode === 'my-deck' && <AppLegalFooter />}
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <ServiceNoticeBanner initial={notice} />
+          <div className="flex items-center border-b md:block md:border-0">
+            <MobileNavigation {...sidebarProps} />
+            <div className="min-w-0 flex-1">
+              <Header variant={variant} />
+            </div>
           </div>
-        </main>
+          <main className="flex-1 overflow-y-auto">
+            {/* my-deck 셸은 법정 표기 푸터를 짧은 화면에서도 스크롤 영역 바닥에 붙인다 */}
+            <div className={cn('p-4 md:p-8', mode === 'my-deck' && 'flex min-h-full flex-col')}>
+              {readOnlyNotice && (
+                <p className="mb-6 rounded-md border bg-muted/40 px-4 py-2 text-sm text-muted-foreground">
+                  {readOnlyNotice}
+                </p>
+              )}
+              {mode === 'my-deck' ? <div className="flex-1">{children}</div> : children}
+              {mode === 'my-deck' && <AppLegalFooter />}
+            </div>
+          </main>
+        </div>
       </div>
-    </div>
+    </ApprovalIndicatorProvider>
   )
 }

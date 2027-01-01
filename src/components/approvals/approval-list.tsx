@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -58,7 +58,9 @@ function statusBadgeVariant(status: AgentActionStatusValue) {
   return 'outline' as const
 }
 
-export function ApprovalList() {
+export function ApprovalList({ initialActionId }: { initialActionId?: string }) {
+  const linkedId = useRef(initialActionId)
+  const [linkMissing, setLinkMissing] = useState(false)
   const [tab, setTab] = useState<TabKey>('pending')
   const [deckFilter, setDeckFilter] = useState('all')
   const [sourceFilter, setSourceFilter] = useState('all')
@@ -93,6 +95,20 @@ export function ApprovalList() {
       }
       const data: { actions: AgentPendingActionDTO[]; role?: string } = await res.json()
       setActions(data.actions ?? [])
+      // 현재 Space에서 받은 대기 목록 안에서만 링크를 한 번 해석한다.
+      if (linkedId.current) {
+        const id = linkedId.current
+        linkedId.current = undefined
+        const url = new URL(window.location.href)
+        url.searchParams.delete('actionId')
+        window.history.replaceState(window.history.state, '', url)
+        if (data.actions?.some((a) => a.id === id && a.status === 'PENDING')) {
+          setSelectedId(id)
+          setSheetOpen(true)
+        } else {
+          setLinkMissing(true)
+        }
+      }
       // 선택한 Space에서의 역할 — "기본 requiredRole=ADMIN" 가정이며,
       // 액션별로 더 엄격한(OWNER) 경우는 시트가 requiredRole로 승인 버튼을 막고, PATCH 403이 최종 안전망이다.
       setCanDecide(data.role === 'ADMIN' || data.role === 'OWNER')
@@ -202,6 +218,11 @@ export function ApprovalList() {
         </div>
       </div>
 
+      {linkMissing && (
+        <p role="status" className="text-sm text-muted-foreground">
+          현재 대기 목록에서 요청을 찾을 수 없습니다
+        </p>
+      )}
       {isLoading ? (
         <div className="rounded-md border border-dashed p-10 text-center text-sm text-muted-foreground">
           불러오는 중...

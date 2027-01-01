@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AI 요청 승인 · 덱 화면 비교</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body,
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      body {
+        color: #191919;
+        font:
+          14px/1.5 'Pretendard Variable',
+          Pretendard,
+          'Apple SD Gothic Neo',
+          'Noto Sans KR',
+          sans-serif;
+        letter-spacing: -0.025em;
+        word-break: keep-all;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        padding: 0;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #888;
+        outline-offset: 2px;
+      }
+      button:hover {
+        background: #eee;
+      }
+      a {
+        color: inherit;
+      }
+      svg {
+        display: block;
+        flex: none;
+      }
+      .row,
+      .spread,
+      .icon,
+      .link,
+      .pill,
+      .tag,
+      header,
+      nav,
+      footer,
+      .brand,
+      .person {
+        display: flex;
+        align-items: center;
+      }
+      .spread {
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .row,
+      .brand,
+      .person,
+      header,
+      nav,
+      footer {
+        gap: 8px;
+      }
+      .icon,
+      .pill,
+      .tag {
+        justify-content: center;
+      }
+      .icon {
+        height: 36px;
+        width: 36px;
+        border-radius: 8px;
+      }
+      .thin {
+        font-weight: 400;
+      }
+      small,
+      .quiet,
+      .sub {
+        font-size: 12px;
+        color: #606060;
+      }
+      .tag,
+      .pill {
+        padding: 2px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        border-radius: 30px;
+        background: #eee;
+      }
+      .pill {
+        background: #232323;
+        color: white;
+        min-width: 21px;
+        height: 21px;
+        padding: 0 6px;
+      }
+      .frame {
+        background: #f5f5f5;
+      }
+      .review {
+        max-width: 1660px;
+        padding: 26px 36px 30px;
+        margin: auto;
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        color: #616161;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin: 8px 0 18px;
+      }
+      .top h1 {
+        font-size: 26px;
+        letter-spacing: -0.05em;
+      }
+      .choices,
+      .settings {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .choices {
+        background: #e6e6e6;
+        border-radius: 10px;
+        padding: 4px;
+      }
+      .choices button,
+      .settings select,
+      .settings button,
+      .aux {
+        border-radius: 7px;
+        padding: 8px 15px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .choices button[aria-pressed='true'] {
+        background: #222;
+        color: white;
+      }
+      .settings select,
+      .settings button,
+      .aux {
+        background: white;
+        border: 1px solid #d5d5d5;
+      }
+      .settings button[aria-pressed='true'] {
+        background: #222;
+        color: white;
+      }
+      .desc {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 16px 0;
+        border-top: 1px solid #ddd;
+      }
+      .desc b {
+        font-size: 16px;
+      }
+      .desc p {
+        margin-top: 3px;
+        color: #555;
+        font-size: 13px;
+      }
+      .comparison {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(266px, 22vw, 390px);
+        gap: 22px;
+      }
+      .label {
+        font-size: 12px;
+        color: #555;
+        margin-bottom: 9px;
+      }
+      .label strong {
+        color: #242424;
+        font-size: 13px;
+      }
+      .stage {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        box-shadow:
+          0 0 0 1px #d8d8d8,
+          0 3px 10px #00000006;
+        background: white;
+      }
+      .stage > * {
+        display: block;
+        transform-origin: top left;
+        border: 0;
+      }
+      .foot {
+        margin-top: 19px;
+        font-size: 12px;
+        color: #555;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .label a {
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .note {
+        margin-top: 15px;
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        color: #595959;
+        font-size: 13px;
+      }
+      .note strong {
+        color: #222;
+        margin-right: 7px;
+      }
+      .app {
+        display: flex;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .main {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .home {
+        padding: 32px;
+        overflow: auto;
+        flex: 1;
+      }
+      .home h1 {
+        font-size: 24px;
+        line-height: 32px;
+      }
+      .home > p {
+        color: #666;
+        line-height: 20px;
+      }
+      .home h2 {
+        font-size: 16px;
+        margin: 32px 0 12px;
+      }
+      .home h3 {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .card {
+        padding: 24px;
+        border: 1px solid #dedede;
+        border-radius: 14px;
+        box-shadow: 0 2px 2px #0000000d;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .card > .spread:first-child svg,
+      .quiet svg {
+        color: #686868;
+      }
+      .card .line {
+        border-top: 1px solid #e3e3e3;
+        margin: 17px 0 12px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 33px;
+      }
+      .metrics b {
+        display: block;
+        font-size: 24px;
+        letter-spacing: -0.04em;
+        line-height: 34px;
+      }
+      .detail {
+        font-size: 13px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 17px;
+      }
+      .detail small {
+        max-width: 95px;
+      }
+      .card .data {
+        margin-top: 7px;
+      }
+      .data span:last-child {
+        color: #565656;
+      }
+      .card .end {
+        margin-top: auto;
+        padding-top: 34px;
+      }
+      .rank {
+        margin-top: 30px;
+      }
+      .hint {
+        margin-top: 5px;
+        font-size: 11px;
+        color: #666;
+      }
+      .rank + .rank {
+        margin-top: 16px;
+      }
+      .side {
+        width: 256px;
+        flex: none;
+        padding: 16px 0;
+        background: #1b1c1e;
+        color: #ededed;
+        display: flex;
+        flex-direction: column;
+      }
+      .side .wrap {
+        border-bottom: 1px solid #ffffff18;
+        padding: 0 13px 13px;
+      }
+      .person {
+        height: 44px;
+        padding: 0 6px;
+        border-radius: 8px;
+        background: #ffffff0c;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .person .tag {
+        font-size: 10px;
+        color: white;
+        background: #ffffff1c;
+        margin-left: auto;
+      }
+      .square {
+        color: white;
+        display: grid;
+        place-items: center;
+        width: 25px;
+        height: 25px;
+        background: #ffffff20;
+        border-radius: 6px;
+      }
+      .brand {
+        height: 44px;
+        padding: 0 6px;
+        font-weight: 700;
+        color: white;
+      }
+      .brand .square {
+        width: 28px;
+        height: 28px;
+        background: #656565;
+      }
+      .push {
+        margin-left: auto;
+      }
+      .side .quiet {
+        color: #c8c8c8;
+      }
+      .links {
+        padding: 8px 12px;
+        overflow: auto;
+        flex: 1;
+      }
+      .link {
+        border-radius: 8px;
+        padding: 0 12px;
+        color: #c2c2c2;
+        gap: 12px;
+        height: 44px;
+        width: 100%;
+        font-weight: 500;
+      }
+      .link + .link {
+        margin-top: 8px;
+      }
+      .active,
+      .side button:hover {
+        background: #ffffff16;
+        color: white;
+      }
+      .bottom {
+        padding: 8px 12px;
+        border-top: 1px solid #ffffff1c;
+      }
+      .bottom .link {
+        height: 36px;
+        margin: 0;
+      }
+      .bottom .approval {
+        height: 44px;
+        margin: 0 0 4px;
+        color: white;
+      }
+      .approval .pill {
+        background: #fafafa;
+        color: #171717;
+      }
+      .edge {
+        margin-left: auto;
+      }
+      .side .mobile {
+        display: none;
+      }
+      header {
+        height: 57px;
+        flex: none;
+        border-bottom: 1px solid #ddd;
+        justify-content: flex-end;
+        padding: 0 16px;
+        position: relative;
+        z-index: 2;
+      }
+      .outline {
+        border: 1px solid #ddd;
+        box-shadow: 0 1px 2px #00000009;
+        display: flex;
+        align-items: center;
+        border-radius: 8px;
+        font-size: 13px;
+        padding: 0 12px;
+        font-weight: 500;
+        height: 32px;
+      }
+      .avatar {
+        background: #424242;
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 600;
+      }
+      .shield {
+        position: relative;
+        margin-right: 4px;
+      }
+      .shield .pill {
+        position: absolute;
+        right: 0;
+        top: -2px;
+        height: 18px;
+        min-width: 18px;
+        font-size: 11px;
+        border: 1.5px solid white;
+        padding: 0 4px;
+      }
+      .shield.open {
+        background: #ededed;
+      }
+      .pop {
+        position: absolute;
+        right: 108px;
+        top: 51px;
+        width: 354px;
+        box-shadow:
+          0 12px 36px #0002,
+          0 2px 6px #0001;
+        border: 1px solid #d9d9d9;
+        border-radius: 14px;
+        background: white;
+        overflow: auto;
+        max-height: calc(100dvh - 68px);
+        text-align: left;
+      }
+      .pop .cap {
+        font-size: 16px;
+        font-weight: 700;
+        padding: 18px 18px 14px;
+      }
+      .list {
+        border-block: 1px solid #e5e5e5;
+        padding: 3px 8px;
+      }
+      .entry {
+        padding: 12px 10px;
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 12px;
+        width: 100%;
+        min-height: 64px;
+      }
+      .entry + .entry {
+        border-top: 1px solid #ededed;
+      }
+      .entry .square {
+        width: 34px;
+        height: 34px;
+        color: #222;
+        background: #f2f2f2;
+        border-radius: 9px;
+      }
+      .entry small {
+        display: block;
+        margin-bottom: 2px;
+      }
+      .entry strong {
+        font-weight: 600;
+      }
+      .entry > svg {
+        margin-left: auto;
+        color: #858585;
+      }
+      .all {
+        width: 100%;
+        justify-content: center;
+        min-height: 48px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .bar {
+        border-radius: 10px;
+        border: 1px solid #d6d6d6;
+        background: #f7f7f7;
+        padding: 10px 16px;
+        margin: 22px 0 -10px;
+      }
+      .bar button {
+        padding: 6px 10px;
+        font-size: 13px;
+        border-radius: 6px;
+      }
+      .bar .check {
+        background: #222;
+        color: white;
+      }
+      .bar .row {
+        gap: 10px;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 3;
+        background: #0007;
+      }
+      .menu,
+      .close {
+        display: none;
+      }
+      .empty {
+        padding: 30px 16px;
+        text-align: center;
+        border-block: 1px solid #eee;
+      }
+      .empty p {
+        margin-top: 5px;
+      }
+      .review-list {
+        max-width: 780px;
+      }
+      .review-list > .entry {
+        padding: 18px;
+      }
+      .back {
+        margin-bottom: 16px;
+        min-height: 44px;
+      }
+      .mobile-only {
+        display: none;
+      }
+      @media (max-width: 960px) {
+        .review {
+          padding: 17px;
+        }
+        .comparison {
+          display: flex;
+          flex-direction: column;
+        }
+        .compare-mobile {
+          width: min(100%, 390px);
+          margin: auto;
+        }
+        .desc {
+          align-items: start;
+          flex-direction: column;
+        }
+        .choices button,
+        .settings select,
+        .settings button {
+          padding: 10px 12px;
+        }
+        .top {
+          margin-bottom: 12px;
+        }
+        .desc p {
+          font-size: 14px;
+        }
+        .top h1 {
+          font-size: 22px;
+        }
+        .compare-desktop {
+          margin-bottom: 8px;
+        }
+      }
+      @media (max-width: 767px) {
+        .side {
+          position: fixed;
+          inset: 0 auto 0 0;
+          width: min(288px, 85vw);
+          z-index: 4;
+        }
+        .side .wrap {
+          padding-right: 50px;
+        }
+        .side .close {
+          display: flex;
+          position: absolute;
+          top: 3px;
+          right: 3px;
+        }
+        .menu {
+          display: flex;
+          margin-right: auto;
+        }
+        .collapse {
+          display: none;
+        }
+        .icon {
+          height: 44px;
+          width: 44px;
+        }
+        .avatar {
+          margin: 0 6px;
+        }
+        .home {
+          padding: 16px;
+        }
+        .home > p {
+          font-size: 13px;
+        }
+        .cards {
+          grid-template-columns: 1fr;
+        }
+        .card {
+          padding: 23px;
+        }
+        .detail {
+          gap: 12px;
+        }
+        .detail .spread {
+          gap: 5px;
+        }
+        .detail strong {
+          font-size: 12px;
+        }
+        .metrics b {
+          font-size: 23px;
+        }
+        .outline {
+          height: 44px;
+        }
+        .pop {
+          right: 12px;
+          left: 12px;
+          width: auto;
+          top: 55px;
+        }
+        .shield .pill {
+          right: 0;
+          top: 0;
+        }
+        .card .end {
+          padding: 44px 0 8px;
+        }
+        .bar {
+          display: flex;
+          flex-wrap: wrap;
+          padding: 13px 13px 5px;
+          gap: 4px;
+        }
+        .bar .buttons {
+          width: 100%;
+          justify-content: flex-end;
+        }
+        .bar button {
+          min-height: 44px;
+        }
+        .bar .check {
+          background: transparent;
+          color: #111;
+          font-weight: 650;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+        .bar .buttons {
+          gap: 2px;
+        }
+        .bottom .link {
+          min-height: 44px;
+        }
+        .bottom .approval {
+          margin: 0;
+        }
+        .mobile-only {
+          display: flex;
+        }
+        header {
+          padding: 0 10px;
+        }
+        .compare-mobile {
+          order: -1;
+        }
+        .settings {
+          gap: 5px;
+        }
+        .review .settings > * {
+          min-height: 44px;
+        }
+        .choices {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .choices button {
+          padding: 9px 3px;
+          min-height: 44px;
+          font-size: 12px;
+        }
+        .label a {
+          min-height: 35px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      const icons = {
+        ArrowUpRight:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>',
+        ArrowRight:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>',
+        ArrowLeft:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>',
+        Menu: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>',
+        Moon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg>',
+        PanelLeftClose:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-panel-left-close" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M9 3v18"></path><path d="m16 15-3-3 3-3"></path></svg>',
+        LogOut:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out" aria-hidden="true"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg>',
+        ChevronDown:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>',
+        ChevronsUpDown:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevrons-up-down" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg>',
+        ChevronRight:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>',
+        House:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>',
+        X: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>',
+        ShieldCheck:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+        Package:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path><path d="M12 22V12"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><path d="m7.5 4.27 9 5.15"></path></svg>',
+        ShoppingBag:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-bag" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>',
+        Settings:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+        Boxes:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-boxes" aria-hidden="true"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"></path><path d="m7 16.5-4.74-2.85"></path><path d="m7 16.5 5-3"></path><path d="M7 16.5v5.17"></path><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"></path><path d="m17 16.5-5-3"></path><path d="m17 16.5 4.74-2.85"></path><path d="M17 16.5v5.17"></path><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"></path><path d="M12 8 7.26 5.15"></path><path d="m12 8 4.74-2.85"></path><path d="M12 13.5V8"></path></svg>',
+        Truck:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-truck" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg>',
+        ChartColumn:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>',
+        Store:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-store" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"></path><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"></path><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"></path></svg>',
+        Factory:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-factory" aria-hidden="true"><path d="M12 16h.01"></path><path d="M16 16h.01"></path><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"></path><path d="M8 16h.01"></path></svg>',
+        MessageCircle:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path></svg>',
+        FilePlus2:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-plus-corner" aria-hidden="true"><path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M14 19h6"></path><path d="M17 16v6"></path></svg>',
+        Wallet:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wallet" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>',
+        TrendingUp:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up" aria-hidden="true"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></svg>',
+        TrendingDown:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-down" aria-hidden="true"><path d="M16 17h6v-6"></path><path d="m22 17-8.5-8.5-5 5L2 7"></path></svg>',
+        Layers:
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>',
+      }
+      const icon = (name, w = 18) =>
+        icons[name]
+          .replace('width="24"', 'width="' + w + '"')
+          .replace('height="24"', 'height="' + w + '"')
+      const q = new URLSearchParams(location.search),
+        choices = ['현재', 'A 사이드바', 'B 헤더', 'C 이 덱'],
+        codes = ['now', 'a', 'b', 'c']
+      let mode = codes.includes(q.get('v')) ? q.get('v') : 'b',
+        member = q.get('role') === 'member',
+        zero = q.has('zero'),
+        sheet = q.has('sheet'),
+        pop = q.has('pop'),
+        page = 'home'
+      const req = [
+        ['ShoppingBag', '브랜드 운영', '클래식 머그 발주 계획 생성', '3분 전'],
+        ['Wallet', '재무 관리', '거래 8건 재분류', '12분 전'],
+        ['MessageCircle', '문의 관리', '배송 문의 답장 발송', '25분 전'],
+        ['Boxes', '브랜드 운영', '우드 트레이 재고 조정', '41분 전'],
+        ['FilePlus2', '재무 관리', '거래 분류 규칙 추가', '1시간 전'],
+      ]
+      const pill = (n) => (n ? '<span class="pill">' + n + '</span>' : '')
+      const meta = {
+        now: [
+          '현재 화면',
+          '승인 요청을 확인하려면 내 워크덱으로 이동합니다.',
+          '허브에서 확인',
+          '기준 화면',
+        ],
+        a: [
+          '① 사이드바에 전체 대기 수',
+          '모든 덱의 하단에 같은 항목을 둡니다. 모바일에서는 메뉴를 열어 확인합니다.',
+          '배지만 숨김',
+          '작음',
+        ],
+        b: [
+          '② 헤더에서 최근 요청 확인',
+          '현재 작업을 유지한 채 최근 4건을 읽을 수 있습니다. 방패를 눌러 목록을 열고 닫아 보세요.',
+          '아이콘 유지',
+          '중간',
+        ],
+        c: [
+          '③ 이 덱의 요청만 표시',
+          '브랜드 운영 2건을 홈 상단과 메뉴에 표시합니다. 다른 덱의 요청 3건은 전체 보기에서 확인합니다.',
+          '항목과 알림 숨김',
+          '중간 이상',
+        ],
+      }
+      const menuItems = [
+        ['House', '홈'],
+        ['ChartColumn', '판매분석'],
+        ['Package', '상품'],
+        ['Store', '판매'],
+        ['Factory', '생산'],
+        ['Boxes', '재고'],
+        ['Truck', '배송'],
+        ['Settings', '설정'],
+      ]
+      function sidebar() {
+        return `<aside class="side"><div class="wrap"><div class="person"><span class="square">모</span>모노 스튜디오<span class="tag">${member ? '멤버' : '관리자'}</span>${icon('ChevronsUpDown', 14)}</div><div class="brand"><span class="square">${icon('ShoppingBag', 17)}</span>브랜드 운영 ${icon('ChevronDown', 15)}<span class="push quiet collapse">${icon('PanelLeftClose', 18)}</span></div><button aria-label="메뉴 닫기" class="close icon" onclick="sheet=false;render()">${icon('X')}</button></div>
+<div class="links" tabindex="0">${menuItems.map(([i, t], j) => `<div class="link ${!j ? 'active' : ''}">${icon(i, 20)}${t}${j < 3 ? '' : '<span class="edge">' + icon('ChevronDown', 15) + '</span>'}</div>`).join('')}</div>
+<div class="bottom">${mode === 'a' || (mode === 'c' && !zero) ? `<button class="link approval" onclick="go('${mode === 'a' ? 'all' : 'deck'}')">${icon('ShieldCheck', 20)}${mode === 'a' ? 'AI 요청 승인' : '이 덱 승인 요청'}<span class="edge">${pill(zero ? 0 : mode === 'a' ? 5 : 2)}</span></button>` : ''}<div class="link">${icon('MessageCircle', 16)}의견 남기기</div><div class="link">${icon('LogOut', 16)}로그아웃</div></div></aside>`
+      }
+      const entries = (rows) =>
+        rows
+          .map(
+            ([i, d, t, time]) =>
+              `<button class="entry" onclick="go('${req.findIndex((r) => r[2] === t)}')"><span class="square">${icon(i, 17)}</span><span><small>${d} · ${time}</small><strong>${t}</strong></span>${icon('ChevronRight', 15)}</button>`
+          )
+          .join('')
+      const empty =
+        '<div class="empty"><b>대기 중인 요청이 없습니다</b><p class="quiet">처리한 요청은 전체 보기에서 확인하세요.</p></div>'
+      function header() {
+        return `<header><button class="menu icon" aria-label="메뉴 열기" onclick="sheet=true;pop=false;render()">${icon('Menu', 20)}</button>${mode === 'b' ? `<button class="icon shield ${pop ? 'open' : ''}" aria-label="AI 요청 승인 ${zero ? 0 : 5}건" aria-expanded="${pop}" onclick="pop=!pop;render()">${icon('ShieldCheck', 21)}${pill(zero ? 0 : 5)}</button>` : ''}<span class="outline">내 워크덱</span><span class="icon">${icon('Moon', 16)}</span><span class="avatar">M</span>
+${mode === 'b' && pop ? `<section class="pop" aria-label="최근 승인 요청"><div class="spread cap"><span>AI 요청 승인</span><span class="tag">전체 대기 ${zero ? 0 : 5}건</span></div>${zero ? empty : '<div class="list">' + entries(req.slice(0, 4)) + '</div>'}<button class="row all" onclick="go('all')">전체 보기 ${icon('ArrowRight', 15)}</button></section>` : ''}</header>`
+      }
+      const line = (a, b) => `<div class="spread data"><span>${a}</span><span>${b}</span></div>`,
+        end = (t) => `<div class="quiet row end">${t} ${icon('ArrowRight', 12)}</div>`
+      function home() {
+        return `<h1>홈</h1><p>확인하고 조치할 항목을 한눈에 보고 바로 작업으로 이동하세요</p>
+${mode === 'c' && !zero ? `<div class="spread bar"><div class="row">${icon('ShieldCheck', 20)}<strong>브랜드 운영 승인 대기 2건</strong></div><div class="row buttons"><button onclick="go('all')">전체 보기</button><button class="check" onclick="go('deck')">요청 확인</button></div></div>` : ''}
+<h2>판매</h2><div class="cards"><section class="card"><div class="spread"><h3>판매 요약</h3>${icon('TrendingUp', 16)}</div>
+<div class="metrics"><div><small>이번 달 매출</small><b>₩8,240,000</b><small>↑ 12.6% 지난달 동기간</small></div><div><small>이번 달 주문</small><b>328건</b><small>↑ 8.7% 지난달 동기간</small></div></div>
+<div class="line"></div><div class="detail"><div class="spread"><small>최근 30일 매출</small><strong>₩12,800,000</strong></div><div class="spread"><small>최근 30일 주문</small><strong>527건</strong></div></div><div class="line"></div><small>브랜드별 주문 (직접배송)</small>${line('모노 리빙', '214건　 +9.2%')}${line('데일리 웨어', '114건　 +5.6%')}${end('판매분석')}</section>
+<section class="card"><div class="spread"><h3>상품 현황 (최근 30일)</h3>${icon('ChartColumn', 16)}</div><div class="rank"><small class="row">${icon('ChartColumn', 13)}판매 상위 (주문 많은 순)</small>${line('클래식 머그 2P', '105건')}${line('린넨 테이블 매트', '89건')}${line('유리 저그 1L', '72건')}<p class="hint">주문 건수는 직접배송 채널 기준입니다.</p></div><div class="rank"><small class="row">${icon('TrendingDown', 13)}판매 부진 (주문 없는 순)</small>${line('코튼 티타월', '8건')}${line('우드 트레이', '4건')}</div>${end('판매분석')}</section>
+<section class="card"><div class="spread"><h3>판매채널 재고</h3>${icon('Store', 16)}</div><div class="rank">${line('채널 품절 (가용재고 충분)', '3건')}${line('채널재고 있으나 실재고 부족', '1건')}${line('채널재고·가용재고 불일치', '4건')}</div>${end('판매채널 상품')}</section></div>`
+      }
+      function go(where) {
+        sheet = pop = false
+        page = where
+        render()
+      }
+      function target() {
+        let rows =
+          page === 'deck'
+            ? req.filter((r) => r[1] === '브랜드 운영')
+            : page === 'all'
+              ? req
+              : [req[+page]]
+        return `<button class="row back" onclick="go('home')">${icon('ArrowLeft', 16)} 시안으로 돌아가기</button><h1>승인 대기</h1><p>${page === 'deck' ? '브랜드 운영' : page === 'all' ? '모든 덱' : '요청 상세'} · 이동 예시</p><div class="review-list">${zero ? empty : entries(rows)}</div><div class="quiet">이 시안에서는 실제 요청을 처리할 수 없습니다.</div>`
+      }
+      function render() {
+        const mobile = matchMedia('(max-width:767px)').matches
+        document.body.innerHTML = `<div class="app">${mobile && sheet ? '<button class="scrim" tabindex="-1" aria-label="시트 닫기" onclick="sheet=false;render()"></button>' : ''}${mobile && !sheet ? '' : sidebar()}<div class="main" ${mobile && sheet ? 'inert' : ''}>${header()}<main class="home" tabindex="0">${page === 'home' ? home() : target()}</main></div></div>`
+      }
+      function select(v) {
+        mode = v
+        sheet = v === 'a'
+        pop = v === 'b'
+        review()
+      }
+      function review() {
+        document.body.className = 'frame'
+        const title = meta[mode],
+          url = (w) => {
+            let params = new URLSearchParams({
+              v: mode,
+              raw: '1',
+              role: member ? 'member' : 'admin',
+            })
+            if (sheet && w === 390) params.set('sheet', '1')
+            if (pop && !(w === 390 && sheet)) params.set('pop', '1')
+            if (zero) params.set('zero', '1')
+            return mode === 'now'
+              ? 'current/current-' + w + (w === 390 && sheet ? '-sheet' : '') + '.png'
+              : '?' + params
+          }
+        function side(w, h) {
+          const link = url(w)
+          return `<div class="compare-${w === 390 ? 'mobile' : 'desktop'}"><div class="spread label"><strong>${w === 390 ? '모바일' : '데스크톱'} · ${w} × ${h}</strong><a href="${mode === 'now' ? link : link + '&solo=' + w}" target="_blank" rel="noopener">따로 열기 ${icon('ArrowUpRight', 14)}</a></div><div class="stage" data-w="${w}" data-h="${h}">${mode === 'now' ? `<img width="${w}" height="${h}" alt="현재 화면" src="${link}">` : `<iframe title="${w}px 시안" width="${w}" height="${h}" src="${link}"></iframe>`}</div></div>`
+        }
+        document.body.innerHTML = `<main class="review"><div class="eyebrow">${icon('Layers', 16)} Workdeck　 /　브랜드 운영　 /　시안 검토</div><div class="top"><h1>덱 안에서 AI 요청 승인 확인하기</h1><nav class="choices" aria-label="시안 선택">${codes.map((k, i) => `<button onclick="select('${k}')" aria-pressed="${mode === k}">${choices[i]}</button>`).join('')}</nav></div>
+ <section class="desc"><div><b>${title[0]}</b><p>${title[1]}</p></div><div class="settings">${mode === 'now' ? '' : `<select aria-label="역할" onchange="member=this.value==='멤버';review()"><option>관리자</option><option ${member ? 'selected' : ''}>멤버</option></select><button aria-pressed="${zero}" onclick="zero=!zero;review()">대기 0건</button>`}${mode === 'b' ? `<button aria-pressed="${pop}" onclick="pop=!pop;sheet=false;review()">최근 요청</button>` : ''}<button aria-pressed="${sheet}" onclick="sheet=!sheet;review()">모바일 메뉴</button></div></section>
+ <div class="comparison">${side(1280, 850)}${side(390, 844)}</div>
+ <div class="note"><span><strong>범위</strong>${mode === 'c' ? '현재 덱' : mode === 'now' ? '내 워크덱' : '전체 덱'}</span><span><strong>0건</strong>${title[2]}</span><span><strong>예상 작업</strong>${title[3]}</span><span><strong>승인</strong>기존 검토 화면에서 진행</span></div><div class="foot"><span>가상 데이터 · 모노 스튜디오　 ${mode === 'now' ? '현행 화면' : zero ? '대기 요청 없음' : '전체 5건 중 브랜드 운영 2건'}　 /　멤버도 목록 조회 가능</span><a href="plan.md" target="_blank">권한과 갱신 기준 ↗</a></div></main>`
+        fit()
+      }
+      function fit() {
+        document.querySelectorAll('.stage').forEach((el) => {
+          let scale = el.clientWidth / +el.dataset.w
+          el.style.height = scale * el.dataset.h + 'px'
+          el.firstElementChild.style.transform = 'scale(' + scale + ')'
+        })
+      }
+      if (q.has('solo')) {
+        const width = q.get('solo') === '390' ? 390 : 1280
+        q.delete('solo')
+        document.body.style.background = '#eeeeee'
+        document.body.innerHTML = `<iframe title="단독 시안" style="border:0;display:block;background:white;margin:auto;width:min(100%,${width}px);height:100dvh" src="?${q}"></iframe>`
+      } else if (q.has('raw')) {
+        render()
+        matchMedia('(max-width:767px)').onchange = render
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            pop = sheet = false
+            render()
+          }
+        })
+        document.addEventListener('click', (e) => {
+          if (pop && !e.target.closest('.pop,.shield')) {
+            pop = false
+            render()
+          }
+        })
+      } else {
+        sheet = q.has('sheet') || mode === 'a'
+        pop = mode === 'b'
+        review()
+        window.addEventListener('resize', fit)
+      }
+    </script>
+  </body>
+</html>
