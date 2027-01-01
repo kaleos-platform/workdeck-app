@@ -19,6 +19,7 @@ import {
   needsWebReview,
   slackDetailBlocksOf,
   slackNotifyHints,
+  slackThreadOf,
 } from '@/lib/agent/actions/decision-policy'
 
 // 승인 UI에서도 쓰는 deck 라벨(한국어).
@@ -190,8 +191,11 @@ export async function notifyPendingAction(actionId: string): Promise<NotifyPendi
       },
     ]
 
+    // thread_ts 는 같은 채널에서만 유효하다
+    const thread = await slackThreadOf(action)
     const res = await postMessage(token, {
       channel: channel.channelId,
+      ...(thread?.channelId === channel.channelId ? { thread_ts: thread.ts } : {}),
       text: `에이전트 승인 요청: ${summary}`,
       blocks,
     })

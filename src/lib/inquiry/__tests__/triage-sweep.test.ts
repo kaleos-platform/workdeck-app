@@ -24,10 +24,10 @@ jest.mock('../ai-triage', () => ({
   triageConversation: (...a: unknown[]) => triage(...a),
   TRIAGE_MAX_ATTEMPTS: 3,
 }))
-const noDraft = jest.fn()
+const postNew = jest.fn()
 jest.mock('../notify', () => ({
   ...jest.requireActual('../notify'),
-  postInquiryNoDraft: (...a: unknown[]) => noDraft(...a),
+  postInquiryNew: (...a: unknown[]) => postNew(...a),
 }))
 const confirmWorkdeck = jest.fn()
 jest.mock('../workdeck-send', () => ({
@@ -111,9 +111,12 @@ it('Slack 재시도 쿼리는 스팸·시도 3회 이상을 거르고, form_hour
     triageState: { in: ['DONE', 'FAILED'] },
     notifiedAt: null,
     notifyAttempts: { lt: 3 },
-    status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] },
   })
-  expect(noDraft).not.toHaveBeenCalled()
+  expect(where.OR).toEqual([
+    { status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] } },
+    { status: 'ON_HOLD', createdAt: { gte: expect.any(Date) } },
+  ])
+  expect(postNew).not.toHaveBeenCalled()
   expect(notifyAction).not.toHaveBeenCalled()
   // 알림 대상 아님 표시(시도 횟수 최대)로 다음 실행에서 재조회되지 않는다
   expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
@@ -143,18 +146,18 @@ it('부적격 10건이 앞에 있어도 다음 실행에서 적격 건이 처리
       return { count: 1 }
     }
   )
-  noDraft.mockResolvedValue({ ok: true })
+  postNew.mockResolvedValue({ ok: true })
   await runInquiryTriageSweep()
-  expect(noDraft).not.toHaveBeenCalled()
+  expect(postNew).not.toHaveBeenCalled()
   await runInquiryTriageSweep()
-  expect(noDraft).toHaveBeenCalledWith('ok')
+  expect(postNew).toHaveBeenCalledWith('ok', { final: true })
 })
 
 it('초안 action 없으면 초안 없는 알림', async () => {
   convQueries({ notify: [[notifyConv()]] })
-  noDraft.mockResolvedValue({ ok: true })
+  postNew.mockResolvedValue({ ok: true })
   const r = await runInquiryTriageSweep()
-  expect(noDraft).toHaveBeenCalledWith('c1')
+  expect(postNew).toHaveBeenCalledWith('c1', { final: true })
   expect(r.notified).toBe(1)
 })
 
@@ -186,6 +189,11 @@ it('ts 없는 PENDING action 은 notifyPendingAction 으로 재전송', async ()
   notifyAction.mockResolvedValue({ ok: true, channelId: 'C', ts: '1.2' })
   await runInquiryTriageSweep()
   expect(notifyAction).toHaveBeenCalledWith('a1')
+  // 루트 → 카드 순서
+  expect(postNew.mock.calls).toEqual([['c1', { final: false }]])
+  expect(postNew.mock.invocationCallOrder[0]).toBeLessThan(
+    notifyAction.mock.invocationCallOrder[0]!
+  )
 })
 
 it('시도권을 못 잡으면 재전송 안 함(중복 방지)', async () => {
@@ -282,6 +290,42 @@ it('Slack 재시도 INBOUND 조회는 가장 오래된 메시지를 고른다', 
   expect(q.select.messages.orderBy).toEqual({ createdAt: 'asc' })
 })
 
+it('루트가 이미 있으면 카드만 다시 보낸다(루트 중복 없음)', async () => {
+  convQueries({ notify: [[notifyConv({ slackMessageTs: '9.9' })]] })
+  p.inquiryMessage.findMany.mockResolvedValueOnce([{ pendingActionId: 'a1' }])
+  p.agentPendingAction.findUnique.mockResolvedValue({
+    id: 'a1',
+    status: 'PENDING',
+    slackMessageTs: null,
+  })
+  p.inquiryConversation.updateMany.mockResolvedValue({ count: 1 })
+  notifyAction.mockResolvedValue({ ok: true, channelId: 'C', ts: '1.2' })
+  await runInquiryTriageSweep()
+  expect(postNew).not.toHaveBeenCalled()
+  expect(notifyAction).toHaveBeenCalledWith('a1')
+})
+
+it('ON_HOLD 는 최근 1일 접수분만 루트 게시 — 남은 action 이 있어도 카드는 없다', async () => {
+  const now = new Date('2027-01-01T12:00:00Z')
+  const ago = (hours: number) => new Date(now.getTime() - hours * 3600_000)
+  const rows = [
+    { ...notifyConv({ id: 'new', status: 'ON_HOLD' }), createdAt: ago(1) },
+    { ...notifyConv({ id: 'old', status: 'ON_HOLD' }), createdAt: ago(25) },
+  ]
+  // DB 흉내: OR 의 ON_HOLD 기간 조건 적용
+  p.inquiryConversation.findMany.mockImplementation(
+    async ({ where }: { where: { OR?: { createdAt?: { gte: Date } }[] } }) =>
+      where.OR?.[1]?.createdAt
+        ? rows.filter((r) => r.createdAt >= where.OR![1]!.createdAt!.gte)
+        : []
+  )
+  p.inquiryMessage.findMany.mockResolvedValue([{ pendingActionId: 'a1' }])
+  postNew.mockResolvedValue({ ok: true })
+  await runInquiryTriageSweep(now)
+  expect(postNew.mock.calls).toEqual([['new', { final: true }]])
+  expect(notifyAction).not.toHaveBeenCalled()
+})
+
 describe('승인 요청 생성 실패 복구', () => {
   const orphan = (attempts: number) => ({
     id: 'c1',
@@ -304,17 +348,19 @@ describe('승인 요청 생성 실패 복구', () => {
       source: 'SYSTEM',
     })
     expect(r.proposeRecovered).toBe(1)
+    expect(postNew).toHaveBeenCalledWith('c1', { final: false })
+    expect(postNew.mock.invocationCallOrder[0]).toBeLessThan(propose.mock.invocationCallOrder[0]!)
     expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
       where: { id: 'c1', notifiedAt: null },
-      data: { notifiedAt: expect.any(Date), slackChannelId: 'C' },
+      data: { notifiedAt: expect.any(Date) },
     })
   })
   it('두 번 실패한 건은 초안 없는 알림으로 폴백', async () => {
     convQueries({ orphan: [orphan(2)] })
-    noDraft.mockResolvedValue({ ok: true })
+    postNew.mockResolvedValue({ ok: true })
     await runInquiryTriageSweep()
     expect(propose).not.toHaveBeenCalled()
-    expect(noDraft).toHaveBeenCalledWith('c1')
+    expect(postNew).toHaveBeenCalledWith('c1', { final: true })
   })
   it('재시도가 또 실패하면 로그만 남기고 계속(본문 미포함)', async () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {})

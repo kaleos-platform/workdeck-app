@@ -13,7 +13,7 @@ import { ToolUserError } from '@/lib/agent/tools/errors'
 import { rejectPendingReplies } from '@/lib/inquiry/reply-actions'
 import { proposeInquiryReply } from '@/lib/inquiry/reply'
 import { sha256Hex } from '@/lib/inquiry/reply-rules'
-import { postInquiryNoDraft } from '@/lib/inquiry/notify'
+import { postInquiryNew } from '@/lib/inquiry/notify'
 import {
   getInquirySettings,
   normalizeCategory,
@@ -474,7 +474,13 @@ async function saveDraftAndPropose(
     })
   })
 
-  if (held) return
+  // 보류면 승인 요청 없이 루트가 마지막 알림이다
+  if (held) {
+    await postInquiryNew(ctx.id, { final: true })
+    return
+  }
+  // 루트를 먼저 올려야 승인 카드가 그 스레드로 붙는다. 실패해도 제안은 진행한다
+  await postInquiryNew(ctx.id, { final: false }).catch(() => {})
   let result: Awaited<ReturnType<typeof proposeInquiryReply>>
   try {
     result = await proposeInquiryReply({
@@ -498,12 +504,12 @@ async function saveDraftAndPropose(
   }
   const action = await prisma.agentPendingAction.findUnique({
     where: { id: result.actionId },
-    select: { slackChannelId: true, slackMessageTs: true },
+    select: { slackMessageTs: true },
   })
   if (action?.slackMessageTs) {
     await prisma.inquiryConversation.updateMany({
       where: { id: ctx.id, notifiedAt: null },
-      data: { notifiedAt: new Date(), slackChannelId: action.slackChannelId },
+      data: { notifiedAt: new Date() },
     })
   } else {
     await prisma.inquiryConversation.update({
@@ -549,7 +555,7 @@ export async function triageConversation(conversationId: string): Promise<void> 
       where: { id: conversationId },
       data: { triageState: 'DONE' },
     })
-    await postInquiryNoDraft(conversationId)
+    await postInquiryNew(conversationId, { final: true })
   } catch (err) {
     console.error('[inquiry-triage] 처리 실패', {
       conversationId,
@@ -564,7 +570,7 @@ export async function triageConversation(conversationId: string): Promise<void> 
         })
         .catch(() => {})
       // 묻히지 않게 즉시 초안 없는 알림(실패해도 cron 이 FAILED 건을 다시 시도)
-      await postInquiryNoDraft(conversationId).catch(() => {})
+      await postInquiryNew(conversationId, { final: true }).catch(() => {})
     }
   }
 }

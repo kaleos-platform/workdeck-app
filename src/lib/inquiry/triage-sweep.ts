@@ -7,7 +7,7 @@ import { notifyPendingAction } from '@/lib/slack/notify-pending-action'
 import { proposeInquiryReply } from '@/lib/inquiry/reply'
 import { triageConversation, TRIAGE_MAX_ATTEMPTS } from '@/lib/inquiry/ai-triage'
 import { confirmWorkdeckSends } from '@/lib/inquiry/workdeck-send'
-import { isNotifyEligible, postInquiryNoDraft, NOTIFY_MAX_ATTEMPTS } from '@/lib/inquiry/notify'
+import { isNotifyEligible, postInquiryNew, NOTIFY_MAX_ATTEMPTS } from '@/lib/inquiry/notify'
 
 const MIN = 60 * 1000
 const BATCH = 10
@@ -71,7 +71,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
   })
 
   // 3.5) 초안은 저장됐는데 승인 요청 생성이 실패한 DRAFT_READY 복구 — 멱등키(inquiry-reply:<messageId>)라 중복 없음.
-  // 실패 누적은 notifyAttempts 로 센다. 2회 실패한 건은 초안 없는 알림으로 폴백(postInquiryNoDraft 가 3번째 시도권을 쓴다).
+  // 실패 누적은 notifyAttempts 로 센다. 2회 실패한 건은 초안 없는 알림으로 폴백(postInquiryNew final 이 3번째 시도권을 쓴다).
   const orphanDrafts = await prisma.inquiryConversation.findMany({
     where: {
       status: 'DRAFT_READY',
@@ -88,6 +88,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
       id: true,
       spaceId: true,
       notifyAttempts: true,
+      slackMessageTs: true,
       messages: latestDraft,
     },
   })
@@ -96,7 +97,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
     const msg = conv.messages[0]
     if (!msg || msg.pendingActionId) continue // 최신 초안은 정상(오래된 고아 메시지만 있음)
     if (conv.notifyAttempts >= NOTIFY_MAX_ATTEMPTS - 1) {
-      await postInquiryNoDraft(conv.id)
+      await postInquiryNew(conv.id, { final: true })
       continue
     }
     const claim = await prisma.inquiryConversation.updateMany({
@@ -104,6 +105,8 @@ export async function runInquiryTriageSweep(now = new Date()) {
       data: { notifyAttempts: conv.notifyAttempts + 1 },
     })
     if (claim.count !== 1) continue
+    // 루트를 먼저 올려야 승인 카드가 스레드로 붙는다
+    if (!conv.slackMessageTs) await postInquiryNew(conv.id, { final: false })
     try {
       const res = await proposeInquiryReply({
         spaceId: conv.spaceId,
@@ -115,12 +118,12 @@ export async function runInquiryTriageSweep(now = new Date()) {
       proposeRecovered++
       const action = await prisma.agentPendingAction.findUnique({
         where: { id: res.actionId },
-        select: { slackChannelId: true, slackMessageTs: true },
+        select: { slackMessageTs: true },
       })
       if (action?.slackMessageTs) {
         await prisma.inquiryConversation.updateMany({
           where: { id: conv.id, notifiedAt: null },
-          data: { notifiedAt: now, slackChannelId: action.slackChannelId },
+          data: { notifiedAt: now },
         })
       }
     } catch (err) {
@@ -139,7 +142,11 @@ export async function runInquiryTriageSweep(now = new Date()) {
       notifiedAt: null,
       notifyAttempts: { lt: NOTIFY_MAX_ATTEMPTS },
       // 스팸·이미 처리 끝난 문의는 늦은 알림 대상이 아니다
-      status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] },
+      // 보류는 루트 알림만 — 배포 전에 쌓인 보류 건에 늦은 알림이 가지 않게 최근 1일만
+      OR: [
+        { status: { in: ['NEEDS_REPLY', 'DRAFT_READY'] } },
+        { status: 'ON_HOLD', createdAt: { gte: new Date(t - DAY) } },
+      ],
       createdAt: { lt: new Date(t - 5 * MIN) },
     },
     orderBy: { createdAt: 'asc' },
@@ -148,6 +155,7 @@ export async function runInquiryTriageSweep(now = new Date()) {
       id: true,
       status: true,
       notifyAttempts: true,
+      slackMessageTs: true,
       messages: {
         where: { direction: 'INBOUND' },
         orderBy: { createdAt: 'asc' },
@@ -182,14 +190,16 @@ export async function runInquiryTriageSweep(now = new Date()) {
       conv.notifyAttempts < NOTIFY_MAX_ATTEMPTS - 1
     )
       continue
-    const action = draft?.pendingActionId
+    // 보류 중엔 승인 요청을 보내지 않는다(보류 때 거절된 action 이 남아 있어도 루트만)
+    const pendingActionId = conv.status === 'ON_HOLD' ? null : draft?.pendingActionId
+    const action = pendingActionId
       ? await prisma.agentPendingAction.findUnique({
-          where: { id: draft.pendingActionId },
-          select: { id: true, status: true, slackChannelId: true, slackMessageTs: true },
+          where: { id: pendingActionId },
+          select: { id: true, status: true, slackMessageTs: true },
         })
       : null
     if (!action) {
-      if ((await postInquiryNoDraft(conv.id)).ok) notified++
+      if ((await postInquiryNew(conv.id, { final: true })).ok) notified++
       continue
     }
     // 시도권 선점 — 어떤 경로든 횟수가 늘어 무한 재시도가 되지 않는다
@@ -201,16 +211,17 @@ export async function runInquiryTriageSweep(now = new Date()) {
     if (action.slackMessageTs) {
       await prisma.inquiryConversation.update({
         where: { id: conv.id },
-        data: { notifiedAt: now, slackChannelId: action.slackChannelId },
+        data: { notifiedAt: now },
       })
       notified++
       continue
     }
+    if (!conv.slackMessageTs) await postInquiryNew(conv.id, { final: false })
     const res = await notifyPendingAction(action.id)
     if (res.ok) {
       await prisma.inquiryConversation.update({
         where: { id: conv.id },
-        data: { notifiedAt: now, slackChannelId: res.channelId },
+        data: { notifiedAt: now },
       })
       notified++
     }

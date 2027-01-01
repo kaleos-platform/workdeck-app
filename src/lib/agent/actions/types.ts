@@ -82,6 +82,11 @@ export interface ActionDefinition<TParams = Record<string, unknown>> {
    * null 을 반환하거나 throw 하면 기본 "요청 파라미터" 블록을 쓴다. section text 3000자 한도는 구현이 지킨다.
    */
   slackDetailBlocks?: (params: TParams, ctx: { spaceId: string }) => Promise<unknown[] | null>
+  /** Slack 승인 알림을 댓글로 달 메시지 좌표. 알림 채널이 같을 때만 thread_ts 로 쓴다. null·throw 면 최상위 게시. */
+  slackThread?: (
+    params: TParams,
+    ctx: { spaceId: string }
+  ) => Promise<{ channelId: string; ts: string } | null>
   /** Slack 알림 채널 kind. 해당 kind 채널이 없으면 'approvals' 로 폴백한다. */
   slackChannelKind?: string
   /** 실행 결과에서 확인 링크를 만든다(자동 실행 응답용). */

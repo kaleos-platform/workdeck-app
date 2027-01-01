@@ -12,7 +12,7 @@ import {
   missingInfoOf,
   sha256Hex,
 } from '@/lib/inquiry/reply-rules'
-import { maskEmail } from '@/lib/inquiry/notify'
+import { inquiryThreadOf, maskEmail } from '@/lib/inquiry/notify'
 import { decryptInquiryContact } from '@/lib/inquiry/pii'
 import { getInquirySettings } from '@/lib/inquiry/categories'
 import {
@@ -374,6 +374,7 @@ const inquiryReplySend: ActionDefinition<InquiryReplyParams> = {
   reviewUrl: (p) => `/d/inquiry/c/${p.conversationId}`,
   requiresWebReview: (p) => p.requiresWebReview,
   slackDetailBlocks: inquirySlackDetail,
+  slackThread: (p, ctx) => inquiryThreadOf(p.conversationId, ctx.spaceId),
   validateCreate: async (ctx, params) => {
     await assertDraftMatches(ctx.spaceId, params)
   },
