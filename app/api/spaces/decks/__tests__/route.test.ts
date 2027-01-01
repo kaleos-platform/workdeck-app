@@ -5,6 +5,7 @@ import { resolveSpaceContext } from '@/lib/api-helpers'
 import { ensureFinanceSeeded, seedFinanceCategories } from '@/lib/finance/kifrs-seed'
 import { canUseDeck, ensureTrialStarted } from '@/lib/billing/entitlement'
 import { findClosedDecks } from '@/lib/billing/deck-release'
+import { checkCredentialHealthFor } from '@/lib/agent/integrations/credential-health'
 import { POST } from '../route'
 
 jest.mock('@/lib/prisma', () => ({
@@ -31,6 +32,19 @@ jest.mock('@/lib/finance/kifrs-seed', () => ({
   ensureFinanceSeeded: jest.fn(),
 }))
 
+const afterTasks: Array<() => Promise<void>> = []
+jest.mock('next/server', () => ({
+  ...jest.requireActual('next/server'),
+  after: (fn: () => Promise<void>) => afterTasks.push(fn),
+}))
+jest.mock('@/lib/agent/integrations/credential-health', () => ({
+  checkCredentialHealthFor: jest.fn(async () => ({ found: true, failed: false })),
+}))
+jest.mock('@/lib/agent/integrations/naver-searchad', () => ({ PROVIDER: 'naver-searchad' }))
+const runAfter = async () => {
+  for (const task of afterTasks.splice(0)) await task()
+}
+
 const p = prisma as unknown as {
   deckApp: { findUnique: jest.Mock }
   billingDeckProduct: { findUnique: jest.Mock }
@@ -45,6 +59,7 @@ const req = (deckAppId: string) =>
 
 beforeEach(() => {
   jest.clearAllMocks()
+  afterTasks.length = 0
   jest
     .mocked(prisma.$transaction)
     .mockImplementation(async (fn) =>
@@ -130,5 +145,41 @@ describe('POST /api/spaces/decks — 추출 후 동작 불변', () => {
     const res = await POST(req('finance'))
     expect(res?.status).toBe(201)
     expect(seedFinanceCategories).toHaveBeenCalledWith('s1')
+  })
+})
+
+describe('POST /api/spaces/decks — naver-ads 켜기 직후 연결 점검', () => {
+  beforeEach(() => {
+    jest.mocked(findClosedDecks).mockResolvedValue([])
+    p.deckApp.findUnique.mockResolvedValue({ id: 'naver-ads', name: '광고', isActive: true })
+    p.deckInstance.create.mockResolvedValue({ id: 'i1', deckAppId: 'naver-ads', isActive: true })
+  })
+
+  it('성공하면 응답 뒤에 한 번 점검한다', async () => {
+    expect((await POST(req('naver-ads')))?.status).toBe(201)
+    expect(checkCredentialHealthFor).not.toHaveBeenCalled()
+    await runAfter()
+    expect(jest.mocked(checkCredentialHealthFor).mock.calls).toEqual([['s1', 'naver-searchad']])
+  })
+
+  it('다른 업무는 점검하지 않는다', async () => {
+    expect((await POST(req('finance')))?.status).toBe(201)
+    expect(afterTasks).toHaveLength(0)
+  })
+
+  it('이미 활성(409)이면 점검하지 않는다', async () => {
+    p.deckInstance.findUnique.mockResolvedValue({ id: 'i1', isActive: true })
+    expect((await POST(req('naver-ads')))?.status).toBe(409)
+    expect(afterTasks).toHaveLength(0)
+  })
+
+  it('점검이 실패해도 응답은 그대로이고 spaceId 만 남긴다', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.mocked(checkCredentialHealthFor).mockRejectedValueOnce(new Error('db secret'))
+    expect((await POST(req('naver-ads')))?.status).toBe(201)
+    await expect(runAfter()).resolves.toBeUndefined()
+    expect(log.mock.calls).toEqual([[expect.any(String), 's1']])
+    expect(JSON.stringify(log.mock.calls)).not.toContain('secret')
+    log.mockRestore()
   })
 })

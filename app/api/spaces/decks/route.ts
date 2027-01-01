@@ -1,9 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { errorResponse, resolveSpaceContext } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { seedFinanceCategories, ensureFinanceSeeded } from '@/lib/finance/kifrs-seed'
 import { EnableDeckError, enableDeckInTx } from '@/lib/spaces/enable-deck'
 import { findTrialUsedElsewhere } from '@/lib/billing/entitlement'
+import { checkCredentialHealthFor } from '@/lib/agent/integrations/credential-health'
+import { PROVIDER } from '@/lib/agent/integrations/naver-searchad'
+import { NAVER_ADS_DECK_ID } from '@/lib/deck-routes'
+
+export const maxDuration = 120
 
 type CreateDeckRequest = {
   deckAppId?: string
@@ -31,6 +36,14 @@ export async function POST(request: NextRequest) {
       enableDeckInTx(tx, resolved.space.id, deckAppId)
     )
     if (deckAppId === 'finance') await seedFinanceCategories(resolved.space.id)
+    if (deckAppId === NAVER_ADS_DECK_ID) {
+      after(() =>
+        checkCredentialHealthFor(resolved.space.id, PROVIDER).then(
+          () => undefined,
+          () => console.error('[naver-ads] 켜기 직후 연결 점검 실패', resolved.space.id)
+        )
+      )
+    }
     return NextResponse.json(
       { deck: deckApp, instance, trialStarted },
       { status: reactivated ? 200 : 201 }
