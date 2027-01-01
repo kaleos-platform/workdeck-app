@@ -1,0 +1,318 @@
+/**
+ * 개요·검색어 성과 화면 조회 (Prisma). 모든 조회는 spaceId 범위, 계산은 순수 함수에 맡긴다.
+ * spaceId 는 호출하는 page 가 resolveDeckContext 에서 얻은 값이어야 한다.
+ */
+import 'server-only'
+import { prisma } from '@/lib/prisma'
+import {
+  buildCollectionStatus,
+  buildCoverage,
+  findUnsynced,
+  type CollectionStatus,
+  type ConvReport,
+} from './coverage'
+import {
+  brandOptions,
+  buildOverview,
+  scopeByBrand,
+  shoppingCampaignIds,
+  type BrandOption,
+  type EntityLite,
+  type OverviewView,
+} from './overview-core'
+import { addDays, HEAL_DAYS, kstToday, ymdToDate } from './plan'
+import { buildSearchTerms, type SearchTermsView } from './search-terms-core'
+import { dateRange, type SearchTermParams, type ViewParams } from './view-params'
+
+export type OverviewPage = { view: OverviewView; status: CollectionStatus }
+export type SearchTermsPage = {
+  view: SearchTermsView
+  status: CollectionStatus
+  brands: BrandOption[]
+  campaigns: { id: string; name: string }[]
+  adgroups: { id: string; name: string; campaignId: string | null }[]
+}
+
+const ymd = (d: Date) => d.toISOString().slice(0, 10)
+const toDay = <T extends { date: Date }>(row: T) => ({ ...row, date: ymd(row.date) })
+const PERF_SUM = { impressions: true, clicks: true, cost: true } as const
+const CONV_SUM = { convCount: true, convAmount: true } as const
+// 조회된 행은 수집된 날의 값이라 _sum 의 null 은 0 이 맞다
+type PerfSum = { impressions: number | null; clicks: number | null; cost: number | null }
+type ConvSum = { convCount: number | null; convAmount: number | null }
+const perfValues = (s: PerfSum) => ({
+  impressions: s.impressions ?? 0,
+  clicks: s.clicks ?? 0,
+  cost: s.cost ?? 0,
+})
+const convValues = (s: ConvSum) => ({
+  convCount: s.convCount ?? 0,
+  convAmount: s.convAmount ?? 0,
+})
+
+/** 계정·엔티티·일지 조회, 대상 계정, 수집 상태 */
+async function loadBase(
+  spaceId: string,
+  params: ViewParams & { campaign?: string | null; adgroup?: string | null },
+  now: Date
+) {
+  const range = dateRange(now, params.days)
+  const yesterday = range.to
+  const recentFrom = addDays(yesterday, 1 - HEAL_DAYS)
+  const logSelect = { customerId: true, date: true, reportType: true, status: true } as const
+
+  const [accounts, entityRows, logRows, lastLog, oldDoneCount, oldOpenRows] = await Promise.all([
+    prisma.naverAdAccountState.findMany({ where: { spaceId } }),
+    prisma.naverAdEntity.findMany({
+      where: { spaceId, type: { in: ['CAMPAIGN', 'ADGROUP'] } },
+      select: {
+        customerId: true,
+        type: true,
+        entityId: true,
+        parentId: true,
+        name: true,
+        brandKey: true,
+        channelKey: true,
+        campaignType: true,
+      },
+    }),
+    // 기간 일지 + 최근 7일 일지. 보고서 3종 전부여야 ZERO 판정이 맞다
+    prisma.naverAdCollectionLog.findMany({
+      where: {
+        spaceId,
+        date: {
+          gte: ymdToDate(range.from < recentFrom ? range.from : recentFrom),
+          lte: ymdToDate(range.to),
+        },
+      },
+      select: logSelect,
+    }),
+    prisma.naverAdCollectionLog.findFirst({
+      where: { spaceId, status: { in: ['OK', 'NONE'] } },
+      orderBy: { date: 'desc' },
+      select: { date: true },
+    }),
+    prisma.naverAdCollectionLog.count({
+      where: { spaceId, date: { lt: ymdToDate(recentFrom) }, status: { in: ['OK', 'NONE'] } },
+    }),
+    prisma.naverAdCollectionLog.findMany({
+      where: {
+        spaceId,
+        date: { lt: ymdToDate(recentFrom) },
+        status: { in: ['FAILED', 'PENDING'] },
+      },
+      select: logSelect,
+    }),
+  ])
+  // type 은 where 에서 CAMPAIGN·ADGROUP 로 좁혔다
+  const entities = entityRows as EntityLite[]
+
+  let targets = accounts.map((a) => a.customerId)
+  const keep = (ids: Set<string>) => {
+    targets = targets.filter((id) => ids.has(id))
+  }
+  const ownerOf = (type: EntityLite['type'], entityId: string) =>
+    new Set(
+      entities.filter((e) => e.type === type && e.entityId === entityId).map((e) => e.customerId)
+    )
+  const brand = scopeByBrand(entities, params.brand)
+  if (brand.customerIds) keep(brand.customerIds)
+  if (params.campaign) keep(ownerOf('CAMPAIGN', params.campaign))
+  if (params.adgroup) {
+    keep(ownerOf('ADGROUP', params.adgroup))
+    if (brand.adgroupIds && !brand.adgroupIds.has(params.adgroup)) targets = []
+  }
+
+  return {
+    range,
+    accounts,
+    entities,
+    targets,
+    brandAdgroupIds: brand.adgroupIds,
+    logs: logRows.map(toDay),
+    // 유형 무관 전체 캠페인. SHOPPING 만 넣으면 WEB_SITE 행이 전부 미동기화가 된다
+    campaignIds: new Set(entities.filter((e) => e.type === 'CAMPAIGN').map((e) => e.entityId)),
+    statusInput: {
+      now,
+      accounts,
+      lastCollectedDate: lastLog ? ymd(lastLog.date) : null,
+      oldDoneCount,
+      oldOpenLogs: oldOpenRows.map(toDay),
+    },
+  }
+}
+type Base = Awaited<ReturnType<typeof loadBase>>
+
+/** 무일지 공백 계산용 키: 가장 이른 startDay 부터 어제-7 까지 */
+async function loadDailyLogKeys(spaceId: string, { accounts, range }: Base) {
+  const starts = accounts.flatMap((a) =>
+    a.backfillStartedAt && a.backfillDoneAt ? [kstToday(a.backfillStartedAt)] : []
+  )
+  const from = starts.sort()[0]
+  const to = addDays(range.to, -HEAL_DAYS)
+  if (!from || from > to) return []
+  // ponytail: 계정 2개 기준 1년에 약 2,200행 — 느려지면 날짜별 count 로 바꾼다
+  const rows = await prisma.naverAdCollectionLog.findMany({
+    where: { spaceId, date: { gte: ymdToDate(from), lte: ymdToDate(to) } },
+    select: { customerId: true, date: true, reportType: true },
+  })
+  return rows.map(toDay)
+}
+
+function coverageFor(
+  base: Base,
+  conv: ConvReport,
+  rows: { customerId: string; date: string; campaignId: string }[]
+) {
+  const unsynced = findUnsynced(
+    rows.filter((r) => base.targets.includes(r.customerId)),
+    base.campaignIds
+  )
+  const coverage = buildCoverage({
+    logs: base.logs,
+    unsyncedCells: unsynced.cells,
+    accounts: base.accounts,
+    customerIds: base.targets,
+    dates: base.range.dates,
+    conv,
+  })
+  return { coverage, unsyncedCampaigns: unsynced.campaigns }
+}
+
+export async function loadOverview(
+  spaceId: string,
+  params: ViewParams,
+  now: Date
+): Promise<OverviewPage> {
+  const base = await loadBase(spaceId, params, now)
+  const { range, targets } = base
+  const where = {
+    spaceId,
+    customerId: { in: targets },
+    date: { gte: ymdToDate(range.from), lte: ymdToDate(range.to) },
+  }
+  const by = ['customerId', 'date', 'campaignId', 'adgroupId'] as const
+
+  const [dailyLogKeys, perfRows, convRows] = await Promise.all([
+    loadDailyLogKeys(spaceId, base),
+    targets.length
+      ? prisma.naverAdSearchTermDaily.groupBy({ by: [...by], where, _sum: PERF_SUM })
+      : [],
+    targets.length
+      ? prisma.naverAdConversionDaily.groupBy({
+          by: [...by, 'convMethod', 'convType'],
+          where: { ...where, reportType: 'AD_CONVERSION' },
+          _sum: CONV_SUM,
+        })
+      : [],
+  ])
+  const perf = perfRows.map(({ _sum, ...key }) => ({ ...toDay(key), ...perfValues(_sum) }))
+  const conv = convRows.map(({ _sum, ...key }) => ({ ...toDay(key), ...convValues(_sum) }))
+  const { coverage, unsyncedCampaigns } = coverageFor(base, 'AD_CONVERSION', [...perf, ...conv])
+
+  return {
+    view: buildOverview({
+      range,
+      brand: params.brand,
+      coverage,
+      entities: base.entities,
+      perf,
+      conv,
+      hasAccounts: base.accounts.length > 0,
+      unsyncedCampaigns,
+    }),
+    status: buildCollectionStatus({ ...base.statusInput, recentLogs: base.logs, dailyLogKeys }),
+  }
+}
+
+/** 미동기화 칸 확인용: 검색어 성과·전환에 나온 (계정, 날짜, 캠페인) */
+async function loadTermCells(spaceId: string, { accounts, range }: Base) {
+  if (!accounts.length) return []
+  const where = { spaceId, date: { gte: ymdToDate(range.from), lte: ymdToDate(range.to) } }
+  const by = ['customerId', 'date', 'campaignId'] as const
+  const [perf, conv] = await Promise.all([
+    prisma.naverAdSearchTermDaily.groupBy({ by: [...by], where }),
+    prisma.naverAdConversionDaily.groupBy({
+      by: [...by],
+      where: { ...where, reportType: 'SHOPPINGKEYWORD_CONVERSION_DETAIL' },
+    }),
+  ])
+  return [...perf, ...conv].map(toDay)
+}
+
+export async function loadSearchTerms(
+  spaceId: string,
+  params: SearchTermParams,
+  now: Date
+): Promise<SearchTermsPage> {
+  const startedAt = Date.now()
+  const base = await loadBase(spaceId, params, now)
+  const [dailyLogKeys, cells] = await Promise.all([
+    loadDailyLogKeys(spaceId, base),
+    loadTermCells(spaceId, base),
+  ])
+  const { coverage, unsyncedCampaigns } = coverageFor(
+    base,
+    'SHOPPINGKEYWORD_CONVERSION_DETAIL',
+    cells
+  )
+
+  // 아는 날만 조회한다. search-terms-core 는 날짜를 다시 거르지 않는다
+  const known = base.targets.flatMap((customerId) => {
+    const dates = coverage.knownDates(customerId)
+    return dates.length ? [{ customerId, date: { in: dates.map(ymdToDate) } }] : []
+  })
+  const where = {
+    spaceId,
+    OR: known,
+    campaignId: params.campaign ?? undefined,
+    adgroupId:
+      params.adgroup ?? (base.brandAdgroupIds ? { in: [...base.brandAdgroupIds] } : undefined),
+    searchTerm: params.q ? { contains: params.q, mode: 'insensitive' as const } : undefined,
+  }
+  const by = ['customerId', 'searchTerm', 'campaignId', 'adgroupId'] as const
+
+  const [perfRows, convRows] = known.length
+    ? await Promise.all([
+        prisma.naverAdSearchTermDaily.groupBy({ by: [...by], where, _sum: PERF_SUM }),
+        prisma.naverAdConversionDaily.groupBy({
+          by: [...by, 'convMethod', 'convType'],
+          where: { ...where, reportType: 'SHOPPINGKEYWORD_CONVERSION_DETAIL' },
+          _sum: CONV_SUM,
+        }),
+      ])
+    : [[], []]
+
+  const shopping = shoppingCampaignIds(base.entities)
+  const page: SearchTermsPage = {
+    view: buildSearchTerms({
+      range: base.range,
+      params,
+      coverage,
+      entities: base.entities,
+      perf: perfRows.map(({ _sum, ...key }) => ({ ...key, ...perfValues(_sum) })),
+      conv: convRows.map(({ _sum, ...key }) => ({ ...key, ...convValues(_sum) })),
+      hasAccounts: base.accounts.length > 0,
+      unsyncedCampaigns,
+    }),
+    status: buildCollectionStatus({ ...base.statusInput, recentLogs: base.logs, dailyLogKeys }),
+    brands: brandOptions(base.entities),
+    campaigns: base.entities
+      .filter((e) => e.type === 'CAMPAIGN' && shopping.has(e.entityId))
+      .map((e) => ({ id: e.entityId, name: e.name }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'ko')),
+    adgroups: base.entities
+      .filter((e) => e.type === 'ADGROUP')
+      .map((e) => ({ id: e.entityId, name: e.name, campaignId: e.parentId }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'ko')),
+  }
+
+  if (process.env.NODE_ENV !== 'production') {
+    console.info('[naver-ads] loadSearchTerms', {
+      ms: Date.now() - startedAt,
+      perfRows: perfRows.length,
+      convRows: convRows.length,
+    })
+  }
+  return page
+}
