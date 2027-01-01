@@ -88,6 +88,10 @@ it('구분을 내부 지식으로 거르면 공개 행이 숨고 내부 행 사�
   expect(within(row).getAllByText('—')).toHaveLength(2)
 })
 
+/** 접힌 행을 펼친다 — 버튼은 펼친 행에만 있다 */
+const openRow = async (name: RegExp = /환불 기간/) =>
+  fireEvent.click(await screen.findByRole('button', { name, expanded: false }))
+
 describe('답 못한 질문 → 답변 추가', () => {
   beforeEach(() => {
     mockTab = 'gaps'
@@ -96,6 +100,7 @@ describe('답 못한 질문 → 답변 추가', () => {
   it('FAQ 답 없음: 출처에 요약, 입력칸은 빈칸, 구분 공개 FAQ', async () => {
     gaps = [gap({})]
     render(<InquiryKnowledge />)
+    await openRow()
     fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('환불 기간을 묻는 고객')).toBeInTheDocument()
@@ -107,6 +112,7 @@ describe('답 못한 질문 → 답변 추가', () => {
   it('확인 필요: 구분 기본값 내부 지식', async () => {
     gaps = [gap({ reason: 'MISSING_INFO', missingInfo: ['납기'] })]
     render(<InquiryKnowledge />)
+    await openRow()
     fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('radio', { name: '내부 지식' })).toBeChecked()
@@ -126,6 +132,7 @@ describe('답 못한 질문 → 답변 추가', () => {
       return json({ gaps, total: 1 })
     })
     render(<InquiryKnowledge />)
+    await openRow()
     fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('주제'), { target: { value: '문의처는?' } })
@@ -153,6 +160,7 @@ describe('답 못한 질문 → 답변 추가', () => {
   it('입력 후 취소하면 저장하지 않고 닫을까요? 확인창', async () => {
     gaps = [gap({})]
     render(<InquiryKnowledge />)
+    await openRow()
     fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.change(within(dialog).getByLabelText('주제'), { target: { value: '뭐' } })
@@ -168,6 +176,7 @@ describe('답 못한 질문 → 답변 추가', () => {
       return base(url, init)
     })
     render(<InquiryKnowledge />)
+    await openRow()
     fireEvent.click(await screen.findByRole('button', { name: '무시' }))
     await waitFor(() => expect(screen.queryByText('환불 기간을 묻는 고객')).toBeNull())
     const patch = fetchMock.mock.calls.find(([, i]) => i?.method === 'PATCH')!
@@ -205,7 +214,7 @@ describe('답 못한 질문 — 페이지·건수', () => {
     })
     render(<InquiryKnowledge />)
     fireEvent.click(await screen.findByRole('button', { name: '다음' }))
-    await screen.findByText('마지막 행')
+    await openRow(/마지막 행/)
     fireEvent.click(screen.getByRole('button', { name: '무시' }))
     expect(await screen.findByText('첫 행')).toBeInTheDocument()
     expect(await screen.findByText('답 못한 질문 (50)')).toBeInTheDocument()
@@ -242,6 +251,7 @@ it('422 확인 후 답변을 고치면 확인이 풀려 confirmContacts 없이 �
     return json({ gaps, total: 1 })
   })
   render(<InquiryKnowledge />)
+  await openRow()
   fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
   const dialog = await screen.findByRole('dialog')
   fireEvent.change(within(dialog).getByLabelText('주제'), { target: { value: '문의처는?' } })
