@@ -189,7 +189,7 @@ export function InquiryKnowledgeGaps({
                   aria-controls={panelId}
                   onClick={() => setOpenId(open ? null : g.conversationId)}
                   className={cn(
-                    'flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:min-h-9',
+                    'flex min-h-12 w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:min-h-11',
                     open && 'bg-muted/40'
                   )}
                 >
