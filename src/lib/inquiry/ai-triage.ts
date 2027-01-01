@@ -479,8 +479,9 @@ async function saveDraftAndPropose(
     await postInquiryNew(ctx.id, { final: true })
     return
   }
-  // 루트를 먼저 올려야 승인 카드가 그 스레드로 붙는다. 실패해도 제안은 진행한다
-  await postInquiryNew(ctx.id, { final: false }).catch(() => {})
+  // 루트를 먼저 올려야 승인 카드가 그 스레드로 붙는다. 실패해도 제안은 진행한다.
+  // 사람이 웹에서 다시 만든 초안이면 이미 보고 있으니 늦은 「새 문의」를 올리지 않는다
+  if (!opts.userId) await postInquiryNew(ctx.id, { final: false }).catch(() => {})
   let result: Awaited<ReturnType<typeof proposeInquiryReply>>
   try {
     result = await proposeInquiryReply({

@@ -434,6 +434,27 @@ describe('notifyPendingAction — slackThread', () => {
       slackMessageTs: '1.1',
     })
   })
+
+  test('루트가 지워져 thread_not_found → thread_ts 없이 한 번 더 게시', async () => {
+    thread.mockResolvedValue({ channelId: 'C123', ts: '9.9' })
+    const f = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ok: false, error: 'thread_not_found' }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ok: true, ts: '2.2', channel: 'C123' }),
+      })
+    global.fetch = f as unknown as typeof fetch
+
+    const res = await notifyPendingAction('act-1')
+    expect(f).toHaveBeenCalledTimes(2)
+    expect(JSON.parse(String(f.mock.calls[0][1].body)).thread_ts).toBe('9.9')
+    expect(JSON.parse(String(f.mock.calls[1][1].body)).thread_ts).toBeUndefined()
+    expect(res).toMatchObject({ ok: true, ts: '2.2' })
+  })
 })
 
 // ─── 테스트용 실제 AES-256-CBC 암호화 (복호화가 성공하도록) ───

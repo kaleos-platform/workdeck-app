@@ -610,6 +610,8 @@ describe('regenerateDraft', () => {
       source: 'WEB',
       actor: { type: 'user', id: 'u1' },
     })
+    // 사람이 웹에서 다시 만든 초안 — 늦은 「새 문의」 루트를 올리지 않는다
+    expect(postNew).not.toHaveBeenCalled()
   })
   it('AI 꺼짐이면 오류', async () => {
     setup({ aiEnabled: false })
