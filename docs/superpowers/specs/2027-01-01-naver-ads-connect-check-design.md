@@ -18,24 +18,26 @@
 - B 최근 며칠 보고서까지 즉시 — 대기 길어지고 새벽 수집과 겹침 방지 장치 필요, 광고 멈춤 기간엔 빈 데이터.
 - C 「지금 연결 확인」 버튼 — 버튼·권한 추가, P1b 가 수동 수집 버튼을 뺀 결정과 충돌.
 
-## 설계
+## 설계 (v3 — Codex 2차 검토 반영: 일일 점검을 그대로 재사용)
 
-1. `src/lib/naver-ads/connect.ts` `checkNaverAdsConnection(spaceId)`: naver-ads 업무가 켜져 있고 자격증명이 있을 때만, 계정마다 기존 `syncNaverAdEntities`(성공 시 `NaverAdAccountState.entitySyncedAt` 기록)를 전체 60초 안에서 실행. 백필 등록·보고서 받기는 하지 않는다. 오류는 삼키고(호출부 응답에 영향 없음), 네이버 호출 실패는 기존 `withCredError` 가 `SpaceCredential.lastError` 에 남긴다.
-2. 호출 지점(응답을 기다리게 하지 않게 `after()`): 어드민 시범 업무 켜기, 구독 업무 켜기(둘 다 deckAppId 가 naver-ads 일 때), 자격증명 저장(provider naver-searchad 이고 그 Space 에 naver-ads 가 켜져 있을 때).
-3. 상태 줄(두 화면 공통) 연결 배지 — 스키마 변경 없이 기존 값으로 판정. 키 저장은 이미 `verifyNaverCred` 로 검증하므로(잘못된 키는 저장 안 됨) 실패는 "켠 뒤 확인이 안 됨" 또는 "일일 점검 실패"다. `lastError` 는 보고서 실패 등 다른 경로도 쓰고 성공해도 지워지지 않아 연결됨 판정에는 쓰지 않는다.
-   - 연결 실패: 자격증명 `healthError`(일일 점검 실패) 있음, 또는 `entitySyncedAt` 이 한 계정도 없고 `lastError` 있음 → 「연결 실패 — 설정에서 API 키를 확인하세요」(원문 오류는 화면에 안 씀)
-   - 연결됨: 그 밖에 어느 계정이든 `entitySyncedAt` 있음 → 「연결됨 · 계정 N개 · 쇼핑검색 캠페인 M개」
-   - 확인 중: 자격증명은 있는데 둘 다 아님 → 「연결 확인 중」
-   - `healthError` 는 일일 점검이 소유한다 — 연결 확인은 읽기만 하고 쓰지 않는다(알림 전이를 흐트리지 않게).
-4. 수집 일정 안내 — 수집 일지에 OK·NONE 이 하나도 없거나 백필 진행 중일 때 상태 줄 아래 한 줄: 「광고 데이터는 매일 새벽 4시~7시에 자동으로 받습니다. 첫 수집 뒤 지난 1년 중 광고한 날을 며칠에 걸쳐 채웁니다.」 빈 상태 NO_ACCOUNT·NOT_COLLECTED 설명도 같은 문구를 쓴다.
+1. **연결 확인 = 그 Space 의 네이버 자격증명에 일일 점검(credential-health)을 즉시 한 번 실행.** `credential-health.ts` 의 행 단위 점검(`checkOne`)을 `checkCredentialHealthFor(spaceId, provider)` 로 내보내 재사용한다. 검증 범위(`verifyNaverCred`: manager + 전 계정 `/ncc/campaigns`), 저장(`healthError`·`healthAlertedAt`·`lastVerifiedAt`·이 점검이 남긴 `lastError` 만 지우기), 실패·복구 Slack 알림 전이가 일일 점검과 똑같다 — 실행 경로에 따라 판정이 갈리지 않는다. 캠페인·광고그룹 동기화·백필·보고서는 하지 않는다(새벽 수집 몫).
+2. **호출 지점**(`after()`): 어드민 시범 업무 켜기, 구독 업무 켜기 — deckAppId 가 naver-ads 이고 그 Space 에 naver-searchad 자격증명이 있을 때. 키 저장(credentials PUT)은 이미 저장 전에 같은 검증을 하고 성공 시 `lastVerifiedAt`·`healthError: null` 을 쓰므로 추가 호출하지 않는다. 두 라우트 `maxDuration = 120`.
+3. **상태 줄 연결 배지**(두 화면 공통, 스키마 변경 없음):
+   - 키 없음: 자격증명 없음 → 「API 키 미연결 — 설정에서 네이버 검색광고를 연결하세요」
+   - 연결 실패: `healthError` 있음 → 「연결 실패 — 설정에서 API 키를 확인하세요」
+   - 연결됨: 그 밖에 `lastVerifiedAt` 있음 → 「연결됨 · 계정 N개 · M월 D일 확인」(N = 현재 `config.customers` 계정 수), 현재 계정의 SHOPPING 캠페인이 저장돼 있으면 뒤에 「 · 쇼핑검색 캠페인 M개」(새벽 수집의 전체 동기화 뒤 나타남). 확인 날짜로 오래된 성공을 숨기지 않는다 — 일일 점검이 매일 갱신한다.
+   - 확인 중: 둘 다 없음 → 「연결 확인 중」
+   - `lastError` 는 판정에 쓰지 않는다.
+4. 수집 일정 안내 — 수집 일지에 OK·NONE 이 하나도 없거나 백필 진행 중일 때 상태 줄 아래 한 줄: 「광고 데이터는 매일 새벽 4시~7시에 자동으로 받습니다. 첫 수집 뒤 지난 1년 중 광고한 날을 며칠에 걸쳐 채웁니다.」 빈 상태 NO_ACCOUNT(키 있을 때)·첫 수집 전 NOT_COLLECTED 설명도 같은 문구.
+5. 열린 화면 자동 갱신은 하지 않는다(새로고침 필요 — 켜는 곳이 어드민·구독 화면이라 deck 화면을 동시에 보고 있을 일이 드묾).
 
 ## 제약
 
-- 운영 DB 직접 SQL·스키마 변경 없음. 기존 `syncNaverAdEntities`·`loadNaverCred` 재사용.
-- `after()` 작업은 그 함수의 최대 실행 시간 안에서 끝나야 한다 → 60초 상한.
+- 운영 DB 직접 SQL·스키마 변경 없음. 일일 점검 코드 재사용(새 판정 로직 없음).
+- `after()` 작업은 그 요청의 최대 실행 시간 안에서 끝나야 한다(응답 전 작업 시간 포함) → 요청 시작 기준 절대 마감.
 - 이미 켜 둔 의식주의 Space 는 소급 실행되지 않는다. 오늘 밤 새벽 수집이 동기화하며, 급하면 Vercel Cron 「Run」.
 
 ## 빌더에게 남긴 것
 
-- 켠 직후 확인이 끝나기 전, 예전 `lastError` 가 남은 Space 는 잠깐 「연결 실패」로 보일 수 있다(확인이 끝나면 연결됨). 수용.
 - 배지 색은 DESIGN.md 상태 색(성공·오류·진행)을 따른다.
+- 점검 도중 키를 다시 저장하면 옛 점검 결과를 버린다: 시작 때 읽은 `iv`가 바뀌었으면 알림·저장하지 않는다(공통 점검 경로라 일일 점검도 같이 고쳐짐). 네이버 429 재시도가 길면 실행 시간 안에 못 끝나 아무것도 안 쓰인다(이전 상태 유지, 다음 날 일일 점검이 바로잡음).
