@@ -4,7 +4,7 @@ import { DailyChart } from '@/components/naver-ads/daily-chart'
 import { EmptyState } from '@/components/naver-ads/empty-state'
 import { NaverAdsFilters } from '@/components/naver-ads/filters'
 import { KpiRow } from '@/components/naver-ads/kpi-row'
-import { StatusLine, UnsyncedNotice } from '@/components/naver-ads/status-line'
+import { StatusLine, UnsyncedNotice, showScheduleLine } from '@/components/naver-ads/status-line'
 import { resolveDeckContext } from '@/lib/api-helpers'
 import { NAVER_ADS_DECK_ID } from '@/lib/deck-routes'
 import { loadOverview } from '@/lib/naver-ads/view-data'
@@ -16,14 +16,16 @@ export default async function NaverAdsPage({ searchParams }: Props) {
   const ctx = await resolveDeckContext(NAVER_ADS_DECK_ID)
   if ('error' in ctx) redirect('/my-deck')
   const params = parseViewParams(await searchParams)
-  const { view, status } = await loadOverview(ctx.space.id, params, new Date())
+  const { view, status, connection } = await loadOverview(ctx.space.id, params, new Date())
 
   const { empty, daily } = view
+  const showSchedule = showScheduleLine({ empty: empty, status, connection })
   const emptyState = empty && (
     <EmptyState
       screen="overview"
       reason={empty}
       status={status}
+      connection={connection}
       clearHref={overviewHref({ days: params.days })}
       widerHref={params.days === 90 ? undefined : overviewHref({ ...params, days: 90 })}
     />
@@ -32,7 +34,7 @@ export default async function NaverAdsPage({ searchParams }: Props) {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">개요</h1>
-      <StatusLine status={status} />
+      <StatusLine status={status} connection={connection} showSchedule={showSchedule} />
       <UnsyncedNotice campaigns={view.unsyncedCampaigns} />
       <NaverAdsFilters screen="overview" params={params} brands={view.brands} />
       {empty && empty !== 'NO_SPEND' ? (
