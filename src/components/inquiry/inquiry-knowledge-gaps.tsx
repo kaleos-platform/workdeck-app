@@ -92,6 +92,8 @@ export function InquiryKnowledgeGaps({
     setTest(id, { running: true })
     const outcome = await requestTest(`/api/d/inquiry/knowledge/gaps/${id}/test`)
     setTest(id, { running: false, outcome })
+    // 결과가 왔는데 접혀 있으면 펼친다 — 다른 행을 보고 있으면 건드리지 않는다
+    setOpenId((cur) => cur ?? id)
   }
 
   /** 성공하면 200, 실패하면 토스트 후 상태 코드 */
@@ -125,6 +127,7 @@ export function InquiryKnowledgeGaps({
     if (status === 409) void test(id)
     if (status !== 200) return
     setTest(id)
+    setOpenId((cur) => (cur === id ? null : cur))
     // 뒤쪽 페이지의 마지막 행이면 앞 페이지로, 아니면 목록·전체 건수를 다시 읽는다
     if (page > 1 && gaps?.length === 1) setPage(page - 1)
     else void load()

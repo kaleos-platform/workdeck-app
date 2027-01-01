@@ -247,6 +247,14 @@ describe('답 못한 질문 — 테스트·해결', () => {
     expect(screen.queryByRole('button', { name: '지금 지식으로 테스트' })).toBeNull()
   })
 
+  it('테스트 중 접었다면 결과가 왔을 때 다시 펼친다', async () => {
+    await run()
+    fireEvent.click(screen.getByRole('button', { name: /제주 배송/, expanded: true }))
+    expect(
+      await screen.findByRole('button', { name: /제주 배송/, expanded: true })
+    ).toBeInTheDocument()
+  })
+
   it('확인 필요 행은 버튼이 없고, 요약 없는 행은 꺼진다', async () => {
     gaps = [
       gap({ reason: 'MISSING_INFO', missingInfo: ['납기'] }),
