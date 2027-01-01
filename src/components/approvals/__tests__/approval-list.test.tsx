@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { toast } from 'sonner'
 import { ApprovalList } from '../approval-list'
 
@@ -104,4 +105,25 @@ it('네트워크 오류도 "대기 없음"으로 보이지 않는다', async () 
 
   expect(await screen.findByText(/목록을 불러오지 못했습니다/)).toBeInTheDocument()
   expect(screen.queryByText('승인 대기 중인 액션이 없습니다')).toBeNull()
+})
+
+it('헤더 링크로 들어오면 현재 대기 중인 요청의 상세를 한 번 연다', async () => {
+  mockList('MEMBER')
+  window.history.replaceState(null, '', '/approvals?actionId=act-1')
+  render(
+    <TooltipProvider>
+      <ApprovalList initialActionId="act-1" />
+    </TooltipProvider>
+  )
+  expect(await screen.findByRole('dialog')).toHaveTextContent('캠페인 예산 변경')
+  expect(window.location.search).toBe('')
+  expect(screen.getByRole('button', { name: '승인' })).toBeDisabled()
+})
+
+it('이전 Space 또는 처리된 요청을 별도로 조회하지 않는다', async () => {
+  mockList('ADMIN')
+  render(<ApprovalList initialActionId="other" />)
+  expect(await screen.findByText('현재 대기 목록에서 요청을 찾을 수 없습니다')).toBeVisible()
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(global.fetch).not.toHaveBeenCalledWith(expect.stringContaining('/actions/other'))
 })

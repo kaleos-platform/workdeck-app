@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useApprovalIndicator } from './approval-indicator-provider'
+import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   LayoutDashboard,
@@ -309,7 +310,7 @@ function RailLink({
             <Icon className="h-5 w-5 flex-shrink-0" />
             {hasBadge && (
               <span className="absolute top-1 right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-semibold text-white">
-                {badgeCount}
+                {badgeCount > 99 ? '99+' : badgeCount}
               </span>
             )}
           </Link>
@@ -336,7 +337,7 @@ function RailLink({
       <span className="truncate">{label}</span>
       {hasBadge && (
         <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-semibold text-white">
-          {badgeCount}
+          {badgeCount > 99 ? '99+' : badgeCount}
         </span>
       )}
     </Link>
@@ -363,7 +364,7 @@ export function Sidebar({
   const [collapsedAdTypes, setCollapsedAdTypes] = useState<Set<string>>(new Set())
   // 문의 스위치가 꺼진 환경에서는 「의견 남기기」 자체를 숨긴다(예전 의견 창은 철거됨).
   const inquiryEnabled = process.env.NEXT_PUBLIC_APP_INQUIRY_ENABLED === '1' && !!appInquiryFormId()
-  const [pendingApprovalCount, setPendingApprovalCount] = useState(0)
+  const approvals = useApprovalIndicator()
   const isWorkdeckSidebar = variant === 'workdeck'
   const isCoupangSidebar = variant === 'coupang-ads'
   const campaigns = useCampaignNavigation(isCoupangSidebar)
@@ -376,30 +377,6 @@ export function Sidebar({
   const isMyDeckMode = mode === 'my-deck'
   const meta = DECK_META[variant]
   const BrandIcon = meta.icon
-
-  // 승인 대기 카운트 — workdeck 허브(My Deck 홈)에서만 가볍게 조회.
-  // 네비게이션(pathname)뿐 아니라 승인/거부 후에도 갱신되도록 커스텀 이벤트를 구독한다
-  // (승인 큐 UI는 별도 컴포넌트 트리라 prop으로 연결되지 않는다).
-  useEffect(() => {
-    if (!isWorkdeckSidebar) return
-
-    let cancelled = false
-    const refetch = () => {
-      fetch('/api/agent/actions?status=PENDING')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data: { actions: unknown[] } | null) => {
-          if (!cancelled) setPendingApprovalCount(data?.actions?.length ?? 0)
-        })
-        .catch(() => {})
-    }
-
-    refetch()
-    window.addEventListener('workdeck:approvals-changed', refetch)
-    return () => {
-      cancelled = true
-      window.removeEventListener('workdeck:approvals-changed', refetch)
-    }
-  }, [pathname, isWorkdeckSidebar])
 
   const groupedCampaigns = useMemo(() => {
     const grouped = campaigns.reduce<Record<string, Campaign[]>>((acc, campaign) => {
@@ -566,14 +543,18 @@ export function Sidebar({
                 isActive={pathname === '/my-deck'}
                 collapsed={collapsed}
               />
-              <RailLink
-                href={APPROVALS_PATH}
-                icon={ShieldCheck}
-                label="AI 요청 승인"
-                isActive={pathname === APPROVALS_PATH || pathname.startsWith(`${APPROVALS_PATH}/`)}
-                collapsed={collapsed}
-                badgeCount={pendingApprovalCount}
-              />
+              {approvals.status !== 'hidden' && (
+                <RailLink
+                  href={APPROVALS_PATH}
+                  icon={ShieldCheck}
+                  label="AI 요청 승인"
+                  isActive={
+                    pathname === APPROVALS_PATH || pathname.startsWith(`${APPROVALS_PATH}/`)
+                  }
+                  collapsed={collapsed}
+                  badgeCount={approvals.data?.total}
+                />
+              )}
             </div>
 
             {!collapsed && (
