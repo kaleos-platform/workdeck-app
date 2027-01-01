@@ -1,0 +1,181 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "rectangle",
+   "id": "f",
+   "x": 0,
+   "y": 0,
+   "width": 900,
+   "height": 560,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "t",
+   "x": 24,
+   "y": 20,
+   "text": "메뉴 구성 비교",
+   "fontSize": 22,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "a",
+   "x": 24,
+   "y": 64,
+   "width": 420,
+   "height": 440,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "at",
+   "x": 40,
+   "y": 76,
+   "text": "⑦ 안 A (추천) — 메뉴 유지, 역할 문구만 정리",
+   "fontSize": 14,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "a1",
+   "x": 40,
+   "y": 108,
+   "width": 388,
+   "height": 70,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "구독 현황 — Space×업무 결과\n이용 상태·체험 종료일·면제·시범 켜기",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "a2",
+   "x": 40,
+   "y": 188,
+   "width": 388,
+   "height": 70,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "결제 관리 — 업무 단위 설정\n공개 상태·요금 방식·공급가 + 최근 청구",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "a3",
+   "x": 40,
+   "y": 268,
+   "width": 388,
+   "height": 70,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "업무 관리 — 업무별 운영 기능 링크\n(변경 없음)",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "text",
+   "id": "an",
+   "x": 40,
+   "y": 352,
+   "text": "권한(SUBSCRIPTIONS·BILLING·DECKS) 그대로.\n네비 라벨 「결제」→「결제 관리」로 페이지 제목과 맞춤.",
+   "fontSize": 12,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "b",
+   "x": 456,
+   "y": 64,
+   "width": 420,
+   "height": 440,
+   "backgroundColor": "#f3f4f6",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "bt",
+   "x": 472,
+   "y": 76,
+   "text": "안 B — 공개·요금을 업무 관리로 이동",
+   "fontSize": 14,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  },
+  {
+   "type": "rectangle",
+   "id": "b1",
+   "x": 472,
+   "y": 108,
+   "width": 388,
+   "height": 70,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "구독 현황 — 변경 없음(시범 켜기 Dialog)",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b2",
+   "x": 472,
+   "y": 188,
+   "width": 388,
+   "height": 70,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "업무 관리 — 카드마다 공개 상태·요금 방식\nSwitch·Select + 운영 기능 링크",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "b3",
+   "x": 472,
+   "y": 268,
+   "width": 388,
+   "height": 70,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "결제 관리 → 「청구 내역」 — 최근 청구만",
+    "fontSize": 12,
+    "fontFamily": 2
+   }
+  },
+  {
+   "type": "text",
+   "id": "bn",
+   "x": 472,
+   "y": 352,
+   "text": "업무 관리(DECKS) 권한만 가진 운영자가 공개·요금을\n바꿀 수 있게 됨 → 권한 분리 다시 설계 필요.\n파일·API 이동 범위 큼.",
+   "fontSize": 12,
+   "fontFamily": 2,
+   "lineHeight": 1.25
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

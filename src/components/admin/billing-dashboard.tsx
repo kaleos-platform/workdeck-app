@@ -61,6 +61,11 @@ type Overview = {
   recentCharges: ChargeRow[]
 }
 
+const PRICING_MODE_LABEL: Record<BillingDeckProduct['pricingMode'], string> = {
+  FREE_BETA: '무료 제공',
+  SUBSCRIPTION: '유료 구독',
+}
+
 function formatKrw(n: number) {
   return `${n.toLocaleString('ko-KR')}원`
 }
@@ -141,7 +146,7 @@ export function BillingDashboard() {
       setPendingModeChange(null)
       await load()
     } catch {
-      setError('과금 모드 변경에 실패했습니다')
+      setError('요금 방식 변경에 실패했습니다')
     } finally {
       setBusy(false)
     }
@@ -183,10 +188,10 @@ export function BillingDashboard() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Deck 과금 상품</CardTitle>
+          <CardTitle>업무별 공개·요금 설정</CardTitle>
           <CardDescription>
-            공개 여부, 과금 모드, 월 공급가(VAT 별도)를 관리합니다. 준비중 업무는 신규 고객이
-            추가·구독할 수 없고 이미 쓰는 공간은 그대로 이용합니다
+            공개 상태는 고객에게 보이고 새로 시작할 수 있는지, 요금 방식은 이 업무로 돈을 받는지
+            정합니다. Space별 이용 상태는 구독 현황에서 확인합니다. 월 공급가는 VAT 별도입니다
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -196,8 +201,8 @@ export function BillingDashboard() {
                 <TableHead className="max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-card">
                   이름
                 </TableHead>
-                <TableHead>공개</TableHead>
-                <TableHead>과금 모드</TableHead>
+                <TableHead>공개 상태</TableHead>
+                <TableHead>요금 방식</TableHead>
                 <TableHead>월 공급가</TableHead>
                 <TableHead>유료 전환일</TableHead>
               </TableRow>
@@ -232,10 +237,18 @@ export function BillingDashboard() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="FREE_BETA">FREE_BETA</SelectItem>
-                        <SelectItem value="SUBSCRIPTION">SUBSCRIPTION</SelectItem>
+                        {Object.entries(PRICING_MODE_LABEL).map(([value, label]) => (
+                          <SelectItem key={value} value={value}>
+                            {label}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
+                    {!p.released && p.pricingMode === 'SUBSCRIPTION' && (
+                      <p className="mt-1 w-40 text-xs whitespace-normal text-muted-foreground">
+                        공개 전이라 신규 고객은 시작할 수 없습니다
+                      </p>
+                    )}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -325,18 +338,20 @@ export function BillingDashboard() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>과금 모드 변경</DialogTitle>
+            <DialogTitle>요금 방식 변경</DialogTitle>
             <DialogDescription>
               {pendingModeChange?.pricingMode === 'FREE_BETA' ? (
                 <>
-                  <strong>{pendingModeChange?.name}</strong>을(를) SUBSCRIPTION으로 전환합니다. 전환
-                  즉시 유료화 유예 14일이 시작됩니다. 기존 사용 Space를 면제하려면 전환 전에{' '}
-                  <code>exempt-all-existing</code> 백필을 먼저 실행했는지 확인하세요.
+                  <strong>{pendingModeChange?.name}</strong>을(를) {PRICING_MODE_LABEL.SUBSCRIPTION}
+                  으로 전환합니다. 전환 즉시 유료화 유예 14일이 시작됩니다. 기존 사용 Space를
+                  면제하려면 전환 전에 <code>exempt-all-existing</code> 백필을 먼저 실행했는지
+                  확인하세요.
                 </>
               ) : (
                 <>
-                  <strong>{pendingModeChange?.name}</strong>을(를) FREE_BETA로 되돌립니다. 유료
-                  전환일(paidActivatedAt)은 유예 14일 재시작을 막기 위해 보존됩니다.
+                  <strong>{pendingModeChange?.name}</strong>을(를) {PRICING_MODE_LABEL.FREE_BETA}
+                  으로 되돌립니다. 유료 전환일(paidActivatedAt)은 유예 14일 재시작을 막기 위해
+                  보존됩니다.
                 </>
               )}
             </DialogDescription>

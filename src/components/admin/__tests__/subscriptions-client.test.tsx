@@ -160,6 +160,7 @@ test('유효한 유료 항목만 결제 기한을 표시하고 미구독·면제
     ok: true,
     json: async () => ({
       rows: variants.map((row, index) => ({ ...base, ...row, deckAppId: `deck-${index}` })),
+      closedDecks: [],
       spaces: payload.spaces,
     }),
   } as Response)
@@ -191,6 +192,7 @@ test('업무 없는 Space도 소유자로 검색하고 전체 면제를 같은 �
     ok: true,
     json: async () => ({
       rows: [],
+      closedDecks: [],
       spaces: [
         {
           id: 'empty',
@@ -252,6 +254,7 @@ test('상태·소유자 조건을 같은 그룹에 적용하고 필터 초기화
           accessReason: 'SUBSCRIBED',
         },
       ],
+      closedDecks: [],
       spaces: [
         ...payload.spaces,
         {
@@ -310,38 +313,101 @@ test('구독 예약·결제 연체를 상태 안에서 따로 센다', async () 
   expect(summary.textContent).toBe('구독 중1체험 중1구독 예약1결제 연체1')
 })
 
-test('준비중 업무 시범 켜기 카드는 올바른 본문을 전송하고 결과를 표시한다', async () => {
-  render(<SubscriptionsClient />)
+async function fillPilot() {
   fireEvent.click(await screen.findByRole('button', { name: '준비중 업무 시범 켜기' }))
-  const submit = screen.getByRole('button', { name: '켜기' })
-  expect(submit).toBeDisabled()
   fireEvent.change(screen.getByLabelText('시범 Space'), { target: { value: 's1' } })
   fireEvent.change(screen.getByLabelText('시범 업무'), { target: { value: 'inquiry' } })
   fireEvent.change(screen.getByLabelText('시범 사유'), { target: { value: ' 운영 시범 ' } })
-  expect(submit).toBeEnabled()
-  fireEvent.click(submit)
-  await waitFor(() =>
-    expect(fetch).toHaveBeenCalledWith(
-      '/api/admin/subscriptions/pilot-decks',
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ spaceId: 's1', deckAppId: 'inquiry', note: '운영 시범' }),
-      })
-    )
-  )
-  expect(await screen.findByText('시범 업무를 켰습니다')).toBeInTheDocument()
-})
+}
+const pilotPosts = () =>
+  jest.mocked(fetch).mock.calls.filter(([url]) => url === '/api/admin/subscriptions/pilot-decks')
+const response = (ok: boolean, json: unknown) => ({ ok, json: async () => json }) as Response
 
-test('시범 켜기 실패 시 서버 메시지를 표시한다', async () => {
+test('시범 켜기 성공 시 본문을 전송하고 Dialog를 닫은 뒤 목록을 다시 불러온다', async () => {
   render(<SubscriptionsClient />)
   fireEvent.click(await screen.findByRole('button', { name: '준비중 업무 시범 켜기' }))
-  fireEvent.change(screen.getByLabelText('시범 Space'), { target: { value: 's1' } })
-  fireEvent.change(screen.getByLabelText('시범 업무'), { target: { value: 'inquiry' } })
-  fireEvent.change(screen.getByLabelText('시범 사유'), { target: { value: '시범' } })
-  jest.mocked(fetch).mockResolvedValueOnce({
-    ok: false,
-    json: async () => ({ message: '이미 켜져 있는 업무입니다' }),
-  } as Response)
+  expect(screen.getByRole('button', { name: '켜기' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: '취소' }))
+  await fillPilot()
   fireEvent.click(screen.getByRole('button', { name: '켜기' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('이미 켜져 있는 업무입니다')
+  expect(await screen.findByRole('status')).toHaveTextContent('시범 업무를 켰습니다')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(pilotPosts()).toHaveLength(1)
+  expect(pilotPosts()[0][1]).toEqual(
+    expect.objectContaining({
+      method: 'POST',
+      body: JSON.stringify({ spaceId: 's1', deckAppId: 'inquiry', note: '운영 시범' }),
+    })
+  )
+  expect(jest.mocked(fetch).mock.calls.at(-1)![0]).toBe('/api/admin/subscriptions')
+  expect(fetch).toHaveBeenCalledTimes(3)
+})
+
+test('409 오류는 Dialog 안에 남고 입력을 보존해 다시 시도할 수 있다', async () => {
+  render(<SubscriptionsClient />)
+  await fillPilot()
+  jest
+    .mocked(fetch)
+    .mockResolvedValueOnce(response(false, { message: '이미 켜져 있는 업무입니다' }))
+  fireEvent.click(screen.getByRole('button', { name: '켜기' }))
+  const dialog = screen.getByRole('dialog')
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('이미 켜져 있는 업무입니다')
+  expect(screen.getByLabelText('시범 Space')).toHaveValue('s1')
+  expect(screen.getByLabelText('시범 업무')).toHaveValue('inquiry')
+  expect(screen.getByLabelText('시범 사유')).toHaveValue(' 운영 시범 ')
+  fireEvent.click(screen.getByRole('button', { name: '켜기' }))
+  expect(await screen.findByRole('status')).toHaveTextContent('시범 업무를 켰습니다')
+  expect(pilotPosts()).toHaveLength(2)
+})
+
+test('켠 뒤 목록 갱신이 실패하면 안내하고 다시 불러올 수 있다', async () => {
+  render(<SubscriptionsClient />)
+  await fillPilot()
+  jest
+    .mocked(fetch)
+    .mockResolvedValueOnce(response(true, {}))
+    .mockRejectedValueOnce(new Error('갱신 오류'))
+  fireEvent.click(screen.getByRole('button', { name: '켜기' }))
+  expect(
+    await screen.findByText('시범 업무를 켰지만 목록을 새로 불러오지 못했습니다')
+  ).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getAllByRole('alert')).toHaveLength(1)
+  fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }))
+  expect(await screen.findByRole('status')).toHaveTextContent('시범 업무를 켰습니다')
+  expect(screen.queryByRole('button', { name: '다시 불러오기' })).not.toBeInTheDocument()
+})
+
+test('켜는 중에는 중복 제출과 닫기를 막는다', async () => {
+  render(<SubscriptionsClient />)
+  await fillPilot()
+  let finish!: (value: Response) => void
+  jest.mocked(fetch).mockReturnValueOnce(new Promise<Response>((resolve) => (finish = resolve)))
+  fireEvent.click(screen.getByRole('button', { name: '켜기' }))
+  const submit = screen.getByRole('button', { name: '켜는 중...' })
+  expect(submit).toBeDisabled()
+  expect(screen.getByRole('button', { name: '취소' })).toBeDisabled()
+  fireEvent.click(submit)
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+  expect(pilotPosts()).toHaveLength(1)
+  finish(response(true, {}))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+})
+
+test('준비중 업무가 없으면 시범 켜기 버튼을 막고, 무료 제공 업무 행에는 면제 안내를 보인다', async () => {
+  jest.mocked(fetch).mockResolvedValueOnce(
+    response(true, {
+      ...payload,
+      closedDecks: [],
+      rows: [{ ...trial, accessReason: 'FREE_BETA' }],
+    })
+  )
+  render(<SubscriptionsClient />)
+  expect(await screen.findByRole('button', { name: '준비중 업무 시범 켜기' })).toBeDisabled()
+  expect(screen.getByText('켤 준비중 업무가 없습니다')).toBeInTheDocument()
+  await expandTestSpace()
+  expect(
+    screen.getByText('무료 제공 업무라 지금은 면제 영향 없음 · 유료 전환 뒤 적용')
+  ).toBeInTheDocument()
 })
