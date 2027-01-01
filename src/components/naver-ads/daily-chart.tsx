@@ -153,8 +153,8 @@ export function DailyChart({ daily }: { daily: DailyPoint[] }) {
               dataKey="cost"
               fill="var(--chart-2)"
               maxBarSize={20}
-              // 0원만 2px. 값이 없는 날(null)은 빈칸
-              minPointSize={(value) => (value === 0 ? 2 : 0)}
+              // 값이 있는 날은 최소 2px. 값이 없는 날(null)은 빈칸
+              minPointSize={(value) => (value == null ? 0 : 2)}
               isAnimationActive={false}
             />
             <Line

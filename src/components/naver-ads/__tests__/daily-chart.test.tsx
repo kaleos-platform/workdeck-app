@@ -78,5 +78,13 @@ it('role=img, 범례, 0 은 막대·없음은 빈칸·수집 안 됨은 빗금',
   for (const text of ['▨ 수집 안 됨', '빈칸 노출 없음', '낮은 막대 0원'])
     expect(screen.getByText(text, { exact: false })).toBeInTheDocument()
   expect(container.querySelectorAll('.recharts-bar-rectangle path')).toHaveLength(2)
-  expect(container.querySelectorAll('.recharts-reference-area')).toHaveLength(1)
+  expect(container.querySelectorAll('.recharts-reference-area path')).toHaveLength(1)
+})
+
+it('소액 광고비도 0원 막대보다 낮아지지 않는다', () => {
+  const { container } = render(
+    <DailyChart daily={[day('2026-12-01', 'DATA', 1), day('2026-12-02', 'DATA', 1_000_000)]} />
+  )
+  const [small] = container.querySelectorAll('.recharts-bar-rectangle path')
+  expect(Number(small.getAttribute('height'))).toBeGreaterThanOrEqual(2)
 })
