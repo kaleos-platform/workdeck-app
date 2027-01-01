@@ -176,6 +176,22 @@ describe('buildOverview', () => {
     expect(view.empty).toBeNull()
   })
 
+  it('혼합 날은 partial, 보관 시작 전 날은 before 로 표시한다', () => {
+    const OLD = '2025-01-01' // 일지 없음(ZERO) + 보관 한도 밖 → BEFORE
+    const view = build({
+      dates: [OLD, D1, D2],
+      coverage: coverageOf([OLD, D1, D2], {
+        A: { [OLD]: 'ZERO' },
+        B: { [OLD]: 'ZERO', [D2]: 'UNKNOWN' },
+      }),
+    })
+    expect(view.daily[0]).toMatchObject({ state: 'UNKNOWN', before: true })
+    expect(view.daily[0].partial).toBeUndefined()
+    expect(view.daily[1].partial).toBeUndefined()
+    expect(view.daily[2]).toMatchObject({ state: 'UNKNOWN', partial: true })
+    expect(view.daily[2].before).toBeUndefined()
+  })
+
   it('ZERO 날은 0이고 빈칸이 아니다', () => {
     const date = '2026-12-20'
     const view = build({ dates: [date], coverage: coverageOf([date], { A: { [date]: 'ZERO' } }) })

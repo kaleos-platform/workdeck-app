@@ -41,6 +41,8 @@ export type DailyPoint = {
   cost: number | null
   purchaseAmount: number | null
   purchaseRoas: number | null
+  before?: true // 보관 시작 전(state 는 UNKNOWN)
+  partial?: true // UNKNOWN·BEFORE 날인데 아는 계정이 있어 합계에는 들어간다
 }
 export type BrandOption = { key: string; label: string }
 export type OverviewView = {
@@ -183,8 +185,21 @@ export function buildOverview(input: {
 
   const daily: DailyPoint[] = range.dates.map((date) => {
     const state = coverage.dayState(date)
-    if (state === 'UNKNOWN' || state === 'BEFORE')
-      return { date, state: 'UNKNOWN', cost: null, purchaseAmount: null, purchaseRoas: null }
+    if (state === 'UNKNOWN' || state === 'BEFORE') {
+      const partial = coverage.customerIds.some((id) => {
+        const cell = coverage.cell(id, date)
+        return cell !== 'UNKNOWN' && cell !== 'BEFORE'
+      })
+      return {
+        date,
+        state: 'UNKNOWN',
+        cost: null,
+        purchaseAmount: null,
+        purchaseRoas: null,
+        ...(state === 'BEFORE' && { before: true as const }),
+        ...(partial && { partial: true as const }),
+      }
+    }
     const m = days.get(date) ?? emptyMetrics()
     return {
       date,
