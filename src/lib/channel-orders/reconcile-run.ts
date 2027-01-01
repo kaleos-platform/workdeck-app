@@ -4,7 +4,9 @@ import { SELLER_HUB_SHIPPING_CHANNEL_ORDERS_PATH } from '@/lib/deck-routes'
 import { prisma } from '@/lib/prisma'
 import { escapeMrkdwn } from '@/lib/slack/mrkdwn'
 import { sendSpaceNotification } from '@/lib/slack/send-notification'
+import { loadItemResolver } from '@/lib/del/resolve-order-items'
 import { normalizeAlias } from '@/lib/sh/product-matching'
+import { planFulfillment, type Part, type PreviewSummary } from './fulfill-candidates'
 import {
   ARRIVAL_GUARANTEE,
   counts as verdictCounts,
@@ -23,7 +25,13 @@ import {
 } from './reconcile'
 import { isCancelled, normalizeOrderNumber } from './normalize'
 import { cleanupStaleOperations, purgeOldScanLines } from './operations'
-import { kstMidnight, parseMatchRule, type MatchRule, type ObserveCursor } from './types'
+import {
+  kstMidnight,
+  parseMatchRule,
+  type Adapter,
+  type MatchRule,
+  type ObserveCursor,
+} from './types'
 
 const DAY = 86_400_000
 
@@ -180,6 +188,120 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
         }))
       : []
   return { obs, excel, exchanges, scanLines, lastScan, recentObserve, window }
+}
+
+/**
+ * 자동 등록 미리보기 입력 — 판정 범위(최근 7일·1영업일 경과)에 여유를 둔 8~9일만 읽고 planFulfillment 가 거른다.
+ * splitDelOrders 는 수량을 합쳐 버리고 delOrderWhere 는 주문번호 없는 등록을 빼므로 따로 읽는다.
+ * 상품 해석은 배송 등록과 같은 loadItemResolver, 비교 단위는 출고 옵션×수량. PII 는 읽지 않는다.
+ */
+export async function loadFulfillPreview(s: SettingRow, now: Date): Promise<PreviewSummary> {
+  const today = kstMidnight(now)
+  const [lines, orders] = await Promise.all([
+    prisma.channelOrderLine.findMany({
+      where: {
+        spaceId: s.spaceId,
+        channelId: s.channelId,
+        paidAt: { gte: new Date(today - 8 * DAY) },
+      },
+      select: {
+        externalLineKey: true,
+        externalOrderId: true,
+        productName: true,
+        optionText: true,
+        quantity: true,
+        channelStatus: true,
+        claimStatus: true,
+        paidAt: true,
+        trackingNumber: true,
+        dispatchedAt: true,
+        deliveryKind: true,
+      },
+    }),
+    prisma.delOrder.findMany({
+      where: {
+        spaceId: s.spaceId,
+        orderDate: { gte: new Date(today - 31 * DAY) },
+        orderType: 'NORMAL',
+        batch: { source: 'MANUAL' },
+        OR: [{ channelId: s.channelId }, { channelId: null }],
+      },
+      select: {
+        id: true,
+        orderNumber: true,
+        orderDate: true,
+        channelId: true,
+        items: {
+          select: {
+            quantity: true,
+            optionId: true,
+            fulfillments: { select: { optionId: true, quantity: true } },
+            listing: {
+              select: {
+                items: {
+                  select: {
+                    optionId: true,
+                    quantity: true,
+                    option: { select: { deletedAt: true } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    }),
+  ])
+  const names = (l: (typeof lines)[number]) => [
+    `${l.productName} ${l.optionText ?? ''}`,
+    l.productName,
+  ]
+  const resolve = await loadItemResolver(s.spaceId, [s.channelId], lines.flatMap(names))
+  const partsOf = (l: (typeof lines)[number]): Part[] | null => {
+    // 옵션이 붙은 이름 우선, 없으면 상품명 — 대사(loadChannelInputs)와 같은 순서.
+    for (const name of names(l)) {
+      const r = resolve(name, l.quantity)
+      if (r.fulfillments.length) return r.fulfillments
+      if (r.optionId) return [{ optionId: r.optionId, quantity: l.quantity }]
+    }
+    return null
+  }
+  const itemParts = (i: (typeof orders)[number]['items'][number]): Part[] | null => {
+    if (i.fulfillments.length) return i.fulfillments
+    if (i.optionId) return [{ optionId: i.optionId, quantity: i.quantity }]
+    // 삭제 옵션이 섞이면 비교 불가 — loadItemResolver 의 미매칭 처리와 같다.
+    if (!i.listing?.items.length || i.listing.items.some((x) => x.option.deletedAt)) return null
+    return i.listing.items.map((x) => ({
+      optionId: x.optionId,
+      quantity: x.quantity * i.quantity,
+    }))
+  }
+  return planFulfillment({
+    adapter: s.adapter as Adapter,
+    rule: parseMatchRule(s.matchKeyRule),
+    now,
+    lines: lines.map((l) => ({
+      key: l.externalLineKey,
+      orderId: l.externalOrderId,
+      status: l.channelStatus,
+      claimStatus: l.claimStatus,
+      paidAt: l.paidAt,
+      trackingNumber: l.trackingNumber,
+      dispatchedAt: l.dispatchedAt,
+      deliveryKind: l.deliveryKind,
+      parts: partsOf(l),
+    })),
+    manual: orders.map((o) => {
+      const parts = o.items.map(itemParts)
+      return {
+        id: o.id,
+        orderNumber: o.orderNumber,
+        channelLinked: o.channelId === s.channelId,
+        orderDate: o.orderDate,
+        parts: parts.every((p) => p) ? parts.flatMap((p) => p!) : null,
+      }
+    }),
+  }).summary
 }
 
 /** 채널에 저장한 관리자 URL 우선. 없으면 공식 관리자 첫 화면 — 카페24는 관리자 경로 근거가 없어 링크 없음. */

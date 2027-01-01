@@ -177,8 +177,9 @@ export type Verdict = {
   R: Finding[]
 }
 
-const isExchangeClaim = (c: string | null) => !!c && /^EXCHANGE/i.test(c) && !/REJECT/i.test(c)
-const isReturnClaim = (c: string | null) => !!c && /^RETURN/i.test(c) && !/REJECT/i.test(c)
+export const isExchangeClaim = (c: string | null) =>
+  !!c && /^EXCHANGE/i.test(c) && !/REJECT/i.test(c)
+export const isReturnClaim = (c: string | null) => !!c && /^RETURN/i.test(c) && !/REJECT/i.test(c)
 
 export function judge(input: {
   now: Date
