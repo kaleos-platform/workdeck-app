@@ -514,6 +514,11 @@ describe('보류와 분석·초안', () => {
     postNew.mockRejectedValue(new Error('slack'))
     await triageConversation('c1')
     expect(propose).toHaveBeenCalledTimes(1)
+    // 루트가 없어도 카드가 나갔으면 마지막 알림으로 기록한다
+    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'c1', notifiedAt: null },
+      data: { notifiedAt: expect.any(Date) },
+    })
   })
   it('초안 저장 뒤 보류돼 제안이 거절돼도 분석 상태를 FAILED 로 만들지 않는다', async () => {
     setup()
