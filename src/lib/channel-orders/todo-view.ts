@@ -280,12 +280,13 @@ export async function loadTodoView(
     )
   )
   const acks = await loadAcks(spaceId, now)
-  // 수집 상태가 정상이라 판정한 채널만. 미리보기 실패가 할 일 화면을 막지 않는다.
+  const only = settings.some((s) => s.channelId === filter?.channel) ? filter!.channel : null
+  // 수집 상태가 정상이라 판정한 채널만(채널 필터가 있으면 그 채널만). 미리보기 실패가 할 일 화면을 막지 않는다.
   const preview = (
     await Promise.all(
       settings.map(async (s) => {
         const o = outcomes.find((x) => x.channelId === s.channelId)
-        if (o?.mode !== 'judge') return []
+        if (o?.mode !== 'judge' || (only && s.channelId !== only)) return []
         try {
           const summary = await loadFulfillPreview(s, now)
           return [{ ...summary, channelId: s.channelId, channel: o.channel }]

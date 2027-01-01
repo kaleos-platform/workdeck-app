@@ -186,6 +186,18 @@ describe('planFulfillment', () => {
     expect(plan(lines, [m1], 'coupang').summary).toMatchObject({ agree: 1, missing_manual: 1 })
   })
 
+  it('쿠팡 박스 여럿을 주문번호 한 건으로 합쳐 등록하면 묶음 등록, 합이 다르면 다름', () => {
+    const lines = [
+      line('B1:v', 'O1'),
+      line('B2:v', 'O1', { parts: [{ optionId: 'B', quantity: 1 }] }),
+    ]
+    const ok = plan(lines, [manual('m1', 'O1', { parts: parts(1, 1) })], 'coupang')
+    expect(ok.summary).toMatchObject({ merged_manual: 2, mismatch: 0, agree: 0 })
+    expect(ok.units.map((u) => u.status)).toEqual(['registered_manual', 'registered_manual'])
+    const no = plan(lines, [manual('m1', 'O1', { parts: parts(2, 1) })], 'coupang')
+    expect(no.summary).toMatchObject({ merged_manual: 0, mismatch: 2 })
+  })
+
   it('카페24 추적키와 규칙 없음', () => {
     const r = planFulfillment({
       adapter: 'cafe24',
@@ -199,6 +211,59 @@ describe('planFulfillment', () => {
 })
 
 describe('loadFulfillPreview', () => {
+  it('별칭 없는 판매채널 상품 등록에 삭제 옵션이 있으면 비교 불가', async () => {
+    jest.mocked(prisma.channelOrderLine.findMany).mockResolvedValueOnce([
+      {
+        externalLineKey: 'p1',
+        externalOrderId: '1',
+        productName: '세트',
+        optionText: null,
+        quantity: 1,
+        channelStatus: 'PAYED',
+        claimStatus: null,
+        paidAt: PAID,
+        trackingNumber: null,
+        dispatchedAt: null,
+        deliveryKind: 'NORMAL',
+      },
+    ] as never)
+    jest
+      .mocked(prisma.channelProductAlias.findMany)
+      .mockResolvedValueOnce([
+        { aliasName: normalizeAlias('세트'), optionId: 'A', listingId: null, fulfillments: [] },
+      ] as never)
+    jest.mocked(prisma.invProductOption.findMany).mockResolvedValueOnce([{ id: 'A' }] as never)
+    jest.mocked(prisma.delOrder.findMany).mockResolvedValueOnce([
+      {
+        id: 'm1',
+        orderNumber: '1',
+        orderDate: PAID,
+        channelId: 'ch1',
+        items: [
+          {
+            quantity: 1,
+            optionId: null,
+            fulfillments: [],
+            listing: {
+              items: [{ optionId: 'A', quantity: 1, option: { deletedAt: new Date() } }],
+            },
+          },
+        ],
+      },
+    ] as never)
+    const r = await loadFulfillPreview(
+      {
+        spaceId: 's1',
+        channelId: 'ch1',
+        adapter: 'naver',
+        matchKeyRule: { field: 'externalOrderId' },
+      } as never,
+      NOW
+    )
+    expect(r).toMatchObject({ unverified: 1, agree: 0 })
+    jest.mocked(prisma.delOrder.findMany).mockClear()
+  })
+
   it('다중 옵션 별칭 × 수량 2 와 등록 품목의 fulfillments 가 일치한다', async () => {
     const paidAt = PAID
     jest.mocked(prisma.channelOrderLine.findMany).mockResolvedValueOnce([

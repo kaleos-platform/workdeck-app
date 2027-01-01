@@ -68,6 +68,7 @@ describe('ChannelOrderTodo', () => {
           ready: 0,
           holds: { cancelled: 1, registered_manual: 2 },
           agree: 1,
+          merged_manual: 2,
           mismatch: 1,
           missing_manual: 0,
           unverified: 0,
@@ -79,6 +80,7 @@ describe('ChannelOrderTodo', () => {
     const text = document.body.textContent
     expect(text).toContain('대상 3건')
     expect(text).toContain('일치 1')
+    expect(text).toContain('주문 단위로 묶어 등록 2')
     expect(text).toContain('지금 자동 등록 가능 0')
     expect(text).toContain('직접 등록됨 2')
     expect(screen.getByText('77')).toBeTruthy()

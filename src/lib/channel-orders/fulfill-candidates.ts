@@ -45,7 +45,7 @@ export type HoldReason =
   | 'unmatched_product'
   | 'registered_manual'
   | 'dispatched'
-export type Compare = 'agree' | 'mismatch' | 'missing_manual' | 'unverified'
+export type Compare = 'agree' | 'merged_manual' | 'mismatch' | 'missing_manual' | 'unverified'
 export type PreviewUnit = {
   unitKey: string
   orderRef: string
@@ -60,6 +60,8 @@ export type PreviewSummary = {
   ready: number
   holds: Partial<Record<HoldReason, number>>
   agree: number
+  /** 여러 박스를 주문번호 하나로 묶어 등록했고 합이 같음 */
+  merged_manual: number
   mismatch: number
   missing_manual: number
   unverified: number
@@ -109,28 +111,36 @@ export function planFulfillment(input: {
     const id = unitIdOf(adapter, l)
     byUnit.set(id, [...(byUnit.get(id) ?? []), l])
   }
-  const all = [...byUnit].map(([id, lines]) => {
+  const grouped = [...byUnit].map(([id, lines]) => {
     const own = lines.filter((l) => l.deliveryKind !== ARRIVAL_GUARANTEE)
     const live = own.filter((l) => !cancelled(l))
-    const paidAt = new Date(Math.min(...lines.map((l) => l.paidAt.getTime())))
+    const paidAt = new Date(Math.min(...(own.length ? own : lines).map((l) => l.paidAt.getTime())))
     return {
       unitKey: `WD-${PREFIX[adapter]}-${id}`,
       orderRef: lines[0].orderId,
-      keys: rule ? new Set(own.map((l) => normalizeOrderNumber(keyOf(l, rule.field)))) : new Set(),
+      keys: new Set<string>(rule ? own.map((l) => normalizeOrderNumber(keyOf(l, rule.field))) : []),
       own,
       live,
       paidAt,
       parts: live.length ? joined(live) : null,
     }
   })
+  // 판정 대상만 남긴다 — 번호를 나눠 가지는 박스는 결제 시각이 같아 함께 남거나 함께 빠진다.
+  const all = grouped.filter(
+    (u) => u.paidAt.getTime() >= from && oneBusinessDayAfter(u.paidAt) <= now
+  )
+  const byNumber = new Map<string, ManualOrder[]>()
+  for (const m of input.manual) {
+    if (!m.orderNumber) continue
+    const k = normalizeOrderNumber(m.orderNumber)
+    byNumber.set(k, [...(byNumber.get(k) ?? []), m])
+  }
 
   // 사람 등록 주문 → 주문번호가 걸리는 배송 단위들. 같은 번호를 여러 박스가 나눠 가질 수 있다.
   const linked = new Map<string, ManualOrder[]>()
   const sharers = new Map<string, number>()
   for (const u of all) {
-    const found = input.manual.filter(
-      (m) => m.orderNumber && u.keys.has(normalizeOrderNumber(m.orderNumber))
-    )
+    const found = [...u.keys].flatMap((k) => byNumber.get(k) ?? [])
     linked.set(u.unitKey, found)
     for (const m of found) sharers.set(m.id, (sharers.get(m.id) ?? 0) + 1)
   }
@@ -148,6 +158,22 @@ export function planFulfillment(input: {
       taken.set(u.unitKey, hit)
     }
   }
+  // 주문번호 규칙의 쿠팡: 사람은 주문 하나를 한 건으로 등록한다 — 박스 합이 그 한 건과 같으면 묶음 등록.
+  const merged = new Set<string>()
+  if (adapter === 'coupang' && rule?.field === 'externalOrderId') {
+    for (const [id, n] of sharers) {
+      if (n < 2 || used.has(id)) continue
+      const boxes = all.filter(
+        (u) => u.live.length && linked.get(u.unitKey)!.some((m) => m.id === id)
+      )
+      const only = boxes.length > 1 && boxes.every((u) => linked.get(u.unitKey)!.length === 1)
+      if (!only) continue
+      const m = linked.get(boxes[0].unitKey)![0]
+      const total = joined(boxes)
+      if (m.channelLinked && m.parts && total && sameParts(total, m.parts))
+        for (const u of boxes) merged.add(u.unitKey)
+    }
+  }
   const noNumber = input.manual.filter((m) => !m.orderNumber && m.orderDate.getTime() >= from)
 
   /** 이 단위 몫의 등록 — 다른 박스가 이미 가져간 등록은 빠진다. */
@@ -157,6 +183,7 @@ export function planFulfillment(input: {
   }
   const compareOf = (u: (typeof all)[number]): [Compare, string | null] | null => {
     if (!rule) return ['unverified', '주문번호 대조 규칙이 아직 없음']
+    if (merged.has(u.unitKey)) return ['merged_manual', null]
     const mine = mineOf(u.unitKey)
     if (!mine.length) return null
     if (mine.some((m) => !m.channelLinked)) return ['unverified', '워크덱 등록에 판매채널이 없음']
@@ -170,7 +197,6 @@ export function planFulfillment(input: {
 
   const units: PreviewUnit[] = []
   for (const u of all) {
-    if (u.paidAt.getTime() < from || oneBusinessDayAfter(u.paidAt) > now) continue
     const hold: HoldReason | null = !u.own.length
       ? 'arrival_guarantee'
       : !u.live.length
@@ -200,6 +226,7 @@ export function planFulfillment(input: {
     ready: units.filter((u) => u.status === 'ready').length,
     holds: {},
     agree: 0,
+    merged_manual: 0,
     mismatch: 0,
     missing_manual: 0,
     unverified: 0,

@@ -191,20 +191,37 @@ async function loadChannelInputs(s: SettingRow, now: Date) {
 }
 
 /**
- * 자동 등록 미리보기 입력 — 짝 찾기는 30일, 판정 범위(최근 7일·1영업일 경과)는 planFulfillment 가 거른다.
+ * 자동 등록 미리보기 입력 — 판정 범위(최근 7일·1영업일 경과)에 여유를 둔 8~9일만 읽고 planFulfillment 가 거른다.
  * splitDelOrders 는 수량을 합쳐 버리고 delOrderWhere 는 주문번호 없는 등록을 빼므로 따로 읽는다.
  * 상품 해석은 배송 등록과 같은 loadItemResolver, 비교 단위는 출고 옵션×수량. PII 는 읽지 않는다.
  */
 export async function loadFulfillPreview(s: SettingRow, now: Date): Promise<PreviewSummary> {
-  const since = new Date(now.getTime() - 30 * DAY)
+  const today = kstMidnight(now)
   const [lines, orders] = await Promise.all([
     prisma.channelOrderLine.findMany({
-      where: { spaceId: s.spaceId, channelId: s.channelId, paidAt: { gte: since } },
+      where: {
+        spaceId: s.spaceId,
+        channelId: s.channelId,
+        paidAt: { gte: new Date(today - 8 * DAY) },
+      },
+      select: {
+        externalLineKey: true,
+        externalOrderId: true,
+        productName: true,
+        optionText: true,
+        quantity: true,
+        channelStatus: true,
+        claimStatus: true,
+        paidAt: true,
+        trackingNumber: true,
+        dispatchedAt: true,
+        deliveryKind: true,
+      },
     }),
     prisma.delOrder.findMany({
       where: {
         spaceId: s.spaceId,
-        orderDate: { gte: new Date(now.getTime() - 31 * DAY) },
+        orderDate: { gte: new Date(today - 9 * DAY) },
         orderType: 'NORMAL',
         batch: { source: 'MANUAL' },
         OR: [{ channelId: s.channelId }, { channelId: null }],
@@ -219,7 +236,17 @@ export async function loadFulfillPreview(s: SettingRow, now: Date): Promise<Prev
             quantity: true,
             optionId: true,
             fulfillments: { select: { optionId: true, quantity: true } },
-            listing: { select: { items: { select: { optionId: true, quantity: true } } } },
+            listing: {
+              select: {
+                items: {
+                  select: {
+                    optionId: true,
+                    quantity: true,
+                    option: { select: { deletedAt: true } },
+                  },
+                },
+              },
+            },
           },
         },
       },
@@ -242,7 +269,8 @@ export async function loadFulfillPreview(s: SettingRow, now: Date): Promise<Prev
   const itemParts = (i: (typeof orders)[number]['items'][number]): Part[] | null => {
     if (i.fulfillments.length) return i.fulfillments
     if (i.optionId) return [{ optionId: i.optionId, quantity: i.quantity }]
-    if (!i.listing?.items.length) return null
+    // 삭제 옵션이 섞이면 비교 불가 — loadItemResolver 의 미매칭 처리와 같다.
+    if (!i.listing?.items.length || i.listing.items.some((x) => x.option.deletedAt)) return null
     return i.listing.items.map((x) => ({
       optionId: x.optionId,
       quantity: x.quantity * i.quantity,

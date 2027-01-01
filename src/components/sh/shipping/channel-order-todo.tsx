@@ -537,8 +537,9 @@ function PreviewSection({ preview }: { preview: TodoView['preview'] }) {
               <div key={p.channelId} className="space-y-1">
                 <p className="break-keep tabular-nums">
                   <span className="font-medium">{shortChannelName(p.channel)}</span> — 대상{' '}
-                  {p.total}건 · 일치 {p.agree} · 다름 {p.mismatch} · 직접 등록 없음{' '}
-                  {p.missing_manual} · 비교 불가 {p.unverified} · 지금 자동 등록 가능 {p.ready}
+                  {p.total}건 · 일치 {p.agree} · 주문 단위로 묶어 등록 {p.merged_manual} · 다름{' '}
+                  {p.mismatch} · 직접 등록 없음 {p.missing_manual} · 비교 불가 {p.unverified} · 지금
+                  자동 등록 가능 {p.ready}
                   {holds.length > 0 && ` · 자동 등록 제외: ${holds.join(', ')}`}
                 </p>
                 {p.samples.length > 0 && (
