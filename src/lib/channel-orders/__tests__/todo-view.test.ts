@@ -3,6 +3,7 @@ jest.mock('@/lib/prisma', () => ({
   prisma: {
     channelOrderAck: { findMany: jest.fn().mockResolvedValue([]) },
     channelOrderLine: { findMany: jest.fn().mockResolvedValue([]) },
+    delOrder: { findMany: jest.fn().mockResolvedValue([]) },
   },
 }))
 
@@ -10,12 +11,14 @@ jest.mock('../reconcile-run', () => ({
   ...jest.requireActual('../reconcile-run'),
   loadSettings: jest.fn(),
   reconcileChannel: jest.fn(),
+  loadFulfillPreview: jest.fn(),
 }))
 
 import { prisma } from '@/lib/prisma'
 import type { Finding, Verdict } from '../reconcile'
 import {
   loadAckedKeys,
+  loadFulfillPreview,
   loadSettings,
   reconcileChannel,
   type ChannelOutcome,
@@ -225,8 +228,12 @@ describe('loadTodoView', () => {
       if (s.channelId === 'ch2') throw new Error('boom')
       return judged({ B: [f('1')] })
     })
+    jest.mocked(loadFulfillPreview).mockResolvedValue({ total: 4 } as never)
     const v = await loadTodoView('s1', NOW)
     expect(v.counts.B).toBe(1)
+    // 미리보기는 판정된 채널만
+    expect(v.preview).toEqual([{ total: 4, channelId: 'ch1', channel: '스토어ch1(naver)' }])
+    expect(loadFulfillPreview).toHaveBeenCalledTimes(1)
     expect(v.notes).toEqual([expect.objectContaining({ channelId: 'ch2', kind: 'failed' })])
     // 줄 조회는 이 Space·판정된 채널의 주문만
     expect(jest.mocked(prisma.channelOrderLine.findMany).mock.calls.at(-1)![0]).toMatchObject({

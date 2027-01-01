@@ -9,12 +9,14 @@ import {
   ackSkipKeys,
   collectTodos,
   loadAcks,
+  loadFulfillPreview,
   loadSettings,
   reconcileChannel,
   type ChannelOutcome,
   type GroupId,
   type Item,
 } from './reconcile-run'
+import type { PreviewSummary } from './fulfill-candidates'
 import { parseMatchRule, type MatchRule } from './types'
 
 export type LineView = {
@@ -67,6 +69,7 @@ export type ChannelNote = {
   kind: 'unjudgeable' | 'diagnose' | 'failed'
   text: string
 }
+export type PreviewView = PreviewSummary & { channelId: string; channel: string }
 export type TodoView = {
   now: string
   hasChannels: boolean
@@ -76,6 +79,8 @@ export type TodoView = {
   counts: Record<GroupId, number>
   groups: Array<{ id: GroupId; title: string; items: RowView[] }>
   acked: AckView[]
+  /** 자동 등록 미리보기 — 판정 가능한 채널만 */
+  preview: PreviewView[]
 }
 export type TodoFilter = { group?: string; channel?: string }
 
@@ -125,6 +130,7 @@ export function buildTodoView(input: {
   acks: AckRow[]
   lines: LineRow[]
   filter?: TodoFilter
+  preview?: PreviewView[]
 }): TodoView {
   const { now, outcomes, rules, acks, lines } = input
   const channelIds = new Set(outcomes.map((o) => o.channelId))
@@ -247,6 +253,7 @@ export function buildTodoView(input: {
         items: g.items.filter((i) => inCh(i.channelId)).map(row),
       })),
     acked,
+    preview: (input.preview ?? []).filter((p) => inCh(p.channelId)),
   }
 }
 
@@ -273,6 +280,26 @@ export async function loadTodoView(
     )
   )
   const acks = await loadAcks(spaceId, now)
+  // 수집 상태가 정상이라 판정한 채널만. 미리보기 실패가 할 일 화면을 막지 않는다.
+  const preview = (
+    await Promise.all(
+      settings.map(async (s) => {
+        const o = outcomes.find((x) => x.channelId === s.channelId)
+        if (o?.mode !== 'judge') return []
+        try {
+          const summary = await loadFulfillPreview(s, now)
+          return [{ ...summary, channelId: s.channelId, channel: o.channel }]
+        } catch (err) {
+          console.error(
+            '[channel-orders-todo] 미리보기 실패',
+            s.channelId,
+            err instanceof Error ? err.message : err
+          )
+          return []
+        }
+      })
+    )
+  ).flat()
   const rules = new Map(settings.map((s) => [s.channelId, parseMatchRule(s.matchKeyRule)]))
   // 줄 상세는 화면에 나올 주문(처리 완료 포함)만 읽는다.
   const { groups, suppressed } = collectTodos(
@@ -304,5 +331,5 @@ export async function loadTodoView(
         },
       })
     : []
-  return buildTodoView({ now, outcomes, rules, acks, lines, filter })
+  return buildTodoView({ now, outcomes, rules, acks, lines, filter, preview })
 }
