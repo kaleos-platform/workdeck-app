@@ -63,7 +63,7 @@ const renderTerms = (over: Partial<SearchTermParams> = {}) =>
     />
   )
 const pick = async (label: string, option: string) => {
-  await userEvent.click(screen.getByRole('combobox', { name: label }))
+  await userEvent.click(screen.getByRole('combobox', { name: new RegExp(`${label}$`) }))
   await userEvent.click(screen.getByRole('option', { name: option }))
 }
 const period = (name: string) => screen.getByRole('link', { name })
@@ -93,6 +93,12 @@ describe('NaverAdsFilters', () => {
     expect(replace).toHaveBeenLastCalledWith('/d/naver-ads')
   })
 
+  it('접근 가능한 이름은 보이는 값을 포함한다', () => {
+    renderTerms({ brand: 'kreamd' })
+    expect(screen.getByRole('combobox', { name: '크림드 브랜드' })).toHaveTextContent('크림드')
+    expect(screen.getByRole('combobox', { name: '전체 캠페인' })).toHaveTextContent('전체 캠페인')
+  })
+
   it('브랜드를 바꾸면 캠페인·광고그룹을 지운다', async () => {
     renderTerms({ campaign: 'cmp-1', adgroup: 'grp-1', q: '원피스', page: 2 })
     await pick('브랜드', '크림드')
@@ -102,7 +108,7 @@ describe('NaverAdsFilters', () => {
   it('목록에 없는 값은 빈 칸 대신 「목록에 없는 …」으로 보인다', () => {
     renderTerms({ brand: 'gone', campaign: 'cmp-gone', adgroup: 'grp-gone' })
     for (const label of ['브랜드', '캠페인', '광고그룹']) {
-      expect(screen.getByRole('combobox', { name: label })).toHaveTextContent(
+      expect(screen.getByRole('combobox', { name: new RegExp(`${label}$`) })).toHaveTextContent(
         `목록에 없는 ${label}`
       )
     }
@@ -128,7 +134,7 @@ describe('NaverAdsFilters', () => {
 
   it('광고그룹은 목록의 캠페인에 속한 것만, 캠페인을 고르면 그 캠페인 것만', async () => {
     const names = async () => {
-      await userEvent.click(screen.getByRole('combobox', { name: '광고그룹' }))
+      await userEvent.click(screen.getByRole('combobox', { name: /광고그룹$/ }))
       return screen.getAllByRole('option').map((o) => o.textContent)
     }
     const { unmount } = renderTerms()
@@ -154,16 +160,16 @@ describe('NaverAdsFilters', () => {
     mobile = true
     renderTerms({ brand: 'kreamd', q: '원피스' })
     expect(period('7일')).toBeInTheDocument()
-    expect(screen.queryByRole('combobox', { name: '브랜드' })).toBeNull()
+    expect(screen.queryByRole('combobox', { name: /브랜드$/ })).toBeNull()
     const trigger = screen.getByRole('button', { name: /필터/ })
     expect(trigger).toHaveTextContent('2')
     await userEvent.click(trigger)
-    expect(screen.getByRole('combobox', { name: '브랜드' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /브랜드$/ })).toBeInTheDocument()
   })
 
   it('브랜드가 1개면 숨긴다 — 개요 모바일은 필터 버튼도 없다', () => {
     const { unmount } = renderOverview(overview, brands.slice(0, 1))
-    expect(screen.queryByRole('combobox', { name: '브랜드' })).toBeNull()
+    expect(screen.queryByRole('combobox', { name: /브랜드$/ })).toBeNull()
     unmount()
     mobile = true
     renderOverview(overview, brands.slice(0, 1))

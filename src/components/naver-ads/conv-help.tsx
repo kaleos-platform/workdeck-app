@@ -14,7 +14,7 @@ export function ConvHelp() {
         type="button"
         aria-label="직접·간접 전환 설명"
         onClick={stop}
-        className="inline-flex size-6 items-center justify-center rounded-md align-middle text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative inline-flex size-6 items-center justify-center rounded-md align-middle text-muted-foreground after:absolute after:-top-2 after:-right-5 after:-bottom-3 after:left-0 after:content-[''] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Info className="size-3.5" />
       </PopoverTrigger>

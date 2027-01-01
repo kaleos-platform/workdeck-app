@@ -93,7 +93,7 @@ export function SearchTermTable({
                   >
                     <Link
                       href={searchTermsHref({ ...params, sort: key, dir, page: 1 })}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-md align-middle hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                      className="relative z-[1] inline-flex min-h-11 items-center gap-1 rounded-md align-middle hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {label}
                       {current && <Arrow aria-hidden className="size-3" />}

@@ -57,10 +57,18 @@ function FilterSelect({
   options: Option[]
   onChange: (value: string | null) => void
 }) {
+  // 접근 가능한 이름에 보이는 값이 들어가야 한다(label-content-name-mismatch)
+  const selected = value && options.find((o) => o.id === value)
+  const name = selected
+    ? `${selected.name} ${label}`
+    : value
+      ? `목록에 없는 ${label}`
+      : `전체 ${label}`
+
   return (
     <Select value={value ?? ALL} onValueChange={(v) => onChange(v === ALL ? null : v)}>
       <SelectTrigger
-        aria-label={label}
+        aria-label={name}
         className="w-full data-[size=default]:h-11 sm:w-44 sm:data-[size=default]:h-9"
       >
         <SelectValue />

@@ -13,12 +13,12 @@ export function PartialMark({ days }: { days: number }) {
         type="button"
         aria-label={`수집되지 않아 빠진 날 ${days}일`}
         onClick={stop}
-        className="inline-flex size-6 items-center justify-center rounded-md align-middle text-amber-700 focus-visible:ring-2 focus-visible:ring-ring dark:text-amber-400"
+        className="relative inline-flex size-6 items-center justify-center rounded-md align-middle text-amber-700 after:absolute after:-inset-y-2.5 after:-right-4 after:-left-1 after:content-[''] focus-visible:ring-2 focus-visible:ring-ring dark:text-amber-400"
       >
         <TriangleAlert className="size-3.5" />
       </PopoverTrigger>
       <PopoverContent onClick={stop} className="text-left text-xs font-normal whitespace-normal">
-        {`이 계정은 ${days}일이 수집되지 않아 빠져 있습니다`}
+        {`수집 안 된 ${days}일이 빠져 있습니다`}
       </PopoverContent>
     </Popover>
   )

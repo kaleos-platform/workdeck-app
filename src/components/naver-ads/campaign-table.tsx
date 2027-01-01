@@ -41,8 +41,8 @@ function Row({
     if (!(e.target as HTMLElement).closest('a, button')) router.push(href)
   }
   return (
-    <TableRow onClick={open} className="cursor-pointer">
-      <TableCell className={STICKY}>
+    <TableRow onClick={open} className="group cursor-pointer hover:bg-muted">
+      <TableCell className={`${STICKY} group-hover:bg-muted`}>
         <div className={`flex min-w-0 items-center gap-1 ${lead ? '' : 'pl-9'}`}>
           {lead}
           <Link href={href} title={row.name} className="min-w-0 truncate hover:underline">
@@ -98,7 +98,7 @@ export function CampaignTable({
           <TableHead className="w-[110px] text-right">광고비</TableHead>
           <TableHead className="w-[80px] text-right">CPC</TableHead>
           <TableHead className="w-[70px] text-right">구매</TableHead>
-          <TableHead className="w-[180px] text-right">
+          <TableHead className="h-11 w-[180px] text-right">
             구매 금액 <ConvHelp />
           </TableHead>
           <TableHead className="w-[90px] text-right">구매 ROAS</TableHead>
@@ -123,7 +123,7 @@ export function CampaignTable({
                   aria-expanded={open}
                   aria-label="광고그룹 펼치기"
                   onClick={() => toggle(campaign.id)}
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:ring-ring"
+                  className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-md after:absolute after:-inset-y-1.5 after:-right-1 after:-left-2 after:content-[''] focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Chevron className="size-4" />
                 </button>

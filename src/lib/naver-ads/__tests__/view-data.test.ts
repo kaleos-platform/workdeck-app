@@ -7,7 +7,12 @@ import { loadOverview, loadSearchTerms } from '../view-data'
 jest.mock('server-only', () => ({}))
 
 type Row = Record<string, unknown>
-type Call = { model: string; method: string; args: any } // eslint-disable-line @typescript-eslint/no-explicit-any
+type Where = Row & {
+  OR?: { customerId: string; date: { in: Date[] } }[]
+  date?: { gte?: Date; lte?: Date }
+}
+type Args = { where: Where; by?: string[]; select?: Row; _sum?: Row }
+type Call = { model: string; method: string; args: Args }
 
 // where 를 실제로 적용하는 가짜 prisma. 모르는 연산자는 던진다
 jest.mock('@/lib/prisma', () => {
@@ -37,13 +42,13 @@ jest.mock('@/lib/prisma', () => {
       return (db[name] ?? []).filter((r) => matches(r, args.where))
     }
     return {
-      findMany: async (args: Row) => run('findMany', args),
-      findFirst: async (args: Row) =>
+      findMany: async (args: Args) => run('findMany', args),
+      findFirst: async (args: Args) =>
         run('findFirst', args).sort(
           (a, b) => (raw(b.date) as number) - (raw(a.date) as number)
         )[0] ?? null,
-      count: async (args: Row) => run('count', args).length,
-      groupBy: async (args: { by: string[]; _sum?: Row; where: Row }) => {
+      count: async (args: Args) => run('count', args).length,
+      groupBy: async (args: Args & { by: string[] }) => {
         const groups = new Map<string, Row & { _sum: Record<string, number | null> }>()
         for (const row of run('groupBy', args)) {
           const key = JSON.stringify(args.by.map((k) => raw(row[k])))
@@ -155,12 +160,12 @@ const groupBys = (model: 'perf' | 'conv') =>
 /** 본 조회만(미동기화 확인용 조회 제외) */
 const main = (model: 'perf' | 'conv') =>
   groupBys(model).filter((c) =>
-    c.args.by.some((k: string) => k === 'searchTerm' || k === 'adgroupId')
+    c.args.by!.some((k: string) => k === 'searchTerm' || k === 'adgroupId')
   )
 const dateIn = (call: Call, customerId: string): string[] =>
-  call.args.where.OR.find((o: Row) => o.customerId === customerId)?.date.in.map((d: Date) =>
-    d.toISOString().slice(0, 10)
-  ) ?? []
+  call.args.where
+    .OR!.find((o: Row) => o.customerId === customerId)
+    ?.date.in.map((d: Date) => d.toISOString().slice(0, 10)) ?? []
 
 beforeEach(() => {
   for (const key of Object.keys(db)) delete db[key]
@@ -181,13 +186,13 @@ describe('조회 조건', () => {
     ).toEqual([SKCD, SKCD])
     for (const c of calls) expect(c.args.where.spaceId).toBe('s1')
     for (const c of calls.filter((c) => c.model === 'entity'))
-      expect(Object.keys(c.args.select)).not.toContain('raw')
+      expect(Object.keys(c.args.select!)).not.toContain('raw')
   })
 
   it('기간은 Date 로, 일지는 보고서 3종 전부', async () => {
     seed()
     await loadOverview('s1', parseViewParams({ days: '30' }), NOW)
-    expect(main('perf')[0].args.where.date.gte).toEqual(ymdToDate('2026-12-03'))
+    expect(main('perf')[0].args.where.date!.gte).toEqual(ymdToDate('2026-12-03'))
     const period = calls.find((c) => c.model === 'log' && c.args.where.date?.lte)!
     expect(period.args.where.reportType).toBeUndefined()
   })
@@ -387,7 +392,7 @@ describe('수집 상태 범위와 대상 계정', () => {
     add('state', { spaceId: 's1', customerId: 'A', backfillStartedAt: NOW, backfillDoneAt: null })
     await loadOverview('s1', PERIOD, NOW)
     const keyQueries = calls.filter(
-      (c) => c.model === 'log' && c.method === 'findMany' && !c.args.select.status
+      (c) => c.model === 'log' && c.method === 'findMany' && !c.args.select!.status
     )
     expect(keyQueries).toHaveLength(0)
   })
@@ -399,7 +404,7 @@ describe('수집 상태 범위와 대상 계정', () => {
     adgroup('grp-b', { customerId: 'B', brandKey: 'other', parentId: 'cmp-b' })
     for (const d of DAYS) logs('B', d, REPORT_TYPES, d === '2026-12-28' ? 'FAILED' : 'OK')
     const search = await loadSearchTerms('s1', terms({ brand: 'ameaning' }), NOW)
-    expect(main('perf')[0].args.where.OR.map((o: Row) => o.customerId)).toEqual(['A'])
+    expect(main('perf')[0].args.where.OR!.map((o: Row) => o.customerId)).toEqual(['A'])
     expect(search.view.basis.unknownDates).toEqual([])
     const overview = await loadOverview(
       's1',

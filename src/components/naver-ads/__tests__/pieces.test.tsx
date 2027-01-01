@@ -124,7 +124,7 @@ describe('Popover 조각', () => {
       </div>
     )
     await userEvent.click(screen.getByRole('button', { name: '수집되지 않아 빠진 날 3일' }))
-    await userEvent.click(screen.getByText('이 계정은 3일이 수집되지 않아 빠져 있습니다'))
+    await userEvent.click(screen.getByText('수집 안 된 3일이 빠져 있습니다'))
     expect(parent).not.toHaveBeenCalled()
   })
 })
@@ -142,11 +142,12 @@ describe('EmptyState', () => {
   })
 
   it.each([
-    ['overview', '조건에 맞는 광고 데이터가 없습니다'],
-    ['searchTerms', '조건에 맞는 검색어가 없습니다'],
-  ] as const)('NO_MATCH 제목은 화면별(%s)', (screenName, title) => {
+    ['overview', '조건에 맞는 광고 데이터가 없습니다', '필터를 바꿔 보세요'],
+    ['searchTerms', '조건에 맞는 검색어가 없습니다', '검색어나 필터를 바꿔 보세요'],
+  ] as const)('NO_MATCH 문구는 화면별(%s)', (screenName, title, description) => {
     render(<EmptyState screen={screenName} reason="NO_MATCH" />)
     expect(screen.getByText(title)).toBeInTheDocument()
+    expect(screen.getByText(description)).toBeInTheDocument()
   })
 
   it('NO_MATCH 는 필터 지우기 링크', () => {

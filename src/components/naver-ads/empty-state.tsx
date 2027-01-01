@@ -23,7 +23,10 @@ const COPY: Record<EmptyReason, { title: string; description?: string }> = {
     description: '검색어나 필터를 바꿔 보세요',
   },
 }
-const OVERVIEW_NO_MATCH = '조건에 맞는 광고 데이터가 없습니다'
+const OVERVIEW_NO_MATCH = {
+  title: '조건에 맞는 광고 데이터가 없습니다',
+  description: '필터를 바꿔 보세요',
+}
 
 /** 수집 안 된 기간의 설명은 상태 줄과 같은 값 */
 function collectingText(status?: CollectionStatus) {
@@ -47,8 +50,7 @@ export function EmptyState({
   widerHref?: string
   status?: CollectionStatus
 }) {
-  const copy = COPY[reason]
-  const title = reason === 'NO_MATCH' && screen === 'overview' ? OVERVIEW_NO_MATCH : copy.title
+  const copy = reason === 'NO_MATCH' && screen === 'overview' ? OVERVIEW_NO_MATCH : COPY[reason]
   const description = reason === 'NOT_COLLECTED' ? collectingText(status) : copy.description
   const action =
     reason === 'NO_MATCH'
@@ -58,7 +60,7 @@ export function EmptyState({
 
   return (
     <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-12 text-center">
-      <p className="text-sm font-medium">{title}</p>
+      <p className="text-sm font-medium">{copy.title}</p>
       {description && <p className="text-sm text-muted-foreground">{description}</p>}
       {action && (
         <Button asChild variant="outline" size="sm">
