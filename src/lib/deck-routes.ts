@@ -300,3 +300,4 @@ export const SETTINGS_MEMBERS_PATH = '/settings/members'
 // ─── Naver Ads ─────────────────────────────────────────────────────────────────
 export const NAVER_ADS_DECK_ID = 'naver-ads'
 export const NAVER_ADS_BASE_PATH = '/d/naver-ads'
+export const NAVER_ADS_SEARCH_TERMS_PATH = `${NAVER_ADS_BASE_PATH}/search-terms`

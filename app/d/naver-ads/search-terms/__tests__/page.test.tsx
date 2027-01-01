@@ -1,0 +1,136 @@
+import { render, screen } from '@testing-library/react'
+import { resolveDeckContext } from '@/lib/api-helpers'
+import { loadSearchTerms } from '@/lib/naver-ads/view-data'
+import { parseSearchTermParams, searchTermsHref } from '@/lib/naver-ads/view-params'
+import SearchTermsPage from '../page'
+
+jest.mock('@/lib/api-helpers', () => ({ resolveDeckContext: jest.fn() }))
+jest.mock('@/lib/naver-ads/view-data', () => ({ loadSearchTerms: jest.fn() }))
+jest.mock('next/navigation', () => ({
+  redirect: (path: string) => {
+    throw new Error(`redirect:${path}`)
+  },
+  useRouter: () => ({ replace: jest.fn(), push: jest.fn() }),
+}))
+
+beforeAll(() => {
+  window.matchMedia = jest.fn(() => ({
+    matches: false,
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+  })) as unknown as typeof window.matchMedia
+})
+
+const load = (empty: string | null, over: Record<string, unknown> = {}) =>
+  jest.mocked(loadSearchTerms).mockResolvedValue({
+    view: {
+      range: { from: '2026-12-02', to: '2026-12-31', days: 30 },
+      unsyncedCampaigns: 0,
+      basis: {
+        completeDays: 30,
+        totalDays: 30,
+        unknownDates: [],
+        beforeDates: [],
+        zeroDays: 0,
+        starts: [],
+      },
+      rows: [],
+      total: 0,
+      page: 1,
+      pageCount: 1,
+      empty,
+      ...over,
+    },
+    status: {
+      lastCollectedDate: '2026-12-31',
+      missingRecent: [],
+      backfill: null,
+      retrying: 0,
+      gaps: 0,
+      lost: 0,
+      termConvStarts: [],
+    },
+    brands: [],
+    campaigns: [],
+    adgroups: [],
+  } as never)
+const show = async (sp: Record<string, string> = {}) =>
+  render(await SearchTermsPage({ searchParams: Promise.resolve(sp) }))
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  jest.mocked(resolveDeckContext).mockResolvedValue({ space: { id: 's1' } } as never)
+  load('NO_MATCH')
+})
+
+it('Space 는 컨텍스트에서만, 쿼리는 해석해서 넘긴다', async () => {
+  const sp = { campaign: 'cmp-1', q: '원피스', sort: 'clicks:asc', page: '2' }
+  await show({ ...sp, spaceId: 'other' })
+  expect(resolveDeckContext).toHaveBeenCalledWith('naver-ads')
+  expect(loadSearchTerms).toHaveBeenCalledWith('s1', parseSearchTermParams(sp), expect.any(Date))
+})
+
+it('컨텍스트 오류면 /my-deck', async () => {
+  jest.mocked(resolveDeckContext).mockResolvedValue({ error: { status: 403 } } as never)
+  await expect(show()).rejects.toThrow('redirect:/my-deck')
+  expect(loadSearchTerms).not.toHaveBeenCalled()
+})
+
+it('NO_MATCH: 안내와 필터 지우기', async () => {
+  await show({ days: '7', q: '원피스' })
+  expect(screen.getByRole('heading', { level: 1, name: '검색어 성과' })).toBeInTheDocument()
+  expect(screen.getByText('조건에 맞는 검색어가 없습니다')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: '필터 지우기' })).toHaveAttribute(
+    'href',
+    searchTermsHref({ days: 7 })
+  )
+  expect(screen.queryByRole('table')).toBeNull()
+})
+
+it('NOT_COLLECTED + 미동기화 캠페인', async () => {
+  load('NOT_COLLECTED', { unsyncedCampaigns: 1 })
+  await show()
+  expect(screen.getByText('이 기간은 아직 수집되지 않았습니다')).toBeInTheDocument()
+  expect(
+    screen.getByText('캠페인 정보가 아직 없는 캠페인 1개(다음 수집 때 반영)')
+  ).toBeInTheDocument()
+})
+
+it('행이 있으면 표·검색어 수·페이지 링크(필터·정렬 유지)', async () => {
+  load(null, {
+    rows: [
+      {
+        searchTerm: '선크림',
+        impressions: 1,
+        clicks: 1,
+        cost: 1,
+        purchaseCount: 0,
+        purchaseAmount: 0,
+        purchaseDirect: 0,
+        purchaseIndirect: 0,
+        allConvAmount: 0,
+        purchaseRoas: 0,
+        allRoas: 0,
+        cpc: 1,
+        adgroupCount: 1,
+        adgroupName: '그룹',
+        partial: false,
+        unknownDays: 0,
+      },
+    ],
+    total: 101,
+    page: 2,
+    pageCount: 3,
+  })
+  await show({ q: '선', sort: 'clicks', page: '2' })
+  expect(screen.getByRole('table')).toBeInTheDocument()
+  expect(screen.getByText('검색어 101개')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: '이전 페이지' })).toHaveAttribute(
+    'href',
+    searchTermsHref({ q: '선', sort: 'clicks' })
+  )
+  expect(screen.getByRole('link', { name: '다음 페이지' })).toHaveAttribute(
+    'href',
+    searchTermsHref({ q: '선', sort: 'clicks', page: 3 })
+  )
+})
