@@ -40,6 +40,7 @@ import {
   type LucideIcon,
   ListX,
   MessageCircle,
+  Search,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/hooks/use-auth'
@@ -107,6 +108,8 @@ import {
   INQUIRY_FORMS_PATH,
   INQUIRY_KNOWLEDGE_PATH,
   INQUIRY_SETTINGS_PATH,
+  NAVER_ADS_BASE_PATH,
+  NAVER_ADS_SEARCH_TERMS_PATH,
   APPROVALS_PATH,
   SETTINGS_COMPANY_PATH,
   SETTINGS_INTEGRATIONS_PATH,
@@ -369,6 +372,7 @@ export function Sidebar({
   const isFinanceSidebar = variant === 'finance'
   const isRecruitingSidebar = variant === 'recruiting'
   const isInquirySidebar = variant === 'inquiry'
+  const isNaverAdsSidebar = variant === 'naver-ads'
   const isMyDeckMode = mode === 'my-deck'
   const meta = DECK_META[variant]
   const BrandIcon = meta.icon
@@ -822,6 +826,34 @@ export function Sidebar({
                   size="sm"
                 />
               )}
+            </div>
+          </div>
+        )}
+
+        {isNaverAdsSidebar && (
+          <div className="space-y-1">
+            {!collapsed && (
+              <p className="px-3 pt-1 text-[11px] font-semibold tracking-wide text-zinc-400">
+                네이버 광고 관리
+              </p>
+            )}
+            <div className="space-y-0.5">
+              <RailLink
+                href={NAVER_ADS_BASE_PATH}
+                icon={LayoutDashboard}
+                label="개요"
+                isActive={pathname === NAVER_ADS_BASE_PATH}
+                collapsed={collapsed}
+                size="sm"
+              />
+              <RailLink
+                href={NAVER_ADS_SEARCH_TERMS_PATH}
+                icon={Search}
+                label="검색어 성과"
+                isActive={pathname.startsWith(NAVER_ADS_SEARCH_TERMS_PATH)}
+                collapsed={collapsed}
+                size="sm"
+              />
             </div>
           </div>
         )}

@@ -1,0 +1,93 @@
+import { render, screen } from '@testing-library/react'
+import { resolveDeckContext } from '@/lib/api-helpers'
+import { loadOverview } from '@/lib/naver-ads/view-data'
+import NaverAdsPage from '../page'
+
+jest.mock('@/lib/api-helpers', () => ({ resolveDeckContext: jest.fn() }))
+jest.mock('@/lib/naver-ads/view-data', () => ({ loadOverview: jest.fn() }))
+jest.mock('next/navigation', () => ({
+  redirect: (path: string) => {
+    throw new Error(`redirect:${path}`)
+  },
+  useRouter: () => ({ replace: jest.fn(), push: jest.fn() }),
+}))
+
+beforeAll(() => {
+  window.matchMedia = jest.fn(() => ({
+    matches: false,
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+  })) as unknown as typeof window.matchMedia
+})
+
+const load = (empty: string | null, unsyncedCampaigns = 0) =>
+  jest.mocked(loadOverview).mockResolvedValue({
+    view: {
+      range: { from: '2026-12-01', to: '2026-12-30', days: 30 },
+      brands: [],
+      totals: null,
+      unknownDates: [],
+      zeroDates: [],
+      unsyncedCampaigns,
+      daily: [],
+      campaigns: [],
+      empty,
+    },
+    status: {
+      lastCollectedDate: '2026-12-30',
+      missingRecent: [],
+      backfill: null,
+      retrying: 0,
+      gaps: 0,
+      lost: 0,
+      termConvStarts: [],
+    },
+  } as never)
+const show = async (sp: Record<string, string> = {}) =>
+  render(await NaverAdsPage({ searchParams: Promise.resolve(sp) }))
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  jest.mocked(resolveDeckContext).mockResolvedValue({ space: { id: 's1' } } as never)
+  load('NO_ACTIVITY')
+})
+
+it('Space 는 컨텍스트에서만, 쿼리는 해석해서 넘긴다', async () => {
+  await show({ days: '7', brand: 'ameaning', spaceId: 'other' })
+  expect(resolveDeckContext).toHaveBeenCalledWith('naver-ads')
+  expect(loadOverview).toHaveBeenCalledWith('s1', { days: 7, brand: 'ameaning' }, expect.any(Date))
+})
+
+it('컨텍스트 오류면 /my-deck', async () => {
+  jest.mocked(resolveDeckContext).mockResolvedValue({ error: { status: 403 } } as never)
+  await expect(show()).rejects.toThrow('redirect:/my-deck')
+  expect(loadOverview).not.toHaveBeenCalled()
+})
+
+it('빈 상태: 상태 줄은 남고 표·지표는 없다', async () => {
+  await show()
+  expect(screen.getByRole('heading', { level: 1, name: '개요' })).toBeInTheDocument()
+  expect(screen.getByText('이 기간에는 광고 노출이 없었습니다')).toBeInTheDocument()
+  expect(screen.getByText('마지막 수집 12월 30일')).toBeInTheDocument()
+  expect(screen.queryByRole('table')).toBeNull()
+  expect(screen.queryByText('광고비')).toBeNull()
+  expect(screen.queryByText(/화면은 준비 중입니다/)).toBeNull()
+})
+
+it('NO_SPEND 는 지표 줄·추이를 남기고 표만 바꾼다', async () => {
+  load('NO_SPEND')
+  await show()
+  expect(screen.getByText('광고비')).toBeInTheDocument()
+  expect(screen.getByRole('img')).toBeInTheDocument()
+  expect(screen.getByText('이 기간에는 광고비와 구매가 없었습니다')).toBeInTheDocument()
+  expect(screen.queryByRole('table')).toBeNull()
+})
+
+it('NOT_COLLECTED + 미동기화 캠페인', async () => {
+  load('NOT_COLLECTED', 1)
+  await show()
+  expect(screen.getByText('이 기간은 아직 수집되지 않았습니다')).toBeInTheDocument()
+  expect(
+    screen.getByText('캠페인 정보가 아직 없는 캠페인 1개(다음 수집 때 반영)')
+  ).toBeInTheDocument()
+})
