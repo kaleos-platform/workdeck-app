@@ -19,6 +19,7 @@ import {
   needsWebReview,
   slackDetailBlocksOf,
   slackNotifyHints,
+  slackThreadOf,
 } from '@/lib/agent/actions/decision-policy'
 
 // 승인 UI에서도 쓰는 deck 라벨(한국어).
@@ -190,11 +191,14 @@ export async function notifyPendingAction(actionId: string): Promise<NotifyPendi
       },
     ]
 
-    const res = await postMessage(token, {
-      channel: channel.channelId,
-      text: `에이전트 승인 요청: ${summary}`,
-      blocks,
-    })
+    // thread_ts 는 같은 채널에서만 유효하다
+    const thread = await slackThreadOf(action)
+    const base = { channel: channel.channelId, text: `에이전트 승인 요청: ${summary}`, blocks }
+    const threadTs = thread?.channelId === channel.channelId ? thread.ts : undefined
+    let res = await postMessage(token, threadTs ? { ...base, thread_ts: threadTs } : base)
+    // 루트가 Slack 에서 지워졌으면 최상위로 다시 올린다 — 스레드 때문에 카드가 영구히 막히면 안 된다
+    if (threadTs && !res.ok && res.error === 'thread_not_found')
+      res = await postMessage(token, base)
 
     if (res.ok && typeof res.ts === 'string' && typeof res.channel === 'string') {
       // 발송 성공 시 메시지 좌표를 저장 → 웹/Slack 결정 시 chat.update 동기화에 사용.

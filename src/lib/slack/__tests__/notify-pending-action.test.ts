@@ -380,6 +380,83 @@ describe('notifyPendingAction — slackDetailBlocks', () => {
   })
 })
 
+describe('notifyPendingAction — slackThread', () => {
+  const originalFetch = global.fetch
+  const thread = jest.fn()
+  let unregister: () => void
+  beforeEach(() => {
+    jest.clearAllMocks()
+    process.env.ENCRYPTION_KEY = '0'.repeat(64)
+    mockPrisma.slackInstallation.findUnique.mockResolvedValue({
+      botToken: encryptForTest('xoxb-fake'),
+      botTokenIv: TEST_IV,
+    })
+    mockPrisma.spaceSlackChannel.findFirst.mockResolvedValue({ channelId: 'C123' })
+    mockPrisma.agentPendingAction.findUnique.mockResolvedValue({
+      ...baseAction,
+      actionType: 'test.notify.thread',
+      payload: { conversationId: 'c1' },
+    })
+    unregister = __registerActionForTest({
+      actionType: 'test.notify.thread',
+      deckKey: 'inquiry',
+      title: 't',
+      paramsSchema: z.object({ conversationId: z.string() }),
+      requiredRole: 'MEMBER',
+      scope: 'inquiry:write',
+      slackThread: (...a: unknown[]) => thread(...a),
+      execute: async () => null,
+    } as unknown as ActionDefinition)
+  })
+  afterEach(() => unregister())
+  afterAll(() => {
+    global.fetch = originalFetch
+  })
+
+  test.each([
+    ['같은 채널', () => thread.mockResolvedValue({ channelId: 'C123', ts: '9.9' }), '9.9'],
+    ['다른 채널', () => thread.mockResolvedValue({ channelId: 'COTHER', ts: '9.9' }), undefined],
+    ['좌표 없음', () => thread.mockResolvedValue(null), undefined],
+    ['예외', () => thread.mockRejectedValue(new Error('x')), undefined],
+  ])('%s → thread_ts=%s 규칙, action 좌표는 게시 결과 ts', async (_n, arrange, expected) => {
+    arrange()
+    const f = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true, ts: '1.1', channel: 'C123' }),
+    })
+    global.fetch = f as unknown as typeof fetch
+
+    await notifyPendingAction('act-1')
+    expect(thread).toHaveBeenCalledWith({ conversationId: 'c1' }, { spaceId: 'space-1' })
+    expect(JSON.parse(String(f.mock.calls[0][1].body)).thread_ts).toBe(expected)
+    expect(mockPrisma.agentPendingAction.update.mock.calls[0][0].data).toEqual({
+      slackChannelId: 'C123',
+      slackMessageTs: '1.1',
+    })
+  })
+
+  test('루트가 지워져 thread_not_found → thread_ts 없이 한 번 더 게시', async () => {
+    thread.mockResolvedValue({ channelId: 'C123', ts: '9.9' })
+    const f = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ok: false, error: 'thread_not_found' }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ok: true, ts: '2.2', channel: 'C123' }),
+      })
+    global.fetch = f as unknown as typeof fetch
+
+    const res = await notifyPendingAction('act-1')
+    expect(f).toHaveBeenCalledTimes(2)
+    expect(JSON.parse(String(f.mock.calls[0][1].body)).thread_ts).toBe('9.9')
+    expect(JSON.parse(String(f.mock.calls[1][1].body)).thread_ts).toBeUndefined()
+    expect(res).toMatchObject({ ok: true, ts: '2.2' })
+  })
+})
+
 // ─── 테스트용 실제 AES-256-CBC 암호화 (복호화가 성공하도록) ───
 import crypto from 'node:crypto'
 const TEST_IV = '00000000000000000000000000000000'

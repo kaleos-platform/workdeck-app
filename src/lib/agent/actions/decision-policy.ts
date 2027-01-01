@@ -175,3 +175,20 @@ export async function slackDetailBlocksOf(action: {
     return null
   }
 }
+
+/** Slack 알림이 달릴 스레드 좌표(정의의 slackThread) — 없거나 예외면 null. */
+export async function slackThreadOf(action: {
+  spaceId: string
+  actionType: string
+  payload: unknown
+}): Promise<{ channelId: string; ts: string } | null> {
+  const def = getActionDefinition(action.actionType)
+  if (!def?.slackThread) return null
+  try {
+    const parsed = def.paramsSchema.safeParse(action.payload)
+    if (!parsed.success) return null
+    return await def.slackThread(parsed.data, { spaceId: action.spaceId })
+  } catch {
+    return null
+  }
+}
