@@ -55,12 +55,17 @@ export const SCHEDULE_TEXT =
 
 export const NO_CREDENTIAL_TEXT = 'API 키 미연결 — 설정에서 네이버 검색광고를 연결하세요'
 
+export const FAILED_TEXT = '연결 실패 — 설정에서 API 키를 확인하세요'
+
+/** 수집이 실제로 돌 연결 상태. 아니면 일정 문구를 숨긴다 */
+export const canCollect = (c?: ConnectionStatus) => c?.state === 'OK' || c?.state === 'CHECKING'
+
 function connectionBadge(c: ConnectionStatus): { tone: keyof typeof TONE; text: string } {
   switch (c.state) {
     case 'NO_CREDENTIAL':
       return { tone: 'red', text: NO_CREDENTIAL_TEXT }
     case 'FAILED':
-      return { tone: 'red', text: '연결 실패 — 설정에서 API 키를 확인하세요' }
+      return { tone: 'red', text: FAILED_TEXT }
     case 'CHECKING':
       return { tone: 'blue', text: '연결 확인 중' }
     case 'OK': {
@@ -76,9 +81,11 @@ function connectionBadge(c: ConnectionStatus): { tone: keyof typeof TONE; text: 
 export function StatusLine({
   status,
   connection,
+  showSchedule,
 }: {
   status: CollectionStatus
   connection: ConnectionStatus
+  showSchedule: boolean
 }) {
   const { lastCollectedDate, missingRecent, backfill, retrying, gaps, lost } = status
   const link = connectionBadge(connection)
@@ -108,9 +115,7 @@ export function StatusLine({
         )}
         <StatusBadge tone="muted">{termConvText(status.termConvStarts)}</StatusBadge>
       </div>
-      {(lastCollectedDate === null || backfill !== null) && (
-        <p className="text-xs text-muted-foreground">{SCHEDULE_TEXT}</p>
-      )}
+      {showSchedule && <p className="text-xs text-muted-foreground">{SCHEDULE_TEXT}</p>}
     </div>
   )
 }

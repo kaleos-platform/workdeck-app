@@ -3,9 +3,11 @@ import { Button } from '@/components/ui/button'
 import type { CollectionStatus, ConnectionStatus } from '@/lib/naver-ads/coverage'
 import type { EmptyReason } from '@/lib/naver-ads/overview-core'
 import {
+  FAILED_TEXT,
   NO_CREDENTIAL_TEXT,
   SCHEDULE_TEXT,
   backfillText,
+  canCollect,
   gapsText,
   lostText,
   missingText,
@@ -33,9 +35,9 @@ const OVERVIEW_NO_MATCH = {
 }
 
 /** 첫 수집 전이면 일정 안내, 그 뒤 수집 안 된 기간의 설명은 상태 줄과 같은 값 */
-function collectingText(status?: CollectionStatus) {
+function collectingText(status?: CollectionStatus, connection?: ConnectionStatus) {
   if (!status) return
-  if (status.lastCollectedDate === null) return SCHEDULE_TEXT
+  if (status.lastCollectedDate === null && canCollect(connection)) return SCHEDULE_TEXT
   const { backfill, missingRecent, gaps, lost } = status
   if (backfill) return backfillText(backfill)
   if (missingRecent.length) return missingText(missingRecent.length)
@@ -60,11 +62,13 @@ export function EmptyState({
   const copy = reason === 'NO_MATCH' && screen === 'overview' ? OVERVIEW_NO_MATCH : COPY[reason]
   const description =
     reason === 'NOT_COLLECTED'
-      ? collectingText(status)
+      ? collectingText(status, connection)
       : reason === 'NO_ACCOUNT'
         ? connection?.state === 'NO_CREDENTIAL'
           ? NO_CREDENTIAL_TEXT
-          : SCHEDULE_TEXT
+          : connection?.state === 'FAILED'
+            ? FAILED_TEXT
+            : SCHEDULE_TEXT
         : copy.description
   const action =
     reason === 'NO_MATCH'

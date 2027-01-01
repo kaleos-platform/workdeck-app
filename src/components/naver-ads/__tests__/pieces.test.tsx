@@ -23,8 +23,14 @@ const ok: ConnectionStatus = {
   shoppingCampaigns: 3,
   verifiedDate: '2027-01-02',
 }
-const line = (over: Partial<CollectionStatus> = {}, connection: ConnectionStatus = ok) =>
-  render(<StatusLine status={{ ...base, ...over }} connection={connection} />)
+const line = (
+  over: Partial<CollectionStatus> = {},
+  connection: ConnectionStatus = ok,
+  showSchedule = false
+) =>
+  render(
+    <StatusLine status={{ ...base, ...over }} connection={connection} showSchedule={showSchedule} />
+  )
 
 describe('StatusLine', () => {
   it('정상: 마지막 수집만 emerald, 누락·채우기 배지 없음', () => {
@@ -92,18 +98,15 @@ describe('StatusLine 연결 배지·수집 일정', () => {
     expect(container.querySelector('[data-slot="badge"]')).toBe(badge)
   })
 
-  it('일정 줄은 수집 전이거나 채우는 중일 때만', () => {
+  it('일정 줄은 showSchedule 일 때만', () => {
     expect(SCHEDULE_TEXT).toBe(
       '광고 데이터는 매일 새벽 4시~7시에 자동으로 받습니다. 첫 수집 뒤 지난 1년 중 광고한 날을 며칠에 걸쳐 채웁니다.'
     )
-    const done = line()
+    const hidden = line({ lastCollectedDate: null })
     expect(screen.queryByText(SCHEDULE_TEXT)).toBeNull()
-    done.unmount()
-    const before = line({ lastCollectedDate: null })
+    hidden.unmount()
+    line({}, ok, true)
     expect(screen.getByText(SCHEDULE_TEXT).className).toContain('text-muted-foreground')
-    before.unmount()
-    line({ backfill: { done: 1, total: 2 } })
-    expect(screen.getByText(SCHEDULE_TEXT)).toBeInTheDocument()
   })
 })
 
@@ -231,15 +234,37 @@ describe('EmptyState 수집 일정', () => {
     expect(screen.getByText(SCHEDULE_TEXT)).toBeInTheDocument()
   })
 
-  it('NOT_COLLECTED: 첫 수집 전이면 일정(채우기 문구보다 우선)', () => {
+  it('NO_ACCOUNT 설명: 연결 실패면 실패 문구, 일정 없음', () => {
+    render(<EmptyState screen="overview" reason="NO_ACCOUNT" connection={{ state: 'FAILED' }} />)
+    expect(screen.getByText('연결 실패 — 설정에서 API 키를 확인하세요')).toBeInTheDocument()
+    expect(screen.queryByText(SCHEDULE_TEXT)).toBeNull()
+  })
+
+  const notCollected = (connection: ConnectionStatus) =>
     render(
       <EmptyState
         screen="overview"
         reason="NOT_COLLECTED"
         status={{ ...base, lastCollectedDate: null, backfill: { done: 0, total: 3 } }}
+        connection={connection}
       />
     )
-    expect(screen.getByText(SCHEDULE_TEXT)).toBeInTheDocument()
-    expect(screen.queryByText(/채우는 중/)).toBeNull()
-  })
+
+  it.each<ConnectionStatus>([ok, { state: 'CHECKING' }])(
+    'NOT_COLLECTED: 첫 수집 전 + %p 면 일정(채우기 문구보다 우선)',
+    (connection) => {
+      notCollected(connection)
+      expect(screen.getByText(SCHEDULE_TEXT)).toBeInTheDocument()
+      expect(screen.queryByText(/채우는 중/)).toBeNull()
+    }
+  )
+
+  it.each<ConnectionStatus>([{ state: 'FAILED' }, { state: 'NO_CREDENTIAL' }])(
+    'NOT_COLLECTED: %p 면 일정 대신 상태 줄과 같은 값',
+    (connection) => {
+      notCollected(connection)
+      expect(screen.queryByText(SCHEDULE_TEXT)).toBeNull()
+      expect(screen.getByText('지난 데이터 채우는 중 0/3')).toBeInTheDocument()
+    }
+  )
 })
