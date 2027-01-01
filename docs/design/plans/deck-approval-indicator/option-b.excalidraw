@@ -1,0 +1,402 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "t0",
+      "x": 0,
+      "y": 0,
+      "text": "② B   전체 대기와 최근 요청",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t1",
+      "x": 0,
+      "y": 62,
+      "text": "데스크톱",
+      "fontFamily": 2,
+      "fontSize": 18,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t2",
+      "x": 934,
+      "y": 62,
+      "text": "모바일  ·  헤더 열기",
+      "fontFamily": 2,
+      "fontSize": 18,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e3",
+      "type": "rectangle",
+      "x": 0,
+      "y": 102,
+      "width": 900,
+      "height": 670,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid"
+    },
+    {
+      "id": "e4",
+      "type": "rectangle",
+      "x": 0,
+      "y": 102,
+      "width": 212,
+      "height": 670,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid"
+    },
+    {
+      "id": "e5",
+      "type": "rectangle",
+      "x": 212,
+      "y": 102,
+      "width": 688,
+      "height": 64,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid"
+    },
+    {
+      "type": "text",
+      "id": "t6",
+      "x": 712,
+      "y": 124,
+      "text": "내 워크덱     ☾     M",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t7",
+      "x": 20,
+      "y": 130,
+      "text": "모노 스튜디오\n\n브랜드 운영",
+      "fontFamily": 2,
+      "fontSize": 19,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t8",
+      "x": 20,
+      "y": 255,
+      "text": "홈\n\n판매분석\n\n상품\n\n판매\n\n생산\n\n재고\n\n배송\n\n설정",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t9",
+      "x": 19,
+      "y": 682,
+      "text": "의견 남기기\n\n로그아웃",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t10",
+      "x": 240,
+      "y": 195,
+      "text": "홈",
+      "fontFamily": 2,
+      "fontSize": 23,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e11",
+      "type": "rectangle",
+      "x": 240,
+      "y": 257,
+      "width": 630,
+      "height": 360,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#fafafa",
+      "fillStyle": "solid",
+      "label": {
+        "text": "판매 요약           /           상품 현황\n\nCard",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "e12",
+      "type": "rectangle",
+      "x": 934,
+      "y": 102,
+      "width": 390,
+      "height": 670,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#fafafa",
+      "fillStyle": "solid"
+    },
+    {
+      "id": "e13",
+      "type": "rectangle",
+      "x": 934,
+      "y": 102,
+      "width": 390,
+      "height": 64,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid"
+    },
+    {
+      "type": "text",
+      "id": "t14",
+      "x": 1149,
+      "y": 125,
+      "text": "내 워크덱     ☾     M",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e15",
+      "type": "rectangle",
+      "x": 645,
+      "y": 111,
+      "width": 56,
+      "height": 45,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#dedede",
+      "fillStyle": "solid",
+      "label": {
+        "text": "② 5",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "e16",
+      "type": "rectangle",
+      "x": 1080,
+      "y": 111,
+      "width": 56,
+      "height": 45,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#dedede",
+      "fillStyle": "solid",
+      "label": {
+        "text": "② 5",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "e17",
+      "type": "rectangle",
+      "x": 512,
+      "y": 163,
+      "width": 362,
+      "height": 338,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid"
+    },
+    {
+      "type": "text",
+      "id": "t18",
+      "x": 532,
+      "y": 184,
+      "text": "AI 요청 승인      5건 대기",
+      "fontFamily": 2,
+      "fontSize": 20,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t19",
+      "x": 532,
+      "y": 240,
+      "text": "브랜드 운영   ·   발주 계획 생성",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t20",
+      "x": 532,
+      "y": 289,
+      "text": "재무 관리   ·   거래 재분류",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t21",
+      "x": 532,
+      "y": 338,
+      "text": "문의 관리   ·   문의 답장 발송",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t22",
+      "x": 532,
+      "y": 387,
+      "text": "브랜드 운영   ·   재고 조정",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e23",
+      "type": "rectangle",
+      "x": 524,
+      "y": 438,
+      "width": 338,
+      "height": 48,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#eeeeee",
+      "fillStyle": "solid",
+      "label": {
+        "text": "전체 보기",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "e24",
+      "type": "rectangle",
+      "x": 948,
+      "y": 163,
+      "width": 362,
+      "height": 338,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid"
+    },
+    {
+      "type": "text",
+      "id": "t25",
+      "x": 968,
+      "y": 184,
+      "text": "AI 요청 승인      5건 대기",
+      "fontFamily": 2,
+      "fontSize": 20,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t26",
+      "x": 968,
+      "y": 240,
+      "text": "브랜드 운영   ·   발주 계획 생성",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t27",
+      "x": 968,
+      "y": 289,
+      "text": "재무 관리   ·   거래 재분류",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t28",
+      "x": 968,
+      "y": 338,
+      "text": "문의 관리   ·   문의 답장 발송",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "text",
+      "id": "t29",
+      "x": 968,
+      "y": 387,
+      "text": "브랜드 운영   ·   재고 조정",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e30",
+      "type": "rectangle",
+      "x": 960,
+      "y": 438,
+      "width": 338,
+      "height": 48,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#eeeeee",
+      "fillStyle": "solid",
+      "label": {
+        "text": "전체 보기",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "t31",
+      "x": 0,
+      "y": 795,
+      "text": "Button + Badge    /    Popover",
+      "fontFamily": 2,
+      "fontSize": 18,
+      "strokeColor": "#222222"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

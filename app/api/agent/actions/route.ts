@@ -9,6 +9,7 @@ import { assertWorkerOwns, authenticateWorker } from '@/lib/worker-auth'
 import { prisma } from '@/lib/prisma'
 import { createPendingAction } from '@/lib/agent/actions/create'
 import { expirePendingActions } from '@/lib/agent/actions/execute'
+import { getActionDefinition } from '@/lib/agent/actions/registry'
 import { describeActors } from '@/lib/agent/actions/actor-label'
 import {
   requiredDecisionRole,
@@ -42,10 +43,48 @@ function autoLabel(
   return `${agent} 바로 실행 · 권한 부여: ${decider}`
 }
 
+// 표시용 조회는 전체 목록의 만료 정리·행위자 조회를 실행하지 않는다.
+async function indicator(spaceId: string, params: URLSearchParams) {
+  const limit = params.get('limit') ?? '4'
+  if (params.get('status') !== 'PENDING' || !['0', '4'].includes(limit)) {
+    return errorResponse('잘못된 승인 표시 요청입니다', 400)
+  }
+  const where = { spaceId, status: 'PENDING' as const, expiresAt: { gt: new Date() } }
+  const count = prisma.agentPendingAction.count({ where })
+  const headers = { 'Cache-Control': 'private, no-store' }
+  if (limit === '0') return NextResponse.json({ total: await count, items: [] }, { headers })
+
+  const [total, rows] = await prisma.$transaction(
+    [
+      count,
+      prisma.agentPendingAction.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: 4,
+        select: { id: true, deckKey: true, actionType: true, createdAt: true, payload: true },
+      }),
+    ],
+    { isolationLevel: 'RepeatableRead' }
+  )
+  // 자유 입력 요약과 실행 인자는 보내지 않는다. 문의 답장도 고정 제목만 표시한다.
+  const items = rows.map(({ id, deckKey, createdAt, actionType, payload }) => ({
+    id,
+    deckKey,
+    createdAt,
+    safeSummary: getActionDefinition(actionType)?.title ?? '승인 요청',
+    reviewOnlyPath: reviewOnlyPath({ spaceId, actionType, payload }),
+  }))
+  return NextResponse.json({ total, items }, { headers })
+}
+
 export async function GET(req: NextRequest) {
   const resolved = await resolveRequestedSpaceContext(req.nextUrl.searchParams.get('spaceId'))
   if ('error' in resolved) return resolved.error
   const spaceId = resolved.space.id
+
+  if (req.nextUrl.searchParams.get('view') === 'indicator') {
+    return indicator(spaceId, req.nextUrl.searchParams)
+  }
 
   // 조회 전 만료 처리 — 목록에 stale PENDING이 남지 않도록.
   await expirePendingActions()

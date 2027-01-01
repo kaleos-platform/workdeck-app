@@ -1,0 +1,291 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "t0",
+      "x": 0,
+      "y": 0,
+      "text": "브랜드 운영 홈에서 승인 대기 확인",
+      "fontFamily": 2,
+      "fontSize": 26,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e1",
+      "type": "rectangle",
+      "x": 0,
+      "y": 70,
+      "width": 292,
+      "height": 76,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#eeeeee",
+      "fillStyle": "solid",
+      "label": {
+        "text": "① A  사이드바",
+        "fontSize": 21,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "t2",
+      "x": 137,
+      "y": 157,
+      "text": "↓",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e3",
+      "type": "rectangle",
+      "x": 0,
+      "y": 200,
+      "width": 292,
+      "height": 66,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "AI 요청 승인   5",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "t4",
+      "x": 137,
+      "y": 274,
+      "text": "↓",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e5",
+      "type": "rectangle",
+      "x": 0,
+      "y": 318,
+      "width": 292,
+      "height": 74,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "전체 대기 목록",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "e6",
+      "type": "rectangle",
+      "x": 320,
+      "y": 70,
+      "width": 292,
+      "height": 76,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#eeeeee",
+      "fillStyle": "solid",
+      "label": {
+        "text": "② B  헤더",
+        "fontSize": 21,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "t7",
+      "x": 457,
+      "y": 157,
+      "text": "↓",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e8",
+      "type": "rectangle",
+      "x": 320,
+      "y": 200,
+      "width": 292,
+      "height": 66,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "승인 아이콘   5",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "t9",
+      "x": 457,
+      "y": 274,
+      "text": "↓",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e10",
+      "type": "rectangle",
+      "x": 320,
+      "y": 318,
+      "width": 292,
+      "height": 74,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "최근 4건  /  전체 보기",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "id": "e11",
+      "type": "rectangle",
+      "x": 640,
+      "y": 70,
+      "width": 292,
+      "height": 76,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#eeeeee",
+      "fillStyle": "solid",
+      "label": {
+        "text": "③ C  덱 홈",
+        "fontSize": 21,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "t12",
+      "x": 777,
+      "y": 157,
+      "text": "↓",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e13",
+      "type": "rectangle",
+      "x": 640,
+      "y": 200,
+      "width": 292,
+      "height": 66,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "브랜드 운영   2",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "t14",
+      "x": 777,
+      "y": 274,
+      "text": "↓",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e15",
+      "type": "rectangle",
+      "x": 640,
+      "y": 318,
+      "width": 292,
+      "height": 74,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "현재 덱  /  전체 보기",
+        "fontSize": 17,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "t16",
+      "x": 0,
+      "y": 435,
+      "text": "각 안에서 이동할 화면",
+      "fontFamily": 2,
+      "fontSize": 18,
+      "strokeColor": "#222222"
+    },
+    {
+      "id": "e17",
+      "type": "rectangle",
+      "x": 0,
+      "y": 476,
+      "width": 932,
+      "height": 82,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f2f2f2",
+      "fillStyle": "solid",
+      "label": {
+        "text": "AI 요청 승인  ·  작업별 권한 확인  →  승인 상세 또는 전용 검토 화면",
+        "fontSize": 21,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
