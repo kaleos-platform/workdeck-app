@@ -6,9 +6,11 @@ import 'server-only'
 import { prisma } from '@/lib/prisma'
 import {
   buildCollectionStatus,
+  buildConnectionStatus,
   buildCoverage,
   findUnsynced,
   type CollectionStatus,
+  type ConnectionStatus,
   type ConvReport,
 } from './coverage'
 import {
@@ -24,10 +26,15 @@ import { addDays, HEAL_DAYS, kstToday, ymdToDate } from './plan'
 import { buildSearchTerms, type SearchTermsView } from './search-terms-core'
 import { dateRange, type SearchTermParams, type ViewParams } from './view-params'
 
-export type OverviewPage = { view: OverviewView; status: CollectionStatus }
+export type OverviewPage = {
+  view: OverviewView
+  status: CollectionStatus
+  connection: ConnectionStatus
+}
 export type SearchTermsPage = {
   view: SearchTermsView
   status: CollectionStatus
+  connection: ConnectionStatus
   brands: BrandOption[]
   campaigns: { id: string; name: string }[]
   adgroups: { id: string; name: string; campaignId: string | null }[]
@@ -50,7 +57,14 @@ const convValues = (s: ConvSum) => ({
   convAmount: s.convAmount ?? 0,
 })
 
-/** 계정·엔티티·일지 조회, 대상 계정, 수집 상태 */
+/** Json config.customers(브랜드→계정) 의 계정 ID. 모양이 다르면 [] */
+function configCustomerIds(config: unknown): string[] {
+  const customers = (config as { customers?: unknown } | null)?.customers
+  if (!customers || typeof customers !== 'object' || Array.isArray(customers)) return []
+  return Object.values(customers).filter((v): v is string => typeof v === 'string')
+}
+
+/** 계정·엔티티·일지·연결 상태 조회, 대상 계정, 수집 상태 */
 async function loadBase(
   spaceId: string,
   params: ViewParams & { campaign?: string | null; adgroup?: string | null },
@@ -61,49 +75,55 @@ async function loadBase(
   const recentFrom = addDays(yesterday, 1 - HEAL_DAYS)
   const logSelect = { customerId: true, date: true, reportType: true, status: true } as const
 
-  const [accounts, entityRows, logRows, lastLog, oldDoneCount, oldOpenRows] = await Promise.all([
-    prisma.naverAdAccountState.findMany({ where: { spaceId } }),
-    prisma.naverAdEntity.findMany({
-      where: { spaceId, type: { in: ['CAMPAIGN', 'ADGROUP'] } },
-      select: {
-        customerId: true,
-        type: true,
-        entityId: true,
-        parentId: true,
-        name: true,
-        brandKey: true,
-        channelKey: true,
-        campaignType: true,
-      },
-    }),
-    // 기간 일지 + 최근 7일 일지. 보고서 3종 전부여야 ZERO 판정이 맞다
-    prisma.naverAdCollectionLog.findMany({
-      where: {
-        spaceId,
-        date: {
-          gte: ymdToDate(range.from < recentFrom ? range.from : recentFrom),
-          lte: ymdToDate(range.to),
+  const [accounts, entityRows, logRows, lastLog, oldDoneCount, oldOpenRows, credential] =
+    await Promise.all([
+      prisma.naverAdAccountState.findMany({ where: { spaceId } }),
+      prisma.naverAdEntity.findMany({
+        where: { spaceId, type: { in: ['CAMPAIGN', 'ADGROUP'] } },
+        select: {
+          customerId: true,
+          type: true,
+          entityId: true,
+          parentId: true,
+          name: true,
+          brandKey: true,
+          channelKey: true,
+          campaignType: true,
         },
-      },
-      select: logSelect,
-    }),
-    prisma.naverAdCollectionLog.findFirst({
-      where: { spaceId, status: { in: ['OK', 'NONE'] } },
-      orderBy: { date: 'desc' },
-      select: { date: true },
-    }),
-    prisma.naverAdCollectionLog.count({
-      where: { spaceId, date: { lt: ymdToDate(recentFrom) }, status: { in: ['OK', 'NONE'] } },
-    }),
-    prisma.naverAdCollectionLog.findMany({
-      where: {
-        spaceId,
-        date: { lt: ymdToDate(recentFrom) },
-        status: { in: ['FAILED', 'PENDING'] },
-      },
-      select: logSelect,
-    }),
-  ])
+      }),
+      // 기간 일지 + 최근 7일 일지. 보고서 3종 전부여야 ZERO 판정이 맞다
+      prisma.naverAdCollectionLog.findMany({
+        where: {
+          spaceId,
+          date: {
+            gte: ymdToDate(range.from < recentFrom ? range.from : recentFrom),
+            lte: ymdToDate(range.to),
+          },
+        },
+        select: logSelect,
+      }),
+      prisma.naverAdCollectionLog.findFirst({
+        where: { spaceId, status: { in: ['OK', 'NONE'] } },
+        orderBy: { date: 'desc' },
+        select: { date: true },
+      }),
+      prisma.naverAdCollectionLog.count({
+        where: { spaceId, date: { lt: ymdToDate(recentFrom) }, status: { in: ['OK', 'NONE'] } },
+      }),
+      prisma.naverAdCollectionLog.findMany({
+        where: {
+          spaceId,
+          date: { lt: ymdToDate(recentFrom) },
+          status: { in: ['FAILED', 'PENDING'] },
+        },
+        select: logSelect,
+      }),
+      // 비밀값 컬럼은 고르지 않는다
+      prisma.spaceCredential.findUnique({
+        where: { spaceId_provider: { spaceId, provider: 'naver-searchad' } },
+        select: { healthError: true, lastVerifiedAt: true, config: true },
+      }),
+    ])
   // type 은 where 에서 CAMPAIGN·ADGROUP 로 좁혔다
   const entities = entityRows as EntityLite[]
 
@@ -129,6 +149,14 @@ async function loadBase(
     entities,
     targets,
     brandAdgroupIds: brand.adgroupIds,
+    // 화면 필터(targets)와 무관하게 config 의 계정 전체 기준
+    connection: buildConnectionStatus({
+      credential: credential && {
+        ...credential,
+        customerIds: configCustomerIds(credential.config),
+      },
+      campaigns: entities.filter((e) => e.type === 'CAMPAIGN'),
+    }),
     logs: logRows.map(toDay),
     // 유형 무관 전체 캠페인. SHOPPING 만 넣으면 WEB_SITE 행이 전부 미동기화가 된다
     campaignIds: new Set(entities.filter((e) => e.type === 'CAMPAIGN').map((e) => e.entityId)),
@@ -222,6 +250,7 @@ export async function loadOverview(
       unsyncedCampaigns,
     }),
     status: buildCollectionStatus({ ...base.statusInput, recentLogs: base.logs, dailyLogKeys }),
+    connection: base.connection,
   }
 }
 
@@ -296,6 +325,7 @@ export async function loadSearchTerms(
       unsyncedCampaigns,
     }),
     status: buildCollectionStatus({ ...base.statusInput, recentLogs: base.logs, dailyLogKeys }),
+    connection: base.connection,
     brands: brandOptions(base.entities),
     campaigns: base.entities
       .filter((e) => e.type === 'CAMPAIGN' && shopping.has(e.entityId))

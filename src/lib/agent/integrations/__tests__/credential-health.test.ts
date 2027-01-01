@@ -1,6 +1,19 @@
 /** @jest-environment node */
 jest.mock('@/lib/prisma', () => ({
-  prisma: { spaceCredential: { findMany: jest.fn(), update: jest.fn() } },
+  prisma: {
+    spaceCredential: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      findFirst: jest.fn(),
+      update: jest.fn(),
+      updateMany: jest.fn(),
+    },
+  },
+}))
+jest.mock('@/lib/agent/integrations/naver-searchad', () => ({
+  PROVIDER: 'naver-searchad',
+  loadNaverCred: jest.fn(),
+  verifyNaverCred: jest.fn(),
 }))
 jest.mock('@/lib/slack/send-notification', () => ({ sendSpaceNotification: jest.fn() }))
 jest.mock('@/lib/agent/integrations/meta-ads', () => ({
@@ -37,10 +50,14 @@ import { readGoogle, writeGoogleIf } from '@/lib/integrations/google-marketing-s
 import { sendSpaceNotification } from '@/lib/slack/send-notification'
 import { fetchAdAccountCurrencies, loadMetaCred } from '@/lib/agent/integrations/meta-ads'
 import { loadGoogleCred, verifyGoogleBrands } from '@/lib/agent/integrations/google-marketing'
-import { checkCredentialHealth } from '../credential-health'
+import { loadNaverCred, verifyNaverCred } from '@/lib/agent/integrations/naver-searchad'
+import { checkCredentialHealth, checkCredentialHealthFor } from '../credential-health'
 
 const findMany = prisma.spaceCredential.findMany as jest.Mock
 const update = prisma.spaceCredential.update as jest.Mock
+const findUnique = prisma.spaceCredential.findUnique as jest.Mock
+const findFirst = prisma.spaceCredential.findFirst as jest.Mock
+const updateMany = prisma.spaceCredential.updateMany as jest.Mock
 const notify = sendSpaceNotification as jest.Mock
 const base = { lastError: null, healthError: null, healthAlertedAt: null }
 const meta = (o = {}) => ({ id: 'c1', spaceId: 'sp1', provider: 'meta-ads', ...base, ...o })
@@ -69,6 +86,10 @@ beforeEach(() => {
   ;(verifyGoogleBrands as jest.Mock).mockResolvedValue(undefined)
   notify.mockResolvedValue(true)
   update.mockResolvedValue({})
+  ;(loadNaverCred as jest.Mock).mockResolvedValue({ secret: {}, config: {} })
+  ;(verifyNaverCred as jest.Mock).mockResolvedValue(undefined)
+  findFirst.mockResolvedValue({ id: 'c3' })
+  updateMany.mockResolvedValue({ count: 1 })
 })
 
 it('정상이면 lastVerifiedAt 갱신·알림 없음, 복호화 id 를 결과에 남긴다', async () => {
@@ -325,5 +346,120 @@ describe('카페24', () => {
       ;(writeCafe24If as jest.Mock).mockRejectedValue(new Error('db down'))
       expect(await checkCredentialHealth()).toMatchObject({ failed: 0, errors: 0 })
     })
+  })
+})
+
+describe('네이버 검색광고 · 단일 행 점검', () => {
+  const naver = (o = {}) => ({
+    id: 'c3',
+    spaceId: 'sp3',
+    provider: 'naver-searchad',
+    iv: 'iv1',
+    ...base,
+    ...o,
+  })
+  const run = () => checkCredentialHealthFor('sp3', 'naver-searchad')
+  const savedData = () => updateMany.mock.calls[0][0].data
+  const fail = () => (verifyNaverCred as jest.Mock).mockRejectedValue(new Error('invalid key'))
+
+  it('행이 없으면 found:false — probe·update 없음', async () => {
+    findUnique.mockResolvedValue(null)
+    expect(await run()).toEqual({ found: false, failed: false })
+    expect(findUnique.mock.calls[0][0]).toMatchObject({
+      where: { spaceId_provider: { spaceId: 'sp3', provider: 'naver-searchad' } },
+      select: { id: true, iv: true, healthError: true },
+    })
+    expect(verifyNaverCred).not.toHaveBeenCalled()
+    expect(update).not.toHaveBeenCalled()
+    expect(updateMany).not.toHaveBeenCalled()
+  })
+
+  it('PROBES 에 없는 provider 는 found:false', async () => {
+    findUnique.mockResolvedValue(naver({ provider: 'unknown' }))
+    expect(await checkCredentialHealthFor('sp3', 'unknown')).toEqual({
+      found: false,
+      failed: false,
+    })
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it('성공하면 장애 상태를 풀고 복구를 알린다', async () => {
+    findUnique.mockResolvedValue(
+      naver({ healthError: 'x', lastError: 'x', healthAlertedAt: new Date() })
+    )
+    expect(await run()).toEqual({ found: true, failed: false })
+    expect(updateMany.mock.calls[0][0].where).toEqual({ id: 'c3', iv: 'iv1' })
+    expect(savedData()).toEqual({
+      healthError: null,
+      healthAlertedAt: null,
+      lastVerifiedAt: expect.any(Date),
+      lastError: null,
+    })
+    expect(notify).toHaveBeenCalledTimes(1)
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it('실패하면 알리고 failed:true', async () => {
+    findUnique.mockResolvedValue(naver())
+    fail()
+    expect(await run()).toEqual({ found: true, failed: true })
+    expect(notify).toHaveBeenCalledTimes(1)
+    expect(updateMany.mock.calls[0][0].where).toEqual({ id: 'c3', iv: 'iv1' })
+    expect(savedData()).toEqual({
+      healthError: 'invalid key',
+      healthAlertedAt: expect.any(Date),
+      lastError: 'invalid key',
+    })
+  })
+
+  it('성공인데 lastError 가 다른 경로 것이면 건드리지 않는다', async () => {
+    findUnique.mockResolvedValue(naver({ healthError: 'x', lastError: 'report failed' }))
+    await run()
+    expect(savedData()).not.toHaveProperty('lastError')
+  })
+
+  describe.each([
+    ['실패', { healthAlertedAt: null }, true],
+    ['복구', { healthError: 'x', healthAlertedAt: new Date() }, false],
+  ])('점검 중 키가 바뀌면(%s)', (_name, state, failing) => {
+    beforeEach(() => {
+      if (failing) fail()
+      findFirst.mockResolvedValue(null)
+    })
+
+    it('단일 점검은 알림·저장하지 않는다', async () => {
+      findUnique.mockResolvedValue(naver(state))
+      expect(await run()).toEqual({ found: true, failed: false })
+      expect(findFirst).toHaveBeenCalledWith({
+        where: { id: 'c3', iv: 'iv1' },
+        select: { id: true },
+      })
+      expect(notify).not.toHaveBeenCalled()
+      expect(updateMany).not.toHaveBeenCalled()
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    it('일일 점검도 같다 — 결과에 세지 않는다', async () => {
+      findMany.mockResolvedValue([naver(state)])
+      expect(await checkCredentialHealth()).toMatchObject({ checked: 0, failed: 0, notified: 0 })
+      expect(notify).not.toHaveBeenCalled()
+      expect(updateMany).not.toHaveBeenCalled()
+    })
+  })
+
+  it('Cafe24·Google 은 probe 가 iv 를 바꿔도 기존대로 알리고 update 한다', async () => {
+    findFirst.mockResolvedValue(null)
+    findMany.mockResolvedValue([
+      google({ iv: 'old' }),
+      { id: 'c4', spaceId: 'sp4', provider: 'cafe24', iv: 'old', ...base },
+    ])
+    ;(verifyGoogleBrands as jest.Mock).mockRejectedValue(new Error('invalid_grant'))
+    ;(getAccessToken as jest.Mock).mockRejectedValue(new Cafe24Error('token', 'reauth_required'))
+    expect(await checkCredentialHealth()).toMatchObject({ checked: 2, failed: 2, notified: 2 })
+    expect(update.mock.calls.map((c) => c[0].where)).toEqual(
+      expect.arrayContaining([{ id: 'c2' }, { id: 'c4' }])
+    )
+    expect(findFirst).not.toHaveBeenCalled()
+    expect(updateMany).not.toHaveBeenCalled()
   })
 })
