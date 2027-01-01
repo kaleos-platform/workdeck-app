@@ -221,7 +221,7 @@ export async function loadFulfillPreview(s: SettingRow, now: Date): Promise<Prev
     prisma.delOrder.findMany({
       where: {
         spaceId: s.spaceId,
-        orderDate: { gte: new Date(today - 9 * DAY) },
+        orderDate: { gte: new Date(today - 31 * DAY) },
         orderType: 'NORMAL',
         batch: { source: 'MANUAL' },
         OR: [{ channelId: s.channelId }, { channelId: null }],

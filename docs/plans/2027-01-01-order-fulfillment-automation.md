@@ -112,6 +112,7 @@ API 3채널(스마트스토어 판매자배송, 쿠팡 판매자배송, 카페24
 - `channel-order-todo.tsx`: 읽기 전용 「자동 등록 미리보기」 영역.
 - 테스트 `__tests__/fulfill-candidates.test.ts`: 분할·혼합(N배송)·취소·미매칭·사람 등록 일치/불일치·**수량 교차**·주문번호 없음(unverified)·쿠팡 박스 분리.
 - 판정 대상 = 결제 후 1영업일이 지난(사람 등록이 끝났어야 할) 배송 단위만. 미리보기는 한 시점 스냅샷이라 같은 단위를 반복 집계하지 않음(고유 unitKey 기준). 일별 기록 테이블은 두지 않음 — `ponytail:` 과거 일자 재구성 불가, 필요하면 일별 결과 테이블 추가.
+- `merged_manual`(쿠팡, 사람이 여러 박스를 주문번호 하나로 묶어 등록·합계 일치)은 완료 기준에서 일치로 본다 — 자동 등록은 박스별이라 구성 차이일 뿐 누락·오등록 아님.
 - 완료 기준: 한 스냅샷이 수집 정상일 7일을 덮고, 그 안의 **고유 배송 단위** ≥ 30, `mismatch` 0, `unverified` 0(있으면 원인 해소 후 재시작), `missing_manual` 은 전부 사람이 실제로 미등록이었음을 확인(대사 B 와 일치).
 
 **2단계 진입 조건(Codex 2차)**: ① 발주확인(3단계)과 재조회 확인이 먼저 — 발주확인 증거(`FulfillWrite CONFIRM SUCCEEDED` + 채널 재조회 상태)가 없는 주문은 파일 생성·위킵 인계 금지. 따라서 실제 순서는 2a 자동 DRAFT 등록(인계 금지) → 3 발주확인 → 2b 인계 허용. ② 재고 사전 검증은 `batch-outbound.ts` 의 차감 규칙과 **같은 함수**로 기대량 계산(fulfillments 또는 optionId 로 출고 옵션·수량 확정, listingId 만 있고 fulfillments 없으면 보류). ③ 혼합 주문 동시성: N배송 sync 와 register 는 같은 키 `pg_advisory_xact_lock(hash(spaceId, orderNumber))` 를 트랜잭션 안에서 잡은 뒤 상대 주문을 다시 조회하고 생성(기존 nbaesong-sync 의 트랜잭션 밖 조회를 안으로 이동).
