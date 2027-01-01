@@ -28,8 +28,8 @@ const SECTIONS: {
   {
     href: '/admin/billing',
     permission: 'BILLING',
-    title: '결제',
-    description: '과금 모드/가격 관리, 결제 이력',
+    title: '결제 관리',
+    description: '업무 공개 상태·요금 방식·가격, 결제 이력',
   },
   {
     href: '/admin/decks',

@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Table,
   TableBody,
@@ -29,6 +30,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from '@/components/ui/dialog'
 import {
   Form,
@@ -160,7 +162,8 @@ export function SubscriptionsClient() {
   const [pilotDeck, setPilotDeck] = useState('')
   const [pilotNote, setPilotNote] = useState('')
   const [pilotBusy, setPilotBusy] = useState(false)
-  const [pilotResult, setPilotResult] = useState<{ ok: boolean; text: string } | null>(null)
+  const [pilotError, setPilotError] = useState<string | null>(null)
+  const [pilotNotice, setPilotNotice] = useState<'enabled' | 'reload-failed' | null>(null)
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { note: '', trialEndsOn: '' },
@@ -173,8 +176,12 @@ export function SubscriptionsClient() {
       const json = await res.json()
       if (!res.ok) throw new Error(json.message ?? '구독 현황을 불러오지 못했습니다')
       setData(json)
+      // 어떤 경로로든 목록을 다시 받으면 갱신 실패 안내는 거둔다
+      setPilotNotice((notice) => (notice === 'reload-failed' ? null : notice))
+      return true
     } catch (e) {
       setError(e instanceof Error ? e.message : '구독 현황을 불러오지 못했습니다')
+      return false
     } finally {
       setLoading(false)
     }
@@ -268,9 +275,24 @@ export function SubscriptionsClient() {
       setSaveError(e instanceof Error ? e.message : '변경에 실패했습니다')
     }
   }
+  function resetPilot() {
+    setPilotSpace('')
+    setPilotDeck('')
+    setPilotNote('')
+    setPilotError(null)
+  }
+  function changePilotOpen(next: boolean) {
+    if (pilotBusy) return
+    setPilotOpen(next)
+    if (!next) resetPilot()
+  }
+  async function reloadAfterPilot() {
+    setPilotNotice((await load()) ? 'enabled' : 'reload-failed')
+  }
   async function enablePilot() {
     setPilotBusy(true)
-    setPilotResult(null)
+    setPilotError(null)
+    setPilotNotice(null)
     try {
       const res = await fetch('/api/admin/subscriptions/pilot-decks', {
         method: 'POST',
@@ -283,17 +305,15 @@ export function SubscriptionsClient() {
       })
       const json = await res.json()
       if (!res.ok) throw new Error(json.message ?? '시범 업무를 켜지 못했습니다')
-      setPilotResult({ ok: true, text: '시범 업무를 켰습니다' })
-      setPilotNote('')
-      await load()
     } catch (e) {
-      setPilotResult({
-        ok: false,
-        text: e instanceof Error ? e.message : '시범 업무를 켜지 못했습니다',
-      })
+      setPilotError(e instanceof Error ? e.message : '시범 업무를 켜지 못했습니다')
+      return
     } finally {
       setPilotBusy(false)
     }
+    setPilotOpen(false)
+    resetPilot()
+    await reloadAfterPilot()
   }
   if (loading && !data)
     return (
@@ -315,7 +335,7 @@ export function SubscriptionsClient() {
   const decks = [...new Map(data.rows.map((row) => [row.deckAppId, row.deckName])).entries()]
   return (
     <div className="space-y-6">
-      {error && (
+      {error && pilotNotice !== 'reload-failed' && (
         <div className="flex items-center gap-2">
           <p role="alert" className="text-sm text-destructive">
             {error}
@@ -325,28 +345,34 @@ export function SubscriptionsClient() {
           </Button>
         </div>
       )}
-      <section className="rounded-md border p-3" aria-label="준비중 업무 시범 켜기">
-        <button
-          type="button"
-          aria-expanded={pilotOpen}
-          onClick={() => setPilotOpen((value) => !value)}
-          className="flex items-center gap-1 text-sm font-medium"
-        >
-          {pilotOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
-          준비중 업무 시범 켜기
-        </button>
-        {pilotOpen && (
-          <div className="mt-3 space-y-3">
-            <p className="text-xs text-muted-foreground">
-              공개 전 업무를 선택한 Space에만 켭니다. 결제·체험 상태는 바뀌지 않고, 유료 업무는
-              면제로 기록되며 사유는 감사 로그에 남습니다.
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xs text-muted-foreground">
+          이용 상태 판정 순서: 무료 제공(업무 요금 방식) → 면제 → 구독 중 → 체험 중 → 유예·결제 준비
+          → 이용 제한
+        </p>
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          {data.closedDecks.length === 0 && (
+            <span className="text-xs text-muted-foreground">켤 준비중 업무가 없습니다</span>
+          )}
+          <Dialog open={pilotOpen} onOpenChange={changePilotOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline" disabled={data.closedDecks.length === 0}>
+                준비중 업무 시범 켜기
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>준비중 업무 시범 켜기</DialogTitle>
+                <DialogDescription>
+                  공개 전 업무를 선택한 Space에만 켭니다. 결제·체험 상태는 바뀌지 않고, 유료 업무는
+                  면제로 기록되며 사유는 감사 로그에 남습니다.
+                </DialogDescription>
+              </DialogHeader>
               <select
                 aria-label="시범 Space"
                 value={pilotSpace}
                 onChange={(e) => setPilotSpace(e.target.value)}
-                className="h-9 rounded-md border bg-background px-3 text-sm"
+                className="h-9 w-full rounded-md border bg-background px-3 text-sm"
               >
                 <option value="">Space 선택</option>
                 {data.spaces.map((space) => (
@@ -359,7 +385,7 @@ export function SubscriptionsClient() {
                 aria-label="시범 업무"
                 value={pilotDeck}
                 onChange={(e) => setPilotDeck(e.target.value)}
-                className="h-9 rounded-md border bg-background px-3 text-sm"
+                className="h-9 w-full rounded-md border bg-background px-3 text-sm"
               >
                 <option value="">준비중 업무 선택</option>
                 {data.closedDecks.map((closed) => (
@@ -368,33 +394,52 @@ export function SubscriptionsClient() {
                   </option>
                 ))}
               </select>
-              <Input
+              <Textarea
                 aria-label="시범 사유"
                 placeholder="사유 (필수, 200자 이내)"
                 maxLength={200}
                 value={pilotNote}
                 onChange={(e) => setPilotNote(e.target.value)}
-                className="w-full sm:w-72"
               />
-              <Button
-                size="sm"
-                disabled={pilotBusy || !pilotSpace || !pilotDeck || !pilotNote.trim()}
-                onClick={enablePilot}
-              >
-                {pilotBusy ? '켜는 중...' : '켜기'}
-              </Button>
-            </div>
-            {pilotResult && (
-              <p
-                role={pilotResult.ok ? 'status' : 'alert'}
-                className={pilotResult.ok ? 'text-sm text-emerald-700' : 'text-sm text-destructive'}
-              >
-                {pilotResult.text}
-              </p>
-            )}
-          </div>
-        )}
-      </section>
+              {pilotError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {pilotError}
+                </p>
+              )}
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  disabled={pilotBusy}
+                  onClick={() => changePilotOpen(false)}
+                >
+                  취소
+                </Button>
+                <Button
+                  disabled={pilotBusy || !pilotSpace || !pilotDeck || !pilotNote.trim()}
+                  onClick={enablePilot}
+                >
+                  {pilotBusy ? '켜는 중...' : '켜기'}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+      {pilotNotice === 'enabled' && (
+        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
+          시범 업무를 켰습니다
+        </p>
+      )}
+      {pilotNotice === 'reload-failed' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-destructive">
+            시범 업무를 켰지만 목록을 새로 불러오지 못했습니다
+          </p>
+          <Button size="sm" variant="outline" onClick={reloadAfterPilot}>
+            다시 불러오기
+          </Button>
+        </div>
+      )}
       <section className="space-y-3" aria-label="Space·업무별 구독 현황">
         <div className="flex flex-wrap items-center gap-2">
           <Input
@@ -653,6 +698,11 @@ export function SubscriptionsClient() {
                         </div>
                         {row.spaceExempt && (
                           <p className="mt-1 text-xs text-muted-foreground">전체 Space 면제 적용</p>
+                        )}
+                        {row.accessReason === 'FREE_BETA' && (
+                          <p className="mt-1 text-xs whitespace-normal text-muted-foreground">
+                            무료 제공 업무라 지금은 면제 영향 없음 · 유료 전환 뒤 적용
+                          </p>
                         )}
                         {row.exemptNote && (
                           <p

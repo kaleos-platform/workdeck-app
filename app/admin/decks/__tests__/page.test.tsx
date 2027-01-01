@@ -75,7 +75,10 @@ test('상단 메뉴는 업무 관리 하나로 진입하고 전용 기능은 직
     'href',
     '/admin/subscriptions'
   )
-  expect(within(nav).getByRole('link', { name: '결제' })).toHaveAttribute('href', '/admin/billing')
+  expect(within(nav).getByRole('link', { name: '결제 관리' })).toHaveAttribute(
+    'href',
+    '/admin/billing'
+  )
 })
 
 test('대시보드는 업무 관리 카드로 진입한다', async () => {

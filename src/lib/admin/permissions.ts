@@ -11,7 +11,7 @@ export const ADMIN_PERMISSIONS: readonly {
 }[] = [
   { key: 'USERS', label: '사용자', href: '/admin/users' },
   { key: 'SUBSCRIPTIONS', label: '구독 현황', href: '/admin/subscriptions' },
-  { key: 'BILLING', label: '결제', href: '/admin/billing' },
+  { key: 'BILLING', label: '결제 관리', href: '/admin/billing' },
   { key: 'DECKS', label: '업무 관리', href: '/admin/decks' },
   { key: 'LEADS', label: '도입 신청', href: '/admin/leads' },
   { key: 'TEMPLATES', label: '템플릿', href: '/admin/templates' },
