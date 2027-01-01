@@ -265,6 +265,9 @@ function GeneralTab({ data, onSaved }: { data: SettingsData; onSaved: (d: Settin
           onChange={(e) => setChannelId(e.target.value)}
         />
         <p className="text-xs text-muted-foreground">
+          새 문의가 오면 이 채널에 원문과 함께 알려요. AI 답장 초안은 그 메시지의 댓글로 달려요.
+        </p>
+        <p className="text-xs text-muted-foreground">
           Slack 채널 ID를 적어 주세요. 비워 두면 승인 채널로 알립니다.
         </p>
       </div>
