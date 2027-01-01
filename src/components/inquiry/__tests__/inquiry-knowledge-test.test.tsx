@@ -225,10 +225,35 @@ describe('답 못한 질문 — 테스트·해결', () => {
   beforeEach(() => {
     mockTab = 'gaps'
   })
+  const expand = async (name: RegExp = /제주 배송/) =>
+    fireEvent.click(await screen.findByRole('button', { name, expanded: false }))
   const run = async () => {
     render(<InquiryKnowledge />)
+    await expand()
     fireEvent.click(await screen.findByRole('button', { name: '지금 지식으로 테스트' }))
   }
+
+  it('행은 한 줄로 접혀 있고, 누르면 그 행만 펼친다', async () => {
+    gaps = [gap(), gap({ conversationId: 'c2', summary: '반품 비용 문의' })]
+    render(<InquiryKnowledge />)
+    await screen.findByRole('button', { name: /제주 배송/, expanded: false })
+    expect(screen.queryByRole('button', { name: '지금 지식으로 테스트' })).toBeNull()
+    await expand()
+    expect(screen.getAllByRole('button', { name: '지금 지식으로 테스트' })).toHaveLength(1)
+    await expand(/반품 비용/)
+    expect(screen.getByRole('button', { name: /제주 배송/, expanded: false })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: '지금 지식으로 테스트' })).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: /반품 비용/, expanded: true }))
+    expect(screen.queryByRole('button', { name: '지금 지식으로 테스트' })).toBeNull()
+  })
+
+  it('테스트 중 접었다면 결과가 왔을 때 다시 펼친다', async () => {
+    await run()
+    fireEvent.click(screen.getByRole('button', { name: /제주 배송/, expanded: true }))
+    expect(
+      await screen.findByRole('button', { name: /제주 배송/, expanded: true })
+    ).toBeInTheDocument()
+  })
 
   it('확인 필요 행은 버튼이 없고, 요약 없는 행은 꺼진다', async () => {
     gaps = [
@@ -236,9 +261,10 @@ describe('답 못한 질문 — 테스트·해결', () => {
       gap({ conversationId: 'c2', summary: null }),
     ]
     render(<InquiryKnowledge />)
-    const buttons = await screen.findAllByRole('button', { name: '지금 지식으로 테스트' })
-    expect(buttons).toHaveLength(1)
-    expect(buttons[0]).toBeDisabled()
+    await expand()
+    expect(screen.queryByRole('button', { name: '지금 지식으로 테스트' })).toBeNull()
+    await expand(/요약 없음/)
+    expect(screen.getByRole('button', { name: '지금 지식으로 테스트' })).toBeDisabled()
     expect(screen.getByText('요약이 없어 테스트할 수 없어요')).toBeInTheDocument()
   })
 
