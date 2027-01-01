@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import type { CollectionStatus } from '@/lib/naver-ads/coverage'
 import type { EmptyReason } from '@/lib/naver-ads/overview-core'
-import { backfillText } from './status-line'
+import { backfillText, gapsText, lostText, missingText } from './status-line'
 
 const COPY: Record<EmptyReason, { title: string; description?: string }> = {
   NO_ACCOUNT: {
@@ -23,26 +23,33 @@ const COPY: Record<EmptyReason, { title: string; description?: string }> = {
     description: '검색어나 필터를 바꿔 보세요',
   },
 }
+const OVERVIEW_NO_MATCH = '조건에 맞는 광고 데이터가 없습니다'
 
 /** 수집 안 된 기간의 설명은 상태 줄과 같은 값 */
 function collectingText(status?: CollectionStatus) {
-  if (status?.backfill) return backfillText(status.backfill)
-  if (status?.missingRecent.length) return `수집 실패 ${status.missingRecent.length}일`
+  if (!status) return
+  const { backfill, missingRecent, gaps, lost } = status
+  if (backfill) return backfillText(backfill)
+  if (missingRecent.length) return missingText(missingRecent.length)
+  return [gaps && gapsText(gaps), lost && lostText(lost)].filter(Boolean).join(' · ')
 }
 
 export function EmptyState({
+  screen,
   reason,
   clearHref,
   widerHref,
   status,
 }: {
+  screen: 'overview' | 'searchTerms'
   reason: EmptyReason
   clearHref?: string
   widerHref?: string
   status?: CollectionStatus
 }) {
-  const { title, description = reason === 'NOT_COLLECTED' ? collectingText(status) : undefined } =
-    COPY[reason]
+  const copy = COPY[reason]
+  const title = reason === 'NO_MATCH' && screen === 'overview' ? OVERVIEW_NO_MATCH : copy.title
+  const description = reason === 'NOT_COLLECTED' ? collectingText(status) : copy.description
   const action =
     reason === 'NO_MATCH'
       ? clearHref && { href: clearHref, label: '필터 지우기' }

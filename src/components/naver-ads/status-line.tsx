@@ -36,6 +36,10 @@ function StatusBadge({
 export const backfillText = ({ done, total }: { done: number; total: number }) =>
   `지난 데이터 채우는 중 ${done}/${total}`
 
+export const missingText = (days: number) => `누락 ${days}일`
+export const gapsText = (days: number) => `수집 누락 ${days}일(자동 복구 안 됨)`
+export const lostText = (days: number) => `영구 누락 ${days}일`
+
 function termConvText(starts: CollectionStatus['termConvStarts']): string {
   const retention = `(네이버 보관 ${RETENTION_DAYS.SHOPPINGKEYWORD_CONVERSION_DETAIL}일)`
   if (!starts.length) return `검색어별 구매는 아직 없음${retention}`
@@ -57,17 +61,17 @@ export function StatusLine({ status }: { status: CollectionStatus }) {
       )}
       {missingRecent.length > 0 && (
         <StatusBadge tone="amber" title={missingRecent.map(mdLabel).join(', ')}>
-          {`누락 ${missingRecent.length}일`}
+          {missingText(missingRecent.length)}
         </StatusBadge>
       )}
       {backfill && <StatusBadge tone="blue">{backfillText(backfill)}</StatusBadge>}
       {retrying > 0 && (
         <StatusBadge tone="amber">{`수집 실패 ${retrying}일 재시도 중`}</StatusBadge>
       )}
-      {gaps > 0 && <StatusBadge tone="red">{`수집 누락 ${gaps}일(자동 복구 안 됨)`}</StatusBadge>}
+      {gaps > 0 && <StatusBadge tone="red">{gapsText(gaps)}</StatusBadge>}
       {lost > 0 && (
         <StatusBadge tone="red" title="네이버 보관 기간이 지나 다시 받을 수 없습니다">
-          {`영구 누락 ${lost}일`}
+          {lostText(lost)}
         </StatusBadge>
       )}
       <StatusBadge tone="muted">{termConvText(status.termConvStarts)}</StatusBadge>

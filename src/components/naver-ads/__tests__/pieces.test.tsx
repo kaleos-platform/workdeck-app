@@ -135,21 +135,30 @@ describe('EmptyState', () => {
     ['NOT_COLLECTED', '이 기간은 아직 수집되지 않았습니다'],
     ['NO_ACTIVITY', '이 기간에는 광고 노출이 없었습니다'],
     ['NO_SPEND', '이 기간에는 광고비와 구매가 없었습니다'],
-    ['NO_MATCH', '조건에 맞는 검색어가 없습니다'],
   ] as const)('%s 제목', (reason, title) => {
-    render(<EmptyState reason={reason} />)
+    render(<EmptyState screen="overview" reason={reason} />)
     expect(screen.getByText(title)).toBeInTheDocument()
     expect(screen.queryByRole('link')).toBeNull()
   })
 
+  it.each([
+    ['overview', '조건에 맞는 광고 데이터가 없습니다'],
+    ['searchTerms', '조건에 맞는 검색어가 없습니다'],
+  ] as const)('NO_MATCH 제목은 화면별(%s)', (screenName, title) => {
+    render(<EmptyState screen={screenName} reason="NO_MATCH" />)
+    expect(screen.getByText(title)).toBeInTheDocument()
+  })
+
   it('NO_MATCH 는 필터 지우기 링크', () => {
-    render(<EmptyState reason="NO_MATCH" clearHref="/clear" widerHref="/wider" />)
+    render(
+      <EmptyState screen="searchTerms" reason="NO_MATCH" clearHref="/clear" widerHref="/wider" />
+    )
     expect(screen.getByRole('link', { name: '필터 지우기' })).toHaveAttribute('href', '/clear')
     expect(screen.queryByRole('link', { name: '90일로 보기' })).toBeNull()
   })
 
   it.each(['NO_ACTIVITY', 'NO_SPEND'] as const)('%s 는 widerHref 가 있으면 90일 링크', (reason) => {
-    render(<EmptyState reason={reason} widerHref="/wider" />)
+    render(<EmptyState screen="overview" reason={reason} widerHref="/wider" />)
     expect(screen.getByRole('link', { name: '90일로 보기' })).toHaveAttribute('href', '/wider')
   })
 
@@ -157,12 +166,19 @@ describe('EmptyState', () => {
     const missingRecent = ['2026-12-30', '2026-12-31']
     const { rerender } = render(
       <EmptyState
+        screen="overview"
         reason="NOT_COLLECTED"
         status={{ ...base, missingRecent, backfill: { done: 40, total: 100 } }}
       />
     )
     expect(screen.getByText('지난 데이터 채우는 중 40/100')).toBeInTheDocument()
-    rerender(<EmptyState reason="NOT_COLLECTED" status={{ ...base, missingRecent }} />)
-    expect(screen.getByText('수집 실패 2일')).toBeInTheDocument()
+    rerender(
+      <EmptyState screen="overview" reason="NOT_COLLECTED" status={{ ...base, missingRecent }} />
+    )
+    expect(screen.getByText('누락 2일')).toBeInTheDocument()
+    rerender(
+      <EmptyState screen="overview" reason="NOT_COLLECTED" status={{ ...base, gaps: 3, lost: 4 }} />
+    )
+    expect(screen.getByText('수집 누락 3일(자동 복구 안 됨) · 영구 누락 4일')).toBeInTheDocument()
   })
 })
