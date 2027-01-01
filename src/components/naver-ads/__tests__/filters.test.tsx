@@ -93,6 +93,21 @@ describe('NaverAdsFilters', () => {
     expect(replace).toHaveBeenLastCalledWith('/d/naver-ads')
   })
 
+  it('브랜드를 바꾸면 캠페인·광고그룹을 지운다', async () => {
+    renderTerms({ campaign: 'cmp-1', adgroup: 'grp-1', q: '원피스', page: 2 })
+    await pick('브랜드', '크림드')
+    expect(replace).toHaveBeenCalledWith(searchTermsHref({ brand: 'kreamd', q: '원피스' }))
+  })
+
+  it('목록에 없는 값은 빈 칸 대신 「목록에 없는 …」으로 보인다', () => {
+    renderTerms({ brand: 'gone', campaign: 'cmp-gone', adgroup: 'grp-gone' })
+    for (const label of ['브랜드', '캠페인', '광고그룹']) {
+      expect(screen.getByRole('combobox', { name: label })).toHaveTextContent(
+        `목록에 없는 ${label}`
+      )
+    }
+  })
+
   it('필터를 바꾸면 page 를 초기화한다', async () => {
     renderTerms({ page: 3 })
     await pick('캠페인', '캠페인 하나')

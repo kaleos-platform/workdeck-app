@@ -67,6 +67,9 @@ function FilterSelect({
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={ALL}>전체 {label}</SelectItem>
+        {value && !options.some((o) => o.id === value) && (
+          <SelectItem value={value}>목록에 없는 {label}</SelectItem>
+        )}
         {options.map((o) => (
           <SelectItem key={o.id} value={o.id}>
             {o.name}
@@ -150,7 +153,7 @@ export function NaverAdsFilters(props: Props) {
           label="브랜드"
           value={props.params.brand}
           options={props.brands.map((b) => ({ id: b.key, name: b.label }))}
-          onChange={(brand) => apply({ brand })}
+          onChange={(brand) => apply({ brand, campaign: null, adgroup: null })}
         />
       )}
       {termControls}
