@@ -121,11 +121,31 @@ type Row = {
   id: string
   spaceId: string
   provider: string
+  iv: string
   config: unknown
   lastError: string | null
   healthError: string | null
   healthAlertedAt: Date | null
 }
+
+const ROW_SELECT = {
+  id: true,
+  spaceId: true,
+  provider: true,
+  iv: true,
+  config: true,
+  lastError: true,
+  healthError: true,
+  healthAlertedAt: true,
+} as const
+
+const emptyResult = (): HealthResult => ({
+  checked: 0,
+  failed: 0,
+  notified: 0,
+  errors: 0,
+  decryptedCredentialIds: [],
+})
 
 export type HealthResult = {
   checked: number
@@ -149,23 +169,9 @@ export async function checkCredentialHealth(): Promise<HealthResult> {
         { provider: { startsWith: `${CAFE24}:` } }, // 쇼핑몰 행
       ],
     },
-    select: {
-      id: true,
-      spaceId: true,
-      provider: true,
-      config: true,
-      lastError: true,
-      healthError: true,
-      healthAlertedAt: true,
-    },
+    select: ROW_SELECT,
   })
-  const out: HealthResult = {
-    checked: 0,
-    failed: 0,
-    notified: 0,
-    errors: 0,
-    decryptedCredentialIds: [],
-  }
+  const out = emptyResult()
   const queue = [...rows]
   const worker = async () => {
     for (let row = queue.shift(); row; row = queue.shift()) {
@@ -186,8 +192,23 @@ export async function checkCredentialHealth(): Promise<HealthResult> {
   return out
 }
 
+/** 자격증명 하나만 바로 점검한다(업무를 켠 직후 연결 확인). 판정·알림은 일일 점검과 같다. */
+export async function checkCredentialHealthFor(
+  spaceId: string,
+  provider: string
+): Promise<{ found: boolean; failed: boolean }> {
+  if (!Object.hasOwn(PROBES, provider)) return { found: false, failed: false }
+  const row = await prisma.spaceCredential.findUnique({
+    where: { spaceId_provider: { spaceId, provider } },
+    select: ROW_SELECT,
+  })
+  if (!row) return { found: false, failed: false }
+  const out = emptyResult()
+  await checkOne(row, out)
+  return { found: true, failed: out.failed > 0 }
+}
+
 async function checkOne(row: Row, out: HealthResult): Promise<void> {
-  out.checked++
   const cafe24 = isCafe24(row.provider)
   // 레거시 행도 config.mallId 로 읽는다(없으면 null = 레거시 행 그대로).
   const mallId = cafe24 ? ((row.config as { mallId?: string } | null)?.mallId ?? null) : null
@@ -200,6 +221,28 @@ async function checkOne(row: Row, out: HealthResult): Promise<void> {
   } catch (err) {
     error = maskSecrets(err instanceof Error ? err.message : String(err)).slice(0, 500)
   }
+
+  // 네이버: 점검 중 키가 새로 저장됐으면(iv 변경) 이전 키의 결과를 버린다.
+  // Cafe24·Google probe 는 토큰 갱신·승격 때 스스로 iv 를 바꾸므로 적용하지 않는다.
+  // ponytail: 확인과 저장 사이의 좁은 창은 수용 — 저장은 iv 조건이라 덮어쓰지 않고, 알림만 드물게 나갈 수 있다.
+  const versioned = row.provider === NAVER
+  if (versioned) {
+    const same = await prisma.spaceCredential.findFirst({
+      where: { id: row.id, iv: row.iv },
+      select: { id: true },
+    })
+    if (!same) return
+  }
+  out.checked++
+  const save = (data: {
+    healthError: string | null
+    healthAlertedAt: Date | null
+    lastVerifiedAt?: Date
+    lastError?: string | null
+  }) =>
+    versioned
+      ? prisma.spaceCredential.updateMany({ where: { id: row.id, iv: row.iv }, data })
+      : prisma.spaceCredential.update({ where: { id: row.id }, data })
 
   if (error) {
     out.failed++
@@ -214,10 +257,7 @@ async function checkOne(row: Row, out: HealthResult): Promise<void> {
         alertedAt = new Date()
       }
     }
-    await prisma.spaceCredential.update({
-      where: { id: row.id },
-      data: { healthError: error, healthAlertedAt: alertedAt, lastError: error },
-    })
+    await save({ healthError: error, healthAlertedAt: alertedAt, lastError: error })
     return
   }
 
@@ -228,14 +268,11 @@ async function checkOne(row: Row, out: HealthResult): Promise<void> {
     })
     if (sent) out.notified++
   }
-  await prisma.spaceCredential.update({
-    where: { id: row.id },
-    data: {
-      healthError: null,
-      healthAlertedAt: null,
-      lastVerifiedAt: new Date(),
-      // 이 점검이 남긴 오류일 때만 지운다(다른 경로의 진단 기록은 남긴다).
-      ...(row.healthError && row.lastError === row.healthError ? { lastError: null } : {}),
-    },
+  await save({
+    healthError: null,
+    healthAlertedAt: null,
+    lastVerifiedAt: new Date(),
+    // 이 점검이 남긴 오류일 때만 지운다(다른 경로의 진단 기록은 남긴다).
+    ...(row.healthError && row.lastError === row.healthError ? { lastError: null } : {}),
   })
 }
