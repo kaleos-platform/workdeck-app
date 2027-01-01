@@ -6,7 +6,7 @@ import { AmountSplit } from '../amount-split'
 import { ConvHelp } from '../conv-help'
 import { EmptyState } from '../empty-state'
 import { PartialMark } from '../partial-mark'
-import { SCHEDULE_TEXT, StatusLine, UnsyncedNotice } from '../status-line'
+import { SCHEDULE_TEXT, StatusLine, UnsyncedNotice, showScheduleLine } from '../status-line'
 
 const base: CollectionStatus = {
   lastCollectedDate: '2027-01-01',
@@ -107,6 +107,26 @@ describe('StatusLine 연결 배지·수집 일정', () => {
     hidden.unmount()
     line({}, ok, true)
     expect(screen.getByText(SCHEDULE_TEXT).className).toContain('text-muted-foreground')
+  })
+})
+
+describe('showScheduleLine', () => {
+  const pending = { ...base, lastCollectedDate: null }
+  const filling = { ...base, backfill: { done: 0, total: 3 } }
+  it.each<[Parameters<typeof showScheduleLine>[0], boolean]>([
+    [{ empty: null, status: pending, connection: ok }, true],
+    [{ empty: null, status: filling, connection: { state: 'CHECKING' } }, true],
+    [{ empty: null, status: base, connection: ok }, false],
+    [{ empty: 'NO_MATCH', status: pending, connection: ok }, true],
+    [{ empty: 'NO_ACTIVITY', status: filling, connection: ok }, true],
+    [{ empty: 'NO_SPEND', status: filling, connection: ok }, true],
+    [{ empty: 'NOT_COLLECTED', status: filling, connection: ok }, true],
+    [{ empty: 'NOT_COLLECTED', status: pending, connection: ok }, false],
+    [{ empty: 'NO_ACCOUNT', status: pending, connection: ok }, false],
+    [{ empty: null, status: pending, connection: { state: 'FAILED' } }, false],
+    [{ empty: null, status: pending, connection: { state: 'NO_CREDENTIAL' } }, false],
+  ])('%j → %p', (input, expected) => {
+    expect(showScheduleLine(input)).toBe(expected)
   })
 })
 
@@ -223,21 +243,16 @@ describe('EmptyState', () => {
 })
 
 describe('EmptyState 수집 일정', () => {
-  it('NO_ACCOUNT 설명: 키 없으면 키 안내, 아니면 일정', () => {
-    const { rerender } = render(
-      <EmptyState screen="overview" reason="NO_ACCOUNT" connection={{ state: 'NO_CREDENTIAL' }} />
-    )
-    expect(
-      screen.getByText('API 키 미연결 — 설정에서 네이버 검색광고를 연결하세요')
-    ).toBeInTheDocument()
-    rerender(<EmptyState screen="overview" reason="NO_ACCOUNT" connection={ok} />)
+  it('NO_ACCOUNT 설명: 수집 가능하면 일정', () => {
+    render(<EmptyState screen="overview" reason="NO_ACCOUNT" connection={ok} />)
     expect(screen.getByText(SCHEDULE_TEXT)).toBeInTheDocument()
   })
 
-  it('NO_ACCOUNT 설명: 연결 실패면 실패 문구, 일정 없음', () => {
-    render(<EmptyState screen="overview" reason="NO_ACCOUNT" connection={{ state: 'FAILED' }} />)
-    expect(screen.getByText('연결 실패 — 설정에서 API 키를 확인하세요')).toBeInTheDocument()
-    expect(screen.queryByText(SCHEDULE_TEXT)).toBeNull()
+  it.each(['NO_CREDENTIAL', 'FAILED'] as const)('NO_ACCOUNT + %s 는 제목만', (state) => {
+    const { container } = render(
+      <EmptyState screen="overview" reason="NO_ACCOUNT" connection={{ state }} />
+    )
+    expect(container).toHaveTextContent(/^아직 수집된 광고 데이터가 없습니다$/)
   })
 
   const notCollected = (connection: ConnectionStatus) =>

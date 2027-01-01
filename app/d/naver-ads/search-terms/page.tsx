@@ -3,7 +3,7 @@ import { EmptyState } from '@/components/naver-ads/empty-state'
 import { NaverAdsFilters } from '@/components/naver-ads/filters'
 import { Pager } from '@/components/naver-ads/pager'
 import { SearchTermTable } from '@/components/naver-ads/search-term-table'
-import { StatusLine, UnsyncedNotice, canCollect } from '@/components/naver-ads/status-line'
+import { StatusLine, UnsyncedNotice, showScheduleLine } from '@/components/naver-ads/status-line'
 import { resolveDeckContext } from '@/lib/api-helpers'
 import { NAVER_ADS_DECK_ID } from '@/lib/deck-routes'
 import { count } from '@/lib/naver-ads/format'
@@ -22,11 +22,7 @@ export default async function NaverAdsSearchTermsPage({ searchParams }: Props) {
     new Date()
   )
 
-  // 빈 상태가 있으면 일정 문구는 빈 상태가 맡는다(중복 방지)
-  const showSchedule =
-    !view.empty &&
-    canCollect(connection) &&
-    (status.lastCollectedDate === null || status.backfill !== null)
+  const showSchedule = showScheduleLine({ empty: view.empty, status, connection })
 
   return (
     <div className="space-y-4">

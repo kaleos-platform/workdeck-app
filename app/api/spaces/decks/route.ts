@@ -40,7 +40,12 @@ export async function POST(request: NextRequest) {
       after(() =>
         checkCredentialHealthFor(resolved.space.id, PROVIDER).then(
           () => undefined,
-          () => console.error('[naver-ads] 켜기 직후 연결 점검 실패', resolved.space.id)
+          (e) =>
+            console.error(
+              '[naver-ads] 켜기 직후 연결 점검 실패',
+              resolved.space.id,
+              e instanceof Error ? e.name : typeof e
+            )
         )
       )
     }

@@ -3,8 +3,6 @@ import { Button } from '@/components/ui/button'
 import type { CollectionStatus, ConnectionStatus } from '@/lib/naver-ads/coverage'
 import type { EmptyReason } from '@/lib/naver-ads/overview-core'
 import {
-  FAILED_TEXT,
-  NO_CREDENTIAL_TEXT,
   SCHEDULE_TEXT,
   backfillText,
   canCollect,
@@ -64,11 +62,10 @@ export function EmptyState({
     reason === 'NOT_COLLECTED'
       ? collectingText(status, connection)
       : reason === 'NO_ACCOUNT'
-        ? connection?.state === 'NO_CREDENTIAL'
-          ? NO_CREDENTIAL_TEXT
-          : connection?.state === 'FAILED'
-            ? FAILED_TEXT
-            : SCHEDULE_TEXT
+        ? // 키 미연결·연결 실패 사유는 상태 줄 배지가 보인다
+          canCollect(connection)
+          ? SCHEDULE_TEXT
+          : undefined
         : copy.description
   const action =
     reason === 'NO_MATCH'

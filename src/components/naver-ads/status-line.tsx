@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge'
 import type { CollectionStatus, ConnectionStatus } from '@/lib/naver-ads/coverage'
+import type { EmptyReason } from '@/lib/naver-ads/overview-core'
 import { mdLabel } from '@/lib/naver-ads/format'
 import { RETENTION_DAYS } from '@/lib/naver-ads/plan'
 
@@ -59,6 +60,23 @@ export const FAILED_TEXT = '연결 실패 — 설정에서 API 키를 확인하�
 
 /** 수집이 실제로 돌 연결 상태. 아니면 일정 문구를 숨긴다 */
 export const canCollect = (c?: ConnectionStatus) => c?.state === 'OK' || c?.state === 'CHECKING'
+
+/** 상태 줄에 일정 문구를 둘지. 빈 상태가 이미 일정을 보이면 숨긴다(화면당 한 번) */
+export function showScheduleLine({
+  empty,
+  status,
+  connection,
+}: {
+  empty: EmptyReason | null
+  status: CollectionStatus
+  connection: ConnectionStatus
+}) {
+  const firstPending = status.lastCollectedDate === null
+  const emptyCarriesSchedule = empty === 'NO_ACCOUNT' || (empty === 'NOT_COLLECTED' && firstPending)
+  return (
+    canCollect(connection) && (firstPending || status.backfill !== null) && !emptyCarriesSchedule
+  )
+}
 
 function connectionBadge(c: ConnectionStatus): { tone: keyof typeof TONE; text: string } {
   switch (c.state) {

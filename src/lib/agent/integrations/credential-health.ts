@@ -204,6 +204,8 @@ export async function checkCredentialHealthFor(
   })
   if (!row) return { found: false, failed: false }
   const out = emptyResult()
+  // ponytail: 단건 점검은 복호화해도 decryptedCredentialIds 를 남기지 않는다(cron 은 CronRun detail 에 저장).
+  // 감사가 필요해지면 ids 를 반환하거나 로그로 남긴다.
   await checkOne(row, out)
   return { found: true, failed: out.failed > 0 }
 }

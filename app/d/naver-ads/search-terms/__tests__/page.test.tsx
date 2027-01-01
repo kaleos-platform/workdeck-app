@@ -140,9 +140,9 @@ it('행이 있으면 표·검색어 수·페이지 링크(필터·정렬 유지)
 it('연결 배지를 보이고 빈 상태에도 연결 상태를 넘긴다', async () => {
   load('NO_ACCOUNT')
   await show()
-  // 상태 줄 배지 + 빈 상태 설명
+  // 상태 줄 배지에만(빈 상태는 제목만)
   expect(screen.getAllByText('API 키 미연결 — 설정에서 네이버 검색광고를 연결하세요')).toHaveLength(
-    2
+    1
   )
 })
 

@@ -4,7 +4,7 @@ import { DailyChart } from '@/components/naver-ads/daily-chart'
 import { EmptyState } from '@/components/naver-ads/empty-state'
 import { NaverAdsFilters } from '@/components/naver-ads/filters'
 import { KpiRow } from '@/components/naver-ads/kpi-row'
-import { StatusLine, UnsyncedNotice, canCollect } from '@/components/naver-ads/status-line'
+import { StatusLine, UnsyncedNotice, showScheduleLine } from '@/components/naver-ads/status-line'
 import { resolveDeckContext } from '@/lib/api-helpers'
 import { NAVER_ADS_DECK_ID } from '@/lib/deck-routes'
 import { loadOverview } from '@/lib/naver-ads/view-data'
@@ -19,11 +19,7 @@ export default async function NaverAdsPage({ searchParams }: Props) {
   const { view, status, connection } = await loadOverview(ctx.space.id, params, new Date())
 
   const { empty, daily } = view
-  // 빈 상태가 있으면 일정 문구는 빈 상태가 맡는다(중복 방지)
-  const showSchedule =
-    !empty &&
-    canCollect(connection) &&
-    (status.lastCollectedDate === null || status.backfill !== null)
+  const showSchedule = showScheduleLine({ empty: empty, status, connection })
   const emptyState = empty && (
     <EmptyState
       screen="overview"

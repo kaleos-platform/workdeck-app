@@ -110,12 +110,12 @@ describe('naver-ads 켜기 직후 연결 점검', () => {
     expect(afterTasks).toHaveLength(0)
   })
 
-  test('점검이 실패해도 응답은 그대로이고 spaceId 만 남긴다', async () => {
+  test('점검이 실패해도 응답은 그대로이고 spaceId 와 오류 이름만 남긴다', async () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {})
     jest.mocked(checkCredentialHealthFor).mockRejectedValueOnce(new Error('db secret'))
     expect((await POST(request(naver))).status).toBe(200)
     await expect(runAfter()).resolves.toBeUndefined()
-    expect(log.mock.calls).toEqual([[expect.any(String), 's1']])
+    expect(log.mock.calls).toEqual([[expect.any(String), 's1', 'Error']])
     expect(JSON.stringify(log.mock.calls)).not.toContain('secret')
     log.mockRestore()
   })
