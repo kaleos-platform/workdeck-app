@@ -35,7 +35,6 @@ function StatusBadge({
 
 export const backfillText = ({ done, total }: { done: number; total: number }) =>
   `지난 데이터 채우는 중 ${done}/${total}`
-export const retryingText = (days: number) => `수집 실패 ${days}일 재시도 중`
 
 function termConvText(starts: CollectionStatus['termConvStarts']): string {
   const retention = `(네이버 보관 ${RETENTION_DAYS.SHOPPINGKEYWORD_CONVERSION_DETAIL}일)`
@@ -62,7 +61,9 @@ export function StatusLine({ status }: { status: CollectionStatus }) {
         </StatusBadge>
       )}
       {backfill && <StatusBadge tone="blue">{backfillText(backfill)}</StatusBadge>}
-      {retrying > 0 && <StatusBadge tone="amber">{retryingText(retrying)}</StatusBadge>}
+      {retrying > 0 && (
+        <StatusBadge tone="amber">{`수집 실패 ${retrying}일 재시도 중`}</StatusBadge>
+      )}
       {gaps > 0 && <StatusBadge tone="red">{`수집 누락 ${gaps}일(자동 복구 안 됨)`}</StatusBadge>}
       {lost > 0 && (
         <StatusBadge tone="red" title="네이버 보관 기간이 지나 다시 받을 수 없습니다">

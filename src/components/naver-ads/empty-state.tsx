@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import type { CollectionStatus } from '@/lib/naver-ads/coverage'
 import type { EmptyReason } from '@/lib/naver-ads/overview-core'
-import { backfillText, retryingText } from './status-line'
+import { backfillText } from './status-line'
 
 const COPY: Record<EmptyReason, { title: string; description?: string }> = {
   NO_ACCOUNT: {
@@ -27,7 +27,7 @@ const COPY: Record<EmptyReason, { title: string; description?: string }> = {
 /** 수집 안 된 기간의 설명은 상태 줄과 같은 값 */
 function collectingText(status?: CollectionStatus) {
   if (status?.backfill) return backfillText(status.backfill)
-  if (status?.retrying) return retryingText(status.retrying)
+  if (status?.missingRecent.length) return `수집 실패 ${status.missingRecent.length}일`
 }
 
 export function EmptyState({

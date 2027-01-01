@@ -154,14 +154,15 @@ describe('EmptyState', () => {
   })
 
   it('NOT_COLLECTED 설명은 상태 줄과 같은 값', () => {
+    const missingRecent = ['2026-12-30', '2026-12-31']
     const { rerender } = render(
       <EmptyState
         reason="NOT_COLLECTED"
-        status={{ ...base, backfill: { done: 40, total: 100 }, retrying: 2 }}
+        status={{ ...base, missingRecent, backfill: { done: 40, total: 100 } }}
       />
     )
     expect(screen.getByText('지난 데이터 채우는 중 40/100')).toBeInTheDocument()
-    rerender(<EmptyState reason="NOT_COLLECTED" status={{ ...base, retrying: 2 }} />)
-    expect(screen.getByText('수집 실패 2일 재시도 중')).toBeInTheDocument()
+    rerender(<EmptyState reason="NOT_COLLECTED" status={{ ...base, missingRecent }} />)
+    expect(screen.getByText('수집 실패 2일')).toBeInTheDocument()
   })
 })
