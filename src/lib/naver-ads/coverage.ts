@@ -226,3 +226,33 @@ export function buildCollectionStatus(input: {
     ),
   }
 }
+
+export type ConnectionStatus =
+  | { state: 'NO_CREDENTIAL' }
+  | { state: 'FAILED' }
+  | { state: 'CHECKING' }
+  | { state: 'OK'; accounts: number; shoppingCampaigns: number; verifiedDate: string }
+
+/** 저장된 점검 결과만으로 판정한다(점검을 부르지 않음). lastError 는 보고서 실패 등이라 보지 않는다 */
+export function buildConnectionStatus(input: {
+  credential: {
+    healthError: string | null
+    lastVerifiedAt: Date | null
+    customerIds: string[]
+  } | null
+  campaigns: { customerId: string; campaignType: string | null }[]
+}): ConnectionStatus {
+  const { credential, campaigns } = input
+  if (!credential) return { state: 'NO_CREDENTIAL' }
+  if (credential.healthError) return { state: 'FAILED' }
+  if (!credential.lastVerifiedAt) return { state: 'CHECKING' }
+  const ids = new Set(credential.customerIds)
+  return {
+    state: 'OK',
+    accounts: ids.size,
+    shoppingCampaigns: campaigns.filter(
+      (c) => c.campaignType === 'SHOPPING' && ids.has(c.customerId)
+    ).length,
+    verifiedDate: kstToday(credential.lastVerifiedAt),
+  }
+}
