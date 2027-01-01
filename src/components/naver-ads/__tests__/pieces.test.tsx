@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { CollectionStatus } from '@/lib/naver-ads/coverage'
+import type { CollectionStatus, ConnectionStatus } from '@/lib/naver-ads/coverage'
 import { CONV_METHOD_HELP } from '@/lib/naver-ads/format'
 import { AmountSplit } from '../amount-split'
 import { ConvHelp } from '../conv-help'
 import { EmptyState } from '../empty-state'
 import { PartialMark } from '../partial-mark'
-import { StatusLine, UnsyncedNotice } from '../status-line'
+import { SCHEDULE_TEXT, StatusLine, UnsyncedNotice } from '../status-line'
 
 const base: CollectionStatus = {
   lastCollectedDate: '2027-01-01',
@@ -17,8 +17,14 @@ const base: CollectionStatus = {
   lost: 0,
   termConvStarts: [],
 }
-const line = (over: Partial<CollectionStatus> = {}) =>
-  render(<StatusLine status={{ ...base, ...over }} />)
+const ok: ConnectionStatus = {
+  state: 'OK',
+  accounts: 2,
+  shoppingCampaigns: 3,
+  verifiedDate: '2027-01-02',
+}
+const line = (over: Partial<CollectionStatus> = {}, connection: ConnectionStatus = ok) =>
+  render(<StatusLine status={{ ...base, ...over }} connection={connection} />)
 
 describe('StatusLine', () => {
   it('정상: 마지막 수집만 emerald, 누락·채우기 배지 없음', () => {
@@ -69,6 +75,35 @@ describe('StatusLine', () => {
     two.unmount()
     line()
     expect(screen.getByText('검색어별 구매는 아직 없음(네이버 보관 45일)')).toBeInTheDocument()
+  })
+})
+
+describe('StatusLine 연결 배지·수집 일정', () => {
+  it.each<[ConnectionStatus, string, string]>([
+    [ok, '연결됨 · 계정 2개 · 1월 2일 확인 · 쇼핑검색 캠페인 3개', 'emerald'],
+    [{ ...ok, shoppingCampaigns: 0 }, '연결됨 · 계정 2개 · 1월 2일 확인', 'emerald'],
+    [{ state: 'CHECKING' }, '연결 확인 중', 'blue'],
+    [{ state: 'FAILED' }, '연결 실패 — 설정에서 API 키를 확인하세요', 'red'],
+    [{ state: 'NO_CREDENTIAL' }, 'API 키 미연결 — 설정에서 네이버 검색광고를 연결하세요', 'red'],
+  ])('%p', (connection, text, tone) => {
+    const { container } = line({}, connection)
+    const badge = screen.getByText(text)
+    expect(badge.className).toContain(tone)
+    expect(container.querySelector('[data-slot="badge"]')).toBe(badge)
+  })
+
+  it('일정 줄은 수집 전이거나 채우는 중일 때만', () => {
+    expect(SCHEDULE_TEXT).toBe(
+      '광고 데이터는 매일 새벽 4시~7시에 자동으로 받습니다. 첫 수집 뒤 지난 1년 중 광고한 날을 며칠에 걸쳐 채웁니다.'
+    )
+    const done = line()
+    expect(screen.queryByText(SCHEDULE_TEXT)).toBeNull()
+    done.unmount()
+    const before = line({ lastCollectedDate: null })
+    expect(screen.getByText(SCHEDULE_TEXT).className).toContain('text-muted-foreground')
+    before.unmount()
+    line({ backfill: { done: 1, total: 2 } })
+    expect(screen.getByText(SCHEDULE_TEXT)).toBeInTheDocument()
   })
 })
 
@@ -181,5 +216,30 @@ describe('EmptyState', () => {
       <EmptyState screen="overview" reason="NOT_COLLECTED" status={{ ...base, gaps: 3, lost: 4 }} />
     )
     expect(screen.getByText('수집 누락 3일(자동 복구 안 됨) · 영구 누락 4일')).toBeInTheDocument()
+  })
+})
+
+describe('EmptyState 수집 일정', () => {
+  it('NO_ACCOUNT 설명: 키 없으면 키 안내, 아니면 일정', () => {
+    const { rerender } = render(
+      <EmptyState screen="overview" reason="NO_ACCOUNT" connection={{ state: 'NO_CREDENTIAL' }} />
+    )
+    expect(
+      screen.getByText('API 키 미연결 — 설정에서 네이버 검색광고를 연결하세요')
+    ).toBeInTheDocument()
+    rerender(<EmptyState screen="overview" reason="NO_ACCOUNT" connection={ok} />)
+    expect(screen.getByText(SCHEDULE_TEXT)).toBeInTheDocument()
+  })
+
+  it('NOT_COLLECTED: 첫 수집 전이면 일정(채우기 문구보다 우선)', () => {
+    render(
+      <EmptyState
+        screen="overview"
+        reason="NOT_COLLECTED"
+        status={{ ...base, lastCollectedDate: null, backfill: { done: 0, total: 3 } }}
+      />
+    )
+    expect(screen.getByText(SCHEDULE_TEXT)).toBeInTheDocument()
+    expect(screen.queryByText(/채우는 중/)).toBeNull()
   })
 })

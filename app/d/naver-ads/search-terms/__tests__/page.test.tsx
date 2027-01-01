@@ -41,6 +41,7 @@ const load = (empty: string | null, over: Record<string, unknown> = {}) =>
       empty,
       ...over,
     },
+    connection: { state: 'NO_CREDENTIAL' },
     status: {
       lastCollectedDate: '2026-12-31',
       missingRecent: [],
@@ -132,5 +133,14 @@ it('행이 있으면 표·검색어 수·페이지 링크(필터·정렬 유지)
   expect(screen.getByRole('link', { name: '다음 페이지' })).toHaveAttribute(
     'href',
     searchTermsHref({ q: '선', sort: 'clicks', page: 3 })
+  )
+})
+
+it('연결 배지를 보이고 빈 상태에도 연결 상태를 넘긴다', async () => {
+  load('NO_ACCOUNT')
+  await show()
+  // 상태 줄 배지 + 빈 상태 설명
+  expect(screen.getAllByText('API 키 미연결 — 설정에서 네이버 검색광고를 연결하세요')).toHaveLength(
+    2
   )
 })

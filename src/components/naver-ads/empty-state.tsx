@@ -1,14 +1,18 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import type { CollectionStatus } from '@/lib/naver-ads/coverage'
+import type { CollectionStatus, ConnectionStatus } from '@/lib/naver-ads/coverage'
 import type { EmptyReason } from '@/lib/naver-ads/overview-core'
-import { backfillText, gapsText, lostText, missingText } from './status-line'
+import {
+  NO_CREDENTIAL_TEXT,
+  SCHEDULE_TEXT,
+  backfillText,
+  gapsText,
+  lostText,
+  missingText,
+} from './status-line'
 
 const COPY: Record<EmptyReason, { title: string; description?: string }> = {
-  NO_ACCOUNT: {
-    title: '아직 수집된 광고 데이터가 없습니다',
-    description: '매일 새벽 자동으로 수집합니다. 첫 수집 뒤 이 화면에 나타납니다',
-  },
+  NO_ACCOUNT: { title: '아직 수집된 광고 데이터가 없습니다' },
   NOT_COLLECTED: { title: '이 기간은 아직 수집되지 않았습니다' },
   NO_ACTIVITY: {
     title: '이 기간에는 광고 노출이 없었습니다',
@@ -28,9 +32,10 @@ const OVERVIEW_NO_MATCH = {
   description: '필터를 바꿔 보세요',
 }
 
-/** 수집 안 된 기간의 설명은 상태 줄과 같은 값 */
+/** 첫 수집 전이면 일정 안내, 그 뒤 수집 안 된 기간의 설명은 상태 줄과 같은 값 */
 function collectingText(status?: CollectionStatus) {
   if (!status) return
+  if (status.lastCollectedDate === null) return SCHEDULE_TEXT
   const { backfill, missingRecent, gaps, lost } = status
   if (backfill) return backfillText(backfill)
   if (missingRecent.length) return missingText(missingRecent.length)
@@ -43,15 +48,24 @@ export function EmptyState({
   clearHref,
   widerHref,
   status,
+  connection,
 }: {
   screen: 'overview' | 'searchTerms'
   reason: EmptyReason
   clearHref?: string
   widerHref?: string
   status?: CollectionStatus
+  connection?: ConnectionStatus
 }) {
   const copy = reason === 'NO_MATCH' && screen === 'overview' ? OVERVIEW_NO_MATCH : COPY[reason]
-  const description = reason === 'NOT_COLLECTED' ? collectingText(status) : copy.description
+  const description =
+    reason === 'NOT_COLLECTED'
+      ? collectingText(status)
+      : reason === 'NO_ACCOUNT'
+        ? connection?.state === 'NO_CREDENTIAL'
+          ? NO_CREDENTIAL_TEXT
+          : SCHEDULE_TEXT
+        : copy.description
   const action =
     reason === 'NO_MATCH'
       ? clearHref && { href: clearHref, label: '필터 지우기' }

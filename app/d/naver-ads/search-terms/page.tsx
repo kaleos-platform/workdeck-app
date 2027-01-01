@@ -16,7 +16,7 @@ export default async function NaverAdsSearchTermsPage({ searchParams }: Props) {
   const ctx = await resolveDeckContext(NAVER_ADS_DECK_ID)
   if ('error' in ctx) redirect('/my-deck')
   const params = parseSearchTermParams(await searchParams)
-  const { view, status, brands, campaigns, adgroups } = await loadSearchTerms(
+  const { view, status, connection, brands, campaigns, adgroups } = await loadSearchTerms(
     ctx.space.id,
     params,
     new Date()
@@ -25,7 +25,7 @@ export default async function NaverAdsSearchTermsPage({ searchParams }: Props) {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">검색어 성과</h1>
-      <StatusLine status={status} />
+      <StatusLine status={status} connection={connection} />
       <UnsyncedNotice campaigns={view.unsyncedCampaigns} />
       <NaverAdsFilters
         screen="search-terms"
@@ -40,6 +40,7 @@ export default async function NaverAdsSearchTermsPage({ searchParams }: Props) {
           screen="searchTerms"
           reason={view.empty}
           status={status}
+          connection={connection}
           clearHref={searchTermsHref({ days: params.days })}
           widerHref={
             params.days === 90 ? undefined : searchTermsHref({ ...params, days: 90, page: 1 })

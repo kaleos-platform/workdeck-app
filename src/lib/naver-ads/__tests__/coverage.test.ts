@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import {
   buildCollectionStatus,
+  buildConnectionStatus,
   buildCoverage,
   findUnsynced,
   type AccountRow,
@@ -302,5 +303,44 @@ describe('buildCollectionStatus', () => {
     })
     expect(s.gaps).toBe(0)
     expect(s.backfill).not.toBeNull()
+  })
+})
+
+describe('buildConnectionStatus', () => {
+  const credential = {
+    healthError: null as string | null,
+    lastVerifiedAt: new Date('2026-12-31T20:00:00Z') as Date | null, // KST 2027-01-01
+    customerIds: ['A', 'B', 'A'], // 두 브랜드가 같은 계정
+  }
+  const campaigns = [
+    { customerId: 'A', campaignType: 'SHOPPING' },
+    { customerId: 'B', campaignType: 'SHOPPING' },
+    { customerId: 'A', campaignType: 'WEB_SITE' },
+    { customerId: 'OLD', campaignType: 'SHOPPING' }, // config 에서 빠진 계정
+  ]
+  const build = (over: Partial<typeof credential> = {}) =>
+    buildConnectionStatus({ credential: { ...credential, ...over }, campaigns })
+
+  it('자격증명이 없으면 NO_CREDENTIAL', () => {
+    expect(buildConnectionStatus({ credential: null, campaigns })).toEqual({
+      state: 'NO_CREDENTIAL',
+    })
+  })
+
+  it('healthError 는 확인 시각이 있어도 FAILED', () => {
+    expect(build({ healthError: 'x' })).toEqual({ state: 'FAILED' })
+  })
+
+  it('확인 시각도 오류도 없으면 CHECKING', () => {
+    expect(build({ lastVerifiedAt: null })).toEqual({ state: 'CHECKING' })
+  })
+
+  it('OK: 중복 없는 계정 수, config 계정의 쇼핑 캠페인만, KST 날짜', () => {
+    expect(build()).toEqual({
+      state: 'OK',
+      accounts: 2,
+      shoppingCampaigns: 2,
+      verifiedDate: '2027-01-01',
+    })
   })
 })

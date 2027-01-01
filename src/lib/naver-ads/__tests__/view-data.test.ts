@@ -74,6 +74,12 @@ jest.mock('@/lib/prisma', () => {
       naverAdCollectionLog: model('log'),
       naverAdSearchTermDaily: model('perf'),
       naverAdConversionDaily: model('conv'),
+      spaceCredential: {
+        findUnique: async (args: { where: { spaceId_provider: Row } }) => {
+          calls.push({ model: 'credential', method: 'findUnique', args: args as never })
+          return (db.credential ?? []).find((r) => matches(r, args.where.spaceId_provider)) ?? null
+        },
+      },
     },
   }
 })
@@ -184,7 +190,8 @@ describe('조회 조건', () => {
         .slice(1)
         .map((c) => c.args.where.reportType)
     ).toEqual([SKCD, SKCD])
-    for (const c of calls) expect(c.args.where.spaceId).toBe('s1')
+    for (const c of calls.filter((c) => c.model !== 'credential'))
+      expect(c.args.where.spaceId).toBe('s1')
     for (const c of calls.filter((c) => c.model === 'entity'))
       expect(Object.keys(c.args.select!)).not.toContain('raw')
   })
@@ -421,4 +428,58 @@ describe('수집 상태 범위와 대상 계정', () => {
     expect(groupBys('perf')).toHaveLength(0)
     expect(view.empty).toBe('NO_MATCH')
   })
+})
+
+describe('연결 상태', () => {
+  const credential = (extra: Row = {}) =>
+    add('credential', {
+      spaceId: 's1',
+      provider: 'naver-searchad',
+      healthError: null,
+      lastVerifiedAt: new Date('2027-01-01T03:00:00Z'),
+      lastError: '보고서 실패',
+      config: { customers: { ameaning: 'A' } },
+      ...extra,
+    })
+
+  it('Space 범위의 저장 필드만 읽고 비밀값은 고르지 않는다', async () => {
+    seed()
+    await loadOverview('s1', PERIOD, NOW)
+    await loadSearchTerms('s1', terms(), NOW)
+    const reads = calls.filter((c) => c.model === 'credential')
+    expect(reads).toHaveLength(2)
+    for (const c of reads)
+      expect(c.args).toEqual({
+        where: { spaceId_provider: { spaceId: 's1', provider: 'naver-searchad' } },
+        select: { healthError: true, lastVerifiedAt: true, config: true },
+      })
+  })
+
+  it('두 화면 모두 저장된 값으로 판정하고 필터에 좁아지지 않는다', async () => {
+    seed()
+    entity('cmp-old', { customerId: 'OLD' })
+    credential()
+    const ok = { state: 'OK', accounts: 1, shoppingCampaigns: 1, verifiedDate: '2027-01-01' }
+    const brand = parseViewParams({ brand: 'nope' })
+    expect((await loadOverview('s1', brand, NOW)).connection).toEqual(ok)
+    expect((await loadSearchTerms('s1', terms(), NOW)).connection).toEqual(ok)
+  })
+
+  it('다른 Space 의 자격증명은 보지 않는다', async () => {
+    seed()
+    credential({ spaceId: 's2' })
+    expect((await loadOverview('s1', PERIOD, NOW)).connection).toEqual({ state: 'NO_CREDENTIAL' })
+  })
+
+  it.each([null, {}, { customers: null }, { customers: 'A' }, { customers: ['A'] }])(
+    'config.customers 모양이 다르면 계정 0개: %p',
+    async (config) => {
+      seed()
+      credential({ config })
+      expect((await loadOverview('s1', PERIOD, NOW)).connection).toMatchObject({
+        accounts: 0,
+        shoppingCampaigns: 0,
+      })
+    }
+  )
 })

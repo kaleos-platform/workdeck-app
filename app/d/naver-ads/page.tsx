@@ -16,7 +16,7 @@ export default async function NaverAdsPage({ searchParams }: Props) {
   const ctx = await resolveDeckContext(NAVER_ADS_DECK_ID)
   if ('error' in ctx) redirect('/my-deck')
   const params = parseViewParams(await searchParams)
-  const { view, status } = await loadOverview(ctx.space.id, params, new Date())
+  const { view, status, connection } = await loadOverview(ctx.space.id, params, new Date())
 
   const { empty, daily } = view
   const emptyState = empty && (
@@ -24,6 +24,7 @@ export default async function NaverAdsPage({ searchParams }: Props) {
       screen="overview"
       reason={empty}
       status={status}
+      connection={connection}
       clearHref={overviewHref({ days: params.days })}
       widerHref={params.days === 90 ? undefined : overviewHref({ ...params, days: 90 })}
     />
@@ -32,7 +33,7 @@ export default async function NaverAdsPage({ searchParams }: Props) {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">개요</h1>
-      <StatusLine status={status} />
+      <StatusLine status={status} connection={connection} />
       <UnsyncedNotice campaigns={view.unsyncedCampaigns} />
       <NaverAdsFilters screen="overview" params={params} brands={view.brands} />
       {empty && empty !== 'NO_SPEND' ? (
