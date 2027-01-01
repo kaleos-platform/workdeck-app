@@ -46,6 +46,7 @@ const base: TodoView = {
   counts: { B: 1, X: 0, R: 0, E: 0, A: 0, D: 0, OLD: 0 },
   groups: [{ id: 'B', title: '배송 등록 안 된 주문', items: [row] }],
   acked: [],
+  preview: [],
 }
 const renderView = (view: TodoView) =>
   render(<ChannelOrderTodo view={view} group={null} channel={null} />)
@@ -56,6 +57,36 @@ beforeEach(() => {
 })
 
 describe('ChannelOrderTodo', () => {
+  it('자동 등록 미리보기: 펼치면 건수와 주문번호를 보이고 추적키는 숨긴다', () => {
+    renderView({
+      ...base,
+      preview: [
+        {
+          channelId: 'ch1',
+          channel: '자사몰(cafe24)',
+          total: 3,
+          ready: 0,
+          holds: { cancelled: 1, registered_manual: 2 },
+          agree: 1,
+          merged_manual: 2,
+          mismatch: 1,
+          missing_manual: 0,
+          unverified: 0,
+          samples: [{ unitKey: 'WD-S-77', orderRef: '77', reason: '상품·수량이 다름' }],
+        },
+      ],
+    })
+    fireEvent.click(screen.getByRole('button', { name: '자동 등록 미리보기' }))
+    const text = document.body.textContent
+    expect(text).toContain('대상 3건')
+    expect(text).toContain('일치 1')
+    expect(text).toContain('주문 단위로 묶어 등록 2')
+    expect(text).toContain('지금 자동 등록 가능 0')
+    expect(text).toContain('직접 등록됨 2')
+    expect(screen.getByText('77')).toBeTruthy()
+    expect(document.body.textContent).not.toContain('WD-S-77')
+  })
+
   it('B 묶음 행·기준 시각(KST)·출고 기한 경고·배송 등록 링크를 보여 준다', () => {
     renderView(base)
     expect(screen.getByText('기준: 지금 14:32')).toBeTruthy()
