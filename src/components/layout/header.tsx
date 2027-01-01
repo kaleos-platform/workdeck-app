@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { ApprovalIndicator } from './approval-indicator'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -21,12 +23,33 @@ type HeaderProps = {
 }
 
 export function Header({ variant = 'workdeck' }: HeaderProps) {
-  const { theme, setTheme } = useTheme()
   const { user, signOut } = useAuth()
 
   if (!user) return null
 
-  const initials = user.email?.charAt(0).toUpperCase() || '?'
+  return (
+    <HeaderContent
+      variant={variant}
+      email={user.email}
+      name={user.user_metadata?.name}
+      signOut={signOut}
+    />
+  )
+}
+
+export function HeaderContent({
+  variant = 'workdeck',
+  email,
+  name,
+  signOut,
+}: HeaderProps & {
+  email?: string
+  name?: string
+  signOut: () => void
+}) {
+  const pathname = usePathname()
+  const { theme, setTheme } = useTheme()
+  const initials = email?.charAt(0).toUpperCase() || '?'
   const isSalesContentDeck = variant === 'sales-content'
   // 로고는 사이드바로 이동했으므로 헤더는 우측 액션만 노출.
   // 자기 deck(workdeck)이 아닌 경우에만 My Deck로 돌아가는 버튼을 보인다.
@@ -37,6 +60,7 @@ export function Header({ variant = 'workdeck' }: HeaderProps) {
       <div
         className={`flex items-center justify-end gap-2 px-4 ${isSalesContentDeck ? 'h-12' : 'h-14'}`}
       >
+        {isDeckVariant && <ApprovalIndicator key={pathname} />}
         {isDeckVariant && (
           <Button asChild variant="outline" size="sm" className="h-11 sm:h-8">
             <Link href="/my-deck">내 워크덱</Link>
@@ -65,10 +89,8 @@ export function Header({ variant = 'workdeck' }: HeaderProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <div className="flex flex-col space-y-1 p-2">
-              <p className="text-sm leading-none font-medium">
-                {user.user_metadata?.name || '사용자'}
-              </p>
-              <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+              <p className="text-sm leading-none font-medium">{name || '사용자'}</p>
+              <p className="text-xs leading-none text-muted-foreground">{email}</p>
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild className="cursor-pointer">
