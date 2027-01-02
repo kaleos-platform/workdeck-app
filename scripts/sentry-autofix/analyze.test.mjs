@@ -294,7 +294,9 @@ test('정상: 요청 → analyzing → 이슈 → analyzed 메모(서명) → Sl
     f.notes[1],
     `autofix:analyzed id=${NONCE} verdict=fix conf=mid auto=yes issue=101 sig=${sig}`
   )
-  assert.deepEqual(f.slack, ['분석 완료 WORKDECK-APP-1A 고칠 것 이슈 #101'])
+  assert.deepEqual(f.slack, [
+    '분석 완료 WORKDECK-APP-1A 고칠 것 · 러너 자동 수정 가능\n분석: https://github.com/kaleos-platform/kaleos-ax-project/issues/101\n어드민: https://admin.workdeck.work/admin/errors',
+  ])
   assert.equal(f.state().stage, 'done')
   // 컨테이너: 소스는 읽기 전용, ctx 읽기 전용, 출력만 쓰기 가능
   const args = f.dockerRuns[0]
@@ -431,7 +433,9 @@ test('부분 실패: Sentry analyzed 메모 쓰기 실패 → 다음 주기에 �
   assert.equal(f.created.length, 1)
   assert.equal(f.dockerRuns.length, 1)
   assert.match(f.notes.at(-1), /^autofix:analyzed .* issue=101 /)
-  assert.deepEqual(f.slack, ['분석 완료 WORKDECK-APP-1A 고칠 것 이슈 #101'])
+  assert.deepEqual(f.slack, [
+    '분석 완료 WORKDECK-APP-1A 고칠 것 · 러너 자동 수정 가능\n분석: https://github.com/kaleos-platform/kaleos-ax-project/issues/101\n어드민: https://admin.workdeck.work/admin/errors',
+  ])
 })
 
 test('만료된 analyzing(분석 중단) 은 같은 nonce 로 재선정, 아직 진행 중이면 대기', async () => {
@@ -479,7 +483,9 @@ test('일시 오류가 3주기 이어지면 analyze-failed', async () => {
   assert.equal(failedNote(f), 'autofix:analyze-failed gh-list-failed')
   assert.equal(f.state().stage, 'failed')
   assert.equal(f.created.length, 0)
-  assert.deepEqual(f.slack, ['분석 실패 WORKDECK-APP-1A gh-list-failed'])
+  assert.deepEqual(f.slack, [
+    '분석 실패 WORKDECK-APP-1A gh-list-failed\n어드민: https://admin.workdeck.work/admin/errors',
+  ])
   const n = f.notes.length
   await f.run() // 최신이 analyze-failed — 다시 시도하지 않음
   assert.equal(f.notes.length, n)
