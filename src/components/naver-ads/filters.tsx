@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, type FormEvent } from 'react'
+import { useEffect, useRef, type FormEvent, type Ref } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -99,10 +99,14 @@ const TYPING_KEY = /^(\d|Backspace|Delete|ArrowUp|ArrowDown)$/
 
 function DateInput({
   label,
+  deferred,
   onCommit,
   ...props
 }: {
   label: string
+  // 모바일: iOS 선택기는 키 입력 없이 휠·탭마다 change 를 내므로 blur·Enter 에서만 확정
+  deferred: boolean
+  ref: Ref<HTMLInputElement>
   defaultValue: string
   min?: string
   max: string
@@ -125,9 +129,10 @@ function DateInput({
         if (e.key === 'Enter') finish(e.currentTarget)
         else if (!e.altKey && TYPING_KEY.test(e.key)) typing.current = true
       }}
-      // 키 입력 없는 change 는 달력에서 고른 것
+      // 데스크톱에서 키 입력 없는 change 는 달력에서 고른 것
       onChange={(e) => {
-        if (!typing.current) onCommit(e.currentTarget)
+        if (deferred) typing.current = true
+        else if (!typing.current) onCommit(e.currentTarget)
       }}
       onBlur={(e) => finish(e.currentTarget)}
     />
@@ -147,8 +152,19 @@ export function NaverAdsFilters(props: Props) {
   const { period } = props.params
   // 서버 응답 전의 두 번째 편집이 앞 변경을 잃지 않게, 마지막으로 확정한 기간을 둔다
   const pendingRef = useRef<Period | null>(null)
+  const fromRef = useRef<HTMLInputElement>(null)
+  const toRef = useRef<HTMLInputElement>(null)
+  const showPeriod = ({ from, to }: Period, skip?: Element | null) => {
+    if (fromRef.current && fromRef.current !== skip) fromRef.current.value = from
+    if (toRef.current) {
+      if (toRef.current !== skip) toRef.current.value = to
+      toRef.current.min = from
+    }
+  }
+  // 입력칸을 다시 만들지 않고 값만 맞춘다(열린 선택기·포커스 유지). 고르는 중인 칸은 덮지 않는다
   useEffect(() => {
     pendingRef.current = null
+    showPeriod(period, document.activeElement)
   }, [period])
   const apply = (patch: Partial<SearchTermParams>) =>
     router.replace(hrefFor({ period: pendingRef.current ?? period, ...patch }))
@@ -159,9 +175,12 @@ export function NaverAdsFilters(props: Props) {
   const commit = (edge: 'from' | 'to', input: HTMLInputElement) => {
     const base = pendingRef.current ?? period
     const next = editPeriod(base, edge, input.value, props.yesterday)
-    const changed = next !== null && !samePeriod(base, next)
-    input.value = (changed ? next : base)[edge]
-    if (changed) applyPeriod(next)
+    if (next === null || samePeriod(base, next)) {
+      input.value = base[edge]
+      return
+    }
+    showPeriod(next)
+    applyPeriod(next)
   }
   const matched = props.quick.find((q) => samePeriod(period, q.period))
 
@@ -297,7 +316,8 @@ export function NaverAdsFilters(props: Props) {
         )}
         <div className="flex items-center gap-1">
           <DateInput
-            key={`from-${period.from}`}
+            ref={fromRef}
+            deferred={belowSm}
             label="시작일"
             defaultValue={period.from}
             max={props.yesterday}
@@ -307,7 +327,8 @@ export function NaverAdsFilters(props: Props) {
             ~
           </span>
           <DateInput
-            key={`to-${period.to}`}
+            ref={toRef}
+            deferred={belowSm}
             label="종료일"
             defaultValue={period.to}
             min={period.from}

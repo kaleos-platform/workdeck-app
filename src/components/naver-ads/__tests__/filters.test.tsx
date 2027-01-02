@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
   makePeriod,
@@ -334,16 +334,68 @@ describe('NaverAdsFilters 날짜 입력', () => {
     )
   })
 
+  const view = (p: ViewParams['period']) => (
+    <NaverAdsFilters
+      screen="overview"
+      params={{ period: p, brand: null }}
+      brands={brands}
+      quick={quick}
+      yesterday="2027-01-01"
+    />
+  )
+
+  it('새 period 가 내려오면 같은 입력칸의 값과 min 이 바뀐다', () => {
+    const { rerender } = render(view(last30))
+    const [from, end] = [dateInput('시작일'), dateInput('종료일')]
+    rerender(view(custom1130))
+    expect(dateInput('시작일')).toBe(from)
+    expect(dateInput('종료일')).toBe(end)
+    expect(from).toHaveValue('2026-11-10')
+    expect(end).toHaveValue('2026-11-30')
+    expect(end).toHaveAttribute('min', '2026-11-10')
+  })
+
+  it('적용 안 된 값은 같은 날짜의 period 가 다시 내려와도 되돌린다', () => {
+    const { rerender } = render(view(last30))
+    change('시작일', '2026-12-20')
+    rerender(view({ ...last30 }))
+    expect(dateInput('시작일')).toHaveValue('2026-12-03')
+    expect(dateInput('종료일')).toHaveAttribute('min', '2026-12-03')
+  })
+
+  it('확정하면 반대쪽 값과 종료일 min 이 응답 전에 맞춰진다', () => {
+    renderOverview()
+    change('시작일', '2026-12-10')
+    expect(dateInput('종료일')).toHaveAttribute('min', '2026-12-10')
+    change('종료일', '2026-11-01')
+    expect(dateInput('시작일')).toHaveValue('2026-11-01')
+    expect(dateInput('종료일')).toHaveAttribute('min', '2026-11-01')
+  })
+
+  it('모바일은 change 로는 이동하지 않고 blur 에서 확정한다', () => {
+    mobile = true
+    renderOverview()
+    change('시작일', '2026-11-20')
+    change('시작일', '2026-12-20')
+    expect(replace).not.toHaveBeenCalled()
+    blur('시작일')
+    expect(replace).toHaveBeenCalledTimes(1)
+    expect(replace).toHaveBeenCalledWith(to('2026-12-20', '2027-01-01'))
+  })
+
+  it('고르는 중인 칸은 늦게 온 응답이 덮지 않는다', () => {
+    mobile = true
+    const { rerender } = render(view(last30))
+    act(() => dateInput('종료일').focus())
+    change('종료일', '2026-12-20')
+    rerender(view(custom('2026-12-10', '2027-01-01')))
+    expect(dateInput('시작일')).toHaveValue('2026-12-10')
+    expect(dateInput('종료일')).toHaveValue('2026-12-20')
+    act(() => dateInput('종료일').blur())
+    expect(replace).toHaveBeenCalledWith(to('2026-12-10', '2026-12-20'))
+  })
+
   it('period 가 새로 내려오면 그 값을 기준으로 한다', () => {
-    const view = (p: ViewParams['period']) => (
-      <NaverAdsFilters
-        screen="overview"
-        params={{ period: p, brand: null }}
-        brands={brands}
-        quick={quick}
-        yesterday="2027-01-01"
-      />
-    )
     const { rerender } = render(view(last30))
     change('시작일', '2026-12-10')
     rerender(view(custom1130))
