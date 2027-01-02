@@ -271,6 +271,26 @@ P1 구현과 도그푸딩은 막지 않는다. 다만 아래가 끝나기 전에
 - MCP `q`는 제목만 찾는다(메모 비노출). 「전체 내보내기」 버튼은 PR ④까지 비활성.
 - **dev 실환경 확인:** 서명 업로드 성공, `.info()` 크기 = 원본, `text/html` 거부(버킷 MIME 제한), 한글 파일명 내려받기(`filename*=UTF-8''…`), 60초 링크 65초 뒤 400, 삭제 뒤 객체 없음. dev DB에서 `FOR UPDATE` 동작, 이전 버전 단독 삭제는 NO ACTION으로 막히고 체인 한 문장 삭제는 됨(트랜잭션 되돌림, 잔존 0).
 
+### PR ④ 구현 메모 (2027-01-02)
+
+- 내보내기 manifest는 이전 버전까지 ACTIVE 전체를 준다(파기가 이전 버전까지 지우므로). 410은 파기 DONE 기록이 있고 ACTIVE 서류가 0건일 때만 — 재구독 뒤 새 서류는 내보낼 수 있다.
+- 구독 관리 행의 「서류 내보내기」는 `LOCKED`·OWNER일 때만 보인다(FREE_BETA 도그푸딩 중에는 안 보임). 만료 Space의 ADMIN은 `?export=company-admin` 직접 링크로 들어온다. 작업 공간 전환 실패 시 `export` 파라미터도 지운다.
+- 계정 탈퇴는 1차 sweep 뒤 버킷이 비면 DONE으로 넘어가고, 2차 sweep 예약은 Space 삭제 트랜잭션 안에서 남긴다(FK 없음 → Space 삭제 뒤에도 남음).
+- 롤백 R4: 열람 기록 2년 삭제가 같은 정리 cron 안에 있어 cron은 남기고 파일 처리 부분만 걷어 낸다(가이드에 기록).
+- **dev 실환경 확인:**
+  - 버킷이 없어도 `list`·`remove`가 빈 결과로 오류 없이 끝난다. 운영 버킷 생성 전에 main에 배포돼도 계정 삭제가 막히지 않는다.
+  - 서명 URL에 CORS `*`가 붙는다. `list`는 `created_at`을 주고, 폴더 항목은 `id=null`이다.
+  - 2차 sweep 실제 파일:
+    - 기준 시각 뒤에 생긴 고아 파일은 보존된다.
+    - 기준 시각 전에 생긴 고아 파일은 지운다.
+    - 행이 있는 파일은 보존된다.
+    - 남은 파일이 없는 회차에 예약 행을 지운다.
+  - 롤백 R3 리허설(파일 21개+고아 1개):
+    - dry-run 21/22, `--apply` 뒤 원장 1건, cron drain, 재실행 뒤 원장 0·객체 0.
+    - 열람 기록은 남았다.
+    - R3 중간 실패 뒤 재개와 R1·R4는 운영 롤백 때 가이드를 따라 한다.
+- 미확인: 브라우저 실제 분할 zip(600개·450MB, Chrome·Safari), 파기 안내 메일 실발송 모양, `delete-user`·`data-purge` e2e 테스트.
+
 ## 부록 A. 후속(보류): 기한·알림 — 캘린더 연동 검토와 함께
 
 2027-01-02 에디 결정으로 P1에서 뺐다. 착수할 때 이 설계를 출발점으로 쓰고, 규칙 출처와 일정(2027·2028)을 다시 확인한다. 캘린더 연동 방식에 따라 알림 경로는 바뀔 수 있다. 추가할 모델은 PRD §8.4(`CompanyDeadlineState`, `CompanyNoticeBatch`), 추가할 파일은 `rules.ts`·`schedule.ts`·`holidays.ts`·`applicability.ts`·`notices.ts`, API `deadlines`·`deadlines/state`, cron `company-admin-notices`다. 그때 S7 정리 cron에 알림 재전송·정체 배치 정리를 더하고, 롤백 R1·R4에 알림 스위치와 cron을 다시 넣는다.

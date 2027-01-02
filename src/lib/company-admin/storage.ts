@@ -53,3 +53,41 @@ export async function removeCompanyFiles(paths: string[]): Promise<{ failed: str
   }
   return { failed }
 }
+
+const LIST_PAGE = 1000
+// 빈 값이나 경로 문자가 섞이면 버킷 전체를 훑게 되므로 거부한다.
+const SPACE_ID = /^[A-Za-z0-9_-]+$/
+
+async function listEntries(dir: string) {
+  const entries = []
+  for (let offset = 0; ; offset += LIST_PAGE) {
+    const { data, error } = await bucket().list(dir, {
+      limit: LIST_PAGE,
+      offset,
+      sortBy: { column: 'name', order: 'asc' },
+    })
+    if (error || !data) throw new Error('서류 파일 목록을 읽지 못했습니다')
+    entries.push(...data)
+    if (data.length < LIST_PAGE) return entries
+  }
+}
+
+/** `{spaceId}/` 아래 모든 객체(하위 폴더 포함). 폴더 항목은 id 가 null 이다. */
+export async function listCompanyFiles(spaceId: string) {
+  if (!SPACE_ID.test(spaceId)) throw new Error('invalid space id')
+  const files: { path: string; createdAt: Date | null }[] = []
+  const walk = async (dir: string) => {
+    for (const entry of await listEntries(dir)) {
+      const path = `${dir}/${entry.name}`
+      if (entry.id === null) await walk(path)
+      else files.push({ path, createdAt: entry.created_at ? new Date(entry.created_at) : null })
+    }
+  }
+  await walk(spaceId)
+  return files
+}
+
+/** 버킷 최상위 폴더(=Space id) — 행이 하나도 없는 고아 파일의 Space 를 찾는 운영 스크립트용. */
+export async function listCompanySpaceFolders(): Promise<string[]> {
+  return (await listEntries('')).filter((e) => e.id === null).map((e) => e.name)
+}

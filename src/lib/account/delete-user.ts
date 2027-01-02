@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { Prisma } from '@/generated/prisma/client'
 import { isPurgeRunning } from '@/lib/billing/purge-lock'
 import { sweepSpaceFiles } from '@/lib/hiring/purge'
+import { reserveSecondSweep, sweepCompanyFiles } from '@/lib/company-admin/purge'
 import { listCleanupFiles } from '@/lib/hiring/cleanup-storage'
 import { HIRING_ASSETS_BUCKET, HIRING_FILES_BUCKET } from '@/lib/hiring/storage'
 import { drainLedger, ledgerLiveAttachments } from '@/lib/inquiry/attachments/ledger'
@@ -247,6 +248,9 @@ export async function executeUserDeletion(jobId: string): Promise<ExecuteResult>
           if ((await listCleanupFiles(bucket, spaceId)).length > 0)
             return pending('storage files remain')
         }
+        // 회사 서류함 — 한 번 지우고 다시 나열해 비었을 때만 완료. 늦게 올라온 파일은 2차 sweep 예약이 지운다.
+        if ((await sweepCompanyFiles(spaceId)) > 0 && (await sweepCompanyFiles(spaceId)) > 0)
+          return pending('storage files remain')
       }
       await save({ stage: 'DONE', leaseUntil: null, lastError: null })
     }
@@ -299,6 +303,8 @@ async function deleteRows(
         // 문의 첨부는 Space 를 Restrict 로 참조 — 파일 경로를 원장에 옮기고 행을 지운다
         ledgerIds = (await ledgerLiveAttachments(tx, { spaceIds: ids }, 'delete', new Date()))
           .ledgerIds
+        // 예약 행은 FK 가 없어 Space 가 지워져도 남는다.
+        for (const id of ids) await reserveSecondSweep(tx, id, new Date())
         await tx.space.deleteMany({ where: { id: { in: ids } } })
       }
       await tx.user.delete({ where: { id: userId } })

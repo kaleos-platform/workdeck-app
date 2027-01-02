@@ -15,8 +15,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { AlertTriangle, CheckCircle2, Info, Loader2, ShieldAlert, XCircle } from 'lucide-react'
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { track } from '@/lib/analytics'
+import { EXPORT_PARAM } from '@/lib/company-admin/export'
 import { SETTINGS_BILLING_PATH } from '@/lib/deck-routes'
 import { DECK_META, type DeckVariant } from '@/lib/deck-meta'
 import { cn } from '@/lib/utils'
@@ -450,6 +452,16 @@ export function SubscriptionSettingsClient({ currentSpaceId }: { currentSpaceId?
                         {formatTrialEndDate(access.trialEndsAt)} (KST)
                         {access.reason === 'LOCKED' && ' · 계속 이용하려면 유료 구독을 시작하세요.'}
                       </p>
+                    )}
+
+                    {/* 만료·파기 예정이면 deck 에 들어갈 수 없으므로 여기서 내려받는다. */}
+                    {/* 이 화면이 이미 그 Space 라 space 를 싣지 않는다 — 실으면 SpaceParamSwitch 가 두 번째 클릭에서 멈춘다. */}
+                    {product.id === 'company-admin' && access?.reason === 'LOCKED' && isOwner && (
+                      <Button asChild size="sm" variant="outline" className="w-fit">
+                        <Link href={`${SETTINGS_BILLING_PATH}?export=${EXPORT_PARAM}`}>
+                          서류 내보내기
+                        </Link>
+                      </Button>
                     )}
 
                     {product.comingSoon ? (

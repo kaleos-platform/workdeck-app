@@ -30,6 +30,7 @@ import type { DocumentDto } from '@/lib/company-admin/documents'
 import { COMPANY_DOCUMENT_KIND_LABELS } from '@/lib/company-admin/kinds'
 import { COMPANY_ADMIN_SETTINGS_PATH } from '@/lib/deck-routes'
 import { DocumentSheet, type DocumentDetail } from './document-sheet'
+import { ExportDialog } from '../export/export-dialog'
 import { DOCUMENTS_API, errorMessage, ExpiryText, requestJson, TOUCH } from './shared'
 import { UploadDialog } from './upload-dialog'
 
@@ -45,7 +46,14 @@ type ListResponse = {
 
 const KINDS = Object.keys(COMPANY_DOCUMENT_KIND_LABELS) as CompanyDocumentKind[]
 
-export function DocumentsView({ companyName }: { companyName: string | null }) {
+export function DocumentsView({
+  spaceId,
+  companyName,
+}: {
+  spaceId: string
+  companyName: string | null
+}) {
+  const [exporting, setExporting] = useState(false)
   const pathname = usePathname()
   const params = useSearchParams()
   const q = params.get('q') ?? ''
@@ -129,12 +137,10 @@ export function DocumentsView({ companyName }: { companyName: string | null }) {
             서류 올리기
           </Button>
           {admin && (
-            <span title="다음 업데이트">
-              <Button variant="outline" className={TOUCH} disabled>
-                <Download />
-                전체 내보내기
-              </Button>
-            </span>
+            <Button variant="outline" className={TOUCH} onClick={() => setExporting(true)}>
+              <Download />
+              전체 내보내기
+            </Button>
           )}
         </div>
       </div>
@@ -357,6 +363,7 @@ export function DocumentsView({ companyName }: { companyName: string | null }) {
           }}
         />
       )}
+      {exporting && <ExportDialog spaceId={spaceId} onClose={() => setExporting(false)} />}
       {upload && data && (
         <UploadDialog
           allowedKinds={data.allowedKinds}

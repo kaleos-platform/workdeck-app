@@ -263,7 +263,7 @@ for (const width of [390, 1280]) {
     test('목록 — ADMIN, 유형 필터', async ({ page }) => {
       await openDocuments(page, 'ADMIN')
       await expect(page.getByText('5건 · 주식회사 온결')).toBeVisible()
-      await expect(page.getByRole('button', { name: '전체 내보내기' })).toBeDisabled()
+      await expect(page.getByRole('button', { name: '전체 내보내기' })).toBeEnabled()
       await expect(visibleText(page, '만료 D-20')).toHaveCount(1)
       await expect(visibleText(page, '만료됨')).toHaveCount(1)
       await expect(visibleText(page, '관리자만 열람')).toHaveCount(0)
@@ -332,6 +332,73 @@ for (const width of [390, 1280]) {
       await expectScreenFits(page)
       if (mobile) await expectTouchTargets(dialog.getByRole('button', { name: '취소' }), 1)
       await page.screenshot(captureOptions(width + '-upload'))
+    })
+
+    test('내보내기 — zip 받기, 실패 파일 다시 받기', async ({ page }) => {
+      await openDocuments(page, 'ADMIN')
+      const documents = sampleDocuments('ADMIN').map((d) => ({
+        ...d,
+        fileName: d.id + '.pdf',
+        sizeBytes: 3 * 1024 * 1024,
+        latest: true,
+      }))
+      let failing = true
+      const requested: string[] = []
+      await page.route('/api/company-admin/export', (route) => {
+        expect(route.request().postDataJSON()).toEqual({ spaceId: 'fixture-space' })
+        return route.fulfill({
+          json: {
+            exportId: 'export-1',
+            documents,
+            bundles: [documents.slice(0, 3).map((d) => d.id), documents.slice(3).map((d) => d.id)],
+          },
+        })
+      })
+      await page.route('/api/company-admin/export/file', (route) => {
+        const { documentId } = route.request().postDataJSON()
+        requested.push(documentId)
+        return route.fulfill({ json: { url: '/api/mock-file/' + documentId } })
+      })
+      await page.route('/api/mock-file/**', (route) =>
+        failing && route.request().url().endsWith('/articles')
+          ? route.fulfill({ status: 400, body: 'expired' })
+          : route.fulfill({ contentType: 'application/pdf', body: '%PDF-1.4' })
+      )
+
+      await page.getByRole('button', { name: '전체 내보내기' }).click()
+      const dialog = page.getByRole('dialog', { name: '서류 내보내기' })
+      await expect(dialog.getByText('서류 5개 · 15.0MB · zip 2개')).toBeVisible()
+      await expectScreenFits(page)
+      const zip = dialog.getByRole('button', { name: 'zip 1/2 받기' })
+      if (mobile) await expectTouchTargets(zip, 1)
+      await page.screenshot(captureOptions(width + '-export'))
+
+      const download = page.waitForEvent('download')
+      await zip.click()
+      // macOS WebKit 은 파일 이름을 NFD 로 돌려준다.
+      expect((await download).suggestedFilename().normalize('NFC')).toBe('서류_1of2.zip')
+      await expect(dialog.getByRole('status')).toHaveText('2/3 받음 · 1개 실패')
+      const failed = dialog.getByRole('region', { name: '받지 못한 파일' })
+      await expect(failed.getByText('정관/articles.pdf')).toBeVisible()
+      expect([...requested].sort()).toEqual(['articles', 'biz', 'registry'])
+      await expectScreenFits(page)
+      const retry = failed.getByRole('button', { name: '정관 (2024 개정) 다시 받기' })
+      if (mobile) await expectTouchTargets(retry, 1)
+      await failed.scrollIntoViewIfNeeded()
+      await page.screenshot(captureOptions(width + '-export-failed'))
+
+      failing = false
+      const again = page.waitForEvent('download')
+      await failed.getByRole('button', { name: '실패한 파일만 zip 받기' }).click()
+      expect((await again).suggestedFilename().normalize('NFC')).toBe('서류_다시받기.zip')
+      await expect(failed).toHaveCount(0)
+
+      const list = dialog.getByText('파일별 개별 다운로드 목록 (5개)')
+      await list.click()
+      await expect(dialog.getByRole('button', { name: '사업자등록증 받기' })).toBeVisible()
+      await expectScreenFits(page)
+      await list.scrollIntoViewIfNeeded()
+      await page.screenshot(captureOptions(width + '-export-list'))
     })
 
     test('상세 시트', async ({ page }) => {

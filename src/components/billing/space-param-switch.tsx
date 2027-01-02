@@ -48,9 +48,9 @@ export function SpaceParamSwitch({
         navigate(without())
       })
       .catch(() => {
-        // 다른 공간에서 구독 창이 열리지 않게 subscribe 도 지운다. 존재 여부를 드러내지 않는 같은 문구.
+        // 다른 공간에서 구독·내보내기 창이 열리지 않게 subscribe·export 도 지운다. 존재 여부를 드러내지 않는 같은 문구.
         setNotice(true)
-        router.replace(without('subscribe'))
+        router.replace(without('subscribe', 'export'))
       })
   }, [space, currentSpaceId, pathname, router, searchParams, navigate])
 
