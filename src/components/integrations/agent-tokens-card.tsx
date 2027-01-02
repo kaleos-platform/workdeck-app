@@ -69,6 +69,7 @@ const DECK_ROWS = [
   { key: 'sc', label: '세일즈 콘텐츠' },
   { key: 'hiring', label: '모집 관리' },
   { key: 'inquiry', label: '문의 관리' },
+  // 회사 관리(company:read)는 공개(released) 때 추가 — 비공개 deck 이름을 전체 사용자 설정에 보이지 않게.
   { key: 'feedback', label: 'Workdeck 의견 보내기' }, // 쓰기만
 ]
 const WRITE_LABEL = '쓰기(워크덱 안 작업은 바로 실행, 외부 반영은 승인)'
