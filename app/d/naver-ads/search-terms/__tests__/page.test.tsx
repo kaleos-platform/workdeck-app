@@ -205,9 +205,22 @@ it('마지막 광고 기간 링크는 필터·정렬을 유지하고 1쪽으로'
 })
 
 it('BEFORE_START 는 보관 시작일을 알린다', async () => {
-  load('BEFORE_START', { dataStart: '2026-11-18' })
+  const dates = ['2026-12-02']
+  load('BEFORE_START', {
+    dataStart: '2026-11-18',
+    basis: {
+      completeDays: 0,
+      totalDays: 1,
+      unknownDates: [],
+      beforeDates: dates,
+      zeroDays: 0,
+      starts: [{ customerId: '1', start: '2026-11-18' }],
+    },
+  })
   await show()
   expect(
     screen.getByText('검색어별 구매는 11월 18일부터 볼 수 있습니다(네이버 보관 45일)')
   ).toBeInTheDocument()
+  // 표 위 보관 안내와 겹치지 않는다
+  expect(screen.queryByText(/보관 시작 전/)).toBeNull()
 })
