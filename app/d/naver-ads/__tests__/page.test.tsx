@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { resolveDeckContext } from '@/lib/api-helpers'
 import { SCHEDULE_TEXT } from '@/components/naver-ads/status-line'
 import { loadOverview } from '@/lib/naver-ads/view-data'
-import { parseViewParams } from '@/lib/naver-ads/view-params'
+import { overviewHref, parseViewParams } from '@/lib/naver-ads/view-params'
 import NaverAdsPage from '../page'
 
 jest.mock('@/lib/api-helpers', () => ({ resolveDeckContext: jest.fn() }))
@@ -22,7 +22,12 @@ beforeAll(() => {
   })) as unknown as typeof window.matchMedia
 })
 
-const load = (empty: string | null, unsyncedCampaigns = 0) =>
+const lastActive = { from: '2026-10-28', to: '2026-11-26', isDefault: false }
+const load = (
+  empty: string | null,
+  unsyncedCampaigns = 0,
+  over: { lastActive?: unknown; dataStart?: string } = {}
+) =>
   jest.mocked(loadOverview).mockResolvedValue({
     view: {
       range: { from: '2026-12-01', to: '2026-12-30', days: 30 },
@@ -31,10 +36,20 @@ const load = (empty: string | null, unsyncedCampaigns = 0) =>
       unknownDates: [],
       zeroDates: [],
       unsyncedCampaigns,
-      daily: [],
+      daily: [
+        {
+          date: '2026-12-30',
+          state: 'OFF',
+          cost: null,
+          purchaseAmount: null,
+          purchaseRoas: null,
+        },
+      ],
+      dataStart: over.dataStart ?? null,
       campaigns: [],
       empty,
     },
+    lastActive: over.lastActive ?? null,
     connection: { state: 'NO_CREDENTIAL' },
     status: {
       lastCollectedDate: '2026-12-30',
@@ -143,4 +158,20 @@ it.each(['FAILED', 'NO_CREDENTIAL'])('%s 면 어디에도 일정 문구가 없�
     await pending(empty, state)
     expect(screen.queryByText(SCHEDULE_TEXT)).toBeNull()
   }
+})
+
+it('마지막 광고 기간 링크는 필터를 유지한다', async () => {
+  load('NO_ACTIVITY', 0, { lastActive })
+  await show({ brand: 'ameaning' })
+  const now = jest.mocked(loadOverview).mock.calls[0][2]
+  expect(screen.getByRole('link', { name: /마지막 광고 기간 보기/ })).toHaveAttribute(
+    'href',
+    overviewHref({ ...parseViewParams({ brand: 'ameaning' }, now), period: lastActive })
+  )
+})
+
+it('BEFORE_START 는 보관 시작일을 알린다', async () => {
+  load('BEFORE_START', 0, { dataStart: '2026-07-05' })
+  await show()
+  expect(screen.getByText('광고 성과는 7월 5일부터 있습니다')).toBeInTheDocument()
 })

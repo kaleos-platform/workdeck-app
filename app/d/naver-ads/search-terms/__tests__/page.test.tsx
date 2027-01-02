@@ -40,8 +40,10 @@ const load = (empty: string | null, over: Record<string, unknown> = {}) =>
       page: 1,
       pageCount: 1,
       empty,
+      dataStart: null,
       ...over,
     },
+    lastActive: null,
     connection: { state: 'NO_CREDENTIAL' },
     status: {
       lastCollectedDate: '2026-12-31',
@@ -185,4 +187,27 @@ it.each(['FAILED', 'NO_CREDENTIAL'])('%s 면 어디에도 일정 문구가 없�
     await pending(empty, state)
     expect(screen.queryByText(SCHEDULE_TEXT)).toBeNull()
   }
+})
+
+it('마지막 광고 기간 링크는 필터·정렬을 유지하고 1쪽으로', async () => {
+  load('NO_ACTIVITY')
+  const lastActive = { from: '2026-10-28', to: '2026-11-26', isDefault: false }
+  const page = await jest.mocked(loadSearchTerms)('s1', {} as never, new Date())
+  jest.mocked(loadSearchTerms).mockResolvedValue({ ...page, lastActive })
+  jest.mocked(loadSearchTerms).mockClear()
+  const sp = { brand: 'ameaning', campaign: 'cmp-1', sort: 'clicks:asc', page: '3' }
+  await show(sp)
+  const now = jest.mocked(loadSearchTerms).mock.calls[0][2]
+  expect(screen.getByRole('link', { name: /마지막 광고 기간 보기/ })).toHaveAttribute(
+    'href',
+    searchTermsHref({ ...parseSearchTermParams(sp, now), period: lastActive, page: 1 })
+  )
+})
+
+it('BEFORE_START 는 보관 시작일을 알린다', async () => {
+  load('BEFORE_START', { dataStart: '2026-11-18' })
+  await show()
+  expect(
+    screen.getByText('검색어별 구매는 11월 18일부터 볼 수 있습니다(네이버 보관 45일)')
+  ).toBeInTheDocument()
 })

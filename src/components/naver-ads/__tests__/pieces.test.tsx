@@ -208,17 +208,43 @@ describe('EmptyState', () => {
     expect(screen.getByText(description)).toBeInTheDocument()
   })
 
-  it('NO_MATCH 는 필터 지우기 링크', () => {
-    render(
-      <EmptyState screen="searchTerms" reason="NO_MATCH" clearHref="/clear" widerHref="/wider" />
-    )
+  const lastActive = {
+    href: '/last',
+    period: { from: '2026-10-28', to: '2026-11-26', isDefault: false },
+  }
+  const lastLabel = '마지막 광고 기간 보기 (10월 28일~11월 26일)'
+
+  it.each(['NO_ACTIVITY', 'NO_SPEND', 'BEFORE_START', 'NO_MATCH'] as const)(
+    '%s + lastActive 는 마지막 광고 기간 링크만',
+    (reason) => {
+      render(
+        <EmptyState screen="overview" reason={reason} clearHref="/clear" lastActive={lastActive} />
+      )
+      expect(screen.getAllByRole('link')).toHaveLength(1)
+      expect(screen.getByRole('link', { name: lastLabel })).toHaveAttribute('href', '/last')
+    }
+  )
+
+  it('lastActive 가 없는 NO_MATCH 는 필터 지우기 링크', () => {
+    render(<EmptyState screen="searchTerms" reason="NO_MATCH" clearHref="/clear" />)
     expect(screen.getByRole('link', { name: '필터 지우기' })).toHaveAttribute('href', '/clear')
-    expect(screen.queryByRole('link', { name: '90일로 보기' })).toBeNull()
   })
 
-  it.each(['NO_ACTIVITY', 'NO_SPEND'] as const)('%s 는 widerHref 가 있으면 90일 링크', (reason) => {
-    render(<EmptyState screen="overview" reason={reason} widerHref="/wider" />)
-    expect(screen.getByRole('link', { name: '90일로 보기' })).toHaveAttribute('href', '/wider')
+  it.each(['NOT_COLLECTED', 'NO_ACCOUNT'] as const)(
+    '%s 는 lastActive 가 있어도 링크 없음',
+    (reason) => {
+      render(<EmptyState screen="overview" reason={reason} lastActive={lastActive} />)
+      expect(screen.queryByRole('link')).toBeNull()
+    }
+  )
+
+  it.each([
+    ['overview', '2026-07-05', '광고 성과는 7월 5일부터 있습니다'],
+    ['searchTerms', '2026-11-18', '검색어별 구매는 11월 18일부터 볼 수 있습니다(네이버 보관 45일)'],
+  ] as const)('BEFORE_START 문구(%s)', (screenName, dataStart, description) => {
+    render(<EmptyState screen={screenName} reason="BEFORE_START" dataStart={dataStart} />)
+    expect(screen.getByText('이 기간은 네이버 보관 기간이 지나 볼 수 없습니다')).toBeInTheDocument()
+    expect(screen.getByText(description)).toBeInTheDocument()
   })
 
   it('NOT_COLLECTED 설명은 상태 줄과 같은 값', () => {

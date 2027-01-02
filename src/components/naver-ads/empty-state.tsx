@@ -1,7 +1,10 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import type { CollectionStatus, ConnectionStatus } from '@/lib/naver-ads/coverage'
+import { mdLabel } from '@/lib/naver-ads/format'
 import type { EmptyReason } from '@/lib/naver-ads/overview-core'
+import { RETENTION_DAYS } from '@/lib/naver-ads/plan'
+import type { Period } from '@/lib/naver-ads/view-params'
 import {
   SCHEDULE_TEXT,
   backfillText,
@@ -43,18 +46,32 @@ function collectingText(status?: CollectionStatus, connection?: ConnectionStatus
   return [gaps && gapsText(gaps), lost && lostText(lost)].filter(Boolean).join(' · ')
 }
 
+export function lastActiveLabel(p: Period): string {
+  return `마지막 광고 기간 보기 (${mdLabel(p.from)}~${mdLabel(p.to)})`
+}
+
+function beforeStartText(screen: 'overview' | 'searchTerms', dataStart: string) {
+  return screen === 'overview'
+    ? `광고 성과는 ${mdLabel(dataStart)}부터 있습니다`
+    : `검색어별 구매는 ${mdLabel(dataStart)}부터 볼 수 있습니다(네이버 보관 ${RETENTION_DAYS.SHOPPINGKEYWORD_CONVERSION_DETAIL}일)`
+}
+
+const LAST_ACTIVE_REASONS: EmptyReason[] = ['NO_ACTIVITY', 'NO_SPEND', 'BEFORE_START', 'NO_MATCH']
+
 export function EmptyState({
   screen,
   reason,
   clearHref,
-  widerHref,
+  lastActive,
+  dataStart,
   status,
   connection,
 }: {
   screen: 'overview' | 'searchTerms'
   reason: EmptyReason
   clearHref?: string
-  widerHref?: string
+  lastActive?: { href: string; period: Period } | null
+  dataStart?: string | null
   status?: CollectionStatus
   connection?: ConnectionStatus
 }) {
@@ -67,12 +84,15 @@ export function EmptyState({
           canCollect(connection)
           ? SCHEDULE_TEXT
           : undefined
-        : copy.description
+        : reason === 'BEFORE_START'
+          ? dataStart && beforeStartText(screen, dataStart)
+          : copy.description
   const action =
-    reason === 'NO_MATCH'
-      ? clearHref && { href: clearHref, label: '필터 지우기' }
-      : (reason === 'NO_ACTIVITY' || reason === 'NO_SPEND') &&
-        widerHref && { href: widerHref, label: '90일로 보기' }
+    lastActive && LAST_ACTIVE_REASONS.includes(reason)
+      ? { href: lastActive.href, label: lastActiveLabel(lastActive.period) }
+      : reason === 'NO_MATCH' && clearHref
+        ? { href: clearHref, label: '필터 지우기' }
+        : null
 
   return (
     <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-12 text-center">

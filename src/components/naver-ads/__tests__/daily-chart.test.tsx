@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { cloneElement, type ReactElement } from 'react'
 import type { DailyPoint } from '@/lib/naver-ads/overview-core'
-import { chartSummary, DailyChart, toChartData } from '../daily-chart'
+import { chartSummary, DailyChart, hatchRanges, toChartData } from '../daily-chart'
 
 // jsdom 은 크기가 0 이라 고정 크기를 넣는다
 jest.mock('recharts', () => ({
@@ -13,9 +13,13 @@ jest.mock('recharts', () => ({
     }),
 }))
 
+let mobile = false
+beforeEach(() => {
+  mobile = false
+})
 beforeAll(() => {
   window.matchMedia = jest.fn(() => ({
-    matches: false,
+    matches: mobile,
     addEventListener: jest.fn(),
     removeEventListener: jest.fn(),
   })) as unknown as typeof window.matchMedia
@@ -62,13 +66,13 @@ it('차트 요약은 ZERO 를 어느 쪽에도 세지 않는다', () => {
     return day(date, 'ZERO', 0)
   })
   expect(chartSummary(days)).toBe(
-    '최근 30일 광고비 합계 1,234,000원, 수집 안 된 날 2일, 노출 없는 날 5일'
+    '12월 1일~12월 30일 광고비 합계 1,234,000원, 수집 안 된 날 2일, 노출 없는 날 5일'
   )
 })
 
 it('전부 수집 전이면 합계는 —, 보관 시작 전은 따로', () => {
   expect(chartSummary([day('2026-12-01', 'UNKNOWN', null, { before: true })])).toBe(
-    '최근 1일 광고비 합계 —, 수집 안 된 날 0일, 노출 없는 날 0일, 보관 시작 전 1일'
+    '12월 1일~12월 1일 광고비 합계 —, 수집 안 된 날 0일, 노출 없는 날 0일, 보관 시작 전 1일'
   )
 })
 
@@ -87,4 +91,49 @@ it('소액 광고비도 0원 막대보다 낮아지지 않는다', () => {
   )
   const [small] = container.querySelectorAll('.recharts-bar-rectangle path')
   expect(Number(small.getAttribute('height'))).toBeGreaterThanOrEqual(2)
+})
+
+const series = (n: number) =>
+  Array.from({ length: n }, (_, i) =>
+    day(new Date(Date.UTC(2026, 8, 1 + i)).toISOString().slice(0, 10), 'DATA', 1000, {
+      purchaseRoas: 100,
+    })
+  )
+
+it('빗금은 이웃한 UNKNOWN 을 한 구간으로 묶는다', () => {
+  const data = toChartData(
+    ['UNKNOWN', 'UNKNOWN', 'DATA', 'UNKNOWN'].map((state, i) =>
+      day(`2026-12-0${i + 1}`, state as DailyPoint['state'], null)
+    )
+  )
+  expect(hatchRanges(data)).toEqual([
+    { x1: '2026-12-01', x2: '2026-12-02' },
+    { x1: '2026-12-04', x2: '2026-12-04' },
+  ])
+})
+
+it.each([
+  [90, 1],
+  [91, 0],
+])('%i일이면 선의 점 묶음 %i개', (n, dots) => {
+  const { container } = render(<DailyChart daily={series(n)} />)
+  expect(container.querySelectorAll('.recharts-line-dots')).toHaveLength(dots)
+})
+
+it('모바일은 마지막 14일만 그리고 요약은 전체 기간', () => {
+  mobile = true
+  const daily = series(30)
+  const { container } = render(<DailyChart daily={daily} />)
+  expect(screen.getByText('마지막 14일만 표시')).toBeInTheDocument()
+  expect(container.querySelectorAll('.recharts-bar-rectangle path')).toHaveLength(14)
+  expect(screen.getByRole('img')).toHaveAttribute('aria-label', chartSummary(daily))
+})
+
+it.each([
+  [true, 14],
+  [false, 30],
+])('모바일=%s %i일이면 14일 안내가 없다', (isMobile, n) => {
+  mobile = isMobile
+  render(<DailyChart daily={series(n)} />)
+  expect(screen.queryByText('마지막 14일만 표시')).toBeNull()
 })

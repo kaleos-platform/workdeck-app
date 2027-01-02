@@ -23,11 +23,8 @@ export default async function NaverAdsSearchTermsPage({ searchParams }: Props) {
   if ('error' in ctx) redirect('/my-deck')
   const now = new Date()
   const params = parseSearchTermParams(await searchParams, now)
-  const { view, status, connection, brands, campaigns, adgroups } = await loadSearchTerms(
-    ctx.space.id,
-    params,
-    now
-  )
+  const { view, status, connection, lastActive, brands, campaigns, adgroups } =
+    await loadSearchTerms(ctx.space.id, params, now)
 
   const showSchedule = showScheduleLine({ empty: view.empty, status, connection })
 
@@ -53,6 +50,13 @@ export default async function NaverAdsSearchTermsPage({ searchParams }: Props) {
           status={status}
           connection={connection}
           clearHref={searchTermsHref({ period: params.period })}
+          dataStart={view.dataStart}
+          lastActive={
+            lastActive && {
+              period: lastActive,
+              href: searchTermsHref({ ...params, period: lastActive, page: 1 }),
+            }
+          }
         />
       ) : (
         <div className="flex flex-wrap items-center gap-3">

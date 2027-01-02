@@ -23,7 +23,7 @@ export default async function NaverAdsPage({ searchParams }: Props) {
   if ('error' in ctx) redirect('/my-deck')
   const now = new Date()
   const params = parseViewParams(await searchParams, now)
-  const { view, status, connection } = await loadOverview(ctx.space.id, params, now)
+  const { view, status, connection, lastActive } = await loadOverview(ctx.space.id, params, now)
 
   const { empty, daily } = view
   const showSchedule = showScheduleLine({ empty: empty, status, connection })
@@ -34,6 +34,13 @@ export default async function NaverAdsPage({ searchParams }: Props) {
       status={status}
       connection={connection}
       clearHref={overviewHref({ period: params.period })}
+      dataStart={view.dataStart}
+      lastActive={
+        lastActive && {
+          period: lastActive,
+          href: overviewHref({ ...params, period: lastActive }),
+        }
+      }
     />
   )
 
