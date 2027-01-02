@@ -25,6 +25,13 @@ async function visit(page: Page, path: string) {
   await expectScreenFits(page)
 }
 
+// 대화상자·시트는 화면 그대로 담는다. 캡처 폴더가 없거나 webkit 이 아니면 파일을 남기지 않는다.
+function captureOptions(name: string) {
+  const dir = process.env.COMPANY_ADMIN_CAPTURE_DIR
+  const save = dir && test.info().project.name === 'webkit'
+  return { path: save ? dir + '/' + name + '.png' : undefined, scale: 'css' as const }
+}
+
 // 화면은 안쪽 main 이 스크롤하므로, 캡처할 때만 높이를 늘려 전체를 담는다.
 async function capture(page: Page, name: string) {
   const dir = process.env.COMPANY_ADMIN_CAPTURE_DIR
@@ -155,6 +162,192 @@ for (const width of [390, 1280]) {
       await expect(page.getByRole('combobox', { name: '결산월' })).toBeDisabled()
       await expect(page.getByRole('button', { name: '기준 보기' }).first()).toBeEnabled()
       await capture(page, width + '-settings-member')
+    })
+  })
+}
+
+const day = (offset: number) =>
+  new Date(Date.now() + 9 * 3_600_000 + offset * 86_400_000).toISOString().slice(0, 10)
+
+function sampleDocuments(role: string) {
+  const member = role === 'MEMBER'
+  const doc = (
+    id: string,
+    kind: string,
+    title: string,
+    over: { sensitive?: boolean; memo?: string; version?: number; expiresAt?: string } = {}
+  ) => {
+    const locked = member && !!over.sensitive
+    return {
+      id,
+      kind,
+      title,
+      issuedAt: '2026-12-15',
+      expiresAt: over.expiresAt ?? null,
+      sensitive: !!over.sensitive,
+      version: over.version ?? 1,
+      createdAt: '2026-12-15T00:00:00.000Z',
+      locked,
+      ...(!locked && {
+        memo: over.memo ?? null,
+        fileName: id + '.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 1000,
+      }),
+    }
+  }
+  return [
+    doc('biz', 'BUSINESS_REGISTRATION', '사업자등록증'),
+    doc('articles', 'ARTICLES', '정관 (2024 개정)', {
+      memo: '2024 임시주총 개정본, 목적사업 추가',
+      version: 3,
+    }),
+    doc('registry', 'CORP_REGISTRY', '법인등기부등본', {
+      sensitive: true,
+      memo: '임원 변경 반영본, 은행 갱신 심사에 제출',
+    }),
+    doc('venture', 'CERTIFICATION', '벤처기업확인서', {
+      memo: '갱신 신청 1월 예정',
+      expiresAt: day(20),
+    }),
+    doc('old', 'CERTIFICATION', '지난 인증서', { expiresAt: day(-3) }),
+  ]
+}
+
+async function openDocuments(page: Page, role: 'ADMIN' | 'MEMBER') {
+  const all = sampleDocuments(role)
+  await page.route('/api/company-admin/documents**', (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    expect(request.method()).toBe('GET')
+    const id = url.pathname.split('/')[4]
+    if (id) {
+      const document = all.find((d) => d.id === id)!
+      return route.fulfill({
+        json: { document, versions: [document], allowedKinds: ['ARTICLES', 'CONTRACT'], role },
+      })
+    }
+    const q = url.searchParams.get('q') ?? ''
+    const kind = url.searchParams.get('kind')
+    const searched = all.filter((d) => d.title.includes(q))
+    const counts: Record<string, number> = {}
+    for (const d of searched) counts[d.kind] = (counts[d.kind] ?? 0) + 1
+    return route.fulfill({
+      json: {
+        documents: searched.filter((d) => !kind || d.kind === kind),
+        total: all.length,
+        matched: searched.length,
+        counts,
+        allowedKinds: ['BUSINESS_REGISTRATION', 'ARTICLES', 'BANK_ACCOUNT_COPY', 'CONTRACT'],
+        recommended: [{ kind: 'BANK_ACCOUNT_COPY', optional: false, has: false }],
+        role,
+      },
+    })
+  })
+  await visit(page, 'documents')
+  await expect(page.getByText('추천 서류 1개가 아직 없습니다: 통장 사본')).toBeVisible()
+}
+
+for (const width of [390, 1280]) {
+  const mobile = width === 390
+
+  test.describe('서류함 ' + width, () => {
+    test.use({
+      viewport: { width, height: mobile ? 844 : 800 },
+      isMobile: mobile,
+      hasTouch: mobile,
+    })
+    const visibleText = (page: Page, text: string) => page.getByText(text).filter({ visible: true })
+    const upload = (page: Page) => page.getByRole('button', { name: '서류 올리기' })
+
+    test('목록 — ADMIN, 유형 필터', async ({ page }) => {
+      await openDocuments(page, 'ADMIN')
+      await expect(page.getByText('5건 · 주식회사 온결')).toBeVisible()
+      await expect(page.getByRole('button', { name: '전체 내보내기' })).toBeDisabled()
+      await expect(visibleText(page, '만료 D-20')).toHaveCount(1)
+      await expect(visibleText(page, '만료됨')).toHaveCount(1)
+      await expect(visibleText(page, '관리자만 열람')).toHaveCount(0)
+      await expectScreenFits(page)
+      const search = page.getByRole('textbox', { name: '서류 검색' })
+      if (mobile) {
+        await expectTouchTargets(upload(page), 1)
+        await expectTouchTargets(search, 1)
+        await expectTouchTargets(page.getByRole('button', { name: '열기' }), 5)
+        await expectTouchTargets(page.getByRole('combobox', { name: '문서 유형' }), 1)
+      }
+      await capture(page, width + '-documents-admin')
+
+      if (mobile) {
+        await page.getByRole('combobox', { name: '문서 유형' }).click()
+        await page.getByRole('option', { name: '문서 유형: 정관 (1)' }).click()
+      } else {
+        await page.getByRole('button', { name: '정관 1' }).click()
+      }
+      await expect(page).toHaveURL(/kind=ARTICLES/)
+      await expect(visibleText(page, '벤처기업확인서')).toHaveCount(0)
+      await expect(visibleText(page, '정관 (2024 개정)')).toHaveCount(1)
+    })
+
+    test('목록 — MEMBER 민감 서류 잠금', async ({ page }) => {
+      await openDocuments(page, 'MEMBER')
+      await expect(visibleText(page, '관리자만 열람')).toHaveCount(1)
+      await expect(page.getByRole('button', { name: '전체 내보내기' })).toHaveCount(0)
+      await expect(page.getByText('임원 변경 반영본')).toHaveCount(0)
+      await capture(page, width + '-documents-member')
+      await visibleText(page, '관리자만 열람').click()
+      const sheet = page.getByRole('dialog')
+      await expect(sheet.getByText('민감 서류입니다. OWNER·ADMIN만 열 수 있습니다.')).toBeVisible()
+      await expect(sheet.getByRole('button', { name: '내려받기' })).toHaveCount(0)
+    })
+
+    test('검색과 결과 없음', async ({ page }) => {
+      await openDocuments(page, 'ADMIN')
+      const search = page.getByRole('textbox', { name: '서류 검색' })
+      await search.fill('정관')
+      await expect(page).toHaveURL(/q=/)
+      await expect(visibleText(page, '벤처기업확인서')).toHaveCount(0)
+      await search.fill('없는서류')
+      await search.press('Enter')
+      await expect(page.getByText('「없는서류」에 맞는 서류가 없습니다')).toBeVisible()
+      await expectScreenFits(page)
+      await capture(page, width + '-documents-search')
+      await page.getByRole('button', { name: '검색 지우기' }).click()
+      await expect(search).toHaveValue('')
+      await expect(visibleText(page, '벤처기업확인서')).toHaveCount(1)
+    })
+
+    test('업로드 대화상자 — 20MB 초과 안내', async ({ page }) => {
+      await openDocuments(page, 'ADMIN')
+      await upload(page).click()
+      const dialog = page.getByRole('dialog')
+      await expect(dialog.getByText('주민등록번호 뒷자리는 가린 사본')).toBeVisible()
+      await dialog.getByLabel('파일 (PDF·이미지, 20MB 이하)').setInputFiles({
+        name: 'big.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.alloc(20 * 1024 * 1024 + 1),
+      })
+      await dialog.getByLabel('제목').fill('큰 파일')
+      await expect(dialog.getByRole('alert')).toHaveText('파일은 20MB 이하만 올릴 수 있습니다')
+      await expect(dialog.getByRole('button', { name: '올리기' })).toBeDisabled()
+      await expectScreenFits(page)
+      if (mobile) await expectTouchTargets(dialog.getByRole('button', { name: '취소' }), 1)
+      await page.screenshot(captureOptions(width + '-upload'))
+    })
+
+    test('상세 시트', async ({ page }) => {
+      await openDocuments(page, 'ADMIN')
+      await page.getByRole('button', { name: '열기' }).filter({ visible: true }).nth(1).click()
+      await expect(page).toHaveURL(/doc=articles/)
+      const sheet = page.getByRole('dialog')
+      await expect(sheet.getByText('누를 때마다 권한을 확인하고')).toBeVisible()
+      await expect(sheet.getByLabel('메모')).toHaveValue('2024 임시주총 개정본, 목적사업 추가')
+      await expect(sheet.getByLabel('만료일')).toHaveValue('')
+      if (mobile) {
+        await expectTouchTargets(sheet.getByRole('button', { name: '열기' }), 1)
+        await expectTouchTargets(sheet.getByRole('button', { name: '새 버전 올리기' }), 1)
+        await sheet.evaluate((e) => e.scrollTo(0, 0))
+      }
+      await page.screenshot(captureOptions(width + '-doc-sheet'))
     })
   })
 }
