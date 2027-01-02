@@ -70,7 +70,7 @@ async function loadBase(
   params: ViewParams & { campaign?: string | null; adgroup?: string | null },
   now: Date
 ) {
-  const range = dateRange(now, params.days)
+  const range = dateRange(params.period)
   const yesterday = range.to
   const recentFrom = addDays(yesterday, 1 - HEAL_DAYS)
   const logSelect = { customerId: true, date: true, reportType: true, status: true } as const

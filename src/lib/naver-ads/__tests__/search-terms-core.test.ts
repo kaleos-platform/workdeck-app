@@ -86,7 +86,7 @@ const conv = (searchTerm: string, convAmount: number, extra: Partial<TermConv> =
 })
 
 const PARAMS: SearchTermParams = {
-  days: 30,
+  period: { from: '2026-11-01', to: '2026-11-30', isDefault: true },
   brand: null,
   campaign: null,
   adgroup: null,

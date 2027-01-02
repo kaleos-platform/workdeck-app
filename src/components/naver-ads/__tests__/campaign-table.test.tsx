@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { CampaignRow } from '@/lib/naver-ads/overview-core'
-import { searchTermsHref, type ViewParams } from '@/lib/naver-ads/view-params'
+import { makePeriod, searchTermsHref, type ViewParams } from '@/lib/naver-ads/view-params'
 import { CampaignTable } from '../campaign-table'
 
 const push = jest.fn()
@@ -32,7 +32,8 @@ const row = (id: string, cost: number, over: Partial<CampaignRow> = {}): Campaig
   ],
   ...over,
 })
-const params: ViewParams = { days: 30, brand: null }
+const period = makePeriod('2026-11-01', '2026-11-30', '2027-01-01')
+const params: ViewParams = { period, brand: null }
 const table = (campaigns: CampaignRow[]) =>
   render(<CampaignTable campaigns={campaigns} params={params} />)
 
@@ -53,7 +54,8 @@ it('펼침 토글은 이동하지 않는다', async () => {
 
 it('이름 링크와 행 클릭은 같은 검색어 성과 주소', async () => {
   table([row('cmp-1', 300, { id: 'cmp-1' })])
-  const href = searchTermsHref({ days: 30, brand: null, campaign: 'cmp-1', adgroup: 'grp-cmp-1' })
+  const href = searchTermsHref({ period, brand: null, campaign: 'cmp-1', adgroup: 'grp-cmp-1' })
+  expect(href).toContain('from=2026-11-01&to=2026-11-30')
   expect(screen.getByRole('link', { name: '그룹 cmp-1' })).toHaveAttribute('href', href)
   await userEvent.click(screen.getByText('어미닝'))
   expect(push).toHaveBeenCalledTimes(1)

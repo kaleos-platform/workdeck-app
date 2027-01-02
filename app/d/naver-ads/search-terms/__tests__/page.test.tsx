@@ -66,10 +66,19 @@ beforeEach(() => {
 })
 
 it('Space 는 컨텍스트에서만, 쿼리는 해석해서 넘긴다', async () => {
-  const sp = { campaign: 'cmp-1', q: '원피스', sort: 'clicks:asc', page: '2' }
+  const sp = {
+    from: '2026-11-01',
+    to: '2026-11-30',
+    campaign: 'cmp-1',
+    q: '원피스',
+    sort: 'clicks:asc',
+    page: '2',
+  }
   await show({ ...sp, spaceId: 'other' })
   expect(resolveDeckContext).toHaveBeenCalledWith('naver-ads')
-  expect(loadSearchTerms).toHaveBeenCalledWith('s1', parseSearchTermParams(sp), expect.any(Date))
+  // 해석과 조회가 같은 now 를 쓴다
+  const now = jest.mocked(loadSearchTerms).mock.calls[0][2]
+  expect(loadSearchTerms).toHaveBeenCalledWith('s1', parseSearchTermParams(sp, now), now)
 })
 
 it('컨텍스트 오류면 /my-deck', async () => {
@@ -79,12 +88,12 @@ it('컨텍스트 오류면 /my-deck', async () => {
 })
 
 it('NO_MATCH: 안내와 필터 지우기', async () => {
-  await show({ days: '7', q: '원피스' })
+  await show({ from: '2026-11-01', to: '2026-11-30', q: '원피스' })
   expect(screen.getByRole('heading', { level: 1, name: '검색어 성과' })).toBeInTheDocument()
   expect(screen.getByText('조건에 맞는 검색어가 없습니다')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: '필터 지우기' })).toHaveAttribute(
     'href',
-    searchTermsHref({ days: 7 })
+    searchTermsHref({ period: { from: '2026-11-01', to: '2026-11-30', isDefault: false } })
   )
   expect(screen.queryByRole('table')).toBeNull()
 })

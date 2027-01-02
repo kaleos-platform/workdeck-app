@@ -26,22 +26,26 @@ import { useBelowSm } from '@/hooks/use-below-sm'
 import type { BrandOption } from '@/lib/naver-ads/overview-core'
 import {
   overviewHref,
-  RANGE_DAYS,
+  samePeriod,
   searchTermsHref,
+  type QuickPeriod,
   type SearchTermParams,
   type ViewParams,
 } from '@/lib/naver-ads/view-params'
 
 type Option = { id: string; name: string }
-type Props =
-  | { screen: 'overview'; params: ViewParams; brands: BrandOption[] }
-  | {
-      screen: 'search-terms'
-      params: SearchTermParams
-      brands: BrandOption[]
-      campaigns: Option[]
-      adgroups: (Option & { campaignId: string | null })[]
-    }
+// 어제·빠른 기간은 서버가 계산해 내려 준다(브라우저 시계를 쓰지 않는다)
+type Common = { quick: QuickPeriod[]; yesterday: string; brands: BrandOption[] }
+type Props = Common &
+  (
+    | { screen: 'overview'; params: ViewParams }
+    | {
+        screen: 'search-terms'
+        params: SearchTermParams
+        campaigns: Option[]
+        adgroups: (Option & { campaignId: string | null })[]
+      }
+  )
 
 // Radix SelectItem 은 빈 값을 허용하지 않는다
 const ALL = '__all__'
@@ -171,18 +175,29 @@ export function NaverAdsFilters(props: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div role="group" aria-label="기간" className="flex gap-1">
-        {RANGE_DAYS.map((days) => {
-          const current = props.params.days === days
+      <div role="group" aria-label="기간" className="flex flex-wrap gap-1">
+        {props.quick.map(({ key, label, period }) => {
+          if (!period) {
+            return (
+              <span
+                key={key}
+                aria-disabled="true"
+                className="inline-flex h-11 items-center px-4 text-sm text-muted-foreground opacity-50 sm:h-9"
+              >
+                {label}
+              </span>
+            )
+          }
+          const current = samePeriod(props.params.period, period)
           return (
             <Button
-              key={days}
+              key={key}
               asChild
               variant={current ? 'default' : 'outline'}
               className="h-11 sm:h-9"
             >
-              <Link href={hrefFor({ days })} aria-current={current ? 'true' : undefined}>
-                {days}일
+              <Link href={hrefFor({ period })} aria-current={current ? 'true' : undefined}>
+                {label}
               </Link>
             </Button>
           )

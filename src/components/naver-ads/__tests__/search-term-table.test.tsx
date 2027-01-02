@@ -50,7 +50,7 @@ const show = (
         pageCount: 1,
         empty: rows.length ? null : 'NO_MATCH',
       }}
-      params={parseSearchTermParams(sp)}
+      params={parseSearchTermParams(sp, new Date('2027-01-02T03:00:00Z'))}
     />
   )
 

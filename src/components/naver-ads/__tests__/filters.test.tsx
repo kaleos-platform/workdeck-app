@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
+  makePeriod,
   overviewHref,
+  quickPeriods,
   searchTermsHref,
   type SearchTermParams,
   type ViewParams,
@@ -38,9 +40,14 @@ const adgroups = [
   { id: 'grp-x', name: '남의 그룹', campaignId: 'cmp-x' },
   { id: 'grp-n', name: '부모 없는 그룹', campaignId: null },
 ]
-const overview: ViewParams = { days: 30, brand: null }
+const NOW = new Date('2027-01-02T03:00:00Z')
+const quick = quickPeriods(NOW)
+const last30 = makePeriod('2026-12-03', '2027-01-01', '2027-01-01')
+const last7 = makePeriod('2026-12-26', '2027-01-01', '2027-01-01')
+const last90 = makePeriod('2026-10-04', '2027-01-01', '2027-01-01')
+const overview: ViewParams = { period: last30, brand: null }
 const terms: SearchTermParams = {
-  days: 30,
+  period: last30,
   brand: null,
   campaign: null,
   adgroup: null,
@@ -50,8 +57,10 @@ const terms: SearchTermParams = {
   dir: 'desc',
 }
 
-const renderOverview = (params = overview, b = brands) =>
-  render(<NaverAdsFilters screen="overview" params={params} brands={b} />)
+const renderOverview = (params = overview, b = brands, q = quick, yesterday = '2027-01-01') =>
+  render(
+    <NaverAdsFilters screen="overview" params={params} brands={b} quick={q} yesterday={yesterday} />
+  )
 const renderTerms = (over: Partial<SearchTermParams> = {}) =>
   render(
     <NaverAdsFilters
@@ -60,6 +69,8 @@ const renderTerms = (over: Partial<SearchTermParams> = {}) =>
       brands={brands}
       campaigns={campaigns}
       adgroups={adgroups}
+      quick={quick}
+      yesterday="2027-01-01"
     />
   )
 const pick = async (label: string, option: string) => {
@@ -71,15 +82,28 @@ const period = (name: string) => screen.getByRole('link', { name })
 describe('NaverAdsFilters', () => {
   it('기간 링크와 현재 값', () => {
     renderOverview()
-    expect(period('7일')).toHaveAttribute('href', overviewHref({ ...overview, days: 7 }))
-    expect(period('30일')).toHaveAttribute('aria-current', 'true')
-    expect(period('7일')).not.toHaveAttribute('aria-current')
+    expect(period('최근 7일')).toHaveAttribute('href', overviewHref({ ...overview, period: last7 }))
+    expect(period('최근 30일')).toHaveAttribute('aria-current', 'true')
+    expect(period('최근 7일')).not.toHaveAttribute('aria-current')
+  })
+
+  it('같은 기간의 빠른 기간은 모두 현재 값', () => {
+    const yesterday = makePeriod('2027-01-01', '2027-01-01', '2027-01-01')
+    renderOverview({ period: yesterday, brand: null })
+    expect(period('어제')).toHaveAttribute('aria-current', 'true')
+    expect(period('이번 달')).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('1일의 이번 달은 비활성', () => {
+    renderOverview(overview, brands, quickPeriods(new Date('2027-01-01T03:00:00Z')), '2026-12-31')
+    expect(screen.queryByRole('link', { name: '이번 달' })).toBeNull()
+    expect(screen.getByText('이번 달')).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('기간을 바꿔도 다른 필터는 유지하고 page 는 뺀다', () => {
     renderTerms({ adgroup: 'grp-1', q: '원피스', page: 3 })
-    const href = period('90일').getAttribute('href')
-    expect(href).toBe(searchTermsHref({ days: 90, adgroup: 'grp-1', q: '원피스' }))
+    const href = period('최근 90일').getAttribute('href')
+    expect(href).toBe(searchTermsHref({ period: last90, adgroup: 'grp-1', q: '원피스' }))
     expect(href).not.toContain('page=')
   })
 
@@ -88,7 +112,7 @@ describe('NaverAdsFilters', () => {
     await pick('브랜드', '크림드')
     expect(replace).toHaveBeenCalledWith('/d/naver-ads?brand=kreamd')
     unmount()
-    renderOverview({ days: 30, brand: 'kreamd' })
+    renderOverview({ period: last30, brand: 'kreamd' })
     await pick('브랜드', '전체 브랜드')
     expect(replace).toHaveBeenLastCalledWith('/d/naver-ads')
   })
@@ -159,7 +183,7 @@ describe('NaverAdsFilters', () => {
   it('모바일은 Sheet 안에 컨트롤, 기간 링크는 바로 보인다', async () => {
     mobile = true
     renderTerms({ brand: 'kreamd', q: '원피스' })
-    expect(period('7일')).toBeInTheDocument()
+    expect(period('최근 7일')).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: /브랜드$/ })).toBeNull()
     const trigger = screen.getByRole('button', { name: /필터/ })
     expect(trigger).toHaveTextContent('2')

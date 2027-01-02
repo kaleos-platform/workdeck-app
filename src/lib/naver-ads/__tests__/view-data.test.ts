@@ -93,9 +93,9 @@ const SKD = 'SHOPPINGKEYWORD_DETAIL'
 const SKCD = 'SHOPPINGKEYWORD_CONVERSION_DETAIL'
 const ADC = 'AD_CONVERSION'
 const NOW = new Date('2027-01-02T03:00:00Z') // 어제 = 2027-01-01
-const PERIOD = parseViewParams({ days: '7' }) // 12-26 ~ 01-01
+const PERIOD = parseViewParams({ days: '7' }, NOW) // 12-26 ~ 01-01
 const DAYS = Array.from({ length: 7 }, (_, i) => addDays('2026-12-26', i))
-const terms = (q: Record<string, string> = {}) => parseSearchTermParams({ days: '7', ...q })
+const terms = (q: Record<string, string> = {}) => parseSearchTermParams({ days: '7', ...q }, NOW)
 
 const add = (table: string, row: Row) => (db[table] ??= []).push(row)
 const account = (customerId: string, done = '2027-01-01', spaceId = 's1') =>
@@ -198,7 +198,7 @@ describe('조회 조건', () => {
 
   it('기간은 Date 로, 일지는 보고서 3종 전부', async () => {
     seed()
-    await loadOverview('s1', parseViewParams({ days: '30' }), NOW)
+    await loadOverview('s1', parseViewParams({ days: '30' }, NOW), NOW)
     expect(main('perf')[0].args.where.date!.gte).toEqual(ymdToDate('2026-12-03'))
     const period = calls.find((c) => c.model === 'log' && c.args.where.date?.lte)!
     expect(period.args.where.reportType).toBeUndefined()
@@ -415,7 +415,7 @@ describe('수집 상태 범위와 대상 계정', () => {
     expect(search.view.basis.unknownDates).toEqual([])
     const overview = await loadOverview(
       's1',
-      parseViewParams({ days: '7', brand: 'ameaning' }),
+      parseViewParams({ days: '7', brand: 'ameaning' }, NOW),
       NOW
     )
     expect(main('perf')[1].args.where.customerId).toEqual({ in: ['A'] })
@@ -424,7 +424,7 @@ describe('수집 상태 범위와 대상 계정', () => {
 
   it('없는 brand 는 조회 없이 NO_MATCH', async () => {
     seed()
-    const { view } = await loadOverview('s1', parseViewParams({ brand: 'nope' }), NOW)
+    const { view } = await loadOverview('s1', parseViewParams({ brand: 'nope' }, NOW), NOW)
     expect(groupBys('perf')).toHaveLength(0)
     expect(view.empty).toBe('NO_MATCH')
   })
@@ -460,7 +460,7 @@ describe('연결 상태', () => {
     entity('cmp-old', { customerId: 'OLD' })
     credential()
     const ok = { state: 'OK', accounts: 1, shoppingCampaigns: 1, verifiedDate: '2027-01-01' }
-    const brand = parseViewParams({ brand: 'nope' })
+    const brand = parseViewParams({ brand: 'nope' }, NOW)
     expect((await loadOverview('s1', brand, NOW)).connection).toEqual(ok)
     expect((await loadSearchTerms('s1', terms(), NOW)).connection).toEqual(ok)
   })

@@ -8,18 +8,25 @@ import { resolveDeckContext } from '@/lib/api-helpers'
 import { NAVER_ADS_DECK_ID } from '@/lib/deck-routes'
 import { count } from '@/lib/naver-ads/format'
 import { loadSearchTerms } from '@/lib/naver-ads/view-data'
-import { parseSearchTermParams, searchTermsHref, type RawQuery } from '@/lib/naver-ads/view-params'
+import {
+  parseSearchTermParams,
+  quickPeriods,
+  searchTermsHref,
+  yesterdayKst,
+  type RawQuery,
+} from '@/lib/naver-ads/view-params'
 
 type Props = { searchParams: Promise<RawQuery> }
 
 export default async function NaverAdsSearchTermsPage({ searchParams }: Props) {
   const ctx = await resolveDeckContext(NAVER_ADS_DECK_ID)
   if ('error' in ctx) redirect('/my-deck')
-  const params = parseSearchTermParams(await searchParams)
+  const now = new Date()
+  const params = parseSearchTermParams(await searchParams, now)
   const { view, status, connection, brands, campaigns, adgroups } = await loadSearchTerms(
     ctx.space.id,
     params,
-    new Date()
+    now
   )
 
   const showSchedule = showScheduleLine({ empty: view.empty, status, connection })
@@ -35,6 +42,8 @@ export default async function NaverAdsSearchTermsPage({ searchParams }: Props) {
         brands={brands}
         campaigns={campaigns}
         adgroups={adgroups}
+        quick={quickPeriods(now)}
+        yesterday={yesterdayKst(now)}
       />
       <SearchTermTable view={view} params={params} />
       {view.empty ? (
@@ -43,10 +52,7 @@ export default async function NaverAdsSearchTermsPage({ searchParams }: Props) {
           reason={view.empty}
           status={status}
           connection={connection}
-          clearHref={searchTermsHref({ days: params.days })}
-          widerHref={
-            params.days === 90 ? undefined : searchTermsHref({ ...params, days: 90, page: 1 })
-          }
+          clearHref={searchTermsHref({ period: params.period })}
         />
       ) : (
         <div className="flex flex-wrap items-center gap-3">

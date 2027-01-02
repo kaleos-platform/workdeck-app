@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { resolveDeckContext } from '@/lib/api-helpers'
 import { SCHEDULE_TEXT } from '@/components/naver-ads/status-line'
 import { loadOverview } from '@/lib/naver-ads/view-data'
+import { parseViewParams } from '@/lib/naver-ads/view-params'
 import NaverAdsPage from '../page'
 
 jest.mock('@/lib/api-helpers', () => ({ resolveDeckContext: jest.fn() }))
@@ -55,9 +56,12 @@ beforeEach(() => {
 })
 
 it('Space 는 컨텍스트에서만, 쿼리는 해석해서 넘긴다', async () => {
-  await show({ days: '7', brand: 'ameaning', spaceId: 'other' })
+  const sp = { from: '2026-11-01', to: '2026-11-30', brand: 'ameaning' }
+  await show({ ...sp, spaceId: 'other' })
   expect(resolveDeckContext).toHaveBeenCalledWith('naver-ads')
-  expect(loadOverview).toHaveBeenCalledWith('s1', { days: 7, brand: 'ameaning' }, expect.any(Date))
+  // 해석과 조회가 같은 now 를 쓴다
+  const now = jest.mocked(loadOverview).mock.calls[0][2]
+  expect(loadOverview).toHaveBeenCalledWith('s1', parseViewParams(sp, now), now)
 })
 
 it('컨텍스트 오류면 /my-deck', async () => {
