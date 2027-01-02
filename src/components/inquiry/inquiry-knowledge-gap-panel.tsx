@@ -134,8 +134,8 @@ export function InquiryKnowledgeGapPanel({
   const [testing, setTesting] = useState(false)
   const [chosenId, setChosenId] = useState<string | null>(null)
   const [suggest, setSuggest] = useState<Suggest | null>(null)
-  // 'close' 또는 바꿀 대상 — 저장하지 않은 변경이 있을 때 확인
-  const [discard, setDiscard] = useState<'close' | { id: string | null } | null>(null)
+  // 'close'·'ignore' 또는 바꿀 대상 — 저장하지 않은 변경이 있을 때 확인
+  const [discard, setDiscard] = useState<'close' | 'ignore' | { id: string | null } | null>(null)
   const seq = useRef(0)
   const unconfirmed = useRef(false)
   const resultRef = useRef<HTMLDivElement>(null)
@@ -360,6 +360,8 @@ export function InquiryKnowledgeGapPanel({
     }
     setPending(false)
   }
+
+  const ignore = () => void handle({ handled: true, gapAt: gap.gapAt }, '목록에서 뺐어요')
 
   async function suggestTopic() {
     setSuggest({ loading: true })
@@ -604,7 +606,7 @@ export function InquiryKnowledgeGapPanel({
                 variant="ghost"
                 className={cn('mr-auto', TOUCH)}
                 disabled={busy}
-                onClick={() => void handle({ handled: true, gapAt: gap.gapAt }, '목록에서 뺐어요')}
+                onClick={() => (dirty ? setDiscard('ignore') : ignore())}
               >
                 무시
               </Button>
@@ -660,7 +662,11 @@ export function InquiryKnowledgeGapPanel({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {discard === 'close' ? '저장하지 않고 닫을까요?' : '저장하지 않고 바꿀까요?'}
+              {discard === 'close'
+                ? '저장하지 않고 닫을까요?'
+                : discard === 'ignore'
+                  ? '저장하지 않고 무시할까요?'
+                  : '저장하지 않고 바꿀까요?'}
             </AlertDialogTitle>
             <AlertDialogDescription>입력한 내용이 사라집니다.</AlertDialogDescription>
           </AlertDialogHeader>
@@ -669,11 +675,12 @@ export function InquiryKnowledgeGapPanel({
             <AlertDialogAction
               onClick={() => {
                 if (discard === 'close') onClose()
+                else if (discard === 'ignore') ignore()
                 else if (discard) switchTo(discard.id)
                 setDiscard(null)
               }}
             >
-              {discard === 'close' ? '닫기' : '바꾸기'}
+              {discard === 'close' ? '닫기' : discard === 'ignore' ? '무시' : '바꾸기'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

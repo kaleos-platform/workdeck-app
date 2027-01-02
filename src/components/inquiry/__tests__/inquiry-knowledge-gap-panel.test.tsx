@@ -360,3 +360,41 @@ it('저장 뒤 새로 고침이 실패해도 패널과 입력이 남는다', asy
   expect(screen.getByRole('dialog')).toBeInTheDocument()
   expect(field(d, '안내 내용').value).toBe('바뀐 안내예요.')
 })
+
+it('고친 글이 있으면 무시하기 전에 확인한다', async () => {
+  const d = await open()
+  type(d, '안내 내용', '바꿈')
+  fireEvent.click(button(d, '무시'))
+  expect(await screen.findByText('저장하지 않고 무시할까요?')).toBeInTheDocument()
+  expect(calls('/gaps/c1', 'PATCH')).toHaveLength(0)
+  fireEvent.click(screen.getByRole('button', { name: '무시' }))
+  await waitFor(() => expect(calls('/gaps/c1', 'PATCH')).toHaveLength(1))
+})
+
+it('2페이지의 하나뿐인 줄이 내부 지식 저장으로 해결되면 1페이지로 간다', async () => {
+  items = []
+  let saved = false
+  write = (url) => {
+    if (url === '/api/d/inquiry/knowledge') saved = true
+    return undefined
+  }
+  const base = fetchMock.getMockImplementation()!
+  fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+    const total = saved ? 50 : 51
+    if (url.endsWith('gaps?page=2'))
+      return json({ gaps: saved ? [] : [gap({ summary: '마지막 행' })], total })
+    if (url.endsWith('gaps?page=1'))
+      return json({ gaps: [gap({ conversationId: 'first', summary: '첫 행' })], total })
+    return base(url, init)
+  })
+  render(<InquiryKnowledge />)
+  fireEvent.click(await screen.findByRole('button', { name: '다음' }))
+  fireEvent.click(await screen.findByRole('button', { name: /마지막 행/ }))
+  const d = await screen.findByRole('dialog')
+  fireEvent.click(within(d).getByRole('radio', { name: '내부 지식' }))
+  type(d, '주제', '메모')
+  type(d, '안내 내용', '내용')
+  fireEvent.click(button(d, '저장'))
+  expect(await screen.findByText('첫 행')).toBeInTheDocument()
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+})

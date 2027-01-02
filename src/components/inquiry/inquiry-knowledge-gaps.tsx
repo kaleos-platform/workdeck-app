@@ -42,6 +42,8 @@ export function InquiryKnowledgeGaps({
       setGaps(d.gaps)
       setTotal(d.total)
       setError(false)
+      // 뒤쪽 페이지가 비었으면(패널에서 바로 해결) 앞 페이지로
+      if (!d.gaps.length && page > 1) setPage(page - 1)
       return d.gaps
     } catch {
       setError(true)
@@ -65,11 +67,8 @@ export function InquiryKnowledgeGaps({
   // 해결·무시 뒤 — 패널을 닫고 목록에서 빼고 되돌리기를 준다
   function done(id: string, message: string) {
     setSelected(null)
-    // 뒤쪽 페이지의 마지막 행이면 앞 페이지로, 아니면 목록·전체 건수를 다시 읽는다
-    const last = page > 1 && gaps?.length === 1
     setGaps((cur) => cur?.filter((g) => g.conversationId !== id) ?? null)
-    if (last) setPage(page - 1)
-    else void load()
+    void load()
     void onChanged()
     toast(message, {
       duration: 5000,
@@ -102,6 +101,11 @@ export function InquiryKnowledgeGaps({
         FAQ로 답하지 못해 접수된 질문과, AI 초안이 「확인 필요」를 남긴 문의입니다. 줄을 누르면
         오른쪽에서 처리합니다. 문의 원문이 보관 기간이 지나 지워지면 이 목록에서도 사라집니다.
       </p>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          목록을 새로 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+        </p>
+      )}
       {gaps.length === 0 ? (
         <p className="rounded-md border py-10 text-center text-sm text-muted-foreground">
           AI가 답하지 못한 질문이 없습니다
