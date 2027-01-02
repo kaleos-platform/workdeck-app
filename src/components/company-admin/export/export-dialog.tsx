@@ -120,7 +120,11 @@ export function ExportDialog({ spaceId, onClose }: { spaceId: string; onClose: (
             const res = await fetch(await fileUrl(id))
             // 만료된 링크의 오류 본문을 파일로 담지 않는다.
             if (!res.ok) throw new Error('파일을 받지 못했습니다')
-            zip.file(paths.get(id)!, await res.arrayBuffer())
+            const data = await res.arrayBuffer()
+            // 잘린 응답을 성공으로 세지 않는다.
+            if (data.byteLength !== byId.get(id)?.sizeBytes)
+              throw new Error('파일을 받지 못했습니다')
+            zip.file(paths.get(id)!, data)
             done++
             clearFailed(id)
           } catch (e) {

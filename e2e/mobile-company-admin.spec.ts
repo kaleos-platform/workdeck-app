@@ -362,7 +362,8 @@ for (const width of [390, 1280]) {
       await page.route('/api/mock-file/**', (route) =>
         failing && route.request().url().endsWith('/articles')
           ? route.fulfill({ status: 400, body: 'expired' })
-          : route.fulfill({ contentType: 'application/pdf', body: '%PDF-1.4' })
+          : // 받은 크기가 sizeBytes 와 같아야 성공으로 센다.
+            route.fulfill({ contentType: 'application/pdf', body: Buffer.alloc(3 * 1024 * 1024) })
       )
 
       await page.getByRole('button', { name: '전체 내보내기' }).click()
