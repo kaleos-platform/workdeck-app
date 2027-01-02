@@ -8,15 +8,22 @@ import { StatusLine, UnsyncedNotice, showScheduleLine } from '@/components/naver
 import { resolveDeckContext } from '@/lib/api-helpers'
 import { NAVER_ADS_DECK_ID } from '@/lib/deck-routes'
 import { loadOverview } from '@/lib/naver-ads/view-data'
-import { overviewHref, parseViewParams, type RawQuery } from '@/lib/naver-ads/view-params'
+import {
+  overviewHref,
+  parseViewParams,
+  quickPeriods,
+  yesterdayKst,
+  type RawQuery,
+} from '@/lib/naver-ads/view-params'
 
 type Props = { searchParams: Promise<RawQuery> }
 
 export default async function NaverAdsPage({ searchParams }: Props) {
   const ctx = await resolveDeckContext(NAVER_ADS_DECK_ID)
   if ('error' in ctx) redirect('/my-deck')
-  const params = parseViewParams(await searchParams)
-  const { view, status, connection } = await loadOverview(ctx.space.id, params, new Date())
+  const now = new Date()
+  const params = parseViewParams(await searchParams, now)
+  const { view, status, connection, lastActive } = await loadOverview(ctx.space.id, params, now)
 
   const { empty, daily } = view
   const showSchedule = showScheduleLine({ empty: empty, status, connection })
@@ -26,8 +33,15 @@ export default async function NaverAdsPage({ searchParams }: Props) {
       reason={empty}
       status={status}
       connection={connection}
-      clearHref={overviewHref({ days: params.days })}
-      widerHref={params.days === 90 ? undefined : overviewHref({ ...params, days: 90 })}
+      period={params.period}
+      clearHref={overviewHref({ period: params.period })}
+      dataStart={view.dataStart}
+      lastActive={
+        lastActive && {
+          period: lastActive,
+          href: overviewHref({ ...params, period: lastActive }),
+        }
+      }
     />
   )
 
@@ -36,7 +50,13 @@ export default async function NaverAdsPage({ searchParams }: Props) {
       <h1 className="text-2xl font-bold tracking-tight">개요</h1>
       <StatusLine status={status} connection={connection} showSchedule={showSchedule} />
       <UnsyncedNotice campaigns={view.unsyncedCampaigns} />
-      <NaverAdsFilters screen="overview" params={params} brands={view.brands} />
+      <NaverAdsFilters
+        screen="overview"
+        params={params}
+        brands={view.brands}
+        quick={quickPeriods(now)}
+        yesterday={yesterdayKst(now)}
+      />
       {empty && empty !== 'NO_SPEND' ? (
         emptyState
       ) : (
