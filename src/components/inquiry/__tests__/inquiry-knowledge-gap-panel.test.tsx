@@ -127,6 +127,13 @@ it('비슷한 항목이 있으면 고치기, 새 항목으로 바꿀 수 있다'
   expect(field(d, '안내 내용').value).toBe('')
 })
 
+it('FAQ 답 없음은 비슷한 내부 지식 항목으로 열지 않는다', async () => {
+  items = [item({ visibility: 'INTERNAL' })]
+  const d = await open()
+  expect(within(d).getByText('새 항목 추가')).toBeInTheDocument()
+  expect(within(d).getByRole('radio', { name: '공개 FAQ' })).toBeChecked()
+})
+
 it('비슷한 항목이 없으면 새 항목 — 요약은 입력칸에 채우지 않는다', async () => {
   items = []
   const d = await open()

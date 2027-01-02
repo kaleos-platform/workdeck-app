@@ -117,7 +117,14 @@ export function InquiryKnowledgeGapPanel({
   restoreFocus: () => void
 }) {
   // 비슷한 항목은 열 때 한 번 고른다 — 새로 고침이 편집 중인 칸을 바꾸면 안 된다
-  const [similar] = useState(() => rankSimilarItems(gap.summary ?? '', items, gap.brandId))
+  // FAQ 답 없음은 공개 FAQ로만 해결된다 — 내부 지식 항목으로 열면 테스트·해결이 막힌다
+  const [similar] = useState(() =>
+    rankSimilarItems(
+      gap.summary ?? '',
+      gap.reason === 'FAQ_UNANSWERED' ? items.filter((i) => i.visibility === 'PUBLIC') : items,
+      gap.brandId
+    )
+  )
   const [targetId, setTargetId] = useState<string | null>(similar[0]?.id ?? null)
   const [baseline, setBaseline] = useState(() =>
     similar[0] ? formFromItem(similar[0]) : newForm(gap)
