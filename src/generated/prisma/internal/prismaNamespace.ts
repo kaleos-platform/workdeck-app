@@ -598,7 +598,11 @@ export const ModelName = {
   NaverAdConversionDaily: 'NaverAdConversionDaily',
   NaverAdCollectionLog: 'NaverAdCollectionLog',
   NaverAdEntity: 'NaverAdEntity',
-  NaverAdAccountState: 'NaverAdAccountState'
+  NaverAdAccountState: 'NaverAdAccountState',
+  CompanyLegalProfile: 'CompanyLegalProfile',
+  CompanyDocument: 'CompanyDocument',
+  CompanyDocumentAccessLog: 'CompanyDocumentAccessLog',
+  CompanyFileDeletion: 'CompanyFileDeletion'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -614,7 +618,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "workspace" | "reportUpload" | "adRecord" | "campaignMeta" | "keywordStatus" | "negativeKeywordTerm" | "campaignBreakeven" | "campaignTarget" | "productStatus" | "dailyMemo" | "space" | "spaceMember" | "spaceInvitation" | "agentPendingAction" | "agentPolicyRule" | "browserWriteJob" | "spaceAgentSetting" | "spaceAgent" | "toolAuditLog" | "usageEvent" | "platformCredential" | "spaceCredential" | "spaceSecret" | "agentToken" | "agentLlmUsage" | "agentConversation" | "slackInstallation" | "spaceSlackChannel" | "deckApp" | "deckInstance" | "coupangCredential" | "coupangApiCredential" | "coupangSourceSetting" | "coupangProductItem" | "coupangWriteJob" | "collectionSchedule" | "coupangBackfillJob" | "collectionRun" | "analysisReport" | "executionTask" | "safetyLimits" | "analysisRule" | "analysisSchedule" | "businessAgent" | "agentLog" | "workerHeartbeat" | "cronRun" | "inventoryUpload" | "inventoryRecord" | "inventoryExcludedProduct" | "inventoryAnalysis" | "invProductGroup" | "invProduct" | "adCampaignProductMap" | "productExtractionJob" | "productExtractionSource" | "invProductOption" | "invStorageLocation" | "invMovement" | "invStockLevel" | "invReorderConfig" | "invImportHistory" | "invReconciliation" | "invLocationProductMap" | "invReconExcludedCode" | "invLocationProductMapItem" | "invSettings" | "delShippingMethod" | "delShippingMethodLabel" | "delBatch" | "delOrder" | "delOrderItem" | "channelProductAlias" | "channelProductAliasFulfillment" | "delColumnMappingPreset" | "delIntegrationHistory" | "brand" | "channelTypeDef" | "channel" | "channelFeeRate" | "productionRun" | "productionRunItem" | "productionRunSet" | "productionRunCost" | "pricingScenario" | "pricingScenarioChannel" | "pricingScenarioItem" | "productPricingSettings" | "spaceOptionCodeAlias" | "spaceAtomicWord" | "productListing" | "productListingItem" | "channelStockMovement" | "delOrderItemFulfillment" | "channelProduct" | "keywordMaster" | "keywordMasterLink" | "channelKeywordRule" | "keywordChangeLog" | "product" | "productPersona" | "persona" | "brandProfile" | "salesContentOnboarding" | "scOnboardingResource" | "spaceAiSetting" | "workspaceAiCredit" | "imageGenerationLog" | "textGenerationLog" | "template" | "salesContentChannel" | "content" | "contentDeployment" | "contentClickEvent" | "channelCredential" | "deploymentMetric" | "salesContentJob" | "contentVersion" | "contentAsset" | "ideation" | "ideationProduct" | "improvementRule" | "reorderPlan" | "reorderPlanSet" | "reorderPlanItem" | "reorderPlanAccuracy" | "finAccount" | "finLiability" | "finCategory" | "finClassRule" | "finMappingPreset" | "finImport" | "finStagedRow" | "finTransaction" | "finBalanceSnapshot" | "finLiabilitySnapshot" | "hiringStore" | "hiringPosition" | "hiringPosting" | "hiringPostingMailSetting" | "hiringDailyDigestLog" | "hiringPostingPosition" | "hiringPostingStore" | "hiringPostingManager" | "hiringContent" | "hiringDetailTemplate" | "hiringApplication" | "hiringApplicationStore" | "hiringUploadSession" | "hiringUploadCleanup" | "hiringCleanupCursor" | "hiringMigrationRecord" | "hiringApplicationFile" | "hiringComment" | "hiringApplicationNotification" | "hiringBlacklist" | "hiringMessageTemplate" | "hiringMessageSeed" | "billingDeckProduct" | "spaceDeckAccess" | "spaceSubscription" | "subscriptionItem" | "billingMethod" | "billingCharge" | "adminAuditLog" | "workerToken" | "agentExecutorLane" | "agentTurn" | "agentJob" | "agentTurnCredential" | "slackEventInbox" | "keywordRankSnapshot" | "marketingLead" | "scNotionConnection" | "scDriveConnection" | "scSource" | "scSourceVersion" | "scMedia" | "scPublishRequest" | "scMediaCopy" | "openingMigrationJob" | "channelFulfillmentSetting" | "channelOrderLine" | "channelOrderAck" | "channelOrderScanLine" | "pipelineOperation" | "hiringFileDeletion" | "companyProfile" | "inquiryForm" | "inquirySettings" | "inquiryBrandSetting" | "inquiryFollowupLog" | "inquiryChatDailyStat" | "inquiryMailbox" | "inquiryConversation" | "inquiryKnowledgeItem" | "inquiryMessage" | "inquirySlackTombstone" | "trialNoticeLog" | "deckDataPurge" | "inquiryReplyDelivery" | "resendWebhookEvent" | "agentCreditEntry" | "agentModelPrice" | "serviceNotice" | "accountDeletionJob" | "withdrawnCustomer" | "inquiryAttachment" | "inquiryFileDeletion" | "naverAdSearchTermDaily" | "naverAdConversionDaily" | "naverAdCollectionLog" | "naverAdEntity" | "naverAdAccountState"
+    modelProps: "user" | "workspace" | "reportUpload" | "adRecord" | "campaignMeta" | "keywordStatus" | "negativeKeywordTerm" | "campaignBreakeven" | "campaignTarget" | "productStatus" | "dailyMemo" | "space" | "spaceMember" | "spaceInvitation" | "agentPendingAction" | "agentPolicyRule" | "browserWriteJob" | "spaceAgentSetting" | "spaceAgent" | "toolAuditLog" | "usageEvent" | "platformCredential" | "spaceCredential" | "spaceSecret" | "agentToken" | "agentLlmUsage" | "agentConversation" | "slackInstallation" | "spaceSlackChannel" | "deckApp" | "deckInstance" | "coupangCredential" | "coupangApiCredential" | "coupangSourceSetting" | "coupangProductItem" | "coupangWriteJob" | "collectionSchedule" | "coupangBackfillJob" | "collectionRun" | "analysisReport" | "executionTask" | "safetyLimits" | "analysisRule" | "analysisSchedule" | "businessAgent" | "agentLog" | "workerHeartbeat" | "cronRun" | "inventoryUpload" | "inventoryRecord" | "inventoryExcludedProduct" | "inventoryAnalysis" | "invProductGroup" | "invProduct" | "adCampaignProductMap" | "productExtractionJob" | "productExtractionSource" | "invProductOption" | "invStorageLocation" | "invMovement" | "invStockLevel" | "invReorderConfig" | "invImportHistory" | "invReconciliation" | "invLocationProductMap" | "invReconExcludedCode" | "invLocationProductMapItem" | "invSettings" | "delShippingMethod" | "delShippingMethodLabel" | "delBatch" | "delOrder" | "delOrderItem" | "channelProductAlias" | "channelProductAliasFulfillment" | "delColumnMappingPreset" | "delIntegrationHistory" | "brand" | "channelTypeDef" | "channel" | "channelFeeRate" | "productionRun" | "productionRunItem" | "productionRunSet" | "productionRunCost" | "pricingScenario" | "pricingScenarioChannel" | "pricingScenarioItem" | "productPricingSettings" | "spaceOptionCodeAlias" | "spaceAtomicWord" | "productListing" | "productListingItem" | "channelStockMovement" | "delOrderItemFulfillment" | "channelProduct" | "keywordMaster" | "keywordMasterLink" | "channelKeywordRule" | "keywordChangeLog" | "product" | "productPersona" | "persona" | "brandProfile" | "salesContentOnboarding" | "scOnboardingResource" | "spaceAiSetting" | "workspaceAiCredit" | "imageGenerationLog" | "textGenerationLog" | "template" | "salesContentChannel" | "content" | "contentDeployment" | "contentClickEvent" | "channelCredential" | "deploymentMetric" | "salesContentJob" | "contentVersion" | "contentAsset" | "ideation" | "ideationProduct" | "improvementRule" | "reorderPlan" | "reorderPlanSet" | "reorderPlanItem" | "reorderPlanAccuracy" | "finAccount" | "finLiability" | "finCategory" | "finClassRule" | "finMappingPreset" | "finImport" | "finStagedRow" | "finTransaction" | "finBalanceSnapshot" | "finLiabilitySnapshot" | "hiringStore" | "hiringPosition" | "hiringPosting" | "hiringPostingMailSetting" | "hiringDailyDigestLog" | "hiringPostingPosition" | "hiringPostingStore" | "hiringPostingManager" | "hiringContent" | "hiringDetailTemplate" | "hiringApplication" | "hiringApplicationStore" | "hiringUploadSession" | "hiringUploadCleanup" | "hiringCleanupCursor" | "hiringMigrationRecord" | "hiringApplicationFile" | "hiringComment" | "hiringApplicationNotification" | "hiringBlacklist" | "hiringMessageTemplate" | "hiringMessageSeed" | "billingDeckProduct" | "spaceDeckAccess" | "spaceSubscription" | "subscriptionItem" | "billingMethod" | "billingCharge" | "adminAuditLog" | "workerToken" | "agentExecutorLane" | "agentTurn" | "agentJob" | "agentTurnCredential" | "slackEventInbox" | "keywordRankSnapshot" | "marketingLead" | "scNotionConnection" | "scDriveConnection" | "scSource" | "scSourceVersion" | "scMedia" | "scPublishRequest" | "scMediaCopy" | "openingMigrationJob" | "channelFulfillmentSetting" | "channelOrderLine" | "channelOrderAck" | "channelOrderScanLine" | "pipelineOperation" | "hiringFileDeletion" | "companyProfile" | "inquiryForm" | "inquirySettings" | "inquiryBrandSetting" | "inquiryFollowupLog" | "inquiryChatDailyStat" | "inquiryMailbox" | "inquiryConversation" | "inquiryKnowledgeItem" | "inquiryMessage" | "inquirySlackTombstone" | "trialNoticeLog" | "deckDataPurge" | "inquiryReplyDelivery" | "resendWebhookEvent" | "agentCreditEntry" | "agentModelPrice" | "serviceNotice" | "accountDeletionJob" | "withdrawnCustomer" | "inquiryAttachment" | "inquiryFileDeletion" | "naverAdSearchTermDaily" | "naverAdConversionDaily" | "naverAdCollectionLog" | "naverAdEntity" | "naverAdAccountState" | "companyLegalProfile" | "companyDocument" | "companyDocumentAccessLog" | "companyFileDeletion"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -16528,6 +16532,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CompanyLegalProfile: {
+      payload: Prisma.$CompanyLegalProfilePayload<ExtArgs>
+      fields: Prisma.CompanyLegalProfileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CompanyLegalProfileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CompanyLegalProfileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload>
+        }
+        findFirst: {
+          args: Prisma.CompanyLegalProfileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CompanyLegalProfileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload>
+        }
+        findMany: {
+          args: Prisma.CompanyLegalProfileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload>[]
+        }
+        create: {
+          args: Prisma.CompanyLegalProfileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload>
+        }
+        createMany: {
+          args: Prisma.CompanyLegalProfileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CompanyLegalProfileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload>[]
+        }
+        delete: {
+          args: Prisma.CompanyLegalProfileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload>
+        }
+        update: {
+          args: Prisma.CompanyLegalProfileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload>
+        }
+        deleteMany: {
+          args: Prisma.CompanyLegalProfileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CompanyLegalProfileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CompanyLegalProfileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload>[]
+        }
+        upsert: {
+          args: Prisma.CompanyLegalProfileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyLegalProfilePayload>
+        }
+        aggregate: {
+          args: Prisma.CompanyLegalProfileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCompanyLegalProfile>
+        }
+        groupBy: {
+          args: Prisma.CompanyLegalProfileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyLegalProfileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CompanyLegalProfileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyLegalProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    CompanyDocument: {
+      payload: Prisma.$CompanyDocumentPayload<ExtArgs>
+      fields: Prisma.CompanyDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CompanyDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CompanyDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.CompanyDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CompanyDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.CompanyDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.CompanyDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.CompanyDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CompanyDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.CompanyDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload>
+        }
+        update: {
+          args: Prisma.CompanyDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.CompanyDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CompanyDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CompanyDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.CompanyDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.CompanyDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCompanyDocument>
+        }
+        groupBy: {
+          args: Prisma.CompanyDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CompanyDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
+    CompanyDocumentAccessLog: {
+      payload: Prisma.$CompanyDocumentAccessLogPayload<ExtArgs>
+      fields: Prisma.CompanyDocumentAccessLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CompanyDocumentAccessLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CompanyDocumentAccessLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload>
+        }
+        findFirst: {
+          args: Prisma.CompanyDocumentAccessLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CompanyDocumentAccessLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload>
+        }
+        findMany: {
+          args: Prisma.CompanyDocumentAccessLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload>[]
+        }
+        create: {
+          args: Prisma.CompanyDocumentAccessLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload>
+        }
+        createMany: {
+          args: Prisma.CompanyDocumentAccessLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CompanyDocumentAccessLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload>[]
+        }
+        delete: {
+          args: Prisma.CompanyDocumentAccessLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload>
+        }
+        update: {
+          args: Prisma.CompanyDocumentAccessLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.CompanyDocumentAccessLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CompanyDocumentAccessLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CompanyDocumentAccessLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.CompanyDocumentAccessLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDocumentAccessLogPayload>
+        }
+        aggregate: {
+          args: Prisma.CompanyDocumentAccessLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCompanyDocumentAccessLog>
+        }
+        groupBy: {
+          args: Prisma.CompanyDocumentAccessLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyDocumentAccessLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CompanyDocumentAccessLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyDocumentAccessLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    CompanyFileDeletion: {
+      payload: Prisma.$CompanyFileDeletionPayload<ExtArgs>
+      fields: Prisma.CompanyFileDeletionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CompanyFileDeletionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CompanyFileDeletionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload>
+        }
+        findFirst: {
+          args: Prisma.CompanyFileDeletionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CompanyFileDeletionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload>
+        }
+        findMany: {
+          args: Prisma.CompanyFileDeletionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload>[]
+        }
+        create: {
+          args: Prisma.CompanyFileDeletionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload>
+        }
+        createMany: {
+          args: Prisma.CompanyFileDeletionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CompanyFileDeletionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload>[]
+        }
+        delete: {
+          args: Prisma.CompanyFileDeletionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload>
+        }
+        update: {
+          args: Prisma.CompanyFileDeletionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload>
+        }
+        deleteMany: {
+          args: Prisma.CompanyFileDeletionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CompanyFileDeletionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CompanyFileDeletionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload>[]
+        }
+        upsert: {
+          args: Prisma.CompanyFileDeletionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyFileDeletionPayload>
+        }
+        aggregate: {
+          args: Prisma.CompanyFileDeletionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCompanyFileDeletion>
+        }
+        groupBy: {
+          args: Prisma.CompanyFileDeletionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyFileDeletionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CompanyFileDeletionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyFileDeletionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -20334,6 +20634,77 @@ export const NaverAdAccountStateScalarFieldEnum = {
 export type NaverAdAccountStateScalarFieldEnum = (typeof NaverAdAccountStateScalarFieldEnum)[keyof typeof NaverAdAccountStateScalarFieldEnum]
 
 
+export const CompanyLegalProfileScalarFieldEnum = {
+  spaceId: 'spaceId',
+  entityType: 'entityType',
+  taxType: 'taxType',
+  fiscalYearEndMonth: 'fiscalYearEndMonth',
+  hasEmployees: 'hasEmployees',
+  hasWithholdingPayments: 'hasWithholdingPayments',
+  withholdingSemiAnnual: 'withholdingSemiAnnual',
+  sincereFilingTarget: 'sincereFilingTarget',
+  prevPeriodSupplyOver150M: 'prevPeriodSupplyOver150M',
+  eTaxInvoiceRequired: 'eTaxInvoiceRequired',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyLegalProfileScalarFieldEnum = (typeof CompanyLegalProfileScalarFieldEnum)[keyof typeof CompanyLegalProfileScalarFieldEnum]
+
+
+export const CompanyDocumentScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  kind: 'kind',
+  title: 'title',
+  memo: 'memo',
+  storagePath: 'storagePath',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  issuedAt: 'issuedAt',
+  expiresAt: 'expiresAt',
+  sensitive: 'sensitive',
+  status: 'status',
+  supersedesId: 'supersedesId',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyDocumentScalarFieldEnum = (typeof CompanyDocumentScalarFieldEnum)[keyof typeof CompanyDocumentScalarFieldEnum]
+
+
+export const CompanyDocumentAccessLogScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  userId: 'userId',
+  documentId: 'documentId',
+  exportId: 'exportId',
+  action: 'action',
+  createdAt: 'createdAt'
+} as const
+
+export type CompanyDocumentAccessLogScalarFieldEnum = (typeof CompanyDocumentAccessLogScalarFieldEnum)[keyof typeof CompanyDocumentAccessLogScalarFieldEnum]
+
+
+export const CompanyFileDeletionScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  paths: 'paths',
+  bytes: 'bytes',
+  claimableAt: 'claimableAt',
+  attempts: 'attempts',
+  lastError: 'lastError',
+  sweepPrefix: 'sweepPrefix',
+  sweepCutoffAt: 'sweepCutoffAt',
+  createdAt: 'createdAt'
+} as const
+
+export type CompanyFileDeletionScalarFieldEnum = (typeof CompanyFileDeletionScalarFieldEnum)[keyof typeof CompanyFileDeletionScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -22004,6 +22375,90 @@ export type EnumNaverAdEntityTypeFieldRefInput<$PrismaModel> = FieldRefInputType
 export type ListEnumNaverAdEntityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NaverAdEntityType[]'>
     
 
+
+/**
+ * Reference to a field of type 'CompanyEntityType'
+ */
+export type EnumCompanyEntityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyEntityType'>
+    
+
+
+/**
+ * Reference to a field of type 'CompanyEntityType[]'
+ */
+export type ListEnumCompanyEntityTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyEntityType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CompanyTaxType'
+ */
+export type EnumCompanyTaxTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyTaxType'>
+    
+
+
+/**
+ * Reference to a field of type 'CompanyTaxType[]'
+ */
+export type ListEnumCompanyTaxTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyTaxType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Tri'
+ */
+export type EnumTriFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Tri'>
+    
+
+
+/**
+ * Reference to a field of type 'Tri[]'
+ */
+export type ListEnumTriFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Tri[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CompanyDocumentKind'
+ */
+export type EnumCompanyDocumentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyDocumentKind'>
+    
+
+
+/**
+ * Reference to a field of type 'CompanyDocumentKind[]'
+ */
+export type ListEnumCompanyDocumentKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyDocumentKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CompanyDocumentStatus'
+ */
+export type EnumCompanyDocumentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyDocumentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CompanyDocumentStatus[]'
+ */
+export type ListEnumCompanyDocumentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyDocumentStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CompanyDocumentAccessAction'
+ */
+export type EnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyDocumentAccessAction'>
+    
+
+
+/**
+ * Reference to a field of type 'CompanyDocumentAccessAction[]'
+ */
+export type ListEnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyDocumentAccessAction[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -22314,6 +22769,10 @@ export type GlobalOmitConfig = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogOmit
   naverAdEntity?: Prisma.NaverAdEntityOmit
   naverAdAccountState?: Prisma.NaverAdAccountStateOmit
+  companyLegalProfile?: Prisma.CompanyLegalProfileOmit
+  companyDocument?: Prisma.CompanyDocumentOmit
+  companyDocumentAccessLog?: Prisma.CompanyDocumentAccessLogOmit
+  companyFileDeletion?: Prisma.CompanyFileDeletionOmit
 }
 
 /* Types for Logging */

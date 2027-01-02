@@ -1075,3 +1075,65 @@ export const NaverAdEntityType = {
 } as const
 
 export type NaverAdEntityType = (typeof NaverAdEntityType)[keyof typeof NaverAdEntityType]
+
+
+export const CompanyEntityType = {
+  SOLE: 'SOLE',
+  STOCK: 'STOCK',
+  LLC: 'LLC'
+} as const
+
+export type CompanyEntityType = (typeof CompanyEntityType)[keyof typeof CompanyEntityType]
+
+
+export const CompanyTaxType = {
+  GENERAL: 'GENERAL',
+  SIMPLIFIED: 'SIMPLIFIED',
+  EXEMPT: 'EXEMPT'
+} as const
+
+export type CompanyTaxType = (typeof CompanyTaxType)[keyof typeof CompanyTaxType]
+
+
+export const Tri = {
+  YES: 'YES',
+  NO: 'NO',
+  UNKNOWN: 'UNKNOWN'
+} as const
+
+export type Tri = (typeof Tri)[keyof typeof Tri]
+
+
+export const CompanyDocumentKind = {
+  BUSINESS_REGISTRATION: 'BUSINESS_REGISTRATION',
+  ARTICLES: 'ARTICLES',
+  CORP_REGISTRY: 'CORP_REGISTRY',
+  SHAREHOLDER_REGISTER: 'SHAREHOLDER_REGISTER',
+  BANK_ACCOUNT_COPY: 'BANK_ACCOUNT_COPY',
+  CONTRACT: 'CONTRACT',
+  INTERNAL_RULE: 'INTERNAL_RULE',
+  CERTIFICATION: 'CERTIFICATION',
+  TAX_CERTIFICATE: 'TAX_CERTIFICATE',
+  SEAL_CERTIFICATE: 'SEAL_CERTIFICATE',
+  MEETING_MINUTES: 'MEETING_MINUTES',
+  OTHER: 'OTHER'
+} as const
+
+export type CompanyDocumentKind = (typeof CompanyDocumentKind)[keyof typeof CompanyDocumentKind]
+
+
+export const CompanyDocumentStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE'
+} as const
+
+export type CompanyDocumentStatus = (typeof CompanyDocumentStatus)[keyof typeof CompanyDocumentStatus]
+
+
+export const CompanyDocumentAccessAction = {
+  VIEW: 'VIEW',
+  DOWNLOAD: 'DOWNLOAD',
+  EXPORT: 'EXPORT'
+} as const
+
+export type CompanyDocumentAccessAction = (typeof CompanyDocumentAccessAction)[keyof typeof CompanyDocumentAccessAction]

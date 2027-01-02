@@ -44,6 +44,7 @@ d('계정 삭제 e2e (실 DB)', () => {
   afterAll(async () => {
     await prisma.billingCharge.deleteMany({ where: { id: chargeId } })
     await prisma.accountDeletionJob.deleteMany({ where: { userId } })
+    await prisma.companyFileDeletion.deleteMany({ where: { spaceId } })
     await prisma.adminAuditLog.deleteMany({ where: { targetType: 'user', targetId: userId } })
     await prisma.space.deleteMany({ where: { id: spaceId } })
     await prisma.user.deleteMany({ where: { id: userId } })

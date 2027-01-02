@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>회사 관리 P1 · 화면 시안</title>
+<style>
+*{box-sizing:border-box}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+body{margin:0;background:#f4f4f4;color:#191919;font:14px/1.5 'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.02em;word-break:keep-all;font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer;border:1px solid #d4d4d4;background:#fff;border-radius:8px;padding:6px 12px;font-weight:600;font-size:13px}
+button:hover{background:#eee}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #888;outline-offset:2px}
+button[aria-pressed=true],button.primary{background:#222;color:#fff;border-color:#222}
+button.ghost{border:0;background:transparent}
+select,input[type=text],input[type=date],textarea{border:1px solid #d4d4d4;border-radius:8px;padding:7px 10px;background:#fff;width:100%}
+svg{display:inline-block;vertical-align:-3px;flex:none}
+small,.muted{font-size:12px;color:#606060}
+.review{padding:16px 20px 24px}
+.review h1{font-size:18px;margin-bottom:10px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px}
+.grp{display:flex;flex-wrap:wrap;gap:3px;align-items:center;background:#e6e6e6;border-radius:10px;padding:3px}
+.grp>span{font-size:11px;color:#555;padding:0 6px}
+.desc{border-top:1px solid #ddd;padding:10px 0;color:#444;font-size:13px}
+.stage{overflow:auto}
+.frame{position:relative;margin:0 auto;background:#fff;border:1px solid #ccc;border-radius:12px;overflow:hidden;display:flex;min-height:820px}
+.frame.m{flex-direction:column;min-height:844px}
+.side{width:224px;flex:none;border-right:1px solid #ddd;background:#f7f7f7;padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;gap:8px;align-items:center;font-weight:700;padding:4px 8px}
+.logo i{width:26px;height:26px;border-radius:7px;background:#bbb}
+.space{font-size:13px;font-weight:600;background:#ececec;border-radius:8px;padding:8px 10px;margin:8px 0}
+.deck{font-size:12px;color:#606060;padding:4px 10px}
+.side button,.menu button{border:0;background:transparent;text-align:left;width:100%;height:40px;display:flex;align-items:center;gap:10px;font-weight:500;font-size:14px}
+.side button[aria-current],.menu button[aria-current]{background:#e4e4e4;font-weight:700}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{height:56px;flex:none;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 20px}
+header h2{font-size:15px}
+.content{padding:24px;display:flex;flex-direction:column;gap:18px}
+.m .content{padding:14px;gap:14px}
+.m header{padding:0 10px}
+.m button{min-height:44px}
+.menu{border-bottom:1px solid #ddd;background:#f7f7f7;padding:8px}
+.title{font-size:24px;font-weight:700;letter-spacing:-.04em}
+h3{font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:4px;border:1px solid #ddd;background:#f1f1f1;border-radius:20px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.amber{color:#b45309;background:#fffbeb;border-color:#fde68a}
+.red{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+.stats{display:flex;flex-wrap:wrap;gap:24px;border:1px solid #ddd;border-radius:10px;padding:12px 18px}
+.m .stats{gap:16px;padding:10px 12px}
+.stats b{display:block;font-size:20px}
+.list{border:1px solid #ddd;border-radius:10px;overflow:hidden}
+.list>li{display:flex;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid #eee}
+.list>li:first-child{border-top:0}
+.m .list>li{flex-wrap:wrap;gap:8px}
+.grow{flex:1;min-width:0}
+.m .grow{flex-basis:100%}
+.link{text-decoration:underline;text-underline-offset:3px;font-size:12px;color:#444}
+details{border:1px solid #ddd;border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600;font-size:13px}
+details li{padding:5px 0;font-size:13px;border-top:1px solid #eee}
+details summary+ul{margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e5e5e5;white-space:nowrap}
+th{color:#606060;font-weight:600;background:#fafafa}
+.tbl{border:1px solid #ddd;border-radius:10px;overflow:auto}
+.scrim{position:absolute;inset:0;background:#0006;z-index:5}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:440px;background:#fff;z-index:6;padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto;box-shadow:-8px 0 24px #0002}
+.dialog{position:absolute;top:60px;left:50%;transform:translateX(-50%);width:600px;max-height:calc(100% - 90px);background:#fff;z-index:8;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:auto;box-shadow:0 12px 40px #0004}
+.m .sheet{width:100%}
+.m .dialog{top:0;left:0;transform:none;width:100%;max-height:100%;height:100%;border-radius:0}
+.scrim.top{z-index:7}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+label.check{flex-direction:row;align-items:center;gap:8px}
+.preview{height:150px;flex:none;border:1px dashed #bbb;border-radius:10px;display:grid;place-items:center;color:#777;background:#fafafa}
+.progress{height:6px;background:#e5e5e5;border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;background:#333}
+.ob{max-width:960px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.steps{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.steps button{border:0;background:transparent;display:flex;gap:6px;align-items:center;color:#606060;padding:4px}
+.steps i{width:24px;height:24px;border-radius:50%;border:1px solid #bbb;display:grid;place-items:center;font-style:normal;font-size:12px}
+.steps [aria-current]{color:#191919}
+.steps [aria-current] i,.steps .past i{background:#222;border-color:#222;color:#fff}
+.steps>span{width:24px;height:1px;background:#ccc}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;border-top:1px solid #eee;padding-top:16px}
+.m .qrow{grid-template-columns:1fr;gap:8px}
+.q{display:flex;flex-direction:column;gap:8px;min-width:0}
+.card{border:1px solid #ddd;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.guide{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.guide ul{list-style:disc;padding-left:18px}
+.guide li{border:0;padding:1px 0}
+input.search{width:280px;flex:none}
+details .guide{margin-top:8px}
+.m .search{width:100%}
+.memo{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#606060}
+.m .memo{max-width:100%}
+fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:16px}
+.note{border:1px solid #ddd;background:#fafafa;border-radius:8px;padding:9px 12px;font-size:13px}
+.note.amber{border-color:#fde68a;background:#fffbeb}
+.raw .review{padding:0}.raw .review>:not(.stage){display:none}.raw .frame{border:0;border-radius:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const TODAY = '2027-01-04'
+const ICON = {
+  menu: '<path d="M4 5h16M4 12h16M4 19h16"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  download: '<path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/>',
+  upload: '<path d="M12 3v12M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5"/>'
+}
+const icon = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`
+
+/* ---------- 가짜 데이터 ---------- */
+const SC = {
+  s1: { name: '해오름상점', bizNo: '111-22-33333', kind: '개인 · 간이 · 직원 없음 · 프리랜서 대가 지급', files: 3, mb: 4,
+    a: { entity: 'sole', tax: 'simple', fy: '12', emp: 'n', pay: 'y', semi: 'n', sincere: 'n', over: 'u', etax: 'n' } },
+  s2: { name: '소담카페', bizNo: '222-33-44444', kind: '개인 · 일반 · 직원 있음 · 전자세금계산서 의무', files: 5, mb: 9,
+    a: { entity: 'sole', tax: 'gen', fy: '12', emp: 'y', pay: 'u', semi: 'n', sincere: 'n', over: 'u', etax: 'y' } },
+  s3: { name: '주식회사 온결', bizNo: '123-81-45678', kind: '주식회사 · 12월 결산 · 직원 있음 · 성실신고 모름', files: 612, mb: 480,
+    a: { entity: 'corp', tax: 'gen', fy: '12', emp: 'y', pay: 'y', semi: 'u', sincere: 'u', over: 'y', etax: 'y' } }
+}
+const corp = a => a.entity !== 'sole'
+
+const KINDS = ['사업자등록증', '정관', '법인등기부', '주주·사원명부 사본', '통장 사본', '계약서', '사내 규정', '인증·특허·확인서', '국세·지방세 증명', '인감증명', '의사록', '기타']
+const CORP_ONLY = ['정관', '법인등기부', '주주·사원명부 사본', '의사록']
+const SENSITIVE = ['주주·사원명부 사본', '통장 사본', '법인등기부', '인감증명']
+const d = (kind, name, issued, expires, ver = 1, memo = '') => ({ kind, name, issued, expires, ver, memo, sens: SENSITIVE.includes(kind) })
+const DOCS = {
+  s1: [d('사업자등록증', '사업자등록증', '2025-03-02', ''), d('인감증명', '대표 인감증명서', '2026-05-11', '', 1, '은행 제출용'), d('계약서', '디자인 외주 계약서', '2026-07-01', '2027-06-30', 1, '잔금은 납품 후 지급')],
+  s2: [d('사업자등록증', '사업자등록증', '2024-08-19', ''), d('기타', '영업신고증', '2024-08-12', ''), d('계약서', '상가 임대차계약서', '2025-04-01', '2027-03-31', 2, '보증금 3,000 / 월 180, 갱신 2027-03'), d('통장 사본', '정산 통장 사본', '2026-02-03', ''), d('인증·특허·확인서', '위생교육 수료증', '2026-01-21', '2027-01-20', 1, '매년 다시 받는 교육')],
+  s3: [d('사업자등록증', '사업자등록증', '2023-05-10', ''), d('정관', '정관 (2024 개정)', '2024-03-29', '', 3, '2024 임시주총 개정본, 목적사업 추가'), d('법인등기부', '법인등기부등본', '2026-12-15', '', 1, '임원 변경 반영본, 은행 갱신 심사에 제출'), d('주주·사원명부 사본', '주주명부 사본', '2026-03-31', ''), d('인감증명', '법인 인감증명서', '2026-12-15', ''), d('인증·특허·확인서', '벤처기업확인서', '2025-02-15', '2027-02-14', 1, '갱신 신청 1월 예정'), d('의사록', '이사회 의사록', '2026-11-20', '')]
+}
+
+/* ---------- 상태 ---------- */
+const DEF = { screen: 'documents', s: 's1', w: '1280', role: 'admin' }
+const OK = { screen: ['onboarding', 'documents', 'doc', 'settings', 'export'], s: ['s1', 's2', 's3'], w: ['1280', '390'], role: ['admin', 'member'] }
+function parse(search) {
+  const p = new URLSearchParams(search), S = { ...DEF }
+  for (const k in OK) if (OK[k].includes(p.get(k))) S[k] = p.get(k)
+  S.step = Math.min(3, Math.max(1, parseInt(p.get('step')) || 1))
+  S.upload = p.has('upload'); S.raw = p.has('raw'); S.menu = p.has('menu'); S.noprofile = p.get('noprofile') === '1'
+  S.doc = p.has('doc') ? Math.max(0, parseInt(p.get('doc')) || 0) : null
+  S.closed = p.has('closed'); S.list = p.has('list')
+  S.q = p.get('q') || ''; S.kind = p.get('kind') || ''; S.ans = null; S.upKind = '계약서'
+  return S
+}
+const answers = S => S.ans || SC[S.s].a
+const admin = S => S.role === 'admin'
+const days = iso => Math.round((Date.parse(iso) - Date.parse(TODAY)) / 864e5)
+const badge = (t, c = '') => `<span class="badge ${c}">${t}</span>`
+const btn = (act, arg, label, extra = '') => `<button type="button" data-act="${act}" data-arg="${arg}" ${extra}>${label}</button>`
+const press = (act, arg, label, on) => btn(act, arg, label, `aria-pressed="${on}"`)
+const opt = (v, cur, label = v) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${label}</option>`
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const route = path => `<small>${path}</small>`
+
+/* ---------- 회사 유형 질문·안내 ---------- */
+const YNU = [['y', '예'], ['n', '아니오'], ['u', '모름']]
+const NTS = 'https://www.nts.go.kr/nts/'
+const SCHED = NTS + 'ad/taxSchdul/selectList.do?mi=135747&taxYear=2027'
+const g = (def, basis, where, url) => ({ def, basis, where, url })
+const QS = {
+  entity: { label: '사업자 형태', opts: () => [['sole', '개인사업자'], ['corp', '주식회사'], ['llc', '유한회사']],
+    guide: () => g('개인사업자는 대표 개인이, 법인은 회사 자체가 세금을 냅니다.', ['법인등록번호(13자리)가 있으면 법인', '사업자등록증 제목이 「사업자등록증(법인사업자)」이면 법인'], '사업자등록증', NTS + 'cm/cntnts/cntntsView.do?mi=2444&cntntsId=7777') },
+  tax: { label: '과세 유형', opts: a => corp(a) ? [['gen', '일반과세'], ['exempt', '면세']] : [['gen', '일반과세'], ['simple', '간이과세'], ['exempt', '면세']],
+    guide: () => g('부가세를 내는 방식입니다.', ['간이과세: 직전 연도 공급대가(부가세 포함 매출) 1억 400만 원 미만 개인사업자(부동산임대업·과세유흥장소는 4,800만 원). 광업·제조업 등 일부 업종은 제외', '면세: 농·축·수산물, 의료, 교육처럼 부가세가 면제되는 것만 파는 경우', '법인은 간이과세가 없습니다'], '사업자등록증의 과세 유형(「간이과세자」「면세사업자」 표기)', NTS + 'cm/cntnts/cntntsView.do?cntntsId=7693&mi=2272') },
+  fy: { label: '결산월', show: corp,
+    guide: () => g('회사 회계연도가 끝나는 달입니다.', ['정관의 사업연도 조항', '대부분 12월', '법인세는 결산월 말일부터 3개월 안에 신고합니다'], '정관, 법인등기부', SCHED) },
+  emp: { label: '직원이 있나요?', opts: () => YNU,
+    guide: () => g('근로계약을 맺고 급여를 주는 사람입니다.', ['아르바이트·일용직 포함', '대표 본인은 제외(법인 대표가 급여를 받으면 다음 질문에 「예」)'], '급여 이체 내역, 4대보험 가입 내역', NTS + 'cm/cntnts/cntntsView.do?mi=40678&cntntsId=239032') },
+  pay: { label: '직원 외에 원천징수하는 지급이 있나요?', opts: () => YNU,
+    guide: () => g('돈을 줄 때 세금을 떼고 주는 지급입니다.', ['프리랜서에게 3.3% 떼고 준 대가', '강사료·원고료 같은 기타소득, 이자·배당', '법인 대표 급여'], '이체 내역에서 3.3% 뗀 금액', NTS + 'cm/cntnts/cntntsView.do?cntntsId=7902&mi=6622') },
+  semi: { label: '원천세 반기별 납부 승인을 받았나요?', opts: () => YNU,
+    guide: () => g('원천세를 매달 대신 6개월에 한 번(7/10·1/10) 내는 것입니다.', ['직전 연도 상시 종업원 20명 이하 사업자가 6월·12월에 신청해 세무서 승인을 받은 경우만 「예」', '승인 통지를 받은 적 없으면 「아니오」'], '홈택스 신청 내역, 세무서 승인 통지', NTS + 'cm/cntnts/cntntsView.do?mi=2414&cntntsId=7702') },
+  sincere: { label: '성실신고 확인 대상인가요?', opts: () => YNU,
+    guide: a => corp(a)
+      ? g('세무사 확인을 받아 신고하는 제도입니다(신고 기한이 한 달 늦습니다).', ['부동산임대업이 주업이거나 임대·이자·배당 수입 비중이 큰 소규모 법인(상시근로자 5명 미만, 지배주주 지분 50% 초과)', '성실신고 대상 개인사업자가 법인으로 바꾼 지 3년 안', '수입 비중 기준은 세무사와 확인하세요'], '담당 세무사', SCHED)
+      : g('수입이 큰 사업자가 세무사 확인을 받아 신고하는 제도입니다(신고 기한이 한 달 늦습니다).', ['올해 수입금액이 농업·도소매업 등 15억 원 이상', '제조업·음식·숙박업 등 7.5억 원 이상', '서비스업 등 5억 원 이상'], '올해 매출 추이, 담당 세무사', NTS + 'cm/cntnts/cntntsView.do?mi=2234&cntntsId=7672') },
+  over: { label: '직전 과세기간(6개월) 공급가액이 1.5억 원 이상인가요?', opts: () => YNU, show: corp,
+    guide: () => g('직전 6개월 과세기간의 부가세 제외 매출입니다.', ['1.5억 원 이상이면 4·10월에 예정신고', '미만이면 세무서가 보낸 고지서로 납부'], '직전 부가세 신고서', NTS + 'cm/cntnts/cntntsView.do?mi=2273&cntntsId=7694') },
+  etax: { label: '전자세금계산서 발급 의무가 있나요?', opts: () => YNU, show: a => !corp(a) && a.tax === 'gen',
+    guide: () => g('세금계산서를 홈택스 등으로 전자 발급할 의무입니다.', ['사업장별 직전 연도 공급가액(과세+면세) 8,000만 원 이상이면 다음 해 7/1부터 의무'], '국세청 안내 우편·홈택스', NTS + 'cm/cntnts/cntntsView.do?mi=2461&cntntsId=7787') }
+}
+const STEPS = [['사업자', ['entity', 'tax', 'fy']], ['사람과 지급', ['emp', 'pay', 'semi']], ['규모·확인', ['sincere', 'over', 'etax']]]
+const keysOf = (a, i) => STEPS[i][1].filter(k => !QS[k].show || QS[k].show(a))
+const guide = (k, a) => { const x = QS[k].guide(a); return `<div class="guide"><div><b>정의</b> ${x.def}</div><b>판단 기준</b><ul>${x.basis.map(t => `<li>${t}</li>`).join('')}</ul><div><b>확인하는 곳</b> ${x.where}</div><a class="link" href="${x.url.replace(/&/g, '&amp;')}" target="_blank" rel="noopener">국세청 안내 ↗</a><small>참고용 안내입니다. 확인 2027-01-01</small></div>` }
+const fold = (k, a, open) => `<details ${open ? 'open' : ''}><summary>기준 보기</summary>${guide(k, a)}</details>`
+const control = (k, a) => k === 'fy'
+  ? `<select data-ans="fy" aria-label="결산월" style="width:140px">${[...Array(12)].map((_, i) => opt(String(i + 1), a.fy, i + 1 + '월')).join('')}</select>`
+  : `<div class="row" role="group" aria-label="${QS[k].label}">${QS[k].opts(a).map(([v, t]) => press('ans', k + ':' + v, t, a[k] === v)).join('')}</div>`
+const answerText = (k, a) => k === 'fy' ? a.fy + '월' : (QS[k].opts(a).find(o => o[0] === a[k]) || [])[1] || '—'
+
+/* [분류, 표시 이름, 선택 항목] */
+const recommended = a => [['사업자등록증'], ['통장 사본'],
+  ...(corp(a) ? [['정관'], ['법인등기부'], ['주주·사원명부 사본'], ['인감증명', '법인 인감증명']] : []),
+  ...(a.emp === 'y' ? [['사내 규정', '사내 규정', true]] : [])]
+  .map(([kind, label = kind, optional = false]) => ({ kind, label, optional }))
+const has = (S, kind) => DOCS[S.s].some(x => x.kind === kind)
+
+function onboarding(S, mob) {
+  const a = answers(S), n = S.step, i = n - 1
+  const stepper = `<nav class="steps">${STEPS.map(([t], j) => btn('step', j + 1, `<i>${j < i ? '✓' : j + 1}</i><b>${t}</b>`, `${j === i ? 'aria-current="step"' : ''} class="${j < i ? 'past' : ''}"`)).join('<span></span>')}</nav>`
+  const rows = keysOf(a, i).map((k, j) => `<div class="qrow"><div class="q"><b>${QS[k].label}</b>${control(k, a)}</div>${mob ? fold(k, a, j === 0) : `<div class="card">${guide(k, a)}</div>`}</div>`).join('')
+  const summary = n < 3 ? '' : `<div class="card"><h3>답한 내용</h3><ul>${STEPS.flatMap((_, j) => keysOf(a, j)).map(k => `<li class="spread" style="padding:4px 0;border-top:1px solid #eee"><span>${QS[k].label}</span><b>${answerText(k, a)}</b></li>`).join('')}</ul></div>
+  <div class="card"><h3>올려 두면 좋은 서류</h3><small>답에 맞춰 골랐습니다. 서류함에서 올린 것과 빠진 것을 볼 수 있습니다.</small><ul>${recommended(a).map(r => `<li class="spread" style="padding:4px 0;border-top:1px solid #eee"><span>${r.label}${r.optional ? ' <small>선택</small>' : ''}</span></li>`).join('')}</ul></div>`
+  return `<div class="ob">${route('/d/company-admin/onboarding')}${admin(S) ? '' : '<p class="note">MEMBER는 이 화면에 오지 않고 서류함으로 갑니다. 읽기 전용으로만 보여 줍니다.</p>'}${stepper}
+  <fieldset ${admin(S) ? '' : 'disabled'}>${rows}${summary}<p class="note">「모름」을 골라도 됩니다. 설정에서 언제든 고칠 수 있습니다.</p></fieldset>
+  <div class="spread">${btn('step', n - 1, '이전', n === 1 ? 'disabled' : '')}${n < 3 ? btn('step', n + 1, '다음', 'class="primary"') : btn('finish', '', '저장하고 서류함으로', `class="primary" ${admin(S) ? '' : 'disabled'}`)}</div></div>`
+}
+function settings(S) {
+  const a = answers(S), sc = SC[S.s], titles = ['사업자', '사람과 지급', '규모']
+  return `<div><div class="title">설정</div>${route('/d/company-admin/settings')}</div><div class="ob" style="margin:0">
+  <h3>회사 유형</h3><p class="note">${sc.name} · ${sc.bizNo} — <span class="link">회사·브랜드 설정</span>에서 바꿉니다</p>
+  ${admin(S) ? '' : '<p class="note">관리자(OWNER·ADMIN)만 바꿀 수 있습니다</p>'}
+  <fieldset ${admin(S) ? '' : 'disabled'}>${titles.map((t, i) => `<section class="card"><h3>${t}</h3>${keysOf(a, i).map((k, j) => `<div class="q"><div class="row"><b>${QS[k].label}</b>${a[k] === 'u' ? badge('확인 필요', 'amber') : ''}</div>${control(k, a)}${fold(k, a, !i && !j)}</div>`).join('')}</section>`).join('')}
+  <p class="note">바꾸면 서류함의 분류 선택지와 추천 서류가 바뀝니다. 이미 올린 서류는 그대로입니다.</p>
+  <div class="row" style="justify-content:flex-end">${btn('noop', '', '저장', `class="primary" ${admin(S) ? '' : 'disabled'}`)}</div></fieldset></div>`
+}
+
+/* ---------- 서류 ---------- */
+const soon = x => x.expires && days(x.expires) <= 30
+const expiry = x => !x.expires ? '—' : x.expires + ' ' + (soon(x) ? badge('만료 D-' + days(x.expires), days(x.expires) <= 1 ? 'red' : 'amber') : `<small>D-${days(x.expires)}</small>`)
+const locked = (S, x) => x.sens && !admin(S)
+const lockNote = () => badge(icon('lock', 12) + ' 관리자만 열람')
+const sensMark = x => x.sens ? `<span title="민감 서류">${icon('lock', 14)} 민감</span>` : '—'
+const openBtn = (S, x, i) => locked(S, x) ? lockNote() : btn('doc', i, '열기')
+const memoOf = (S, x) => locked(S, x) ? '' : x.memo
+const memoLine = (S, x) => locked(S, x) ? '<div class="memo">—</div>' : x.memo ? `<div class="memo">${x.memo}</div>` : ''
+const noProfile = S => S.noprofile && !admin(S)
+const kindsFor = S => KINDS.filter(k => noProfile(S) || corp(answers(S)) || !CORP_ONLY.includes(k))
+function docCard(S, x, i) {
+  return `<li><div class="grow"><div class="row"><b>${x.name}</b>${x.sens ? icon('lock', 14) : ''}${!locked(S, x) && soon(x) ? badge('만료 D-' + days(x.expires), 'amber') : ''}</div>${memoLine(S, x)}<small>${x.kind}${locked(S, x) ? '' : ` · 발급 ${x.issued} · 만료 ${x.expires || '없음'} · v${x.ver}`}</small></div>${openBtn(S, x, i)}</li>`
+}
+function documents(S, mob) {
+  const all = DOCS[S.s].map((x, i) => [x, i]), term = S.q.trim().toLowerCase()
+  const found = all.filter(([x]) => !term || (x.name + '\n' + memoOf(S, x)).toLowerCase().includes(term))
+  const kinds = kindsFor(S), kind = kinds.includes(S.kind) ? S.kind : ''
+  const rows = found.filter(([x]) => !kind || x.kind === kind)
+  const count = k => k ? found.filter(([x]) => x.kind === k).length : found.length
+  const head = `<div class="spread"><div><div class="title">서류함</div><small>${all.length}건 · ${SC[S.s].name}</small></div><div class="row">${btn('upload', '', icon('upload') + ' 서류 올리기', 'class="primary"')}${admin(S) ? btn('nav', 'export', icon('download') + ' 전체 내보내기') : ''}</div></div>`
+  const banner = noProfile(S) ? '<p class="note">관리자가 아직 회사 유형을 정하지 않았습니다. 서류를 올릴 때 분류는 전체에서 고릅니다.</p>' : ''
+  const missing = S.noprofile ? [] : recommended(answers(S)).filter(r => !r.optional && !has(S, r.kind))
+  const hint = missing.length ? `<div class="note spread"><span>추천 서류 ${missing.length}개가 아직 없습니다: ${missing.map(r => r.label).join(', ')}</span>${btn('nav', 'settings', '회사 유형 보기')}</div>` : ''
+  const search = `<input type="text" class="search" data-set="q" value="${esc(S.q)}" placeholder="서류 이름·메모로 찾기" aria-label="서류 이름·메모로 찾기">`
+  const filter = mob
+    ? `${search}<select data-set="kind" aria-label="문서 유형">${['', ...kinds].map(k => opt(k, kind, `문서 유형: ${k || '전체'} (${count(k)})`)).join('')}</select>`
+    : `<div class="row">${search}</div><div class="row" role="group" aria-label="문서 유형">${['', ...kinds.filter(k => k === kind || all.some(([x]) => x.kind === k))].map(k => press('kind', k, `${k || '전체'} ${count(k)}`, kind === k)).join('')}</div>`
+  const empty = `<div class="note">${term ? `「${esc(S.q)}」에 맞는 서류가 없습니다 ${btn('clear', '', '검색 지우기')}` : '이 분류에 올린 서류가 없습니다'}</div>`
+  const list = !rows.length ? empty : mob
+    ? `<ul class="list">${rows.map(([x, i]) => docCard(S, x, i)).join('')}</ul>`
+    : `<div class="tbl"><table><thead><tr><th>분류</th><th>이름</th><th>발급일</th><th>만료일</th><th>민감</th><th>버전</th><th></th></tr></thead><tbody>${rows.map(([x, i]) => `<tr><td>${x.kind}</td><td><b>${x.name}</b>${memoLine(S, x)}</td>${locked(S, x) ? `<td>—</td><td>—</td><td>${sensMark(x)}</td><td>—</td>` : `<td>${x.issued}</td><td>${expiry(x)}</td><td>${sensMark(x)}</td><td>v${x.ver}</td>`}<td>${openBtn(S, x, i)}</td></tr>`).join('')}</tbody></table></div>`
+  return head + banner + hint + filter + list
+}
+const docIndex = S => S.doc != null && DOCS[S.s][S.doc] ? S.doc : DOCS[S.s].findIndex(x => x.sens)
+function docSheet(S) {
+  const x = DOCS[S.s][docIndex(S)]
+  const body = locked(S, x)
+    ? `<div class="note">${icon('lock')} 민감 서류입니다. OWNER·ADMIN만 열 수 있습니다. 이름과 분류만 보입니다.</div>`
+    : `<div class="preview">미리보기 자리 (PDF·이미지)</div>
+  <label>분류<input type="text" value="${x.kind}" readonly></label>
+  <div class="row" style="align-items:start"><label>발급일<input type="date" value="${x.issued}"></label><label>만료일<input type="date" value="${x.expires}"></label></div>${soon(x) ? `<div>${expiry(x)}</div>` : ''}
+  <label>메모<textarea rows="3" ${admin(S) ? '' : 'readonly'}>${esc(x.memo)}</textarea></label>
+  <label class="check"><input type="checkbox" ${x.sens ? 'checked' : ''} ${admin(S) ? '' : 'disabled'}> 민감 서류${admin(S) ? '' : ' <small>끄기는 ADMIN만</small>'}</label>
+  <div class="row">${btn('noop', '', '열기', 'class="primary"')}${btn('noop', '', icon('download') + ' 내려받기')}</div><small>누를 때마다 권한을 확인하고 60초짜리 새 링크를 만듭니다.${x.sens ? ' 링크 발급은 기록에 남습니다.' : ''}</small>
+  <h3>버전</h3><ul class="list">${[...Array(x.ver)].map((_, i) => { const v = x.ver - i; return `<li><b>v${v}</b><span class="grow">${i ? '이전 버전' : '현재 · ' + x.issued}</span>${btn('noop', '', '내려받기')}</li>` }).join('')}</ul>
+  <div class="spread">${btn('noop', '', '새 버전 올리기')}${admin(S) ? btn('noop', '', '삭제') : ''}</div>`
+  return `<div class="scrim" data-act="nav" data-arg="documents"></div><aside class="sheet" role="dialog" aria-label="서류 상세"><div class="spread"><h3>${x.name}</h3>${btn('nav', 'documents', icon('x'), 'aria-label="닫기" class="ghost"')}</div><div class="row">${badge(x.kind)}${x.sens ? badge(icon('lock', 12) + ' 민감') : ''}</div>${body}</aside>`
+}
+function uploadDialog(S) {
+  const kinds = kindsFor(S), isCorp = kinds.includes(CORP_ONLY[0])
+  const sens = SENSITIVE.includes(S.upKind)
+  return `<div class="scrim top" data-act="upload" data-arg=""></div><div class="dialog" role="dialog" aria-label="서류 올리기"><div class="spread"><h3>서류 올리기</h3>${btn('upload', '', icon('x'), 'aria-label="닫기" class="ghost"')}</div>
+  <div class="preview" style="height:90px">${icon('upload', 20)} 파일 선택 · PDF·이미지, 20MB 이하</div>
+  <label>분류<select data-set="upKind">${kinds.map(k => opt(k, S.upKind)).join('')}</select></label>
+  <small>선택지 ${kinds.length}개: ${kinds.join(', ')}${isCorp ? '' : ' (정관·법인등기부·주주명부·의사록은 법인만)'}</small>
+  <label>제목<input type="text" placeholder="예: 사무실 임대차계약서"></label>
+  <div class="row" style="align-items:start"><label>발급일<input type="date"></label><label>만료일 <input type="date"></label></div>
+  <label>메모 (선택)<textarea rows="2" placeholder="찾을 때 쓸 메모. 주민번호·비밀번호는 적지 마세요."></textarea></label>
+  <label class="check"><input type="checkbox" ${sens ? 'checked' : ''} ${sens && !admin(S) ? 'disabled' : ''}> 민감 서류로 표시 <small>민감 분류는 기본으로 켜집니다</small></label>
+  <p class="note">주민등록번호 뒷자리는 가린 사본을 올려 주세요.</p>
+  <div class="row" style="justify-content:flex-end">${btn('upload', '', '취소')}${btn('upload', '', '올리기', 'class="primary"')}</div></div>`
+}
+
+/* ---------- 내보내기 ---------- */
+const PLAN = { s1: [[3, 4]], s2: [[5, 9]], s3: [[250, 198], [230, 190], [132, 92]] }
+function exportScreen(S) {
+  return `<div class="title">구독 관리</div>${admin(S) ? '' : '<p class="note">내보내기는 OWNER·ADMIN만 할 수 있습니다.</p>'}
+  <div class="tbl"><div class="spread" style="padding:16px"><div><b>회사 관리</b> — 구독 종료, <b>2/3 데이터 삭제 예정</b><br><small>${days('2027-02-03')}일 남음 · 삭제 예정일 전까지 서류를 받을 수 있습니다.</small></div><div class="row">${admin(S) ? btn('dlg', '', icon('download') + ' 서류 내보내기') : ''}${btn('noop', '', '다시 구독', 'class="primary"')}</div></div></div>`
+}
+function exportDialog(S) {
+  const s = SC[S.s], parts = PLAN[S.s], multi = parts.length > 1
+  const name = i => `서류_${i + 1}of${parts.length}.zip`
+  const progress = parts.map(([n, mb], i) => {
+    const running = multi && i === parts.length - 1
+    const done = running ? 74 : n
+    return `<li><div class="grow"><b>${name(i)}</b> <small>${n}개 · ${mb}MB</small><div class="progress"><i style="width:${done / n * 100}%"></i></div></div><small>${running ? `${done}/${n} 받는 중 · 2개 실패` : '받기 완료'}</small></li>`
+  }).join('')
+  const files = multi
+    ? [['계약서/공급 계약서_001.pdf', '실패'], ['계약서/공급 계약서_002.pdf', '실패'], ['국세·지방세 증명/납세증명서_2026-12.pdf', '받는 중'], ['의사록/이사회 의사록_2026-11.pdf', '완료']]
+    : DOCS[S.s].map(x => [x.kind + '/' + x.name + '.pdf', '완료'])
+  return `<div class="scrim top" data-act="dlg" data-arg=""></div><div class="dialog" role="dialog" aria-label="서류 내보내기"><div class="spread"><h3>서류 내보내기</h3>${btn('dlg', '', icon('x'), 'aria-label="닫기" class="ghost"')}</div>
+  <div class="stats"><span>서류<b>${s.files}개</b></span><span>용량<b>${s.mb}MB</b></span><span>묶음<b>zip ${parts.length}개</b></span></div>
+  <small>zip 하나에 파일 500개·200MB까지 담고, 넘으면 나눠 받습니다. 목록.csv를 함께 넣습니다.${multi ? ' (서류함 화면의 7건은 예시이고, 분할을 보여 주려고 수량을 크게 잡았습니다.)' : ''}</small>
+  <label class="check"><input type="checkbox"> 이전 버전도 포함</label>
+  <ul class="list">${progress}</ul>
+  ${multi ? `<h3>받지 못한 파일 2개</h3><ul class="list">${files.filter(f => f[1] === '실패').map(f => `<li><span class="grow">${f[0]}<br><small>연결이 끊겼습니다</small></span>${btn('noop', '', '다시 받기')}</li>`).join('')}</ul>` : ''}
+  <details ${S.list ? 'open' : ''}><summary>파일별 개별 다운로드 목록 (${s.files}개)</summary><ul>${files.map(f => `<li class="spread"><span>${f[0]} ${badge(f[1])}</span>${btn('noop', '', '받기')}</li>`).join('')}${multi ? `<li><small>외 ${s.files - files.length}개</small></li>` : ''}</ul></details>
+  <p class="note">2/3 삭제 예정일 전까지 받을 수 있습니다.</p></div>`
+}
+
+/* ---------- 틀 ---------- */
+const SCREENS = { onboarding: '온보딩', documents: '서류함', doc: '서류 상세', settings: '설정', export: '내보내기' }
+const NAV = [['documents', 'folder', '서류함'], ['settings', 'settings', '설정']]
+const DESC = {
+  onboarding: '①② ADMIN이 프로필 없이 deck에 처음 들어오면 오는 3단계 온보딩. 390px는 「기준 보기」로 접습니다.',
+  documents: '④⑤⑥⑦⑧ deck 첫 화면. 검색(이름·메모), 문서 유형 필터, 추천 서류 안내. 역할을 MEMBER로 바꾸면 민감 서류가 잠깁니다.',
+  doc: '⑦ 서류 상세 Sheet(메모 포함). 민감 서류를 기본으로 열어 역할 차이를 봅니다.',
+  settings: '③ 온보딩에서 답한 회사 유형을 한 화면에서 고칩니다.',
+  export: '⑨ 구독이 끝난 뒤에는 deck에 들어갈 수 없어 설정 → 결제에서 내보냅니다.'
+}
+const desc = S => DESC[S.screen] + ` · ${SC[S.s].name}: ${SC[S.s].kind}` + (S.screen === 'documents' && S.noprofile && admin(S) ? ' · 프로필 없는 ADMIN은 이 화면 대신 온보딩으로 갑니다.' : '')
+function frame(S) {
+  const mob = S.w === '390', ex = S.screen === 'export', sc = SC[S.s], role = admin(S) ? 'ADMIN' : 'MEMBER'
+  const open = `<div class="frame ${mob ? 'm' : ''}" style="width:${S.w}px">`
+  if (S.screen === 'onboarding') return `${open}<div class="main"><header><div class="logo"><i></i>워크덱</div><h2>회사 관리 시작하기</h2><small>${role}</small></header><div class="content">${onboarding(S, mob)}</div></div></div>`
+  const cur = S.screen === 'doc' ? 'documents' : S.screen
+  const items = ex
+    ? ['일반', '구성원', '결제'].map(t => btn('noop', '', t, t === '결제' ? 'aria-current="page"' : '')).join('')
+    : NAV.map(([k, i, t]) => btn('nav', k, icon(i) + ' ' + t, k === cur ? 'aria-current="page"' : '')).join('')
+  const deck = ex ? '설정' : '회사 관리'
+  const title = ex ? '설정 · 결제' : cur === 'settings' ? '설정' : '서류함'
+  const content = ex ? exportScreen(S) : cur === 'settings' ? settings(S) : documents(S, mob)
+  const overlay = S.screen === 'doc' ? docSheet(S) + (S.upload ? uploadDialog(S) : '')
+    : S.screen === 'documents' && S.upload ? uploadDialog(S)
+      : ex && admin(S) && !S.closed ? exportDialog(S) : ''
+  const chrome = mob
+    ? `<header>${btn('menu', '', icon('menu', 20), `aria-label="메뉴" aria-expanded="${S.menu}" class="ghost"`)}<h2>${deck} · ${ex ? '결제' : title}</h2><small>${role}</small></header>${S.menu ? `<nav class="menu"><div class="deck">${sc.name} · ${deck}</div>${items}</nav>` : ''}`
+    : `<header><h2>${title}</h2><small>${role}</small></header>`
+  const side = mob ? '' : `<nav class="side"><div class="logo"><i></i>워크덱</div><div class="space">${sc.name}</div><div class="deck">${deck}</div>${items}</nav>`
+  return `${open}${side}<div class="main">${chrome}<div class="content">${content}</div></div>${overlay}</div>`
+}
+const GROUPS = [['screen', '화면', SCREENS], ['s', '시나리오', { s1: 's1 간이', s2: 's2 카페', s3: 's3 법인' }], ['w', '폭', { 1280: '1280', 390: '390' }], ['role', '역할', { admin: 'ADMIN', member: 'MEMBER' }]]
+function view(S) {
+  const bar = GROUPS.map(([k, t, o]) => `<div class="grp" role="group" aria-label="${t}"><span>${t}</span>${Object.entries(o).map(([v, l]) => press('set', k + ':' + v, l, S[k] === v)).join('')}</div>`).join('')
+  const extra = S.screen === 'onboarding' ? `<div class="grp"><span>단계</span>${[1, 2, 3].map(n => press('step', n, n, S.step === n)).join('')}</div>`
+    : S.screen === 'documents' ? `<div class="grp">${press('upload', '', '업로드 창', S.upload)}${press('demo', '', '검색 예시 「갱신」', S.q === '갱신')}${press('noprofile', '', '프로필 없음', S.noprofile)}</div>` : ''
+  return `<main class="review"><h1>회사 관리 P1 화면 시안 <small>가짜 데이터 · 오늘 2027-01-04 · <a href="plan.md">plan.md</a></small></h1><div class="bar">${bar}${extra}</div><p class="desc">${desc(S)}</p><div class="stage">${frame(S)}</div></main>`
+}
+
+/* ---------- 동작 ---------- */
+const RESET = { ans: null, doc: null, kind: '', q: '', noprofile: false, step: 1, closed: false, upKind: '계약서' }
+function act(S, a, arg) {
+  if (a === 'set') {
+    const [k, v] = arg.split(':')
+    if (k === 's') Object.assign(S, RESET)
+    S[k] = v; S.menu = false
+    if (k === 'screen') Object.assign(S, { upload: false, step: 1, closed: false })
+  } else if (a === 'nav') Object.assign(S, { screen: arg, menu: false, upload: false, closed: false })
+  else if (a === 'finish') Object.assign(S, { screen: 'documents', noprofile: false, step: 1 })
+  else if (a === 'doc') Object.assign(S, { screen: 'doc', doc: +arg })
+  else if (a === 'upload') S.upload = !S.upload
+  else if (a === 'menu') S.menu = !S.menu
+  else if (a === 'dlg') S.closed = !S.closed
+  else if (a === 'kind') S.kind = arg
+  else if (a === 'clear') S.q = ''
+  else if (a === 'demo') S.q = S.q === '갱신' ? '' : '갱신'
+  else if (a === 'noprofile') S.noprofile = !S.noprofile
+  else if (a === 'step') S.step = +arg
+  else if (a === 'ans') {
+    const [k, v] = arg.split(':'), n = { ...answers(S), [k]: v }
+    if (k === 'entity' && corp(n) && n.tax === 'simple') n.tax = 'gen'
+    S.ans = n
+  }
+}
+function query(S) {
+  const p = new URLSearchParams({ screen: S.screen, s: S.s, w: S.w, role: S.role })
+  if (S.screen === 'onboarding') p.set('step', S.step)
+  if (S.screen === 'doc' && S.doc != null) p.set('doc', S.doc)
+  for (const k of ['q', 'kind']) if (S[k]) p.set(k, S[k])
+  for (const k of ['upload', 'raw', 'menu', 'closed', 'list', 'noprofile']) if (S[k]) p.set(k, '1')
+  return '?' + p
+}
+if (typeof document !== 'undefined') {
+  const S = parse(location.search)
+  const app = document.getElementById('app')
+  const render = () => {
+    app.innerHTML = view(S)
+    document.body.className = S.raw ? 'raw' : ''
+    const stage = app.querySelector('.stage')
+    app.querySelector('.frame').style.zoom = S.raw ? 1 : Math.min(1, stage.clientWidth / +S.w)
+    try { history.replaceState(null, '', query(S)) } catch {}
+  }
+  app.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]')
+    if (!el || el.dataset.act === 'noop') return
+    act(S, el.dataset.act, el.dataset.arg); render()
+  })
+  app.addEventListener('change', e => {
+    const { set, ans } = e.target.dataset
+    if (ans) act(S, 'ans', ans + ':' + e.target.value)
+    else if (set) S[set] = e.target.value
+    else return
+    render()
+  })
+  addEventListener('keydown', e => { if (e.key === 'Escape') { S.upload = false; S.menu = false; S.closed = true; if (S.screen === 'doc') S.screen = 'documents'; render() } })
+  addEventListener('resize', render)
+  render()
+}
+</script>
+</body>
+</html>

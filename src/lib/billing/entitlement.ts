@@ -142,6 +142,7 @@ const AGENT_DECK_BY_SCOPE_PREFIX: Record<string, string> = {
   sc: 'sales-content',
   hiring: 'recruiting',
   inquiry: 'inquiry',
+  company: 'company-admin',
 }
 
 export function deckForScope(scope: string | null | undefined): string | null {

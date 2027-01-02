@@ -207,3 +207,37 @@ test('할인 고객은 업무 카드에 정가 취소선과 할인가를 함께 
   expect(screen.getByText('38%')).toBeInTheDocument()
   expect(screen.getByText('이전 고객 할인가로 결제됩니다')).toBeInTheDocument()
 })
+
+test.each([
+  ['LOCKED', 1],
+  ['TRIAL', 0],
+])('회사 관리 행(%s)의 서류 내보내기 링크는 space 없이 건다', async (reason, count) => {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      role: 'OWNER',
+      products: [{ ...product, id: 'company-admin', name: '회사 관리' }],
+      subscription: null,
+      method: null,
+      charges: [],
+      entitlement: {
+        allowedDecks: [],
+        lockedDecks: [],
+        decks: {
+          'company-admin': {
+            allowed: reason === 'TRIAL',
+            reason,
+            trialEndsAt: '2026-12-01T15:00:00Z',
+            exempt: false,
+          },
+        },
+      },
+    }),
+  })
+  render(<SubscriptionSettingsClient currentSpaceId="sp_1" />)
+  await screen.findByText(/^체험 종료.*:/)
+  const links = screen.queryAllByRole('link', { name: '서류 내보내기' })
+  expect(links).toHaveLength(count)
+  for (const link of links)
+    expect(link).toHaveAttribute('href', '/settings/billing?export=company-admin')
+})

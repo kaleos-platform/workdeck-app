@@ -86,6 +86,7 @@
     { "path": "/api/cron/inquiry-retention", "schedule": "0 18 * * *" },
     { "path": "/api/cron/inquiry-attachment-cleanup", "schedule": "0 19 * * *" },
     { "path": "/api/cron/hiring-upload-cleanup", "schedule": "*/5 * * * *" },
+    { "path": "/api/cron/company-admin-file-cleanup", "schedule": "*/30 * * * *" },
     { "path": "/api/cron/inquiry-pending-reminder", "schedule": "20 0 * * *" },
     {
       "path": "/api/cron/wekeep-weekly-reconcile",

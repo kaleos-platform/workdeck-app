@@ -522,6 +522,10 @@ model Space {
   naverAdEntity          NaverAdEntity[]
   naverAdAccountState    NaverAdAccountState[]
 
+  // 회사 관리 (company-admin)
+  companyLegalProfile CompanyLegalProfile?
+  companyDocuments    CompanyDocument[]
+
   // 연결된 레거시 쿠팡 Workspace (Workspace.spaceId 역방향)
   workspace Workspace?
 
@@ -6291,4 +6295,128 @@ model NaverAdAccountState {
   space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
 
   @@unique([spaceId, customerId])
+}
+
+// ─── 회사 관리 (company-admin) ───
+
+enum CompanyEntityType {
+  SOLE
+  STOCK
+  LLC
+}
+
+enum CompanyTaxType {
+  GENERAL
+  SIMPLIFIED
+  EXEMPT
+}
+
+enum Tri {
+  YES
+  NO
+  UNKNOWN
+}
+
+enum CompanyDocumentKind {
+  BUSINESS_REGISTRATION
+  ARTICLES
+  CORP_REGISTRY
+  SHAREHOLDER_REGISTER
+  BANK_ACCOUNT_COPY
+  CONTRACT
+  INTERNAL_RULE
+  CERTIFICATION
+  TAX_CERTIFICATE
+  SEAL_CERTIFICATE
+  MEETING_MINUTES
+  OTHER
+}
+
+enum CompanyDocumentStatus {
+  PENDING
+  ACTIVE
+}
+
+enum CompanyDocumentAccessAction {
+  VIEW
+  DOWNLOAD
+  EXPORT
+}
+
+// 행이 있으면 온보딩 완료
+model CompanyLegalProfile {
+  spaceId                  String            @id
+  entityType               CompanyEntityType
+  taxType                  CompanyTaxType
+  fiscalYearEndMonth       Int? // 법인만, 1–12
+  hasEmployees             Tri
+  hasWithholdingPayments   Tri
+  withholdingSemiAnnual    Tri
+  sincereFilingTarget      Tri
+  prevPeriodSupplyOver150M Tri? // 법인만
+  eTaxInvoiceRequired      Tri? // 개인 일반과세자만
+  updatedById              String
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+}
+
+model CompanyDocument {
+  id           String                @id @default(cuid())
+  spaceId      String
+  kind         CompanyDocumentKind
+  title        String
+  memo         String? // 500자 제한은 앱에서
+  storagePath  String                @unique
+  fileName     String
+  mimeType     String
+  sizeBytes    Int
+  issuedAt     DateTime?             @db.Date
+  expiresAt    DateTime?             @db.Date
+  sensitive    Boolean               @default(false)
+  status       CompanyDocumentStatus @default(PENDING)
+  supersedesId String? // 이전 버전
+  uploadedById String
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  space        Space             @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  supersedes   CompanyDocument?  @relation("CompanyDocumentVersions", fields: [supersedesId], references: [id], onDelete: NoAction)
+  supersededBy CompanyDocument[] @relation("CompanyDocumentVersions")
+
+  @@index([spaceId, status, kind])
+  @@index([spaceId, expiresAt])
+  @@index([supersedesId])
+}
+
+// FK 없음 — Space·User·Document 가 지워져도 남는다(2년 보관)
+model CompanyDocumentAccessLog {
+  id         String                      @id @default(cuid())
+  spaceId    String
+  userId     String
+  documentId String?
+  exportId   String?
+  action     CompanyDocumentAccessAction
+  createdAt  DateTime                    @default(now())
+
+  @@index([spaceId, createdAt])
+  @@index([createdAt])
+}
+
+// 파일 삭제 원장 (InquiryFileDeletion 패턴). FK 없음
+model CompanyFileDeletion {
+  id            String    @id @default(cuid())
+  spaceId       String
+  paths         Json
+  bytes         Int
+  claimableAt   DateTime  @default(now())
+  attempts      Int       @default(0)
+  lastError     String?
+  sweepPrefix   Boolean   @default(false) // true면 paths 대신 {spaceId}/ 접두사 sweep
+  sweepCutoffAt DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([spaceId])
+  @@index([claimableAt])
 }
