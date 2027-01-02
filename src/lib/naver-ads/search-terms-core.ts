@@ -36,7 +36,7 @@ export type SearchTermsView = {
     unknownDates: string[]
     beforeDates: string[]
     zeroDays: number
-    starts: { customerId: string; start: string }[] // 기간에 BEFORE 칸이 있는 계정의 검색어 전환 시작일
+    starts: { customerId: string; start: string; name?: string }[] // 기간에 BEFORE 칸이 있는 계정의 검색어 전환 시작일
   }
   rows: SearchTermRow[] // 현재 페이지
   total: number

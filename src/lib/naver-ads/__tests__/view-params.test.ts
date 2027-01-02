@@ -87,6 +87,11 @@ describe('parseViewParams / parseSearchTermParams', () => {
       sort: 'purchaseRoas',
       dir: 'asc',
     })
+    expect(parseSearchTermParams({ sort: 'ctr:asc' }, NOW)).toMatchObject({
+      sort: 'ctr',
+      dir: 'asc',
+    })
+    expect(parseSearchTermParams({ sort: 'cvr' }, NOW)).toMatchObject({ sort: 'cvr', dir: 'desc' })
     expect(parseSearchTermParams({ sort: 'cost' }, NOW)).toMatchObject({
       sort: 'cost',
       dir: 'desc',

@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { count, pct, won } from '@/lib/naver-ads/format'
+import { count, pct, rate, won } from '@/lib/naver-ads/format'
 import type { AdgroupRow, CampaignRow } from '@/lib/naver-ads/overview-core'
 import { searchTermsHref, type ViewParams } from '@/lib/naver-ads/view-params'
 import { AmountSplit } from './amount-split'
@@ -54,9 +54,11 @@ function Row({
       </TableCell>
       <TableCell className={NUM}>{count(row.impressions)}</TableCell>
       <TableCell className={NUM}>{count(row.clicks)}</TableCell>
+      <TableCell className={NUM}>{rate(row.ctr)}</TableCell>
       <TableCell className={NUM}>{won(row.cost)}</TableCell>
       <TableCell className={NUM}>{won(row.cpc === null ? null : Math.round(row.cpc))}</TableCell>
       <TableCell className={NUM}>{count(row.purchaseCount)}</TableCell>
+      <TableCell className={NUM}>{rate(row.cvr)}</TableCell>
       <TableCell className="text-right">
         <AmountSplit
           amount={row.purchaseAmount}
@@ -88,16 +90,18 @@ export function CampaignTable({
     })
 
   return (
-    // 컬럼 폭 합계 1050px
-    <Table className="min-w-[1050px] table-fixed">
+    // 컬럼 폭 합계 1220px
+    <Table className="min-w-[1220px] table-fixed">
       <TableHeader>
         <TableRow>
           <TableHead className={`${STICKY} w-[240px]`}>캠페인/광고그룹</TableHead>
           <TableHead className="w-[90px] text-right">노출</TableHead>
           <TableHead className="w-[80px] text-right">클릭</TableHead>
+          <TableHead className="w-[85px] text-right">클릭률</TableHead>
           <TableHead className="w-[110px] text-right">광고비</TableHead>
           <TableHead className="w-[80px] text-right">CPC</TableHead>
           <TableHead className="w-[70px] text-right">구매</TableHead>
+          <TableHead className="w-[85px] text-right">전환율</TableHead>
           <TableHead className="h-11 w-[180px] text-right">
             구매 금액 <ConvHelp />
           </TableHead>

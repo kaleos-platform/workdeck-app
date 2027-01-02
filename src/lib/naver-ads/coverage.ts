@@ -146,7 +146,7 @@ export type CollectionStatus = {
   /** 일지 자체가 없는 공백: backfillDoneAt 있는 계정의 [startDay, 어제-7] × 보고서 3종 중 일지 없음 + 보관 한도 안. 날짜 수. 수집 cron 은 7일 창만 채워서 자동 복구되지 않는다 */
   gaps: number
   lost: number // 보관 한도가 지난 FAILED·PENDING 일지 + 보관 한도가 지난 무일지 공백의 날짜 수(다시 받을 수 없음)
-  termConvStarts: { customerId: string; start: string }[] // 백필 끝난 계정의 검색어 전환 시작일
+  termConvStarts: { customerId: string; start: string; name?: string }[] // 백필 끝난 계정의 검색어 전환 시작일
 }
 
 /** 캠페인 엔티티(유형 무관)가 없는 campaignId 를 가진 행의 칸과 그 캠페인 수 */

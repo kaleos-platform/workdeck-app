@@ -125,6 +125,8 @@ it('행이 있으면 표·검색어 수·페이지 링크(필터·정렬 유지)
         purchaseRoas: 0,
         allRoas: 0,
         cpc: 1,
+        ctr: 1,
+        cvr: 0,
         adgroupCount: 1,
         adgroupName: '그룹',
         partial: false,

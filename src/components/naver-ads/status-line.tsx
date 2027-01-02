@@ -47,7 +47,7 @@ function termConvText(starts: CollectionStatus['termConvStarts']): string {
   const same = starts.every((s) => s.start === starts[0].start)
   const dates = same
     ? mdLabel(starts[0].start)
-    : starts.map((s) => `${s.customerId} ${mdLabel(s.start)}`).join(' · ')
+    : starts.map((s) => `${s.name ?? s.customerId} ${mdLabel(s.start)}`).join(' · ')
   return `검색어별 구매는 ${dates}부터${retention}`
 }
 

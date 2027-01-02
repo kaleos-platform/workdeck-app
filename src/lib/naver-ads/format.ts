@@ -13,6 +13,11 @@ export function pct(n: number | null): string {
   return n === null ? DASH : `${count(Math.round(n))}%`
 }
 
+/** 클릭률·전환율처럼 작은 비율: 소수 첫째 자리 */
+export function rate(n: number | null): string {
+  return n === null ? DASH : `${n.toFixed(1)}%`
+}
+
 /** '2027-01-01' → '1월 1일' */
 export function mdLabel(ymd: string): string {
   const [, month, day] = ymd.split('-').map(Number)
