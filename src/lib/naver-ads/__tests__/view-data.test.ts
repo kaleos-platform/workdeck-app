@@ -1,17 +1,18 @@
 /** @jest-environment node */
 import { prisma } from '@/lib/prisma'
 import { addDays, REPORT_TYPES, ymdToDate } from '../plan'
-import { parseSearchTermParams, parseViewParams } from '../view-params'
+import { overviewHref, parseSearchTermParams, parseViewParams } from '../view-params'
 import { loadOverview, loadSearchTerms } from '../view-data'
 
 jest.mock('server-only', () => ({}))
 
 type Row = Record<string, unknown>
+type DateCond = { in?: Date[]; gte?: Date; lte?: Date }
 type Where = Row & {
-  OR?: { customerId: string; date: { in: Date[] } }[]
-  date?: { gte?: Date; lte?: Date }
+  OR?: { customerId?: string; date: DateCond }[]
+  date?: DateCond
 }
-type Args = { where: Where; by?: string[]; select?: Row; _sum?: Row }
+type Args = { where: Where; by?: string[]; select?: Row; _sum?: Row; orderBy?: { date?: string } }
 type Call = { model: string; method: string; args: Args }
 
 // where 를 실제로 적용하는 가짜 prisma. 모르는 연산자는 던진다
@@ -43,10 +44,14 @@ jest.mock('@/lib/prisma', () => {
     }
     return {
       findMany: async (args: Args) => run('findMany', args),
-      findFirst: async (args: Args) =>
-        run('findFirst', args).sort(
-          (a, b) => (raw(b.date) as number) - (raw(a.date) as number)
-        )[0] ?? null,
+      findFirst: async (args: Args) => {
+        const dir = args.orderBy?.date === 'asc' ? 1 : -1
+        return (
+          run('findFirst', args).sort(
+            (a, b) => dir * ((raw(a.date) as number) - (raw(b.date) as number))
+          )[0] ?? null
+        )
+      },
       count: async (args: Args) => run('count', args).length,
       groupBy: async (args: Args & { by: string[] }) => {
         const groups = new Map<string, Row & { _sum: Record<string, number | null> }>()
@@ -171,7 +176,7 @@ const main = (model: 'perf' | 'conv') =>
 const dateIn = (call: Call, customerId: string): string[] =>
   call.args.where
     .OR!.find((o: Row) => o.customerId === customerId)
-    ?.date.in.map((d: Date) => d.toISOString().slice(0, 10)) ?? []
+    ?.date.in!.map((d: Date) => d.toISOString().slice(0, 10)) ?? []
 
 beforeEach(() => {
   for (const key of Object.keys(db)) delete db[key]
@@ -200,7 +205,7 @@ describe('조회 조건', () => {
     seed()
     await loadOverview('s1', parseViewParams({ days: '30' }, NOW), NOW)
     expect(main('perf')[0].args.where.date!.gte).toEqual(ymdToDate('2026-12-03'))
-    const period = calls.find((c) => c.model === 'log' && c.args.where.date?.lte)!
+    const period = calls.find((c) => c.model === 'log' && c.args.where.OR)!
     expect(period.args.where.reportType).toBeUndefined()
   })
 
@@ -482,4 +487,213 @@ describe('연결 상태', () => {
       })
     }
   )
+})
+
+const day = (d: Date) => d.toISOString().slice(0, 10)
+const perfLookups = () => calls.filter((c) => c.model === 'perf' && c.method === 'findFirst')
+const DEFAULT = parseViewParams({}, NOW) // 12-03 ~ 01-01
+const defaultTerms = (q: Record<string, string> = {}) => parseSearchTermParams(q, NOW)
+const failConv = (date: string, reportType: string) =>
+  logs('A', date, [reportType as 'AD_CONVERSION'], 'FAILED')
+
+/** 계정 A, 일지 없음(백필이 건너뛴 날 = ZERO) */
+function idle(done = '2027-01-02') {
+  account('A', done)
+  entity('cmp-1')
+  adgroup('grp-1', { brandKey: 'ameaning' })
+}
+const period = (from: string, to: string) => ({ from, to, isDefault: false })
+
+describe('상태 줄은 기간과 무관', () => {
+  it('과거 기간도 최근 7일 일지를 따로 조회하고 status 가 같다', async () => {
+    account('A', '2026-12-01')
+    entity('cmp-1')
+    for (let d = '2026-12-01'; d <= '2027-01-01'; d = addDays(d, 1))
+      if (d !== '2026-12-10') logs('A', d)
+    const past = parseViewParams({ from: '2026-11-01', to: '2026-11-30' }, NOW)
+    for (const load of [loadOverview, loadSearchTerms]) {
+      const base = (await load('s1', { ...defaultTerms(), period: DEFAULT.period }, NOW)).status
+      calls.length = 0
+      const status = (await load('s1', { ...defaultTerms(), period: past.period }, NOW)).status
+      expect(status).toEqual(base)
+      expect(status).toMatchObject({ missingRecent: [], gaps: 1, lost: 0 })
+      const where = calls.find((c) => c.model === 'log' && c.args.where.OR)!.args.where
+      expect(where.OR!.map((o) => [day(o.date.gte!), day(o.date.lte!)])).toEqual([
+        ['2026-11-01', '2026-11-30'],
+        ['2026-12-26', '2027-01-01'],
+      ])
+      const keys = calls.find(
+        (c) => c.model === 'log' && c.method === 'findMany' && !c.args.select!.status
+      )!
+      expect(day(keys.args.where.date!.lte!)).toBe('2026-12-25')
+    }
+  })
+})
+
+describe('마지막 광고 기간', () => {
+  const seedIdle = () => {
+    idle()
+    for (const d of ['2026-10-18', '2026-10-28', '2026-11-05', '2026-11-18', '2026-11-26']) perf(d)
+  }
+
+  it('의식주의 모양: 개요는 30일, 검색어 성과는 전환 시작일부터', async () => {
+    seedIdle()
+    const overview = await loadOverview('s1', DEFAULT, NOW)
+    expect(['NO_SPEND', 'NO_ACTIVITY']).toContain(overview.view.empty)
+    expect(overview.lastActive).toEqual(period('2026-10-28', '2026-11-26'))
+    const search = await loadSearchTerms('s1', defaultTerms(), NOW)
+    expect(['NO_SPEND', 'NO_ACTIVITY']).toContain(search.view.empty)
+    expect(search.lastActive).toEqual(period('2026-11-18', '2026-11-26'))
+  })
+
+  it('BEFORE_START 에서도 찾는다', async () => {
+    seedIdle()
+    const page = await loadOverview(
+      's1',
+      parseViewParams({ from: '2025-01-01', to: '2025-01-31' }, NOW),
+      NOW
+    )
+    expect(page.view.empty).toBe('BEFORE_START')
+    expect(page.lastActive).toEqual(period('2026-10-28', '2026-11-26'))
+  })
+
+  it('광고 행이 없으면 null', async () => {
+    idle()
+    expect((await loadOverview('s1', DEFAULT, NOW)).lastActive).toBeNull()
+    expect((await loadSearchTerms('s1', defaultTerms(), NOW)).lastActive).toBeNull()
+  })
+
+  it('계정이 둘이면 L 은 늦은 쪽, S 는 이른 쪽', async () => {
+    idle()
+    account('B', '2027-01-02')
+    entity('cmp-b', { customerId: 'B' })
+    perf('2026-11-10')
+    perf('2026-11-26', { customerId: 'B', campaignId: 'cmp-b' })
+    expect((await loadOverview('s1', DEFAULT, NOW)).lastActive).toEqual(
+      period('2026-11-10', '2026-11-26')
+    )
+  })
+
+  it('brand 필터는 그 브랜드 광고그룹 행만', async () => {
+    idle()
+    adgroup('grp-2', { brandKey: 'other' })
+    perf('2026-11-20', { adgroupId: 'grp-2' })
+    const brand = parseViewParams({ brand: 'ameaning' }, NOW)
+    expect((await loadOverview('s1', brand, NOW)).lastActive).toBeNull()
+    perf('2026-11-10')
+    expect((await loadOverview('s1', brand, NOW)).lastActive).toEqual(
+      period('2026-11-10', '2026-11-10')
+    )
+  })
+
+  it('WEB_SITE 캠페인 행은 세지 않는다', async () => {
+    idle()
+    entity('cmp-web', { campaignType: 'WEB_SITE' })
+    perf('2026-11-20', { campaignId: 'cmp-web' })
+    expect((await loadOverview('s1', DEFAULT, NOW)).lastActive).toBeNull()
+  })
+
+  it('L 이 현재 기간 안이면 null', async () => {
+    idle()
+    failConv('2026-12-30', ADC)
+    perf('2026-12-01') // 기간 밖이지만 L−29 안: 가드가 없으면 후보가 된다
+    perf('2026-12-30')
+    const page = await loadOverview('s1', DEFAULT, NOW)
+    expect(page.view.empty).toBe('NO_SPEND')
+    expect(page.lastActive).toBeNull()
+  })
+
+  it('q 가 있는 NO_MATCH 는 조회하지 않고, 필터만이면 조회한다', async () => {
+    seedIdle()
+    entity('cmp-2')
+    adgroup('grp-2', { parentId: 'cmp-2' })
+    perf('2026-11-30', { campaignId: 'cmp-2', adgroupId: 'grp-2' })
+    const withQ = await loadSearchTerms('s1', defaultTerms({ campaign: 'cmp-1', q: '원' }), NOW)
+    expect(withQ.view.empty).toBe('NO_MATCH')
+    expect(withQ.lastActive).toBeNull()
+    expect(perfLookups()).toHaveLength(0)
+    const filtered = await loadSearchTerms('s1', defaultTerms({ campaign: 'cmp-1' }), NOW)
+    expect(filtered.view.empty).toBe('NO_MATCH')
+    expect(filtered.lastActive).toEqual(period('2026-11-18', '2026-11-26'))
+    const byAdgroup = await loadSearchTerms('s1', defaultTerms({ adgroup: 'grp-1' }), NOW)
+    expect(byAdgroup.lastActive).toEqual(period('2026-11-18', '2026-11-26'))
+  })
+
+  it('NOT_COLLECTED·NO_ACCOUNT·데이터 있는 화면은 조회하지 않는다', async () => {
+    const pages = async () => [
+      await loadOverview('s1', DEFAULT, NOW),
+      await loadSearchTerms('s1', defaultTerms(), NOW),
+    ]
+    const check = async (empty: string | null) => {
+      for (const p of await pages()) {
+        expect(p.view.empty).toBe(empty)
+        expect(p.lastActive).toBeNull()
+      }
+    }
+    await check('NO_ACCOUNT')
+    add('state', { spaceId: 's1', customerId: 'A', backfillStartedAt: NOW, backfillDoneAt: null })
+    await check('NOT_COLLECTED')
+    db.state.length = 0
+    seed()
+    perf('2026-12-30')
+    await check(null)
+    expect(perfLookups()).toHaveLength(0)
+  })
+
+  it('후보 기간의 전환 일지가 전부 실패면 null, 전환 종류는 화면별', async () => {
+    idle()
+    perf('2026-11-26')
+    logs('A', '2026-11-26', [SKD, ADC])
+    failConv('2026-11-26', SKCD)
+    expect((await loadSearchTerms('s1', defaultTerms(), NOW)).lastActive).toBeNull()
+    expect((await loadOverview('s1', DEFAULT, NOW)).lastActive).toEqual(
+      period('2026-11-26', '2026-11-26')
+    )
+    failConv('2026-11-26', ADC)
+    expect((await loadOverview('s1', DEFAULT, NOW)).lastActive).toBeNull()
+  })
+
+  it('다른 브랜드 행만 표시 가능하면 null', async () => {
+    idle()
+    adgroup('grp-2', { brandKey: 'other' })
+    for (const d of ['2026-11-18', '2026-11-26']) {
+      perf(d)
+      failConv(d, SKCD)
+    }
+    perf('2026-11-20', { adgroupId: 'grp-2' })
+    const page = await loadSearchTerms('s1', defaultTerms({ brand: 'ameaning' }), NOW)
+    expect(page.lastActive).toBeNull()
+    expect(perfLookups().length).toBeGreaterThan(0)
+  })
+
+  it('후보 기간 칸이 미동기화뿐이면 null', async () => {
+    idle()
+    perf('2026-11-26')
+    perf('2026-11-26', { campaignId: 'cmp-new' })
+    expect((await loadOverview('s1', DEFAULT, NOW)).lastActive).toBeNull()
+    expect((await loadSearchTerms('s1', defaultTerms(), NOW)).lastActive).toBeNull()
+  })
+
+  it('검색어 성과의 하한은 전환 시작일과 어제-365 중 늦은 날', async () => {
+    idle('2025-01-02')
+    for (let d = '2026-12-03'; d <= '2027-01-01'; d = addDays(d, 1)) logs('A', d)
+    perf('2025-12-31')
+    const page = await loadSearchTerms('s1', defaultTerms(), NOW)
+    expect(page.view.empty).toBe('NO_SPEND')
+    expect(page.lastActive).toBeNull()
+    expect(day(perfLookups()[0].args.where.date!.gte!)).toBe('2026-01-01')
+  })
+
+  it('후보가 기본 기간과 같으면 isDefault', async () => {
+    idle()
+    for (const d of ['2026-12-03', '2027-01-01']) {
+      logs('A', d)
+      perf(d)
+    }
+    const nov = parseViewParams({ from: '2026-11-01', to: '2026-11-30' }, NOW)
+    const page = await loadOverview('s1', nov, NOW)
+    expect(page.view.empty).toBe('NO_SPEND')
+    expect(page.lastActive).toEqual({ from: '2026-12-03', to: '2027-01-01', isDefault: true })
+    expect(overviewHref({ period: page.lastActive! })).not.toMatch(/from|to=/)
+  })
 })
