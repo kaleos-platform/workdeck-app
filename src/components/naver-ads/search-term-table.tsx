@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { count, mdLabel, pct, won } from '@/lib/naver-ads/format'
+import { count, mdLabel, pct, rate, won } from '@/lib/naver-ads/format'
 import { RETENTION_DAYS } from '@/lib/naver-ads/plan'
 import type { SearchTermsView } from '@/lib/naver-ads/search-terms-core'
 import { searchTermsHref, type SearchTermParams, type SortKey } from '@/lib/naver-ads/view-params'
@@ -20,12 +20,14 @@ import { PartialMark } from './partial-mark'
 const NUM = 'text-right tabular-nums'
 const STICKY = 'sticky left-0 z-10 bg-background'
 
-// 컬럼 폭 합계 1000px (검색어 열 220 + 아래 합 780). 두 ROAS 열은 정렬 화살표 몫 포함
+// 컬럼 폭 합계 1180px (검색어 열 220 + 아래 합 960). 두 ROAS 열은 정렬 화살표 몫 포함
 const COLUMNS: { key: SortKey; label: string; width: string; muted?: boolean }[] = [
   { key: 'impressions', label: '노출', width: 'w-[90px]' },
   { key: 'clicks', label: '클릭', width: 'w-[80px]' },
+  { key: 'ctr', label: '클릭률', width: 'w-[90px]' },
   { key: 'cost', label: '광고비', width: 'w-[110px]' },
   { key: 'purchaseCount', label: '구매', width: 'w-[70px]' },
+  { key: 'cvr', label: '전환율', width: 'w-[90px]' },
   { key: 'purchaseAmount', label: '구매 금액', width: 'w-[180px]' },
   { key: 'purchaseRoas', label: '구매 ROAS', width: 'w-[110px]' },
   { key: 'allRoas', label: '전체 전환 ROAS', width: 'w-[140px]', muted: true },
@@ -76,7 +78,7 @@ export function SearchTermTable({
       {/* 보관 시작 전 빈 화면은 EmptyState 가 같은 안내를 한다 */}
       {view.empty !== 'BEFORE_START' && <BasisNotice basis={view.basis} />}
       {!view.empty && (
-        <Table className="min-w-[1000px] table-fixed">
+        <Table className="min-w-[1180px] table-fixed">
           <TableHeader>
             <TableRow>
               <TableHead className={`${STICKY} w-[220px]`}>검색어</TableHead>
@@ -124,8 +126,10 @@ export function SearchTermTable({
                 </TableCell>
                 <TableCell className={NUM}>{count(row.impressions)}</TableCell>
                 <TableCell className={NUM}>{count(row.clicks)}</TableCell>
+                <TableCell className={NUM}>{rate(row.ctr)}</TableCell>
                 <TableCell className={NUM}>{won(row.cost)}</TableCell>
                 <TableCell className={NUM}>{count(row.purchaseCount)}</TableCell>
+                <TableCell className={NUM}>{rate(row.cvr)}</TableCell>
                 <TableCell className="text-right">
                   <AmountSplit
                     amount={row.purchaseAmount}

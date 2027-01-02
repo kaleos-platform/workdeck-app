@@ -17,6 +17,8 @@ const row = (searchTerm: string, over: Partial<SearchTermRow> = {}): SearchTermR
   purchaseRoas: 300,
   allRoas: 300,
   cpc: 100,
+  ctr: 10,
+  cvr: 10,
   adgroupCount: 1,
   adgroupName: '선크림 50ml',
   partial: false,
@@ -71,14 +73,22 @@ it('구매 0은 0, 계산 불가는 —', () => {
     row('가', { purchaseCount: 0, purchaseRoas: 0 }),
     row('나', { cost: 0, purchaseRoas: null }),
   ])
-  expect(cells('가')[4]).toHaveTextContent(/^0$/)
-  expect(cells('가')[6]).toHaveTextContent(/^0%$/)
+  expect(cells('가')[5]).toHaveTextContent(/^0$/)
+  expect(cells('가')[8]).toHaveTextContent(/^0%$/)
+  expect(cells('나')[8]).toHaveTextContent(/^—$/)
+})
+
+it('클릭률·전환율은 소수 첫째 자리, 계산 불가는 —', () => {
+  show([row('가', { ctr: 1.857, cvr: 2.5 }), row('나', { ctr: null, cvr: null })])
+  expect(cells('가')[3]).toHaveTextContent(/^1\.9%$/)
+  expect(cells('가')[6]).toHaveTextContent(/^2\.5%$/)
+  expect(cells('나')[3]).toHaveTextContent(/^—$/)
   expect(cells('나')[6]).toHaveTextContent(/^—$/)
 })
 
 it('구매 금액에 직접·간접을 나눠 보여 준다', () => {
   show([row('가')])
-  expect(cells('가')[5]).toHaveTextContent('직접 2,000 · 간접 1,000')
+  expect(cells('가')[7]).toHaveTextContent('직접 2,000 · 간접 1,000')
 })
 
 it('정렬 링크: 현재 열은 반대 방향, 다른 열은 desc', () => {

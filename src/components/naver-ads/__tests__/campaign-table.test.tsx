@@ -20,6 +20,8 @@ const metrics = (cost: number) => ({
   purchaseRoas: null,
   allRoas: null,
   cpc: null,
+  ctr: null,
+  cvr: null,
   partial: false,
   unknownDays: 0,
 })
