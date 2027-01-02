@@ -1116,3 +1116,23 @@ export type NaverAdEntity = Prisma.NaverAdEntityModel
  * 
  */
 export type NaverAdAccountState = Prisma.NaverAdAccountStateModel
+/**
+ * Model CompanyLegalProfile
+ * 
+ */
+export type CompanyLegalProfile = Prisma.CompanyLegalProfileModel
+/**
+ * Model CompanyDocument
+ * 
+ */
+export type CompanyDocument = Prisma.CompanyDocumentModel
+/**
+ * Model CompanyDocumentAccessLog
+ * 
+ */
+export type CompanyDocumentAccessLog = Prisma.CompanyDocumentAccessLogModel
+/**
+ * Model CompanyFileDeletion
+ * 
+ */
+export type CompanyFileDeletion = Prisma.CompanyFileDeletionModel
