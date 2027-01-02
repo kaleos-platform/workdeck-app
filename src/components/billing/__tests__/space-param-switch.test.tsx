@@ -65,3 +65,10 @@ test.each([
   expect(screen.getByRole('status')).toHaveTextContent('링크의 작업 공간으로 바꾸지 못해')
   expect(global.fetch).toHaveBeenCalledTimes(1)
 })
+
+test('전환 실패: 내보내기 창도 열리지 않게 export 를 지운다', async () => {
+  mockQuery = 'space=sp_2&export=company-admin'
+  ;(global.fetch as jest.Mock).mockResolvedValue({ ok: false, status: 403 })
+  render(<SpaceParamSwitch currentSpaceId="sp_1" navigate={locationReplace} />)
+  await waitFor(() => expect(replace).toHaveBeenCalledWith('/settings/billing'))
+})

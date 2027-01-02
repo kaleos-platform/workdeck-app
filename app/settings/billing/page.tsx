@@ -6,6 +6,8 @@ import { SubscriptionSettingsClient } from '@/components/billing/subscription-se
 import { loadShellContext } from '@/lib/workspace-shell'
 import { SpaceParamSwitch } from '@/components/billing/space-param-switch'
 import { RoleRequired } from '@/components/settings/role-required'
+import { ExportLinkEntry } from '@/components/company-admin/export/export-link-entry'
+import { hasRole } from '@/lib/auth/roles'
 
 // 구독 업무 관리 — 구독 상태와 업무별 구독. 결제수단·결제 내역은 /settings/payments.
 export default async function SubscriptionSettingsPage({
@@ -33,6 +35,10 @@ export default async function SubscriptionSettingsPage({
       </div>
 
       <SpaceParamSwitch currentSpaceId={currentSpaceId ?? ''} />
+      {/* 내보내기는 ADMIN 도 하므로 OWNER 전용 구독 화면 밖에 둔다. */}
+      {!switching && currentSpaceId && (
+        <ExportLinkEntry spaceId={currentSpaceId} allowed={hasRole(role, 'ADMIN')} />
+      )}
       {!switching && (
         <RoleRequired role={role} min="OWNER">
           <SubscriptionSettingsClient currentSpaceId={currentSpaceId} />

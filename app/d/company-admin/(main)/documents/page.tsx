@@ -27,7 +27,7 @@ export default async function CompanyAdminDocumentsPage() {
           </AlertDescription>
         </Alert>
       )}
-      <DocumentsView companyName={company?.companyName ?? null} />
+      <DocumentsView spaceId={resolved.space.id} companyName={company?.companyName ?? null} />
     </div>
   )
 }

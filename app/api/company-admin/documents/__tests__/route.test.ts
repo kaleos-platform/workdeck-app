@@ -403,6 +403,18 @@ describe('삭제', () => {
     expect(ledger[1].claimableAt).toEqual(new Date('2027-01-01T02:20:00Z'))
   })
 
+  it('막 확정된 서류는 바로 지우고, 업로드 URL 만료 뒤 같은 경로를 한 번 더 지운다', async () => {
+    const createdAt = new Date()
+    seed(doc('fresh', { createdAt }))
+    expect((await run('fresh')).status).toBe(200)
+    const ledger = db.companyFileDeletion.create.mock.calls.map((c) => c[0].data)
+    expect(ledger.map((l) => l.paths)).toEqual([
+      ['s1/documents/fresh.pdf'],
+      ['s1/documents/fresh.pdf'],
+    ])
+    expect(ledger[1].claimableAt).toEqual(new Date(createdAt.getTime() + 140 * 60 * 1000))
+  })
+
   it('MEMBER 403, 다른 Space 404', async () => {
     seed(doc('other', { spaceId: 's2' }))
     expect((await run('other')).status).toBe(404)

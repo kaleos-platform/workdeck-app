@@ -14,6 +14,12 @@ import {
   type PurgeJudgeInput,
 } from '@/lib/billing/data-purge-core'
 import { buildPurgeNoticeEmail } from '@/lib/billing/purge-notice'
+import {
+  countCompanyAdmin,
+  purgeCompanyAdminBatch,
+  sweepPurgedSpace,
+} from '@/lib/company-admin/purge'
+import { companyExportLinkPath } from '@/lib/company-admin/export'
 import { lockSpacePurge } from '@/lib/billing/purge-lock'
 import { isDefiniteRejection, isUniqueViolation } from '@/lib/billing/trial-notice'
 import { purgeEligibleAt } from '@/lib/billing/trial-days'
@@ -42,14 +48,24 @@ type Purger = {
   batch: (tx: Prisma.TransactionClient, spaceId: string) => Promise<PurgeBatchResult>
   /** 접두사 전수 확인 — 찾은(그리고 삭제 시도한) 파일 수 */
   sweep: (spaceId: string) => Promise<number>
+  /** 안내 메일에 넣는 파기 전 내려받기 링크 */
+  exportPath?: (spaceId: string) => string
 }
-const PURGERS: Record<string, Purger> = {
+export const PURGERS: Record<string, Purger> = {
   recruiting: {
     examples: '공고·지원자·첨부 파일 등',
     extraNote: '공개 중인 모집 공고도 함께 내려갑니다.',
     count: countRecruiting,
     batch: purgeRecruitingBatch,
     sweep: sweepSpaceFiles,
+  },
+  'company-admin': {
+    examples: '회사 유형·서류함 파일',
+    extraNote: '파기 전 구독 관리 화면에서 서류함 전체를 내려받을 수 있습니다.',
+    count: countCompanyAdmin,
+    batch: purgeCompanyAdminBatch,
+    sweep: sweepPurgedSpace,
+    exportPath: companyExportLinkPath,
   },
 }
 
@@ -417,6 +433,7 @@ async function sendNotices(
             dataExamples: purger.examples,
             extraNote: purger.extraNote,
             url: buildAppUrl(subscribeLinkPath(t.deckAppId, t.spaceId)),
+            exportUrl: purger.exportPath && buildAppUrl(purger.exportPath(t.spaceId)),
           }),
           idempotencyKey: `purge-soon:${t.spaceId}:${t.deckAppId}:${t.trialEndsAt.toISOString()}:${t.userId}`,
         })
