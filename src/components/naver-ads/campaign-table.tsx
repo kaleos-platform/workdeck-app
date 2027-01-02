@@ -111,7 +111,7 @@ export function CampaignTable({
         {campaigns.map((campaign) => {
           const open = expanded.has(campaign.id)
           const Chevron = open ? ChevronDown : ChevronRight
-          const base = { days: params.days, brand: params.brand, campaign: campaign.id }
+          const base = { period: params.period, brand: params.brand, campaign: campaign.id }
           return [
             <Row
               key={campaign.id}

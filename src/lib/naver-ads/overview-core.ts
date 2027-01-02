@@ -27,7 +27,13 @@ export type EntityLite = {
 type Key = { customerId: string; date: string; campaignId: string; adgroupId: string }
 export type PerfDay = Key & PerfInput
 export type ConvDay = Key & ConvInput
-export type EmptyReason = 'NO_ACCOUNT' | 'NOT_COLLECTED' | 'NO_ACTIVITY' | 'NO_SPEND' | 'NO_MATCH'
+export type EmptyReason =
+  | 'NO_ACCOUNT'
+  | 'BEFORE_START'
+  | 'NOT_COLLECTED'
+  | 'NO_ACTIVITY'
+  | 'NO_SPEND'
+  | 'NO_MATCH'
 type RowCoverage = { partial: boolean; unknownDays: number }
 export type AdgroupRow = Metrics &
   Ratios &
@@ -55,6 +61,7 @@ export type OverviewView = {
   daily: DailyPoint[]
   campaigns: CampaignRow[] // 광고비 내림차순, 광고그룹도 같음
   empty: EmptyReason | null
+  dataStart: string | null // BEFORE_START 일 때만: 대상 계정 dataStart 중 가장 이른 날
 }
 
 /** type CAMPAIGN 이고 campaignType === 'SHOPPING' 인 캠페인 id. 성과·전환 행 모두 이 집합에 있는 campaignId 만 쓴다 */
@@ -217,12 +224,14 @@ export function buildOverview(input: {
   function emptyReason(): EmptyReason | null {
     if (!input.hasAccounts) return 'NO_ACCOUNT'
     if (scope.customerIds?.size === 0) return 'NO_MATCH'
+    if (cells.length > 0 && cells.every((s) => s === 'BEFORE')) return 'BEFORE_START'
     if (cells.every((s) => s === 'UNKNOWN' || s === 'BEFORE')) return 'NOT_COLLECTED'
     if (!totals) return 'NO_ACTIVITY'
     if (campaignRows.length === 0) return brand ? 'NO_MATCH' : 'NO_SPEND'
     return null
   }
 
+  const empty = emptyReason()
   return {
     range: { from: range.from, to: range.to, days: range.dates.length },
     brands,
@@ -232,6 +241,10 @@ export function buildOverview(input: {
     unsyncedCampaigns: input.unsyncedCampaigns,
     daily,
     campaigns: campaignRows,
-    empty: emptyReason(),
+    empty,
+    dataStart:
+      empty === 'BEFORE_START'
+        ? (coverage.customerIds.flatMap((id) => coverage.dataStart(id) ?? []).sort()[0] ?? null)
+        : null,
   }
 }
