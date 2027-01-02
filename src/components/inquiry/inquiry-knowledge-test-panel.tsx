@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils'
 import { hasTemplatePlaceholder } from '@/lib/inquiry/knowledge-text'
 import { errorCopy, handoffCopy, MODEL_PROMISE_NOTE } from '@/lib/inquiry/knowledge-test-copy'
 import type { KnowledgeTestResult } from '@/lib/inquiry/knowledge-test'
-import type { Brand, KnowledgeGap, Visibility } from './inquiry-knowledge'
+import type { Brand, Visibility } from './inquiry-knowledge'
 
 const NO_BRAND = '__none__'
 export const TOUCH = 'min-h-11 sm:min-h-8'
@@ -127,7 +127,6 @@ export function TestOutcomeView({
 export function InquiryKnowledgeTestPanel({
   draft,
   brands,
-  source,
 }: {
   draft: {
     editingId?: string
@@ -137,10 +136,7 @@ export function InquiryKnowledgeTestPanel({
     answer: string
   }
   brands: Brand[]
-  /** 답 못한 질문에서 연 편집 창 — 요약은 서버가 읽는다 */
-  source?: KnowledgeGap
 }) {
-  const [mode, setMode] = useState<'summary' | 'typed'>(source?.summary ? 'summary' : 'typed')
   const [question, setQuestion] = useState('')
   const [scope, setScope] = useState(NO_BRAND)
   const [running, setRunning] = useState(false)
@@ -148,12 +144,8 @@ export function InquiryKnowledgeTestPanel({
 
   const body = {
     draft: { ...draft, question: draft.question.trim(), answer: draft.answer.trim() },
-    ...(mode === 'summary' && source
-      ? { conversationId: source.conversationId }
-      : {
-          question: question.trim(),
-          scopeBrandId: draft.brandId ?? (scope === NO_BRAND ? null : scope),
-        }),
+    question: question.trim(),
+    scopeBrandId: draft.brandId ?? (scope === NO_BRAND ? null : scope),
   }
   const key = JSON.stringify(body)
   const stale = result !== null && result.key !== key
@@ -170,7 +162,7 @@ export function InquiryKnowledgeTestPanel({
     body.draft.question !== '' &&
     body.draft.answer !== '' &&
     draft.answer.length <= 2000 &&
-    (mode === 'summary' || question.trim() !== '')
+    question.trim() !== ''
 
   async function run() {
     setRunning(true)
@@ -190,53 +182,32 @@ export function InquiryKnowledgeTestPanel({
         </p>
       </div>
 
-      {source?.summary && (
-        <div role="radiogroup" aria-label="테스트 질문 종류" className="flex flex-wrap gap-x-4">
-          {(['summary', 'typed'] as const).map((m) => (
-            <label key={m} className={cn('flex items-center gap-2', TOUCH)}>
-              <input
-                type="radio"
-                name="knowledge-test-mode"
-                className="size-4 accent-primary"
-                checked={mode === m}
-                onChange={() => setMode(m)}
-              />
-              {m === 'summary' ? '이 문의 요약으로 테스트' : '직접 입력'}
-            </label>
-          ))}
+      <div className="space-y-1.5">
+        <Label htmlFor="kb-test-question">테스트 질문</Label>
+        <Input
+          id="kb-test-question"
+          value={question}
+          maxLength={1000}
+          onChange={(e) => setQuestion(e.target.value)}
+        />
+      </div>
+      {draft.brandId === null && (
+        <div className="space-y-1.5">
+          <Label htmlFor="kb-test-scope">테스트 범위</Label>
+          <Select value={scope} onValueChange={setScope}>
+            <SelectTrigger id="kb-test-scope" className={cn('w-full', TOUCH)}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_BRAND}>브랜드 없는 폼 (공통만)</SelectItem>
+              {brands.map((b) => (
+                <SelectItem key={b.id} value={b.id}>
+                  {b.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-      )}
-
-      {mode === 'typed' && (
-        <>
-          <div className="space-y-1.5">
-            <Label htmlFor="kb-test-question">테스트 질문</Label>
-            <Input
-              id="kb-test-question"
-              value={question}
-              maxLength={1000}
-              onChange={(e) => setQuestion(e.target.value)}
-            />
-          </div>
-          {draft.brandId === null && (
-            <div className="space-y-1.5">
-              <Label htmlFor="kb-test-scope">테스트 범위</Label>
-              <Select value={scope} onValueChange={setScope}>
-                <SelectTrigger id="kb-test-scope" className={cn('w-full', TOUCH)}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_BRAND}>브랜드 없는 폼 (공통만)</SelectItem>
-                  {brands.map((b) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      {b.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-        </>
       )}
 
       <Button
