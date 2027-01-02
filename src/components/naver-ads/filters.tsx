@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import type { FormEvent } from 'react'
+import { useEffect, useRef, type FormEvent } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -25,9 +25,11 @@ import {
 import { useBelowSm } from '@/hooks/use-below-sm'
 import type { BrandOption } from '@/lib/naver-ads/overview-core'
 import {
+  editPeriod,
   overviewHref,
   samePeriod,
   searchTermsHref,
+  type Period,
   type QuickPeriod,
   type SearchTermParams,
   type ViewParams,
@@ -92,6 +94,46 @@ function FilterSelect({
   )
 }
 
+// 날짜를 바꾸는 키. 이 키로 치는 동안에는 중간 값도 유효한 날짜라 blur·Enter 에서 확정한다
+const TYPING_KEY = /^(\d|Backspace|Delete|ArrowUp|ArrowDown)$/
+
+function DateInput({
+  label,
+  onCommit,
+  ...props
+}: {
+  label: string
+  defaultValue: string
+  min?: string
+  max: string
+  onCommit: (input: HTMLInputElement) => void
+}) {
+  const typing = useRef(false)
+  const finish = (input: HTMLInputElement) => {
+    if (!typing.current) return
+    typing.current = false
+    onCommit(input)
+  }
+
+  return (
+    <Input
+      {...props}
+      type="date"
+      aria-label={label}
+      className="h-11 min-w-0 flex-1 sm:h-9 sm:w-40 sm:flex-none"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') finish(e.currentTarget)
+        else if (!e.altKey && TYPING_KEY.test(e.key)) typing.current = true
+      }}
+      // 키 입력 없는 change 는 달력에서 고른 것
+      onChange={(e) => {
+        if (!typing.current) onCommit(e.currentTarget)
+      }}
+      onBlur={(e) => finish(e.currentTarget)}
+    />
+  )
+}
+
 export function NaverAdsFilters(props: Props) {
   const router = useRouter()
   const belowSm = useBelowSm()
@@ -101,7 +143,27 @@ export function NaverAdsFilters(props: Props) {
     props.screen === 'overview'
       ? overviewHref({ ...props.params, ...patch })
       : searchTermsHref({ ...props.params, ...patch, page: 1 })
-  const apply = (patch: Partial<SearchTermParams>) => router.replace(hrefFor(patch))
+
+  const { period } = props.params
+  // 서버 응답 전의 두 번째 편집이 앞 변경을 잃지 않게, 마지막으로 확정한 기간을 둔다
+  const pendingRef = useRef<Period | null>(null)
+  useEffect(() => {
+    pendingRef.current = null
+  }, [period])
+  const apply = (patch: Partial<SearchTermParams>) =>
+    router.replace(hrefFor({ period: pendingRef.current ?? period, ...patch }))
+  const applyPeriod = (next: Period) => {
+    pendingRef.current = next
+    apply({ period: next })
+  }
+  const commit = (edge: 'from' | 'to', input: HTMLInputElement) => {
+    const base = pendingRef.current ?? period
+    const next = editPeriod(base, edge, input.value, props.yesterday)
+    const changed = next !== null && !samePeriod(base, next)
+    input.value = (changed ? next : base)[edge]
+    if (changed) applyPeriod(next)
+  }
+  const matched = props.quick.find((q) => samePeriod(period, q.period))
 
   const showBrand = props.brands.length > 1
   let applied = showBrand && props.params.brand ? 1 : 0
@@ -175,33 +237,84 @@ export function NaverAdsFilters(props: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div role="group" aria-label="기간" className="flex flex-wrap gap-1">
-        {props.quick.map(({ key, label, period }) => {
-          if (!period) {
-            return (
-              <span
-                key={key}
-                aria-disabled="true"
-                className="inline-flex h-11 items-center px-4 text-sm text-muted-foreground opacity-50 sm:h-9"
-              >
-                {label}
-              </span>
-            )
-          }
-          const current = samePeriod(props.params.period, period)
-          return (
-            <Button
-              key={key}
-              asChild
-              variant={current ? 'default' : 'outline'}
-              className="h-11 sm:h-9"
+      <div
+        role="group"
+        aria-label="기간"
+        className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"
+      >
+        {belowSm ? (
+          <Select
+            value={matched?.key ?? 'custom'}
+            onValueChange={(key) => {
+              const next = props.quick.find((q) => q.key === key)?.period
+              if (next) applyPeriod(next)
+            }}
+          >
+            <SelectTrigger
+              aria-label={`${matched?.label ?? '직접 선택'} 기간`}
+              className="w-full data-[size=default]:h-11"
             >
-              <Link href={hrefFor({ period })} aria-current={current ? 'true' : undefined}>
-                {label}
-              </Link>
-            </Button>
-          )
-        })}
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {!matched && <SelectItem value="custom">직접 선택</SelectItem>}
+              {props.quick.map((q) => (
+                <SelectItem key={q.key} value={q.key} disabled={!q.period}>
+                  {q.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          <div className="flex flex-wrap gap-1">
+            {props.quick.map(({ key, label, period }) => {
+              if (!period) {
+                return (
+                  <span
+                    key={key}
+                    aria-disabled="true"
+                    className="inline-flex h-11 items-center px-4 text-sm text-muted-foreground opacity-50 sm:h-9"
+                  >
+                    {label}
+                  </span>
+                )
+              }
+              const current = samePeriod(props.params.period, period)
+              return (
+                <Button
+                  key={key}
+                  asChild
+                  variant={current ? 'default' : 'outline'}
+                  className="h-11 sm:h-9"
+                >
+                  <Link href={hrefFor({ period })} aria-current={current ? 'true' : undefined}>
+                    {label}
+                  </Link>
+                </Button>
+              )
+            })}
+          </div>
+        )}
+        <div className="flex items-center gap-1">
+          <DateInput
+            key={`from-${period.from}`}
+            label="시작일"
+            defaultValue={period.from}
+            max={props.yesterday}
+            onCommit={(input) => commit('from', input)}
+          />
+          <span aria-hidden="true" className="text-sm text-muted-foreground">
+            ~
+          </span>
+          <DateInput
+            key={`to-${period.to}`}
+            label="종료일"
+            defaultValue={period.to}
+            min={period.from}
+            max={props.yesterday}
+            onCommit={(input) => commit('to', input)}
+          />
+        </div>
       </div>
       {hasControls &&
         (belowSm ? (

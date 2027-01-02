@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import {
   dateRange,
+  editPeriod,
   makePeriod,
   overviewHref,
   parseSearchTermParams,
@@ -202,5 +203,31 @@ describe('링크', () => {
     )
     const sp = Object.fromEntries(new URL(href, 'http://x').searchParams)
     expect(parseSearchTermParams(sp, NOW)).toEqual(params)
+  })
+})
+
+describe('editPeriod', () => {
+  const edit = (edge: 'from' | 'to', value: string, current = DEFAULT) =>
+    editPeriod(current, edge, value, Y)
+
+  it('바꾼 쪽은 어제까지, 순서가 뒤집히면 반대쪽을 맞춘다', () => {
+    expect(edit('from', '2026-12-20')).toEqual(custom('2026-12-20', Y))
+    expect(edit('from', '2027-01-05')).toEqual(custom(Y, Y))
+    expect(edit('to', '2026-11-01')).toEqual(custom('2026-11-01', '2026-11-01'))
+    expect(edit('to', '2027-03-01')).toEqual(DEFAULT)
+  })
+
+  it('365일을 넘으면 반대쪽을 당긴다', () => {
+    expect(edit('from', '2025-06-01')).toEqual(custom('2025-06-01', '2026-05-31'))
+    expect(edit('to', Y, custom('2026-01-01', '2026-06-30'))).toEqual(custom('2026-01-02', Y))
+  })
+
+  it.each(['', '0002-12-03', '2026-02-30'])('무효 값 %s 는 null', (value) => {
+    expect(edit('from', value)).toBeNull()
+    expect(edit('to', value)).toBeNull()
+  })
+
+  it('결과가 기본 30일이면 isDefault', () => {
+    expect(edit('from', '2026-12-03', custom('2026-12-20', Y))).toEqual(DEFAULT)
   })
 })

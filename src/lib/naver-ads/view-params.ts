@@ -89,6 +89,25 @@ export function samePeriod(a: Period, b: Period | null): boolean {
   return a.from === b?.from && a.to === b.to
 }
 
+/** 날짜 칸 한쪽을 고친 기간. 무효·빈 값은 null, 뒤집히거나 365일을 넘으면 반대쪽을 맞춘다 */
+export function editPeriod(
+  current: Period,
+  edge: 'from' | 'to',
+  value: string,
+  yesterday: string
+): Period | null {
+  if (!validYmd(value)) return null
+  const edited = value > yesterday ? yesterday : value
+  let from = edge === 'from' ? edited : current.from
+  let to = edge === 'to' ? edited : current.to
+  if (from > to) from = to = edited
+  if (to > addDays(from, MAX_PERIOD_DAYS - 1)) {
+    if (edge === 'from') to = addDays(from, MAX_PERIOD_DAYS - 1)
+    else from = addDays(to, 1 - MAX_PERIOD_DAYS)
+  }
+  return makePeriod(from, to, yesterday)
+}
+
 /** from·to → 옛 days 링크 → 기본 30일 */
 function parsePeriod(sp: RawQuery, now: Date): Period {
   const y = yesterdayKst(now)
