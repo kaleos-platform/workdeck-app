@@ -8,6 +8,7 @@ import { knowledgeScopeLength } from '@/lib/inquiry/knowledge'
 import { countKnowledgeGaps, countResolvedGaps } from '@/lib/inquiry/knowledge-gaps'
 import {
   KNOWLEDGE_ITEM_SELECT,
+  GAP_STALE_MESSAGE,
   publicPiiIssue,
   serializeKnowledgeItem,
   writeKnowledge,
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return errorResponse('invalid input', 400, { errors: parsed.error.flatten() })
   }
-  const { confirmContacts, sourceConversationId, deferGapResolve, ...input } = parsed.data
+  const { confirmContacts, sourceConversationId, deferGapResolve, gapAt, ...input } = parsed.data
   if (input.brandId && !(await isSpaceBrand(spaceId, input.brandId))) {
     return errorResponse('브랜드를 찾을 수 없습니다', 404)
   }
@@ -82,16 +83,20 @@ export async function POST(req: NextRequest) {
     async (tx) => {
       // 'not_found' 반환은 롤백하지 않는다 — 소유 확인은 어떤 쓰기보다 먼저
       const where = { id: sourceConversationId, spaceId }
-      if (sourceConversationId) {
-        const own = deferGapResolve
-          ? await tx.inquiryConversation.findFirst({ where, select: { id: true } })
-          : (
-              await tx.inquiryConversation.updateMany({
-                where,
-                data: { knowledgeGapHandledAt: new Date(), knowledgeGapItemId: null },
-              })
-            ).count
+      if (sourceConversationId && deferGapResolve) {
+        const own = await tx.inquiryConversation.findFirst({ where, select: { id: true } })
         if (!own) return 'not_found' as const
+      } else if (sourceConversationId) {
+        // 항목을 만들기 전에 — 0건이면 아무것도 쓰지 않고 돌아간다
+        const handled = await tx.inquiryConversation.updateMany({
+          where: gapAt ? { ...where, knowledgeGapAt: new Date(gapAt) } : where,
+          data: { knowledgeGapHandledAt: new Date(), knowledgeGapItemId: null },
+        })
+        if (!handled.count) {
+          const own =
+            gapAt && (await tx.inquiryConversation.findFirst({ where, select: { id: true } }))
+          return own ? ('gap_stale' as const) : ('not_found' as const)
+        }
       }
       const item = await tx.inquiryKnowledgeItem.create({
         data: { spaceId, ...input, sourceConversationId, createdById: resolved.user.id },
@@ -114,6 +119,9 @@ export async function POST(req: NextRequest) {
       visibility: result.visibility,
       length: result.length,
     })
+  }
+  if (result.value === 'gap_stale') {
+    return errorResponse(GAP_STALE_MESSAGE, 409, { code: 'GAP_STALE' })
   }
   return NextResponse.json({ item: serializeKnowledgeItem(result.value) }, { status: 201 })
 }

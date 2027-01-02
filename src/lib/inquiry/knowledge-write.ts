@@ -20,6 +20,9 @@ export type KnowledgeWriteResult<T> =
 
 type Tx = Prisma.TransactionClient
 
+/** 화면이 본 뒤 같은 문의에 새 답 못한 질문이 들어왔다 */
+export const GAP_STALE_MESSAGE = '새 질문이 들어와 목록을 새로 고쳤어요'
+
 export const knowledgeLockKey = (spaceId: string) => `inquiry-knowledge:${spaceId}`
 
 /**

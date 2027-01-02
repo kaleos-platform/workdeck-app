@@ -22,6 +22,7 @@ const conv = (id: string, messages: { direction: string; aiMeta: unknown }[]) =>
   category: 'quote',
   summary: '요약',
   createdAt: new Date('2026-12-01T00:00:00Z'),
+  knowledgeGapAt: new Date('2026-12-02T00:00:00Z'),
   // 원문·연락처가 실수로 select 돼도 응답에 새지 않아야 한다
   bodyText: '고객 원문',
   contactEmailEnc: 'secret',
@@ -94,6 +95,7 @@ test('사유·필요 정보 매핑과 응답 키(원문·연락처 없음)', asy
       'category',
       'conversationId',
       'createdAt',
+      'gapAt',
       'missingInfo',
       'reason',
       'summary',

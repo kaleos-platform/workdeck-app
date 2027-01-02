@@ -55,7 +55,7 @@ export type KnowledgeTestResult = { snapshotHash: string } & (
     }
 )
 
-async function providerAllowed(spaceId: string): Promise<boolean> {
+export async function providerAllowed(spaceId: string): Promise<boolean> {
   try {
     const { provider } = await resolveSpaceAiProvider(spaceId)
     return FOLLOWUP_ALLOWED_PROVIDERS.includes(provider.name)
