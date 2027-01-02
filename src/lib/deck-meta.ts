@@ -7,6 +7,7 @@ import {
   Briefcase,
   MessageSquareText,
   Megaphone,
+  Building2,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -17,6 +18,7 @@ import {
   RECRUITING_HOME_PATH,
   INQUIRY_HOME_PATH,
   NAVER_ADS_BASE_PATH,
+  COMPANY_ADMIN_BASE_PATH,
 } from './deck-routes'
 
 export type DeckVariant =
@@ -28,6 +30,7 @@ export type DeckVariant =
   | 'recruiting'
   | 'inquiry'
   | 'naver-ads'
+  | 'company-admin'
 
 export type DeckMeta = {
   name: string
@@ -98,6 +101,13 @@ export const DECK_META: Record<DeckVariant, DeckMeta> = {
     gradient: 'from-lime-500 to-green-700',
     description:
       '네이버 쇼핑검색 광고의 검색어별 성과와 구매 전환을 매일 쌓아 구매 기준 ROAS로 봅니다.',
+  },
+  'company-admin': {
+    name: '회사 관리',
+    href: COMPANY_ADMIN_BASE_PATH,
+    icon: Building2,
+    gradient: 'from-slate-500 to-slate-700',
+    description: '회사 유형을 등록하고 사업자등록증·정관 같은 회사 서류를 한곳에 보관합니다.',
   },
   workdeck: {
     name: 'Workdeck',

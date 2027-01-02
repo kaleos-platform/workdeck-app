@@ -1,0 +1,331 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "t",
+      "x": 0,
+      "y": 0,
+      "text": "회사 관리 P1 화면 흐름",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "in",
+      "x": 0,
+      "y": 80,
+      "width": 170,
+      "height": 70,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "deck 첫 진입",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "a1",
+      "x": 185,
+      "y": 102,
+      "text": "→",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "ob",
+      "x": 230,
+      "y": 60,
+      "width": 300,
+      "height": 110,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "ADMIN · 프로필 없음\n①② 온보딩 3단계\n사업자 → 사람과 지급 → 규모·확인",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "a2",
+      "x": 545,
+      "y": 102,
+      "text": "→",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "doc",
+      "x": 590,
+      "y": 80,
+      "width": 230,
+      "height": 70,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "④⑤⑥⑦ 서류함 (첫 화면)\nTable · Tabs · Input",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "memin",
+      "x": 230,
+      "y": 200,
+      "width": 300,
+      "height": 70,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "MEMBER · 프로필 없음",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "a3",
+      "x": 545,
+      "y": 222,
+      "text": "→",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "ban",
+      "x": 590,
+      "y": 200,
+      "width": 230,
+      "height": 70,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⑧ 서류함 + 배너",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "ready",
+      "x": 230,
+      "y": 300,
+      "width": 300,
+      "height": 60,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "프로필 있음",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "a4",
+      "x": 545,
+      "y": 315,
+      "text": "→",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "doc2",
+      "x": 590,
+      "y": 300,
+      "width": 230,
+      "height": 60,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "서류함",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "det",
+      "x": 590,
+      "y": 400,
+      "width": 230,
+      "height": 70,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "서류 상세 Sheet\n업로드 Dialog",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "a5",
+      "x": 695,
+      "y": 367,
+      "text": "↕",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "set",
+      "x": 230,
+      "y": 400,
+      "width": 170,
+      "height": 70,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "설정",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "a6",
+      "x": 415,
+      "y": 422,
+      "text": "→",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "type",
+      "x": 460,
+      "y": 400,
+      "width": 110,
+      "height": 70,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "③ 회사\n유형 수정",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "sub",
+      "x": 0,
+      "y": 520,
+      "width": 170,
+      "height": 70,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "구독 관리\n(설정 → 결제)",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "a7",
+      "x": 185,
+      "y": 542,
+      "text": "→",
+      "fontFamily": 2,
+      "fontSize": 24,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "exp",
+      "x": 230,
+      "y": 520,
+      "width": 300,
+      "height": 70,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⑨ 내보내기 Dialog",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

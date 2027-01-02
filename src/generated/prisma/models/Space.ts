@@ -253,6 +253,8 @@ export type SpaceWhereInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogListRelationFilter
   naverAdEntity?: Prisma.NaverAdEntityListRelationFilter
   naverAdAccountState?: Prisma.NaverAdAccountStateListRelationFilter
+  companyLegalProfile?: Prisma.XOR<Prisma.CompanyLegalProfileNullableScalarRelationFilter, Prisma.CompanyLegalProfileWhereInput> | null
+  companyDocuments?: Prisma.CompanyDocumentListRelationFilter
   workspace?: Prisma.XOR<Prisma.WorkspaceNullableScalarRelationFilter, Prisma.WorkspaceWhereInput> | null
   invProducts?: Prisma.InvProductListRelationFilter
   invLocations?: Prisma.InvStorageLocationListRelationFilter
@@ -390,6 +392,8 @@ export type SpaceOrderByWithRelationInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogOrderByRelationAggregateInput
   naverAdEntity?: Prisma.NaverAdEntityOrderByRelationAggregateInput
   naverAdAccountState?: Prisma.NaverAdAccountStateOrderByRelationAggregateInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileOrderByWithRelationInput
+  companyDocuments?: Prisma.CompanyDocumentOrderByRelationAggregateInput
   workspace?: Prisma.WorkspaceOrderByWithRelationInput
   invProducts?: Prisma.InvProductOrderByRelationAggregateInput
   invLocations?: Prisma.InvStorageLocationOrderByRelationAggregateInput
@@ -530,6 +534,8 @@ export type SpaceWhereUniqueInput = Prisma.AtLeast<{
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogListRelationFilter
   naverAdEntity?: Prisma.NaverAdEntityListRelationFilter
   naverAdAccountState?: Prisma.NaverAdAccountStateListRelationFilter
+  companyLegalProfile?: Prisma.XOR<Prisma.CompanyLegalProfileNullableScalarRelationFilter, Prisma.CompanyLegalProfileWhereInput> | null
+  companyDocuments?: Prisma.CompanyDocumentListRelationFilter
   workspace?: Prisma.XOR<Prisma.WorkspaceNullableScalarRelationFilter, Prisma.WorkspaceWhereInput> | null
   invProducts?: Prisma.InvProductListRelationFilter
   invLocations?: Prisma.InvStorageLocationListRelationFilter
@@ -695,6 +701,8 @@ export type SpaceCreateInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -832,6 +840,8 @@ export type SpaceUncheckedCreateInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -969,6 +979,8 @@ export type SpaceUpdateInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -1106,6 +1118,8 @@ export type SpaceUncheckedUpdateInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -3084,6 +3098,34 @@ export type SpaceUpdateOneRequiredWithoutNaverAdAccountStateNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutNaverAdAccountStateInput, Prisma.SpaceUpdateWithoutNaverAdAccountStateInput>, Prisma.SpaceUncheckedUpdateWithoutNaverAdAccountStateInput>
 }
 
+export type SpaceCreateNestedOneWithoutCompanyLegalProfileInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutCompanyLegalProfileInput, Prisma.SpaceUncheckedCreateWithoutCompanyLegalProfileInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutCompanyLegalProfileInput
+  connect?: Prisma.SpaceWhereUniqueInput
+}
+
+export type SpaceUpdateOneRequiredWithoutCompanyLegalProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutCompanyLegalProfileInput, Prisma.SpaceUncheckedCreateWithoutCompanyLegalProfileInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutCompanyLegalProfileInput
+  upsert?: Prisma.SpaceUpsertWithoutCompanyLegalProfileInput
+  connect?: Prisma.SpaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutCompanyLegalProfileInput, Prisma.SpaceUpdateWithoutCompanyLegalProfileInput>, Prisma.SpaceUncheckedUpdateWithoutCompanyLegalProfileInput>
+}
+
+export type SpaceCreateNestedOneWithoutCompanyDocumentsInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutCompanyDocumentsInput, Prisma.SpaceUncheckedCreateWithoutCompanyDocumentsInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutCompanyDocumentsInput
+  connect?: Prisma.SpaceWhereUniqueInput
+}
+
+export type SpaceUpdateOneRequiredWithoutCompanyDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.SpaceCreateWithoutCompanyDocumentsInput, Prisma.SpaceUncheckedCreateWithoutCompanyDocumentsInput>
+  connectOrCreate?: Prisma.SpaceCreateOrConnectWithoutCompanyDocumentsInput
+  upsert?: Prisma.SpaceUpsertWithoutCompanyDocumentsInput
+  connect?: Prisma.SpaceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpaceUpdateToOneWithWhereWithoutCompanyDocumentsInput, Prisma.SpaceUpdateWithoutCompanyDocumentsInput>, Prisma.SpaceUncheckedUpdateWithoutCompanyDocumentsInput>
+}
+
 export type SpaceCreateWithoutWorkspaceInput = {
   id?: string
   name: string
@@ -3113,6 +3155,8 @@ export type SpaceCreateWithoutWorkspaceInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
@@ -3249,6 +3293,8 @@ export type SpaceUncheckedCreateWithoutWorkspaceInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
@@ -3401,6 +3447,8 @@ export type SpaceUpdateWithoutWorkspaceInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
@@ -3537,6 +3585,8 @@ export type SpaceUncheckedUpdateWithoutWorkspaceInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
@@ -3672,6 +3722,8 @@ export type SpaceCreateWithoutMembersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -3808,6 +3860,8 @@ export type SpaceUncheckedCreateWithoutMembersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -3960,6 +4014,8 @@ export type SpaceUpdateWithoutMembersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -4096,6 +4152,8 @@ export type SpaceUncheckedUpdateWithoutMembersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -4232,6 +4290,8 @@ export type SpaceCreateWithoutInvitationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -4368,6 +4428,8 @@ export type SpaceUncheckedCreateWithoutInvitationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -4520,6 +4582,8 @@ export type SpaceUpdateWithoutInvitationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -4656,6 +4720,8 @@ export type SpaceUncheckedUpdateWithoutInvitationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -4793,6 +4859,8 @@ export type SpaceCreateWithoutAgentPendingActionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -4929,6 +4997,8 @@ export type SpaceUncheckedCreateWithoutAgentPendingActionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -5081,6 +5151,8 @@ export type SpaceUpdateWithoutAgentPendingActionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -5217,6 +5289,8 @@ export type SpaceUncheckedUpdateWithoutAgentPendingActionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -5353,6 +5427,8 @@ export type SpaceCreateWithoutAgentPolicyRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -5489,6 +5565,8 @@ export type SpaceUncheckedCreateWithoutAgentPolicyRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -5641,6 +5719,8 @@ export type SpaceUpdateWithoutAgentPolicyRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -5777,6 +5857,8 @@ export type SpaceUncheckedUpdateWithoutAgentPolicyRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -5913,6 +5995,8 @@ export type SpaceCreateWithoutBrowserWriteJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -6049,6 +6133,8 @@ export type SpaceUncheckedCreateWithoutBrowserWriteJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -6201,6 +6287,8 @@ export type SpaceUpdateWithoutBrowserWriteJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -6337,6 +6425,8 @@ export type SpaceUncheckedUpdateWithoutBrowserWriteJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -6473,6 +6563,8 @@ export type SpaceCreateWithoutAgentToggleInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -6609,6 +6701,8 @@ export type SpaceUncheckedCreateWithoutAgentToggleInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -6761,6 +6855,8 @@ export type SpaceUpdateWithoutAgentToggleInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -6897,6 +6993,8 @@ export type SpaceUncheckedUpdateWithoutAgentToggleInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -7033,6 +7131,8 @@ export type SpaceCreateWithoutAgentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -7169,6 +7269,8 @@ export type SpaceUncheckedCreateWithoutAgentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -7321,6 +7423,8 @@ export type SpaceUpdateWithoutAgentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -7457,6 +7561,8 @@ export type SpaceUncheckedUpdateWithoutAgentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -7593,6 +7699,8 @@ export type SpaceCreateWithoutToolAuditLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -7729,6 +7837,8 @@ export type SpaceUncheckedCreateWithoutToolAuditLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -7881,6 +7991,8 @@ export type SpaceUpdateWithoutToolAuditLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -8017,6 +8129,8 @@ export type SpaceUncheckedUpdateWithoutToolAuditLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -8153,6 +8267,8 @@ export type SpaceCreateWithoutUsageEventsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -8289,6 +8405,8 @@ export type SpaceUncheckedCreateWithoutUsageEventsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -8441,6 +8559,8 @@ export type SpaceUpdateWithoutUsageEventsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -8577,6 +8697,8 @@ export type SpaceUncheckedUpdateWithoutUsageEventsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -8713,6 +8835,8 @@ export type SpaceCreateWithoutSpaceCredentialsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -8849,6 +8973,8 @@ export type SpaceUncheckedCreateWithoutSpaceCredentialsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -9001,6 +9127,8 @@ export type SpaceUpdateWithoutSpaceCredentialsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -9137,6 +9265,8 @@ export type SpaceUncheckedUpdateWithoutSpaceCredentialsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -9273,6 +9403,8 @@ export type SpaceCreateWithoutSpaceSecretsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -9409,6 +9541,8 @@ export type SpaceUncheckedCreateWithoutSpaceSecretsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -9561,6 +9695,8 @@ export type SpaceUpdateWithoutSpaceSecretsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -9697,6 +9833,8 @@ export type SpaceUncheckedUpdateWithoutSpaceSecretsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -9833,6 +9971,8 @@ export type SpaceCreateWithoutAgentLlmUsagesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -9969,6 +10109,8 @@ export type SpaceUncheckedCreateWithoutAgentLlmUsagesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -10121,6 +10263,8 @@ export type SpaceUpdateWithoutAgentLlmUsagesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -10257,6 +10401,8 @@ export type SpaceUncheckedUpdateWithoutAgentLlmUsagesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -10393,6 +10539,8 @@ export type SpaceCreateWithoutSlackInstallationInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -10529,6 +10677,8 @@ export type SpaceUncheckedCreateWithoutSlackInstallationInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -10681,6 +10831,8 @@ export type SpaceUpdateWithoutSlackInstallationInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -10817,6 +10969,8 @@ export type SpaceUncheckedUpdateWithoutSlackInstallationInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -10952,6 +11106,8 @@ export type SpaceCreateWithoutDeckInstancesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -11088,6 +11244,8 @@ export type SpaceUncheckedCreateWithoutDeckInstancesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -11240,6 +11398,8 @@ export type SpaceUpdateWithoutDeckInstancesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -11376,6 +11536,8 @@ export type SpaceUncheckedUpdateWithoutDeckInstancesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -11513,6 +11675,8 @@ export type SpaceCreateWithoutCoupangProductItemsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -11649,6 +11813,8 @@ export type SpaceUncheckedCreateWithoutCoupangProductItemsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -11801,6 +11967,8 @@ export type SpaceUpdateWithoutCoupangProductItemsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -11937,6 +12105,8 @@ export type SpaceUncheckedUpdateWithoutCoupangProductItemsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -12073,6 +12243,8 @@ export type SpaceCreateWithoutCoupangWriteJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -12209,6 +12381,8 @@ export type SpaceUncheckedCreateWithoutCoupangWriteJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -12361,6 +12535,8 @@ export type SpaceUpdateWithoutCoupangWriteJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -12497,6 +12673,8 @@ export type SpaceUncheckedUpdateWithoutCoupangWriteJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -12633,6 +12811,8 @@ export type SpaceCreateWithoutInvProductGroupsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -12769,6 +12949,8 @@ export type SpaceUncheckedCreateWithoutInvProductGroupsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -12921,6 +13103,8 @@ export type SpaceUpdateWithoutInvProductGroupsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -13057,6 +13241,8 @@ export type SpaceUncheckedUpdateWithoutInvProductGroupsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -13193,6 +13379,8 @@ export type SpaceCreateWithoutInvProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
@@ -13329,6 +13517,8 @@ export type SpaceUncheckedCreateWithoutInvProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
@@ -13481,6 +13671,8 @@ export type SpaceUpdateWithoutInvProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
@@ -13617,6 +13809,8 @@ export type SpaceUncheckedUpdateWithoutInvProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
@@ -13753,6 +13947,8 @@ export type SpaceCreateWithoutAdCampaignProductMapsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -13889,6 +14085,8 @@ export type SpaceUncheckedCreateWithoutAdCampaignProductMapsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -14041,6 +14239,8 @@ export type SpaceUpdateWithoutAdCampaignProductMapsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -14177,6 +14377,8 @@ export type SpaceUncheckedUpdateWithoutAdCampaignProductMapsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -14313,6 +14515,8 @@ export type SpaceCreateWithoutProductExtractionJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -14449,6 +14653,8 @@ export type SpaceUncheckedCreateWithoutProductExtractionJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -14601,6 +14807,8 @@ export type SpaceUpdateWithoutProductExtractionJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -14737,6 +14945,8 @@ export type SpaceUncheckedUpdateWithoutProductExtractionJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -14873,6 +15083,8 @@ export type SpaceCreateWithoutInvLocationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
@@ -15009,6 +15221,8 @@ export type SpaceUncheckedCreateWithoutInvLocationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
@@ -15161,6 +15375,8 @@ export type SpaceUpdateWithoutInvLocationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
@@ -15297,6 +15513,8 @@ export type SpaceUncheckedUpdateWithoutInvLocationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
@@ -15433,6 +15651,8 @@ export type SpaceCreateWithoutInvMovementsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -15569,6 +15789,8 @@ export type SpaceUncheckedCreateWithoutInvMovementsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -15721,6 +15943,8 @@ export type SpaceUpdateWithoutInvMovementsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -15857,6 +16081,8 @@ export type SpaceUncheckedUpdateWithoutInvMovementsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -15993,6 +16219,8 @@ export type SpaceCreateWithoutInvStockLevelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -16129,6 +16357,8 @@ export type SpaceUncheckedCreateWithoutInvStockLevelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -16281,6 +16511,8 @@ export type SpaceUpdateWithoutInvStockLevelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -16417,6 +16649,8 @@ export type SpaceUncheckedUpdateWithoutInvStockLevelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -16553,6 +16787,8 @@ export type SpaceCreateWithoutInvImportHistoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -16689,6 +16925,8 @@ export type SpaceUncheckedCreateWithoutInvImportHistoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -16841,6 +17079,8 @@ export type SpaceUpdateWithoutInvImportHistoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -16977,6 +17217,8 @@ export type SpaceUncheckedUpdateWithoutInvImportHistoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -17113,6 +17355,8 @@ export type SpaceCreateWithoutInvReconciliationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -17249,6 +17493,8 @@ export type SpaceUncheckedCreateWithoutInvReconciliationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -17401,6 +17647,8 @@ export type SpaceUpdateWithoutInvReconciliationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -17537,6 +17785,8 @@ export type SpaceUncheckedUpdateWithoutInvReconciliationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -17673,6 +17923,8 @@ export type SpaceCreateWithoutInvLocationMappingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -17809,6 +18061,8 @@ export type SpaceUncheckedCreateWithoutInvLocationMappingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -17961,6 +18215,8 @@ export type SpaceUpdateWithoutInvLocationMappingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -18097,6 +18353,8 @@ export type SpaceUncheckedUpdateWithoutInvLocationMappingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -18233,6 +18491,8 @@ export type SpaceCreateWithoutInvReconExcludedCodesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -18369,6 +18629,8 @@ export type SpaceUncheckedCreateWithoutInvReconExcludedCodesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -18521,6 +18783,8 @@ export type SpaceUpdateWithoutInvReconExcludedCodesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -18657,6 +18921,8 @@ export type SpaceUncheckedUpdateWithoutInvReconExcludedCodesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -18793,6 +19059,8 @@ export type SpaceCreateWithoutInvSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -18929,6 +19197,8 @@ export type SpaceUncheckedCreateWithoutInvSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -19081,6 +19351,8 @@ export type SpaceUpdateWithoutInvSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -19217,6 +19489,8 @@ export type SpaceUncheckedUpdateWithoutInvSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -19353,6 +19627,8 @@ export type SpaceCreateWithoutDelShippingMethodsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -19489,6 +19765,8 @@ export type SpaceUncheckedCreateWithoutDelShippingMethodsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -19641,6 +19919,8 @@ export type SpaceUpdateWithoutDelShippingMethodsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -19777,6 +20057,8 @@ export type SpaceUncheckedUpdateWithoutDelShippingMethodsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -19913,6 +20195,8 @@ export type SpaceCreateWithoutDelShippingMethodLabelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -20049,6 +20333,8 @@ export type SpaceUncheckedCreateWithoutDelShippingMethodLabelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -20201,6 +20487,8 @@ export type SpaceUpdateWithoutDelShippingMethodLabelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -20337,6 +20625,8 @@ export type SpaceUncheckedUpdateWithoutDelShippingMethodLabelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -20473,6 +20763,8 @@ export type SpaceCreateWithoutDelBatchesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -20609,6 +20901,8 @@ export type SpaceUncheckedCreateWithoutDelBatchesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -20761,6 +21055,8 @@ export type SpaceUpdateWithoutDelBatchesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -20897,6 +21193,8 @@ export type SpaceUncheckedUpdateWithoutDelBatchesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -21033,6 +21331,8 @@ export type SpaceCreateWithoutDelOrdersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -21169,6 +21469,8 @@ export type SpaceUncheckedCreateWithoutDelOrdersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -21321,6 +21623,8 @@ export type SpaceUpdateWithoutDelOrdersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -21457,6 +21761,8 @@ export type SpaceUncheckedUpdateWithoutDelOrdersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -21593,6 +21899,8 @@ export type SpaceCreateWithoutChannelProductAliasesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -21729,6 +22037,8 @@ export type SpaceUncheckedCreateWithoutChannelProductAliasesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -21881,6 +22191,8 @@ export type SpaceUpdateWithoutChannelProductAliasesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -22017,6 +22329,8 @@ export type SpaceUncheckedUpdateWithoutChannelProductAliasesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -22153,6 +22467,8 @@ export type SpaceCreateWithoutDelColumnMappingPresetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -22289,6 +22605,8 @@ export type SpaceUncheckedCreateWithoutDelColumnMappingPresetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -22441,6 +22759,8 @@ export type SpaceUpdateWithoutDelColumnMappingPresetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -22577,6 +22897,8 @@ export type SpaceUncheckedUpdateWithoutDelColumnMappingPresetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -22713,6 +23035,8 @@ export type SpaceCreateWithoutDelIntegrationHistoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -22849,6 +23173,8 @@ export type SpaceUncheckedCreateWithoutDelIntegrationHistoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -23001,6 +23327,8 @@ export type SpaceUpdateWithoutDelIntegrationHistoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -23137,6 +23465,8 @@ export type SpaceUncheckedUpdateWithoutDelIntegrationHistoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -23273,6 +23603,8 @@ export type SpaceCreateWithoutBrandsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -23409,6 +23741,8 @@ export type SpaceUncheckedCreateWithoutBrandsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -23561,6 +23895,8 @@ export type SpaceUpdateWithoutBrandsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -23697,6 +24033,8 @@ export type SpaceUncheckedUpdateWithoutBrandsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -23833,6 +24171,8 @@ export type SpaceCreateWithoutChannelTypeDefsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -23969,6 +24309,8 @@ export type SpaceUncheckedCreateWithoutChannelTypeDefsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -24121,6 +24463,8 @@ export type SpaceUpdateWithoutChannelTypeDefsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -24257,6 +24601,8 @@ export type SpaceUncheckedUpdateWithoutChannelTypeDefsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -24393,6 +24739,8 @@ export type SpaceCreateWithoutChannelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -24529,6 +24877,8 @@ export type SpaceUncheckedCreateWithoutChannelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -24681,6 +25031,8 @@ export type SpaceUpdateWithoutChannelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -24817,6 +25169,8 @@ export type SpaceUncheckedUpdateWithoutChannelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -24953,6 +25307,8 @@ export type SpaceCreateWithoutProductionRunsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -25089,6 +25445,8 @@ export type SpaceUncheckedCreateWithoutProductionRunsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -25241,6 +25599,8 @@ export type SpaceUpdateWithoutProductionRunsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -25377,6 +25737,8 @@ export type SpaceUncheckedUpdateWithoutProductionRunsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -25513,6 +25875,8 @@ export type SpaceCreateWithoutPricingScenariosInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -25649,6 +26013,8 @@ export type SpaceUncheckedCreateWithoutPricingScenariosInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -25801,6 +26167,8 @@ export type SpaceUpdateWithoutPricingScenariosInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -25937,6 +26305,8 @@ export type SpaceUncheckedUpdateWithoutPricingScenariosInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -26073,6 +26443,8 @@ export type SpaceCreateWithoutProductPricingSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -26209,6 +26581,8 @@ export type SpaceUncheckedCreateWithoutProductPricingSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -26361,6 +26735,8 @@ export type SpaceUpdateWithoutProductPricingSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -26497,6 +26873,8 @@ export type SpaceUncheckedUpdateWithoutProductPricingSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -26633,6 +27011,8 @@ export type SpaceCreateWithoutOptionCodeAliasesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -26769,6 +27149,8 @@ export type SpaceUncheckedCreateWithoutOptionCodeAliasesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -26921,6 +27303,8 @@ export type SpaceUpdateWithoutOptionCodeAliasesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -27057,6 +27441,8 @@ export type SpaceUncheckedUpdateWithoutOptionCodeAliasesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -27193,6 +27579,8 @@ export type SpaceCreateWithoutAtomicWordsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -27329,6 +27717,8 @@ export type SpaceUncheckedCreateWithoutAtomicWordsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -27481,6 +27871,8 @@ export type SpaceUpdateWithoutAtomicWordsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -27617,6 +28009,8 @@ export type SpaceUncheckedUpdateWithoutAtomicWordsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -27753,6 +28147,8 @@ export type SpaceCreateWithoutProductListingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -27889,6 +28285,8 @@ export type SpaceUncheckedCreateWithoutProductListingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -28041,6 +28439,8 @@ export type SpaceUpdateWithoutProductListingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -28177,6 +28577,8 @@ export type SpaceUncheckedUpdateWithoutProductListingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -28313,6 +28715,8 @@ export type SpaceCreateWithoutChannelStockMovementsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -28449,6 +28853,8 @@ export type SpaceUncheckedCreateWithoutChannelStockMovementsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -28601,6 +29007,8 @@ export type SpaceUpdateWithoutChannelStockMovementsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -28737,6 +29145,8 @@ export type SpaceUncheckedUpdateWithoutChannelStockMovementsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -28873,6 +29283,8 @@ export type SpaceCreateWithoutChannelProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -29009,6 +29421,8 @@ export type SpaceUncheckedCreateWithoutChannelProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -29161,6 +29575,8 @@ export type SpaceUpdateWithoutChannelProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -29297,6 +29713,8 @@ export type SpaceUncheckedUpdateWithoutChannelProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -29433,6 +29851,8 @@ export type SpaceCreateWithoutKeywordMastersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -29569,6 +29989,8 @@ export type SpaceUncheckedCreateWithoutKeywordMastersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -29721,6 +30143,8 @@ export type SpaceUpdateWithoutKeywordMastersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -29857,6 +30281,8 @@ export type SpaceUncheckedUpdateWithoutKeywordMastersInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -29993,6 +30419,8 @@ export type SpaceCreateWithoutChannelKeywordRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -30129,6 +30557,8 @@ export type SpaceUncheckedCreateWithoutChannelKeywordRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -30281,6 +30711,8 @@ export type SpaceUpdateWithoutChannelKeywordRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -30417,6 +30849,8 @@ export type SpaceUncheckedUpdateWithoutChannelKeywordRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -30553,6 +30987,8 @@ export type SpaceCreateWithoutKeywordChangeLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -30689,6 +31125,8 @@ export type SpaceUncheckedCreateWithoutKeywordChangeLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -30841,6 +31279,8 @@ export type SpaceUpdateWithoutKeywordChangeLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -30977,6 +31417,8 @@ export type SpaceUncheckedUpdateWithoutKeywordChangeLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -31113,6 +31555,8 @@ export type SpaceCreateWithoutProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -31249,6 +31693,8 @@ export type SpaceUncheckedCreateWithoutProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -31401,6 +31847,8 @@ export type SpaceUpdateWithoutProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -31537,6 +31985,8 @@ export type SpaceUncheckedUpdateWithoutProductsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -31673,6 +32123,8 @@ export type SpaceCreateWithoutPersonasInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -31809,6 +32261,8 @@ export type SpaceUncheckedCreateWithoutPersonasInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -31961,6 +32415,8 @@ export type SpaceUpdateWithoutPersonasInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -32097,6 +32553,8 @@ export type SpaceUncheckedUpdateWithoutPersonasInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -32233,6 +32691,8 @@ export type SpaceCreateWithoutBrandProfilesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -32369,6 +32829,8 @@ export type SpaceUncheckedCreateWithoutBrandProfilesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -32521,6 +32983,8 @@ export type SpaceUpdateWithoutBrandProfilesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -32657,6 +33121,8 @@ export type SpaceUncheckedUpdateWithoutBrandProfilesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -32793,6 +33259,8 @@ export type SpaceCreateWithoutSalesContentOnboardingInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -32929,6 +33397,8 @@ export type SpaceUncheckedCreateWithoutSalesContentOnboardingInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -33081,6 +33551,8 @@ export type SpaceUpdateWithoutSalesContentOnboardingInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -33217,6 +33689,8 @@ export type SpaceUncheckedUpdateWithoutSalesContentOnboardingInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -33353,6 +33827,8 @@ export type SpaceCreateWithoutScOnboardingResourcesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -33489,6 +33965,8 @@ export type SpaceUncheckedCreateWithoutScOnboardingResourcesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -33641,6 +34119,8 @@ export type SpaceUpdateWithoutScOnboardingResourcesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -33777,6 +34257,8 @@ export type SpaceUncheckedUpdateWithoutScOnboardingResourcesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -33913,6 +34395,8 @@ export type SpaceCreateWithoutAiSettingInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -34049,6 +34533,8 @@ export type SpaceUncheckedCreateWithoutAiSettingInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -34201,6 +34687,8 @@ export type SpaceUpdateWithoutAiSettingInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -34337,6 +34825,8 @@ export type SpaceUncheckedUpdateWithoutAiSettingInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -34473,6 +34963,8 @@ export type SpaceCreateWithoutWorkspaceAiCreditsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -34609,6 +35101,8 @@ export type SpaceUncheckedCreateWithoutWorkspaceAiCreditsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -34761,6 +35255,8 @@ export type SpaceUpdateWithoutWorkspaceAiCreditsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -34897,6 +35393,8 @@ export type SpaceUncheckedUpdateWithoutWorkspaceAiCreditsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -35033,6 +35531,8 @@ export type SpaceCreateWithoutImageGenerationLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -35169,6 +35669,8 @@ export type SpaceUncheckedCreateWithoutImageGenerationLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -35321,6 +35823,8 @@ export type SpaceUpdateWithoutImageGenerationLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -35457,6 +35961,8 @@ export type SpaceUncheckedUpdateWithoutImageGenerationLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -35593,6 +36099,8 @@ export type SpaceCreateWithoutTextGenerationLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -35729,6 +36237,8 @@ export type SpaceUncheckedCreateWithoutTextGenerationLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -35881,6 +36391,8 @@ export type SpaceUpdateWithoutTextGenerationLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -36017,6 +36529,8 @@ export type SpaceUncheckedUpdateWithoutTextGenerationLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -36153,6 +36667,8 @@ export type SpaceCreateWithoutTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -36289,6 +36805,8 @@ export type SpaceUncheckedCreateWithoutTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -36441,6 +36959,8 @@ export type SpaceUpdateWithoutTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -36577,6 +37097,8 @@ export type SpaceUncheckedUpdateWithoutTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -36713,6 +37235,8 @@ export type SpaceCreateWithoutSalesContentChannelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -36849,6 +37373,8 @@ export type SpaceUncheckedCreateWithoutSalesContentChannelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -37001,6 +37527,8 @@ export type SpaceUpdateWithoutSalesContentChannelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -37137,6 +37665,8 @@ export type SpaceUncheckedUpdateWithoutSalesContentChannelsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -37273,6 +37803,8 @@ export type SpaceCreateWithoutContentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -37409,6 +37941,8 @@ export type SpaceUncheckedCreateWithoutContentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -37561,6 +38095,8 @@ export type SpaceUpdateWithoutContentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -37697,6 +38233,8 @@ export type SpaceUncheckedUpdateWithoutContentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -37833,6 +38371,8 @@ export type SpaceCreateWithoutContentDeploymentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -37969,6 +38509,8 @@ export type SpaceUncheckedCreateWithoutContentDeploymentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -38121,6 +38663,8 @@ export type SpaceUpdateWithoutContentDeploymentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -38257,6 +38801,8 @@ export type SpaceUncheckedUpdateWithoutContentDeploymentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -38393,6 +38939,8 @@ export type SpaceCreateWithoutContentClickEventsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -38529,6 +39077,8 @@ export type SpaceUncheckedCreateWithoutContentClickEventsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -38681,6 +39231,8 @@ export type SpaceUpdateWithoutContentClickEventsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -38817,6 +39369,8 @@ export type SpaceUncheckedUpdateWithoutContentClickEventsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -38953,6 +39507,8 @@ export type SpaceCreateWithoutChannelCredentialsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -39089,6 +39645,8 @@ export type SpaceUncheckedCreateWithoutChannelCredentialsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -39241,6 +39799,8 @@ export type SpaceUpdateWithoutChannelCredentialsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -39377,6 +39937,8 @@ export type SpaceUncheckedUpdateWithoutChannelCredentialsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -39513,6 +40075,8 @@ export type SpaceCreateWithoutDeploymentMetricsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -39649,6 +40213,8 @@ export type SpaceUncheckedCreateWithoutDeploymentMetricsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -39801,6 +40367,8 @@ export type SpaceUpdateWithoutDeploymentMetricsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -39937,6 +40505,8 @@ export type SpaceUncheckedUpdateWithoutDeploymentMetricsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -40073,6 +40643,8 @@ export type SpaceCreateWithoutSalesContentJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -40209,6 +40781,8 @@ export type SpaceUncheckedCreateWithoutSalesContentJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -40361,6 +40935,8 @@ export type SpaceUpdateWithoutSalesContentJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -40497,6 +41073,8 @@ export type SpaceUncheckedUpdateWithoutSalesContentJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -40633,6 +41211,8 @@ export type SpaceCreateWithoutContentVersionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -40769,6 +41349,8 @@ export type SpaceUncheckedCreateWithoutContentVersionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -40921,6 +41503,8 @@ export type SpaceUpdateWithoutContentVersionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -41057,6 +41641,8 @@ export type SpaceUncheckedUpdateWithoutContentVersionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -41193,6 +41779,8 @@ export type SpaceCreateWithoutContentAssetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -41329,6 +41917,8 @@ export type SpaceUncheckedCreateWithoutContentAssetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -41481,6 +42071,8 @@ export type SpaceUpdateWithoutContentAssetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -41617,6 +42209,8 @@ export type SpaceUncheckedUpdateWithoutContentAssetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -41753,6 +42347,8 @@ export type SpaceCreateWithoutIdeationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -41889,6 +42485,8 @@ export type SpaceUncheckedCreateWithoutIdeationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -42041,6 +42639,8 @@ export type SpaceUpdateWithoutIdeationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -42177,6 +42777,8 @@ export type SpaceUncheckedUpdateWithoutIdeationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -42313,6 +42915,8 @@ export type SpaceCreateWithoutImprovementRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -42449,6 +43053,8 @@ export type SpaceUncheckedCreateWithoutImprovementRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -42601,6 +43207,8 @@ export type SpaceUpdateWithoutImprovementRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -42737,6 +43345,8 @@ export type SpaceUncheckedUpdateWithoutImprovementRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -42873,6 +43483,8 @@ export type SpaceCreateWithoutReorderPlansInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -43009,6 +43621,8 @@ export type SpaceUncheckedCreateWithoutReorderPlansInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -43161,6 +43775,8 @@ export type SpaceUpdateWithoutReorderPlansInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -43297,6 +43913,8 @@ export type SpaceUncheckedUpdateWithoutReorderPlansInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -43433,6 +44051,8 @@ export type SpaceCreateWithoutFinAccountsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -43569,6 +44189,8 @@ export type SpaceUncheckedCreateWithoutFinAccountsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -43721,6 +44343,8 @@ export type SpaceUpdateWithoutFinAccountsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -43857,6 +44481,8 @@ export type SpaceUncheckedUpdateWithoutFinAccountsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -43993,6 +44619,8 @@ export type SpaceCreateWithoutFinLiabilitiesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -44129,6 +44757,8 @@ export type SpaceUncheckedCreateWithoutFinLiabilitiesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -44281,6 +44911,8 @@ export type SpaceUpdateWithoutFinLiabilitiesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -44417,6 +45049,8 @@ export type SpaceUncheckedUpdateWithoutFinLiabilitiesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -44553,6 +45187,8 @@ export type SpaceCreateWithoutFinCategoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -44689,6 +45325,8 @@ export type SpaceUncheckedCreateWithoutFinCategoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -44841,6 +45479,8 @@ export type SpaceUpdateWithoutFinCategoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -44977,6 +45617,8 @@ export type SpaceUncheckedUpdateWithoutFinCategoriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -45113,6 +45755,8 @@ export type SpaceCreateWithoutFinClassRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -45249,6 +45893,8 @@ export type SpaceUncheckedCreateWithoutFinClassRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -45401,6 +46047,8 @@ export type SpaceUpdateWithoutFinClassRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -45537,6 +46185,8 @@ export type SpaceUncheckedUpdateWithoutFinClassRulesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -45673,6 +46323,8 @@ export type SpaceCreateWithoutFinMappingPresetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -45809,6 +46461,8 @@ export type SpaceUncheckedCreateWithoutFinMappingPresetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -45961,6 +46615,8 @@ export type SpaceUpdateWithoutFinMappingPresetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -46097,6 +46753,8 @@ export type SpaceUncheckedUpdateWithoutFinMappingPresetsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -46233,6 +46891,8 @@ export type SpaceCreateWithoutFinImportsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -46369,6 +47029,8 @@ export type SpaceUncheckedCreateWithoutFinImportsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -46521,6 +47183,8 @@ export type SpaceUpdateWithoutFinImportsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -46657,6 +47321,8 @@ export type SpaceUncheckedUpdateWithoutFinImportsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -46793,6 +47459,8 @@ export type SpaceCreateWithoutFinStagedRowsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -46929,6 +47597,8 @@ export type SpaceUncheckedCreateWithoutFinStagedRowsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -47081,6 +47751,8 @@ export type SpaceUpdateWithoutFinStagedRowsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -47217,6 +47889,8 @@ export type SpaceUncheckedUpdateWithoutFinStagedRowsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -47353,6 +48027,8 @@ export type SpaceCreateWithoutFinTransactionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -47489,6 +48165,8 @@ export type SpaceUncheckedCreateWithoutFinTransactionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -47641,6 +48319,8 @@ export type SpaceUpdateWithoutFinTransactionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -47777,6 +48457,8 @@ export type SpaceUncheckedUpdateWithoutFinTransactionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -47913,6 +48595,8 @@ export type SpaceCreateWithoutFinBalanceSnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -48049,6 +48733,8 @@ export type SpaceUncheckedCreateWithoutFinBalanceSnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -48201,6 +48887,8 @@ export type SpaceUpdateWithoutFinBalanceSnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -48337,6 +49025,8 @@ export type SpaceUncheckedUpdateWithoutFinBalanceSnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -48473,6 +49163,8 @@ export type SpaceCreateWithoutFinLiabilitySnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -48609,6 +49301,8 @@ export type SpaceUncheckedCreateWithoutFinLiabilitySnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -48761,6 +49455,8 @@ export type SpaceUpdateWithoutFinLiabilitySnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -48897,6 +49593,8 @@ export type SpaceUncheckedUpdateWithoutFinLiabilitySnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -49033,6 +49731,8 @@ export type SpaceCreateWithoutHiringStoresInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -49169,6 +49869,8 @@ export type SpaceUncheckedCreateWithoutHiringStoresInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -49321,6 +50023,8 @@ export type SpaceUpdateWithoutHiringStoresInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -49457,6 +50161,8 @@ export type SpaceUncheckedUpdateWithoutHiringStoresInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -49593,6 +50299,8 @@ export type SpaceCreateWithoutHiringPositionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -49729,6 +50437,8 @@ export type SpaceUncheckedCreateWithoutHiringPositionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -49881,6 +50591,8 @@ export type SpaceUpdateWithoutHiringPositionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -50017,6 +50729,8 @@ export type SpaceUncheckedUpdateWithoutHiringPositionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -50153,6 +50867,8 @@ export type SpaceCreateWithoutHiringPostingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -50289,6 +51005,8 @@ export type SpaceUncheckedCreateWithoutHiringPostingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -50441,6 +51159,8 @@ export type SpaceUpdateWithoutHiringPostingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -50577,6 +51297,8 @@ export type SpaceUncheckedUpdateWithoutHiringPostingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -50713,6 +51435,8 @@ export type SpaceCreateWithoutHiringPostingPositionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -50849,6 +51573,8 @@ export type SpaceUncheckedCreateWithoutHiringPostingPositionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -51001,6 +51727,8 @@ export type SpaceUpdateWithoutHiringPostingPositionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -51137,6 +51865,8 @@ export type SpaceUncheckedUpdateWithoutHiringPostingPositionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -51273,6 +52003,8 @@ export type SpaceCreateWithoutHiringContentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -51409,6 +52141,8 @@ export type SpaceUncheckedCreateWithoutHiringContentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -51561,6 +52295,8 @@ export type SpaceUpdateWithoutHiringContentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -51697,6 +52433,8 @@ export type SpaceUncheckedUpdateWithoutHiringContentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -51833,6 +52571,8 @@ export type SpaceCreateWithoutHiringDetailTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -51969,6 +52709,8 @@ export type SpaceUncheckedCreateWithoutHiringDetailTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -52121,6 +52863,8 @@ export type SpaceUpdateWithoutHiringDetailTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -52257,6 +53001,8 @@ export type SpaceUncheckedUpdateWithoutHiringDetailTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -52393,6 +53139,8 @@ export type SpaceCreateWithoutHiringApplicationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -52529,6 +53277,8 @@ export type SpaceUncheckedCreateWithoutHiringApplicationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -52681,6 +53431,8 @@ export type SpaceUpdateWithoutHiringApplicationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -52817,6 +53569,8 @@ export type SpaceUncheckedUpdateWithoutHiringApplicationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -52953,6 +53707,8 @@ export type SpaceCreateWithoutHiringUploadSessionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -53089,6 +53845,8 @@ export type SpaceUncheckedCreateWithoutHiringUploadSessionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -53241,6 +53999,8 @@ export type SpaceUpdateWithoutHiringUploadSessionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -53377,6 +54137,8 @@ export type SpaceUncheckedUpdateWithoutHiringUploadSessionsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -53513,6 +54275,8 @@ export type SpaceCreateWithoutHiringMigrationRecordsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -53649,6 +54413,8 @@ export type SpaceUncheckedCreateWithoutHiringMigrationRecordsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -53801,6 +54567,8 @@ export type SpaceUpdateWithoutHiringMigrationRecordsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -53937,6 +54705,8 @@ export type SpaceUncheckedUpdateWithoutHiringMigrationRecordsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -54073,6 +54843,8 @@ export type SpaceCreateWithoutHiringBlacklistsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -54209,6 +54981,8 @@ export type SpaceUncheckedCreateWithoutHiringBlacklistsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -54361,6 +55135,8 @@ export type SpaceUpdateWithoutHiringBlacklistsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -54497,6 +55273,8 @@ export type SpaceUncheckedUpdateWithoutHiringBlacklistsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -54633,6 +55411,8 @@ export type SpaceCreateWithoutHiringMessageTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -54769,6 +55549,8 @@ export type SpaceUncheckedCreateWithoutHiringMessageTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -54921,6 +55703,8 @@ export type SpaceUpdateWithoutHiringMessageTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -55057,6 +55841,8 @@ export type SpaceUncheckedUpdateWithoutHiringMessageTemplatesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -55193,6 +55979,8 @@ export type SpaceCreateWithoutHiringMessageSeedInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -55329,6 +56117,8 @@ export type SpaceUncheckedCreateWithoutHiringMessageSeedInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -55481,6 +56271,8 @@ export type SpaceUpdateWithoutHiringMessageSeedInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -55617,6 +56409,8 @@ export type SpaceUncheckedUpdateWithoutHiringMessageSeedInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -55753,6 +56547,8 @@ export type SpaceCreateWithoutDeckAccessPoliciesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -55889,6 +56685,8 @@ export type SpaceUncheckedCreateWithoutDeckAccessPoliciesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -56041,6 +56839,8 @@ export type SpaceUpdateWithoutDeckAccessPoliciesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -56177,6 +56977,8 @@ export type SpaceUncheckedUpdateWithoutDeckAccessPoliciesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -56313,6 +57115,8 @@ export type SpaceCreateWithoutSubscriptionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -56449,6 +57253,8 @@ export type SpaceUncheckedCreateWithoutSubscriptionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -56601,6 +57407,8 @@ export type SpaceUpdateWithoutSubscriptionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -56737,6 +57545,8 @@ export type SpaceUncheckedUpdateWithoutSubscriptionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -56873,6 +57683,8 @@ export type SpaceCreateWithoutBillingMethodsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -57009,6 +57821,8 @@ export type SpaceUncheckedCreateWithoutBillingMethodsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -57161,6 +57975,8 @@ export type SpaceUpdateWithoutBillingMethodsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -57297,6 +58113,8 @@ export type SpaceUncheckedUpdateWithoutBillingMethodsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -57433,6 +58251,8 @@ export type SpaceCreateWithoutBillingChargesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -57569,6 +58389,8 @@ export type SpaceUncheckedCreateWithoutBillingChargesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -57721,6 +58543,8 @@ export type SpaceUpdateWithoutBillingChargesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -57857,6 +58681,8 @@ export type SpaceUncheckedUpdateWithoutBillingChargesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -57993,6 +58819,8 @@ export type SpaceCreateWithoutWorkerTokensInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -58129,6 +58957,8 @@ export type SpaceUncheckedCreateWithoutWorkerTokensInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -58281,6 +59111,8 @@ export type SpaceUpdateWithoutWorkerTokensInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -58417,6 +59249,8 @@ export type SpaceUncheckedUpdateWithoutWorkerTokensInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -58553,6 +59387,8 @@ export type SpaceCreateWithoutAgentTurnsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -58689,6 +59525,8 @@ export type SpaceUncheckedCreateWithoutAgentTurnsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -58841,6 +59679,8 @@ export type SpaceUpdateWithoutAgentTurnsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -58977,6 +59817,8 @@ export type SpaceUncheckedUpdateWithoutAgentTurnsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -59113,6 +59955,8 @@ export type SpaceCreateWithoutAgentJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -59249,6 +60093,8 @@ export type SpaceUncheckedCreateWithoutAgentJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -59401,6 +60247,8 @@ export type SpaceUpdateWithoutAgentJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -59537,6 +60385,8 @@ export type SpaceUncheckedUpdateWithoutAgentJobsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -59673,6 +60523,8 @@ export type SpaceCreateWithoutKeywordRankSnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -59809,6 +60661,8 @@ export type SpaceUncheckedCreateWithoutKeywordRankSnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -59961,6 +60815,8 @@ export type SpaceUpdateWithoutKeywordRankSnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -60097,6 +60953,8 @@ export type SpaceUncheckedUpdateWithoutKeywordRankSnapshotsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -60233,6 +61091,8 @@ export type SpaceCreateWithoutScNotionConnectionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -60369,6 +61229,8 @@ export type SpaceUncheckedCreateWithoutScNotionConnectionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -60521,6 +61383,8 @@ export type SpaceUpdateWithoutScNotionConnectionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -60657,6 +61521,8 @@ export type SpaceUncheckedUpdateWithoutScNotionConnectionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -60793,6 +61659,8 @@ export type SpaceCreateWithoutScDriveConnectionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -60929,6 +61797,8 @@ export type SpaceUncheckedCreateWithoutScDriveConnectionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -61081,6 +61951,8 @@ export type SpaceUpdateWithoutScDriveConnectionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -61217,6 +62089,8 @@ export type SpaceUncheckedUpdateWithoutScDriveConnectionInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -61353,6 +62227,8 @@ export type SpaceCreateWithoutScSourcesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -61489,6 +62365,8 @@ export type SpaceUncheckedCreateWithoutScSourcesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -61641,6 +62519,8 @@ export type SpaceUpdateWithoutScSourcesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -61777,6 +62657,8 @@ export type SpaceUncheckedUpdateWithoutScSourcesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -61913,6 +62795,8 @@ export type SpaceCreateWithoutScMediaInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -62049,6 +62933,8 @@ export type SpaceUncheckedCreateWithoutScMediaInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -62201,6 +63087,8 @@ export type SpaceUpdateWithoutScMediaInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -62337,6 +63225,8 @@ export type SpaceUncheckedUpdateWithoutScMediaInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -62473,6 +63363,8 @@ export type SpaceCreateWithoutScPublishRequestsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -62609,6 +63501,8 @@ export type SpaceUncheckedCreateWithoutScPublishRequestsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -62761,6 +63655,8 @@ export type SpaceUpdateWithoutScPublishRequestsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -62897,6 +63793,8 @@ export type SpaceUncheckedUpdateWithoutScPublishRequestsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -63033,6 +63931,8 @@ export type SpaceCreateWithoutScMediaCopiesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -63169,6 +64069,8 @@ export type SpaceUncheckedCreateWithoutScMediaCopiesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -63321,6 +64223,8 @@ export type SpaceUpdateWithoutScMediaCopiesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -63457,6 +64361,8 @@ export type SpaceUncheckedUpdateWithoutScMediaCopiesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -63592,6 +64498,8 @@ export type SpaceCreateWithoutPipelineOperationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -63728,6 +64636,8 @@ export type SpaceUncheckedCreateWithoutPipelineOperationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -63880,6 +64790,8 @@ export type SpaceUpdateWithoutPipelineOperationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -64016,6 +64928,8 @@ export type SpaceUncheckedUpdateWithoutPipelineOperationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -64153,6 +65067,8 @@ export type SpaceCreateWithoutCompanyProfileInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -64289,6 +65205,8 @@ export type SpaceUncheckedCreateWithoutCompanyProfileInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -64441,6 +65359,8 @@ export type SpaceUpdateWithoutCompanyProfileInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -64577,6 +65497,8 @@ export type SpaceUncheckedUpdateWithoutCompanyProfileInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -64712,6 +65634,8 @@ export type SpaceCreateWithoutInquiryFormsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -64848,6 +65772,8 @@ export type SpaceUncheckedCreateWithoutInquiryFormsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -65000,6 +65926,8 @@ export type SpaceUpdateWithoutInquiryFormsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -65136,6 +66064,8 @@ export type SpaceUncheckedUpdateWithoutInquiryFormsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -65272,6 +66202,8 @@ export type SpaceCreateWithoutInquirySettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -65408,6 +66340,8 @@ export type SpaceUncheckedCreateWithoutInquirySettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -65560,6 +66494,8 @@ export type SpaceUpdateWithoutInquirySettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -65696,6 +66632,8 @@ export type SpaceUncheckedUpdateWithoutInquirySettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -65832,6 +66770,8 @@ export type SpaceCreateWithoutInquiryBrandSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -65968,6 +66908,8 @@ export type SpaceUncheckedCreateWithoutInquiryBrandSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -66120,6 +67062,8 @@ export type SpaceUpdateWithoutInquiryBrandSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -66256,6 +67200,8 @@ export type SpaceUncheckedUpdateWithoutInquiryBrandSettingsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -66392,6 +67338,8 @@ export type SpaceCreateWithoutInquiryFollowupLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -66528,6 +67476,8 @@ export type SpaceUncheckedCreateWithoutInquiryFollowupLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -66680,6 +67630,8 @@ export type SpaceUpdateWithoutInquiryFollowupLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -66816,6 +67768,8 @@ export type SpaceUncheckedUpdateWithoutInquiryFollowupLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -66952,6 +67906,8 @@ export type SpaceCreateWithoutInquiryChatDailyStatsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -67088,6 +68044,8 @@ export type SpaceUncheckedCreateWithoutInquiryChatDailyStatsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -67240,6 +68198,8 @@ export type SpaceUpdateWithoutInquiryChatDailyStatsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -67376,6 +68336,8 @@ export type SpaceUncheckedUpdateWithoutInquiryChatDailyStatsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -67512,6 +68474,8 @@ export type SpaceCreateWithoutInquiryMailboxesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -67648,6 +68612,8 @@ export type SpaceUncheckedCreateWithoutInquiryMailboxesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -67800,6 +68766,8 @@ export type SpaceUpdateWithoutInquiryMailboxesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -67936,6 +68904,8 @@ export type SpaceUncheckedUpdateWithoutInquiryMailboxesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -68072,6 +69042,8 @@ export type SpaceCreateWithoutInquiryConversationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -68208,6 +69180,8 @@ export type SpaceUncheckedCreateWithoutInquiryConversationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -68360,6 +69334,8 @@ export type SpaceUpdateWithoutInquiryConversationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -68496,6 +69472,8 @@ export type SpaceUncheckedUpdateWithoutInquiryConversationsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -68632,6 +69610,8 @@ export type SpaceCreateWithoutInquiryKnowledgeItemsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -68768,6 +69748,8 @@ export type SpaceUncheckedCreateWithoutInquiryKnowledgeItemsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -68920,6 +69902,8 @@ export type SpaceUpdateWithoutInquiryKnowledgeItemsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -69056,6 +70040,8 @@ export type SpaceUncheckedUpdateWithoutInquiryKnowledgeItemsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -69192,6 +70178,8 @@ export type SpaceCreateWithoutInquirySlackTombstonesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -69328,6 +70316,8 @@ export type SpaceUncheckedCreateWithoutInquirySlackTombstonesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -69480,6 +70470,8 @@ export type SpaceUpdateWithoutInquirySlackTombstonesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -69616,6 +70608,8 @@ export type SpaceUncheckedUpdateWithoutInquirySlackTombstonesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -69752,6 +70746,8 @@ export type SpaceCreateWithoutTrialNoticeLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -69888,6 +70884,8 @@ export type SpaceUncheckedCreateWithoutTrialNoticeLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -70040,6 +71038,8 @@ export type SpaceUpdateWithoutTrialNoticeLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -70176,6 +71176,8 @@ export type SpaceUncheckedUpdateWithoutTrialNoticeLogsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -70312,6 +71314,8 @@ export type SpaceCreateWithoutInquiryReplyDeliveriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -70448,6 +71452,8 @@ export type SpaceUncheckedCreateWithoutInquiryReplyDeliveriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -70600,6 +71606,8 @@ export type SpaceUpdateWithoutInquiryReplyDeliveriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -70736,6 +71744,8 @@ export type SpaceUncheckedUpdateWithoutInquiryReplyDeliveriesInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -70872,6 +71882,8 @@ export type SpaceCreateWithoutInquiryAttachmentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -71008,6 +72020,8 @@ export type SpaceUncheckedCreateWithoutInquiryAttachmentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -71160,6 +72174,8 @@ export type SpaceUpdateWithoutInquiryAttachmentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -71296,6 +72312,8 @@ export type SpaceUncheckedUpdateWithoutInquiryAttachmentsInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -71432,6 +72450,8 @@ export type SpaceCreateWithoutNaverAdSearchTermDailyInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -71568,6 +72588,8 @@ export type SpaceUncheckedCreateWithoutNaverAdSearchTermDailyInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -71720,6 +72742,8 @@ export type SpaceUpdateWithoutNaverAdSearchTermDailyInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -71856,6 +72880,8 @@ export type SpaceUncheckedUpdateWithoutNaverAdSearchTermDailyInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -71992,6 +73018,8 @@ export type SpaceCreateWithoutNaverAdConversionDailyInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -72128,6 +73156,8 @@ export type SpaceUncheckedCreateWithoutNaverAdConversionDailyInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -72280,6 +73310,8 @@ export type SpaceUpdateWithoutNaverAdConversionDailyInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -72416,6 +73448,8 @@ export type SpaceUncheckedUpdateWithoutNaverAdConversionDailyInput = {
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -72552,6 +73586,8 @@ export type SpaceCreateWithoutNaverAdCollectionLogInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -72688,6 +73724,8 @@ export type SpaceUncheckedCreateWithoutNaverAdCollectionLogInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -72840,6 +73878,8 @@ export type SpaceUpdateWithoutNaverAdCollectionLogInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -72976,6 +74016,8 @@ export type SpaceUncheckedUpdateWithoutNaverAdCollectionLogInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -73112,6 +74154,8 @@ export type SpaceCreateWithoutNaverAdEntityInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyCreateNestedManyWithoutSpaceInput
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -73248,6 +74292,8 @@ export type SpaceUncheckedCreateWithoutNaverAdEntityInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyUncheckedCreateNestedManyWithoutSpaceInput
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -73400,6 +74446,8 @@ export type SpaceUpdateWithoutNaverAdEntityInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyUpdateManyWithoutSpaceNestedInput
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -73536,6 +74584,8 @@ export type SpaceUncheckedUpdateWithoutNaverAdEntityInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -73672,6 +74722,8 @@ export type SpaceCreateWithoutNaverAdAccountStateInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyCreateNestedManyWithoutSpaceInput
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
@@ -73808,6 +74860,8 @@ export type SpaceUncheckedCreateWithoutNaverAdAccountStateInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyUncheckedCreateNestedManyWithoutSpaceInput
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
   workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
   invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
   invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
@@ -73960,6 +75014,8 @@ export type SpaceUpdateWithoutNaverAdAccountStateInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyUpdateManyWithoutSpaceNestedInput
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
@@ -74096,6 +75152,1144 @@ export type SpaceUncheckedUpdateWithoutNaverAdAccountStateInput = {
   naverAdConversionDaily?: Prisma.NaverAdConversionDailyUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
   naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUncheckedUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUncheckedUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUncheckedUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUncheckedUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUncheckedUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUncheckedUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUncheckedUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUncheckedUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUncheckedUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUncheckedUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUncheckedUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUncheckedUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUncheckedUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
+  companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
+  agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUncheckedUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceCreateWithoutCompanyLegalProfileInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
+  inquiryAttachments?: Prisma.InquiryAttachmentCreateNestedManyWithoutSpaceInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
+  naverAdSearchTermDaily?: Prisma.NaverAdSearchTermDailyCreateNestedManyWithoutSpaceInput
+  naverAdConversionDaily?: Prisma.NaverAdConversionDailyCreateNestedManyWithoutSpaceInput
+  naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
+  naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
+  naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
+  companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
+  agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceUncheckedCreateWithoutCompanyLegalProfileInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationUncheckedCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryAttachments?: Prisma.InquiryAttachmentUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
+  naverAdSearchTermDaily?: Prisma.NaverAdSearchTermDailyUncheckedCreateNestedManyWithoutSpaceInput
+  naverAdConversionDaily?: Prisma.NaverAdConversionDailyUncheckedCreateNestedManyWithoutSpaceInput
+  naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
+  naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
+  naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedCreateNestedManyWithoutSpaceInput
+  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchUncheckedCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderUncheckedCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingUncheckedCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductUncheckedCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventUncheckedCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaUncheckedCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationUncheckedCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentUncheckedCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetUncheckedCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceUncheckedCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaUncheckedCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionUncheckedCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryUncheckedCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleUncheckedCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportUncheckedCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionUncheckedCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentUncheckedCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
+  companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
+  agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeUncheckedCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceCreateOrConnectWithoutCompanyLegalProfileInput = {
+  where: Prisma.SpaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutCompanyLegalProfileInput, Prisma.SpaceUncheckedCreateWithoutCompanyLegalProfileInput>
+}
+
+export type SpaceUpsertWithoutCompanyLegalProfileInput = {
+  update: Prisma.XOR<Prisma.SpaceUpdateWithoutCompanyLegalProfileInput, Prisma.SpaceUncheckedUpdateWithoutCompanyLegalProfileInput>
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutCompanyLegalProfileInput, Prisma.SpaceUncheckedCreateWithoutCompanyLegalProfileInput>
+  where?: Prisma.SpaceWhereInput
+}
+
+export type SpaceUpdateToOneWithWhereWithoutCompanyLegalProfileInput = {
+  where?: Prisma.SpaceWhereInput
+  data: Prisma.XOR<Prisma.SpaceUpdateWithoutCompanyLegalProfileInput, Prisma.SpaceUncheckedUpdateWithoutCompanyLegalProfileInput>
+}
+
+export type SpaceUpdateWithoutCompanyLegalProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
+  inquiryAttachments?: Prisma.InquiryAttachmentUpdateManyWithoutSpaceNestedInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
+  naverAdSearchTermDaily?: Prisma.NaverAdSearchTermDailyUpdateManyWithoutSpaceNestedInput
+  naverAdConversionDaily?: Prisma.NaverAdConversionDailyUpdateManyWithoutSpaceNestedInput
+  naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
+  naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
+  naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
+  companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
+  agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceUncheckedUpdateWithoutCompanyLegalProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUncheckedUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUncheckedUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryAttachments?: Prisma.InquiryAttachmentUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
+  naverAdSearchTermDaily?: Prisma.NaverAdSearchTermDailyUncheckedUpdateManyWithoutSpaceNestedInput
+  naverAdConversionDaily?: Prisma.NaverAdConversionDailyUncheckedUpdateManyWithoutSpaceNestedInput
+  naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
+  naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
+  naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyDocuments?: Prisma.CompanyDocumentUncheckedUpdateManyWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUncheckedUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUncheckedUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUncheckedUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUncheckedUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUncheckedUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUncheckedUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUncheckedUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUncheckedUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUncheckedUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUncheckedUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUncheckedUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUncheckedUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUncheckedUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUncheckedUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUncheckedUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedUpdateOneWithoutSpaceNestedInput
+  companyProfile?: Prisma.CompanyProfileUncheckedUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUncheckedUpdateManyWithoutSpaceNestedInput
+  agentTurns?: Prisma.AgentTurnUncheckedUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUncheckedUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUncheckedUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUncheckedUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUncheckedUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceCreateWithoutCompanyDocumentsInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationCreateNestedManyWithoutSpaceInput
+  inquiryAttachments?: Prisma.InquiryAttachmentCreateNestedManyWithoutSpaceInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryCreateNestedManyWithoutSpaceInput
+  naverAdSearchTermDaily?: Prisma.NaverAdSearchTermDailyCreateNestedManyWithoutSpaceInput
+  naverAdConversionDaily?: Prisma.NaverAdConversionDailyCreateNestedManyWithoutSpaceInput
+  naverAdCollectionLog?: Prisma.NaverAdCollectionLogCreateNestedManyWithoutSpaceInput
+  naverAdEntity?: Prisma.NaverAdEntityCreateNestedManyWithoutSpaceInput
+  naverAdAccountState?: Prisma.NaverAdAccountStateCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileCreateNestedOneWithoutSpaceInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedCreateNestedOneWithoutSpaceInput
+  companyProfile?: Prisma.CompanyProfileCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentCreateNestedManyWithoutSpaceInput
+  agentTurns?: Prisma.AgentTurnCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceUncheckedCreateWithoutCompanyDocumentsInput = {
+  id?: string
+  name: string
+  type?: $Enums.SpaceType
+  onboardingDismissedAt?: Date | string | null
+  approvalLimitKrw?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.SpaceMemberUncheckedCreateNestedManyWithoutSpaceInput
+  invitations?: Prisma.SpaceInvitationUncheckedCreateNestedManyWithoutSpaceInput
+  deckInstances?: Prisma.DeckInstanceUncheckedCreateNestedManyWithoutSpaceInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedCreateNestedManyWithoutSpaceInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryForms?: Prisma.InquiryFormUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedCreateNestedOneWithoutSpaceInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryAttachments?: Prisma.InquiryAttachmentUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedCreateNestedManyWithoutSpaceInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedCreateNestedManyWithoutSpaceInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedCreateNestedManyWithoutSpaceInput
+  naverAdSearchTermDaily?: Prisma.NaverAdSearchTermDailyUncheckedCreateNestedManyWithoutSpaceInput
+  naverAdConversionDaily?: Prisma.NaverAdConversionDailyUncheckedCreateNestedManyWithoutSpaceInput
+  naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedCreateNestedManyWithoutSpaceInput
+  naverAdEntity?: Prisma.NaverAdEntityUncheckedCreateNestedManyWithoutSpaceInput
+  naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedCreateNestedManyWithoutSpaceInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedCreateNestedOneWithoutSpaceInput
+  workspace?: Prisma.WorkspaceUncheckedCreateNestedOneWithoutSpaceInput
+  invProducts?: Prisma.InvProductUncheckedCreateNestedManyWithoutSpaceInput
+  invLocations?: Prisma.InvStorageLocationUncheckedCreateNestedManyWithoutSpaceInput
+  invMovements?: Prisma.InvMovementUncheckedCreateNestedManyWithoutSpaceInput
+  invStockLevels?: Prisma.InvStockLevelUncheckedCreateNestedManyWithoutSpaceInput
+  invImportHistories?: Prisma.InvImportHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  invReconciliations?: Prisma.InvReconciliationUncheckedCreateNestedManyWithoutSpaceInput
+  invLocationMappings?: Prisma.InvLocationProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUncheckedCreateNestedManyWithoutSpaceInput
+  invSettings?: Prisma.InvSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  invProductGroups?: Prisma.InvProductGroupUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethods?: Prisma.DelShippingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  delBatches?: Prisma.DelBatchUncheckedCreateNestedManyWithoutSpaceInput
+  delOrders?: Prisma.DelOrderUncheckedCreateNestedManyWithoutSpaceInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUncheckedCreateNestedManyWithoutSpaceInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  channelProductAliases?: Prisma.ChannelProductAliasUncheckedCreateNestedManyWithoutSpaceInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUncheckedCreateNestedManyWithoutSpaceInput
+  channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutSpaceInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUncheckedCreateNestedManyWithoutSpaceInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutSpaceInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUncheckedCreateNestedOneWithoutSpaceInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUncheckedCreateNestedManyWithoutSpaceInput
+  atomicWords?: Prisma.SpaceAtomicWordUncheckedCreateNestedManyWithoutSpaceInput
+  productListings?: Prisma.ProductListingUncheckedCreateNestedManyWithoutSpaceInput
+  channelStockMovements?: Prisma.ChannelStockMovementUncheckedCreateNestedManyWithoutSpaceInput
+  channelProducts?: Prisma.ChannelProductUncheckedCreateNestedManyWithoutSpaceInput
+  productionRuns?: Prisma.ProductionRunUncheckedCreateNestedManyWithoutSpaceInput
+  pricingScenarios?: Prisma.PricingScenarioUncheckedCreateNestedManyWithoutSpaceInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUncheckedCreateNestedManyWithoutSpaceInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUncheckedCreateNestedManyWithoutSpaceInput
+  coupangProductItems?: Prisma.CoupangProductItemUncheckedCreateNestedManyWithoutSpaceInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  reorderPlans?: Prisma.ReorderPlanUncheckedCreateNestedManyWithoutSpaceInput
+  keywordMasters?: Prisma.KeywordMasterUncheckedCreateNestedManyWithoutSpaceInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUncheckedCreateNestedManyWithoutSpaceInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUncheckedCreateNestedManyWithoutSpaceInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  slackInstallation?: Prisma.SlackInstallationUncheckedCreateNestedOneWithoutSpaceInput
+  toolAuditLogs?: Prisma.ToolAuditLogUncheckedCreateNestedManyWithoutSpaceInput
+  usageEvents?: Prisma.UsageEventUncheckedCreateNestedManyWithoutSpaceInput
+  spaceCredentials?: Prisma.SpaceCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  spaceSecrets?: Prisma.SpaceSecretUncheckedCreateNestedManyWithoutSpaceInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutSpaceInput
+  personas?: Prisma.PersonaUncheckedCreateNestedManyWithoutSpaceInput
+  brandProfiles?: Prisma.BrandProfileUncheckedCreateNestedManyWithoutSpaceInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUncheckedCreateNestedManyWithoutSpaceInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  textGenerationLogs?: Prisma.TextGenerationLogUncheckedCreateNestedManyWithoutSpaceInput
+  ideations?: Prisma.IdeationUncheckedCreateNestedManyWithoutSpaceInput
+  templates?: Prisma.TemplateUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentChannels?: Prisma.SalesContentChannelUncheckedCreateNestedManyWithoutSpaceInput
+  contents?: Prisma.ContentUncheckedCreateNestedManyWithoutSpaceInput
+  contentAssets?: Prisma.ContentAssetUncheckedCreateNestedManyWithoutSpaceInput
+  scNotionConnection?: Prisma.ScNotionConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scDriveConnection?: Prisma.ScDriveConnectionUncheckedCreateNestedOneWithoutSpaceInput
+  scSources?: Prisma.ScSourceUncheckedCreateNestedManyWithoutSpaceInput
+  scMedia?: Prisma.ScMediaUncheckedCreateNestedManyWithoutSpaceInput
+  scPublishRequests?: Prisma.ScPublishRequestUncheckedCreateNestedManyWithoutSpaceInput
+  scMediaCopies?: Prisma.ScMediaCopyUncheckedCreateNestedManyWithoutSpaceInput
+  contentVersions?: Prisma.ContentVersionUncheckedCreateNestedManyWithoutSpaceInput
+  contentDeployments?: Prisma.ContentDeploymentUncheckedCreateNestedManyWithoutSpaceInput
+  contentClickEvents?: Prisma.ContentClickEventUncheckedCreateNestedManyWithoutSpaceInput
+  channelCredentials?: Prisma.ChannelCredentialUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentJobs?: Prisma.SalesContentJobUncheckedCreateNestedManyWithoutSpaceInput
+  deploymentMetrics?: Prisma.DeploymentMetricUncheckedCreateNestedManyWithoutSpaceInput
+  improvementRules?: Prisma.ImprovementRuleUncheckedCreateNestedManyWithoutSpaceInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUncheckedCreateNestedOneWithoutSpaceInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUncheckedCreateNestedManyWithoutSpaceInput
+  aiSetting?: Prisma.SpaceAiSettingUncheckedCreateNestedOneWithoutSpaceInput
+  finAccounts?: Prisma.FinAccountUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilities?: Prisma.FinLiabilityUncheckedCreateNestedManyWithoutSpaceInput
+  finCategories?: Prisma.FinCategoryUncheckedCreateNestedManyWithoutSpaceInput
+  finClassRules?: Prisma.FinClassRuleUncheckedCreateNestedManyWithoutSpaceInput
+  finMappingPresets?: Prisma.FinMappingPresetUncheckedCreateNestedManyWithoutSpaceInput
+  finImports?: Prisma.FinImportUncheckedCreateNestedManyWithoutSpaceInput
+  finStagedRows?: Prisma.FinStagedRowUncheckedCreateNestedManyWithoutSpaceInput
+  finTransactions?: Prisma.FinTransactionUncheckedCreateNestedManyWithoutSpaceInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUncheckedCreateNestedManyWithoutSpaceInput
+  hiringStores?: Prisma.HiringStoreUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPositions?: Prisma.HiringPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostings?: Prisma.HiringPostingUncheckedCreateNestedManyWithoutSpaceInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringContents?: Prisma.HiringContentUncheckedCreateNestedManyWithoutSpaceInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringApplications?: Prisma.HiringApplicationUncheckedCreateNestedManyWithoutSpaceInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUncheckedCreateNestedManyWithoutSpaceInput
+  hiringBlacklists?: Prisma.HiringBlacklistUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUncheckedCreateNestedManyWithoutSpaceInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUncheckedCreateNestedOneWithoutSpaceInput
+  companyProfile?: Prisma.CompanyProfileUncheckedCreateNestedOneWithoutSpaceInput
+  agentPendingActions?: Prisma.AgentPendingActionUncheckedCreateNestedManyWithoutSpaceInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUncheckedCreateNestedManyWithoutSpaceInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUncheckedCreateNestedManyWithoutSpaceInput
+  agentToggle?: Prisma.SpaceAgentSettingUncheckedCreateNestedOneWithoutSpaceInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUncheckedCreateNestedManyWithoutSpaceInput
+  agents?: Prisma.SpaceAgentUncheckedCreateNestedManyWithoutSpaceInput
+  agentTurns?: Prisma.AgentTurnUncheckedCreateNestedManyWithoutSpaceInput
+  agentJobs?: Prisma.AgentJobUncheckedCreateNestedManyWithoutSpaceInput
+  workerTokens?: Prisma.WorkerTokenUncheckedCreateNestedManyWithoutSpaceInput
+  subscription?: Prisma.SpaceSubscriptionUncheckedCreateNestedOneWithoutSpaceInput
+  billingMethods?: Prisma.BillingMethodUncheckedCreateNestedManyWithoutSpaceInput
+  billingCharges?: Prisma.BillingChargeUncheckedCreateNestedManyWithoutSpaceInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUncheckedCreateNestedManyWithoutSpaceInput
+}
+
+export type SpaceCreateOrConnectWithoutCompanyDocumentsInput = {
+  where: Prisma.SpaceWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutCompanyDocumentsInput, Prisma.SpaceUncheckedCreateWithoutCompanyDocumentsInput>
+}
+
+export type SpaceUpsertWithoutCompanyDocumentsInput = {
+  update: Prisma.XOR<Prisma.SpaceUpdateWithoutCompanyDocumentsInput, Prisma.SpaceUncheckedUpdateWithoutCompanyDocumentsInput>
+  create: Prisma.XOR<Prisma.SpaceCreateWithoutCompanyDocumentsInput, Prisma.SpaceUncheckedCreateWithoutCompanyDocumentsInput>
+  where?: Prisma.SpaceWhereInput
+}
+
+export type SpaceUpdateToOneWithWhereWithoutCompanyDocumentsInput = {
+  where?: Prisma.SpaceWhereInput
+  data: Prisma.XOR<Prisma.SpaceUpdateWithoutCompanyDocumentsInput, Prisma.SpaceUncheckedUpdateWithoutCompanyDocumentsInput>
+}
+
+export type SpaceUpdateWithoutCompanyDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUpdateManyWithoutSpaceNestedInput
+  inquiryAttachments?: Prisma.InquiryAttachmentUpdateManyWithoutSpaceNestedInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUpdateManyWithoutSpaceNestedInput
+  naverAdSearchTermDaily?: Prisma.NaverAdSearchTermDailyUpdateManyWithoutSpaceNestedInput
+  naverAdConversionDaily?: Prisma.NaverAdConversionDailyUpdateManyWithoutSpaceNestedInput
+  naverAdCollectionLog?: Prisma.NaverAdCollectionLogUpdateManyWithoutSpaceNestedInput
+  naverAdEntity?: Prisma.NaverAdEntityUpdateManyWithoutSpaceNestedInput
+  naverAdAccountState?: Prisma.NaverAdAccountStateUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUpdateOneWithoutSpaceNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutSpaceNestedInput
+  invProducts?: Prisma.InvProductUpdateManyWithoutSpaceNestedInput
+  invLocations?: Prisma.InvStorageLocationUpdateManyWithoutSpaceNestedInput
+  invMovements?: Prisma.InvMovementUpdateManyWithoutSpaceNestedInput
+  invStockLevels?: Prisma.InvStockLevelUpdateManyWithoutSpaceNestedInput
+  invImportHistories?: Prisma.InvImportHistoryUpdateManyWithoutSpaceNestedInput
+  invReconciliations?: Prisma.InvReconciliationUpdateManyWithoutSpaceNestedInput
+  invLocationMappings?: Prisma.InvLocationProductMapUpdateManyWithoutSpaceNestedInput
+  invReconExcludedCodes?: Prisma.InvReconExcludedCodeUpdateManyWithoutSpaceNestedInput
+  invSettings?: Prisma.InvSettingsUpdateOneWithoutSpaceNestedInput
+  invProductGroups?: Prisma.InvProductGroupUpdateManyWithoutSpaceNestedInput
+  delShippingMethods?: Prisma.DelShippingMethodUpdateManyWithoutSpaceNestedInput
+  delBatches?: Prisma.DelBatchUpdateManyWithoutSpaceNestedInput
+  delOrders?: Prisma.DelOrderUpdateManyWithoutSpaceNestedInput
+  delIntegrationHistories?: Prisma.DelIntegrationHistoryUpdateManyWithoutSpaceNestedInput
+  delColumnMappingPresets?: Prisma.DelColumnMappingPresetUpdateManyWithoutSpaceNestedInput
+  channelProductAliases?: Prisma.ChannelProductAliasUpdateManyWithoutSpaceNestedInput
+  delShippingMethodLabels?: Prisma.DelShippingMethodLabelUpdateManyWithoutSpaceNestedInput
+  channels?: Prisma.ChannelUpdateManyWithoutSpaceNestedInput
+  channelTypeDefs?: Prisma.ChannelTypeDefUpdateManyWithoutSpaceNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutSpaceNestedInput
+  productPricingSettings?: Prisma.ProductPricingSettingsUpdateOneWithoutSpaceNestedInput
+  optionCodeAliases?: Prisma.SpaceOptionCodeAliasUpdateManyWithoutSpaceNestedInput
+  atomicWords?: Prisma.SpaceAtomicWordUpdateManyWithoutSpaceNestedInput
+  productListings?: Prisma.ProductListingUpdateManyWithoutSpaceNestedInput
+  channelStockMovements?: Prisma.ChannelStockMovementUpdateManyWithoutSpaceNestedInput
+  channelProducts?: Prisma.ChannelProductUpdateManyWithoutSpaceNestedInput
+  productionRuns?: Prisma.ProductionRunUpdateManyWithoutSpaceNestedInput
+  pricingScenarios?: Prisma.PricingScenarioUpdateManyWithoutSpaceNestedInput
+  adCampaignProductMaps?: Prisma.AdCampaignProductMapUpdateManyWithoutSpaceNestedInput
+  productExtractionJobs?: Prisma.ProductExtractionJobUpdateManyWithoutSpaceNestedInput
+  coupangProductItems?: Prisma.CoupangProductItemUpdateManyWithoutSpaceNestedInput
+  coupangWriteJobs?: Prisma.CoupangWriteJobUpdateManyWithoutSpaceNestedInput
+  reorderPlans?: Prisma.ReorderPlanUpdateManyWithoutSpaceNestedInput
+  keywordMasters?: Prisma.KeywordMasterUpdateManyWithoutSpaceNestedInput
+  channelKeywordRules?: Prisma.ChannelKeywordRuleUpdateManyWithoutSpaceNestedInput
+  keywordChangeLogs?: Prisma.KeywordChangeLogUpdateManyWithoutSpaceNestedInput
+  keywordRankSnapshots?: Prisma.KeywordRankSnapshotUpdateManyWithoutSpaceNestedInput
+  slackInstallation?: Prisma.SlackInstallationUpdateOneWithoutSpaceNestedInput
+  toolAuditLogs?: Prisma.ToolAuditLogUpdateManyWithoutSpaceNestedInput
+  usageEvents?: Prisma.UsageEventUpdateManyWithoutSpaceNestedInput
+  spaceCredentials?: Prisma.SpaceCredentialUpdateManyWithoutSpaceNestedInput
+  spaceSecrets?: Prisma.SpaceSecretUpdateManyWithoutSpaceNestedInput
+  products?: Prisma.ProductUpdateManyWithoutSpaceNestedInput
+  personas?: Prisma.PersonaUpdateManyWithoutSpaceNestedInput
+  brandProfiles?: Prisma.BrandProfileUpdateManyWithoutSpaceNestedInput
+  workspaceAiCredits?: Prisma.WorkspaceAiCreditUpdateManyWithoutSpaceNestedInput
+  imageGenerationLogs?: Prisma.ImageGenerationLogUpdateManyWithoutSpaceNestedInput
+  textGenerationLogs?: Prisma.TextGenerationLogUpdateManyWithoutSpaceNestedInput
+  ideations?: Prisma.IdeationUpdateManyWithoutSpaceNestedInput
+  templates?: Prisma.TemplateUpdateManyWithoutSpaceNestedInput
+  salesContentChannels?: Prisma.SalesContentChannelUpdateManyWithoutSpaceNestedInput
+  contents?: Prisma.ContentUpdateManyWithoutSpaceNestedInput
+  contentAssets?: Prisma.ContentAssetUpdateManyWithoutSpaceNestedInput
+  scNotionConnection?: Prisma.ScNotionConnectionUpdateOneWithoutSpaceNestedInput
+  scDriveConnection?: Prisma.ScDriveConnectionUpdateOneWithoutSpaceNestedInput
+  scSources?: Prisma.ScSourceUpdateManyWithoutSpaceNestedInput
+  scMedia?: Prisma.ScMediaUpdateManyWithoutSpaceNestedInput
+  scPublishRequests?: Prisma.ScPublishRequestUpdateManyWithoutSpaceNestedInput
+  scMediaCopies?: Prisma.ScMediaCopyUpdateManyWithoutSpaceNestedInput
+  contentVersions?: Prisma.ContentVersionUpdateManyWithoutSpaceNestedInput
+  contentDeployments?: Prisma.ContentDeploymentUpdateManyWithoutSpaceNestedInput
+  contentClickEvents?: Prisma.ContentClickEventUpdateManyWithoutSpaceNestedInput
+  channelCredentials?: Prisma.ChannelCredentialUpdateManyWithoutSpaceNestedInput
+  salesContentJobs?: Prisma.SalesContentJobUpdateManyWithoutSpaceNestedInput
+  deploymentMetrics?: Prisma.DeploymentMetricUpdateManyWithoutSpaceNestedInput
+  improvementRules?: Prisma.ImprovementRuleUpdateManyWithoutSpaceNestedInput
+  salesContentOnboarding?: Prisma.SalesContentOnboardingUpdateOneWithoutSpaceNestedInput
+  scOnboardingResources?: Prisma.ScOnboardingResourceUpdateManyWithoutSpaceNestedInput
+  aiSetting?: Prisma.SpaceAiSettingUpdateOneWithoutSpaceNestedInput
+  finAccounts?: Prisma.FinAccountUpdateManyWithoutSpaceNestedInput
+  finLiabilities?: Prisma.FinLiabilityUpdateManyWithoutSpaceNestedInput
+  finCategories?: Prisma.FinCategoryUpdateManyWithoutSpaceNestedInput
+  finClassRules?: Prisma.FinClassRuleUpdateManyWithoutSpaceNestedInput
+  finMappingPresets?: Prisma.FinMappingPresetUpdateManyWithoutSpaceNestedInput
+  finImports?: Prisma.FinImportUpdateManyWithoutSpaceNestedInput
+  finStagedRows?: Prisma.FinStagedRowUpdateManyWithoutSpaceNestedInput
+  finTransactions?: Prisma.FinTransactionUpdateManyWithoutSpaceNestedInput
+  finBalanceSnapshots?: Prisma.FinBalanceSnapshotUpdateManyWithoutSpaceNestedInput
+  finLiabilitySnapshots?: Prisma.FinLiabilitySnapshotUpdateManyWithoutSpaceNestedInput
+  hiringStores?: Prisma.HiringStoreUpdateManyWithoutSpaceNestedInput
+  hiringPositions?: Prisma.HiringPositionUpdateManyWithoutSpaceNestedInput
+  hiringPostings?: Prisma.HiringPostingUpdateManyWithoutSpaceNestedInput
+  hiringPostingPositions?: Prisma.HiringPostingPositionUpdateManyWithoutSpaceNestedInput
+  hiringContents?: Prisma.HiringContentUpdateManyWithoutSpaceNestedInput
+  hiringDetailTemplates?: Prisma.HiringDetailTemplateUpdateManyWithoutSpaceNestedInput
+  hiringApplications?: Prisma.HiringApplicationUpdateManyWithoutSpaceNestedInput
+  hiringUploadSessions?: Prisma.HiringUploadSessionUpdateManyWithoutSpaceNestedInput
+  hiringMigrationRecords?: Prisma.HiringMigrationRecordUpdateManyWithoutSpaceNestedInput
+  hiringBlacklists?: Prisma.HiringBlacklistUpdateManyWithoutSpaceNestedInput
+  hiringMessageTemplates?: Prisma.HiringMessageTemplateUpdateManyWithoutSpaceNestedInput
+  hiringMessageSeed?: Prisma.HiringMessageSeedUpdateOneWithoutSpaceNestedInput
+  companyProfile?: Prisma.CompanyProfileUpdateOneWithoutSpaceNestedInput
+  agentPendingActions?: Prisma.AgentPendingActionUpdateManyWithoutSpaceNestedInput
+  agentPolicyRules?: Prisma.AgentPolicyRuleUpdateManyWithoutSpaceNestedInput
+  browserWriteJobs?: Prisma.BrowserWriteJobUpdateManyWithoutSpaceNestedInput
+  agentToggle?: Prisma.SpaceAgentSettingUpdateOneWithoutSpaceNestedInput
+  agentLlmUsages?: Prisma.AgentLlmUsageUpdateManyWithoutSpaceNestedInput
+  agents?: Prisma.SpaceAgentUpdateManyWithoutSpaceNestedInput
+  agentTurns?: Prisma.AgentTurnUpdateManyWithoutSpaceNestedInput
+  agentJobs?: Prisma.AgentJobUpdateManyWithoutSpaceNestedInput
+  workerTokens?: Prisma.WorkerTokenUpdateManyWithoutSpaceNestedInput
+  subscription?: Prisma.SpaceSubscriptionUpdateOneWithoutSpaceNestedInput
+  billingMethods?: Prisma.BillingMethodUpdateManyWithoutSpaceNestedInput
+  billingCharges?: Prisma.BillingChargeUpdateManyWithoutSpaceNestedInput
+  deckAccessPolicies?: Prisma.SpaceDeckAccessUpdateManyWithoutSpaceNestedInput
+}
+
+export type SpaceUncheckedUpdateWithoutCompanyDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType
+  onboardingDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  approvalLimitKrw?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.SpaceMemberUncheckedUpdateManyWithoutSpaceNestedInput
+  invitations?: Prisma.SpaceInvitationUncheckedUpdateManyWithoutSpaceNestedInput
+  deckInstances?: Prisma.DeckInstanceUncheckedUpdateManyWithoutSpaceNestedInput
+  pipelineOperations?: Prisma.PipelineOperationUncheckedUpdateManyWithoutSpaceNestedInput
+  trialNoticeLogs?: Prisma.TrialNoticeLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryForms?: Prisma.InquiryFormUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySettings?: Prisma.InquirySettingsUncheckedUpdateOneWithoutSpaceNestedInput
+  inquiryBrandSettings?: Prisma.InquiryBrandSettingUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryFollowupLogs?: Prisma.InquiryFollowupLogUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryChatDailyStats?: Prisma.InquiryChatDailyStatUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryMailboxes?: Prisma.InquiryMailboxUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryConversations?: Prisma.InquiryConversationUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryAttachments?: Prisma.InquiryAttachmentUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryKnowledgeItems?: Prisma.InquiryKnowledgeItemUncheckedUpdateManyWithoutSpaceNestedInput
+  inquirySlackTombstones?: Prisma.InquirySlackTombstoneUncheckedUpdateManyWithoutSpaceNestedInput
+  inquiryReplyDeliveries?: Prisma.InquiryReplyDeliveryUncheckedUpdateManyWithoutSpaceNestedInput
+  naverAdSearchTermDaily?: Prisma.NaverAdSearchTermDailyUncheckedUpdateManyWithoutSpaceNestedInput
+  naverAdConversionDaily?: Prisma.NaverAdConversionDailyUncheckedUpdateManyWithoutSpaceNestedInput
+  naverAdCollectionLog?: Prisma.NaverAdCollectionLogUncheckedUpdateManyWithoutSpaceNestedInput
+  naverAdEntity?: Prisma.NaverAdEntityUncheckedUpdateManyWithoutSpaceNestedInput
+  naverAdAccountState?: Prisma.NaverAdAccountStateUncheckedUpdateManyWithoutSpaceNestedInput
+  companyLegalProfile?: Prisma.CompanyLegalProfileUncheckedUpdateOneWithoutSpaceNestedInput
   workspace?: Prisma.WorkspaceUncheckedUpdateOneWithoutSpaceNestedInput
   invProducts?: Prisma.InvProductUncheckedUpdateManyWithoutSpaceNestedInput
   invLocations?: Prisma.InvStorageLocationUncheckedUpdateManyWithoutSpaceNestedInput
@@ -74230,6 +76424,7 @@ export type SpaceCountOutputType = {
   naverAdCollectionLog: number
   naverAdEntity: number
   naverAdAccountState: number
+  companyDocuments: number
   invProducts: number
   invLocations: number
   invMovements: number
@@ -74347,6 +76542,7 @@ export type SpaceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   naverAdCollectionLog?: boolean | SpaceCountOutputTypeCountNaverAdCollectionLogArgs
   naverAdEntity?: boolean | SpaceCountOutputTypeCountNaverAdEntityArgs
   naverAdAccountState?: boolean | SpaceCountOutputTypeCountNaverAdAccountStateArgs
+  companyDocuments?: boolean | SpaceCountOutputTypeCountCompanyDocumentsArgs
   invProducts?: boolean | SpaceCountOutputTypeCountInvProductsArgs
   invLocations?: boolean | SpaceCountOutputTypeCountInvLocationsArgs
   invMovements?: boolean | SpaceCountOutputTypeCountInvMovementsArgs
@@ -74591,6 +76787,13 @@ export type SpaceCountOutputTypeCountNaverAdEntityArgs<ExtArgs extends runtime.T
  */
 export type SpaceCountOutputTypeCountNaverAdAccountStateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.NaverAdAccountStateWhereInput
+}
+
+/**
+ * SpaceCountOutputType without action
+ */
+export type SpaceCountOutputTypeCountCompanyDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompanyDocumentWhereInput
 }
 
 /**
@@ -75281,6 +77484,8 @@ export type SpaceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   naverAdCollectionLog?: boolean | Prisma.Space$naverAdCollectionLogArgs<ExtArgs>
   naverAdEntity?: boolean | Prisma.Space$naverAdEntityArgs<ExtArgs>
   naverAdAccountState?: boolean | Prisma.Space$naverAdAccountStateArgs<ExtArgs>
+  companyLegalProfile?: boolean | Prisma.Space$companyLegalProfileArgs<ExtArgs>
+  companyDocuments?: boolean | Prisma.Space$companyDocumentsArgs<ExtArgs>
   workspace?: boolean | Prisma.Space$workspaceArgs<ExtArgs>
   invProducts?: boolean | Prisma.Space$invProductsArgs<ExtArgs>
   invLocations?: boolean | Prisma.Space$invLocationsArgs<ExtArgs>
@@ -75443,6 +77648,8 @@ export type SpaceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   naverAdCollectionLog?: boolean | Prisma.Space$naverAdCollectionLogArgs<ExtArgs>
   naverAdEntity?: boolean | Prisma.Space$naverAdEntityArgs<ExtArgs>
   naverAdAccountState?: boolean | Prisma.Space$naverAdAccountStateArgs<ExtArgs>
+  companyLegalProfile?: boolean | Prisma.Space$companyLegalProfileArgs<ExtArgs>
+  companyDocuments?: boolean | Prisma.Space$companyDocumentsArgs<ExtArgs>
   workspace?: boolean | Prisma.Space$workspaceArgs<ExtArgs>
   invProducts?: boolean | Prisma.Space$invProductsArgs<ExtArgs>
   invLocations?: boolean | Prisma.Space$invLocationsArgs<ExtArgs>
@@ -75578,6 +77785,8 @@ export type $SpacePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     naverAdCollectionLog: Prisma.$NaverAdCollectionLogPayload<ExtArgs>[]
     naverAdEntity: Prisma.$NaverAdEntityPayload<ExtArgs>[]
     naverAdAccountState: Prisma.$NaverAdAccountStatePayload<ExtArgs>[]
+    companyLegalProfile: Prisma.$CompanyLegalProfilePayload<ExtArgs> | null
+    companyDocuments: Prisma.$CompanyDocumentPayload<ExtArgs>[]
     workspace: Prisma.$WorkspacePayload<ExtArgs> | null
     invProducts: Prisma.$InvProductPayload<ExtArgs>[]
     invLocations: Prisma.$InvStorageLocationPayload<ExtArgs>[]
@@ -76108,6 +78317,8 @@ export interface Prisma__SpaceClient<T, Null = never, ExtArgs extends runtime.Ty
   naverAdCollectionLog<T extends Prisma.Space$naverAdCollectionLogArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$naverAdCollectionLogArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NaverAdCollectionLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   naverAdEntity<T extends Prisma.Space$naverAdEntityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$naverAdEntityArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NaverAdEntityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   naverAdAccountState<T extends Prisma.Space$naverAdAccountStateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$naverAdAccountStateArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NaverAdAccountStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  companyLegalProfile<T extends Prisma.Space$companyLegalProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$companyLegalProfileArgs<ExtArgs>>): Prisma.Prisma__CompanyLegalProfileClient<runtime.Types.Result.GetResult<Prisma.$CompanyLegalProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  companyDocuments<T extends Prisma.Space$companyDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$companyDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workspace<T extends Prisma.Space$workspaceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$workspaceArgs<ExtArgs>>): Prisma.Prisma__WorkspaceClient<runtime.Types.Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   invProducts<T extends Prisma.Space$invProductsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$invProductsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invLocations<T extends Prisma.Space$invLocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Space$invLocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvStorageLocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -77134,6 +79345,49 @@ export type Space$naverAdAccountStateArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.NaverAdAccountStateScalarFieldEnum | Prisma.NaverAdAccountStateScalarFieldEnum[]
+}
+
+/**
+ * Space.companyLegalProfile
+ */
+export type Space$companyLegalProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyLegalProfile
+   */
+  select?: Prisma.CompanyLegalProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyLegalProfile
+   */
+  omit?: Prisma.CompanyLegalProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyLegalProfileInclude<ExtArgs> | null
+  where?: Prisma.CompanyLegalProfileWhereInput
+}
+
+/**
+ * Space.companyDocuments
+ */
+export type Space$companyDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyDocument
+   */
+  select?: Prisma.CompanyDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyDocument
+   */
+  omit?: Prisma.CompanyDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyDocumentInclude<ExtArgs> | null
+  where?: Prisma.CompanyDocumentWhereInput
+  orderBy?: Prisma.CompanyDocumentOrderByWithRelationInput | Prisma.CompanyDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.CompanyDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompanyDocumentScalarFieldEnum | Prisma.CompanyDocumentScalarFieldEnum[]
 }
 
 /**

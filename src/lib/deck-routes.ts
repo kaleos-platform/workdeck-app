@@ -301,3 +301,10 @@ export const SETTINGS_MEMBERS_PATH = '/settings/members'
 export const NAVER_ADS_DECK_ID = 'naver-ads'
 export const NAVER_ADS_BASE_PATH = '/d/naver-ads'
 export const NAVER_ADS_SEARCH_TERMS_PATH = `${NAVER_ADS_BASE_PATH}/search-terms`
+
+// ─── Company Admin ─────────────────────────────────────────────────────────────
+export const COMPANY_ADMIN_DECK_ID = 'company-admin'
+export const COMPANY_ADMIN_BASE_PATH = '/d/company-admin'
+export const COMPANY_ADMIN_DOCUMENTS_PATH = '/d/company-admin/documents'
+export const COMPANY_ADMIN_SETTINGS_PATH = '/d/company-admin/settings'
+export const COMPANY_ADMIN_ONBOARDING_PATH = '/d/company-admin/onboarding'

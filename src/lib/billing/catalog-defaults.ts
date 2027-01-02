@@ -31,4 +31,6 @@ export const DECK_CATALOG_DEFAULTS: DeckCatalogDefault[] = [
   { id: 'recruiting', name: '모집 관리', monthlyPrice: 20000, released: true },
   { id: 'inquiry', name: '문의 관리', monthlyPrice: 20000, released: false },
   { id: 'naver-ads', name: '네이버 광고 관리', monthlyPrice: 30000, released: false },
+  // 임시 가격 — 에디 결정 대기
+  { id: 'company-admin', name: '회사 관리', monthlyPrice: 30000, released: false },
 ]

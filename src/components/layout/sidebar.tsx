@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   LayoutDashboard,
+  FolderOpen,
   UploadCloud,
   BarChart2,
   BarChart3,
@@ -111,6 +112,8 @@ import {
   INQUIRY_SETTINGS_PATH,
   NAVER_ADS_BASE_PATH,
   NAVER_ADS_SEARCH_TERMS_PATH,
+  COMPANY_ADMIN_DOCUMENTS_PATH,
+  COMPANY_ADMIN_SETTINGS_PATH,
   APPROVALS_PATH,
   SETTINGS_COMPANY_PATH,
   SETTINGS_INTEGRATIONS_PATH,
@@ -374,6 +377,7 @@ export function Sidebar({
   const isRecruitingSidebar = variant === 'recruiting'
   const isInquirySidebar = variant === 'inquiry'
   const isNaverAdsSidebar = variant === 'naver-ads'
+  const isCompanyAdminSidebar = variant === 'company-admin'
   const isMyDeckMode = mode === 'my-deck'
   const meta = DECK_META[variant]
   const BrandIcon = meta.icon
@@ -832,6 +836,40 @@ export function Sidebar({
                 icon={Search}
                 label="검색어 성과"
                 isActive={pathname.startsWith(NAVER_ADS_SEARCH_TERMS_PATH)}
+                collapsed={collapsed}
+                size="sm"
+              />
+            </div>
+          </div>
+        )}
+
+        {isCompanyAdminSidebar && (
+          <div className="space-y-1">
+            {!collapsed && (
+              <p className="px-3 pt-1 text-[11px] font-semibold tracking-wide text-zinc-400">
+                회사 관리
+              </p>
+            )}
+            <div className="space-y-0.5">
+              <RailLink
+                href={COMPANY_ADMIN_DOCUMENTS_PATH}
+                icon={FolderOpen}
+                label="서류함"
+                isActive={
+                  pathname === COMPANY_ADMIN_DOCUMENTS_PATH ||
+                  pathname.startsWith(`${COMPANY_ADMIN_DOCUMENTS_PATH}/`)
+                }
+                collapsed={collapsed}
+                size="sm"
+              />
+              <RailLink
+                href={COMPANY_ADMIN_SETTINGS_PATH}
+                icon={SlidersHorizontal}
+                label="설정"
+                isActive={
+                  pathname === COMPANY_ADMIN_SETTINGS_PATH ||
+                  pathname.startsWith(`${COMPANY_ADMIN_SETTINGS_PATH}/`)
+                }
                 collapsed={collapsed}
                 size="sm"
               />

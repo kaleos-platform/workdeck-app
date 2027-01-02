@@ -64,6 +64,7 @@ it.each([
   'finance',
   'coupang-ads',
   'naver-ads',
+  'company-admin',
   'inquiry',
   'recruiting',
   'sales-content',

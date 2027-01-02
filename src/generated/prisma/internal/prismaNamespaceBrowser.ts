@@ -265,7 +265,11 @@ export const ModelName = {
   NaverAdConversionDaily: 'NaverAdConversionDaily',
   NaverAdCollectionLog: 'NaverAdCollectionLog',
   NaverAdEntity: 'NaverAdEntity',
-  NaverAdAccountState: 'NaverAdAccountState'
+  NaverAdAccountState: 'NaverAdAccountState',
+  CompanyLegalProfile: 'CompanyLegalProfile',
+  CompanyDocument: 'CompanyDocument',
+  CompanyDocumentAccessLog: 'CompanyDocumentAccessLog',
+  CompanyFileDeletion: 'CompanyFileDeletion'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -4049,6 +4053,77 @@ export const NaverAdAccountStateScalarFieldEnum = {
 } as const
 
 export type NaverAdAccountStateScalarFieldEnum = (typeof NaverAdAccountStateScalarFieldEnum)[keyof typeof NaverAdAccountStateScalarFieldEnum]
+
+
+export const CompanyLegalProfileScalarFieldEnum = {
+  spaceId: 'spaceId',
+  entityType: 'entityType',
+  taxType: 'taxType',
+  fiscalYearEndMonth: 'fiscalYearEndMonth',
+  hasEmployees: 'hasEmployees',
+  hasWithholdingPayments: 'hasWithholdingPayments',
+  withholdingSemiAnnual: 'withholdingSemiAnnual',
+  sincereFilingTarget: 'sincereFilingTarget',
+  prevPeriodSupplyOver150M: 'prevPeriodSupplyOver150M',
+  eTaxInvoiceRequired: 'eTaxInvoiceRequired',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyLegalProfileScalarFieldEnum = (typeof CompanyLegalProfileScalarFieldEnum)[keyof typeof CompanyLegalProfileScalarFieldEnum]
+
+
+export const CompanyDocumentScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  kind: 'kind',
+  title: 'title',
+  memo: 'memo',
+  storagePath: 'storagePath',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  issuedAt: 'issuedAt',
+  expiresAt: 'expiresAt',
+  sensitive: 'sensitive',
+  status: 'status',
+  supersedesId: 'supersedesId',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyDocumentScalarFieldEnum = (typeof CompanyDocumentScalarFieldEnum)[keyof typeof CompanyDocumentScalarFieldEnum]
+
+
+export const CompanyDocumentAccessLogScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  userId: 'userId',
+  documentId: 'documentId',
+  exportId: 'exportId',
+  action: 'action',
+  createdAt: 'createdAt'
+} as const
+
+export type CompanyDocumentAccessLogScalarFieldEnum = (typeof CompanyDocumentAccessLogScalarFieldEnum)[keyof typeof CompanyDocumentAccessLogScalarFieldEnum]
+
+
+export const CompanyFileDeletionScalarFieldEnum = {
+  id: 'id',
+  spaceId: 'spaceId',
+  paths: 'paths',
+  bytes: 'bytes',
+  claimableAt: 'claimableAt',
+  attempts: 'attempts',
+  lastError: 'lastError',
+  sweepPrefix: 'sweepPrefix',
+  sweepCutoffAt: 'sweepCutoffAt',
+  createdAt: 'createdAt'
+} as const
+
+export type CompanyFileDeletionScalarFieldEnum = (typeof CompanyFileDeletionScalarFieldEnum)[keyof typeof CompanyFileDeletionScalarFieldEnum]
 
 
 export const SortOrder = {
