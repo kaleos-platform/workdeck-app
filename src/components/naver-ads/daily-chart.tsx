@@ -41,6 +41,17 @@ export function toChartData(daily: DailyPoint[]): ChartDatum[] {
   }))
 }
 
+/** 이웃한 수집 안 된 날을 빗금 하나로 묶는다 */
+export function hatchRanges(data: ChartDatum[]): { x1: string; x2: string }[] {
+  const ranges: { x1: string; x2: string }[] = []
+  data.forEach((d, i) => {
+    if (!d.unknown) return
+    if (data[i - 1]?.unknown) ranges[ranges.length - 1].x2 = d.date
+    else ranges.push({ x1: d.date, x2: d.date })
+  })
+  return ranges
+}
+
 export function chartSummary(daily: DailyPoint[]): string {
   const known = daily.some((d) => d.state !== 'UNKNOWN')
   const total = daily.reduce((sum, d) => (d.cost === null ? sum : sum + d.cost), 0)
@@ -48,7 +59,7 @@ export function chartSummary(daily: DailyPoint[]): string {
   const off = daily.filter((d) => d.state === 'OFF').length
   const before = daily.filter((d) => d.before).length
   return [
-    `최근 ${daily.length}일 광고비 합계 ${won(known ? total : null)}`,
+    `${mdLabel(daily[0].date)}~${mdLabel(daily[daily.length - 1].date)} 광고비 합계 ${won(known ? total : null)}`,
     `수집 안 된 날 ${unknown}일`,
     `노출 없는 날 ${off}일`,
     ...(before ? [`보관 시작 전 ${before}일`] : []),
@@ -92,7 +103,7 @@ export function DailyChart({ daily }: { daily: DailyPoint[] }) {
     <section className="space-y-1">
       <h2 className="text-lg font-semibold">일별 추이</h2>
       <p className="text-xs text-muted-foreground">광고비(막대) · 구매 ROAS(선)</p>
-      <div role="img" aria-label={chartSummary(shown)}>
+      <div role="img" aria-label={chartSummary(daily)}>
         <ResponsiveContainer width="100%" height={220}>
           <ComposedChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
             <defs>
@@ -131,17 +142,15 @@ export function DailyChart({ daily }: { daily: DailyPoint[] }) {
               axisLine={false}
               tick={tick}
             />
-            {data
-              .filter((d) => d.unknown)
-              .map((d) => (
-                <ReferenceArea
-                  key={d.date}
-                  x1={d.date}
-                  x2={d.date}
-                  fill="url(#naver-ads-hatch)"
-                  fillOpacity={0.5}
-                />
-              ))}
+            {hatchRanges(data).map(({ x1, x2 }) => (
+              <ReferenceArea
+                key={x1}
+                x1={x1}
+                x2={x2}
+                fill="url(#naver-ads-hatch)"
+                fillOpacity={0.5}
+              />
+            ))}
             {/* filterNull 을 끄지 않으면 값이 없는 날에는 설명이 안 뜬다 */}
             <Tooltip
               content={<ChartTooltip />}
@@ -162,7 +171,7 @@ export function DailyChart({ daily }: { daily: DailyPoint[] }) {
               dataKey="roas"
               stroke="var(--chart-1)"
               strokeWidth={2}
-              dot={{ r: 2 }}
+              dot={shown.length > 90 ? false : { r: 2 }}
               connectNulls={false}
               isAnimationActive={false}
             />
@@ -170,6 +179,9 @@ export function DailyChart({ daily }: { daily: DailyPoint[] }) {
         </ResponsiveContainer>
       </div>
       <p className="text-xs text-muted-foreground">▨ 수집 안 됨 · 빈칸 노출 없음 · 낮은 막대 0원</p>
+      {mobile && daily.length > 14 && (
+        <p className="text-xs text-muted-foreground">마지막 14일만 표시</p>
+      )}
       {hasBefore && <p className="text-xs text-muted-foreground">▨ 에는 보관 시작 전 날도 포함</p>}
       {hasPartial && (
         <p className="text-xs text-muted-foreground">

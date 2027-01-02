@@ -40,6 +40,8 @@ export type Coverage = {
   completeDates(): string[] // 모든 대상 계정이 DATA·ZERO·OFF 인 날짜
   /** 그 계정의 conv 보고서 수집 가능 시작일 = addDays(doneDay, -RETENTION_DAYS[conv]). 백필 미완료면 null */
   convStart(customerId: string): string | null
+  /** 그 계정의 성과·conv 가 모두 남는 첫 날 = addDays(doneDay, -둘 중 짧은 보관일). 백필 미완료면 null */
+  dataStart(customerId: string): string | null
 }
 
 const PERF: ReportType = 'SHOPPINGKEYWORD_DETAIL'
@@ -126,6 +128,11 @@ export function buildCoverage(input: {
     convStart: (customerId) => {
       const done = accounts.get(customerId)?.backfillDoneAt
       return done ? addDays(kstToday(done), -RETENTION_DAYS[conv]) : null
+    },
+    dataStart: (customerId) => {
+      const done = accounts.get(customerId)?.backfillDoneAt
+      const days = Math.min(RETENTION_DAYS[PERF], RETENTION_DAYS[conv])
+      return done ? addDays(kstToday(done), -days) : null
     },
   }
 }

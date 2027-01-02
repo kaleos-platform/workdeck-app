@@ -208,17 +208,49 @@ describe('EmptyState', () => {
     expect(screen.getByText(description)).toBeInTheDocument()
   })
 
-  it('NO_MATCH 는 필터 지우기 링크', () => {
-    render(
-      <EmptyState screen="searchTerms" reason="NO_MATCH" clearHref="/clear" widerHref="/wider" />
-    )
-    expect(screen.getByRole('link', { name: '필터 지우기' })).toHaveAttribute('href', '/clear')
-    expect(screen.queryByRole('link', { name: '90일로 보기' })).toBeNull()
+  const lastActive = {
+    href: '/last',
+    period: { from: '2026-10-28', to: '2026-11-26', isDefault: false },
+  }
+  const lastLabel = '마지막 광고 기간 보기 (10월 28일~11월 26일)'
+
+  it.each(['NO_ACTIVITY', 'NO_SPEND', 'BEFORE_START', 'NO_MATCH'] as const)(
+    '%s + lastActive 는 마지막 광고 기간 링크만',
+    (reason) => {
+      render(
+        <EmptyState screen="overview" reason={reason} clearHref="/clear" lastActive={lastActive} />
+      )
+      expect(screen.getAllByRole('link')).toHaveLength(1)
+      expect(screen.getByRole('link', { name: lastLabel })).toHaveAttribute('href', '/last')
+    }
+  )
+
+  it('NO_MATCH + lastActive 는 「필터를 바꿔 보세요」를 뺀다', () => {
+    render(<EmptyState screen="overview" reason="NO_MATCH" lastActive={lastActive} />)
+    expect(screen.getByText('조건에 맞는 광고 데이터가 없습니다')).toBeInTheDocument()
+    expect(screen.queryByText('필터를 바꿔 보세요')).toBeNull()
   })
 
-  it.each(['NO_ACTIVITY', 'NO_SPEND'] as const)('%s 는 widerHref 가 있으면 90일 링크', (reason) => {
-    render(<EmptyState screen="overview" reason={reason} widerHref="/wider" />)
-    expect(screen.getByRole('link', { name: '90일로 보기' })).toHaveAttribute('href', '/wider')
+  it('lastActive 가 없는 NO_MATCH 는 필터 지우기 링크', () => {
+    render(<EmptyState screen="searchTerms" reason="NO_MATCH" clearHref="/clear" />)
+    expect(screen.getByRole('link', { name: '필터 지우기' })).toHaveAttribute('href', '/clear')
+  })
+
+  it.each(['NOT_COLLECTED', 'NO_ACCOUNT'] as const)(
+    '%s 는 lastActive 가 있어도 링크 없음',
+    (reason) => {
+      render(<EmptyState screen="overview" reason={reason} lastActive={lastActive} />)
+      expect(screen.queryByRole('link')).toBeNull()
+    }
+  )
+
+  it.each([
+    ['overview', '2026-07-05', '광고 성과는 7월 5일부터 있습니다'],
+    ['searchTerms', '2026-11-18', '검색어별 구매는 11월 18일부터 볼 수 있습니다(네이버 보관 45일)'],
+  ] as const)('BEFORE_START 문구(%s)', (screenName, dataStart, description) => {
+    render(<EmptyState screen={screenName} reason="BEFORE_START" dataStart={dataStart} />)
+    expect(screen.getByText('이 기간은 네이버 보관 기간이 지나 볼 수 없습니다')).toBeInTheDocument()
+    expect(screen.getByText(description)).toBeInTheDocument()
   })
 
   it('NOT_COLLECTED 설명은 상태 줄과 같은 값', () => {
@@ -235,6 +267,24 @@ describe('EmptyState', () => {
       <EmptyState screen="overview" reason="NOT_COLLECTED" status={{ ...base, missingRecent }} />
     )
     expect(screen.getByText('누락 2일')).toBeInTheDocument()
+    rerender(
+      <EmptyState
+        screen="overview"
+        reason="NOT_COLLECTED"
+        status={{ ...base, missingRecent }}
+        period={{ from: '2026-12-31', to: '2026-12-31', isDefault: false }}
+      />
+    )
+    expect(screen.getByText('누락 1일')).toBeInTheDocument()
+    rerender(
+      <EmptyState
+        screen="overview"
+        reason="NOT_COLLECTED"
+        status={{ ...base, missingRecent }}
+        period={{ from: '2026-06-01', to: '2026-06-30', isDefault: false }}
+      />
+    )
+    expect(screen.queryByText(/누락/)).toBeNull()
     rerender(
       <EmptyState screen="overview" reason="NOT_COLLECTED" status={{ ...base, gaps: 3, lost: 4 }} />
     )

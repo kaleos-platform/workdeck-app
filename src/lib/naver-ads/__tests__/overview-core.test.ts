@@ -14,7 +14,11 @@ const D2 = '2027-01-02'
 const D3 = '2027-01-03'
 
 /** states[계정][날짜] (없으면 DATA). ZERO 는 일지 없음 + 백필 시작 전 날짜 */
-function coverageOf(dates: string[], states: Record<string, Record<string, State>> = { A: {} }) {
+function coverageOf(
+  dates: string[],
+  states: Record<string, Record<string, State>> = { A: {} },
+  done: Record<string, string> = {}
+) {
   const customerIds = Object.keys(states)
   const logs: LogRow[] = []
   for (const customerId of customerIds) {
@@ -30,11 +34,10 @@ function coverageOf(dates: string[], states: Record<string, Record<string, State
   }
   return buildCoverage({
     logs,
-    accounts: customerIds.map((customerId) => ({
-      customerId,
-      backfillStartedAt: new Date('2027-01-10T00:00:00Z'),
-      backfillDoneAt: new Date('2027-01-10T00:00:00Z'),
-    })),
+    accounts: customerIds.map((customerId) => {
+      const at = new Date(done[customerId] ?? '2027-01-10T00:00:00Z')
+      return { customerId, backfillStartedAt: at, backfillDoneAt: at }
+    }),
     customerIds,
     dates,
     conv: 'AD_CONVERSION',
@@ -361,6 +364,34 @@ describe('buildOverview', () => {
       expect(view.totals?.cost).toBe(cost)
       if (cost === undefined) expect(view.totals).toBeNull()
     }
+  })
+
+  describe('보관 시작 전', () => {
+    // 성과 180일: done 2027-01-10 → 2026-07-14, done 2027-01-05 → 2026-07-09
+    const old = ['2026-01-01', '2026-01-02']
+    const none = Object.fromEntries(old.map((d) => [d, 'ZERO' as const])) // 일지 없음
+    const done = { B: '2027-01-05T00:00:00Z' }
+
+    it('대상 칸 전부 BEFORE 면 BEFORE_START, dataStart 는 가장 이른 계정', () => {
+      const view = build({
+        dates: old,
+        coverage: coverageOf(old, { A: none, B: none }, done),
+      })
+      expect(view).toMatchObject({ empty: 'BEFORE_START', dataStart: '2026-07-09' })
+    })
+
+    it('UNKNOWN 이 한 칸 섞이면 NOT_COLLECTED', () => {
+      const view = build({
+        dates: old,
+        coverage: coverageOf(old, { A: none, B: { ...none, [old[0]]: 'UNKNOWN' } }, done),
+      })
+      expect(view).toMatchObject({ empty: 'NOT_COLLECTED', dataStart: null })
+    })
+
+    it('대상 계정이 없으면 BEFORE_START 가 아니다', () => {
+      const view = build({ coverage: coverageOf([D1], {}) })
+      expect(view).toMatchObject({ empty: 'NOT_COLLECTED', dataStart: null })
+    })
   })
 
   it('합계 = 캠페인 행의 합', () => {

@@ -86,7 +86,7 @@ const conv = (searchTerm: string, convAmount: number, extra: Partial<TermConv> =
 })
 
 const PARAMS: SearchTermParams = {
-  days: 30,
+  period: { from: '2026-11-01', to: '2026-11-30', isDefault: true },
   brand: null,
   campaign: null,
   adgroup: null,
@@ -296,7 +296,7 @@ describe('buildSearchTerms 빈 상태', () => {
   })
 
   it.each([
-    ['모든 칸 BEFORE', 'BEFORE', {}, 'NOT_COLLECTED'],
+    ['모든 칸 BEFORE', 'BEFORE', {}, 'BEFORE_START'],
     ['아는 칸이 전부 OFF', 'OFF', {}, 'NO_ACTIVITY'],
     ['OFF + 검색', 'OFF', { q: '원' }, 'NO_ACTIVITY'],
     ['DATA + 행 0', 'DATA', {}, 'NO_SPEND'],
@@ -314,6 +314,36 @@ describe('buildSearchTerms 빈 상태', () => {
       params,
     })
     expect(view.empty).toBe(expected)
+  })
+
+  describe('보관 시작 전', () => {
+    // 전환 45일: done 2027-03-01 → 2027-01-15, done 2027-02-01 → 2026-12-18
+    const done = { A: '2027-03-01T00:00:00Z', B: '2027-02-01T00:00:00Z' }
+    const before = all('BEFORE')
+
+    it('대상 칸 전부 BEFORE 면 dataStart 는 가장 이른 계정', () => {
+      const view = build({ coverage: coverageOf({ A: before, B: before }, done) })
+      expect(view).toMatchObject({ empty: 'BEFORE_START', dataStart: '2026-12-18' })
+    })
+
+    it('UNKNOWN 이 한 칸 섞이면 NOT_COLLECTED', () => {
+      const mixed = { ...before, [DATES[0]]: 'UNKNOWN' as const }
+      const view = build({ coverage: coverageOf({ A: before, B: mixed }, done) })
+      expect(view).toMatchObject({ empty: 'NOT_COLLECTED', dataStart: null })
+    })
+
+    it('대상 계정이 없으면 BEFORE_START 가 아니다', () => {
+      const view = build({ coverage: coverageOf({}) })
+      expect(view).toMatchObject({ empty: 'NOT_COLLECTED', dataStart: null })
+    })
+
+    it('행이 있으면 칸 상태와 무관하게 null', () => {
+      const view = build({
+        coverage: coverageOf({ A: before }, done),
+        perf: [perf('원피스', 1000)],
+      })
+      expect(view).toMatchObject({ empty: null, dataStart: null })
+    })
   })
 
   it('아는 칸이 전부 OFF 여도 늦은 전환 행이 있으면 비어 있지 않다', () => {
