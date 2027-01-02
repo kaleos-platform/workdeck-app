@@ -1,0 +1,179 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "agent",
+ "elements": [
+  {
+   "type": "rectangle",
+   "id": "frame",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 760,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "title",
+   "x": 16,
+   "y": 16,
+   "text": "개요",
+   "fontSize": 20,
+   "fontFamily": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "status",
+   "x": 16,
+   "y": 50,
+   "width": 358,
+   "height": 44,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "label": {
+    "text": "상태 줄 Badge (줄바꿈)",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "qsel",
+   "x": 16,
+   "y": 104,
+   "width": 358,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "⑥ 최근 30일 ▾  (Select: 어제·7·30·90일·이번 달·지난 달 / 직접 고르면 「직접 선택」)",
+    "fontSize": 10
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "from",
+   "x": 16,
+   "y": 156,
+   "width": 166,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "2026-12-03 📅",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "text",
+   "id": "tilde",
+   "x": 188,
+   "y": 168,
+   "text": "~",
+   "fontSize": 12,
+   "fontFamily": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "to",
+   "x": 208,
+   "y": 156,
+   "width": 166,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "2027-01-01 📅",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "fbtn",
+   "x": 16,
+   "y": 208,
+   "width": 120,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "필터 2 (Sheet)",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "text",
+   "id": "n",
+   "x": 16,
+   "y": 258,
+   "text": "⑥ 버튼 6개는 44px 줄이 2~3줄 → Select 하나로 접음\n   가로 스크롤 칩은 안 씀(DESIGN.md 2026-12-02)",
+   "fontSize": 10,
+   "fontFamily": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "kpi",
+   "x": 16,
+   "y": 300,
+   "width": 358,
+   "height": 70,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "label": {
+    "text": "지표 줄",
+    "fontSize": 12
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "chart",
+   "x": 16,
+   "y": 378,
+   "width": 358,
+   "height": 110,
+   "backgroundColor": "#e5e7eb",
+   "fillStyle": "solid",
+   "label": {
+    "text": "일별 추이 (마지막 14일만 · 「마지막 14일만 표시」)",
+    "fontSize": 11
+   }
+  },
+  {
+   "type": "rectangle",
+   "id": "empty",
+   "x": 16,
+   "y": 500,
+   "width": 358,
+   "height": 150,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid"
+  },
+  {
+   "type": "text",
+   "id": "e1",
+   "x": 70,
+   "y": 520,
+   "text": "이 기간에는 광고 노출이 없었습니다",
+   "fontSize": 13,
+   "fontFamily": 2
+  },
+  {
+   "type": "rectangle",
+   "id": "ebtn",
+   "x": 36,
+   "y": 580,
+   "width": 318,
+   "height": 44,
+   "backgroundColor": "#ffffff",
+   "fillStyle": "solid",
+   "label": {
+    "text": "④ 마지막 광고 기간 보기 (10월 28일~11월 26일)",
+    "fontSize": 11
+   }
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
