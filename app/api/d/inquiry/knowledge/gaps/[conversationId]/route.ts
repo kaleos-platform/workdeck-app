@@ -5,7 +5,12 @@ import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { knowledgeGapHandledSchema } from '@/lib/validations/inquiry'
 import { loadPublicKnowledgeItems } from '@/lib/inquiry/knowledge'
 import { knowledgeSnapshotHash } from '@/lib/inquiry/knowledge-draft'
-import { knowledgeLockKey } from '@/lib/inquiry/knowledge-write'
+import {
+  GAP_STALE_MESSAGE,
+  GAP_STATE_SELECT,
+  knowledgeLockKey,
+  openGapAt,
+} from '@/lib/inquiry/knowledge-write'
 
 type Ctx = { params: Promise<{ conversationId: string }> }
 
@@ -77,10 +82,23 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (handled && itemId)
     return resolveWithItem(spaceId, conversationId, itemId, gapAt!, snapshotHash!)
 
+  // 무시·항목 없는 해결은 화면이 본 gap 그대로일 때만. 되돌리기는 조건 없음
+  const guard = handled && gapAt ? { knowledgeGapAt: new Date(gapAt) } : {}
   const res = await prisma.inquiryConversation.updateMany({
-    where: { id: conversationId, spaceId },
+    where: { id: conversationId, spaceId, ...guard },
     data: { knowledgeGapHandledAt: handled ? new Date() : null, knowledgeGapItemId: null },
   })
-  if (res.count === 0) return errorResponse('문의를 찾을 수 없어요', 404)
+  if (res.count === 0) {
+    const own =
+      handled &&
+      gapAt &&
+      (await prisma.inquiryConversation.findFirst({
+        where: { id: conversationId, spaceId },
+        select: GAP_STATE_SELECT,
+      }))
+    return own
+      ? errorResponse(GAP_STALE_MESSAGE, 409, { code: 'GAP_STALE', gapAt: openGapAt(own) })
+      : errorResponse('문의를 찾을 수 없어요', 404)
+  }
   return NextResponse.json({ ok: true })
 }

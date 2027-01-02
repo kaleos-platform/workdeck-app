@@ -305,4 +305,22 @@ describe('해결 처리(C-3)', () => {
       },
     })
   })
+
+  test.each([true, false])('무시 + gapAt(같은 gap %s) — 조건부 갱신, 다르면 409', async (same) => {
+    const gapAt = same ? GAP.toISOString() : '2026-12-01T00:00:00.000Z'
+    const res = await patch({ handled: true, gapAt })
+    expect(res.status).toBe(same ? 200 : 409)
+    expect(update.mock.calls[0]![0].where).toEqual({
+      id: 'c1',
+      spaceId: 's1',
+      knowledgeGapAt: new Date(gapAt),
+    })
+    if (!same) {
+      expect(await res.json()).toMatchObject({ code: 'GAP_STALE', gapAt: GAP.toISOString() })
+    }
+  })
+
+  test('없는 문의는 gapAt 이 있어도 404', async () => {
+    expect((await patch({ handled: true, gapAt: GAP.toISOString() }, 'nope')).status).toBe(404)
+  })
 })

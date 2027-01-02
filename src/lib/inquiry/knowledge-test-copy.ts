@@ -98,11 +98,3 @@ const ERROR: Record<ErrorCode, string> = {
   rate_limited_day: '오늘 이 공간의 테스트 횟수(200회)를 다 썼어요. 내일 다시 해 주세요',
 }
 export const errorCopy = (code: ErrorCode): string => ERROR[code]
-
-/** 지식을 고쳐도 바뀌지 않는 사전 검사 사유 — 항목 보강을 권하지 않는다 */
-export const isUnfixable = (detail: Handoff['detail']): boolean =>
-  ['pii', 'question_promise_word', 'question_money'].includes(detail)
-
-/** 설정·구독에 막힌 사유 — 항목을 고쳐도 풀리지 않아 항목 보강만 숨긴다(답변 추가는 남긴다) */
-export const isSettingsBlocked = (detail: Handoff['detail']): boolean =>
-  ['ai_off', 'deck_locked', 'provider_not_allowed'].includes(detail)

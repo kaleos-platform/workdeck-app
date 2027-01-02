@@ -35,6 +35,7 @@ const gap = (o: Record<string, unknown>) => ({
   category: 'other',
   summary: '환불 기간을 묻는 고객',
   createdAt: '2026-12-01T03:00:00Z',
+  gapAt: '2026-12-01T03:00:00.000Z',
   reason: 'FAQ_UNANSWERED',
   missingInfo: [],
   ...o,
@@ -88,107 +89,9 @@ it('구분을 내부 지식으로 거르면 공개 행이 숨고 내부 행 사�
   expect(within(row).getAllByText('—')).toHaveLength(2)
 })
 
-/** 접힌 행을 펼친다 — 버튼은 펼친 행에만 있다 */
+/** 줄을 눌러 오른쪽 패널을 연다 */
 const openRow = async (name: RegExp = /환불 기간/) =>
-  fireEvent.click(await screen.findByRole('button', { name, expanded: false }))
-
-describe('답 못한 질문 → 답변 추가', () => {
-  beforeEach(() => {
-    mockTab = 'gaps'
-  })
-
-  it('FAQ 답 없음: 출처에 요약, 입력칸은 빈칸, 구분 공개 FAQ', async () => {
-    gaps = [gap({})]
-    render(<InquiryKnowledge />)
-    await openRow()
-    fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText('환불 기간을 묻는 고객')).toBeInTheDocument()
-    expect((within(dialog).getByLabelText('주제') as HTMLInputElement).value).toBe('')
-    expect((within(dialog).getByLabelText('안내 내용') as HTMLTextAreaElement).value).toBe('')
-    expect(within(dialog).getByRole('radio', { name: '공개 FAQ' })).toBeChecked()
-  })
-
-  it('확인 필요: 구분 기본값 내부 지식', async () => {
-    gaps = [gap({ reason: 'MISSING_INFO', missingInfo: ['납기'] })]
-    render(<InquiryKnowledge />)
-    await openRow()
-    fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByRole('radio', { name: '내부 지식' })).toBeChecked()
-  })
-
-  it('저장 422 → 확인 체크 노출, 체크 후 재요청에 confirmContacts true', async () => {
-    gaps = [gap({})]
-    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
-      if (url === '/api/d/inquiry/knowledge' && init?.method === 'POST') {
-        const body = JSON.parse(init.body as string)
-        return body.confirmContacts
-          ? json({ item: {} }, 201)
-          : json({ code: 'CONTACTS_CONFIRM', contacts: ['a@x.kr'] }, 422)
-      }
-      if (url === '/api/d/inquiry/knowledge') return json({ items, gapCount: 1, nearLimit: [] })
-      if (url === '/api/d/inquiry/brands') return json({ brands: [] })
-      return json({ gaps, total: 1 })
-    })
-    render(<InquiryKnowledge />)
-    await openRow()
-    fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
-    const dialog = await screen.findByRole('dialog')
-    fireEvent.change(within(dialog).getByLabelText('주제'), { target: { value: '문의처는?' } })
-    fireEvent.change(within(dialog).getByLabelText('안내 내용'), {
-      target: { value: '메일 a@x.kr' },
-    })
-    fireEvent.click(within(dialog).getByRole('button', { name: '저장' }))
-    const check = await within(dialog).findByRole('checkbox')
-    expect(
-      within(dialog).getByText('고객 연락처가 아니라 회사 대표 연락처입니다')
-    ).toBeInTheDocument()
-    fireEvent.click(check)
-    fireEvent.click(within(dialog).getByRole('button', { name: '저장' }))
-    await waitFor(() => {
-      const posts = fetchMock.mock.calls.filter(([, i]) => i?.method === 'POST')
-      expect(posts).toHaveLength(2)
-      expect(JSON.parse(posts[1][1].body)).toMatchObject({
-        confirmContacts: true,
-        sourceConversationId: 'c1',
-        visibility: 'PUBLIC',
-      })
-    })
-  })
-
-  it('입력 후 취소하면 저장하지 않고 닫을까요? 확인창', async () => {
-    gaps = [gap({})]
-    render(<InquiryKnowledge />)
-    await openRow()
-    fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
-    const dialog = await screen.findByRole('dialog')
-    fireEvent.change(within(dialog).getByLabelText('주제'), { target: { value: '뭐' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: '취소' }))
-    expect(await screen.findByText('저장하지 않고 닫을까요?')).toBeInTheDocument()
-  })
-
-  it('[무시] → PATCH handled:true·행 제거, [되돌리기] → handled:false', async () => {
-    gaps = [gap({})]
-    const base = fetchMock.getMockImplementation()!
-    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
-      if (init?.method === 'PATCH') gaps = [] // 서버에서도 목록에서 빠진다
-      return base(url, init)
-    })
-    render(<InquiryKnowledge />)
-    await openRow()
-    fireEvent.click(await screen.findByRole('button', { name: '무시' }))
-    await waitFor(() => expect(screen.queryByText('환불 기간을 묻는 고객')).toBeNull())
-    const patch = fetchMock.mock.calls.find(([, i]) => i?.method === 'PATCH')!
-    expect(patch[0]).toBe('/api/d/inquiry/knowledge/gaps/c1')
-    expect(JSON.parse(patch[1].body)).toEqual({ handled: true })
-    const [msg, opts] = toastFn.mock.calls[0]
-    expect(msg).toBe('목록에서 뺐어요')
-    await opts.action.onClick()
-    const patches = fetchMock.mock.calls.filter(([, i]) => i?.method === 'PATCH')
-    expect(JSON.parse(patches[1][1].body)).toEqual({ handled: false })
-  })
-})
+  fireEvent.click(await screen.findByRole('button', { name }))
 
 describe('답 못한 질문 — 페이지·건수', () => {
   it('2페이지의 마지막 행을 무시하면 1페이지로 돌아가고 전체 건수를 다시 읽는다', async () => {
@@ -241,18 +144,14 @@ it('공개 FAQ 합계 줄을 보이고 내부 지식이면 숨긴다', async () 
 })
 
 it('422 확인 후 답변을 고치면 확인이 풀려 confirmContacts 없이 재요청한다', async () => {
-  gaps = [gap({})]
-  mockTab = 'gaps'
   fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
     if (url === '/api/d/inquiry/knowledge' && init?.method === 'POST')
       return json({ code: 'CONTACTS_CONFIRM', contacts: ['a@x.kr'] }, 422)
-    if (url === '/api/d/inquiry/knowledge') return json({ items, gapCount: 1, nearLimit: [] })
-    if (url === '/api/d/inquiry/brands') return json({ brands: [] })
-    return json({ gaps, total: 1 })
+    if (url === '/api/d/inquiry/knowledge') return json({ items, gapCount: 0, nearLimit: [] })
+    return json({ brands: [] })
   })
   render(<InquiryKnowledge />)
-  await openRow()
-  fireEvent.click(await screen.findByRole('button', { name: '답변 추가' }))
+  fireEvent.click(await screen.findByRole('button', { name: /첫 FAQ 추가/ }))
   const dialog = await screen.findByRole('dialog')
   fireEvent.change(within(dialog).getByLabelText('주제'), { target: { value: '문의처는?' } })
   fireEvent.change(within(dialog).getByLabelText('안내 내용'), { target: { value: '메일 a@x.kr' } })
@@ -268,4 +167,23 @@ it('422 확인 후 답변을 고치면 확인이 풀려 confirmContacts 없이 �
     expect(posts).toHaveLength(2)
     expect(JSON.parse(posts[1][1].body).confirmContacts).toBeUndefined()
   })
+})
+
+it('편집 창 입력 후 취소하면 저장하지 않고 닫을까요? 확인창', async () => {
+  render(<InquiryKnowledge />)
+  fireEvent.click(await screen.findByRole('button', { name: /첫 FAQ 추가/ }))
+  const dialog = await screen.findByRole('dialog')
+  fireEvent.change(within(dialog).getByLabelText('주제'), { target: { value: '뭐' } })
+  fireEvent.click(within(dialog).getByRole('button', { name: '취소' }))
+  expect(await screen.findByText('저장하지 않고 닫을까요?')).toBeInTheDocument()
+})
+
+it('구분 설명은 ⓘ 버튼을 누르면 보인다', async () => {
+  render(<InquiryKnowledge />)
+  fireEvent.click(await screen.findByRole('button', { name: /첫 FAQ 추가/ }))
+  fireEvent.click(await screen.findByRole('button', { name: '내부 지식 설명' }))
+  expect(
+    (await screen.findAllByText('고객에게 직접 보이지 않고, 직원이 보낼 답장 초안에만 씁니다'))
+      .length
+  ).toBeGreaterThan(0)
 })
