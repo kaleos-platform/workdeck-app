@@ -410,6 +410,9 @@ for (const width of [390, 1280]) {
       await expect(sheet.getByText('누를 때마다 권한을 확인하고')).toBeVisible()
       await expect(sheet.getByLabel('메모')).toHaveValue('2024 임시주총 개정본, 목적사업 추가')
       await expect(sheet.getByLabel('만료일')).toHaveValue('')
+      // 빈 날짜 칸은 오늘 날짜가 아니라 「없음」으로 보인다(WebKit 기본 표시 가림).
+      await expect(sheet.getByText('없음', { exact: true })).toBeVisible()
+      await expect(sheet.getByLabel('만료일')).toHaveCSS('color', 'rgba(0, 0, 0, 0)')
       if (mobile) {
         await expectTouchTargets(sheet.getByRole('button', { name: '열기' }), 1)
         await expectTouchTargets(sheet.getByRole('button', { name: '새 버전 올리기' }), 1)
