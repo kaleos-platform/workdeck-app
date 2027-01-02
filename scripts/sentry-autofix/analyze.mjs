@@ -31,6 +31,8 @@ import {
   watched,
 } from './run.mjs'
 
+const ADMIN_ERRORS_URL = 'https://admin.workdeck.work/admin/errors'
+
 const ANALYZE_LIMIT = 25 * MIN // 분석 컨테이너
 const TOTAL_LIMIT = 30 * MIN // 소스 준비·프록시 포함 전체
 const UNTIL_MS = 40 * MIN // analyzing 노트 유효 시간
@@ -205,7 +207,7 @@ export async function analyzeRun({ cfg, deps }) {
       }
       saveState({ ...st, stage: 'failed', code: c })
       results.push({ shortId, status: 'failed', code: c })
-      await slack(`분석 실패 ${shortId} ${c}`)
+      await slack(`분석 실패 ${shortId} ${c}\n어드민: ${ADMIN_ERRORS_URL}`)
     }
 
     try {
@@ -306,7 +308,10 @@ export async function analyzeRun({ cfg, deps }) {
       }
       saveState({ ...st, stage: 'done' })
       results.push({ shortId, status: superseded ? 'superseded' : 'analyzed', issue: n })
-      await slack(`분석 완료 ${shortId} ${lib.VERDICT_KO[verdict]} 이슈 #${n}`)
+      await slack(
+        `분석 완료 ${shortId} ${lib.VERDICT_KO[verdict]} · 러너 자동 수정 ${auto === 'yes' ? '가능' : '불가'}\n` +
+          `분석: https://github.com/${lib.ANALYZE_REPO}/issues/${n}\n어드민: ${ADMIN_ERRORS_URL}`
+      )
     } catch (e) {
       const code = e instanceof Fail ? e.code : 'analyze-error'
       const transient = e instanceof Fail ? e.transient : true
@@ -401,7 +406,7 @@ async function urgentPass({ issues, comments, secret, org, getPage, cfg, deps, l
           try {
             if (!cfg.noWrite)
               await deps.slack(
-                `긴급 ${i.shortId} 1시간 ${st?.count1h ?? 0}회·사용자 ${st?.users1h ?? 0}명 — 분석 시작 · https://admin.workdeck.work/admin/errors`
+                `긴급 ${i.shortId} 1시간 ${st?.count1h ?? 0}회·사용자 ${st?.users1h ?? 0}명 — 분석 시작 · ${ADMIN_ERRORS_URL}`
               )
           } catch {
             log(`${i.shortId}: 긴급 Slack 실패`)
