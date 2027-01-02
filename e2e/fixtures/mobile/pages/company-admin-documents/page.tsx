@@ -7,7 +7,7 @@ import { DocumentsView } from '@/components/company-admin/documents/documents-vi
 export default function CompanyAdminDocumentsFixture() {
   return (
     <Suspense>
-      <DocumentsView companyName="주식회사 온결" />
+      <DocumentsView spaceId="fixture-space" companyName="주식회사 온결" />
     </Suspense>
   )
 }

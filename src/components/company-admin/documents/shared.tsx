@@ -98,15 +98,25 @@ export function DateFields({
       ).map(([key, label, value]) => (
         <div key={key} className="min-w-0 space-y-1.5">
           <Label htmlFor={`doc-${key}`}>{label}</Label>
-          <Input
-            id={`doc-${key}`}
-            type="date"
-            value={value}
-            disabled={disabled}
-            onChange={(e) => onChange(key, e.target.value)}
-            // 빈 date 입력에 오늘 날짜를 흐리지 않게 그리는 WebKit 이 있다.
-            className={value ? TOUCH : `${TOUCH} text-muted-foreground`}
-          />
+          <div className="relative">
+            <Input
+              id={`doc-${key}`}
+              type="date"
+              value={value}
+              disabled={disabled}
+              onChange={(e) => onChange(key, e.target.value)}
+              // WebKit 은 빈 date 입력에 오늘 날짜를 흐리게 그린다 — 비었으면 글자를 숨기고 「없음」을 겹친다.
+              className={value ? TOUCH : `${TOUCH} peer text-transparent focus:text-foreground`}
+            />
+            {!value && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground peer-focus:hidden"
+              >
+                없음
+              </span>
+            )}
+          </div>
         </div>
       ))}
     </div>

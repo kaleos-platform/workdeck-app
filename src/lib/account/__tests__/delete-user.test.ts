@@ -3,11 +3,16 @@ import { prisma } from '@/lib/prisma'
 import { sweepSpaceFiles } from '@/lib/hiring/purge'
 import { listCleanupFiles } from '@/lib/hiring/cleanup-storage'
 import { writeAuditLog } from '@/lib/admin/auth'
+import { reserveSecondSweep, sweepCompanyFiles } from '@/lib/company-admin/purge'
 import { checkUserDeletable, executeUserDeletion, processDeletionJobs } from '../delete-user'
 
 const deleteUser = jest.fn()
 jest.mock('@/lib/hiring/purge', () => ({ sweepSpaceFiles: jest.fn() }))
 jest.mock('@/lib/hiring/cleanup-storage', () => ({ listCleanupFiles: jest.fn() }))
+jest.mock('@/lib/company-admin/purge', () => ({
+  reserveSecondSweep: jest.fn(),
+  sweepCompanyFiles: jest.fn(),
+}))
 const ledgerLive = jest.fn()
 const drain = jest.fn()
 jest.mock('@/lib/inquiry/attachments/ledger', () => ({
@@ -75,6 +80,7 @@ beforeEach(() => {
   db.accountDeletionJob.updateMany.mockResolvedValue({ count: 1 })
   db.accountDeletionJob.findUniqueOrThrow.mockResolvedValue(job())
   jest.mocked(sweepSpaceFiles).mockResolvedValue(0)
+  jest.mocked(sweepCompanyFiles).mockResolvedValue(0)
   deleteUser.mockResolvedValue({ error: null })
   ledgerLive.mockResolvedValue({ ledgerIds: [], paths: [] })
   drain.mockResolvedValue({ done: 0, failed: 0 })
@@ -208,6 +214,18 @@ describe('executeUserDeletion', () => {
     expect(r).toMatchObject({ status: 'PENDING', stage: 'AUTH_DONE' })
     expect(deleteUser).toHaveBeenCalled()
     expect(stageUpdates().at(-1)).toEqual({ leaseUntil: null, lastError: 'storage files remain' })
+  })
+
+  it('회사 서류함: Space 삭제와 함께 2차 sweep 을 예약하고, 파일이 남으면 완료하지 않는다', async () => {
+    solo()
+    jest.mocked(sweepCompanyFiles).mockResolvedValue(1)
+    const result = await executeUserDeletion('j1')
+    expect(reserveSecondSweep).toHaveBeenCalledWith(db, 's1-space-id', expect.any(Date))
+    expect(jest.mocked(reserveSecondSweep).mock.invocationCallOrder[0]).toBeLessThan(
+      db.space.deleteMany.mock.invocationCallOrder[0]
+    )
+    expect(sweepCompanyFiles).toHaveBeenCalledTimes(2)
+    expect(result).toMatchObject({ status: 'PENDING', stage: 'AUTH_DONE' })
   })
 
   it('Auth 삭제 실패는 DB_DONE 유지·파일 단계로 안 감, 이미 없는 Auth 사용자(404)는 성공', async () => {

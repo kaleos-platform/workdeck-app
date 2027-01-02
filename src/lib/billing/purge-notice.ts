@@ -5,6 +5,7 @@ import { formatTrialUntil } from '@/lib/billing/trial-days'
 const OWNER_NOTICE = '작업 공간 소유자에게 보내는 안내입니다.'
 const CONTACT = '문의: cs@workdeck.work'
 const SIGNATURE = 'Workdeck · workdeck.work'
+const EXPORT_LABEL = '삭제 전에 서류 내려받기'
 
 /** 이름·날짜는 호출부가 계산해 넘긴다. 이름은 emailBlocks 가 HTML 이스케이프한다. */
 export function buildPurgeNoticeEmail(input: {
@@ -20,6 +21,8 @@ export function buildPurgeNoticeEmail(input: {
   /** 업무별 추가 안내(예: 공개 중인 모집 공고도 내려간다) */
   extraNote?: string
   url: string
+  /** 파기 전에 데이터를 내려받는 링크(회사 관리) */
+  exportUrl?: string
 }) {
   const {
     deckName,
@@ -30,6 +33,7 @@ export function buildPurgeNoticeEmail(input: {
     dataExamples,
     extraNote,
     url,
+    exportUrl,
   } = input
   const until = formatTrialUntil(trialEndsAt)
   const title = `${deckName} 데이터가 ${purgeDate}에 삭제됩니다`
@@ -57,6 +61,7 @@ export function buildPurgeNoticeEmail(input: {
     ...rows.map(([label, value]) => `${label}: ${value}`),
     '',
     `${button}: ${url}`,
+    ...(exportUrl ? [`${EXPORT_LABEL}: ${exportUrl}`] : []),
     '',
     ...footer,
   ].join('\n')
@@ -72,6 +77,9 @@ export function buildPurgeNoticeEmail(input: {
       emailBlocks.details(rows),
       emailBlocks.button(button, url),
       emailBlocks.fallbackLink(url),
+      ...(exportUrl
+        ? [emailBlocks.button(EXPORT_LABEL, exportUrl), emailBlocks.fallbackLink(exportUrl)]
+        : []),
     ],
     footer,
   })

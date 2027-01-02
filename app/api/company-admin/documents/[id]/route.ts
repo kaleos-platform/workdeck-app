@@ -132,9 +132,12 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     if (!chain.some((d) => d.id === id && d.status === 'ACTIVE')) return null
 
     const active = chain.filter((d) => d.status === 'ACTIVE')
-    const pending = chain.filter((d) => d.status === 'PENDING')
     const ledger = await recordFileDeletion(tx, spaceId, active, now)
-    // 확정 전 업로드는 URL 이 살아 있어 늦게 올라올 수 있다 — 만료 뒤에 지운다.
+    // 업로드 URL 이 아직 살아 있는 경로(확정 전 + 막 확정된 것)는 지운 뒤 다시 올라올 수 있다 — 만료 뒤에 한 번 더 지운다.
+    const uploadOpenSince = now.getTime() - PENDING_CLEANUP_AFTER_SEC * 1000
+    const pending = chain.filter(
+      (d) => d.status === 'PENDING' || d.createdAt.getTime() > uploadOpenSince
+    )
     if (pending.length > 0) {
       const latest = Math.max(...pending.map((d) => d.createdAt.getTime()))
       await recordFileDeletion(
