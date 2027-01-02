@@ -36,7 +36,7 @@ function BasisNotice({ basis }: { basis: SearchTermsView['basis'] }) {
   const same = starts.every((s) => s.start === starts[0].start)
   const since = same
     ? starts[0] && `${mdLabel(starts[0].start)}부터`
-    : starts.map((s) => `계정 ${s.customerId}: ${mdLabel(s.start)}부터`).join(' · ')
+    : starts.map((s) => `${s.name ?? `계정 ${s.customerId}`}: ${mdLabel(s.start)}부터`).join(' · ')
 
   return (
     <>
