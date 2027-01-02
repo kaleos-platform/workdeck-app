@@ -203,6 +203,21 @@ describe('buildSearchTerms 정렬·페이지', () => {
     expect(view.rows.map((r) => r.purchaseRoas)).toEqual(expected)
   })
 
+  it('클릭률·전환율로 정렬하고 값을 행에 싣는다', () => {
+    const view = build({
+      params: { sort: 'ctr' },
+      perf: [
+        { ...perf('a', 100), clicks: 2 },
+        { ...perf('b', 100), clicks: 5 },
+      ],
+      conv: [conv('b', 900)],
+    })
+    expect(view.rows.map((r) => [r.searchTerm, r.ctr, r.cvr])).toEqual([
+      ['b', 5, 20],
+      ['a', 2, 0],
+    ])
+  })
+
   it.each(['desc', 'asc'] as const)('같은 값이면 검색어 순 (%s)', (dir) => {
     const view = build({ params: { dir }, perf: [perf('나', 100), perf('가', 100)] })
     expect(terms(view)).toEqual(['가', '나'])

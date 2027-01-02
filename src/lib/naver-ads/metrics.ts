@@ -11,7 +11,13 @@ export type Metrics = {
   purchaseIndirect: number // convMethod 1 / 2 금액
   allConvAmount: number // 모든 convType 금액
 }
-export type Ratios = { purchaseRoas: number | null; allRoas: number | null; cpc: number | null }
+export type Ratios = {
+  purchaseRoas: number | null
+  allRoas: number | null
+  cpc: number | null
+  ctr: number | null // 클릭률 = 클릭 ÷ 노출
+  cvr: number | null // 구매 전환율 = 구매 ÷ 클릭
+}
 export type PerfInput = { impressions: number; clicks: number; cost: number }
 export type ConvInput = {
   convMethod: number
@@ -54,5 +60,7 @@ export function ratios(m: Metrics): Ratios {
     purchaseRoas: m.cost > 0 ? (m.purchaseAmount / m.cost) * 100 : null,
     allRoas: m.cost > 0 ? (m.allConvAmount / m.cost) * 100 : null,
     cpc: m.clicks > 0 ? m.cost / m.clicks : null,
+    ctr: m.impressions > 0 ? (m.clicks / m.impressions) * 100 : null,
+    cvr: m.clicks > 0 ? (m.purchaseCount / m.clicks) * 100 : null,
   }
 }
