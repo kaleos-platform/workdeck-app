@@ -33,6 +33,7 @@ export default async function NaverAdsPage({ searchParams }: Props) {
       reason={empty}
       status={status}
       connection={connection}
+      period={params.period}
       clearHref={overviewHref({ period: params.period })}
       dataStart={view.dataStart}
       lastActive={

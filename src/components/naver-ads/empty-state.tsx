@@ -36,11 +36,14 @@ const OVERVIEW_NO_MATCH = {
   description: '필터를 바꿔 보세요',
 }
 
-/** 첫 수집 전이면 일정 안내, 그 뒤 수집 안 된 기간의 설명은 상태 줄과 같은 값 */
-function collectingText(status?: CollectionStatus, connection?: ConnectionStatus) {
+/** 첫 수집 전이면 일정 안내, 그 뒤 수집 안 된 기간의 설명은 상태 줄과 같은 값(최근 누락은 보는 기간 안의 날만) */
+function collectingText(status?: CollectionStatus, connection?: ConnectionStatus, period?: Period) {
   if (!status) return
   if (status.lastCollectedDate === null && canCollect(connection)) return SCHEDULE_TEXT
-  const { backfill, missingRecent, gaps, lost } = status
+  const { backfill, gaps, lost } = status
+  const missingRecent = period
+    ? status.missingRecent.filter((d) => d >= period.from && d <= period.to)
+    : status.missingRecent
   if (backfill) return backfillText(backfill)
   if (missingRecent.length) return missingText(missingRecent.length)
   return [gaps && gapsText(gaps), lost && lostText(lost)].filter(Boolean).join(' · ')
@@ -66,6 +69,7 @@ export function EmptyState({
   dataStart,
   status,
   connection,
+  period,
 }: {
   screen: 'overview' | 'searchTerms'
   reason: EmptyReason
@@ -74,11 +78,12 @@ export function EmptyState({
   dataStart?: string | null
   status?: CollectionStatus
   connection?: ConnectionStatus
+  period?: Period
 }) {
   const copy = reason === 'NO_MATCH' && screen === 'overview' ? OVERVIEW_NO_MATCH : COPY[reason]
   const description =
     reason === 'NOT_COLLECTED'
-      ? collectingText(status, connection)
+      ? collectingText(status, connection, period)
       : reason === 'NO_ACCOUNT'
         ? // 키 미연결·연결 실패 사유는 상태 줄 배지가 보인다
           canCollect(connection)
@@ -86,7 +91,9 @@ export function EmptyState({
           : undefined
         : reason === 'BEFORE_START'
           ? dataStart && beforeStartText(screen, dataStart)
-          : copy.description
+          : reason === 'NO_MATCH' && lastActive
+            ? undefined // 「필터를 바꿔 보세요」는 마지막 광고 기간 버튼과 맞지 않는다
+            : copy.description
   const action =
     lastActive && LAST_ACTIVE_REASONS.includes(reason)
       ? { href: lastActive.href, label: lastActiveLabel(lastActive.period) }

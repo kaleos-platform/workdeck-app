@@ -73,7 +73,8 @@ export function SearchTermTable({
 }) {
   return (
     <>
-      <BasisNotice basis={view.basis} />
+      {/* 보관 시작 전 빈 화면은 EmptyState 가 같은 안내를 한다 */}
+      {view.empty !== 'BEFORE_START' && <BasisNotice basis={view.basis} />}
       {!view.empty && (
         <Table className="min-w-[1000px] table-fixed">
           <TableHeader>

@@ -619,6 +619,17 @@ describe('마지막 광고 기간', () => {
     expect(byAdgroup.lastActive).toEqual(period('2026-11-18', '2026-11-26'))
   })
 
+  it('q 가 있으면 광고 없는 빈 화면도 조회하지 않는다(링크가 q 를 유지해 다시 빌 수 있다)', async () => {
+    seedIdle()
+    const old = { from: '2025-01-01', to: '2025-01-31' }
+    expect((await loadSearchTerms('s1', defaultTerms(old), NOW)).lastActive).not.toBeNull()
+    const before = perfLookups().length
+    const page = await loadSearchTerms('s1', defaultTerms({ ...old, q: '원' }), NOW)
+    expect(page.view.empty).toBe('BEFORE_START')
+    expect(page.lastActive).toBeNull()
+    expect(perfLookups()).toHaveLength(before)
+  })
+
   it('NOT_COLLECTED·NO_ACCOUNT·데이터 있는 화면은 조회하지 않는다', async () => {
     const pages = async () => [
       await loadOverview('s1', DEFAULT, NOW),

@@ -225,6 +225,12 @@ describe('EmptyState', () => {
     }
   )
 
+  it('NO_MATCH + lastActive 는 「필터를 바꿔 보세요」를 뺀다', () => {
+    render(<EmptyState screen="overview" reason="NO_MATCH" lastActive={lastActive} />)
+    expect(screen.getByText('조건에 맞는 광고 데이터가 없습니다')).toBeInTheDocument()
+    expect(screen.queryByText('필터를 바꿔 보세요')).toBeNull()
+  })
+
   it('lastActive 가 없는 NO_MATCH 는 필터 지우기 링크', () => {
     render(<EmptyState screen="searchTerms" reason="NO_MATCH" clearHref="/clear" />)
     expect(screen.getByRole('link', { name: '필터 지우기' })).toHaveAttribute('href', '/clear')
@@ -261,6 +267,24 @@ describe('EmptyState', () => {
       <EmptyState screen="overview" reason="NOT_COLLECTED" status={{ ...base, missingRecent }} />
     )
     expect(screen.getByText('누락 2일')).toBeInTheDocument()
+    rerender(
+      <EmptyState
+        screen="overview"
+        reason="NOT_COLLECTED"
+        status={{ ...base, missingRecent }}
+        period={{ from: '2026-12-31', to: '2026-12-31', isDefault: false }}
+      />
+    )
+    expect(screen.getByText('누락 1일')).toBeInTheDocument()
+    rerender(
+      <EmptyState
+        screen="overview"
+        reason="NOT_COLLECTED"
+        status={{ ...base, missingRecent }}
+        period={{ from: '2026-06-01', to: '2026-06-30', isDefault: false }}
+      />
+    )
+    expect(screen.queryByText(/누락/)).toBeNull()
     rerender(
       <EmptyState screen="overview" reason="NOT_COLLECTED" status={{ ...base, gaps: 3, lost: 4 }} />
     )

@@ -278,12 +278,13 @@ async function hasDisplayableCell(
   return row !== null
 }
 
-/** 빈 이유가 「기간에 광고가 없음」일 수 있는 화면만 */
+/** 빈 이유가 「기간에 광고가 없음」일 수 있는 화면만. 광고일은 q 를 무시하는데 링크는 q 를 유지하므로 q 가 있으면 찾지 않는다 */
 const wantsLastActive = (empty: EmptyReason | null, q = '') =>
-  empty === 'NO_ACTIVITY' ||
-  empty === 'NO_SPEND' ||
-  empty === 'BEFORE_START' ||
-  (empty === 'NO_MATCH' && !q)
+  !q &&
+  (empty === 'NO_ACTIVITY' ||
+    empty === 'NO_SPEND' ||
+    empty === 'BEFORE_START' ||
+    empty === 'NO_MATCH')
 
 /**
  * 마지막 광고일에서 끝나는 최대 30일(앞쪽 빈 날은 자름). 광고일 = 화면 범위의 성과 행이 있는 날(q 무시).
