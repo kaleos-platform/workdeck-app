@@ -78,9 +78,9 @@ function configAccountNames(config: unknown): Record<string, string> {
   )
 }
 
-/** 안내 줄의 계정 표시: 연결할 때 입력한 브랜드 키, 없으면 계정 ID */
+/** 안내 줄의 계정 표시: 연결할 때 입력한 브랜드 키. 없으면 name 없음(화면이 계정 ID 로 표시) */
 const withNames = <T extends { customerId: string }>(rows: T[], names: Record<string, string>) =>
-  rows.map((r) => ({ ...r, name: names[r.customerId] ?? r.customerId }))
+  rows.map((r) => ({ ...r, name: names[r.customerId] }))
 
 /** 계정·엔티티·일지·연결 상태 조회, 대상 계정, 수집 상태 */
 async function loadBase(
@@ -161,6 +161,7 @@ async function loadBase(
     if (brand.adgroupIds && !brand.adgroupIds.has(params.adgroup)) targets = []
   }
 
+  const accountNames = configAccountNames(credential?.config)
   return {
     range,
     yesterday,
@@ -169,13 +170,10 @@ async function loadBase(
     entities,
     targets,
     brandAdgroupIds: brand.adgroupIds,
-    accountNames: configAccountNames(credential?.config),
+    accountNames,
     // 화면 필터(targets)와 무관하게 config 의 계정 전체 기준
     connection: buildConnectionStatus({
-      credential: credential && {
-        ...credential,
-        customerIds: Object.keys(configAccountNames(credential.config)),
-      },
+      credential: credential && { ...credential, customerIds: Object.keys(accountNames) },
       campaigns: entities.filter((e) => e.type === 'CAMPAIGN'),
     }),
     logs: logRows.map(toDay),

@@ -143,12 +143,13 @@ it('계정마다 시작일이 다르면 따로 적는다', () => {
       completeDays: 10,
       beforeDates: dates(3),
       starts: [
-        { customerId: '2630153', start: '2026-10-17' },
+        { customerId: '2630153', start: '2026-10-17', name: 'ameaning' },
         { customerId: '4409937', start: '2026-11-17' },
       ],
     }
   )
-  expect(container).toHaveTextContent('계정 2630153: 10월 17일부터 · 계정 4409937: 11월 17일부터')
+  // 브랜드 키가 있으면 그 이름, 없으면 계정 ID
+  expect(container).toHaveTextContent('ameaning: 10월 17일부터 · 계정 4409937: 11월 17일부터')
 })
 
 it('전부 수집됐으면 안내 없음', () => {

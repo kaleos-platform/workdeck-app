@@ -90,7 +90,7 @@ export function CampaignTable({
     })
 
   return (
-    // 컬럼 폭 합계 1050px
+    // 컬럼 폭 합계 1220px
     <Table className="min-w-[1220px] table-fixed">
       <TableHeader>
         <TableRow>
