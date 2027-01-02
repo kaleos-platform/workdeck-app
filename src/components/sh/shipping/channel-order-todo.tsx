@@ -500,6 +500,66 @@ function AckedSection({ acked }: { acked: AckView[] }) {
   )
 }
 
+const HOLD_LABEL: Record<string, string> = {
+  unmatched_product: '상품 연결 안 됨',
+  claim: '교환·반품·일부 취소',
+  cancelled: '취소',
+  arrival_guarantee: 'N배송',
+  registered_manual: '직접 등록됨',
+  dispatched: '이미 출고',
+}
+
+function PreviewSection({ preview }: { preview: TodoView['preview'] }) {
+  if (!preview.length) return null
+  return (
+    <Collapsible className="rounded-md border">
+      <CollapsibleTrigger className="group flex h-11 w-full items-center gap-1.5 px-3 text-sm font-medium sm:h-10">
+        <ChevronRight
+          className="size-4 transition-transform group-data-[state=open]:rotate-90"
+          aria-hidden
+        />
+        자동 등록 미리보기
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className="space-y-3 border-t p-3 text-sm">
+          <p className="break-keep text-muted-foreground">
+            최근 7일 결제 후 1영업일이 지난 주문을 자동으로 등록했다면 직접 등록한 내용과 같았을지
+            비교합니다. 배송 데이터는 바뀌지 않습니다.
+          </p>
+          {preview.map((p) => {
+            const holds = Object.entries(HOLD_LABEL)
+              .map(([k, label]) => {
+                const n = p.holds[k as keyof typeof p.holds]
+                return n ? `${label} ${n}` : null
+              })
+              .filter(Boolean)
+            return (
+              <div key={p.channelId} className="space-y-1">
+                <p className="break-keep tabular-nums">
+                  <span className="font-medium">{shortChannelName(p.channel)}</span> — 대상{' '}
+                  {p.total}건 · 일치 {p.agree} · 주문 단위로 묶어 등록 {p.merged_manual} · 다름{' '}
+                  {p.mismatch} · 직접 등록 없음 {p.missing_manual} · 비교 불가 {p.unverified} · 지금
+                  자동 등록 가능 {p.ready}
+                  {holds.length > 0 && ` · 자동 등록 제외: ${holds.join(', ')}`}
+                </p>
+                {p.samples.length > 0 && (
+                  <ul className="space-y-0.5 text-xs text-muted-foreground">
+                    {p.samples.map((x) => (
+                      <li key={x.unitKey} className="break-all">
+                        <span className="tabular-nums">{x.orderRef}</span> · {x.reason}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  )
+}
+
 export function ChannelOrderTodo({
   view,
   group,
@@ -553,6 +613,8 @@ export function ChannelOrderTodo({
         </div>
       ) : (
         <>
+          <PreviewSection preview={view.preview} />
+
           {/* 데스크톱 필터 칩 */}
           <div className="hidden flex-wrap items-center gap-2 sm:flex">
             <Link href={href(null, activeChannel)} className={chip(!activeGroup)}>
