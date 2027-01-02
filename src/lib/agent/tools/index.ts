@@ -13,6 +13,7 @@ import { secretTools } from './secret-tools'
 import { recruitingTools } from './recruiting-tools'
 import { browserTools } from './browser-tools'
 import { feedbackTools } from './feedback-tools'
+import { companyAdminTools } from './company-admin-tools'
 
 export type { ToolMode, McpToolContext, ToolDefinition } from './types'
 
@@ -39,4 +40,5 @@ export const toolDefinitions: ToolDefinition[] = [
   ...recruitingTools,
   ...browserTools,
   ...feedbackTools,
+  ...companyAdminTools,
 ]

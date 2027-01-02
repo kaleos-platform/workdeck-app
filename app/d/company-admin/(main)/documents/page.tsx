@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
+import { DocumentsView } from '@/components/company-admin/documents/documents-view'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Card, CardContent } from '@/components/ui/card'
 import { resolveDeckContext } from '@/lib/api-helpers'
 import { onboardingRedirect } from '@/lib/company-admin/gate'
 import { COMPANY_ADMIN_DECK_ID } from '@/lib/deck-routes'
@@ -10,16 +10,16 @@ export default async function CompanyAdminDocumentsPage() {
   const resolved = await resolveDeckContext(COMPANY_ADMIN_DECK_ID)
   if ('error' in resolved) redirect('/my-deck')
 
-  const profile = await prisma.companyLegalProfile.findUnique({
-    where: { spaceId: resolved.space.id },
-    select: { spaceId: true },
-  })
+  const where = { spaceId: resolved.space.id }
+  const [profile, company] = await Promise.all([
+    prisma.companyLegalProfile.findUnique({ where, select: { spaceId: true } }),
+    prisma.companyProfile.findUnique({ where, select: { companyName: true } }),
+  ])
   const to = onboardingRedirect(!!profile, resolved.role)
   if (to) redirect(to)
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight">서류함</h1>
       {!profile && (
         <Alert>
           <AlertDescription>
@@ -27,11 +27,7 @@ export default async function CompanyAdminDocumentsPage() {
           </AlertDescription>
         </Alert>
       )}
-      <Card>
-        <CardContent className="text-sm text-muted-foreground">
-          서류함은 다음 업데이트에서 열립니다.
-        </CardContent>
-      </Card>
+      <DocumentsView companyName={company?.companyName ?? null} />
     </div>
   )
 }

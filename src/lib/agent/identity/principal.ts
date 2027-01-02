@@ -26,6 +26,7 @@ export const SCOPES = [
   'hiring:read',
   'hiring:write',
   'inquiry:write',
+  'company:read',
   // Workdeck 의견 접수(배포 2 도구). 업무 쓰기가 아니라 slack_post 자격에서 제외한다.
   'feedback:write',
 ] as const
