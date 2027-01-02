@@ -470,6 +470,20 @@ describe('연결 상태', () => {
     expect((await loadSearchTerms('s1', terms(), NOW)).connection).toEqual(ok)
   })
 
+  it('안내 줄 계정은 연결할 때 입력한 브랜드 키, 없으면 name 없음', async () => {
+    seed()
+    account('B', '2026-12-30')
+    credential()
+    const overview = await loadOverview('s1', PERIOD, NOW)
+    expect(overview.status.termConvStarts.map((s) => s.name)).toEqual(['ameaning', undefined])
+    const search = await loadSearchTerms(
+      's1',
+      parseSearchTermParams({ from: '2026-11-01', to: '2026-11-30' }, NOW),
+      NOW
+    )
+    expect(search.view.basis.starts.map((s) => s.name)).toEqual(['ameaning', undefined])
+  })
+
   it('다른 Space 의 자격증명은 보지 않는다', async () => {
     seed()
     credential({ spaceId: 's2' })

@@ -113,7 +113,7 @@ describe('metrics', () => {
     addConv(m, { convMethod: 1, convType: 'purchase', convCount: 1, convAmount: 30000 })
     addConv(m, { convMethod: 1, convType: 'add_to_cart', convCount: 1, convAmount: 50000 })
     expect(m).toMatchObject({ purchaseAmount: 30000, allConvAmount: 80000, purchaseCount: 1 })
-    expect(ratios(m)).toEqual({ purchaseRoas: 300, allRoas: 800, cpc: 1000 })
+    expect(ratios(m)).toEqual({ purchaseRoas: 300, allRoas: 800, cpc: 1000, ctr: 10, cvr: 10 })
   })
 
   it('직접·간접을 나눠 갖는다', () => {
@@ -135,7 +135,13 @@ describe('metrics', () => {
   it('분모 0은 null', () => {
     const m = emptyMetrics()
     addConv(m, { convMethod: 1, convType: 'purchase', convCount: 1, convAmount: 10000 })
-    expect(ratios(m)).toEqual({ purchaseRoas: null, allRoas: null, cpc: null })
+    expect(ratios(m)).toEqual({
+      purchaseRoas: null,
+      allRoas: null,
+      cpc: null,
+      ctr: null,
+      cvr: null,
+    })
   })
 })
 

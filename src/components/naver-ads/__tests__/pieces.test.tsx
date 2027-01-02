@@ -79,6 +79,18 @@ describe('StatusLine', () => {
       screen.getByText('검색어별 구매는 A 11월 17일 · B 11월 18일부터(네이버 보관 45일)')
     ).toBeInTheDocument()
     two.unmount()
+    const named = line({
+      termConvStarts: [
+        { customerId: 'A', start: '2026-11-17', name: 'kreamd' },
+        { customerId: 'B', start: '2026-11-18', name: 'ameaning' },
+      ],
+    })
+    expect(
+      screen.getByText(
+        '검색어별 구매는 kreamd 11월 17일 · ameaning 11월 18일부터(네이버 보관 45일)'
+      )
+    ).toBeInTheDocument()
+    named.unmount()
     line()
     expect(screen.getByText('검색어별 구매는 아직 없음(네이버 보관 45일)')).toBeInTheDocument()
   })

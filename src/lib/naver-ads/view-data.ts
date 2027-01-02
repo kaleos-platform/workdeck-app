@@ -67,12 +67,20 @@ const convValues = (s: ConvSum) => ({
   convAmount: s.convAmount ?? 0,
 })
 
-/** Json config.customers(브랜드→계정) 의 계정 ID. 모양이 다르면 [] */
-function configCustomerIds(config: unknown): string[] {
+/** Json config.customers(브랜드→계정) 를 계정 ID → 브랜드 키로. 모양이 다르면 {} */
+function configAccountNames(config: unknown): Record<string, string> {
   const customers = (config as { customers?: unknown } | null)?.customers
-  if (!customers || typeof customers !== 'object' || Array.isArray(customers)) return []
-  return Object.values(customers).filter((v): v is string => typeof v === 'string')
+  if (!customers || typeof customers !== 'object' || Array.isArray(customers)) return {}
+  return Object.fromEntries(
+    Object.entries(customers).flatMap(([brand, id]) =>
+      typeof id === 'string' ? [[id, brand]] : []
+    )
+  )
 }
+
+/** 안내 줄의 계정 표시: 연결할 때 입력한 브랜드 키. 없으면 name 없음(화면이 계정 ID 로 표시) */
+const withNames = <T extends { customerId: string }>(rows: T[], names: Record<string, string>) =>
+  rows.map((r) => ({ ...r, name: names[r.customerId] }))
 
 /** 계정·엔티티·일지·연결 상태 조회, 대상 계정, 수집 상태 */
 async function loadBase(
@@ -153,6 +161,7 @@ async function loadBase(
     if (brand.adgroupIds && !brand.adgroupIds.has(params.adgroup)) targets = []
   }
 
+  const accountNames = configAccountNames(credential?.config)
   return {
     range,
     yesterday,
@@ -161,12 +170,10 @@ async function loadBase(
     entities,
     targets,
     brandAdgroupIds: brand.adgroupIds,
+    accountNames,
     // 화면 필터(targets)와 무관하게 config 의 계정 전체 기준
     connection: buildConnectionStatus({
-      credential: credential && {
-        ...credential,
-        customerIds: configCustomerIds(credential.config),
-      },
+      credential: credential && { ...credential, customerIds: Object.keys(accountNames) },
       campaigns: entities.filter((e) => e.type === 'CAMPAIGN'),
     }),
     logs: logRows.map(toDay),
@@ -184,12 +191,17 @@ async function loadBase(
 type Base = Awaited<ReturnType<typeof loadBase>>
 
 /** 수집 상태는 화면 기간과 무관하게 최근 7일 일지로 판정한다 */
-const collectionStatus = (base: Base, dailyLogKeys: Awaited<ReturnType<typeof loadDailyLogKeys>>) =>
-  buildCollectionStatus({
+const collectionStatus = (
+  base: Base,
+  dailyLogKeys: Awaited<ReturnType<typeof loadDailyLogKeys>>
+) => {
+  const status = buildCollectionStatus({
     ...base.statusInput,
     recentLogs: base.logs.filter((l) => l.date >= base.recentFrom),
     dailyLogKeys,
   })
+  return { ...status, termConvStarts: withNames(status.termConvStarts, base.accountNames) }
+}
 
 /** 무일지 공백 계산용 키: 가장 이른 startDay 부터 어제-7 까지 */
 async function loadDailyLogKeys(spaceId: string, { accounts, yesterday }: Base) {
@@ -442,7 +454,7 @@ export async function loadSearchTerms(
     : [[], []]
 
   const shopping = shoppingCampaignIds(base.entities)
-  const view = buildSearchTerms({
+  const built = buildSearchTerms({
     range: base.range,
     params,
     coverage,
@@ -452,6 +464,10 @@ export async function loadSearchTerms(
     hasAccounts: base.accounts.length > 0,
     unsyncedCampaigns,
   })
+  const view = {
+    ...built,
+    basis: { ...built.basis, starts: withNames(built.basis.starts, base.accountNames) },
+  }
   // 검색어 전환 시작일 앞은 눌러도 「보관 시작 전」이라 찾지 않는다
   const lastActive = wantsLastActive(view.empty, params.q)
     ? await loadLastActive(

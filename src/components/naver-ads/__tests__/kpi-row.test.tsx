@@ -13,6 +13,8 @@ const zero = {
   purchaseRoas: null,
   allRoas: null,
   cpc: null,
+  ctr: null,
+  cvr: null,
 }
 const values = (c: HTMLElement) => [...c.querySelectorAll('dd')].map((d) => d.textContent)
 
