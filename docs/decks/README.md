@@ -18,7 +18,7 @@
 | `recruiting`    | 모집 관리        |
 | `inquiry`       | 문의 관리        |
 | `naver-ads`     | 네이버 광고 관리 |
-| `company-admin` | 회사 관리 (계획, `DeckVariant` 추가 전) |
+| `company-admin` | 회사 관리        |
 
 ## 하위 폴더 컨벤션
 

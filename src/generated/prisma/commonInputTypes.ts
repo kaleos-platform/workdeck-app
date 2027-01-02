@@ -2342,6 +2342,125 @@ export type EnumNaverAdEntityTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumNaverAdEntityTypeFilter<$PrismaModel>
 }
 
+export type EnumCompanyEntityTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyEntityType | Prisma.EnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyEntityType[] | Prisma.ListEnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyEntityType[] | Prisma.ListEnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyEntityTypeFilter<$PrismaModel> | $Enums.CompanyEntityType
+}
+
+export type EnumCompanyTaxTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyTaxType | Prisma.EnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyTaxType[] | Prisma.ListEnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyTaxType[] | Prisma.ListEnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyTaxTypeFilter<$PrismaModel> | $Enums.CompanyTaxType
+}
+
+export type EnumTriFilter<$PrismaModel = never> = {
+  equals?: $Enums.Tri | Prisma.EnumTriFieldRefInput<$PrismaModel>
+  in?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTriFilter<$PrismaModel> | $Enums.Tri
+}
+
+export type EnumTriNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.Tri | Prisma.EnumTriFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTriNullableFilter<$PrismaModel> | $Enums.Tri | null
+}
+
+export type EnumCompanyEntityTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyEntityType | Prisma.EnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyEntityType[] | Prisma.ListEnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyEntityType[] | Prisma.ListEnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyEntityTypeWithAggregatesFilter<$PrismaModel> | $Enums.CompanyEntityType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyEntityTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyEntityTypeFilter<$PrismaModel>
+}
+
+export type EnumCompanyTaxTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyTaxType | Prisma.EnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyTaxType[] | Prisma.ListEnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyTaxType[] | Prisma.ListEnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyTaxTypeWithAggregatesFilter<$PrismaModel> | $Enums.CompanyTaxType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyTaxTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyTaxTypeFilter<$PrismaModel>
+}
+
+export type EnumTriWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Tri | Prisma.EnumTriFieldRefInput<$PrismaModel>
+  in?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTriWithAggregatesFilter<$PrismaModel> | $Enums.Tri
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTriFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTriFilter<$PrismaModel>
+}
+
+export type EnumTriNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Tri | Prisma.EnumTriFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTriNullableWithAggregatesFilter<$PrismaModel> | $Enums.Tri | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTriNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTriNullableFilter<$PrismaModel>
+}
+
+export type EnumCompanyDocumentKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentKind | Prisma.EnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentKind[] | Prisma.ListEnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentKind[] | Prisma.ListEnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentKindFilter<$PrismaModel> | $Enums.CompanyDocumentKind
+}
+
+export type EnumCompanyDocumentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentStatus | Prisma.EnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentStatus[] | Prisma.ListEnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentStatus[] | Prisma.ListEnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentStatusFilter<$PrismaModel> | $Enums.CompanyDocumentStatus
+}
+
+export type EnumCompanyDocumentKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentKind | Prisma.EnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentKind[] | Prisma.ListEnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentKind[] | Prisma.ListEnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentKindWithAggregatesFilter<$PrismaModel> | $Enums.CompanyDocumentKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyDocumentKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyDocumentKindFilter<$PrismaModel>
+}
+
+export type EnumCompanyDocumentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentStatus | Prisma.EnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentStatus[] | Prisma.ListEnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentStatus[] | Prisma.ListEnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentStatusWithAggregatesFilter<$PrismaModel> | $Enums.CompanyDocumentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyDocumentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyDocumentStatusFilter<$PrismaModel>
+}
+
+export type EnumCompanyDocumentAccessActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentAccessAction | Prisma.EnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentAccessAction[] | Prisma.ListEnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentAccessAction[] | Prisma.ListEnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentAccessActionFilter<$PrismaModel> | $Enums.CompanyDocumentAccessAction
+}
+
+export type EnumCompanyDocumentAccessActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentAccessAction | Prisma.EnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentAccessAction[] | Prisma.ListEnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentAccessAction[] | Prisma.ListEnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentAccessActionWithAggregatesFilter<$PrismaModel> | $Enums.CompanyDocumentAccessAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyDocumentAccessActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyDocumentAccessActionFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -4603,6 +4722,125 @@ export type NestedEnumNaverAdEntityTypeWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumNaverAdEntityTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumNaverAdEntityTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumCompanyEntityTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyEntityType | Prisma.EnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyEntityType[] | Prisma.ListEnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyEntityType[] | Prisma.ListEnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyEntityTypeFilter<$PrismaModel> | $Enums.CompanyEntityType
+}
+
+export type NestedEnumCompanyTaxTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyTaxType | Prisma.EnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyTaxType[] | Prisma.ListEnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyTaxType[] | Prisma.ListEnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyTaxTypeFilter<$PrismaModel> | $Enums.CompanyTaxType
+}
+
+export type NestedEnumTriFilter<$PrismaModel = never> = {
+  equals?: $Enums.Tri | Prisma.EnumTriFieldRefInput<$PrismaModel>
+  in?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTriFilter<$PrismaModel> | $Enums.Tri
+}
+
+export type NestedEnumTriNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.Tri | Prisma.EnumTriFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTriNullableFilter<$PrismaModel> | $Enums.Tri | null
+}
+
+export type NestedEnumCompanyEntityTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyEntityType | Prisma.EnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyEntityType[] | Prisma.ListEnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyEntityType[] | Prisma.ListEnumCompanyEntityTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyEntityTypeWithAggregatesFilter<$PrismaModel> | $Enums.CompanyEntityType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyEntityTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyEntityTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumCompanyTaxTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyTaxType | Prisma.EnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyTaxType[] | Prisma.ListEnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyTaxType[] | Prisma.ListEnumCompanyTaxTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyTaxTypeWithAggregatesFilter<$PrismaModel> | $Enums.CompanyTaxType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyTaxTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyTaxTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumTriWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Tri | Prisma.EnumTriFieldRefInput<$PrismaModel>
+  in?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTriWithAggregatesFilter<$PrismaModel> | $Enums.Tri
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTriFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTriFilter<$PrismaModel>
+}
+
+export type NestedEnumTriNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Tri | Prisma.EnumTriFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Tri[] | Prisma.ListEnumTriFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTriNullableWithAggregatesFilter<$PrismaModel> | $Enums.Tri | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTriNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTriNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumCompanyDocumentKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentKind | Prisma.EnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentKind[] | Prisma.ListEnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentKind[] | Prisma.ListEnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentKindFilter<$PrismaModel> | $Enums.CompanyDocumentKind
+}
+
+export type NestedEnumCompanyDocumentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentStatus | Prisma.EnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentStatus[] | Prisma.ListEnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentStatus[] | Prisma.ListEnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentStatusFilter<$PrismaModel> | $Enums.CompanyDocumentStatus
+}
+
+export type NestedEnumCompanyDocumentKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentKind | Prisma.EnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentKind[] | Prisma.ListEnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentKind[] | Prisma.ListEnumCompanyDocumentKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentKindWithAggregatesFilter<$PrismaModel> | $Enums.CompanyDocumentKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyDocumentKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyDocumentKindFilter<$PrismaModel>
+}
+
+export type NestedEnumCompanyDocumentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentStatus | Prisma.EnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentStatus[] | Prisma.ListEnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentStatus[] | Prisma.ListEnumCompanyDocumentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentStatusWithAggregatesFilter<$PrismaModel> | $Enums.CompanyDocumentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyDocumentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyDocumentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumCompanyDocumentAccessActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentAccessAction | Prisma.EnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentAccessAction[] | Prisma.ListEnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentAccessAction[] | Prisma.ListEnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentAccessActionFilter<$PrismaModel> | $Enums.CompanyDocumentAccessAction
+}
+
+export type NestedEnumCompanyDocumentAccessActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CompanyDocumentAccessAction | Prisma.EnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  in?: $Enums.CompanyDocumentAccessAction[] | Prisma.ListEnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CompanyDocumentAccessAction[] | Prisma.ListEnumCompanyDocumentAccessActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCompanyDocumentAccessActionWithAggregatesFilter<$PrismaModel> | $Enums.CompanyDocumentAccessAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCompanyDocumentAccessActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCompanyDocumentAccessActionFilter<$PrismaModel>
 }
 
 

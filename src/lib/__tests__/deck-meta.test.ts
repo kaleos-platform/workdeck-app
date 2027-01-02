@@ -25,3 +25,15 @@ it('naver-ads: 메타·경로가 등록되고 준비중이며 가격표에는 �
   })
   expect(DECK_PRICING_ROWS.some((r) => (r.slug as string) === 'naver-ads')).toBe(false)
 })
+
+it('company-admin: 메타·경로가 등록되고 준비중이며 가격표에는 없다', () => {
+  expect(getDeckMeta('company-admin')?.name).toBe('회사 관리')
+  expect(getDeckHref('company-admin')).toBe('/d/company-admin')
+  expect(DECK_CATALOG_DEFAULTS.find((d) => d.id === 'company-admin')).toEqual({
+    id: 'company-admin',
+    name: '회사 관리',
+    monthlyPrice: 30000,
+    released: false,
+  })
+  expect(DECK_PRICING_ROWS.some((r) => (r.slug as string) === 'company-admin')).toBe(false)
+})
