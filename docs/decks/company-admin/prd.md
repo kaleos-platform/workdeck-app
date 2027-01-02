@@ -68,30 +68,30 @@ P1이 푸는 문제는 두 가지다.
 
 ## 4. P1 범위
 
-| 기능 | 내용 |
-|---|---|
-| 온보딩 설문 | deck 첫 진입 때(프로필 없음, ADMIN 이상) 3단계 설문으로 보낸다: ① 사업자 ② 사람과 지급 ③ 규모·확인. 질문마다 안내 카드(§4.1)를 붙인다. 모든 예/아니오 질문에 「모름」이 있다. 마지막 단계에서 답 요약과 추천 서류를 보여 주고 저장 후 서류함으로 간다. MEMBER는 온보딩으로 보내지 않고 서류함에 "관리자가 아직 회사 유형을 정하지 않았습니다" 배너를 보인다. |
-| 설정에서 수정 | 설정 → 회사 유형. 같은 질문을 한 화면에 묶어 보이고, 질문마다 「기준 보기」를 접어 둔다. 「모름」인 질문에는 「확인 필요」 표시를 단다. 수정은 ADMIN 이상이다. |
-| 프로필 답의 P1 사용처 | ① 서류 분류 선택지(법인 전용 분류는 개인에게 숨김, §6.1) ② 추천 서류 목록과 서류함 안내 줄 ③ 후속 기한 기능의 입력(지금은 저장만). 법인 메뉴(P2)가 생기면 메뉴 노출에도 쓴다. |
-| 서류함 | 업로드(PDF·이미지), 분류, 발급일·만료일, 메모, 민감 표시, 새 버전 올리기(이전 버전 보관), 삭제. **검색**은 서류 이름과 메모로 찾는다. **필터**는 문서 유형(분류) 탭이다(모바일은 Select). 만료일이 30일 안이면 목록에 만료 D-N을 amber로 보인다(알림은 보내지 않는다). |
-| zip 내보내기 | 서류함 전체(현재 버전, 선택하면 이전 버전 포함) + 목록 CSV. zip 하나에 **파일 500개·200MB**까지 담고, 넘으면 여러 zip(1/N)으로 나눠 받는다. 받지 못한 파일은 다시 시도할 수 있고, 파일별 개별 다운로드 목록도 함께 준다. 미구독 파기 안내 메일에 내보내기 링크를 넣는다. |
+| 기능                  | 내용                                                                                                                                                                                                                                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 온보딩 설문           | deck 첫 진입 때(프로필 없음, ADMIN 이상) 3단계 설문으로 보낸다: ① 사업자 ② 사람과 지급 ③ 규모·확인. 질문마다 안내 카드(§4.1)를 붙인다. 모든 예/아니오 질문에 「모름」이 있다. 마지막 단계에서 답 요약과 추천 서류를 보여 주고 저장 후 서류함으로 간다. MEMBER는 온보딩으로 보내지 않고 서류함에 "관리자가 아직 회사 유형을 정하지 않았습니다" 배너를 보인다. |
+| 설정에서 수정         | 설정 → 회사 유형. 같은 질문을 한 화면에 묶어 보이고, 질문마다 「기준 보기」를 접어 둔다. 「모름」인 질문에는 「확인 필요」 표시를 단다. 수정은 ADMIN 이상이다.                                                                                                                                                                                               |
+| 프로필 답의 P1 사용처 | ① 서류 분류 선택지(법인 전용 분류는 개인에게 숨김, §6.1) ② 추천 서류 목록과 서류함 안내 줄 ③ 후속 기한 기능의 입력(지금은 저장만). 법인 메뉴(P2)가 생기면 메뉴 노출에도 쓴다.                                                                                                                                                                                |
+| 서류함                | 업로드(PDF·이미지), 분류, 발급일·만료일, 메모, 민감 표시, 새 버전 올리기(이전 버전 보관), 삭제. **검색**은 서류 이름과 메모로 찾는다. **필터**는 문서 유형(분류) 탭이다(모바일은 Select). 만료일이 30일 안이면 목록에 만료 D-N을 amber로 보인다(알림은 보내지 않는다).                                                                                       |
+| zip 내보내기          | 서류함 전체(현재 버전, 선택하면 이전 버전 포함) + 목록 CSV. zip 하나에 **파일 500개·200MB**까지 담고, 넘으면 여러 zip(1/N)으로 나눠 받는다. 받지 못한 파일은 다시 시도할 수 있고, 파일별 개별 다운로드 목록도 함께 준다. 미구독 파기 안내 메일에 내보내기 링크를 넣는다.                                                                                     |
 
 ### 4.1 온보딩 안내 카드
 
-질문마다 **정의**(한 줄), **판단 기준**(사용자가 자기 상황과 대조할 금액·업종·기한), **확인하는 곳**, **1차 출처 링크**를 단다. 카드 아래에 "참고용 안내입니다. 확인 YYYY-MM-DD"를 둔다. 문구는 코드 상수(`ONBOARDING_GUIDES`)로 두고 출처별 `checkedAt`을 적는다. **구현 첫 단계에서 링크 원문과 기준 수치를 다시 대조한다**(아래는 2027-01-02 리서치·국세청 검색 기준). 2차 출처로만 확인한 수치는 문구에 넣지 않는다.
+질문마다 **정의**(한 줄), **판단 기준**(사용자가 자기 상황과 대조할 금액·업종·기한), **확인하는 곳**, **1차 출처 링크**를 단다. 카드 아래에 "참고용 안내입니다. 확인 YYYY-MM-DD"를 둔다. 문구는 코드 상수(`ONBOARDING_GUIDES`)로 두고 출처별 `checkedAt`을 적는다. **구현 첫 단계에서 링크 원문과 기준 수치를 다시 대조한다**(2027-01-02 1차 대조 완료, 결과는 구현 계획 S2). 2차 출처로만 확인한 수치는 문구에 넣지 않는다.
 
-| 질문 | 대상 | 판단 기준(요지) | 확인하는 곳 | 출처 |
-|---|---|---|---|---|
-| 사업자 형태(개인 / 주식회사 / 유한회사) | 전체 | 법인등록번호(13자리)가 있거나 등록증 제목이 법인사업자면 법인 | 사업자등록증 | [국세청 사업자등록](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2444&cntntsId=7777) |
-| 과세 유형(일반 / 간이 / 면세) | 전체(법인은 간이 없음) | 간이: 직전 연도 공급대가 1억 400만 원 미만 개인(부동산임대·과세유흥 4,800만 원), 일부 업종 배제. 면세: 면세 재화·용역만 공급 | 사업자등록증 과세 유형 표기 | [부가가치세 개요](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7693&mi=2272) |
-| 결산월 | 법인 | 정관의 사업연도. 법인세는 결산월 말일부터 3개월 안 | 정관, 법인등기부 | [2027 세무일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027) |
-| 직원 | 전체 | 근로계약을 맺고 급여를 주는 사람(아르바이트·일용직 포함, 대표 본인 제외) | 급여 이체, 4대보험 가입 내역 | [간이지급명세서(근로)](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40678&cntntsId=239032) |
-| 원천징수 지급 | 전체 | 프리랜서 3.3% 대가, 강사료·원고료 등 기타소득, 이자·배당, 법인 대표 급여 | 이체 내역 | [사업소득 원천징수](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7902&mi=6622) |
-| 원천세 반기별 납부 | 전체 | 직전 연도 상시 종업원 20명 이하 사업자가 신청해 **승인받은 경우만** 예 | 홈택스 신청 내역, 승인 통지 | [신고납부기한](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2414&cntntsId=7702) · [간이지급명세서(근로)](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40678&cntntsId=239032) |
-| 성실신고 확인 대상(개인) | 개인 | 해당 연도 수입금액 15억(농업·도소매 등) / 7.5억(제조·음식·숙박 등) / 5억(서비스 등) 이상 | 올해 매출, 담당 세무사 | [성실신고확인](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2234&cntntsId=7672) |
-| 성실신고 확인 대상(법인) | 법인 | 부동산임대 주업 등 소규모 법인, 성실신고 대상 개인의 법인 전환 3년 안. **수입 비중 수치는 2차 출처만 있어(리서치 50%·70% 미해결) 문구에 넣지 않고 "세무사와 확인"으로 안내** | 담당 세무사 | [2027 세무일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027) |
-| 직전기 공급가액 1.5억 이상 | 법인 | 이상이면 4·10월 예정신고, 미만이면 고지 납부 | 직전 부가세 신고서 | [법인 부가세](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2273&cntntsId=7694) |
-| 전자세금계산서 의무 | 개인 일반 | 사업장별 직전 연도 공급가액(과세+면세) 8,000만 원 이상이면 다음 해 7/1부터 | 국세청 안내 우편, 홈택스 | [전자세금계산서](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2461&cntntsId=7787) |
+| 질문                                    | 대상                   | 판단 기준(요지)                                                                                                                                                              | 확인하는 곳                  | 출처                                                                                                                                                                                         |
+| --------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 사업자 형태(개인 / 주식회사 / 유한회사) | 전체                   | 법인등록번호(13자리)가 있거나 등록증 제목이 법인사업자면 법인                                                                                                                | 사업자등록증                 | [국세청 사업자등록](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2444&cntntsId=7777)                                                                                                 |
+| 과세 유형(일반 / 간이 / 면세)           | 전체(법인은 간이 없음) | 간이: 1년 매출액(공급대가) 1억 400만 원 미만 개인(부동산임대·과세유흥 4,800만 원), 간이과세 배제 업종·지역은 일반과세. 면세: 면세 재화·용역만 공급                           | 사업자등록증 과세 유형 표기  | [부가가치세 개요](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7693&mi=2272)                                                                                                   |
+| 결산월                                  | 법인                   | 정관의 사업연도. 법인세는 결산월 말일부터 3개월 안                                                                                                                           | 정관, 법인등기부             | [2027 세무일정 3월](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027&taxMonth=03)                                                                                 |
+| 직원                                    | 전체                   | 근로계약을 맺고 급여를 주는 사람(아르바이트·일용직 포함, 대표 본인 제외)                                                                                                     | 급여 이체, 4대보험 가입 내역 | [간이지급명세서(근로)](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40678&cntntsId=239032)                                                                                           |
+| 원천징수 지급                           | 전체                   | 프리랜서 사업소득 3%(지방소득세 포함 흔히 3.3%) 대가, 강사료·원고료 등 기타소득, 이자·배당, 법인 대표 급여                                                                   | 이체 내역                    | [사업소득 원천징수](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7902&mi=6622)                                                                                                 |
+| 원천세 반기별 납부                      | 전체                   | 직전 연도 상시 종업원 20명 이하 사업자가 신청해 **승인받은 경우만** 예                                                                                                       | 홈택스 신청 내역, 승인 통지  | [신고납부기한](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2414&cntntsId=7702) · [간이지급명세서(근로)](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40678&cntntsId=239032) |
+| 성실신고 확인 대상(개인)                | 개인                   | 해당 연도 수입금액 15억(농업·도소매 등) / 7.5억(제조·음식·숙박 등) / 5억(서비스 등) 이상                                                                                     | 올해 매출, 담당 세무사       | [성실신고확인](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2234&cntntsId=7672)                                                                                                      |
+| 성실신고 확인 대상(법인)                | 법인                   | 부동산임대 주업 등 소규모 법인, 성실신고 대상 개인의 법인 전환 3년 안. **수입 비중 수치는 2차 출처만 있어(리서치 50%·70% 미해결) 문구에 넣지 않고 "세무사와 확인"으로 안내** | 담당 세무사                  | [2027 세무일정 4월](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027&taxMonth=04)                                                                                 |
+| 직전기 공급가액 1.5억 이상              | 법인                   | 이상이면 4·10월 예정신고, 미만(소규모 법인)이면 고지 납부                                                                                                                    | 직전 부가세 신고서           | [부가세 신고납부기한](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2273&cntntsId=7694)                                                                                               |
+| 전자세금계산서 의무                     | 개인 일반              | 사업장별 직전 연도 공급가액(과세+면세) 8,000만 원 이상이면 다음 해 7/1부터                                                                                                   | 국세청 안내 우편, 홈택스     | [전자세금계산서](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2461&cntntsId=7787)                                                                                                    |
 
 - 추천 서류: 전체 → 사업자등록증·통장 사본. 법인 → 정관·법인등기부·주주·사원명부 사본·인감증명 추가. 직원 있음 → 사내 규정(선택). 각 항목에 그 분류의 서류가 있으면 「올림」, 없으면 「아직 없음」을 보인다.
 - 기존 deck에는 첫 진입을 온보딩으로 보내는 gate가 없다. 가장 가까운 것은 sales-content 마법사(`app/d/sales-content/onboarding/page.tsx`, 손으로 만든 stepper `src/components/sc/onboarding/wizard-stepper.tsx`)다. 이 구조를 따르고, gate는 서류함 서버 페이지에서 프로필 유무로 판단한다(구현 계획 S9).
@@ -100,13 +100,13 @@ P1이 푸는 문제는 두 가지다.
 
 사이드바 한 그룹으로 묶는다(메모 `feedback_ui_sidebar_unified`). 도메인 탭은 쓰지 않는다. 메뉴는 「서류함」「설정」 두 개다.
 
-| 화면 | 경로(안) | 내용 |
-|---|---|---|
-| 첫 진입 | `/d/company-admin` | 서류함으로 보낸다. 후속에서 홈이 생기면 이 자리를 쓴다. |
-| 온보딩 | `/d/company-admin/onboarding` | 3단계 설문 + 질문별 안내 카드(데스크톱은 질문 옆, 모바일은 질문 아래 「기준 보기」 접기). 사이드바 없는 화면. |
-| 서류함 | `/d/company-admin/documents` | 검색(이름·메모), 문서 유형 탭, 표(분류·이름+메모·발급일·만료일·민감·버전), 추천 서류 안내 줄, 업로드 대화상자, 상세 시트(메모·버전 목록·다운로드), 「전체 내보내기」. 프로필이 없으면 ADMIN 이상은 온보딩으로 보내고 MEMBER는 배너를 본다. |
-| 설정 | `/d/company-admin/settings` | 회사 유형 수정(한 화면, 그룹 3개, 「기준 보기」). 상호·사업자번호는 회사·브랜드 설정 값을 읽기 전용으로 보인다. |
-| 내보내기 | `/settings/billing?space=…&export=company-admin` | deck 밖. 구독 관리 화면에서 여는 대화상자(§9). |
+| 화면     | 경로(안)                                         | 내용                                                                                                                                                                                                                                       |
+| -------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 첫 진입  | `/d/company-admin`                               | 서류함으로 보낸다. 후속에서 홈이 생기면 이 자리를 쓴다.                                                                                                                                                                                    |
+| 온보딩   | `/d/company-admin/onboarding`                    | 3단계 설문 + 질문별 안내 카드(데스크톱은 질문 옆, 모바일은 질문 아래 「기준 보기」 접기). 사이드바 없는 화면.                                                                                                                              |
+| 서류함   | `/d/company-admin/documents`                     | 검색(이름·메모), 문서 유형 탭, 표(분류·이름+메모·발급일·만료일·민감·버전), 추천 서류 안내 줄, 업로드 대화상자, 상세 시트(메모·버전 목록·다운로드), 「전체 내보내기」. 프로필이 없으면 ADMIN 이상은 온보딩으로 보내고 MEMBER는 배너를 본다. |
+| 설정     | `/d/company-admin/settings`                      | 회사 유형 수정(한 화면, 그룹 3개, 「기준 보기」). 상호·사업자번호는 회사·브랜드 설정 값을 읽기 전용으로 보인다.                                                                                                                            |
+| 내보내기 | `/settings/billing?space=…&export=company-admin` | deck 밖. 구독 관리 화면에서 여는 대화상자(§9).                                                                                                                                                                                             |
 
 시안: `docs/design/plans/company-admin-p1/`(PNG·`wireframe.html`).
 
@@ -114,12 +114,12 @@ P1이 푸는 문제는 두 가지다.
 
 모든 모델은 Space 범위다. 가정은 **Space 1개 = 사업자 1개**다. 이름 접두어는 `Company`로 한다. 기존 `CompanyProfile`(테이블 `HiringCompanyProfile`, 공개용)과는 별개이고, 상호와 사업자번호는 그 모델을 단일 출처로 읽는다.
 
-| 모델 | 주요 필드 | 메모 |
-|---|---|---|
-| `CompanyLegalProfile` | spaceId(@id), entityType(SOLE·STOCK·LLC), taxType(GENERAL·SIMPLIFIED·EXEMPT), fiscalYearEndMonth(법인, 기본 12), hasEmployees, hasWithholdingPayments, withholdingSemiAnnual, sincereFilingTarget, prevPeriodSupplyOver150M(법인), eTaxInvoiceRequired(개인 일반), openedAt?, corpRegNo?, updatedById | 예/아니오/모름 답은 enum `Tri`(YES·NO·UNKNOWN)로 둔다. 매출 금액은 받지 않는다. **행이 있으면 온보딩 완료**로 본다. 온보딩 중간 답은 저장하지 않고 마지막 단계의 「저장」에서 한 번에 만든다. |
-| `CompanyDocument` | id, spaceId, kind(§6.1), title, memo?(500자), storagePath, fileName, mimeType, sizeBytes, issuedAt?, expiresAt?, sensitive, supersedesId?, uploadedById, createdAt | 새 버전은 새 행으로 만들고 supersedesId로 잇는다(메모는 이어받는다). 목록은 최신 버전만 보인다. 메모 입력칸에 「주민번호·비밀번호는 적지 마세요」를 안내한다. |
-| `CompanyDocumentAccessLog` | id, spaceId(문자열), userId(문자열), documentId?(문자열), exportId?, action(VIEW·DOWNLOAD·EXPORT), createdAt | **Space·User·Document와 FK를 걸지 않는다.** 그래야 파기·탈퇴(Space 삭제)에도 기록이 남는다. 민감 서류의 URL 발급과, 내보내기에 포함된 파일마다 한 건씩 기록한다. **2년 보관**한다(안전성 확보조치 기준의 접속기록: 고유식별정보가 찍힌 첨부를 다루므로 2년). 2년이 지나면 보관 cron이 지운다. |
-| 파일 삭제 ledger | 기존 버킷 삭제 ledger 패턴을 따른다(구현 계획 참조) | DB 행은 지웠는데 파일이 남는 일을 막는다. |
+| 모델                       | 주요 필드                                                                                                                                                                                                                                                                                             | 메모                                                                                                                                                                                                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CompanyLegalProfile`      | spaceId(@id), entityType(SOLE·STOCK·LLC), taxType(GENERAL·SIMPLIFIED·EXEMPT), fiscalYearEndMonth(법인, 기본 12), hasEmployees, hasWithholdingPayments, withholdingSemiAnnual, sincereFilingTarget, prevPeriodSupplyOver150M(법인), eTaxInvoiceRequired(개인 일반), openedAt?, corpRegNo?, updatedById | 예/아니오/모름 답은 enum `Tri`(YES·NO·UNKNOWN)로 둔다. 매출 금액은 받지 않는다. **행이 있으면 온보딩 완료**로 본다. 온보딩 중간 답은 저장하지 않고 마지막 단계의 「저장」에서 한 번에 만든다.                                                                                                 |
+| `CompanyDocument`          | id, spaceId, kind(§6.1), title, memo?(500자), storagePath, fileName, mimeType, sizeBytes, issuedAt?, expiresAt?, sensitive, supersedesId?, uploadedById, createdAt                                                                                                                                    | 새 버전은 새 행으로 만들고 supersedesId로 잇는다(메모는 이어받는다). 목록은 최신 버전만 보인다. 메모 입력칸에 「주민번호·비밀번호는 적지 마세요」를 안내한다.                                                                                                                                 |
+| `CompanyDocumentAccessLog` | id, spaceId(문자열), userId(문자열), documentId?(문자열), exportId?, action(VIEW·DOWNLOAD·EXPORT), createdAt                                                                                                                                                                                          | **Space·User·Document와 FK를 걸지 않는다.** 그래야 파기·탈퇴(Space 삭제)에도 기록이 남는다. 민감 서류의 URL 발급과, 내보내기에 포함된 파일마다 한 건씩 기록한다. **2년 보관**한다(안전성 확보조치 기준의 접속기록: 고유식별정보가 찍힌 첨부를 다루므로 2년). 2년이 지나면 보관 cron이 지운다. |
+| 파일 삭제 ledger           | 기존 버킷 삭제 ledger 패턴을 따른다(구현 계획 참조)                                                                                                                                                                                                                                                   | DB 행은 지웠는데 파일이 남는 일을 막는다.                                                                                                                                                                                                                                                     |
 
 기한 기능용 모델(`CompanyDeadlineState`, `CompanyNoticeBatch`)은 후속으로 옮겼다. 설계 초안은 §8.4에 남긴다.
 
@@ -132,13 +132,13 @@ P1이 푸는 문제는 두 가지다.
 
 ## 7. 권한과 민감정보
 
-| 동작 | OWNER | ADMIN | MEMBER |
-|---|---|---|---|
-| 회사 유형 보기 | ○ | ○ | ○ |
-| 온보딩 설문 작성, 회사 유형 수정 | ○ | ○ | × |
-| 일반 서류 보기·내려받기·올리기 | ○ | ○ | ○ |
-| 민감 서류 보기·내려받기·메모 보기, 민감 표시 끄기 | ○ | ○ | × (목록에 이름과 분류만 보임. 검색도 민감 서류의 메모는 찾지 않는다) |
-| 서류 삭제, zip 내보내기 | ○ | ○ | × |
+| 동작                                              | OWNER | ADMIN | MEMBER                                                               |
+| ------------------------------------------------- | ----- | ----- | -------------------------------------------------------------------- |
+| 회사 유형 보기                                    | ○     | ○     | ○                                                                    |
+| 온보딩 설문 작성, 회사 유형 수정                  | ○     | ○     | ×                                                                    |
+| 일반 서류 보기·내려받기·올리기                    | ○     | ○     | ○                                                                    |
+| 민감 서류 보기·내려받기·메모 보기, 민감 표시 끄기 | ○     | ○     | × (목록에 이름과 분류만 보임. 검색도 민감 서류의 메모는 찾지 않는다) |
+| 서류 삭제, zip 내보내기                           | ○     | ○     | ×                                                                    |
 
 - 판정은 기존 역할 판정을 재사용하고, 서버 API에서 막는다. 파일은 비공개 버킷에 두고, **유효기간 60초**의 signed URL로만 내준다. 열기·내려받기를 누를 때마다 권한을 다시 확인하고 URL을 새로 발급한다. 내보내기도 파일을 받아 오는 순간에 파일별로 발급한다.
 - **감사 범위는 「URL 발급 기록」이다.** 누가 언제 어떤 파일의 URL을 받았는지는 남지만, 실제로 내려받았는지나 몇 번 받았는지는 감사하지 않는다(Storage가 직접 내주므로 워크덱 서버를 거치지 않는다).
@@ -156,24 +156,24 @@ P1이 푸는 문제는 두 가지다.
 규칙은 DB가 아니라 **코드 상수**로 둔다. 법이 바뀌면 코드 리뷰를 거쳐 고친다. 고객별 수정은 `CompanyDeadlineState`(해당 없음·완료)로만 한다.
 
 ```ts
-type Tri = "YES" | "NO" | "UNKNOWN"
+type Tri = 'YES' | 'NO' | 'UNKNOWN'
 
 type DeadlineRule = {
-  id: string                    // 고정 키. 예: "vat-final-h1"
-  title: string                 // "부가세 1기 확정신고·납부"
-  category: "VAT" | "INCOME_TAX" | "CORP_TAX" | "WITHHOLDING" | "INSURANCE" | "LOCAL_TAX" | "NOTICE"
+  id: string // 고정 키. 예: "vat-final-h1"
+  title: string // "부가세 1기 확정신고·납부"
+  category: 'VAT' | 'INCOME_TAX' | 'CORP_TAX' | 'WITHHOLDING' | 'INSURANCE' | 'LOCAL_TAX' | 'NOTICE'
   // 적용 판정. "UNKNOWN"이면 「확인 필요」로 보여 준다.
-  applies: (p: LegalProfile) => boolean | "UNKNOWN"
+  applies: (p: LegalProfile) => boolean | 'UNKNOWN'
   schedule:
-    | { kind: "yearly"; dates: { month: number; day: number | "last" }[] }  // 1년에 여러 번(예: 4/25·10/25)
-    | { kind: "monthly"; day: number | "last" }                   // 매월 반복
-    | { kind: "fiscal"; monthsAfterFyEnd: number; day: "last" }   // 결산월 기준
-    | { kind: "once"; date: string }                              // 2027-03-15 같은 일회성
-  validFrom?: string            // 이 날짜 이후 기한만 만든다(제도 시작). 예: "2027-02-01"
-  validUntil?: string           // 제도 종료
-  shift: "next-business-day"    // 토·일·공휴일이면 다음 영업일
-  source: { url: string; grade: "1차"; checkedAt: string }
-  guide?: string                // 카드 안내 문구(홈택스 발행 안내 등)
+    | { kind: 'yearly'; dates: { month: number; day: number | 'last' }[] } // 1년에 여러 번(예: 4/25·10/25)
+    | { kind: 'monthly'; day: number | 'last' } // 매월 반복
+    | { kind: 'fiscal'; monthsAfterFyEnd: number; day: 'last' } // 결산월 기준
+    | { kind: 'once'; date: string } // 2027-03-15 같은 일회성
+  validFrom?: string // 이 날짜 이후 기한만 만든다(제도 시작). 예: "2027-02-01"
+  validUntil?: string // 제도 종료
+  shift: 'next-business-day' // 토·일·공휴일이면 다음 영업일
+  source: { url: string; grade: '1차'; checkedAt: string }
+  guide?: string // 카드 안내 문구(홈택스 발행 안내 등)
 }
 ```
 
@@ -191,29 +191,29 @@ type DeadlineRule = {
 - **법인 부가세 안내:** `…mi=2273&cntntsId=7694`
 - **2027 세무일정:** `nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027`
 
-| id | 기한(원칙 → 2027 실제) | 적용 조건 | 출처 | 신뢰도 |
-|---|---|---|---|---|
-| `vat-final-h2` | 1/25 → 1/25 | 개인 일반·간이, 법인(면세 제외) | [개인](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2272&cntntsId=7693) · [법인](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2273&cntntsId=7694) | 1차 |
-| `vat-final-h1` | 7/25 → 7/26 | 개인 일반, 법인(면세 제외) | 위와 같음 | 1차 |
-| `vat-prepay-notice` | 4/25 → 4/26, 10/25 → 10/25 (고지 납부) | 개인 일반 | [개인](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2272&cntntsId=7693) | 1차 |
-| `vat-corp-prelim` | 4/25 → 4/26, 10/25 → 10/25 (예정신고. 직전기 공급가액 1.5억 미만은 고지 납부) | 법인(면세 제외). prevPeriodSupplyOver150M이 UNKNOWN이면 확인 필요 | [법인](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2273&cntntsId=7694) | 1차 |
-| `exempt-business-report` | 2/10 → 2/10 | 개인 면세 | [국세청](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7699&mi=2283) | 1차 |
-| `income-tax-final` | 5/31 → 5/31 | 개인, 성실신고 대상이 YES가 아님(UNKNOWN이면 안내 병기) | [2027 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027) | 1차 |
-| `income-tax-sincere` | 6/30 → 6/30 | 개인 + 성실신고 대상 YES | [국세청](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2234&cntntsId=7672) · [2027 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027) | 1차 |
-| `income-tax-interim` | 11/30 → 11/30 (고지 납부, 세액 50만원 미만 미징수) | 개인 | [국세청](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2237&cntntsId=7674) | 1차 |
-| `corp-tax` | 결산월 + 3개월 말일 (12월 결산 3/31) | 법인, 성실신고 대상이 YES가 아님(UNKNOWN이면 안내 병기) | [2027 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027) | 1차 |
-| `corp-tax-sincere` | 결산월 + 4개월 말일 (12월 결산 4/30) | 법인 + 성실신고 대상 YES | 위와 같음 | 1차 |
-| `corp-local-income-tax` | 결산월 + 4개월 말일 (4/30) | 법인 | [위택스](https://smart.wetax.go.kr/tcp/loi/J030104M01.do) | 1차 |
-| `corp-tax-interim` | 결산월 + 8개월 말일 (12월 결산 8/31) | 법인 | [국세청](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1349142) | 1차 |
-| `withholding-monthly` | 매월 10일 (2027: 1/11, 4/12, 7/12, 10/12는 순연) | (hasWithholdingPayments 또는 hasEmployees) + 반기납 아님. 지급 여부 UNKNOWN이면 확인 필요 | [2027 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027) | 1차 |
-| `withholding-semiannual` | 7/10 → 7/12, 1/10 → 1/11 | (hasWithholdingPayments 또는 hasEmployees) + withholdingSemiAnnual | 위와 같음 | 1차 |
-| `simplified-statement-monthly` | 매월 말일 (근로·사업·인적용역 기타, 일용 지급명세서 포함. 근로분 월 제출은 2027년 1월 지급분부터라 첫 근로분 기한은 3/2) | hasWithholdingPayments 또는 hasEmployees | [국세청](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40678&cntntsId=239032) · [2027 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027) | 1차 |
-| `annual-statement-other` | 2월 말일 → 3/2 (이자·배당·기타 지급명세서) | hasWithholdingPayments 또는 hasEmployees | [2027 3월 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027&taxMonth=03) | 1차 |
-| `annual-statement` | 3/10 → 3/10 (근로·퇴직·사업 지급명세서) | hasWithholdingPayments 또는 hasEmployees | 위와 같음 | 1차 |
-| `employment-wage-monthly` | 매월 말일 (고용·산재 월 보수 신고. 간이지급명세서를 내면 갈음). `validFrom` 2027-02-01: 첫 회차는 1월 보수분, 기한 2/28 → 3/2 | hasEmployees | [근로복지공단](https://www.comwel.or.kr/comwel/paym/reform/reform.jsp) | 1차 |
-| `employment-wage-2026-total` | 2027-03-15 일회성 (2026 귀속 보수총액, 마지막) | hasEmployees | 위와 같음 | 1차 |
-| `resident-tax-business` | 8/31 → 8/31 (주민세 사업소분, 면세점 있음) | 전체(지자체별 면세점 안내) | [서울 etax](https://etax.seoul.go.kr/jsp/RsitaxSaupSobunSingoAction.view?gnb_id=020403&lnb_id=020403&gl_gubun=g) | 1차(서울 기준) |
-| `e-tax-invoice-notice` | 7/1 안내형 (직전연도 공급가액 8천만원 이상이면 다음 해 7/1부터 의무) + 홈택스 발행 안내 | 개인 일반, eTaxInvoiceRequired가 NO가 아닐 때 | [국세청](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2461&cntntsId=7787) | 1차 |
+| id                             | 기한(원칙 → 2027 실제)                                                                                                        | 적용 조건                                                                                 | 출처                                                                                                                                                                            | 신뢰도         |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `vat-final-h2`                 | 1/25 → 1/25                                                                                                                   | 개인 일반·간이, 법인(면세 제외)                                                           | [개인](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2272&cntntsId=7693) · [법인](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2273&cntntsId=7694)               | 1차            |
+| `vat-final-h1`                 | 7/25 → 7/26                                                                                                                   | 개인 일반, 법인(면세 제외)                                                                | 위와 같음                                                                                                                                                                       | 1차            |
+| `vat-prepay-notice`            | 4/25 → 4/26, 10/25 → 10/25 (고지 납부)                                                                                        | 개인 일반                                                                                 | [개인](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2272&cntntsId=7693)                                                                                                 | 1차            |
+| `vat-corp-prelim`              | 4/25 → 4/26, 10/25 → 10/25 (예정신고. 직전기 공급가액 1.5억 미만은 고지 납부)                                                 | 법인(면세 제외). prevPeriodSupplyOver150M이 UNKNOWN이면 확인 필요                         | [법인](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2273&cntntsId=7694)                                                                                                 | 1차            |
+| `exempt-business-report`       | 2/10 → 2/10                                                                                                                   | 개인 면세                                                                                 | [국세청](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7699&mi=2283)                                                                                               | 1차            |
+| `income-tax-final`             | 5/31 → 5/31                                                                                                                   | 개인, 성실신고 대상이 YES가 아님(UNKNOWN이면 안내 병기)                                   | [2027 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027)                                                                                        | 1차            |
+| `income-tax-sincere`           | 6/30 → 6/30                                                                                                                   | 개인 + 성실신고 대상 YES                                                                  | [국세청](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2234&cntntsId=7672) · [2027 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027)    | 1차            |
+| `income-tax-interim`           | 11/30 → 11/30 (고지 납부, 세액 50만원 미만 미징수)                                                                            | 개인                                                                                      | [국세청](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2237&cntntsId=7674)                                                                                               | 1차            |
+| `corp-tax`                     | 결산월 + 3개월 말일 (12월 결산 3/31)                                                                                          | 법인, 성실신고 대상이 YES가 아님(UNKNOWN이면 안내 병기)                                   | [2027 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027)                                                                                        | 1차            |
+| `corp-tax-sincere`             | 결산월 + 4개월 말일 (12월 결산 4/30)                                                                                          | 법인 + 성실신고 대상 YES                                                                  | 위와 같음                                                                                                                                                                       | 1차            |
+| `corp-local-income-tax`        | 결산월 + 4개월 말일 (4/30)                                                                                                    | 법인                                                                                      | [위택스](https://smart.wetax.go.kr/tcp/loi/J030104M01.do)                                                                                                                       | 1차            |
+| `corp-tax-interim`             | 결산월 + 8개월 말일 (12월 결산 8/31)                                                                                          | 법인                                                                                      | [국세청](https://nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1349142)                                                                                                           | 1차            |
+| `withholding-monthly`          | 매월 10일 (2027: 1/11, 4/12, 7/12, 10/12는 순연)                                                                              | (hasWithholdingPayments 또는 hasEmployees) + 반기납 아님. 지급 여부 UNKNOWN이면 확인 필요 | [2027 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027)                                                                                        | 1차            |
+| `withholding-semiannual`       | 7/10 → 7/12, 1/10 → 1/11                                                                                                      | (hasWithholdingPayments 또는 hasEmployees) + withholdingSemiAnnual                        | 위와 같음                                                                                                                                                                       | 1차            |
+| `simplified-statement-monthly` | 매월 말일 (근로·사업·인적용역 기타, 일용 지급명세서 포함. 근로분 월 제출은 2027년 1월 지급분부터라 첫 근로분 기한은 3/2)      | hasWithholdingPayments 또는 hasEmployees                                                  | [국세청](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=40678&cntntsId=239032) · [2027 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027) | 1차            |
+| `annual-statement-other`       | 2월 말일 → 3/2 (이자·배당·기타 지급명세서)                                                                                    | hasWithholdingPayments 또는 hasEmployees                                                  | [2027 3월 일정](https://www.nts.go.kr/nts/ad/taxSchdul/selectList.do?mi=135747&taxYear=2027&taxMonth=03)                                                                        | 1차            |
+| `annual-statement`             | 3/10 → 3/10 (근로·퇴직·사업 지급명세서)                                                                                       | hasWithholdingPayments 또는 hasEmployees                                                  | 위와 같음                                                                                                                                                                       | 1차            |
+| `employment-wage-monthly`      | 매월 말일 (고용·산재 월 보수 신고. 간이지급명세서를 내면 갈음). `validFrom` 2027-02-01: 첫 회차는 1월 보수분, 기한 2/28 → 3/2 | hasEmployees                                                                              | [근로복지공단](https://www.comwel.or.kr/comwel/paym/reform/reform.jsp)                                                                                                          | 1차            |
+| `employment-wage-2026-total`   | 2027-03-15 일회성 (2026 귀속 보수총액, 마지막)                                                                                | hasEmployees                                                                              | 위와 같음                                                                                                                                                                       | 1차            |
+| `resident-tax-business`        | 8/31 → 8/31 (주민세 사업소분, 면세점 있음)                                                                                    | 전체(지자체별 면세점 안내)                                                                | [서울 etax](https://etax.seoul.go.kr/jsp/RsitaxSaupSobunSingoAction.view?gnb_id=020403&lnb_id=020403&gl_gubun=g)                                                                | 1차(서울 기준) |
+| `e-tax-invoice-notice`         | 7/1 안내형 (직전연도 공급가액 8천만원 이상이면 다음 해 7/1부터 의무) + 홈택스 발행 안내                                       | 개인 일반, eTaxInvoiceRequired가 NO가 아닐 때                                             | [국세청](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2461&cntntsId=7787)                                                                                               | 1차            |
 
 ### 8.3 아직 넣지 않는 규칙 (원문 확인 뒤)
 
@@ -226,10 +226,10 @@ type DeadlineRule = {
 - 알림 시점 초안: 기한 D-7·D-1, 서류 만료 D-30·D-7. 메일은 OWNER·ADMIN, Slack은 연결된 채널이 있을 때만. 완료·해당 없음이면 보내지 않는다.
 - 모델 초안(Codex 1~3차 검토 반영본):
 
-| 모델 | 주요 필드 | 메모 |
-|---|---|---|
-| `CompanyDeadlineState` | spaceId, ruleId, occurrenceKey(예: `2027-03` 또는 전체 `*`), status(DONE·NOT_APPLICABLE), note?, actedById, actedAt | 기한 인스턴스는 규칙 + 프로필로 계산한다. 사용자 상태만 저장한다. `@@unique([spaceId, ruleId, occurrenceKey])` |
-| `CompanyNoticeBatch` | spaceId, channel(EMAIL·SLACK), recipientKey(userId 또는 `slack`), kstDate, status(CLAIMED·SENT·UNCERTAIN·FAILED), itemKeys(포함된 알림 ID 목록), bodyHash, idempotencyKey, 본문(확정분, 끝나면 삭제), attempts, claimedAt, sentAt? | 알림 발송 단위. 수신자별로 하루 한 통씩 묶고, 발송 전에 이 배치 행을 claim한 실행만 보낸다. 결과를 알 수 없는 메일은 같은 본문·같은 key로 한 번 더 보낸다(Resend 중복 제거). Slack은 재전송하지 않는다. `@@unique([spaceId, channel, recipientKey, kstDate])` |
+| 모델                   | 주요 필드                                                                                                                                                                                                                          | 메모                                                                                                                                                                                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CompanyDeadlineState` | spaceId, ruleId, occurrenceKey(예: `2027-03` 또는 전체 `*`), status(DONE·NOT_APPLICABLE), note?, actedById, actedAt                                                                                                                | 기한 인스턴스는 규칙 + 프로필로 계산한다. 사용자 상태만 저장한다. `@@unique([spaceId, ruleId, occurrenceKey])`                                                                                                                                                |
+| `CompanyNoticeBatch`   | spaceId, channel(EMAIL·SLACK), recipientKey(userId 또는 `slack`), kstDate, status(CLAIMED·SENT·UNCERTAIN·FAILED), itemKeys(포함된 알림 ID 목록), bodyHash, idempotencyKey, 본문(확정분, 끝나면 삭제), attempts, claimedAt, sentAt? | 알림 발송 단위. 수신자별로 하루 한 통씩 묶고, 발송 전에 이 배치 행을 claim한 실행만 보낸다. 결과를 알 수 없는 메일은 같은 본문·같은 key로 한 번 더 보낸다(Resend 중복 제거). Slack은 재전송하지 않는다. `@@unique([spaceId, channel, recipientKey, kstDate])` |
 
 - 발송은 (Space, 수신자, 채널, KST 날짜) 배치를 claim한 실행만 한다. 결과 모름은 같은 본문·같은 idempotency key로 한 번 재전송, 정체 배치는 FAILED + Sentry. 상세는 구현 계획 부록 A.
 
@@ -244,34 +244,34 @@ type DeadlineRule = {
 
 **도그푸딩 4주("워크덱" Space, 건수로 본다)**
 
-| 지표 | 목표 |
-|---|---|
-| 온보딩 안내 기준이 1차 출처와 다른 곳 | 0건 |
-| 온보딩 완료까지 걸린 시간(에디·구성원 직접 측정) | 5분 안 |
-| 「모름」으로 남은 질문 | 기록만 한다(안내 문구 개선 대상) |
-| 올린 서류 | 10건 이상, 메모 있는 서류 3건 이상 |
-| 검색으로 찾아 연 건 | 3건 이상 |
-| 실제 제출에 서류함에서 내려받아 쓴 건 | 3건 이상 |
-| 민감 서류 권한 위반(MEMBER 열람 성공) | 0건 |
-| zip 내보내기 시험 | 1회 이상 성공, 빠진 파일 0. 분할(2개 이상 zip) 시험 1회 |
+| 지표                                             | 목표                                                    |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| 온보딩 안내 기준이 1차 출처와 다른 곳            | 0건                                                     |
+| 온보딩 완료까지 걸린 시간(에디·구성원 직접 측정) | 5분 안                                                  |
+| 「모름」으로 남은 질문                           | 기록만 한다(안내 문구 개선 대상)                        |
+| 올린 서류                                        | 10건 이상, 메모 있는 서류 3건 이상                      |
+| 검색으로 찾아 연 건                              | 3건 이상                                                |
+| 실제 제출에 서류함에서 내려받아 쓴 건            | 3건 이상                                                |
+| 민감 서류 권한 위반(MEMBER 열람 성공)            | 0건                                                     |
+| zip 내보내기 시험                                | 1회 이상 성공, 빠진 파일 0. 분할(2개 이상 zip) 시험 1회 |
 
 **공개 후(비율로 본다)**
 
-| 지표 | 목표 |
-|---|---|
-| deck을 켠 Space 중 온보딩을 끝낸 비율 | 80% 이상 |
-| 서류를 5개 이상 올린 Space 비율 | 50% 이상 |
+| 지표                                   | 목표     |
+| -------------------------------------- | -------- |
+| deck을 켠 Space 중 온보딩을 끝낸 비율  | 80% 이상 |
+| 서류를 5개 이상 올린 Space 비율        | 50% 이상 |
 | 4주 동안 주 1회 이상 방문한 Space 비율 | 50% 이상 |
 
 ## 11. 단계
 
-| 단계 | 범위 |
-|---|---|
-| **P1** | 이 문서 §4. 도그푸딩은 "워크덱" Space에서 한다. |
+| 단계           | 범위                                                                                                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **P1**         | 이 문서 §4. 도그푸딩은 "워크덱" Space에서 한다.                                                                                                                                                                                            |
 | **후속(보류)** | **기한·알림 — 캘린더 연동 검토와 함께.** 기한 화면, 규칙 카탈로그 구현(§8), 기한·만료 알림 cron과 발송 배치(§8.4), 홈 화면(다가오는 기한·만료 임박·확인 필요). 에디가 기존 캘린더 연동과 함께 범위를 정한다. 온보딩 답은 이때 그대로 쓴다. |
-| P2 | 법인 메뉴(임원·임기·변경등기 D+14, 주주·사원명부 데이터), 가입 서비스 목록(Q3: 서비스·ID·담당자·2단계 인증 보유자·갱신일), 세금계산서 발행 내역 기록. 기한 관련(2차 규칙 탑재, 직접 입력 기한)은 후속 기한 기능과 함께 |
-| P3 | 거래처와 사업자 상태조회 API, 세무사용 자료 묶음 내보내기(재무 관리와 함께, Q5 기본값) |
-| 이후 | 「인사·급여」 deck(Q4 기본값: 기록·임금명세서까지) |
+| P2             | 법인 메뉴(임원·임기·변경등기 D+14, 주주·사원명부 데이터), 가입 서비스 목록(Q3: 서비스·ID·담당자·2단계 인증 보유자·갱신일), 세금계산서 발행 내역 기록. 기한 관련(2차 규칙 탑재, 직접 입력 기한)은 후속 기한 기능과 함께                     |
+| P3             | 거래처와 사업자 상태조회 API, 세무사용 자료 묶음 내보내기(재무 관리와 함께, Q5 기본값)                                                                                                                                                     |
+| 이후           | 「인사·급여」 deck(Q4 기본값: 기록·임금명세서까지)                                                                                                                                                                                         |
 
 ## 12. 열린 질문 (P1 구현 전에 정할 것)
 
