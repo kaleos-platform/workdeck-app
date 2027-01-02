@@ -13,6 +13,7 @@ import {
 
 const COPY: Record<EmptyReason, { title: string; description?: string }> = {
   NO_ACCOUNT: { title: '아직 수집된 광고 데이터가 없습니다' },
+  BEFORE_START: { title: '이 기간은 네이버 보관 기간이 지나 볼 수 없습니다' },
   NOT_COLLECTED: { title: '이 기간은 아직 수집되지 않았습니다' },
   NO_ACTIVITY: {
     title: '이 기간에는 광고 노출이 없었습니다',

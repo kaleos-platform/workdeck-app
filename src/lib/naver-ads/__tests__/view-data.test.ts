@@ -295,7 +295,7 @@ describe('아는 날', () => {
     const { view } = await loadSearchTerms('s1', terms(), NOW)
     expect(main('perf')).toHaveLength(0)
     expect(main('conv')).toHaveLength(0)
-    expect(view.empty).toBe('NOT_COLLECTED')
+    expect(view.empty).toBe('BEFORE_START')
   })
 
   it('계정이 없으면 집계 조회를 하지 않는다', async () => {

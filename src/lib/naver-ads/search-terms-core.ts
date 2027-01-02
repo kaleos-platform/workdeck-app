@@ -43,6 +43,7 @@ export type SearchTermsView = {
   page: number
   pageCount: number
   empty: EmptyReason | null
+  dataStart: string | null // BEFORE_START 일 때만: 대상 계정 dataStart 중 가장 이른 날
 }
 
 type Bucket = { metrics: Metrics; adgroupIds: Set<string>; customerIds: Set<string> }
@@ -124,11 +125,13 @@ export function buildSearchTerms(input: {
     if (!input.hasAccounts) return 'NO_ACCOUNT'
     if (filtered && customerIds.length === 0) return 'NO_MATCH'
     if (total > 0) return null
+    if (cells.length > 0 && cells.every((s) => s === 'BEFORE')) return 'BEFORE_START'
     if (cells.every((s) => s === 'UNKNOWN' || s === 'BEFORE')) return 'NOT_COLLECTED'
     if (!cells.some((s) => s === 'DATA' || s === 'ZERO')) return 'NO_ACTIVITY'
     return filtered || params.q ? 'NO_MATCH' : 'NO_SPEND'
   }
 
+  const empty = emptyReason()
   return {
     range: { from: range.from, to: range.to, days: range.dates.length },
     unsyncedCampaigns: input.unsyncedCampaigns,
@@ -148,6 +151,10 @@ export function buildSearchTerms(input: {
     total,
     page,
     pageCount,
-    empty: emptyReason(),
+    empty,
+    dataStart:
+      empty === 'BEFORE_START'
+        ? (coverage.customerIds.flatMap((id) => coverage.dataStart(id) ?? []).sort()[0] ?? null)
+        : null,
   }
 }

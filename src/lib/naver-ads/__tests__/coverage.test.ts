@@ -104,6 +104,14 @@ describe('buildCoverage 칸 상태', () => {
     expect(c.convStart('X')).toBeNull()
   })
 
+  it('dataStart 는 성과·전환 보관 중 짧은 쪽, 백필 미완료는 null', () => {
+    expect(cov([], { conv: AD }).dataStart('A')).toBe('2026-07-05')
+    expect(cov([]).dataStart('A')).toBe('2026-11-17')
+    expect(cov([]).dataStart('A')).toBe(cov([]).convStart('A'))
+    expect(cov([], { accounts: [acc('A', DONE, null)] }).dataStart('A')).toBeNull()
+    expect(cov([]).dataStart('X')).toBeNull()
+  })
+
   it('명시 실패는 BEFORE보다 우선', () => {
     const logs = [log('2026-11-10', P, 'OK'), log('2026-11-10', T, 'FAILED')]
     expect(cov(logs).cell('A', '2026-11-10')).toBe('UNKNOWN')

@@ -48,6 +48,7 @@ const show = (
         total: rows.length,
         page: 1,
         pageCount: 1,
+        dataStart: null,
         empty: rows.length ? null : 'NO_MATCH',
       }}
       params={parseSearchTermParams(sp, new Date('2027-01-02T03:00:00Z'))}
