@@ -58,7 +58,13 @@ import type { Brand, KnowledgeGap, KnowledgeItem } from './inquiry-knowledge'
 export async function patchGap(
   id: string,
   body: Record<string, unknown>
-): Promise<{ ok: boolean; status: number; code?: string }> {
+): Promise<{
+  ok: boolean
+  status: number
+  code?: string
+  message?: string
+  gapAt?: string | null
+}> {
   let status = 0
   try {
     const res = await fetch(`/api/d/inquiry/knowledge/gaps/${id}`, {
@@ -68,10 +74,15 @@ export async function patchGap(
     })
     if (res.ok) return { ok: true, status: res.status }
     status = res.status
-    const data = (await res.json().catch(() => null)) as { message?: string; code?: string } | null
+    const data = (await res.json().catch(() => null)) as {
+      message?: string
+      code?: string
+      gapAt?: string | null
+    } | null
     if (data?.message) {
-      toast.error(data.message)
-      return { ok: false, status, code: data.code }
+      // GAP_STALE 은 호출부가 남은 gap 에 따라 안내한다
+      if (data.code !== 'GAP_STALE') toast.error(data.message)
+      return { ok: false, status, ...data }
     }
   } catch {}
   toast.error('처리하지 못했어요. 잠시 후 다시 시도해 주세요.')
@@ -103,6 +114,8 @@ export function InquiryKnowledgeGapPanel({
   onDone,
   onReloadItems,
   onReloadGaps,
+  onGapAt,
+  onGone,
   restoreFocus,
 }: {
   gap: KnowledgeGap
@@ -114,6 +127,10 @@ export function InquiryKnowledgeGapPanel({
   onDone: (message: string) => void
   onReloadItems: () => Promise<KnowledgeItem[] | null>
   onReloadGaps: () => Promise<KnowledgeGap | null>
+  /** GAP_STALE — 서버가 알려 준 지금 gap 시각 */
+  onGapAt: (gapAt: string) => void
+  /** GAP_STALE — 그 사이 처리돼 남은 gap 이 없다 */
+  onGone: () => void
   restoreFocus: () => void
 }) {
   // 비슷한 항목은 열 때 한 번 고른다 — 새로 고침이 편집 중인 칸을 바꾸면 안 된다
@@ -144,7 +161,8 @@ export function InquiryKnowledgeGapPanel({
   // 'close'·'ignore' 또는 바꿀 대상 — 저장하지 않은 변경이 있을 때 확인
   const [discard, setDiscard] = useState<'close' | 'ignore' | { id: string | null } | null>(null)
   const seq = useRef(0)
-  const unconfirmed = useRef(false)
+  // 네트워크 오류로 결과를 모르는 새 항목 저장의 보낸 값
+  const unconfirmed = useRef<ReturnType<typeof formBody> | null>(null)
   const resultRef = useRef<HTMLDivElement>(null)
 
   const faq = gap.reason === 'FAQ_UNANSWERED'
@@ -232,6 +250,8 @@ export function InquiryKnowledgeGapPanel({
     setContacts(null)
     setConfirmed(false)
     setError(null)
+    setSaved(false)
+    unconfirmed.current = null
   }
 
   function requestSwitch(id: string | null) {
@@ -286,51 +306,59 @@ export function InquiryKnowledgeGapPanel({
     seq.current++
     setTesting(false)
     const fields = formBody(form)
-    const created = targetId === null
+    let id = targetId
+    let created = id === null
     let next: { id: string; form: KnowledgeForm } | null = null
     const succeed = async (item: KnowledgeItem) => {
-      unconfirmed.current = false
+      unconfirmed.current = null
       next = { id: item.id, form: await adopt(item, created) }
     }
     const offline = () => setError('네트워크 연결을 확인한 뒤 다시 시도해 주세요.')
     try {
       if (created && unconfirmed.current) {
-        const found = await findCreated(fields)
+        // 고친 뒤 다시 눌러도 앞서 보낸 값으로 찾는다
+        const found = await findCreated(unconfirmed.current)
         if (found === undefined) return offline()
-        unconfirmed.current = false
-        if (found) return await succeed(found)
+        unconfirmed.current = null
+        if (found) {
+          const stored = formBody(formFromItem(found))
+          if (JSON.stringify(stored) === JSON.stringify(fields)) return await succeed(found)
+          // 앞선 저장은 됐다 — 고친 글은 새로 만들지 않고 그 항목에 덮어쓴다
+          id = found.id
+          created = false
+          setTargetId(found.id)
+          setBaseline(formFromItem(found))
+          if (found.visibility === 'INTERNAL') setResolved(true)
+        }
       }
       let res: Response
       try {
-        res = await fetch(
-          created ? '/api/d/inquiry/knowledge' : `/api/d/inquiry/knowledge/${targetId}`,
-          {
-            method: created ? 'POST' : 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              ...fields,
-              ...(confirmed ? { confirmContacts: true } : {}),
-              // 새 공개 항목은 다시 테스트한 뒤 해결한다. 새 내부 지식은 바로 해결
-              ...(created
-                ? {
-                    sourceConversationId: gap.conversationId,
-                    ...(fields.visibility === 'PUBLIC'
-                      ? { deferGapResolve: true }
-                      : { gapAt: gap.gapAt }),
-                  }
-                : {}),
-            }),
-          }
-        )
+        res = await fetch(created ? '/api/d/inquiry/knowledge' : `/api/d/inquiry/knowledge/${id}`, {
+          method: created ? 'POST' : 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...fields,
+            ...(confirmed ? { confirmContacts: true } : {}),
+            // 새 공개 항목은 다시 테스트한 뒤 해결한다. 새 내부 지식은 바로 해결
+            ...(created
+              ? {
+                  sourceConversationId: gap.conversationId,
+                  ...(fields.visibility === 'PUBLIC'
+                    ? { deferGapResolve: true }
+                    : { gapAt: gap.gapAt }),
+                }
+              : {}),
+          }),
+        })
       } catch {
         if (!created) return offline()
         const found = await findCreated(fields)
         if (found) return await succeed(found)
-        unconfirmed.current = found === undefined
+        unconfirmed.current = fields
         return offline()
       }
       const data = (await res.json().catch(() => null)) as
-        | (SaveErrorBody & { item?: KnowledgeItem })
+        | (SaveErrorBody & { item?: KnowledgeItem; gapAt?: string | null })
         | null
       if (res.ok && data?.item) return await succeed(data.item)
       if (res.status === 422 && data?.code === 'CONTACTS_CONFIRM') {
@@ -338,9 +366,7 @@ export function InquiryKnowledgeGapPanel({
         return
       }
       if (data?.code === 'GAP_STALE') {
-        setTest(null)
-        await onReloadGaps()
-        setError(data.message!)
+        if (await refreshStale(data.gapAt)) setError(data.message!)
         return
       }
       setError(saveErrorMessage(res.status, data, brands))
@@ -354,12 +380,27 @@ export function InquiryKnowledgeGapPanel({
     }
   }
 
+  /** 남은 gap 이 있으면 새 시각으로 바꾸고 true — 입력은 그대로 둔다 */
+  async function refreshStale(gapAt: string | null | undefined) {
+    if (gapAt === null) {
+      onGone()
+      return false
+    }
+    setTest(null)
+    // 목록 새로 고침만 믿지 않는다 — 다른 페이지로 밀렸어도 응답의 시각을 쓴다
+    await onReloadGaps()
+    if (gapAt) onGapAt(gapAt)
+    return true
+  }
+
   async function handle(body: Record<string, unknown>, message: string) {
     if (busy) return
     setPending(true)
     const res = await patchGap(gap.conversationId, body)
     if (res.ok) return onDone(message)
-    if (res.status === 409) {
+    if (res.code === 'GAP_STALE') {
+      if (await refreshStale(res.gapAt)) toast.error(res.message)
+    } else if (res.status === 409) {
       setTest(null)
       const fresh = (await onReloadGaps()) ?? gap
       // 근거 항목 해결이 거절됐으면 지금 지식으로 다시 판정한다
@@ -384,44 +425,45 @@ export function InquiryKnowledgeGapPanel({
     }
   }
 
-  // 추천을 받지 못하면(한도·오류) 추천 칸을 숨긴다
-  const topicExtra = targetId === null &&
-    gap.summary &&
-    !(suggest && !suggest.loading && !suggest.topic && !suggest.message) && (
-      <div className="flex flex-wrap items-center gap-2 text-xs" aria-live="polite">
-        {suggest?.topic ? (
-          <>
-            <span>추천: {suggest.topic}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className={TOUCH}
-              disabled={busy}
-              onClick={() => change({ question: suggest.topic! })}
-            >
-              적용
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className={TOUCH}
-              disabled={busy || suggest?.loading}
-              aria-busy={suggest?.loading}
-              onClick={() => void suggestTopic()}
-            >
-              {suggest?.loading && <Loader2 className="animate-spin" aria-hidden />}
-              주제 추천
-            </Button>
-            {suggest?.message && <span className="text-muted-foreground">{suggest.message}</span>}
-          </>
-        )}
-      </div>
-    )
+  const suggestFailed =
+    suggest && !suggest.loading && !suggest.topic
+      ? (suggest.message ?? '지금은 주제를 추천할 수 없어요')
+      : null
+  const topicExtra = targetId === null && gap.summary && (
+    <div className="flex flex-wrap items-center gap-2 text-xs" aria-live="polite">
+      {suggest?.topic ? (
+        <>
+          <span>추천: {suggest.topic}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className={TOUCH}
+            disabled={busy}
+            onClick={() => change({ question: suggest.topic! })}
+          >
+            적용
+          </Button>
+        </>
+      ) : (
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className={TOUCH}
+            disabled={busy || suggest?.loading}
+            aria-busy={suggest?.loading}
+            onClick={() => void suggestTopic()}
+          >
+            {suggest?.loading && <Loader2 className="animate-spin" aria-hidden />}
+            주제 추천
+          </Button>
+          {suggestFailed && <span className="text-muted-foreground">{suggestFailed}</span>}
+        </>
+      )}
+    </div>
+  )
 
   const stale = test !== null && test.key !== key
   const outcome = test?.outcome
@@ -535,6 +577,7 @@ export function InquiryKnowledgeGapPanel({
                   confirmed={confirmed}
                   onConfirmed={setConfirmed}
                   topicExtra={topicExtra}
+                  lockPublic={faq && targetId !== null && baseline.visibility === 'PUBLIC'}
                 />
               </fieldset>
               {dirty && (

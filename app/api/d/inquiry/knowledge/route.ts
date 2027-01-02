@@ -9,6 +9,8 @@ import { countKnowledgeGaps, countResolvedGaps } from '@/lib/inquiry/knowledge-g
 import {
   KNOWLEDGE_ITEM_SELECT,
   GAP_STALE_MESSAGE,
+  GAP_STATE_SELECT,
+  openGapAt,
   publicPiiIssue,
   serializeKnowledgeItem,
   writeKnowledge,
@@ -94,8 +96,8 @@ export async function POST(req: NextRequest) {
         })
         if (!handled.count) {
           const own =
-            gapAt && (await tx.inquiryConversation.findFirst({ where, select: { id: true } }))
-          return own ? ('gap_stale' as const) : ('not_found' as const)
+            gapAt && (await tx.inquiryConversation.findFirst({ where, select: GAP_STATE_SELECT }))
+          return own ? { staleGapAt: openGapAt(own) } : ('not_found' as const)
         }
       }
       const item = await tx.inquiryKnowledgeItem.create({
@@ -120,8 +122,11 @@ export async function POST(req: NextRequest) {
       length: result.length,
     })
   }
-  if (result.value === 'gap_stale') {
-    return errorResponse(GAP_STALE_MESSAGE, 409, { code: 'GAP_STALE' })
+  if ('staleGapAt' in result.value) {
+    return errorResponse(GAP_STALE_MESSAGE, 409, {
+      code: 'GAP_STALE',
+      gapAt: result.value.staleGapAt,
+    })
   }
   return NextResponse.json({ item: serializeKnowledgeItem(result.value) }, { status: 201 })
 }

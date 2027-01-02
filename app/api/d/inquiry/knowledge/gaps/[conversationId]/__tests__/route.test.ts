@@ -315,7 +315,9 @@ describe('해결 처리(C-3)', () => {
       spaceId: 's1',
       knowledgeGapAt: new Date(gapAt),
     })
-    if (!same) expect(await res.json()).toMatchObject({ code: 'GAP_STALE' })
+    if (!same) {
+      expect(await res.json()).toMatchObject({ code: 'GAP_STALE', gapAt: GAP.toISOString() })
+    }
   })
 
   test('없는 문의는 gapAt 이 있어도 404', async () => {

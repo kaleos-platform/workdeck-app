@@ -84,6 +84,15 @@ export function InquiryKnowledgeGaps({
     })
   }
 
+  // 패널을 연 사이 다른 곳에서 처리됐다 — 되돌리기 없이 닫고 새로 읽는다
+  function gone(id: string) {
+    setSelected(null)
+    setGaps((cur) => cur?.filter((g) => g.conversationId !== id) ?? null)
+    void load()
+    void onChanged()
+    toast('이미 처리된 질문이에요')
+  }
+
   if (error && !gaps) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -161,6 +170,8 @@ export function InquiryKnowledgeGaps({
             if (fresh) setSelected(fresh)
             return fresh ?? null
           }}
+          onGapAt={(gapAt) => setSelected((cur) => cur && { ...cur, gapAt })}
+          onGone={() => gone(selected.conversationId)}
           restoreFocus={() =>
             (document.getElementById(rowId(selected.conversationId)) ?? wrapRef.current)?.focus()
           }

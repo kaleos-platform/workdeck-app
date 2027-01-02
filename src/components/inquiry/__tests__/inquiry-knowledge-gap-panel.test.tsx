@@ -290,12 +290,20 @@ it('주제 추천은 누를 때만 부르고, 적용하면 주제에 넣는다',
   expect(field(d, '주제').value).toBe('제주 배송')
 })
 
-it('주제를 못 받으면 추천 칸을 숨긴다', async () => {
+it.each([
+  ['한도·오류', { topic: null }, '지금은 주제를 추천할 수 없어요'],
+  [
+    '개인정보',
+    { topic: null, message: '개인정보가 있어 추천하지 않아요' },
+    '개인정보가 있어 추천하지 않아요',
+  ],
+])('주제를 못 받으면(%s) 한 줄로 알리고 버튼은 남긴다', async (_n, res, text) => {
   items = []
-  write = (url) => (url.endsWith('/topic') ? json({ topic: null }) : undefined)
+  write = (url) => (url.endsWith('/topic') ? json(res) : undefined)
   const d = await open()
   fireEvent.click(button(d, '주제 추천'))
-  await waitFor(() => expect(within(d).queryByRole('button', { name: '주제 추천' })).toBeNull())
+  await within(d).findByText(text)
+  expect(button(d, '주제 추천')).toBeEnabled()
 })
 
 it('무시 → PATCH handled·gapAt, 패널 닫힘', async () => {
@@ -326,7 +334,10 @@ it('저장이 GAP_STALE 이면 입력을 지키고 새 gapAt 으로 다시 보�
   write = (_url, body) => {
     if (body.gapAt !== GAP_AT) return undefined
     gaps = [gap({ gapAt: next })]
-    return json({ code: 'GAP_STALE', message: '새 질문이 들어와 목록을 새로 고쳤어요' }, 409)
+    return json(
+      { code: 'GAP_STALE', message: '새 질문이 들어와 목록을 새로 고쳤어요', gapAt: next },
+      409
+    )
   }
   const d = await open()
   fireEvent.click(within(d).getByRole('radio', { name: '내부 지식' }))
@@ -404,4 +415,108 @@ it('2페이지의 하나뿐인 줄이 내부 지식 저장으로 해결되면 1�
   fireEvent.click(button(d, '저장'))
   expect(await screen.findByText('첫 행')).toBeInTheDocument()
   expect(screen.getByRole('dialog')).toBeInTheDocument()
+})
+
+it('무시가 GAP_STALE 이면 목록에서 밀렸어도 응답의 gapAt 으로 다시 보낸다', async () => {
+  const next = '2026-12-02T00:00:00.000Z'
+  write = (url, body) => {
+    if (!url.endsWith('/gaps/c1') || body.gapAt !== GAP_AT) return undefined
+    gaps = [] // 현재 페이지 새로 고침에는 없다
+    return json({ code: 'GAP_STALE', message: '새 질문', gapAt: next }, 409)
+  }
+  const d = await open()
+  fireEvent.click(button(d, '무시'))
+  await waitFor(() => expect(toastError).toHaveBeenCalledWith('새 질문'))
+  await waitFor(() => expect(button(d, '무시')).toBeEnabled())
+  fireEvent.click(button(d, '무시'))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(bodyOf('/gaps/c1', 'PATCH', 1).gapAt).toBe(next)
+})
+
+it.each(['무시', '저장'])('%s 가 GAP_STALE(gapAt null)이면 닫고 알린다', async (action) => {
+  items = []
+  write = (url) => {
+    if (url.endsWith('/test') || url.endsWith('/topic')) return undefined
+    gaps = []
+    return json({ code: 'GAP_STALE', message: '새 질문', gapAt: null }, 409)
+  }
+  const d = await open()
+  if (action === '저장') {
+    fireEvent.click(within(d).getByRole('radio', { name: '내부 지식' }))
+    type(d, '주제', '메모')
+    type(d, '안내 내용', '내용')
+  }
+  fireEvent.click(button(d, action))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(toastFn).toHaveBeenCalledWith('이미 처리된 질문이에요')
+  expect(toastError).not.toHaveBeenCalled()
+})
+
+it('연락처 확인(422) 뒤 체크하면 confirmContacts 로 다시 보낸다', async () => {
+  write = (url, body) =>
+    url === '/api/d/inquiry/knowledge/i1' && !body.confirmContacts
+      ? json({ code: 'CONTACTS_CONFIRM', contacts: ['a@x.kr'] }, 422)
+      : undefined
+  const d = await open()
+  type(d, '안내 내용', '메일 a@x.kr')
+  fireEvent.click(button(d, '저장'))
+  fireEvent.click(await within(d).findByRole('checkbox'))
+  fireEvent.click(button(d, '저장'))
+  await waitFor(() => expect(calls('/knowledge/i1', 'PATCH')).toHaveLength(2))
+  expect(bodyOf('/knowledge/i1', 'PATCH', 1).confirmContacts).toBe(true)
+})
+
+it('해결 PATCH 가 409 면 gap 테스트를 다시 돌린다', async () => {
+  write = (url) => (url.endsWith('/gaps/c1') ? json({ message: '바뀌었어요' }, 409) : undefined)
+  const d = await open()
+  fireEvent.click(button(d, '테스트'))
+  fireEvent.click(await within(d).findByRole('button', { name: '해결됨으로 처리' }))
+  await waitFor(() => expect(calls('/gaps/c1/test')).toHaveLength(2))
+  expect(toastError).toHaveBeenCalledWith('바뀌었어요')
+})
+
+it('FAQ 답 없음에서 공개 항목을 고칠 때는 내부 지식으로 못 바꾼다 — 새 항목은 가능', async () => {
+  const d = await open()
+  const internal = () => within(d).getByRole('radio', { name: '내부 지식' })
+  expect(internal()).toBeDisabled()
+  expect(within(d).getByText('FAQ로 답하지 못한 질문은 공개 FAQ로만 해결돼요')).toBeInTheDocument()
+  fireEvent.click(button(d, '새 항목으로 추가'))
+  expect(internal()).toBeEnabled()
+  expect(within(d).queryByText('FAQ로 답하지 못한 질문은 공개 FAQ로만 해결돼요')).toBeNull()
+})
+
+it('대상을 바꾸면 저장 뒤 해결 버튼이 사라진다', async () => {
+  gaps = [gap({ reason: 'MISSING_INFO', missingInfo: ['납기'] })]
+  const d = await open()
+  type(d, '안내 내용', '바뀐 안내예요.')
+  fireEvent.click(button(d, '저장'))
+  await within(d).findByRole('button', { name: '해결됨으로 처리' })
+  fireEvent.click(button(d, '새 항목으로 추가'))
+  expect(resolveButton(d)).toBeNull()
+})
+
+it('네트워크 오류 뒤 글을 고쳐 다시 저장해도 항목을 또 만들지 않는다', async () => {
+  items = []
+  let online = true
+  write = (url, body) => {
+    if (url !== '/api/d/inquiry/knowledge') return undefined
+    items = [item({ ...body, id: 'made' })]
+    online = false
+    return Promise.reject(new Error('offline'))
+  }
+  const base = fetchMock.getMockImplementation()!
+  fetchMock.mockImplementation(async (url: string, init?: RequestInit) =>
+    !online && !init?.method && url === '/api/d/inquiry/knowledge' ? json({}, 500) : base(url, init)
+  )
+  const d = await open()
+  type(d, '주제', '제주 배송')
+  type(d, '안내 내용', '3~5일')
+  fireEvent.click(button(d, '저장'))
+  await within(d).findByText('네트워크 연결을 확인한 뒤 다시 시도해 주세요.')
+  online = true
+  type(d, '안내 내용', '4~6일')
+  fireEvent.click(button(d, '저장'))
+  await waitFor(() => expect(calls('/knowledge/made', 'PATCH')).toHaveLength(1))
+  expect(bodyOf('/knowledge/made', 'PATCH').answer).toBe('4~6일')
+  expect(calls('/api/d/inquiry/knowledge')).toHaveLength(1)
 })

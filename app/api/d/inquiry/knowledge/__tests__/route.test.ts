@@ -315,11 +315,22 @@ describe('POST — gapAt(바로 해결)', () => {
     expect(data).not.toHaveProperty('gapAt')
   })
 
-  test('새 질문이 들어왔으면 409 GAP_STALE, 항목을 만들지 않는다', async () => {
+  const NEXT = new Date('2026-12-31T00:00:00.000Z')
+  test.each<[string, Date | null, string | null]>([
+    ['새 질문이 열려 있음', null, NEXT.toISOString()],
+    ['이미 처리됨', NEXT, null],
+  ])('409 GAP_STALE(%s) — 지금 gapAt, 항목을 만들지 않는다', async (_n, handledAt, expected) => {
     p.inquiryConversation.updateMany.mockResolvedValueOnce({ count: 0 })
+    p.inquiryConversation.findFirst.mockResolvedValueOnce({
+      id: 'c1',
+      knowledgeGapAt: NEXT,
+      knowledgeGapHandledAt: handledAt,
+      rawPurgedAt: null,
+      status: 'RECEIVED',
+    } as { id: string })
     const res = await POST(req('POST', body))
     expect(res!.status).toBe(409)
-    expect(await res!.json()).toMatchObject({ code: 'GAP_STALE' })
+    expect(await res!.json()).toMatchObject({ code: 'GAP_STALE', gapAt: expected })
     expect(p.inquiryKnowledgeItem.create).not.toHaveBeenCalled()
   })
 

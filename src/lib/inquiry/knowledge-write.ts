@@ -23,6 +23,25 @@ type Tx = Prisma.TransactionClient
 /** 화면이 본 뒤 같은 문의에 새 답 못한 질문이 들어왔다 */
 export const GAP_STALE_MESSAGE = '새 질문이 들어와 목록을 새로 고쳤어요'
 
+export const GAP_STATE_SELECT = {
+  knowledgeGapAt: true,
+  knowledgeGapHandledAt: true,
+  rawPurgedAt: true,
+  status: true,
+} as const
+
+/** 지금 목록에 남아 있는 gap 의 시각(ISO). 처리됐거나 목록에서 빠졌으면 null — 409 에 실어 보낸다 */
+export function openGapAt(c: {
+  knowledgeGapAt: Date | null
+  knowledgeGapHandledAt: Date | null
+  rawPurgedAt: Date | null
+  status: string
+}): string | null {
+  const { knowledgeGapAt: at, knowledgeGapHandledAt: handled } = c
+  if (!at || c.rawPurgedAt || c.status === 'SPAM_SUSPECTED') return null
+  return handled && handled >= at ? null : at.toISOString()
+}
+
 export const knowledgeLockKey = (spaceId: string) => `inquiry-knowledge:${spaceId}`
 
 /**

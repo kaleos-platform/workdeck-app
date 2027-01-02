@@ -149,6 +149,7 @@ export function KnowledgeFields({
   confirmed,
   onConfirmed,
   topicExtra,
+  lockPublic,
 }: {
   form: KnowledgeForm
   onChange: (patch: Partial<KnowledgeForm>) => void
@@ -160,6 +161,8 @@ export function KnowledgeFields({
   onConfirmed: (confirmed: boolean) => void
   /** 주제 칸 아래 — 주제 추천 */
   topicExtra?: ReactNode
+  /** FAQ 답 없음에서 공개 항목을 고칠 때 — 내부 지식으로 못 바꾼다 */
+  lockPublic?: boolean
 }) {
   const answerRef = useRef<HTMLTextAreaElement>(null)
   const { visibility, brandId, question, answer } = form
@@ -192,6 +195,7 @@ export function KnowledgeFields({
                     name="knowledge-visibility"
                     className="size-4 accent-primary"
                     checked={visibility === v}
+                    disabled={lockPublic && v === 'INTERNAL'}
                     onChange={() => onChange({ visibility: v })}
                   />
                   {VISIBILITY[v].label}
@@ -201,6 +205,11 @@ export function KnowledgeFields({
             ))}
           </div>
         </TooltipProvider>
+        {lockPublic && (
+          <p className="text-xs text-muted-foreground">
+            FAQ로 답하지 못한 질문은 공개 FAQ로만 해결돼요
+          </p>
+        )}
       </fieldset>
 
       <div className="space-y-1.5">

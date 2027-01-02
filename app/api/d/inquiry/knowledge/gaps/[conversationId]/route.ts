@@ -5,7 +5,12 @@ import { INQUIRY_DECK_ID } from '@/lib/inquiry/submit'
 import { knowledgeGapHandledSchema } from '@/lib/validations/inquiry'
 import { loadPublicKnowledgeItems } from '@/lib/inquiry/knowledge'
 import { knowledgeSnapshotHash } from '@/lib/inquiry/knowledge-draft'
-import { GAP_STALE_MESSAGE, knowledgeLockKey } from '@/lib/inquiry/knowledge-write'
+import {
+  GAP_STALE_MESSAGE,
+  GAP_STATE_SELECT,
+  knowledgeLockKey,
+  openGapAt,
+} from '@/lib/inquiry/knowledge-write'
 
 type Ctx = { params: Promise<{ conversationId: string }> }
 
@@ -89,10 +94,10 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
       gapAt &&
       (await prisma.inquiryConversation.findFirst({
         where: { id: conversationId, spaceId },
-        select: { id: true },
+        select: GAP_STATE_SELECT,
       }))
     return own
-      ? errorResponse(GAP_STALE_MESSAGE, 409, { code: 'GAP_STALE' })
+      ? errorResponse(GAP_STALE_MESSAGE, 409, { code: 'GAP_STALE', gapAt: openGapAt(own) })
       : errorResponse('문의를 찾을 수 없어요', 404)
   }
   return NextResponse.json({ ok: true })
