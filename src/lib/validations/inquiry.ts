@@ -210,11 +210,16 @@ export const knowledgeItemInputSchema = z.object({
   confirmContacts: z.boolean().optional(),
   // 보강 흐름 저장 — 출처만 남기고 답 못한 질문은 재테스트 뒤 PATCH 로만 처리한다
   deferGapResolve: z.boolean().optional(),
+  // 바로 해결하는 저장 — 화면이 본 gap 시각. 그 뒤 새 질문이 들어왔으면 409
+  gapAt: z.string().datetime().optional(),
 })
 export const knowledgeItemUpdateSchema = knowledgeItemInputSchema.omit({
   sourceConversationId: true,
   deferGapResolve: true,
+  gapAt: true,
 })
+// 주제 추천 — 작성 중인 안내 내용(선택). 요약은 서버가 읽는다
+export const knowledgeGapTopicSchema = z.object({ answer: z.string().max(2000).optional() })
 // 저장 전 답변 테스트 — 초안 필드는 저장과 같은 규칙(trim·길이). question·conversationId 는 하나만.
 export const knowledgeTestSchema = z
   .object({

@@ -299,6 +299,48 @@ describe('sourceConversationId', () => {
   })
 })
 
+describe('POST — gapAt(바로 해결)', () => {
+  const GAP = '2026-12-30T01:02:03.456Z'
+  const body = input({ visibility: 'INTERNAL', sourceConversationId: 'c1', gapAt: GAP })
+
+  test('gap 이 그대로면 조건부 갱신 뒤 생성', async () => {
+    expect((await POST(req('POST', body)))!.status).toBe(201)
+    expect(p.inquiryConversation.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'c1', spaceId: 's1', knowledgeGapAt: new Date(GAP) },
+      })
+    )
+    const data = (p.inquiryKnowledgeItem.create.mock.calls[0] as unknown as [{ data: object }])[0]
+      .data
+    expect(data).not.toHaveProperty('gapAt')
+  })
+
+  const NEXT = new Date('2026-12-31T00:00:00.000Z')
+  test.each<[string, Date | null, string | null]>([
+    ['새 질문이 열려 있음', null, NEXT.toISOString()],
+    ['이미 처리됨', NEXT, null],
+  ])('409 GAP_STALE(%s) — 지금 gapAt, 항목을 만들지 않는다', async (_n, handledAt, expected) => {
+    p.inquiryConversation.updateMany.mockResolvedValueOnce({ count: 0 })
+    p.inquiryConversation.findFirst.mockResolvedValueOnce({
+      id: 'c1',
+      knowledgeGapAt: NEXT,
+      knowledgeGapHandledAt: handledAt,
+      rawPurgedAt: null,
+      status: 'RECEIVED',
+    } as { id: string })
+    const res = await POST(req('POST', body))
+    expect(res!.status).toBe(409)
+    expect(await res!.json()).toMatchObject({ code: 'GAP_STALE', gapAt: expected })
+    expect(p.inquiryKnowledgeItem.create).not.toHaveBeenCalled()
+  })
+
+  test('없는 문의면 404', async () => {
+    p.inquiryConversation.updateMany.mockResolvedValueOnce({ count: 0 })
+    p.inquiryConversation.findFirst.mockResolvedValueOnce(null)
+    expect((await POST(req('POST', body)))!.status).toBe(404)
+  })
+})
+
 describe('GET', () => {
   test('항목·gapCount·nearLimit(공개 합계 ≥8,000자 조합)', async () => {
     state.items = [row('c', null, 'PUBLIC', 5000), row('x', 'bX', 'PUBLIC', 3500)]

@@ -26,6 +26,7 @@ export type KnowledgeGap = {
   category: string | null
   summary: string | null
   createdAt: string
+  gapAt: string
   reason: 'FAQ_UNANSWERED' | 'MISSING_INFO'
   missingInfo: string[]
 }
@@ -51,9 +52,6 @@ export function InquiryKnowledge() {
   const [brands, setBrands] = useState<Brand[]>([])
   const [error, setError] = useState(false)
   const [editor, setEditor] = useState<EditorTarget | null>(null)
-  // 답 못한 질문 목록 새로고침 신호
-  const [gapsVersion, setGapsVersion] = useState(0)
-
   const load = useCallback(async () => {
     try {
       const [k, b] = await Promise.all([
@@ -61,18 +59,21 @@ export function InquiryKnowledge() {
         fetch('/api/d/inquiry/brands'),
       ])
       if (!k.ok || !b.ok) throw new Error()
-      setData((await k.json()) as ItemsData)
+      const next = (await k.json()) as ItemsData
+      setData(next)
       setBrands(((await b.json()) as { brands: Brand[] }).brands)
       setError(false)
+      return next.items
     } catch {
       setError(true)
+      return null
     }
   }, [])
   useEffect(() => {
     void load()
   }, [load])
 
-  if (error) {
+  if (error && !data) {
     return (
       <p className="text-sm text-muted-foreground">
         응대 지식을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
@@ -82,11 +83,6 @@ export function InquiryKnowledge() {
   if (!data) return <p className="text-sm text-muted-foreground">불러오는 중…</p>
 
   const goTab = (v: string) => router.replace(v === 'items' ? pathname : `${pathname}?tab=${v}`)
-  const refresh = () => {
-    void load()
-    setGapsVersion((v) => v + 1)
-  }
-
   return (
     <>
       <Tabs value={tab} onValueChange={goTab}>
@@ -109,21 +105,7 @@ export function InquiryKnowledge() {
           />
         </TabsContent>
         <TabsContent value="gaps" className="pt-2">
-          <InquiryKnowledgeGaps
-            brands={brands}
-            version={gapsVersion}
-            items={data.items}
-            onAnswer={(gap) => setEditor({ gap })}
-            onReinforce={(gap, itemId, onSaved) =>
-              setEditor({
-                item: data.items.find((i) => i.id === itemId),
-                gap,
-                reinforce: true,
-                onSaved,
-              })
-            }
-            onChanged={() => void load()}
-          />
+          <InquiryKnowledgeGaps brands={brands} items={data.items} onChanged={load} />
         </TabsContent>
       </Tabs>
       <InquiryKnowledgeEditor
@@ -131,7 +113,7 @@ export function InquiryKnowledge() {
         items={data.items}
         brands={brands}
         onClose={() => setEditor(null)}
-        onChanged={refresh}
+        onChanged={() => void load()}
       />
     </>
   )

@@ -15,6 +15,8 @@ export type KnowledgeGap = {
   category: string | null
   summary: string | null
   createdAt: string
+  /** knowledgeGapAt — 처리할 때 그 사이 새 질문이 들어왔는지 확인하는 값 */
+  gapAt: string
   reason: 'FAQ_UNANSWERED' | 'MISSING_INFO'
   missingInfo: string[]
 }
@@ -83,6 +85,7 @@ export async function listKnowledgeGaps(
       category: true,
       summary: true,
       createdAt: true,
+      knowledgeGapAt: true,
       messages: {
         where: { direction: { in: ['INBOUND', 'OUTBOUND_DRAFT'] } },
         orderBy: { createdAt: 'desc' },
@@ -108,6 +111,7 @@ export async function listKnowledgeGaps(
         category: c.category,
         summary: c.summary,
         createdAt: c.createdAt.toISOString(),
+        gapAt: c.knowledgeGapAt!.toISOString(),
         reason: intake ? 'FAQ_UNANSWERED' : 'MISSING_INFO',
         missingInfo: draft ? missingInfoOf(draft.aiMeta) : [],
       },
