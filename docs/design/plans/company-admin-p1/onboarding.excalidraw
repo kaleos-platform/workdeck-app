@@ -1,0 +1,293 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "title",
+      "x": 0,
+      "y": -40,
+      "text": "온보딩 2단계 — 데스크톱 900",
+      "fontFamily": 2,
+      "fontSize": 20,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "frame",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 690,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "transparent"
+    },
+    {
+      "type": "rectangle",
+      "id": "head",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 52,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "워크덱 · 회사 관리 시작하기 · ADMIN",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "steps",
+      "x": 230,
+      "y": 70,
+      "width": 440,
+      "height": 40,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "1 사업자 ✓ — 2 사람과 지급 — 3 규모·확인",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "q0",
+      "x": 40,
+      "y": 140,
+      "text": "① 직원이 있나요?",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "b0",
+      "x": 40,
+      "y": 200,
+      "width": 300,
+      "height": 36,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "Button: 예 · 아니오 · 모름",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "c0",
+      "x": 460,
+      "y": 130,
+      "width": 400,
+      "height": 135,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "① Card: 직원\n정의 · 판단 기준\n급여 이체 · 4대보험 내역\n확인하는 곳 · 국세청 안내 ↗\n참고용 안내 · 확인 2027-01-01",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "q1",
+      "x": 40,
+      "y": 290,
+      "text": "직원 외에 원천징수하는\n지급이 있나요?",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "b1",
+      "x": 40,
+      "y": 350,
+      "width": 300,
+      "height": 36,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "Button: 예 · 아니오 · 모름",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "c1",
+      "x": 460,
+      "y": 280,
+      "width": 400,
+      "height": 135,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "Card: 원천징수\n정의 · 판단 기준\n3.3% 뗀 대가 · 기타소득 · 대표 급여\n확인하는 곳 · 국세청 안내 ↗\n참고용 안내 · 확인 2027-01-01",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "q2",
+      "x": 40,
+      "y": 440,
+      "text": "원천세 반기별 납부\n승인을 받았나요?",
+      "fontFamily": 2,
+      "fontSize": 16,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "b2",
+      "x": 40,
+      "y": 500,
+      "width": 300,
+      "height": 36,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "Button: 예 · 아니오 · 모름",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "c2",
+      "x": 460,
+      "y": 430,
+      "width": 400,
+      "height": 135,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "Card: 반기별 납부\n정의 · 판단 기준\n20명 이하 · 세무서 승인 통지\n확인하는 곳 · 국세청 안내 ↗\n참고용 안내 · 확인 2027-01-01",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "hint",
+      "x": 40,
+      "y": 580,
+      "width": 820,
+      "height": 34,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "「모름」을 골라도 됩니다. 설정에서 언제든 고칠 수 있습니다.",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "prev",
+      "x": 40,
+      "y": 630,
+      "width": 90,
+      "height": 38,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "이전",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "next",
+      "x": 770,
+      "y": 630,
+      "width": 90,
+      "height": 38,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#d4d4d4",
+      "fillStyle": "solid",
+      "label": {
+        "text": "다음",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "m",
+      "x": 0,
+      "y": 710,
+      "text": "② 390px: 한 열. 안내는 질문 아래 「기준 보기」(details)로 접기. 3단계 끝: 답 요약 + 추천 서류 + 「저장하고 서류함으로」",
+      "fontFamily": 2,
+      "fontSize": 14,
+      "strokeColor": "#222222"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

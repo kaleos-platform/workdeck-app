@@ -1,0 +1,273 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "title",
+      "x": 0,
+      "y": -40,
+      "text": "서류함 — 데스크톱 900",
+      "fontFamily": 2,
+      "fontSize": 20,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "frame",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 600,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "transparent"
+    },
+    {
+      "type": "rectangle",
+      "id": "side",
+      "x": 0,
+      "y": 0,
+      "width": 170,
+      "height": 600,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "주식회사 온결\n\n회사 관리\n서류함\n설정",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "h",
+      "x": 190,
+      "y": 20,
+      "text": "서류함 · 7건",
+      "fontFamily": 2,
+      "fontSize": 22,
+      "strokeColor": "#222222"
+    },
+    {
+      "type": "rectangle",
+      "id": "up",
+      "x": 600,
+      "y": 16,
+      "width": 130,
+      "height": 36,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#d4d4d4",
+      "fillStyle": "solid",
+      "label": {
+        "text": "서류 올리기",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "ex",
+      "x": 745,
+      "y": 16,
+      "width": 135,
+      "height": 36,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "전체 내보내기",
+        "fontSize": 15,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "hint",
+      "x": 190,
+      "y": 70,
+      "width": 690,
+      "height": 40,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⑥ 추천 서류 1개가 아직 없습니다: 통장 사본   [회사 유형 보기]",
+        "fontSize": 14,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "search",
+      "x": 190,
+      "y": 125,
+      "width": 280,
+      "height": 38,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "④ Input: 서류 이름·메모로 찾기",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "tabs",
+      "x": 190,
+      "y": 175,
+      "width": 690,
+      "height": 60,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "⑤ Tabs: 전체 7 · 사업자등록증 1 · 정관 1 · 법인등기부 1 · …\n(390px는 Select 「문서 유형: 전체」)",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "th",
+      "x": 190,
+      "y": 250,
+      "width": 690,
+      "height": 34,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "label": {
+        "text": "Table: 분류 | 이름 / 메모 | 발급일 | 만료일 | 민감 | 버전 |",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "r1",
+      "x": 190,
+      "y": 284,
+      "width": 690,
+      "height": 56,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "정관 | 정관 (2024 개정) / ⑦ 2024 임시주총 개정본 | 2024-03-29 | — | v3 | 열기",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "r2",
+      "x": 190,
+      "y": 340,
+      "width": 690,
+      "height": 56,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "법인등기부 | 법인등기부등본 / 임원 변경 반영본 | 2026-12-15 | 민감 | 열기",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "r3",
+      "x": 190,
+      "y": 396,
+      "width": 690,
+      "height": 56,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "확인서 | 벤처기업확인서 / 갱신 신청 1월 예정 | 2027-02-14 D-41 | 열기",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "member",
+      "x": 190,
+      "y": 475,
+      "width": 690,
+      "height": 60,
+      "roughness": 0,
+      "strokeWidth": 1,
+      "strokeColor": "#525252",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "label": {
+        "text": "MEMBER 민감 행: 이름·분류만 · 메모 「—」(검색 대상 아님) · 「관리자만 열람」\n⑧ 프로필 없음(MEMBER): 배너 「관리자가 아직 회사 유형을 정하지 않았습니다」",
+        "fontSize": 13,
+        "fontFamily": 2,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+      }
+    },
+    {
+      "type": "text",
+      "id": "empty",
+      "x": 190,
+      "y": 555,
+      "text": "검색 결과 없음: 「zzz」에 맞는 서류가 없습니다 [검색 지우기]",
+      "fontFamily": 2,
+      "fontSize": 13,
+      "strokeColor": "#222222"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
